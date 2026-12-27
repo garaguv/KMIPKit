@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -125,15 +126,14 @@ class ProbeTest {
         return out.toString().replaceAll("kmipkit-probe \\d+\\.\\d+\\.\\d+", "kmipkit-probe X.Y.Z");
     }
 
-    @TestFactory
-    Stream<DynamicTest> everyScenario() throws IOException {
+    @Test
+    void commonProbeScenarios() throws IOException {
         List<Path> scenarios;
         try (Stream<Path> files = Files.list(TESTS.resolve("scenarios"))) {
             scenarios = files.filter(file -> file.toString().endsWith(".txt")).sorted().toList();
         }
         assertTrue(scenarios.size() >= 6, scenarios::toString);
-        return scenarios.stream().map(file ->
-            DynamicTest.dynamicTest(file.getFileName().toString(), () -> scenario(file)));
+        assertAll(scenarios.stream().map(file -> () -> scenario(file)));
     }
 
     private static void scenario(Path file) throws IOException {
@@ -228,6 +228,14 @@ class ProbeTest {
         assertTrue(nothing.getMessage().contains("neither a ledger"), nothing::getMessage);
         assertThrows(IllegalArgumentException.class, () -> new ProbeOptions().tlsPort(65536));
         assertEquals(registered, Upcalls.registered(), "nothing stays registered");
+    }
+
+    /** The largest message and the deepest nesting of the connection count. */
+    @Test
+    void theLimitsOfTheConnectionAreKept() {
+        ProbeOptions options = nobody();
+        options.connection(new ClientOptions().host("127.0.0.1").maxMessageSize(40).maxDepth(8));
+        assertEquals(ProbeExit.FAILED, Probe.run(options).exit());
     }
 
     /** Options for a server that is not there. */
@@ -331,7 +339,7 @@ class ProbeTest {
         if (made) {
             assertEquals(1, result[0].objects().size());
             assertTrue(told.getLast().startsWith("Create"), told::toString);
-            server.stateIs("untouched 0 0 Create,Destroy");
+            server.stateIs("untouched 0 1 Create,Destroy");
         } else {
             assertEquals(List.of(), result[0].objects());
             assertEquals(moment.equals("before") || moment.equals("connecting") ? 0 : 1, told.size(), told::toString);
@@ -434,7 +442,10 @@ class ProbeTest {
         for (String signal : List.of("INT", "TERM")) {
             Server server = Server.start("cosmian");
             Path directory = Files.createDirectory(root.resolve(signal));
-            Process command = java(directory, "io.github.kmipkit.Probe", server.arguments(directory)).start();
+            ProcessBuilder probe = java(directory, "io.github.kmipkit.Probe", server.arguments(directory));
+            // What a shell starts in the background ignores SIGINT, and so do its children.
+            probe.command().addAll(0, List.of("perl", "-e", "$SIG{INT} = 'DEFAULT'; exec @ARGV"));
+            Process command = probe.start();
             waitForTheObject(directory, command::isAlive);
             signal(command, signal);
             // As many times as wanted: the cleanup is not cut.
@@ -531,7 +542,7 @@ class ProbeTest {
                 String.valueOf(server.httpsPort()), server.test().directory.toString(), moment)).start();
             String said = output(program);
             assertEquals(7, program.exitValue(), said);
-            server.stateIs(moment.equals("creating") ? "untouched 0 0 Create,Destroy" : "untouched 0 0");
+            server.stateIs(moment.equals("creating") ? "untouched 0 1 Create,Destroy" : "untouched 0 0");
         }
     }
 

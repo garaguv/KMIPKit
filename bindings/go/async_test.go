@@ -32,8 +32,8 @@ func TestAsync(t *testing.T) {
 	// Many requests in flight on one thread of the library.
 	const keys = 6
 	done := make(chan *kmipkit.Pending, keys+1)
-	for range keys {
-		_, err := pool.Go(aesKey("go-async-key"), &kmipkit.CreateResponse{}, nil, done)
+	for number := range keys {
+		_, err := pool.Go(aesKey(fmt.Sprint("go-async-key-", number)), &kmipkit.CreateResponse{}, nil, done)
 		expect(t, err == nil, "go")
 	}
 	_, err = pool.Go(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("no-such-object")}, nil, nil, done)
@@ -56,20 +56,25 @@ func TestAsync(t *testing.T) {
 	expect(t, created == keys && refused == 1, "answers")
 
 	// A batch, the second naming the object of the first.
-	batch := kmipkit.NewBatch()
+	_, err = pool.GoBatch(pool.NewBatch(), nil)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "empty batch")
+	batch := pool.NewBatch()
 	var made kmipkit.CreateResponse
 	var gone kmipkit.DestroyResponse
-	batch.Add(aesKey("go-async-batch"), &made)
-	batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)}, &gone)
+	first := added(batch.Add(aesKey("go-async-batch"), &made))
+	second := added(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)}, &gone))
 	results, err := pool.SendBatch(ctx, batch)
-	expect(t, err == nil && results.Len() == 2 && results.Err(0) == nil && results.Err(1) == nil, fmt.Sprint("batch: ", err))
+	expect(t, err == nil && results.Len() == 2 && results.Err(first) == nil && results.Err(second) == nil, fmt.Sprint("batch: ", err))
 	expect(t, made.UniqueIdentifier.Text != "" && made.UniqueIdentifier == gone.UniqueIdentifier, "the same object")
 
 	// A context that ends stops the wait, not the request.
 	soon, cancel := context.WithCancel(ctx)
 	cancel()
 	_, err = pool.Get(soon, ask)
-	expect(t, errors.Is(err, context.Canceled), "cancelled")
+	expect(t, errors.As(err, &failure) && failure.NothingWasSent && errors.Is(err, context.Canceled), "cancelled, and says so")
+
+	_, err = pool.SendBatch(ctx, batch)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "sent twice")
 }
 
 // A raw send through the pool gives the payload as the server sent it: the

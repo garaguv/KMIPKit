@@ -17,9 +17,13 @@ import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.Tag;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -278,6 +282,78 @@ class ClientTest {
         assertEquals(ErrorKind.CONFIGURATION, refused.kind());
     }
 
+    /** The signatures a client accepts, and the lists of revoked certificates it looks in. */
+    @Test
+    void whatTheServerMaySignWithAndWhetherItWasRevoked() {
+        TestServer server = TestServer.get();
+        Path nothing = server.file("ca.crl");
+        // Its key is on P-256.
+        ClientOptions good = server.options().signatureAlgorithms("ecdsa_secp256r1_sha256").crlFile(nothing);
+        Client.connect(good).close();
+        try (AsyncPool pool = AsyncPool.open(good, 1)) {
+            assertTrue(pool.tlsDetails().isPresent());
+        }
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().signatureAlgorithms("rsa_pss_rsae_sha256")));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().signatureAlgorithms("ed25519:NO-SUCH-NAME")));
+        assertEquals(ErrorKind.CONFIGURATION, refused.kind());
+        assertTrue(refused.getMessage().contains("NO-SUCH-NAME"), refused.getMessage());
+        refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().crlFile(server.file("revoked.crl"))));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+        refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().crlFile(server.file("no-such.crl"))));
+        assertEquals(ErrorKind.CONFIGURATION, refused.kind());
+    }
+
+    /** The revocation lists in memory are as those of a file. */
+    @Test
+    void commonRevocationListsFromText() throws IOException {
+        TestServer server = TestServer.get();
+        byte[] nothing = Files.readAllBytes(server.file("ca.crl"));
+        Client.connect(server.options().crlPem(nothing)).close();
+        Client.connect(server.options().crlPem(nothing).crlFile(server.file("ca.crl"))).close();
+        byte[] revoked = Files.readAllBytes(server.file("revoked.crl"));
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().crlPem(revoked)));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+    }
+
+    @Test
+    void commonTlsCheckedWithoutConnecting() {
+        TestServer server = TestServer.get();
+        Path none = server.file("no-such-file");
+        Path encrypted = server.file("client-encrypted.key");
+        Path certificate = server.file("client.pem");
+        for (var wrong : Map.<String, ClientOptions>ofEntries(
+                Map.entry("ca_file", server.options().caFile(none)),
+                Map.entry("certificate_file", server.options().certificateFile(none)),
+                Map.entry("key_file", server.options().keyFile(server.file("server.key"))),
+                Map.entry("key_passphrase", server.options().keyFile(encrypted).keyPassphrase("hunter2")),
+                Map.entry("cipher_list", server.options().cipherList("NO-SUCH-CIPHER")),
+                Map.entry("groups", server.options().groups("NO-SUCH-GROUP")),
+                Map.entry("maximum_tls_version", server.options()
+                    .minimumTlsVersion(TlsVersion.TLS_1_3).maximumTlsVersion(TlsVersion.TLS_1_2)),
+                Map.entry("crl_file", server.options().crlFile(none)),
+                Map.entry("crl_pem", server.options().crlPem(new byte[0]))).entrySet()) {
+            KmipException checked = assertThrows(KmipException.class, wrong.getValue()::checkTls);
+            assertEquals(ErrorKind.CONFIGURATION, checked.kind());
+            assertEquals(wrong.getKey(), checked.values().orElseThrow().setting(), checked.getMessage());
+            assertFalse(checked.getMessage().contains("hunter2"), checked.getMessage());
+            // And so does connecting.
+            KmipException refused = assertThrows(KmipException.class, () -> Client.connect(wrong.getValue()));
+            assertEquals(checked.getMessage(), refused.getMessage());
+            assertEquals(wrong.getKey(), refused.values().orElseThrow().setting());
+        }
+        // It needs no server, and what only the server can say is not an error.
+        new ClientOptions().certificateFile(certificate).keyFile(encrypted)
+            .keyPassphrase("kmipkit test passphrase").crlFile(server.file("revoked.crl")).checkTls();
+    }
+
     /** An ephemeral Decrypt keeps its output on the server for the Encrypt after it. */
     @Test
     void ephemeral() {
@@ -301,11 +377,28 @@ class ClientTest {
                 assertNull(results.get(decrypted).data());
                 byte[] again = results.get(encrypted).data();
                 assertArrayEquals(secret, client.decrypt(fresh, again).send().data());
-                // Sent, the batch is empty: its old receipts are not of it any more.
-                assertThrows(IllegalArgumentException.class, () -> batch.ephemeral(decrypted));
             }
-            destroy(client, old);
-            destroy(client, fresh);
+            Item reason = Structures.revocationReason(
+                io.github.kmipkit.spec.RevocationReasonCode.CESSATION_OF_OPERATION);
+            client.retire(old, reason).send();
+            client.retire(fresh, reason).send();
+        }
+    }
+
+    @Test
+    void commonPoolSendsByItself() {
+        TestServer server = TestServer.get();
+        try (Pool pool = Pool.open(server.options(), 1)) {
+            assertFalse(pool.send(new DiscoverVersionsRequest()).protocolVersions().isEmpty());
+            assertEquals(List.of(1, 0), List.of(pool.idle(), pool.inUse()));
+        }
+        try (Pool pool = Pool.open(server.echoOptions(Encoding.JSON), 1)) {
+            KmipException refused = assertThrows(KmipException.class,
+                () -> pool.send(new GetRequest().uniqueIdentifier("a-key"),
+                    new Call().clientCorrelationValue("by-the-pool")));
+            assertEquals(ErrorKind.SERVER, refused.kind());
+            assertTrue(refused.getMessage().contains("by-the-pool"));
+            assertEquals(List.of(1, 0), List.of(pool.idle(), pool.inUse()));
         }
     }
 
@@ -319,10 +412,11 @@ class ClientTest {
             AtomicInteger done = new AtomicInteger();
             List<Future<?>> futures = new ArrayList<>();
             for (int worker = 0; worker < 4; worker++) {
+                String name = "java-pool-key-" + worker;
                 futures.add(workers.submit(() -> {
                     for (int i = 0; i < 3; i++) {
                         try (Client client = pool.get()) {
-                            destroy(client, createKey(client, "java-pool-key"));
+                            destroy(client, createKey(client, name));
                             done.incrementAndGet();
                         }
                     }
@@ -345,7 +439,7 @@ class ClientTest {
         }
         // A client the pool lent is closed with the pool.
         assertTrue(kept.isClosed());
-        assertThrows(IllegalStateException.class, kept::version);
+        assertEquals(KmipVersion.V2_1, kept.version());
     }
 
     @Test
@@ -361,6 +455,8 @@ class ClientTest {
         assertEquals(ErrorKind.TLS, tls.kind());
         assertTrue(tls.nothingWasSent());
         assertNotNull(tls.hint());
+        // It may be in any of several files.
+        Client.connect(untrusting.caFiles(server.file("client.pem"), server.file("ca.pem"))).close();
 
         // Nobody listens on port 1: the request never left.
         KmipException closed = assertThrows(KmipException.class, () -> Client.connect(server.options().port(1)));
@@ -394,12 +490,12 @@ class ClientTest {
         assertThrows(IllegalStateException.class, () -> client.get(new GetRequest().uniqueIdentifier("x")));
     }
 
-    /** A path for HTTPS does not turn HTTPS on: without https(true) it is TTLV over TLS. */
+    /** A path for HTTPS turns HTTPS on. */
     @Test
     void httpsPathWithoutHttps() {
         TestServer server = TestServer.get();
-        try (Client client = Client.connect(server.options().https(false).httpsPath("/kmip"))) {
-            assertEquals(KmipVersion.V2_1, client.version());
+        try (Client client = Client.connect(server.options().port(server.httpsPort).https(false).httpsPath("/kmip"))) {
+            assertEquals(KmipVersion.V3_0, client.version());
             String id = createKey(client, "java-https-path-key");
             assertNotNull(client.get(new GetRequest().uniqueIdentifier(id)).rawTtlv());
             destroy(client, id);

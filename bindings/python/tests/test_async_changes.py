@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import gc
+import sys
 import threading
 import time
 import weakref
@@ -21,8 +22,10 @@ from kmipkit import (
     Item,
     KmipError,
     Options,
+    Pool,
     Refuse,
     Send,
+    ServerError,
     Settings,
     Vendor,
     Verdict,
@@ -36,11 +39,12 @@ from kmipkit.constants import (
     ExtensionNames,
     MaskNames,
     ObjectType,
+    Status,
     Tag,
     UnreadableAttributes,
     Version,
 )
-from kmipkit.operations import DiscoverVersionsRequest
+from kmipkit.operations import DiscoverVersionsRequest, GetRequest
 from kmipkit.vendors import Cosmian
 
 from .conftest import Servers
@@ -59,9 +63,20 @@ def echo(servers: Servers, **changes: Any) -> Options:
         certificate_file=servers.certificate,
         key_file=servers.key,
         encoding=Encoding.JSON,
-        versions=[Version.V2_1],
+        version=Version.V2_1,
         **changes,
     )
+
+
+def test_common_pool_sends_by_itself(servers: Servers) -> None:
+    with Pool(options(servers), 1) as pool:
+        assert pool.send(DiscoverVersionsRequest()).protocol_versions
+        assert (pool.idle, pool.in_use) == (1, 0)
+    with Pool(echo(servers), 1) as pool:
+        call = Call(client_correlation_value="by-the-pool")
+        with pytest.raises(ServerError, match="by-the-pool"):
+            pool.send(GetRequest(unique_identifier="a-key"), call)
+        assert (pool.idle, pool.in_use) == (1, 0)
 
 
 async def written(pool: AsyncPool) -> str:
@@ -198,6 +213,42 @@ def test_the_trace_changes_while_requests_run(servers: Servers) -> None:
             assert alive[-1]() is None
             await pool.discover_versions()
         assert first.events == seen
+
+    asyncio.run(main())
+
+
+def test_a_client_has_the_trace_of_when_it_was_lent(servers: Servers) -> None:
+    """What the pool is given while a client waits is what the client has; what it
+    is given later is not kept by the client."""
+
+    class Counter:
+        def __init__(self) -> None:
+            self.events = 0
+
+        def __call__(self, event: kmipkit.Event) -> None:
+            self.events += 1
+
+    async def main() -> None:
+        async with await AsyncPool.connect(options(servers), 1) as pool:
+            one = await pool.acquire()
+            waiting = asyncio.ensure_future(pool.acquire())
+            await asyncio.sleep(0.01)
+            second = Counter()
+            pool.set_trace(second)
+            one.close()
+            async with await waiting as client:
+                replaced: list[weakref.ref[Counter]] = []
+                for _ in range(20):
+                    trace = Counter()
+                    replaced.append(weakref.ref(trace))
+                    pool.set_trace(trace)
+                    del trace
+                pool.set_trace(None)
+                gc.collect()
+                assert not any(reference() for reference in replaced)
+                before = second.events
+                await client.discover_versions()
+                assert second.events > before
 
     asyncio.run(main())
 
@@ -413,13 +464,13 @@ class Held(InMemory):
 
 
 @pytest.mark.parametrize("kind", [InMemory, Later])
-@pytest.mark.parametrize("version", [0, Version.V2_1])
-def test_a_pool_over_a_transport(kind: type[InMemory], version: int) -> None:
+@pytest.mark.parametrize("version", [None, Version.V2_1])
+def test_a_pool_over_a_transport(kind: type[InMemory], version: int | None) -> None:
     async def main() -> None:
         transport = kind()
         # From inside the loop the transport runs on, the version asked too.
         pool = await asyncio.wait_for(AsyncPool.over(transport, version), 30)
-        assert transport.requests == (1 if version == 0 else 0)
+        assert transport.requests == (1 if version is None else 0)
         assert (pool.size, pool.idle) == (1, 1)
         if version:
             assert pool.version == version
@@ -477,6 +528,18 @@ def test_an_exchange_that_never_answers_runs_out_of_time() -> None:
     asyncio.run(main())
 
 
+async def _why_cancelled(task: asyncio.Future[Any]) -> tuple[Status, bool]:
+    """What the `CancelledError` of a task says of its request."""
+    with pytest.raises(asyncio.CancelledError) as raised:
+        await task
+    # Python 3.10 raises another, whose context is that of the task.
+    cancelled = raised.value if sys.version_info >= (3, 11) else raised.value.__context__
+    assert cancelled is not None
+    cause = cancelled.__cause__
+    assert isinstance(cause, kmipkit.KmipError)
+    return Status(cause.kind), cause.nothing_was_sent
+
+
 def test_a_cancelled_request_is_abandoned() -> None:
     async def main() -> None:
         transport = Held()
@@ -486,12 +549,10 @@ def test_a_cancelled_request_is_abandoned() -> None:
             waiting = asyncio.ensure_future(pool.discover_versions())
             await asyncio.sleep(0)
             waiting.cancel()
-            with pytest.raises(asyncio.CancelledError):
-                await waiting
+            assert await _why_cancelled(waiting) == (Status.CANCELLED, True)
             assert transport.closed == 0
             under_way.cancel()
-            with pytest.raises(asyncio.CancelledError):
-                await under_way
+            assert await _why_cancelled(under_way) == (Status.CANCELLED, False)
         # Closed without waiting for the answer, which nobody told.
         assert (transport.closed, transport.requests) == (1, 1)
         assert transport.cancelled
@@ -545,6 +606,7 @@ def test_every_reply_is_given_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     real = aio._lib
     monkeypatch.setattr(aio, "_lib", Library)
+    monkeypatch.setattr(kmipkit.client, "_lib", Library)
 
     def lost(steps: int) -> None:
         loop = asyncio.new_event_loop()
@@ -573,7 +635,7 @@ def test_every_reply_is_given_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     reply = aio._Reply(8)
     reply.give(b"answer")
-    reply.fail(b"too late")
+    reply.fail(RuntimeError("too late"))
     del reply
     assert given == [8]
 

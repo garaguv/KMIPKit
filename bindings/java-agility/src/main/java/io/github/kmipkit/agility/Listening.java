@@ -7,6 +7,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.lang.ref.WeakReference;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
@@ -90,10 +91,23 @@ final class Listening<T> {
         return () -> ALL.remove(number.getAndSet(0));
     }
 
-    /** Fails on a thread that is in the listener of the {@code owner} to close. */
-    void refuseClose(String owner) {
+    /** What {@code body} returns, with no listener changed by its thread while it runs. */
+    static <R> R within(Callable<R> body) throws Exception {
+        Boolean before = IN_ANY.get();
+        IN_ANY.set(true);
+        try {
+            return body.call();
+        } finally {
+            if (before == null) {
+                IN_ANY.remove();
+            }
+        }
+    }
+
+    /** Fails on a thread that is in the listener of the guard to close. */
+    void refuseClose() {
         if (inside.get() != null) {
-            throw new IllegalStateException("the " + owner + " cannot be closed by its own listener");
+            throw new IllegalStateException("the guard cannot be closed by its own listener");
         }
     }
 

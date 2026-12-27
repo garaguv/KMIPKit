@@ -1,0 +1,120 @@
+name: Interop, published packages
+
+# The eight verification programs (verifications/) on the packages that the
+# registries serve, against Cosmian KMS 5.31.0 in a container: that what a
+# release published installs, builds and runs, and that the eight say the same
+# of every check (cargo xtask verify --published; decision 0083). When the
+# workflow of a release ends, and by hand with a version. It publishes nothing.
+# A registry that is late is waited for two hours, and then named in the error;
+# the other languages run. The reports are an artifact of the run.
+
+on:
+  # zizmor: ignore[dangerous-triggers] It checks out main, never the commit of
+  # the run that started it, has no secret and only reads.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The packages up to this version (X.Y.Z). Empty, the newest of each language
+        type: string
+        default: ''
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # The workflow of a release also runs, and ends, when there is nothing to release.
+  released:
+    name: whether something was published
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      published: ${{ steps.jobs.outputs.published }}
+    steps:
+      - id: jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          published=true
+          if [ "$EVENT" = workflow_run ]; then
+            jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" \
+              --jq '.jobs[] | select(.conclusion == "success") | .name')"
+            grep -qxE 'tag and release|crates\.io|PyPI|npm|Maven Central|Go module proxy|NuGet' <<< "$jobs" || published=false
+          fi
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
+  published:
+    name: eight batteries / published packages
+    needs: released
+    if: needs.released.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    # crates.io gets its crates in a second run of the release (docs/releases.md),
+    # which ends later: the one that waits for them leaves its place to it. Of
+    # the job and not of the workflow: most runs have nothing to try.
+    concurrency:
+      group: ${{ github.workflow }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The program of each language is that of the tag of its package.
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Start Cosmian KMS
+        run: verifications/cosmian/start.sh "$RUNNER_TEMP/certs"
+      # Without --server-settings, which the programs up to 1.4.0 do not know.
+      - name: Install, build and run the eight, and compare what they say
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          certs="$RUNNER_TEMP/certs"
+          cargo xtask verify --published ${VERSION:+"$VERSION"} --wait 120 --output "$RUNNER_TEMP/verify" \
+            --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
+            --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --vendor cosmian --name cosmian-kms-5.31.0
+      - name: What was run
+        if: always()
+        run: |
+          comparison="$RUNNER_TEMP/verify/comparison.md"
+          if [ -e "$comparison" ]; then head -c 900000 "$comparison" >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: The server's log
+        if: failure()
+        run: docker logs cosmian-kms 2>&1 | tail -200
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: interop-published
+          path: ${{ runner.temp }}/verify
+          if-no-files-found: ignore
+          retention-days: 30

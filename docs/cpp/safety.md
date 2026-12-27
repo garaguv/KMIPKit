@@ -17,7 +17,9 @@ rather than dereferencing null or freed memory; what only looks, such as
 
 Objects may be destroyed in any order: a borrowed `Client` keeps its `Pool`
 alive, and a `Batch` keeps its client or pool. `pool.close()` waits for the
-calls in progress of other threads and closes the clients still borrowed.
+calls in progress of other threads and closes the clients still borrowed; so does
+`close()` of an `AsyncPool` with its `AsyncClient`s. Closing or destroying an
+`AsyncClient` waits for nothing.
 
 A function that the library calls (trace, request hook, transport, handler) cannot use or
 close the client or connection it runs under: that would wait for itself, so it
@@ -27,7 +29,8 @@ an `AsyncPool` (trace, `TraceContext`, request hook, `AsyncTransport`) may use t
 ([change it](concurrency.md#changing-the-asynchronous-pool), send a request), but not
 close it nor another `AsyncPool`, nor wait for an answer; nor may a logger close one,
 since it may run on the pool's thread. Any other function, such as a trace of a
-`Client`, may close it. A trace or a request hook replaced on one is
+`Client`, may close it. An `AsyncClient` may be closed from any of them, but the request hook
+that its own `validate_request` or `preview_request` asks. A trace or a request hook replaced on one is
 destroyed once no request can call it, perhaps on the library's thread.
 
 Response structs, `Item` trees, `Attributes`, `BatchResults`, and `Error`
@@ -47,6 +50,7 @@ compiled `.cpp` translation units, preventing macro leakage into user code.
 | `Client` | Calls on a single `Client` are serialized with an internal mutex; use `Pool` or `AsyncPool` for concurrent throughput. |
 | `Pool` | Thread-safe: concurrent `get()` / `try_get()` from any number of threads. |
 | `AsyncPool` | Thread-safe: concurrent calls returning `std::future<T>` from any thread, and changes (`set_trace`, `add_credential`...) meanwhile. |
+| `AsyncClient` | Thread-safe, as the pool it was taken from; its requests go one after the other. |
 | `AsyncReply` | Thread-safe: the answer may be given from any thread, and the first one counts. |
 | `Listener` | `close()` may be called from another thread while `accept()` is blocked. |
 | `Incoming` | One thread at a time, which need not be the one that accepted it. |
@@ -58,7 +62,7 @@ compiled `.cpp` translation units, preventing macro leakage into user code.
 
 Exceptions thrown from C++ callbacks passed across the FFI boundary
 (`Handler`, `TraceCallback`, `RequestHook`, `LogCallback`, `CustomTransport`,
-`AsyncTransport`, and the two functions given to `AsyncPool::send_then`, `AsyncPool::send_raw_then` or
+`AsyncTransport`, and the two functions given to a function of an `AsyncPool` whose name ends in `_then` or to
 `Batch::send_async_then`) are caught
 before crossing back into C: `Refusal` exceptions in `Handler` turn into the
 corresponding KMIP refusal, and what a request hook throws refuses the request,

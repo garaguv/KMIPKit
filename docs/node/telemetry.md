@@ -23,7 +23,8 @@ await kms.close();
 ```
 
 - `new Telemetry({ meterProvider, tracerProvider })` uses those given. Make
-  one for the program, after the SDK is started.
+  one for the program, after the SDK is started. The meter and the tracer have
+  the version of the library.
 - To have the trace as well, call `telemetry.trace(event)` from a function of
   your own.
 - `observePool` gives a function that stops reporting that pool. It does not
@@ -46,6 +47,7 @@ the metrics in memory and prints their names; a program uses the exporter of
 its backend.
 
 Without OpenTelemetry, the same numbers are in the events: `EventKind.CALL`
-has `operation`, `durationUs`, `errorKind` and `resultReason`, and
+has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded),
+`durationUs`, `errorKind` and `resultReason`, and
 `EventKind.POOL_WAITED` has `durationUs`. `pool.inUse`, `pool.idle` and
 `pool.size` say how the connections are.

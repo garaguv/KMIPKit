@@ -17,6 +17,7 @@ use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version, profiles};
 use serde_json::{Value as Json, json};
 
+use crate::channel;
 use crate::generated::measured::MEASURED;
 use crate::policy::{Makes, Policy, Recipe};
 use crate::store::{Connect, Shared, lock};
@@ -598,8 +599,8 @@ pub(crate) fn answer(shared: &Arc<Shared>, question: &Json) -> Result<Json, Stri
         .spawn(move || {
             let checked = connections
                 .into_iter()
-                // The store dropped meanwhile asks nothing more of a KMS.
-                .take_while(|_| store.strong_count() > 0)
+                // The store closed or dropped meanwhile asks nothing more of a KMS.
+                .take_while(|_| channel::live(&store).is_some())
                 .map(|(name, connect)| KmsCheck {
                     result: std::panic::catch_unwind(AssertUnwindSafe(|| {
                         policy.check(&mut connect()?)
@@ -654,5 +655,34 @@ mod tests {
         };
         assert!(why.contains("\"asleep\""), "{why}");
         assert_eq!(CheckOutcome::from_json(&json!({})), None);
+    }
+
+    /// Closed while it connects to one, it connects to no other.
+    #[test]
+    fn a_store_closed_asks_no_more_of_a_kms() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let refused = || Error::Refused("nobody there".into());
+        let store = crate::Store::builder(crate::Source::folder("nowhere")).build();
+        let shared = Arc::clone(&store.shared);
+        let asked = Arc::new(AtomicBool::new(false));
+        let to_close = Arc::new(std::sync::Mutex::new(None));
+        let closes = Arc::clone(&to_close);
+        store.check_with("first", move || {
+            let store: Option<crate::Store> = lock(&closes).take();
+            store.unwrap().close();
+            Err(refused())
+        });
+        let asks = Arc::clone(&asked);
+        store.check_with("second", move || {
+            asks.store(true, Ordering::SeqCst);
+            Err(refused())
+        });
+        *lock(&to_close) = Some(store);
+        let policy = "format: 1\nname: payments\n";
+        answer(&shared, &json!({"check": "1", "policy": policy})).unwrap();
+        while lock(&shared.checks).running {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(!asked.load(Ordering::SeqCst));
     }
 }

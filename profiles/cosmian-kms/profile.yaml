@@ -14,7 +14,7 @@ identifies:
   version_from: server_version
 versions: ["5.30.0"]
 source: >-
-  docs/interop/cosmian-kms-5.30.0.md: the complete verification of
+  docs/interop/cosmian-kms-5.31.0.md: the complete verification of
   2026-12-08, Docker image 5.30.0 (non-FIPS), TTLV over TLS and TTLV and
   JSON over HTTPS
 settings:
@@ -113,19 +113,24 @@ settings:
       date: 2026-12-07
       change: >-
         When reading XML or JSON, a name that is not the normalized one is
-        also accepted if exactly one value has a name that differs from it
-        only in underscores. Writing always uses the normalized name.
+        also accepted if exactly one tag or value has a name that differs
+        from it only in underscores or in upper and lower case. Writing
+        always uses the normalized name.
         (Lenient is also the default: the profile says it so that the
         default may change without breaking this server.)
       reason: >-
         The server writes "SHA256" and "Invalid_Message" in its JSON
-        responses (K3).
+        responses (K3) and, of a certificate, tags such as
+        "CertificateSubjectCn" (D35; seen on 5.31.0 on 2026-12-27).
       standard: >-
-        The normalized names are "SHA_256" and "InvalidMessage" (KMIP
+        The normalized names are "SHA_256", "InvalidMessage" and
+        "CertificateSubjectCN" (KMIP
         Profiles 2.1 §5.4.1.1 for XML and §5.5.1.1 for JSON, Normalizing
         Names).
       evidence: >-
-        enumeration_names_are_read_with_or_without_underscores
+        enumeration_names_are_read_with_or_without_underscores_and_in_any_case
+        (codec/tests.rs);
+        tag_names_are_read_with_or_without_underscores_and_in_any_case
         (codec/tests.rs);
         strict_reading_reads_only_the_forms_of_the_profiles (codec/tests.rs)
   - setting: negotiation

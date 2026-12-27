@@ -514,10 +514,11 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         doc: &[
-            "`algorithm` and `length` start the `common_attributes`, then `name=`",
-            "(Rust's `.name(text)`); `usage=(private, public)` is Rust's",
-            "`.usage(private, public)`: a *Cryptographic Usage Mask* first in the",
-            "`private_key_attributes` and one in the `public_key_attributes`.",
+            "`algorithm` and `length` start the `common_attributes`.",
+            "`name=(private, public)` and `usage=(private, public)` are Rust's",
+            "`.name(private, public)` and `.usage(private, public)`: a *Name* and a",
+            "*Cryptographic Usage Mask* first in the `private_key_attributes`, and",
+            "one of each in the `public_key_attributes`.",
         ],
         leading: &[
             Parameter {
@@ -532,7 +533,11 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             },
         ],
         trailing: &[
-            NAME,
+            Parameter {
+                name: "name",
+                annotation: "tuple[str, str] | None",
+                default: "None",
+            },
             Parameter {
                 name: "usage",
                 annotation: "tuple[int, int] | None",
@@ -542,15 +547,15 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         fills: &[
             (
                 "common_attributes",
-                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name)",
+                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length)",
             ),
             (
                 "private_key_attributes",
-                "_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0))",
+                "_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))",
             ),
             (
                 "public_key_attributes",
-                "_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1))",
+                "_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))",
             ),
         ],
         ..plain(
@@ -586,9 +591,13 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         doc: &[
             "Each of `attribute_references` is an *Attribute Reference*, or the tag of",
-            "an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.",
+            "an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor",
+            "attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.",
         ],
-        accepts: &[("attribute_references", "Sequence[Item | int] | None")],
+        accepts: &[(
+            "attribute_references",
+            "Sequence[Item | int | tuple[str, str]] | None",
+        )],
         fills: &[(
             "attribute_references",
             "_shortcuts.references(attribute_references)",
@@ -620,9 +629,10 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         doc: &[
             "`attribute_reference` is an *Attribute Reference*, or the tag of an",
-            "attribute, standard (`Tag.STATE`) or a vendor's.",
+            "attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor",
+            "attribute, a pair of its vendor and its name.",
         ],
-        accepts: &[("attribute_reference", "Item | int | None")],
+        accepts: &[("attribute_reference", "Item | int | tuple[str, str] | None")],
         fills: &[(
             "attribute_reference",
             "_shortcuts.reference(attribute_reference)",
@@ -997,14 +1007,8 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
                     types.ctypes(&function.returns, Role::Return)?,
                     parameters.join(", ")
                 );
-                // One of a feature that came later is missing for either
-                // reason, and says neither that the library is older nor
-                // that it lacks the feature.
-                let needs = [function.feature, added_after_1_0(&function.name)];
-                let needs: Vec<&str> = needs.into_iter().flatten().collect();
-                if !needs.is_empty() {
-                    let needs = needs.join(" ");
-                    let _ = writeln!(optional, "    \"{}\": \"{needs}\",", function.name);
+                if let Some(feature) = function.feature {
+                    let _ = writeln!(optional, "    \"{}\": \"{feature}\",", function.name);
                 }
             }
             Declaration::Number { name, value, .. } => {
@@ -1022,56 +1026,6 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
          # The numbers of kmipkit.h.\n{numbers}"
     );
     Ok(out)
-}
-
-/// The functions added to the library after 1.0.0, and the release that has
-/// them: optional, so that the package still loads an older library of the
-/// same ABI, and says the function is missing only when it is called.
-pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
-    match name {
-        "kmip_openssl_version" | "kmip_sealed_info_free" => Some("1.1.0"),
-        "kmip_envelope_rewrap_files"
-        | "kmip_pool_in_use"
-        | "kmip_async_pool_in_use"
-        | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_from_poll"
-        | "kmip_async_pool_copy_tls_details"
-        | "kmip_async_pool_cancel"
-        | "kmip_async_send_operation"
-        | "kmip_batch_add_operation"
-        | "kmip_batch_get_payload"
-        | "kmip_batch_set_any_order"
-        | "kmip_batch_set_extensions"
-        | "kmip_envelope_key"
-        | "kmip_error_get_values"
-        | "kmip_item_decode_with"
-        | "kmip_item_describe_naming"
-        | "kmip_item_text_of"
-        | "kmip_listener_address"
-        | "kmip_listener_incoming"
-        | "kmip_listener_is_closed"
-        | "kmip_listener_options_verifies_clients"
-        | "kmip_send_operation"
-        | "kmip_message_length"
-        | "kmip_pool_request_preview"
-        | "kmip_pool_request_validate"
-        | "kmip_signing_key_decrypt"
-        | "kmip_vendor_tag_count"
-        | "kmip_vendor_tag_at"
-        | "kmip_vendor_value_count"
-        | "kmip_vendor_value_at" => Some("1.4.0"),
-        "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
-        _ if name.starts_with("kmip_type_") => Some("1.4.0"),
-        _ if name.starts_with("kmip_incoming_") => Some("1.4.0"),
-        _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_jws_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_signing_key_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_byok_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_transfer") => Some("1.3.0"),
-        _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
-        _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),
-        _ => None,
-    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1242,10 +1196,13 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
          enumerations of the standard, in a class named after that enumeration:\n\
          `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`, `Cosmian.BlockCipherMode.GCM_SIV`.\n\
          And the structures it adds, built from named fields:\n\
-         `Cosmian.CertificateAttributes(subject_cn=\"payments\").to_item()`.\n\"\"\"\n\n\
+         `Cosmian.CertificateAttributes(subject_cn=\"payments\").to_item()`, and the\n\
+         names of its vendor attributes: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.\n\"\"\"\n\n\
          # ruff: noqa\n\n\
          from __future__ import annotations\n\n\
-         from enum import IntEnum\n\n"
+         from enum import IntEnum\n\
+         from typing import Final\n\n\
+         from .item import VendorAttributeName\n"
     );
     let mut names = Vec::new();
     let mut imports = String::new();
@@ -1301,6 +1258,27 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
                 let _ = writeln!(body, "        {} = 0x{value:08X}", python_member(name)?);
             }
         }
+        if !vendor.attributes.is_empty() {
+            let _ = writeln!(
+                body,
+                "\n    class Attribute:\n        \"\"\"The names of the *Vendor Attributes* of {}, \
+                 each with its vendor.\"\"\"\n\n        \
+                 VENDOR_IDENTIFICATION: Final = {:?}\n        \
+                 \"\"\"The *Vendor Identification* of these attributes. For a server that was \
+                 given\n        another: `(\"other\", name.attribute_name)`.\"\"\"\n",
+                vendor.product, vendor.vendor_identification
+            );
+            for one in &vendor.attributes {
+                let _ = writeln!(
+                    body,
+                    "        {}: Final = VendorAttributeName(\n            {:?}, {:?}\n        )",
+                    python_member(&one.name)?,
+                    vendor.vendor_identification,
+                    one.attribute_name
+                );
+                let _ = writeln!(body, "{}", python_doc(&one.doc, "        "));
+            }
+        }
     }
     if !imports.is_empty() {
         let _ = writeln!(out, "{imports}");
@@ -1315,6 +1293,23 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
             .join(", ")
     );
     Ok(out)
+}
+
+/// A documentation string after a name, in lines of 100 columns.
+fn python_doc(doc: &str, indent: &str) -> String {
+    let mut lines = vec![format!("{indent}\"\"\"")];
+    for word in doc.split(' ') {
+        let line = lines.last_mut().expect("one");
+        if line.len() + word.len() + 4 > 100 {
+            lines.push(format!("{indent}{word}"));
+        } else {
+            if !line.ends_with("\"\"\"") {
+                line.push(' ');
+            }
+            line.push_str(word);
+        }
+    }
+    lines.join("\n") + "\"\"\""
 }
 
 fn python_member(name: &str) -> Result<String, String> {
@@ -1381,6 +1376,7 @@ pub(crate) fn operations(
                     "raw_xml",
                     "extensions",
                     "unread_attributes",
+                    "message_extensions",
                 ];
                 if common.contains(&field.name.as_str()) {
                     continue;
@@ -1833,7 +1829,12 @@ fn operation_method_code(
             .iter()
             .find(|field| field.name == *name)
             .ok_or("unreachable")?;
-        out.push_str(&declared(field, true)?);
+        let mut written = declared(field, true)?;
+        // Missing, it is an error, unless another field may stand for it.
+        if refused_if_missing(name, fields).is_some_and(|(_, instead)| instead.is_empty()) {
+            written = written.replace(" | None", "");
+        }
+        out.push_str(&written);
     }
     let keywords: Vec<&PayloadField> = fields
         .iter()
@@ -2027,13 +2028,6 @@ const BY_POSITION: &[(&str, &[&str])] = &[
     ("Certificate", &["certificate_type", "value"]),
 ];
 
-/// The fields that those classes left out with 0, as an enumeration, and
-/// that read 0 if absent.
-const ZERO_IS_NONE: &[(&str, &str)] = &[
-    ("KeyBlock", "cryptographic_length"),
-    ("CryptographicDomainParameters", "qlength"),
-];
-
 /// The name of a field of a structure: that of C, but for the one released
 /// with another.
 fn structure_field<'a>(class: &str, name: &'a str) -> &'a str {
@@ -2059,9 +2053,6 @@ fn structure_type(
         Kind::NestedList => return Ok(sequence(nested)),
         Kind::Enumerations => return Ok(sequence("int")),
         // The one a name has almost always: `Name("backups")`.
-        _ if ZERO_IS_NONE.contains(&(class, field.name.as_str())) => {
-            return Ok(("int".into(), Some("0")));
-        }
         Kind::Enumeration if class == "Name" => return Ok(("int".into(), Some("1"))),
         Kind::Enumeration => {
             return Ok(("int".into(), (!field.is_required()).then_some("0")));
@@ -2088,14 +2079,13 @@ fn structure_type(
 }
 
 /// How a field of a structure crosses, for `_convert.py`.
-fn structure_kind(class: &str, field: &c_abi::Field) -> String {
+fn structure_kind(field: &c_abi::Field) -> String {
     let crossing = c_abi::type_crossing(&field.rust_type);
     match crossing.function {
         "nested" | "optional_nested" | "nested_list" => {
             format!("{}:{}", crossing.function, c_abi::element(&field.rust_type))
         }
         "attributes_if_any" => "optional_attributes".into(),
-        _ if ZERO_IS_NONE.contains(&(class, field.name.as_str())) => "positive:int32_t".into(),
         function => field_kind(&PayloadField {
             name: String::new(),
             docs: Vec::new(),
@@ -2211,7 +2201,7 @@ fn structure_class(
         let _ = writeln!(
             kinds,
             "        (\"{name}\", \"{}\"),",
-            structure_kind(class, field)
+            structure_kind(field)
         );
         if name != c_name {
             let _ = write!(renamed, "\"{name}\": \"{c_name}\"");
@@ -2363,7 +2353,13 @@ pub(crate) fn names_module(
     for declaration in declarations {
         match declaration {
             Declaration::Function(function) => {
-                if let Some(python) = package.function(&function.name) {
+                if let Some(mut python) = package.function(&function.name) {
+                    // What a constructor keeps for the property of its name.
+                    let property = function.name.rsplit('_').next().unwrap_or_default();
+                    let property = format!("{python}.{property}");
+                    if package.calls.contains_key(&property) {
+                        python = property;
+                    }
                     names.insert(function.name.clone(), python);
                 }
             }

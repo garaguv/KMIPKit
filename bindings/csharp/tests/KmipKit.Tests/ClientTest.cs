@@ -15,6 +15,26 @@ namespace KmipKit.Tests;
 public sealed class ClientTest
 {
     [Fact]
+    public void CommonPoolSendsByItself()
+    {
+        TestServer server = TestServer.Get();
+        using (Pool pool = Pool.Open(server.Options(), 1))
+        {
+            Assert.NotEmpty(pool.Send(new DiscoverVersionsRequest()).ProtocolVersions!);
+            Assert.Equal((1, 0), (pool.Idle, pool.InUse));
+        }
+        using (Pool pool = Pool.Open(server.EchoOptions(Encoding.Json), 1))
+        {
+            var refused = Assert.ThrowsAny<KmipException>(() => pool.Send(
+                new GetRequest { UniqueIdentifier = "a-key" },
+                new Call().WithClientCorrelationValue("by-the-pool")));
+            Assert.Equal(ErrorKind.Server, refused.Kind);
+            Assert.Contains("by-the-pool", refused.Message);
+            Assert.Equal((1, 0), (pool.Idle, pool.InUse));
+        }
+    }
+
+    [Fact]
     public void ConnectsTlsAndRunsFullKeyLifecycle()
     {
         var server = TestServer.Get();
@@ -62,7 +82,8 @@ public sealed class ClientTest
     public void ConnectsHttpsKmip30AcrossAllEncodings(Encoding encoding)
     {
         var server = TestServer.Get();
-        using var client = Client.Connect(server.HttpsOptions(encoding));
+        using var client = Client.Connect(
+            server.HttpsOptions(encoding).WithHttps(false).WithHttpsPath("/kmip")); // The path turns it on.
         Assert.Equal(KmipVersion.V3_0, client.Version);
 
         var query = client.Query(new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));
@@ -105,8 +126,8 @@ public sealed class ClientTest
             client.DiscoverVersions(new DiscoverVersionsRequest());
         }
 
-        string p12Path = server.FilePath("client.p12");
-        if (File.Exists(p12Path))
+        // The certificate of the server, which its authority signed too.
+        string p12Path = server.FilePath("server.p12");
         {
             using var client = Client.Connect(new ClientOptions("localhost")
                 .WithPort(server.Port)
@@ -204,6 +225,39 @@ public sealed class ClientTest
     }
 
     [Fact]
+    public void OneVersionInTheListIsAskedFor()
+    {
+        var server = TestServer.Get();
+        var client = Client.Connect(server.Options().WithVersions(KmipVersion.V2_1));
+        client.Dispose();
+        Assert.Equal(KmipVersion.V2_1, client.Version);
+        // The echo server refuses Discover Versions.
+        ClientOptions echo = server.Options().WithPort(server.EchoPort).WithEncoding(Encoding.Json)
+            .WithVersions(KmipVersion.V2_1);
+        Assert.ThrowsAny<KmipException>(() => Client.Connect(echo));
+        Client.Connect(echo.WithVersion(KmipVersion.V2_1)).Dispose();
+    }
+
+    [Fact]
+    public void ARetryWithoutAttemptsIsRefused()
+    {
+        var options = TestServer.Get().Options();
+        Client.Connect(options.WithRetry(Retry.Never())).Dispose();
+        foreach (var retry in new[]
+        {
+            Retry.Times(0).WithBackoff(3),
+            Retry.Of(0, TimeSpan.FromSeconds(1)),
+            Retry.Times(0).MaxDelay(TimeSpan.FromSeconds(1)),
+        })
+        {
+            Assert.Equal(ErrorKind.InvalidArgument,
+                Assert.ThrowsAny<KmipException>(() => Client.Connect(options.WithRetry(retry))).Kind);
+        }
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ClientOptions("localhost").WithPort(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Client.Connect(new ClientOptions("localhost") { Port = 0 }));
+    }
+
+    [Fact]
     public void BatchSendsMultipleOperationsAndHandlesPlaceholders()
     {
         var server = TestServer.Get();
@@ -259,6 +313,88 @@ public sealed class ClientTest
         Assert.Null(noTls.TlsDetails());
     }
 
+    /// <summary>The revocation lists in memory are as those of a file.</summary>
+    [Fact]
+    public void CommonRevocationListsFromText()
+    {
+        var server = TestServer.Get();
+        byte[] nothing = File.ReadAllBytes(server.FilePath("ca.crl"));
+        Client.Connect(server.Options().WithCrlPem(nothing)).Dispose();
+        Client.Connect(server.Options().WithCrlPem(nothing).WithCrlFile(server.FilePath("ca.crl"))).Dispose();
+        byte[] revoked = File.ReadAllBytes(server.FilePath("revoked.crl"));
+        var refused = Assert.Throws<KmipLibraryException>(
+            () => Client.Connect(server.Options().WithCrlPem(revoked)));
+        Assert.Equal(ErrorKind.Tls, refused.Kind);
+        Assert.Contains("certificate revoked", refused.Message);
+    }
+
+    [Fact]
+    public void CommonTlsCheckedWithoutConnecting()
+    {
+        var server = TestServer.Get();
+        string none = server.FilePath("no-such-file");
+        string encrypted = server.FilePath("client-encrypted.key");
+        foreach (var (setting, options) in new (string, ClientOptions)[]
+        {
+            ("ca_file", server.Options().WithCaFile(none)),
+            ("certificate_file", server.Options().WithCertificateFile(none)),
+            ("key_file", server.Options().WithKeyFile(server.FilePath("server.key"))),
+            ("key_passphrase", server.Options().WithKeyFile(encrypted)),
+            ("key_passphrase", server.Options().WithKeyFile(encrypted).WithKeyPassphrase("hunter2")),
+            ("cipher_list", server.Options().WithCipherList("NO-SUCH-CIPHER")),
+            ("groups", server.Options().WithGroups("NO-SUCH-GROUP")),
+            ("maximum_tls_version", server.Options()
+                .WithMinimumTlsVersion(TlsVersion.Tls1_3).WithMaximumTlsVersion(TlsVersion.Tls1_2)),
+            ("crl_file", server.Options().WithCrlFile(none)),
+            ("crl_pem", server.Options().WithCrlPem([])),
+        })
+        {
+            var found = Assert.Throws<KmipLibraryException>(options.CheckTls);
+            Assert.Equal(ErrorKind.Configuration, found.Kind);
+            Assert.Equal(setting, found.Values!.Setting);
+            Assert.DoesNotContain("hunter2", found.Message);
+            // And so does connecting.
+            var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(options));
+            Assert.Equal(found.Message, refused.Message);
+            Assert.Equal(setting, refused.Values!.Setting);
+        }
+        // It needs no server, and what only the server can say is not an error.
+        new ClientOptions().WithCertificateFile(server.FilePath("client.pem")).WithKeyFile(encrypted)
+            .WithKeyPassphrase("kmipkit test passphrase").WithCrlFile(server.FilePath("revoked.crl")).CheckTls();
+    }
+
+    /// <summary>The signatures a client accepts, and the lists of revoked certificates it looks in.</summary>
+    [Fact]
+    public void WhatTheServerMaySignWithAndWhetherItWasRevoked()
+    {
+        var server = TestServer.Get();
+        // Its key is on P-256.
+        ClientOptions Good() => server.Options()
+            .WithSignatureAlgorithms("ecdsa_secp256r1_sha256").WithCrlFile(server.FilePath("ca.crl"));
+        Client.Connect(Good()).Dispose();
+        using (var pool = AsyncPool.Open(Good(), 1))
+        {
+            Assert.NotNull(pool.TlsDetails());
+        }
+        KmipLibraryException Refused(ClientOptions options, ErrorKind kind)
+        {
+            var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(options));
+            Assert.Equal(kind, refused.Kind);
+            return refused;
+        }
+        Refused(server.Options().WithSignatureAlgorithms("rsa_pss_rsae_sha256"), ErrorKind.Tls);
+        var unknown = Refused(
+            server.Options().WithSignatureAlgorithms("ed25519:NO-SUCH-NAME"), ErrorKind.Configuration);
+        Assert.Contains("NO-SUCH-NAME", unknown.Message);
+        var revoked = Refused(server.Options().WithCrlFile(server.FilePath("revoked.crl")), ErrorKind.Tls);
+        Assert.Contains("certificate revoked", revoked.Message);
+        Refused(server.Options().WithCrlFile(server.FilePath("no-such.crl")), ErrorKind.Configuration);
+        // The authority may be in any of several files.
+        var authorities = server.Options().WithCaFile(null);
+        Refused(authorities, ErrorKind.Tls);
+        Client.Connect(authorities.WithCaFiles(server.FilePath("client.pem"), server.FilePath("ca.pem"))).Dispose();
+    }
+
     /// <summary>An ephemeral Decrypt keeps its output on the server for the Encrypt after it.</summary>
     [Fact]
     public async Task AnEphemeralRequestKeepsItsDataOnTheServer()
@@ -309,8 +445,8 @@ public sealed class ClientTest
                 Assert.Throws<ArgumentException>(() => other.Ephemeral(decrypted));
             }
             Check(batch.Send(), decrypted, encrypted);
-            // Sent, the batch is empty: its old receipts are not of it any more.
-            Assert.Throws<ArgumentException>(() => batch.Ephemeral(decrypted));
+            // It is sent once.
+            Assert.ThrowsAny<KmipException>(() => batch.Ephemeral(decrypted));
         }
         await using (var pool = AsyncPool.Open(server.Options(), 1))
         {
@@ -318,8 +454,9 @@ public sealed class ClientTest
             var (decrypted, encrypted) = Fill(batch);
             Check(await batch.SendAsync(), decrypted, encrypted);
         }
-        client.Destroy(old).Send();
-        client.Destroy(fresh).Send();
+        Item reason = Structures.RevocationReason(RevocationReasonCode.CessationOfOperation);
+        client.Retire(old, reason).Send();
+        client.Retire(fresh, reason).Send();
     }
 
     /// <summary>Checking and previewing with a pool need no connection: nobody listens there.</summary>
@@ -348,6 +485,15 @@ public sealed class ClientTest
             Assert.Equal(0, pool.Idle);
         }
         Assert.Throws<ObjectDisposedException>(() => pool.ValidateRequest(ask));
+    }
+
+    /// <summary>Not even a millisecond.</summary>
+    [Fact]
+    public void APoolWaitOfZeroDoesNotWait()
+    {
+        using var pool = Pool.Open(TestServer.Get().Options().WithPoolWait(TimeSpan.Zero), 1);
+        using Client lent = pool.Get();
+        Assert.Contains("after 0", Assert.Throws<KmipLibraryException>(() => pool.Get()).Message);
     }
 
     [Fact]

@@ -10,15 +10,15 @@ is what they mean for a Java program.
 
 | | Today |
 |---|---|
-| Version | `1.4.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0 and 1.4.0, tagged `java-v1.4.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
+| Version | `1.5.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0 and 1.5.0, tagged `java-v1.5.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
 | Changelog | [`bindings/java/CHANGELOG.md`](../../bindings/java/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). Between two releases, the interface of `main` can change from one commit to the next. |
-| The jar and the native library | Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `1`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](install.md#the-library-and-the-jar)). |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). Between two releases, the interface of `main` can change from one commit to the next. |
+| The jar and the native library | Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `2`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](install.md#the-library-and-the-jar)). |
 
 A jar built from a clone says the version of its `pom.xml`, which stays
 the last release's until the next release is prepared: a build of `main`
-after 1.4.0 also says `1.4.0`. For such a build, the commit it was built
+after 1.5.0 also says `1.5.0`. For such a build, the commit it was built
 from is what tells it apart from the release:
 
 ```bash
@@ -131,39 +131,6 @@ static String advice(KmipException error) {
 | Raising the minimum | Not decided: there is no policy, such as "the last two long-term-support releases". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so. |
 
 ## Upgrading from one release to another
-
-### From 0.4 to 1.0
-
-Change the version in the `pom.xml` (or the Gradle file), and take the native
-library 1.0.0 (`c-v1.0.0`) or newer with it: with an older one the new
-features, such as the request hook, fail. Nothing was removed or renamed. One
-thing may stop compiling: a `switch` expression over `ErrorKind` without a
-`default`, because there is a new kind, `REFUSED`:
-
-```diff
- String advice = switch (error.kind()) {
-     case SERVER -> "the server refused";
-     // ... a case per kind ...
-+    default -> error.getMessage();
- };
-```
-
-What compiles and behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers that were taken are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*: they are under *Changed* in the changelog of
-  [the C library](../../crates/kmipkit-ffi/CHANGELOG.md). For the batch,
-  `IdentifierCheck.OFF` takes the answers by their position, as 0.4.0 did.
-- **Values that were changed without a word** throw now: a negative size, a
-  text with half of a surrogate pair, an identifier with a NUL character.
-- **A program that a server sends requests to** (`Client.serve`, `Listener`).
-  A batch stops at the first request that fails, unless it says *Continue*,
-  and a message with a critical *Message Extension* is refused.
-- **The `timeout`** bounds the whole TLS handshake, not each read and write of
-  it.
-
-### Any other
 
 The changelog says what each release changed or removed, and how to move.
 

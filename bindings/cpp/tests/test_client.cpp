@@ -49,6 +49,7 @@ struct Carriage {
     int to_come{0};
     int replies{0};
     bool broken{false};
+    std::size_t largest{0};
 };
 
 const TlsDetails kOver{"TLSv1.3", std::nullopt, "X25519MLKEM768"};
@@ -92,7 +93,50 @@ struct Whole : Written, Responder {
         KMIP_CHECK(!rewritten(response, carriage->encoding, Encoding::Ttlv).empty());
         ++carriage->replies;
     }
+    std::size_t max_message_size() const override { return carriage->largest; }
     bool asked = false;
+};
+
+/// One that sends nothing while it is down, and says so.
+struct Tunnel {
+    bool down{true};
+    bool closed{false};
+    std::optional<TlsDetails> agreed{};
+    std::optional<std::chrono::milliseconds> limit{};
+
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) const {
+        if (down) {
+            throw LibraryError(ErrorKind::Configuration, "the tunnel is not up yet");
+        }
+        return respond(Handler{}, request).response;
+    }
+};
+
+struct Through : CustomTransport {
+    explicit Through(Tunnel& of) : tunnel(of) {}
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+        return tunnel.exchange(request);
+    }
+    std::optional<TlsDetails> tls_details() const override { return tunnel.agreed; }
+    void close() noexcept override { tunnel.closed = true; }
+    Tunnel& tunnel;
+};
+
+struct ThroughAsync : AsyncTransport {
+    explicit ThroughAsync(Tunnel& of) : tunnel(of) {}
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        if (later && tunnel.down) {
+            reply.fail_unsent("the tunnel is not up yet");
+            return;
+        }
+        later = true;
+        reply.set(tunnel.exchange(request));
+    }
+    std::optional<TlsDetails> tls_details() const override { return tunnel.agreed; }
+    void limit_next_exchange(std::chrono::milliseconds timeout) override { tunnel.limit = timeout; }
+    void close() noexcept override { tunnel.closed = true; }
+    Tunnel& tunnel;
+    bool later{false};
 };
 
 struct WrittenAsync : AsyncTransport {
@@ -115,7 +159,7 @@ void a_transport_in(Encoding encoding, std::uint8_t first) {
     CallOptions limited{};
     limited.exchange_timeout = std::chrono::milliseconds(1500);
     {
-        auto client = Client::over(std::make_unique<Written>(carriage));
+        auto client = Client::over(std::make_unique<Written>(carriage), Version::V2_1);
         (void)client.query(query_operations());
         KMIP_CHECK_EQ(static_cast<int>(carriage->last.at(0)), static_cast<int>(first));
         KMIP_CHECK(is_over_tls(client.tls_details()));
@@ -126,7 +170,7 @@ void a_transport_in(Encoding encoding, std::uint8_t first) {
             [&] { (void)client.serve(Handler{}); }, ErrorKind::Configuration);
     }
     {
-        auto client = Client::over(std::make_unique<Whole>(carriage));
+        auto client = Client::over(std::make_unique<Whole>(carriage), Version::V2_1);
         (void)client.send(query_operations(), limited);
         limited.exchange_timeout = std::chrono::milliseconds(-1);
         (void)client.send(query_operations(), limited);
@@ -139,13 +183,24 @@ void a_transport_in(Encoding encoding, std::uint8_t first) {
     {
         carriage->broken = true;
         carriage->to_come = 1;
-        auto client = Client::over(std::make_unique<Whole>(carriage));
+        auto client = Client::over(std::make_unique<Whole>(carriage), Version::V2_1);
         const auto down = error_of<ConnectionError>(
             [&] { (void)client.serve(Handler{}); }, ErrorKind::Connection);
         KMIP_CHECK(std::string(down.what()).find("the tunnel is down") != std::string::npos);
     }
+    {
+        // Larger than its Responder may give.
+        carriage->broken = false;
+        carriage->largest = 40;
+        carriage->to_come = 1;
+        carriage->replies = 0;
+        auto client = Client::over(std::make_unique<Whole>(carriage));
+        (void)error_of<InvalidResponseError>(
+            [&] { (void)client.serve(Handler{}); }, ErrorKind::InvalidResponse);
+        KMIP_CHECK_EQ(carriage->replies, 0);
+    }
     carriage->last.clear();
-    auto pool = AsyncPool::over(std::make_unique<WrittenAsync>(carriage));
+    auto pool = AsyncPool::over(std::make_unique<WrittenAsync>(carriage), Version::V2_1);
     (void)pool.query(query_operations()).get();
     KMIP_CHECK_EQ(static_cast<int>(carriage->last.at(0)), static_cast<int>(first));
     KMIP_CHECK(is_over_tls(pool.tls_details()));
@@ -161,6 +216,47 @@ int main() {
             a_transport_in(Encoding::Ttlv, 0x42);
             a_transport_in(Encoding::Json, '{');
             a_transport_in(Encoding::Xml, '<');
+        }},
+        {"a_transport_that_sent_nothing_is_kept", [] {
+            const auto unsent = [](const std::function<void()>& call) {
+                const auto why = error_of<ConfigurationError>(call, ErrorKind::Configuration);
+                KMIP_CHECK(why.nothing_was_sent());
+                KMIP_CHECK(
+                    std::string(why.what()).find("the tunnel is not up yet") != std::string::npos);
+            };
+            {
+                Tunnel tunnel;
+                auto client = Client::over(std::make_unique<Through>(tunnel), Version::V2_1);
+                unsent([&] { (void)client.query(query_operations()); });
+                KMIP_CHECK(!tunnel.closed);
+                tunnel.down = false;
+                (void)client.query(query_operations());
+                // Asked each time what TLS agreed on.
+                KMIP_CHECK(!client.tls_details());
+                tunnel.agreed = kOver;
+                KMIP_CHECK(client.tls_details()->version == kOver.version);
+            }
+            Tunnel tunnel;
+            auto pool = AsyncPool::over(std::make_unique<ThroughAsync>(tunnel), Version::V2_1);
+            // Thrown, and said with the reply.
+            unsent([&] { (void)pool.query(query_operations()).get(); });
+            unsent([&] { (void)pool.query(query_operations()).get(); });
+            KMIP_CHECK(!tunnel.closed);
+            tunnel.down = false;
+            (void)pool.query(query_operations()).get();
+            KMIP_CHECK(!pool.tls_details());
+            tunnel.agreed = kOver;
+            KMIP_CHECK(pool.tls_details()->version == kOver.version);
+            KMIP_CHECK(!tunnel.limit);
+            CallOptions limited{};
+            limited.exchange_timeout = std::chrono::milliseconds(1500);
+            (void)pool.send(query_operations(), limited).get();
+            KMIP_CHECK(tunnel.limit == std::chrono::milliseconds(1500));
+        }},
+        {"the_version_is_told_after_closing_too", [&] {
+            auto client = Client::connect(server.tls_options());
+            client.close();
+            KMIP_CHECK_EQ(client.version(), Version::V2_1);
         }},
         {"tls_lifecycle_and_operations", [&] {
             auto client = Client::connect(server.tls_options());
@@ -203,7 +299,10 @@ int main() {
         }},
         {"https_kmip30_all_encodings", [&] {
             for (Encoding enc : {Encoding::Ttlv, Encoding::Json, Encoding::Xml}) {
-                auto client = Client::connect(server.https_options(enc));
+                auto options = server.https_options(enc);
+                options.https = false;
+                options.https_path = "/kmip"; // It turns `https` on.
+                auto client = Client::connect(options);
                 KMIP_CHECK_EQ(client.version(), Version::V3_0);
 
                 QueryRequest q{};
@@ -271,7 +370,7 @@ int main() {
             KMIP_CHECK(attrs.attributes.state().has_value());
             KMIP_CHECK_EQ(*attrs.attributes.state(), spec::State::Active);
 
-            client.retire(created.unique_identifier.text);
+            client.retire(created.unique_identifier.text, no_longer_used());
         }},
         {"an_ephemeral_request_keeps_its_data_on_the_server", [&] {
             auto client = Client::connect(server.tls_options());
@@ -289,9 +388,6 @@ int main() {
             auto encrypted = batch.add(
                 client.encrypt(fresh, OperationData::output_of(spec::Data::Decrypt)).request());
             batch.ephemeral(decrypted);
-            (void)error_of<InvalidArgumentError>(
-                [&] { batch.ephemeral(Receipt<DecryptResponse>(5)); },
-                ErrorKind::InvalidArgument);
             const auto results = batch.send();
             KMIP_CHECK(!results.get(decrypted).data.has_value());
             const Secret again = results.get(encrypted).data.value();
@@ -299,7 +395,14 @@ int main() {
                            .send()
                            .data.value()
                            .constant_time_equals(secret));
-            (void)error_of<ClosedError>([&] { batch.ephemeral(decrypted); }); // sent already
+            // It is sent once.
+            const auto spent = [&](auto&& again) {
+                const auto error = error_of<InvalidRequestError>(again, ErrorKind::InvalidRequest);
+                KMIP_CHECK(error.nothing_was_sent());
+            };
+            spent([&] { batch.ephemeral(decrypted); });
+            spent([&] { (void)batch.add(client.get(old).request()); });
+            spent([&] { (void)batch.send(); });
             // The place of a request in one batch is not its place in another.
             auto another = client.batch();
             const auto first = another.add(client.decrypt(old, stored.span()).request());
@@ -308,17 +411,19 @@ int main() {
             (void)error_of<InvalidArgumentError>([&] { (void)its.get(decrypted); });
             (void)error_of<InvalidArgumentError>([&] { (void)results.get(first); });
             KMIP_CHECK(its.get(first).data.has_value());
-            // One made of an index alone is of any, as it was.
-            KMIP_CHECK(its.get(Receipt<DecryptResponse>(0)).data.has_value());
 
-            // The same from a pool.
+            // The same from a pool. One of which nothing was sent stays as it was.
             auto pool = AsyncPool::open(server.tls_options(), 1);
             auto later = pool.batch();
+            (void)error_of<InvalidRequestError>([&] { (void)later.send_async().get(); }, ErrorKind::InvalidRequest);
+            DeactivateRequest newer;
+            newer.unique_identifier = old;
+            (void)error_of<InvalidRequestError>([&] { (void)later.add(newer); }, ErrorKind::InvalidRequest);
             auto opened = later.add(client.decrypt(old, stored.span()).request());
             later.ephemeral(opened);
             KMIP_CHECK(!later.send_async().get().get(opened).data.has_value());
-            (void)client.retire(old.text);
-            (void)client.retire(fresh.text);
+            (void)client.retire(old.text, no_longer_used());
+            (void)client.retire(fresh.text, no_longer_used());
         }},
         {"tls_offers_the_groups_given_and_says_what_it_agreed_on", [&] {
             auto options = server.tls_options();
@@ -336,13 +441,13 @@ int main() {
             options.groups = "NO-SUCH-GROUP";
             (void)error_of<ConfigurationError>(
                 [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
-            KMIP_CHECK(!Client::over(std::make_unique<LoopBack>()).tls_details().has_value());
+            KMIP_CHECK(!Client::over(std::make_unique<LoopBack>(), Version::V2_1).tls_details().has_value());
         }},
         {"a_pool_checks_a_request_without_a_connection", [&] {
             // Nobody listens there.
             ClientOptions options;
             options.host = "localhost";
-            options.port = 1;
+            options.port = std::uint16_t{1};
             options.versions = {Version::V2_0, Version::V2_1};
             int asked = 0;
             options.request_hook = [&](const Item&) {
@@ -366,6 +471,82 @@ int main() {
                 refused = true;
             }
             KMIP_CHECK(refused);
+        }},
+        {"common_revocation_lists_from_text", [&] {
+            auto options = server.tls_options();
+            options.crl_pem = read_file_bytes(server.dir / "ca.crl");
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.crl_file = (server.dir / "ca.crl").string();
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.crl_file.reset();
+            options.crl_pem = read_file_bytes(server.dir / "revoked.crl");
+            const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+            KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
+        }},
+        {"common_tls_checked_without_connecting", [&] {
+            const std::string none = (server.dir / "no-such-file").string();
+            const std::string encrypted = (server.dir / "client-encrypted.key").string();
+            const auto wrong = [&](const char* setting, const std::function<void(ClientOptions&)>& change) {
+                auto options = server.tls_options();
+                change(options);
+                const auto found =
+                    error_of<ConfigurationError>([&] { options.check_tls(); }, ErrorKind::Configuration);
+                KMIP_CHECK_EQ(found.values()->setting, std::string(setting));
+                KMIP_CHECK(std::string(found.what()).find("hunter2") == std::string::npos);
+                // And so does connecting.
+                const auto refused = error_of<ConfigurationError>(
+                    [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
+                KMIP_CHECK_EQ(std::string(refused.what()), std::string(found.what()));
+                KMIP_CHECK_EQ(refused.values()->setting, std::string(setting));
+            };
+            wrong("ca_file", [&](auto& o) { o.ca_file = none; });
+            wrong("certificate_file", [&](auto& o) { o.certificate_file = none; });
+            wrong("key_file", [&](auto& o) { o.key_file = (server.dir / "server.key").string(); });
+            wrong("key_passphrase", [&](auto& o) { o.key_file = encrypted; });
+            wrong("key_passphrase", [&](auto& o) {
+                o.key_file = encrypted;
+                o.key_passphrase = Secret("hunter2");
+            });
+            wrong("cipher_list", [&](auto& o) { o.cipher_list = "NO-SUCH-CIPHER"; });
+            wrong("groups", [&](auto& o) { o.groups = "NO-SUCH-GROUP"; });
+            wrong("maximum_tls_version", [&](auto& o) {
+                o.minimum_tls_version = TlsVersion::Tls1_3;
+                o.maximum_tls_version = TlsVersion::Tls1_2;
+            });
+            wrong("crl_file", [&](auto& o) { o.crl_file = none; });
+            wrong("crl_pem", [&](auto& o) { o.crl_pem.emplace(); });
+            // It needs no server, and what only the server can say is not an error.
+            ClientOptions good;
+            good.certificate_file = (server.dir / "client.pem").string();
+            good.key_file = encrypted;
+            good.key_passphrase = Secret("kmipkit test passphrase");
+            good.crl_file = (server.dir / "revoked.crl").string();
+            good.check_tls();
+        }},
+        {"the_signatures_accepted_and_the_revocation_lists", [&] {
+            // The key of the server is on P-256.
+            auto options = server.tls_options();
+            options.signature_algorithms = "ecdsa_secp256r1_sha256";
+            options.crl_file = (server.dir / "ca.crl").string();
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            KMIP_CHECK(AsyncPool::open(options, 1).tls_details().has_value());
+            options.crl_file = (server.dir / "revoked.crl").string();
+            const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+            KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
+            options.crl_file = "no-such.crl";
+            (void)error_of<ConfigurationError>(
+                [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
+            options.crl_file.reset();
+            options.signature_algorithms.reset();
+            options.ca_files = {(server.dir / "client.pem").string(), *options.ca_file};
+            options.ca_file.reset();
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.signature_algorithms = "rsa_pss_rsae_sha256";
+            (void)error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+            options.signature_algorithms = "ed25519:NO-SUCH-NAME";
+            const auto unknown = error_of<ConfigurationError>(
+                [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
+            KMIP_CHECK(std::string(unknown.what()).find("NO-SUCH-NAME") != std::string::npos);
         }},
         {"pool_threads_and_try_get", [&] {
             auto pool = Pool::open(server.tls_options(), 2);
@@ -515,7 +696,7 @@ int main() {
             handler.on_query = [&](const QueryRequest&, Version, QueryResponse&) {
                 attempt();
             };
-            auto client = Client::over(std::make_unique<LoopBack>(handler));
+            auto client = Client::over(std::make_unique<LoopBack>(handler), Version::V2_1);
             self = &client;
             client.set_trace([&](const TraceEvent&) { attempt(); });
             (void)client.query(query_operations());
@@ -526,7 +707,7 @@ int main() {
             KMIP_CHECK_EQ(refused, before + 1);
         }},
         {"empty_is_not_the_same_as_absent", [&] {
-            auto client = Client::over(std::make_unique<LoopBack>());
+            auto client = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
             EncryptRequest request{};
             request.data = OperationData{};
             request.iv_counter_nonce.emplace();
@@ -551,7 +732,7 @@ int main() {
                 client.destroy("").preview().find("UniqueIdentifier") != std::string::npos);
         }},
         {"what_a_call_says_is_what_is_sent", [&] {
-            auto client = Client::over(std::make_unique<LoopBack>());
+            auto client = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
             using spec::AsynchronousIndicator;
             for (const auto indicator :
                  {AsynchronousIndicator::Mandatory,
@@ -576,7 +757,7 @@ int main() {
 
             // The server is asked for the version.
             KMIP_CHECK_EQ(
-                Client::over(std::make_unique<LoopBack>(), std::nullopt).version(), Version::V3_0);
+                Client::over(std::make_unique<LoopBack>()).version(), Version::V3_0);
         }},
         {"durations_that_mean_nothing_are_refused", [&] {
             const auto refused = [](const ClientOptions& options) {
@@ -587,8 +768,24 @@ int main() {
             options.timeout = std::chrono::milliseconds(0);
             refused(options);
             options = server.tls_options();
-            options.retry = RetryPolicy{.delay = std::chrono::milliseconds(-1)};
+            for (const RetryPolicy& nothing :
+                 {RetryPolicy{.delay = std::chrono::milliseconds(-1)},
+                  RetryPolicy{.attempts = 1, .backoff = 0},
+                  RetryPolicy{.delay = std::chrono::milliseconds(1)}}) {
+                options.retry = nothing;
+                refused(options);
+            }
+            options = server.tls_options();
+            options.port = std::uint16_t{0};
             refused(options);
+            options = server.tls_options();
+            options.keep_unread_answer = -1;
+            refused(options);
+            // A file that could not be read is not one that was not given.
+            options = server.tls_options();
+            options.ca_pem.emplace();
+            (void)error_of<ConfigurationError>(
+                [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
 
             // Zero is a wait of the pool: none.
             options = server.tls_options();
@@ -596,12 +793,54 @@ int main() {
             auto pool = Pool::open(options, 1);
             auto lent = pool.get();
             const auto before = std::chrono::steady_clock::now();
-            (void)error_of<PoolTimeoutError>([&] { (void)pool.get(); }, ErrorKind::PoolTimeout);
+            const auto none =
+                error_of<PoolTimeoutError>([&] { (void)pool.get(); }, ErrorKind::PoolTimeout);
+            KMIP_CHECK(std::string(none.what()).find("after 0") != std::string::npos);
             KMIP_CHECK(std::chrono::steady_clock::now() - before < std::chrono::seconds(5));
+        }},
+        {"one_version_in_the_list_is_asked_for", [&] {
+            auto options = server.tls_options();
+            options.versions = {Version::V2_1};
+            KMIP_CHECK_EQ(Client::connect(options).version(), Version::V2_1);
+            // The echo server refuses Discover Versions.
+            options.port = server.echo_port;
+            options.encoding = Encoding::Json;
+            bool asked = false;
+            try {
+                (void)Client::connect(options);
+            } catch (const Error&) {
+                asked = true;
+            }
+            KMIP_CHECK(asked);
+            options.version = Version::V2_1;
+            KMIP_CHECK_EQ(Client::connect(options).version(), Version::V2_1);
+        }},
+        {"common_pool_sends_by_itself", [&] {
+            {
+                const auto pool = Pool::open(server.tls_options(), 1);
+                KMIP_CHECK(!pool.send(DiscoverVersionsRequest{}).protocol_versions.empty());
+                KMIP_CHECK(pool.idle() == 1 && pool.in_use() == 0);
+            }
+            auto options = server.tls_options(server.echo_port);
+            options.version = Version::V2_1;
+            options.encoding = Encoding::Json;
+            const auto pool = Pool::open(options, 1);
+            GetRequest request{};
+            request.unique_identifier = Id::of("a-key");
+            CallOptions call{};
+            call.client_correlation_value = "by-the-pool";
+            std::string echoed;
+            try {
+                (void)pool.send(request, call);
+            } catch (const ServerError& error) {
+                echoed = error.result_message();
+            }
+            KMIP_CHECK(echoed.find("by-the-pool") != std::string::npos);
+            KMIP_CHECK(pool.idle() == 1 && pool.in_use() == 0);
         }},
         {"the_settings_of_a_batch_add_up", [&] {
             auto options = server.tls_options(server.echo_port);
-            options.versions = {Version::V2_1};
+            options.version = Version::V2_1;
             options.encoding = Encoding::Json;
             auto client = Client::connect(options);
             auto batch = client.batch();
@@ -635,6 +874,7 @@ int main() {
 
             auto pool = Pool::open(server.tls_options(), 1);
             auto lent = pool.get();
+            const auto version = lent.version();
             // Waits for the connection this thread has, which closing gives back.
             std::atomic<int> refused{0};
             std::vector<std::thread> wait;
@@ -654,7 +894,8 @@ int main() {
             }
             KMIP_CHECK_EQ(refused.load(), 3);
             KMIP_CHECK(!lent.is_open() && !pool.is_open());
-            (void)error_of<ClosedError>([&] { (void)lent.version(); });
+            KMIP_CHECK_EQ(lent.version(), version);
+            (void)error_of<ClosedError>([&] { (void)lent.batch(); });
             (void)error_of<ClosedError>([&] { (void)pool.get(); });
             (void)error_of<LibraryError>([&] { (void)pool.get(); }); // what it was before 1.4.0
             pool.close();

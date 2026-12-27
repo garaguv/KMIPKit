@@ -21,6 +21,11 @@ public final class Fail extends Exception {
         return new Fail(Outcome.wrong(what));
     }
 
+    /** The check cannot be done, and why: no failure. */
+    public static Fail notRun(String why) {
+        return new Fail(Outcome.notRun(why));
+    }
+
     /**
      * The server refused {@code step} with this Result Reason (0: none) and
      * Result Message (may be null), for the checks that read the response

@@ -78,7 +78,7 @@ from . import transfer as transfer  # isort: skip
 from ._core import Call, DataSource, HeaderFields, Id, Receipt, Request, Response, Settings
 from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level
-from .aio import AsyncPool, AsyncTransport
+from .aio import AsyncClient, AsyncPool, AsyncTransport
 from .attributes import Attributes
 from .batch import Batch, BatchResults
 from .blind_index import BlindIndex
@@ -131,12 +131,17 @@ from .errors import (
     UnreadAnswer,
 )
 from .item import (
+    FipsState,
     Item,
     Naming,
+    VendorAttributeName,
     VendorEntry,
     abi_version,
+    fips_state,
     library_path,
     library_version,
+    load_vendor,
+    load_vendor_text,
     mask_describe,
     openssl_version,
     status_name,
@@ -187,10 +192,11 @@ from .structures import (
 #: The version of the package, released as `python-vX.Y.Z`: the `version` of
 #: pyproject.toml (`cargo xtask check` holds them equal). The C library has
 #: its own (`library_version()`); what must match is its ABI (`abi_version()`).
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 __all__ = [
     "TRACE",
+    "AsyncClient",
     "AsyncPool",
     "AsyncTransport",
     "Attributes",
@@ -212,6 +218,7 @@ __all__ = [
     "ErrorValues",
     "Event",
     "Fill",
+    "FipsState",
     "Handler",
     "HeaderFields",
     "HttpError",
@@ -277,15 +284,19 @@ __all__ = [
     "Transport",
     "UnreadAnswer",
     "Vendor",
+    "VendorAttributeName",
     "VendorEntry",
     "Verdict",
     "abi_version",
     "disable_logging",
     "enable_logging",
+    "fips_state",
     "jwk_set",
     "library_path",
     "library_version",
     "load_library",
+    "load_vendor",
+    "load_vendor_text",
     "logging_level",
     "mask_describe",
     "message_length",

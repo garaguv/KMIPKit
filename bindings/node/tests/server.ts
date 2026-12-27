@@ -27,17 +27,17 @@ export function built(name: string, crate: string, variable: string): string {
   return file;
 }
 
-/** Gives `use` a copy of `library` without its function `name`, as an older one is: its name is
+/** Gives `use` a copy of `library` without its function `name`, as a build of less is: its name is
  * another in the table of names. */
 export function without(library: string, name: string, use: (file: string) => void): void {
-  const folder = mkdtempSync(join(dirname(library), 'older-'));
+  const folder = mkdtempSync(join(dirname(library), 'less-'));
   try {
-    const older = readFileSync(library);
+    const bytes = readFileSync(library);
     const entry = Buffer.from(`\0${name}\0`);
-    for (let at = older.indexOf(entry); at >= 0; at = older.indexOf(entry, at + 1))
-      older[at + 1] = 0x4b;
+    for (let at = bytes.indexOf(entry); at >= 0; at = bytes.indexOf(entry, at + 1))
+      bytes[at + 1] = 0x4b;
     const file = join(folder, basename(library));
-    writeFileSync(file, older);
+    writeFileSync(file, bytes);
     use(file);
   } finally {
     rmSync(folder, { recursive: true });

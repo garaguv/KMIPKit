@@ -23,6 +23,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  * @param rawXml the response message as it arrived, if it was XML; null otherwise
  * @param extensions the fields with a vendor's tag
  * @param unreadAttributes the attributes the library could not read (see {@code unreadableAttributes})
+ * @param messageExtensions the Message Extensions of the answer that are not critical
  */
 @SuppressWarnings("unused")
 public record LocateResponse(
@@ -32,7 +33,8 @@ public record LocateResponse(
         byte[] rawJson,
         byte[] rawXml,
         List<Item> extensions,
-        List<Item> unreadAttributes) implements Response {
+        List<Item> unreadAttributes,
+        List<io.github.kmipkit.types.MessageExtension> messageExtensions) implements Response {
 
     /** The layout of {@code kmip_locate_response}. */
     static final StructLayout LAYOUT = Layouts.struct("kmip_locate_response",
@@ -44,7 +46,8 @@ public record LocateResponse(
         Structs.KMIP_BYTES.withName("raw_json"),
         Structs.KMIP_BYTES.withName("raw_xml"),
         Structs.KMIP_ITEM_LIST.withName("extensions"),
-        Structs.KMIP_ITEM_LIST.withName("unread_attributes"));
+        Structs.KMIP_ITEM_LIST.withName("unread_attributes"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     private static final long LOCATED_ITEMS = Layouts.offset(LAYOUT, "located_items");
     private static final long UNIQUE_IDENTIFIERS = Layouts.offset(LAYOUT, "unique_identifiers");
@@ -54,26 +57,31 @@ public record LocateResponse(
     private static final long RAW_XML = Layouts.offset(LAYOUT, "raw_xml");
     private static final long EXTENSIONS = Layouts.offset(LAYOUT, "extensions");
     private static final long UNREAD_ATTRIBUTES = Layouts.offset(LAYOUT, "unread_attributes");
+    private static final long MESSAGE_EXTENSIONS = Layouts.offset(LAYOUT, "message_extensions");
 
     /**
      * Makes the lists it is given its own: none can be changed afterwards.
-     * {@code extensions} and {@code unreadAttributes} are empty when absent.
+     * {@code extensions}, {@code unreadAttributes} and {@code messageExtensions} are empty when absent.
      */
     public LocateResponse {
         uniqueIdentifiers = Show.copy(uniqueIdentifiers);
         extensions = Show.list(extensions);
         unreadAttributes = Show.list(unreadAttributes);
+        messageExtensions = Show.list(messageExtensions);
     }
 
     /**
      * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
      *
      * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
      * @return the response the server would have given at once
-     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
      */
-    public static LocateResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.LOCATE, LAYOUT, LocateResponse::read);
+    public static LocateResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.LOCATE, version, LAYOUT, LocateResponse::read);
     }
 
     /** Reads the C structure the library filled. */
@@ -85,7 +93,8 @@ public record LocateResponse(
             Read.bytes(structure, RAW_JSON),
             Read.bytes(structure, RAW_XML),
             Read.items(structure, EXTENSIONS),
-            Read.items(structure, UNREAD_ATTRIBUTES));
+            Read.items(structure, UNREAD_ATTRIBUTES),
+            Read.messageExtensions(structure, MESSAGE_EXTENSIONS));
     }
 
     /**
@@ -105,7 +114,7 @@ public record LocateResponse(
      * @return a new response
      */
     public LocateResponse withLocatedItems(Integer value) {
-        return new LocateResponse(value, uniqueIdentifiers, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new LocateResponse(value, uniqueIdentifiers, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -115,7 +124,7 @@ public record LocateResponse(
      * @return a new response
      */
     public LocateResponse withUniqueIdentifiers(List<Id> value) {
-        return new LocateResponse(locatedItems, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new LocateResponse(locatedItems, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override
@@ -127,12 +136,13 @@ public record LocateResponse(
             && Show.same(rawJson, that.rawJson)
             && Show.same(rawXml, that.rawXml)
             && Show.same(extensions, that.extensions)
-            && Show.same(unreadAttributes, that.unreadAttributes);
+            && Show.same(unreadAttributes, that.unreadAttributes)
+            && Show.same(messageExtensions, that.messageExtensions);
     }
 
     @Override
     public int hashCode() {
-        return Show.hash(locatedItems, uniqueIdentifiers, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return Show.hash(locatedItems, uniqueIdentifiers, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override

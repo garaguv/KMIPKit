@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
@@ -176,6 +177,14 @@ internal sealed unsafe class MarshalArena : IDisposable
         };
     }
 
+    /// <summary>The C identifier of <paramref name="id"/>, for the functions that are not requests.</summary>
+    internal nint IdPointer(Id id, string field)
+    {
+        var pointer = AllocArray<KmipId>(1);
+        *pointer = WriteId(id, field);
+        return (nint)pointer;
+    }
+
     internal KmipIdList WriteIds(IReadOnlyList<Id>? list, string field)
     {
         if (list is null)
@@ -222,6 +231,9 @@ internal sealed unsafe class MarshalArena : IDisposable
         _items.Add(ptr);
         return ptr;
     }
+
+    internal KmipItemList WriteMessageExtensions(IReadOnlyList<Types.MessageExtension> extensions) =>
+        WriteItems(extensions.Select(each => each.ToItem()).ToList());
 
     internal KmipItemList WriteItems(IReadOnlyList<Item>? list)
     {
@@ -353,9 +365,11 @@ internal sealed unsafe class MarshalArena : IDisposable
         var ptr = (KmipRetry*)Alloc((nuint)sizeof(KmipRetry));
         ptr->Size = (nuint)sizeof(KmipRetry);
         ptr->Attempts = retry.Attempts;
-        ptr->DelayMs = retry.DelayMs;
-        ptr->Backoff = retry.Backoff;
-        ptr->MaxDelayMs = retry.MaxDelayMs;
+        // 0 is the default for the longest wait there: with a zero, no first wait, and so none.
+        ptr->DelayMs = retry.MaxDelayMs is 0 ? 0 : retry.DelayMs;
+        // Without attempts it says nothing, unless the program did: that is refused.
+        ptr->Backoff = retry.Attempts == 0 && retry.Backoff == 2 ? 0 : retry.Backoff;
+        ptr->MaxDelayMs = retry.MaxDelayMs is { } longest ? Math.Max(1, longest) : 0;
         ptr->Also = WriteUIntList(retry.Also);
         return (nint)ptr;
     }
@@ -437,6 +451,10 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->ExchangeTimeoutMs = call.ExchangeTimeoutMs;
         ptr->ClientCorrelationValue = WriteText(call.ClientCorrelationValue, "Call.ClientCorrelationValue");
         ptr->HeaderFields = WriteHeaderFields(call.HeaderFields);
+        if (call.MessageExtensions is not null)
+        {
+            ptr->MessageExtensions = WriteMessageExtensions(call.MessageExtensions);
+        }
         return (nint)ptr;
     }
 

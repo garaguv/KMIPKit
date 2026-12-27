@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 /**
  * What a central server knows, read from the JSON of {@link CentralServer#status} or of its {@code status.json}
- * ({@link #of}). From 1.4.0 on, with {@code kmipkit_agility_c} 1.3.0.
+ * ({@link #of}). From 1.4.0 on.
  *
  * @param policies each policy published, by name
  * @param clients each program that listens or listened, and each refused

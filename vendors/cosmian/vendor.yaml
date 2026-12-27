@@ -1,0 +1,208 @@
+# What Cosmian KMS adds to KMIP. The format is vendors/README.md;
+# `cargo xtask codegen` builds it into the library as
+# `kmipkit::vendors::cosmian`.
+product: Cosmian KMS
+source: https://github.com/Cosmian/kms
+# Read in its sources at this tag; no older version was checked.
+since: "5.30.0"
+since_is: verified
+
+tags:
+  source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0
+  rows:
+    - value: "540001"
+      name: Certificate Attributes
+      wire_name: CertificateAttributes
+      type: Structure
+      note: sent to a 5.30.0 server
+
+enumerations:
+  Block Cipher Mode:
+    source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0
+    rows:
+      - value: "80000002"
+        name: GCM-SIV
+        wire_name: GCMSIV
+        note: sent to a 5.30.0 server
+      - value: "8000000D"
+        name: Legacy NIST Key Wrap
+        wire_name: LegacyNISTKeyWrap
+  Certificate Type:
+    source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0
+    rows:
+      - value: "80000001"
+        name: "PKCS#7"
+        wire_name: PKCS7
+  Cryptographic Algorithm:
+    source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0
+    rows:
+      - value: "88800001"
+        name: FPE-FF1
+        wire_name: FPE_FF1
+      - value: "88800003"
+        name: Configurable KEM
+        wire_name: ConfigurableKEM
+      - value: "88800004"
+        name: Covercrypt
+        wire_name: CoverCrypt
+      - value: "88800005"
+        name: Covercrypt Bulk
+        wire_name: CoverCryptBulk
+      - value: "88800006"
+        name: X25519 ML-KEM-768
+        note: "no name here: the product's (X25519MLKEM768) is the one KMIP 3.0 gives to 0000005C"
+      - value: "88800007"
+        name: X448 ML-KEM-1024
+        wire_name: X448MLKEM1024
+  Key Format Type:
+    source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0
+    rows:
+      - value: "88800001"
+        name: "PKCS#12 Legacy"
+        wire_name: Pkcs12Legacy
+        note: non-FIPS builds only
+      - value: "88800002"
+        name: "PKCS#7"
+        wire_name: PKCS7
+      - value: "88800003"
+        name: Configurable KEM Secret Key
+        wire_name: ConfigurableKEMSecretKey
+      - value: "88800004"
+        name: Configurable KEM Public Key
+        wire_name: ConfigurableKEMPublicKey
+      - value: "88800005"
+        name: Enclave EC Key Pair
+        wire_name: EnclaveECKeyPair
+      - value: "88800006"
+        name: Enclave EC Shared Key
+        wire_name: EnclaveECSharedKey
+      - value: "88800007"
+        name: OpenPGP Secret Key
+        wire_name: OpenPgpSecretKey
+        note: received from a 5.30.0 server
+      - value: "88800008"
+        name: OpenPGP Public Key
+        wire_name: OpenPgpPublicKey
+      - value: "8880000C"
+        name: Covercrypt Secret Key
+        wire_name: CoverCryptSecretKey
+      - value: "8880000D"
+        name: Covercrypt Public Key
+        wire_name: CoverCryptPublicKey
+  Opaque Data Type:
+    source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0
+    rows:
+      - value: "80000001"
+        name: Unknown
+        wire_name: Unknown
+      - value: "80123456"
+        name: Vendor
+        wire_name: Vendor
+  Recommended Curve:
+    source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0
+    rows:
+      - value: "80000001"
+        name: Curve Ed25519
+        wire_name: CURVEED25519
+        note: received from a 5.30.0 server
+      - value: "80000002"
+        name: Curve Ed448
+        wire_name: CURVEED448
+        note: received from a 5.30.0 server
+  Revocation Reason Code:
+    source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0
+    rows:
+      - value: "80000001"
+        name: Certificate Hold
+        note: "no name here: the product's (CertificateHold) is the one KMIP 3.0 gives to 00000008"
+      - value: "80000002"
+        name: Remove From CRL
+        note: "no name here: the product's (RemoveFromCRL) is the one KMIP 3.0 gives to 00000009"
+      - value: "80000003"
+        name: AA Compromise
+        wire_name: AaCompromise
+
+attributes:
+  # The server's default; it can be given another (KMS_VENDOR_IDENTIFICATION).
+  vendor_identification: cosmian
+  rows:
+    - attribute_name: tag
+      name: Tag
+      type: Text String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/tagging.rs at tag 5.30.0
+      note: "A JSON array of texts; Get Attributes gives it only when it is asked for"
+    - attribute_name: x509-extension
+      name: X509 Extension
+      type: Byte String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/mod.rs and certificates.rs at tag 5.30.0
+      note: "For Certify: a configuration file of OpenSSL with a section v3_ca"
+    - attribute_name: requested_validity_days
+      name: Requested Validity Days
+      type: Integer
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/certificates.rs at tag 5.30.0
+      note: "For Certify"
+    - attribute_name: wrapping_key_id
+      name: Wrapping Key ID
+      type: Text String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/wrap_on_create.rs at tag 5.30.0
+      note: "The key that wraps the new object"
+    - attribute_name: pgp-user-id
+      name: PGP User ID
+      type: Text String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/mod.rs and requests/create.rs at tag 5.30.0
+      note: "For Create Key Pair; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_access_structure
+      name: Covercrypt Access Structure
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Create Key Pair: JSON; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_access_policy
+      name: Covercrypt Access Policy
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Create: the policy as UTF-8 text; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_attributes
+      name: Covercrypt Attributes
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Locate: a JSON array of texts; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_rekey_action
+      name: Covercrypt Rekey Action
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Re-key Key Pair: JSON; not in the FIPS builds of the server"
+    - attribute_name: x-cosmian-crypto-officer-ceremony
+      name: Crypto Officer Ceremony
+      type: Text String
+      client: sets
+      source: crate/server/src/core/operations/create_split_key.rs at tag 5.30.0
+      note: "For Create Split Key: the text true; its vendor is always cosmian"
+    - attribute_name: x-cosmian-split-key-source
+      name: Split Key Source
+      type: Text String
+      client: reads
+      source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0
+      note: "On each share; its vendor is always cosmian"
+    - attribute_name: x-cosmian-share-wrapping-key
+      name: Share Wrapping Key
+      type: Text String
+      client: reads
+      source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0
+      note: "On each share; its vendor is always cosmian"
+    - attribute_name: hsm-label
+      name: HSM Label
+      type: Text String
+      client: reads
+      since: "5.31.0"
+      since_is: introduced
+      source: crate/kmip/src/kmip_2_1/extra/mod.rs and crate/interfaces/src/hsm/hsm_store.rs at tag 5.31.0
+      note: "On a key of an HSM"

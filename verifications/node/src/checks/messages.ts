@@ -13,7 +13,7 @@ import {
   ActivateRequest,
   AsynchronousIndicator,
   Attributes,
-  Batch,
+  type Batch,
   BatchErrorContinuationOption,
   BatchResults,
   CreateRequest,
@@ -158,10 +158,11 @@ async function exists(s: Session, identifier: string): Promise<boolean> {
 async function severalOperations(s: Session): Promise<boolean> {
   const firstName = s.newName();
   const secondName = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return false;
   }
-  const batch = new Batch();
+  const batch = client.batch();
   const firstReceipt = addCreate(batch, 256, firstName, kit.CIPHER_USAGE);
   const secondReceipt = addCreate(batch, 128, secondName, kit.CIPHER_USAGE);
   const queryReceipt = batch.add(
@@ -232,11 +233,12 @@ async function idPlaceholder(s: Session, argument: unknown): Promise<boolean> {
     return s.failNotInVersion('KMIP 3.0 requires the Unique Identifier');
   }
   const name = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return false;
   }
   const placeholder: Id | null = omitted ? null : Id.placeholder();
-  const batch = new Batch();
+  const batch = client.batch();
   const createdReceipt = addCreate(batch, 256, name, kit.CIPHER_USAGE);
   const activatedReceipt = batch.add(new ActivateRequest({ uniqueIdentifier: placeholder }));
   const gotReceipt = batch.add(new GetRequest({ uniqueIdentifier: placeholder }));
@@ -293,10 +295,11 @@ interface WithAFailure {
 async function sendWithAFailure(s: Session, option: number): Promise<WithAFailure | null> {
   const firstName = s.newName();
   const secondName = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return null;
   }
-  const batch = new Batch({ errorContinuation: option });
+  const batch = client.batch({ errorContinuation: option });
   const firstReceipt = addCreate(batch, 256, firstName, 0);
   const missingReceipt = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH_OBJECT }));
   const lastReceipt = addCreate(batch, 256, secondName, 0);
@@ -405,10 +408,11 @@ async function continueAfterAFailure(s: Session): Promise<boolean> {
 
 async function undo(s: Session): Promise<boolean> {
   const name = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return false;
   }
-  const batch = new Batch({ errorContinuation: BatchErrorContinuationOption.UNDO });
+  const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.UNDO });
   const createdReceipt = addCreate(batch, 256, name, 0);
   const missingReceipt = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH_OBJECT }));
   const results = await sendBatch(s, 'Batch', batch);
@@ -531,6 +535,56 @@ async function maximumResponseSize(s: Session): Promise<boolean> {
   );
 }
 
+/** The server logs it, which nobody sees from here: what is tried is that it is no obstacle. */
+async function clientCorrelationValue(s: Session): Promise<boolean> {
+  const answer = await s.go(
+    'Query',
+    new QueryRequest({ queryFunctions: [QueryFunction.QUERY_OPERATIONS] }),
+    { clientCorrelationValue: 'kmipkit-interop' },
+  );
+  return (
+    answer !== null &&
+    s.ensure((answer.operations ?? []).length > 0, 'the answer has no operations')
+  );
+}
+
+/**
+ * A Message Extension of a vendor that no server knows. If it is critical the server has to
+ * reject the whole message; if it is not, KMIP says that it may go on as if it were not there,
+ * and does not oblige it (2.1, 9.13).
+ */
+async function messageExtension(s: Session, critical: boolean): Promise<boolean> {
+  const client = await s.client();
+  if (client === null) return false;
+  const extension = {
+    vendorIdentification: 'kmipkit.interop',
+    criticalityIndicator: critical,
+    vendorExtension: [Item.text(0x54f001, 'kmipkit-interop')],
+  };
+  const request = new QueryRequest({ queryFunctions: [QueryFunction.QUERY_OPERATIONS] });
+  try {
+    await client.send(request, { messageExtensions: [extension] });
+  } catch (error) {
+    if (!(error instanceof KmipError)) throw error;
+    if (refused(error)) {
+      const reason = error.resultReason
+        ? s.enumName(Tag.RESULT_REASON, error.resultReason)
+        : 'no Result Reason';
+      s.note(`the server refused the message: ${reason}`);
+      return true;
+    }
+    if (error.isConnectionFailure) await s.reconnect();
+    return failAnswer(s, 'Query', error);
+  }
+  if (critical) {
+    return s.failWrong(
+      'the server did what was asked, and did not refuse a critical extension that it does not know',
+    );
+  }
+  s.note('the server passed over the extension');
+  return true;
+}
+
 // ---- The Asynchronous Indicator --------------------------------------------------
 async function asynchronousCreate(s: Session, indicator: AsynchronousIndicator): Promise<boolean> {
   const client = await s.client();
@@ -611,5 +665,30 @@ export async function run(s: Session): Promise<void> {
     'Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: ' +
       'it must be refused with Response Too Large',
     maximumResponseSize,
+  );
+  await s.check(
+    AREA,
+    'Client Correlation Value',
+    'on a Query',
+    'Query (Query Operations) with a Client Correlation Value',
+    clientCorrelationValue,
+  );
+  await s.check(
+    AREA,
+    'Message Extension',
+    'not critical',
+    'Query (Query Operations) with a Message Extension of an unknown vendor, which is ' +
+      'not critical: the server may pass over it',
+    messageExtension,
+    false,
+  );
+  await s.check(
+    AREA,
+    'Message Extension',
+    'critical',
+    'Query (Query Operations) with a Message Extension of an unknown vendor, which is ' +
+      'critical: the server must refuse the message',
+    messageExtension,
+    true,
   );
 }

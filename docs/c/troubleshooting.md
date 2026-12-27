@@ -30,7 +30,7 @@ library did before it failed, run the program again with `KMIPKIT_LOG=debug`
 | `cannot find -lkmipkit_c`, `undefined reference to 'kmip_send'` | [The linker does not find the library](#the-linker-does-not-find-the-library) |
 | `undefined reference to 'kmip_async_...'` or `'kmip_probe_...'` | [A library without the asynchronous pool or the probe](#a-library-without-the-asynchronous-pool-or-the-probe) |
 | `undefined reference to 'BIO_meth_new'`, `SSL_...`, `pthread_...` | [Linking the static library](#linking-the-static-library) |
-| `error while loading shared libraries: libkmipkit_c.so.1`, `Library not loaded`, `kmipkit_c.dll was not found` | [The program does not find the library when it starts](#the-program-does-not-find-the-library-when-it-starts) |
+| `error while loading shared libraries: libkmipkit_c.so.2`, `Library not loaded`, `kmipkit_c.dll was not found` | [The program does not find the library when it starts](#the-program-does-not-find-the-library-when-it-starts) |
 | `KMIP_STATUS_TLS`: `the certificate of the other end was not accepted` | [The server's certificate is not trusted](#the-servers-certificate-is-not-trusted), [The name in the certificate is not the host](#the-name-in-the-certificate-is-not-the-host) |
 | `KMIP_STATUS_CONNECTION`: `the other end closed the connection`, or `KMIP_STATUS_TLS` with an alert, right after connecting | [The server does not accept the client](#the-server-does-not-accept-the-client) |
 | `KMIP_STATUS_CONFIGURATION`: `cannot read the file ...`, `the private key cannot be read as PEM` | [The certificate or key files cannot be read](#the-certificate-or-key-files-cannot-be-read) |
@@ -125,10 +125,10 @@ lists them for the system it was installed on
 ### The program does not find the library when it starts
 
 ```text
-./program: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
-The `1` is the ABI the program was built for. The program was linked, and
+The `2` is the ABI the program was built for. The program was linked, and
 the system's loader does not look where the library is. `-Wl,-rpath,<directory>` when linking, `sudo ldconfig` after
 installing into a system prefix, or `LD_LIBRARY_PATH` when running; on
 macOS the message is `Library not loaded` and the variable is
@@ -319,8 +319,8 @@ nothing was sent: false
 ```
 
 Leave `versions` unset, or include one the server has. A server that does
-not answer *Discover Versions* at all is given one version, which the
-client then speaks without asking ([the KMIP version](connecting.md#the-kmip-version)).
+not answer *Discover Versions* at all is given the version, in
+`version`, which the client then speaks without asking ([the KMIP version](connecting.md#the-kmip-version)).
 How versions are agreed: [versioning.md](../versioning.md).
 
 ## Requests
@@ -363,7 +363,7 @@ it. What to do depends on why
 |---|---|
 | *Operation Not Supported* | The server does not have that operation. *Query* lists those it has ([what the server supports](connecting.md#what-the-server-supports)). |
 | *Item Not Found* | No object with that identifier, or one the client may not see. |
-| *Permission Denied* | The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. |
+| *Permission Denied* | The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. |
 | *Invalid Field*, *Invalid Message* | The server reads a field differently from the specification. The *Result Message* often says which; a [preview](diagnostics.md#checking-and-previewing-a-request) shows what was sent. |
 | *Wrong Key Lifecycle State* | The key is not *Active* (use) or is *Active* (destroy): revoke it first, or `kmip_retire`, which revokes it only if it is Active and then destroys it ([the life of a key](keys.md#the-life-of-a-key)). The hint says what each state allows. |
 | *Invalid Field*, "Certify from Subject: the subject name is not found" | Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)). The hint says so, and names the profile if the connection has none. |

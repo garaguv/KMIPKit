@@ -249,7 +249,11 @@ final class Upcalls {
                 body.run();
             } finally {
                 if (scope != null) {
-                    scope.close();
+                    try {
+                        scope.close();
+                    } catch (RuntimeException | Error ignored) {
+                        // As in now: what the body did is done.
+                    }
                 }
             }
         }
@@ -273,6 +277,11 @@ final class Upcalls {
         }
     }
 
+    /** Whether what a transport threw says that nothing was sent. */
+    private static boolean sentNothing(Throwable failure) {
+        return failure instanceof KmipException error && error.kind() == ErrorKind.CONFIGURATION;
+    }
+
     /** A transport of the caller ({@link Transport}). */
     static final class Transports {
         static final MemorySegment EXCHANGE =
@@ -283,6 +292,8 @@ final class Upcalls {
         static final MemorySegment RECEIVE =
             stub("receive", Native.KMIP_TRANSPORT_RECEIVE, Transports.class);
         static final MemorySegment REPLY = stub("reply", Native.KMIP_TRANSPORT_REPLY, Transports.class);
+        static final MemorySegment TLS_DETAILS =
+            stub("details", Native.KMIP_TRANSPORT_TLS_DETAILS, Transports.class);
 
         private Transports() {}
 
@@ -352,8 +363,19 @@ final class Upcalls {
             });
         }
 
+        static void details(MemorySegment user, MemorySegment details) {
+            guarded(() -> TlsDetails.give(((Transport) target(user)).tlsDetails(), details));
+        }
+
         private static void fail(MemorySegment reply, Throwable failure) {
-            fail(reply, failure.getMessage() != null ? failure.getMessage() : failure.toString());
+            String reason = failure.getMessage() != null ? failure.getMessage() : failure.toString();
+            if (sentNothing(failure)) {
+                try (Marshal marshal = new Marshal()) {
+                    Native.kmip_reply_fail_unsent(reply, marshal.cText(reason));
+                }
+            } else {
+                fail(reply, reason);
+            }
         }
 
         private static void fail(MemorySegment reply, String reason) {
@@ -377,12 +399,25 @@ final class Upcalls {
         static final MemorySegment EXCHANGE =
             stub("exchange", Native.KMIP_ASYNC_TRANSPORT_EXCHANGE, Carrier.class);
         static final MemorySegment CLOSE = stub("close", Native.KMIP_ASYNC_TRANSPORT_CLOSE, Carrier.class);
+        static final MemorySegment TLS_DETAILS =
+            stub("details", Native.KMIP_ASYNC_TRANSPORT_TLS_DETAILS, Carrier.class);
+        static final MemorySegment LIMIT =
+            stub("limit", Native.KMIP_ASYNC_TRANSPORT_LIMIT_NEXT_EXCHANGE, Carrier.class);
 
         private final AsyncTransport transport;
         private volatile Answer answer;
 
         Carrier(AsyncTransport transport) {
             this.transport = transport;
+        }
+
+        static void details(MemorySegment user, MemorySegment details) {
+            guarded(() -> TlsDetails.give(((Carrier) target(user)).transport.tlsDetails(), details));
+        }
+
+        static void limit(MemorySegment user, long milliseconds) {
+            guarded(() -> ((Carrier) target(user)).transport
+                .limitNextExchange(java.time.Duration.ofMillis(milliseconds)));
         }
 
         static void exchange(MemorySegment user, MemorySegment request, long length, MemorySegment reply) {
@@ -440,22 +475,21 @@ final class Upcalls {
         /** What a stage ended with. */
         void give(byte[] response, Throwable failure) {
             if (failure != null) {
-                give(null, () -> {
-                    Throwable cause = failure instanceof java.util.concurrent.CompletionException
-                        && failure.getCause() != null ? failure.getCause() : failure;
-                    return cause.getMessage() != null ? cause.getMessage() : cause.toString();
-                });
+                Throwable cause = failure instanceof java.util.concurrent.CompletionException
+                    && failure.getCause() != null ? failure.getCause() : failure;
+                give(null, sentNothing(cause),
+                    () -> cause.getMessage() != null ? cause.getMessage() : cause.toString());
             } else {
-                give(response, () -> "the stage of AsyncTransport.exchange gave null: it gives the response "
+                give(response, false, () -> "the stage of AsyncTransport.exchange gave null: it gives the response "
                     + "message, or fails to say there is none");
             }
         }
 
         void fail(String reason) {
-            give(null, () -> reason);
+            give(null, false, () -> reason);
         }
 
-        private void give(byte[] response, Supplier<String> reason) {
+        private void give(byte[] response, boolean unsent, Supplier<String> reason) {
             MemorySegment waiting = reply.getAndSet(null);
             if (waiting == null) {
                 return;
@@ -469,7 +503,11 @@ final class Upcalls {
                 } else {
                     MemorySegment text = marshal.cText(reason.get());
                     given = true;
-                    Native.kmip_async_reply_fail(waiting, text);
+                    if (unsent) {
+                        Native.kmip_async_reply_fail_unsent(waiting, text);
+                    } else {
+                        Native.kmip_async_reply_fail(waiting, text);
+                    }
                 }
             } finally {
                 java.util.Arrays.fill(message, (byte) 0);
@@ -486,8 +524,8 @@ final class Upcalls {
         static final MemorySegment NOTIFY = stub("notify", Native.KMIP_HANDLER_ON_NOTIFY, Handlers.class);
         static final MemorySegment QUERY = stub("query", Native.KMIP_HANDLER_ON_QUERY, Handlers.class);
         static final MemorySegment MESSAGE = stub("message", Native.KMIP_HANDLER_ON_MESSAGE, Handlers.class);
-        static final MemorySegment MESSAGE_EXTENSION =
-            stub("extension", Native.KMIP_HANDLER_ON_MESSAGE_EXTENSION, Handlers.class);
+        static final MemorySegment MESSAGE_EXTENSIONS =
+            stub("extensions", Native.KMIP_HANDLER_ON_MESSAGE_EXTENSIONS, Handlers.class);
 
         private Handlers() {}
 
@@ -504,10 +542,10 @@ final class Upcalls {
             return reason(() -> ((Handler.Session) target(user)).query(request, version, response, refusal));
         }
 
-        static int extension(MemorySegment user, int operation, MemorySegment extension, int version,
-                             MemorySegment answer, MemorySegment refusal) {
+        static int extensions(MemorySegment user, int operation, MemorySegment extensions, int version,
+                              MemorySegment answers, MemorySegment refusal) {
             return reason(() ->
-                ((Handler.Session) target(user)).extension(operation, extension, version, answer, refusal));
+                ((Handler.Session) target(user)).extensions(operation, extensions, version, answers, refusal));
         }
 
         static void message(MemorySegment user, int version) {

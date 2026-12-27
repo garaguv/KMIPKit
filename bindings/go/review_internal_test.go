@@ -4,6 +4,7 @@ package kmipkit
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -18,20 +19,10 @@ func TestAnswerAndEndOfContextTogether(t *testing.T) {
 		pending := &Pending{Done: make(chan *Pending, 1)}
 		written := false
 		pending.complete(func() { written = true })
-		err := wait(ended, pending)
+		err := new(AsyncPool).wait(ended, pending)
 		if written && err != nil {
 			t.Fatalf("attempt %d: the response was written and Send says %v", n, err)
 		}
-	}
-	// And an abandoned Pending is not written.
-	pending := &Pending{Done: make(chan *Pending, 1)}
-	if err := wait(ended, pending); err != context.Canceled {
-		t.Fatalf("abandoned: %v", err)
-	}
-	written := false
-	pending.complete(func() { written = true })
-	if written {
-		t.Fatal("an abandoned Pending was written")
 	}
 }
 
@@ -91,6 +82,82 @@ func TestACopyOfAPendingIsTheOriginal(t *testing.T) {
 	if <-cancelled {
 		t.Error("cancelled once it was answered")
 	}
+}
+
+// A call whose context ends says whether its
+// request had been sent.
+func TestACancelledCallSaysWhetherItWasSent(t *testing.T) {
+	transport := answersLater{make(chan struct{}, 1), make(chan struct{})}
+	pool, err := AsyncPoolOver(transport, Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	defer close(transport.answer)
+	message, err := Encode(Structure(TagRequestMessage, Structure(TagRequestHeader)), EncodingTTLV)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ask := func(ctx context.Context, failed chan error) {
+		_, err := pool.DiscoverVersions(ctx, &DiscoverVersionsRequest{})
+		failed <- err
+	}
+	says := func(err error, nothingWasSent bool, cause error) {
+		t.Helper()
+		var failure *Error
+		if !errors.As(err, &failure) || failure.Kind != StatusCancelled || failure.NothingWasSent != nothingWasSent || !errors.Is(err, cause) {
+			t.Errorf("%v, not cancelled with NothingWasSent %v", err, nothingWasSent)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	sent, waiting := make(chan error, 1), make(chan error, 1)
+	go ask(ctx, sent)
+	<-transport.asked
+	soon, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer stop()
+	ask(soon, waiting)
+	says(<-waiting, true, context.DeadlineExceeded)
+	unsent := func(ctx context.Context, cause error) {
+		t.Helper()
+		_, err := pool.Acquire(ctx)
+		says(err, true, cause)
+		_, err = pool.Exchange(ctx, message, nil)
+		says(err, true, cause)
+	}
+	unsent(soon, context.DeadlineExceeded)
+	later, stopLater := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer stopLater()
+	_, err = pool.Acquire(later)
+	says(err, true, context.DeadlineExceeded)
+	cancel()
+	says(<-sent, false, context.Canceled)
+	ask(ctx, waiting)
+	says(<-waiting, true, context.Canceled)
+	unsent(ctx, context.Canceled)
+	_, err = pool.WithContext(ctx).GoExchange(message, nil, nil)
+	says(err, true, context.Canceled)
+
+	// A client taken from the pool says it as its pool.
+	again := answersLater{make(chan struct{}, 1), make(chan struct{})}
+	other, err := AsyncPoolOver(again, Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	defer close(again.answer)
+	client, err := other.Acquire(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	during, end := context.WithCancel(context.Background())
+	go func() {
+		_, err := client.Exchange(during, message, nil)
+		sent <- err
+	}()
+	<-again.asked
+	end()
+	says(<-sent, false, context.Canceled)
 }
 
 // An identifier crosses as it is: an empty text is not none, there or back.

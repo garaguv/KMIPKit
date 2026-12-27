@@ -23,8 +23,10 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa, utils
 
 from . import _library
+from ._convert import id_pointer
+from ._core import Id
 from ._life import Uncopied, received, taken
-from ._values import BYTES, buffer, text
+from ._values import BYTES, buffer
 from .client import Pool
 from .constants import (
     CryptographicAlgorithm,
@@ -49,7 +51,7 @@ _SIGNS = {
 _DECRYPTS = {"sha1": HashingAlgorithm.SHA_1, **_SIGNS}
 
 
-def private_key(pool: Pool, private_key: str, public_key: str) -> _RSA | _EC | _Ed25519:
+def private_key(pool: Pool, private_key: str | Id, public_key: str | Id) -> _RSA | _EC | _Ed25519:
     """The pair of `private_key` and `public_key` (their *Unique Identifiers*),
     as the class of `cryptography` for keys of its kind: an `RSAPrivateKey`, an
     `EllipticCurvePrivateKey` or an `Ed25519PrivateKey`. Its `private_key_id` is the
@@ -68,8 +70,7 @@ def private_key(pool: Pool, private_key: str, public_key: str) -> _RSA | _EC | _
     key, and what is not RSA of 2048 bits or more, P-256, P-384, P-521 or Ed25519
     raise `kmipkit.ConfigurationError`.
 
-    Many threads use one at once, and there is nothing to close but the pool. With
-    a `kmipkit_c` older than 1.3.0 it raises `NotImplementedError`."""
+    Many threads use one at once, and there is nothing to close but the pool."""
     held = _Held(pool, private_key, public_key)
     public = serialization.load_der_public_key(held.public_key)
     if isinstance(public, rsa.RSAPublicKey):
@@ -91,13 +92,10 @@ def _no_material() -> NoReturn:
 class _Held(Uncopied):
     """The pair (`kmip_signing_key` in C) and its pool."""
 
-    def __init__(self, pool: Pool, private_key: str, public_key: str) -> None:
-        if not _library.has_release("1.3.0"):
-            raise NotImplementedError(
-                "the kmipkit_c library has no signing keys: it needs kmipkit_c 1.3.0 or later"
-            )
+    def __init__(self, pool: Pool, private_key: str | Id, public_key: str | Id) -> None:
         lib = _library.lib()
-        private, public = text(private_key, "private_key"), text(public_key, "public_key")
+        private = id_pointer(private_key, "private_key")
+        public = id_pointer(public_key, "public_key")
         error = c_void_p()
         with received(lib.kmip_signing_key_free) as out:
             with pool.get() as client, client._life.call() as c:
@@ -168,7 +166,7 @@ class _Remote:
     _held: _Held
 
     @property
-    def private_key_id(self) -> str:
+    def private_key_id(self) -> str | Id:
         """The *Unique Identifier* of the private key, as `private_key` was given it."""
         return self._held.private_key
 

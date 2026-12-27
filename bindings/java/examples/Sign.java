@@ -6,6 +6,7 @@ import io.github.kmipkit.SignResponse;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.HashingAlgorithm;
+import io.github.kmipkit.spec.MaskGenerator;
 import io.github.kmipkit.spec.PaddingMethod;
 import io.github.kmipkit.spec.ValidityIndicator;
 import java.nio.charset.StandardCharsets;
@@ -23,6 +24,9 @@ public final class Sign {
         return new CryptographicParameters()
             .paddingMethod(PaddingMethod.PSS)
             .hashingAlgorithm(HashingAlgorithm.SHA_256)
+            .saltLength(32) // that of the digest
+            .maskGenerator(MaskGenerator.MGF1)
+            .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
             .cryptographicAlgorithm(CryptographicAlgorithm.RSA)
             .item();
     }

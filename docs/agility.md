@@ -154,7 +154,7 @@ client of a pool, goes through the policy before it leaves.
 
 The default mode is Off ([decision 0036](decisions/0036-crypto-agility-a-package-of-its-own.md)),
 but making a guard asks for one all the same, so that a program says what
-it is for. In Python and Node.js it may be left out, and is then Enforce.
+it is for.
 What the policy does is logged under the target `kmipkit::agility`, which
 starts with `kmipkit` like [the library's own lines](configuration.md#the-librarys-logs),
 and given to a function of the program's, if it gives one. A rule that
@@ -215,7 +215,7 @@ so its text is not that of an object made through the hook.
 
 | Server | The default |
 |---|---|
-| Cosmian KMS 5.30.0 | Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](#the-same-examples-in-every-language) run against it every night ([`agility-examples.sh`](../verifications/cosmian/agility-examples.sh)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows: a program whose policy adds one with `fill` gets its *Create* refused once the guard adds the mark. For such a program, `PolicyTag::VendorAttribute` or `PolicyTag::Description`. (A program that writes its own gets no mark: see above.) |
+| Cosmian KMS 5.30.0 | Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](#the-same-examples-in-every-language) run against it every night ([`agility-examples.sh`](../verifications/cosmian/agility-examples.sh)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one. |
 | Utimaco ESKM 8.54.9 | Works: written by the guard, read back, found by *Locate*, kept by *Register* and given by *Re-key* to the new key, in KMIP 2.0, 2.1 and 3.0 ([2026-12-16](interop/utimaco-eskm-8.54.9.md#18-crypto-agility-changing-keys-and-algorithms)). It takes two instances in one request. |
 
 ## Keys by name, rotation and the inventory
@@ -505,6 +505,10 @@ recipe changes, a migration replaces the key:
    and the old key is still the one in use.
 3. It takes the name from the old key and gives it to the new one.
 
+> [!WARNING]
+> **The old key has the data: do not destroy it** while anything is under it. The migration
+> does not touch the data, nor destroys, revokes or deactivates the old key.
+
 If the key is what the recipe says already, nothing is done. Of a pair, both
 keys are looked at, and both are replaced: each has to lead to the other by
 its link. An object of another type, or a key whose mark names
@@ -568,11 +572,15 @@ in one message, and the server gives only the second answer. A server may
 not do it: PQCToday KMIP 0.17.0 does not
 ([P32](interop/pqctoday-kmip-0.17.0.md#p32-ephemeral-is-not-followed)), and
 Cosmian KMS 5.30.0 says it did and encrypts something else
-([D27](interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)). So each call first tries it with
+([D27](interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)). So each call first tries it with
 random data and reads that back. If it is not the same, the call fails with
 an error of its own kind, and the program's data was not sent. The message of
 the program's data has the random data once more, in case another server
 answers at the same address.
+
+> [!WARNING]
+> **Store the new data whole before you let go of the old**, and keep the old key while any
+> data is under it. What was under a key that is destroyed never opens again.
 
 **Or it comes to the program, if the program allows it**: it is decrypted,
 encrypted again, decrypted once more and compared, and wiped. It is the only
@@ -580,14 +588,12 @@ way with Cosmian KMS 5.30.0.
 
 - What is given was opened by the server with the new key. If it could not
   be, the call fails, and the old data is as good as before.
-- **Store the new data whole before letting go of the old**, and keep the
-  old key while any data is under it.
 - Additional data is kept, and needs a mode that authenticates: if the
   server gives no tag, or opens the new data with other additional data, it
   is an error.
 - GCM, CCM, CTR and ChaCha20 need an IV that is never used twice with a
   key. If the server does not give the one it used, it is an error: ask for *Random IV*
-  in the parameters.
+  in the parameters, and with GCM say the *Tag Length* too, which KMIP demands.
 - New data shorter than the old allows is an error.
 - A mode that does not authenticate (CBC, CTR) decrypts to something also
   with a wrong IV, and nobody can tell. Give the data whole.
@@ -771,8 +777,14 @@ policy, or a KMS's every *Opaque Object* would be read.
 - **The store's own client must not go through the store's guards**: with
   "refuse", its own requests would be refused, and the policy would never
   come back.
-- **Dropping the store** stops its refreshes; its guards keep what they
-  have, and one refusing for want of a policy goes on refusing.
+- **How the store connects may change** while it lives: a function of the
+  program says it for each connection, with the password, the certificate or
+  the host of that moment. In Rust it makes the client; in the other languages
+  it gives the options of one, without a trace or a request hook ([decision
+  0079](decisions/0079-the-connection-of-a-store-is-asked-for.md)).
+- **Closing the store** stops its refreshes; its guards keep what they
+  have, and one refusing for want of a policy goes on refusing. A store that the
+  program lets go without closing it goes on while one of its guards is in use.
 
 The first time a guard asks for a policy, the store reads it then, and the
 guard is not made if the policy cannot be had or is invalid.
@@ -787,13 +799,14 @@ each program is (its certificate), whether it is connected, and what it
 answered. It reads the policies from a folder of its own, checks each new
 version before publishing it, and accepts none over the network.
 
+> [!WARNING]
+> **It concentrates power**: whoever controls it controls the cryptography of every program
+> that listens. Sign the policies, with a key it does not hold, and give each program a floor.
+
 - A program uses it as a source, `central`, instead of `kmip`: it reads the
   policies as from any KMIP server, and listens on a connection of its own.
   A lost connection is opened again after a wait that grows.
 - It runs as a program, `kmipkit-agility-server`, or inside a Rust program.
-- **It concentrates power**: whoever controls it controls the cryptography
-  of every program that listens. Sign the policies, with a key it does not
-  hold, and give each program a floor.
 - **One trusted certificate can hold every connection.** The server limits the
   connections open in all, not those of one program: whoever has a certificate
   of its authority can take them all, and the other programs get no new

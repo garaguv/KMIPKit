@@ -132,8 +132,7 @@ public final class CentralServer extends Owned {
 
         /**
          * The certificate, and the chain after it, in memory (PEM), with
-         * {@link #keyPem}. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later,
-         * as every setting that is not a file.
+         * {@link #keyPem}. From 1.4.0 on, as every setting that is not a file.
          *
          * @param pem the certificate
          * @return this builder
@@ -296,9 +295,7 @@ public final class CentralServer extends Owned {
          * How long a whole message may take on a connection, from its first
          * byte to its last, however its bytes are spread; 120 seconds by
          * default. Past it the connection is closed, so that whoever sends a
-         * byte now and then cannot hold it. From 1.2.0 on: with a
-         * kmipkit_agility_c older than 1.1.0, which would ignore it, {@link #start} throws
-         * {@link UnsupportedOperationException}.
+         * byte now and then cannot hold it. From 1.2.0 on.
          *
          * @param timeout the time
          * @return this builder
@@ -310,7 +307,7 @@ public final class CentralServer extends Owned {
 
         /**
          * How long to wait for each read and write on a connection, and so for the next request of a program:
-         * 30 seconds by default. Negative, for ever. From 1.4.0 on, with {@code kmipkit_agility_c} 1.3.0, as
+         * 30 seconds by default. Negative, for ever. From 1.4.0 on, as
          * the three that follow.
          *
          * @param timeout the time
@@ -421,18 +418,6 @@ public final class CentralServer extends Owned {
         public CentralServer start() {
             // Read once: what the library is given is what is held.
             List<TrustedKey> signedBy = this.signedBy;
-            if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
-                Native.requireCentralSettings();
-            }
-            if (Native.limit(timeout) != 0 || Native.limit(acceptTimeout) != 0 || maxMessageSize != 0
-                || maxDepth != 0 || Native.limit(messageTimeout) < 0) {
-                Native.require130("timeout, acceptTimeout, maxMessageSize, maxDepth and a negative messageTimeout "
-                    + "of a central server");
-            }
-            if (certificatePem != null || keyPem != null || pkcs12 != null || pkcs12Password != null
-                || keyPassphrase != null || caPem != null) {
-                Native.requireCentralInMemory();
-            }
             try (Arena arena = Native.wiped(Arena.ofConfined())) {
                 MemorySegment options = arena.allocate(Native.CENTRAL_OPTIONS);
                 options.set(JAVA_LONG, 0, Native.CENTRAL_OPTIONS.byteSize());
@@ -514,8 +499,7 @@ public final class CentralServer extends Owned {
     }
 
     /**
-     * The policies it gives, by name, the deprecated ones too. From 1.4.0 on,
-     * with kmipkit_agility_c 1.3.0 or later.
+     * The policies it gives, by name, the deprecated ones too. From 1.4.0 on.
      *
      * @return one for each policy
      */
@@ -553,8 +537,7 @@ public final class CentralServer extends Owned {
     /**
      * What it knows of each connection, those open and the last 256 that
      * ended: from where each program connects, whether it listens, and the
-     * version of each policy it was sent. From 1.4.0 on, with
-     * kmipkit_agility_c 1.3.0 or later.
+     * version of each policy it was sent. From 1.4.0 on.
      *
      * @return one report for each connection, in the order they were accepted
      */

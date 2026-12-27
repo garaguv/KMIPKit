@@ -51,10 +51,15 @@ import java.util.function.Function;
  */
 public final class Listener implements AutoCloseable {
     private final Handle handle;
-    /** Accepting (and asking the port) shares the listener; closing it does not. */
+    /** Accepting shares the listener; closing it does not. */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
+    private final int port;
+    private final String address;
+
     private Listener(MemorySegment pointer) {
+        this.port = Short.toUnsignedInt(Native.kmip_listener_port(pointer));
+        this.address = Read.ownedText(Native.kmip_listener_address(pointer));
         this.handle = new Handle(this, pointer, Native::kmip_listener_free, null);
     }
 
@@ -75,22 +80,24 @@ public final class Listener implements AutoCloseable {
     }
 
     /**
-     * The port it listens at (useful when the address asked for port 0).
+     * The port it listens at (useful when the address asked for port 0), also
+     * after it is closed.
      *
      * @return the port, or 0 if it cannot be known
      */
     public int port() {
-        return shared(listener -> Short.toUnsignedInt(Native.kmip_listener_port(listener)));
+        return port;
     }
 
     /**
      * The whole address it listens at ({@code "127.0.0.1:5697"}), with the
-     * port the system chose if the options asked for port 0. From 1.4.0 on.
+     * port the system chose if the options asked for port 0, also after it is
+     * closed. From 1.4.0 on.
      *
      * @return the address, or null if it cannot be known
      */
     public String address() {
-        return shared(listener -> Read.ownedText(Native.kmip_listener_address(listener)));
+        return address;
     }
 
     private <T> T shared(Function<MemorySegment, T> body) {
@@ -208,7 +215,7 @@ public final class Listener implements AutoCloseable {
     @Override
     public String toString() {
         try {
-            return handle.isClosed() ? "Listener[closed]" : "Listener[port=" + port() + "]";
+            return handle.isClosed() ? "Listener[closed]" : "Listener[port=" + port + "]";
         } catch (IllegalStateException closedMeanwhile) {
             return "Listener[closed]";
         }

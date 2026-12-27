@@ -17,6 +17,9 @@ how it finds the library named below, in
 
 ## Installing
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi   # the libraries, in target/debug
 cd verifications/python
@@ -39,32 +42,46 @@ again.
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ```sh
 C=/path/to/certs
 .venv/bin/kmipkit-verify-python \
     --host localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
-    --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
+    --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian \
     --claims ../claims/cosmian-kms-5.30.0.claims \
-    --name cosmian-kms-5.30.0 --output reports
+    --name cosmian-kms-5.31.0 --output reports
 ```
 
 `python -m kmipkit_verify` is the same program. `--help` lists every option;
-they are those of the Rust battery, and each one can also come from the
+they are those of the Rust battery but for what
+only it has, and each one can also come from the
 environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to
 `<output>/<name>-results.md`. The program ends with 0 when the battery ran,
 whatever the server answered, and with 1 when it could not run (wrong
-options, no connection) or left objects on the server.
+options, no connection), left objects on the server, or left it with other
+constraints or defaults.
+
+`--suite` chooses what is verified, and `--list-suites` shows what there is
+to choose; without it, the suite is `kmip`, and `vendor` too with `--vendor`. The suites that only the program
+of Rust has are named there, and refused here:
+
+```sh
+.venv/bin/kmipkit-verify-python --host kms.example.com \
+    --ca ca.pem --cert client-cert.pem --key client-key.pem \
+    --suite data,client:pool
+```
 
 ## With a profile
 
@@ -86,6 +103,7 @@ The report says which profile it was.
 |---|---|---|---|
 | `main.py` | The run: configurations, identification of the server, the report file | `main.c` | `main.rs` |
 | `options.py` | The command line and its environment variables | `options.c` | `options.rs` |
+| `settings.py` | The constraints and defaults of the server, before and after | | `settings.rs` |
 | `claims.py` | The claims file of a server | `claims.c` | `claims.rs` |
 | `catalogue.py` | The tables of the report and their rows | `catalogue.c` | `catalogue.rs` |
 | `harness.py` | Connections, the standard and the flexible way, outcomes, clean-up | `harness.c` | `harness.rs` |
@@ -101,7 +119,13 @@ The report says which profile it was.
 | `checks/versions.py` | What each KMIP version defines of its own, and what KMIP 3.0 adds | `checks_versions.c` | `checks/versions.rs` |
 | `checks/agility.py` | Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*) | `checks_agility.c` | `checks/agility.rs` |
 | `checks/policies.py` | The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](../README.md#certificates)) | `checks_policies.c` | `checks/policies.rs` |
-| `checks/envelope.py` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `rewrap_files` of a folder ([what these rows are](../README.md#envelope-encryption)) | `checks_envelope.c` | `checks/envelope.rs` |
+| `checks/policy_places.py` | Where policies are kept: in the KMS, signed in a folder, in those of `--policy`, and in a central server that the program starts on its own machine | | `checks/policy_places.rs` |
+| `checks/envelope.py` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, streams, files and data keys used again ([what these rows are](../README.md#envelope-encryption)) | `checks_envelope.c` | `checks/envelope.rs` |
+| `checks/data.py` | The suite `data`: a column, a blind index and a secret of the configuration | | `checks/data.rs` |
+| `checks/signing.py` | The suite `signing`: the keys of tokens over a change, and a key of the KMS as a private key of the package `cryptography`. `ssl` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it | | `checks/signing.rs` |
+| `checks/transfer.py` | The suite `transfer`: keys wrapped for the clouds, and keys moved within the server and to that of `--to-host` | | `checks/transfer.rs` |
+| `checks/client.py` | The suite `client`: pools, cancelling, batches, lost connections, hooks, errors, calls, the listener and the profiles | | `checks/client.rs` |
+| `checks/vendor.py` | The suite `vendor`: what the product that `--vendor` names adds to KMIP; the rows of its algorithms are beside those of KMIP. The cases in files are only in Rust | | `checks/vendor.rs` |
 
 A check is a function `body(s: Session, argument) -> bool` given to
 `Session.check()`. Every step that can fail returns a false value (`False`,

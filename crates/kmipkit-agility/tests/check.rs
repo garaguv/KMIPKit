@@ -110,10 +110,10 @@ fn each_recipe_is_a_yes_a_no_or_not_known_and_why() {
     let measured = report.measured.clone().unwrap();
     assert_eq!(
         (measured.product.as_str(), measured.version.as_str()),
-        ("Cosmian KMS", "5.30.0")
+        ("Cosmian KMS", "5.31.0")
     );
     for (recipe, can, said) in [
-        ("aes", Capability::Yes, "verified on Cosmian KMS 5.30.0"),
+        ("aes", Capability::Yes, "verified on Cosmian KMS 5.31.0"),
         ("twofish", Capability::No, "refused it when verified"),
         ("odd", Capability::Unknown, "does not settle it"),
         // Some of its checks passed and some did not.
@@ -175,10 +175,10 @@ fn another_version_of_the_product_is_compared_and_said() {
     let kms = cosmian("5.99.0");
     let report = policy.check(&mut connect(&kms)().unwrap()).unwrap();
     assert_eq!(report.server_version.as_deref(), Some("5.99.0"));
-    assert_eq!(report.measured.as_ref().unwrap().version, "5.30.0");
+    assert_eq!(report.measured.as_ref().unwrap().version, "5.31.0");
     let (can, why) = found(&report, "aes");
     assert_eq!(can, Capability::Yes);
-    assert!(why.contains("5.30.0"), "{why}");
+    assert!(why.contains("5.31.0"), "{why}");
 }
 
 #[test]

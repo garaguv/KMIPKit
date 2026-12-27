@@ -17,7 +17,9 @@ use certificates::Certificates;
 use kmipkit::aio::{AsyncHttpsTransport, AsyncTlsTransport, Client};
 use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
+use kmipkit::spec::RevocationReasonCode;
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, ErrorKind, Version};
@@ -109,6 +111,43 @@ async fn a_batch_travels_in_one_message() {
     assert_eq!(server.state.lock().unwrap().stored(), 2);
 }
 
+/// ML-KEM is of KMIP 3.0: in 2.1 it is refused before it is sent, unless the
+/// call or the batch says that it goes as given.
+#[tokio::test]
+async fn a_value_of_a_later_version_is_sent_as_given_when_asked() {
+    use kmipkit::client::{CallOptions, WithAttributes};
+    use kmipkit::spec::CryptographicAlgorithm::MlKem768;
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut client = builder(&certificates, &server)
+        .connect_async()
+        .await
+        .unwrap();
+    let later = client.locate().cryptographic_algorithm(MlKem768);
+    let later = later.into_request();
+    let refused = |error: Error| {
+        assert_eq!(error.kind(), ErrorKind::InvalidRequest, "{error}");
+        assert!(error.nothing_was_sent());
+    };
+    refused(client.send(&later).await.unwrap_err());
+    refused(client.batch().add(&later).unwrap_err());
+
+    let as_given = CallOptions::new().values_as_given();
+    let found = client.send_with(&later, &as_given).await.unwrap();
+    assert!(found.unique_identifiers.is_empty());
+    client.send_raw(&later, &as_given).await.unwrap();
+    client.validate_request(&later, &as_given).unwrap();
+    let call = client.locate().cryptographic_algorithm(MlKem768);
+    call.values_as_given().send().await.unwrap();
+
+    let mut batch = client.batch().values_as_given();
+    let receipt = batch.add(&later).unwrap();
+    let results = batch.send().await.unwrap();
+    results.get(&receipt).unwrap();
+    // It is of that call and of that batch, not of the client.
+    refused(client.send(&later).await.unwrap_err());
+}
+
 #[tokio::test]
 async fn an_ephemeral_request_keeps_its_data_on_the_server() {
     use kmipkit::protocol::operations::Data;
@@ -149,6 +188,8 @@ async fn an_ephemeral_request_keeps_its_data_on_the_server() {
     let again = results.get(&encrypted).unwrap().data.unwrap().to_vec();
     let opened = client.decrypt(key.clone(), again).send().await.unwrap();
     assert_eq!(opened.data.unwrap().to_vec(), b"secret");
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(key.clone(), ended).send().await.unwrap();
     client.destroy(key).send().await.unwrap();
 }
 
@@ -240,7 +281,9 @@ async fn a_connection_closed_while_idle_costs_no_request() {
     let server = serve(&certificates, 1);
     let pool = builder(&certificates, &server)
         .retry(Retry::never())
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
     for calls in 1..=3 {
         let mut client = pool.get().await.unwrap();
         client.create_aes_key(256).send().await.unwrap();
@@ -492,8 +535,8 @@ async fn a_connection_can_be_opened_and_closed_for_each_request() {
 async fn a_pool_shares_its_connections_between_tasks() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool_async(2);
-    assert_eq!((pool.size(), pool.idle()), (2, 0));
+    let pool = builder(&certificates, &server).pool_async(2).await.unwrap();
+    assert_eq!((pool.size(), pool.idle()), (2, 1));
 
     // Spawning them needs the futures of the calls to be `Send`.
     let mut tasks = Vec::new();
@@ -531,11 +574,25 @@ async fn a_pool_shares_its_connections_between_tasks() {
 #[tokio::test]
 async fn a_pool_that_cannot_connect_says_so_and_recovers() {
     let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    // It lets one connection through, and then nobody listens.
+    let door = tokio::net::TcpListener::bind("localhost:0").await.unwrap();
+    let port = door.local_addr().unwrap().port();
+    let target = server.port;
+    tokio::spawn(async move {
+        let (mut from, _) = door.accept().await.unwrap();
+        drop(door);
+        let to = tokio::net::TcpStream::connect(("localhost", target)).await;
+        let _ = tokio::io::copy_bidirectional(&mut from, &mut to.unwrap()).await;
+    });
     let pool = Client::builder("localhost")
-        .port(CLOSED_PORT)
+        .port(port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool_async(1);
+        .pool_async(2)
+        .await
+        .unwrap();
+    let _first = pool.get().await.unwrap();
     // Each failure gives its place back: the pool never fills with nothing.
     for _ in 0..3 {
         assert!(matches!(pool.get().await, Err(Error::Transport(_))));
@@ -782,6 +839,56 @@ async fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
     ));
 }
 
+/// Never answers, and keeps what it is told of the time.
+struct Silent {
+    usual: Option<std::time::Duration>,
+    told: Arc<std::sync::Mutex<Vec<Option<std::time::Duration>>>>,
+}
+
+impl kmipkit::aio::AsyncTransport for Silent {
+    fn exchange_keeping_text<'a>(&'a mut self, _request: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
+        Box::pin(std::future::pending())
+    }
+
+    fn limit_next_exchange(&mut self, limit: Option<std::time::Duration>) {
+        self.told.lock().unwrap().push(limit);
+    }
+
+    fn exchange_timeout(&self) -> Option<std::time::Duration> {
+        self.usual
+    }
+}
+
+#[tokio::test]
+async fn a_transport_of_the_program_that_does_not_answer_is_a_timeout() {
+    use kmipkit::aio::AsyncTransport;
+    use std::time::Duration;
+
+    // What it says if it says nothing.
+    assert_eq!(
+        Canned(Vec::new()).exchange_timeout(),
+        Some(Duration::from_secs(120))
+    );
+    let soon = Duration::from_millis(50);
+    let told = Arc::default();
+    let silent = |usual| Silent {
+        usual,
+        told: Arc::clone(&told),
+    };
+    let mut client = Client::over(silent(Some(soon)), Version::V2_1);
+    let late = client.ping().send().await.unwrap_err();
+    assert_eq!(late.kind(), kmipkit::ErrorKind::Timeout);
+    assert!(told.lock().unwrap().is_empty());
+    // The transport is gone, as after any timeout.
+    let gone = client.ping().send().await.unwrap_err();
+    assert_eq!(gone.kind(), kmipkit::ErrorKind::Connection);
+    // What the call says goes first, and the transport is told it.
+    let mut client = Client::over(silent(None), Version::V2_1);
+    let late = client.ping().timeout(Some(soon)).send().await.unwrap_err();
+    assert_eq!(late.kind(), kmipkit::ErrorKind::Timeout);
+    assert_eq!(*told.lock().unwrap(), [Some(soon)]);
+}
+
 #[tokio::test]
 async fn a_raw_send_goes_through_a_pool_over_tls() {
     use kmipkit::client::CallOptions;
@@ -790,7 +897,7 @@ async fn a_raw_send_goes_through_a_pool_over_tls() {
 
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool_async(2);
+    let pool = builder(&certificates, &server).pool_async(2).await.unwrap();
     let mut client = pool.get().await.unwrap();
     let created = client.create_aes_key(256).send().await.unwrap();
     let request = GetRequest {
@@ -864,7 +971,9 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
         .port(port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
 
     let (a, b, b_bytes) = {
         let mut client = pool.get().await.unwrap();
@@ -898,12 +1007,21 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
         .await
         .unwrap();
     let mut client = Client::over(transport, Version::V2_1);
-    let call = client.get(&a).send();
+    let get = client.get(&a).into_request();
+    let mut batch = client.batch();
+    batch.add(&get).unwrap();
+    let call = batch.send();
     assert!(
         tokio::time::timeout(Duration::from_millis(50), call)
             .await
             .is_err()
     );
+    // It had left, so the batch is spent; one that finds no connection is not.
+    assert!(batch.add(&get).is_err());
+    let mut batch = client.batch();
+    batch.add(&get).unwrap();
+    assert!(batch.send().await.unwrap_err().nothing_was_sent());
+    batch.add(&get).unwrap();
     slow.store(false, Ordering::SeqCst);
     let lost = client.get(&b).send().await.unwrap_err();
     assert!(lost.nothing_was_sent(), "{lost:?}");
@@ -926,7 +1044,9 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
                 log.lock().unwrap().push(event.clone());
             }
         })
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
 
     let mut client = pool.get().await.unwrap();
     let id = client.create_aes_key(256).send().await.unwrap();
@@ -938,6 +1058,10 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
             .await
             .is_err()
     );
+    // It opens another connection, which takes seconds on Windows: the batch finds it open.
+    slow.store(false, Ordering::SeqCst);
+    client.get(&id).send().await.unwrap();
+    slow.store(true, Ordering::SeqCst);
     let request = client.get(&id).into_request();
     let mut batch = client.batch();
     batch.add(&request).unwrap();
@@ -947,6 +1071,18 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
             .is_err()
     );
     slow.store(false, Ordering::SeqCst);
+    // Dropped after its hook was asked and before anything left.
+    client.set_request_hook(|_| kmipkit::client::Verdict::Send);
+    {
+        let mut unsent = std::pin::pin!(client.get(&id).send());
+        for _ in 0..2 {
+            std::future::poll_fn(|context| {
+                assert!(unsent.as_mut().poll(context).is_pending());
+                std::task::Poll::Ready(())
+            })
+            .await;
+        }
+    }
     drop(client);
     // A future dropped while it waits for a connection made no call.
     let held = pool.get().await.unwrap();
@@ -968,10 +1104,14 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
             Event::Cancelled {
                 operation,
                 duration,
+                sent,
             } => {
-                assert!(*duration >= Duration::from_millis(50), "{duration:?}");
+                assert!(
+                    !sent || *duration >= Duration::from_millis(50),
+                    "{duration:?}"
+                );
                 assert!(*duration < Duration::from_secs(5), "{duration:?}");
-                format!("cancelled {operation}")
+                format!("cancelled {operation}, sent: {sent}")
             }
             other => format!("{other:?}"),
         })
@@ -980,8 +1120,10 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
         told,
         [
             "call Create None",
-            "cancelled Get",
-            "cancelled Batch",
+            "cancelled Get, sent: true",
+            "call Get None",
+            "cancelled Batch, sent: true",
+            "cancelled Get, sent: false",
             "call Get None"
         ]
     );
@@ -1050,6 +1192,8 @@ async fn a_call_has_a_time_of_its_own() {
         started.elapsed()
     );
     // One of zero is refused, and nothing is sent.
+    let zero = client.ping().timeout(Some(Duration::ZERO)).validate();
+    assert_eq!(zero.unwrap_err().kind(), kmipkit::ErrorKind::Configuration);
     let error = client
         .ping()
         .timeout(Some(Duration::ZERO))

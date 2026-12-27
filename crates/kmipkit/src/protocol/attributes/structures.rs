@@ -1148,8 +1148,41 @@ impl Item for X509CertificateSubject {
     }
 }
 
+/// The name of a vendor attribute: the vendor's and the attribute's.
+///
+/// A pair of texts is one, `("example", "tier")`, and so is a constant of a
+/// product, [`cosmian::Attribute`](crate::vendors::cosmian::Attribute).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct VendorAttributeName {
+    /// *Vendor Identification*: letters, digits, underscores and periods.
+    pub vendor_identification: String,
+    /// *Attribute Name*.
+    pub attribute_name: String,
+}
+
+impl<V: Into<String>, N: Into<String>> From<(V, N)> for VendorAttributeName {
+    fn from((vendor, name): (V, N)) -> Self {
+        VendorAttributeName {
+            vendor_identification: vendor.into(),
+            attribute_name: name.into(),
+        }
+    }
+}
+
 /// A vendor attribute: one the specification does not define, named by a
 /// vendor identification and an attribute name.
+///
+/// ```
+/// use kmipkit::protocol::attributes::{VendorAttribute, WithAttributes};
+/// use kmipkit::ttlv::Value;
+///
+/// let attributes = Vec::new().vendor_attribute(("example", "tier"), "gold");
+/// assert_eq!(
+///     VendorAttribute::find(&attributes, ("example", "tier")),
+///     Some(&Value::TextString("gold".into()))
+/// );
+/// assert_eq!(VendorAttribute::find(&attributes, ("example", "colour")), None);
+/// ```
 ///
 /// Specification: *Vendor Attribute* in *Object Attributes*.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1160,6 +1193,41 @@ pub struct VendorAttribute {
     pub attribute_name: String,
     /// *Attribute Value*, of any type; absent only in the Notify operation.
     pub attribute_value: Option<Value>,
+}
+
+impl VendorAttribute {
+    /// The attribute with this name and this value: a text, a number, a
+    /// Boolean, a time, bytes, or any [`Value`].
+    pub fn new(name: impl Into<VendorAttributeName>, value: impl Into<Value>) -> VendorAttribute {
+        let name = name.into();
+        VendorAttribute {
+            vendor_identification: name.vendor_identification,
+            attribute_name: name.attribute_name,
+            attribute_value: Some(value.into()),
+        }
+    }
+
+    /// The value of the first attribute with this name in `attributes`, those
+    /// of a response for instance; `None` if it is not there. Both parts of
+    /// the name are compared exactly.
+    pub fn find(attributes: &[Attribute], name: impl Into<VendorAttributeName>) -> Option<&Value> {
+        let name = name.into();
+        attributes.iter().find_map(|attribute| match attribute {
+            Attribute::Vendor(one)
+                if one.vendor_identification == name.vendor_identification
+                    && one.attribute_name == name.attribute_name =>
+            {
+                one.attribute_value.as_ref()
+            }
+            _ => None,
+        })
+    }
+}
+
+impl From<VendorAttribute> for Attribute {
+    fn from(attribute: VendorAttribute) -> Attribute {
+        Attribute::Vendor(attribute)
+    }
 }
 
 impl Item for VendorAttribute {

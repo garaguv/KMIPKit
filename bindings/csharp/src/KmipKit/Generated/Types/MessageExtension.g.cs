@@ -32,7 +32,7 @@ public sealed class MessageExtension : KmipStructure
 
     /// <summary>
     /// *Criticality Indicator*: if true, a receiver that does not understand
-    /// the extension must reject the batch item.
+    /// the extension must reject the whole message.
     /// </summary>
     public bool CriticalityIndicator { get; set; }
 

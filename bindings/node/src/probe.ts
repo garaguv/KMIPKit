@@ -49,14 +49,14 @@ import { callable, checkSignal, fields, list, present, text, whenAborted } from 
  * the default. */
 export interface ProbeOptions {
   /** The server and how to reach it: `host`, the fields of TLS, the waiting (`timeoutMs`,
-   * `connectTimeoutMs`, `exchangeTimeoutMs`), `username` and `password` or one item in
+   * `connectTimeoutMs`, `exchangeTimeoutMs`), `username`, `password` and
    * `credentials`, `httpsPath`, and in `versions` the versions of KMIP to measure (none:
    * every one the server answers in). The probe opens every connection and tries every setting
    * itself, so any other field that is set is an `InvalidArgument` that names it. */
   connection: Options;
   /** The port of KMIP over TLS. 0: 5696. */
   tlsPort?: number | undefined;
-  /** The port of KMIP over HTTPS. 0: 9998. */
+  /** The port of KMIP over HTTPS. 0: 5696. */
   httpsPort?: number | undefined;
   /** The ways of talking to the server to measure. None of them: the four. Keep one in TTLV: JSON and
    * XML are compared with it. */
@@ -104,7 +104,7 @@ export interface ProbeFinding {
   readonly setting: string;
   /** What was found. */
   readonly outcome: ProbeOutcome;
-  /** The value the server needs, by its name in a profile (`ProbeOutcome.NEEDS`); null otherwise. */
+  /** The value the server by its name in a profile (`ProbeOutcome.NEEDS`); null otherwise. */
   readonly value: string | null;
   /** Why (`ProbeOutcome.NOT_PROBED`, `CONFLICT`); null otherwise. */
   readonly why: string | null;
@@ -246,7 +246,7 @@ async function stoppable<T>(
   if (!library().has('probe')) {
     throw new LibraryError(
       'the KMIPKit library was built without the probe',
-      'ERR_KMIP_LIBRARY_TOO_OLD',
+      'ERR_KMIP_LIBRARY_FEATURE',
     );
   }
   checkSignal(signal);

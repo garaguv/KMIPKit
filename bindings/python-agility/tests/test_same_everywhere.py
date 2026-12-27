@@ -10,8 +10,8 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from kmipkit import Client, Id, Item, Send
-from kmipkit.constants import CryptographicAlgorithm, Operation, Tag, Version
+from kmipkit import Client, CryptographicParameters, Id, Item, Send
+from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, Operation, Tag, Version
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -22,6 +22,7 @@ from kmipkit_agility import (
     Mode,
     Policy,
     SignWith,
+    certificates,
     renew_certificate,
 )
 from kmipkit_agility.migration import (
@@ -39,7 +40,7 @@ from .test_migration import policy
 from .test_rotation import connected, make
 
 
-def test_two_versions_of_the_policies_do_not_sign_together(server: Server) -> None:
+def test_common_agility_two_policies_do_not_sign_together(server: Server) -> None:
     """Each version of the policies has one of the two recipes, and none of
     them says to sign with both: a change between the two keys does not mix
     them."""
@@ -77,19 +78,50 @@ def test_two_versions_of_the_policies_do_not_sign_together(server: Server) -> No
         assert sent and Operation.SIGN not in sent
 
 
-def test_a_reference_stays_one(server: Server) -> None:
+def test_common_agility_reference_stays_one(server: Server) -> None:
     """A server of KMIP 3.0 that names what it finds by reference wants it back so."""
     text = (
         "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
         "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
+        "  signing:\n    object_type: Key Pair\n"
+        "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n"
     )
-    references = options(server, port=server.another("references"), versions=(Version.V3_0,))
-    with Policy.from_yaml(text) as one, Guard(one) as guard, Client(references) as client:
-        made = guard.create_key(client, "dek", "orders").unique_identifier
-        client.activate(made)
-        assert guard.key(client, "orders") == made
+    references = options(server, port=server.another("references"), version=Version.V3_0)
+    with (
+        Policy.from_yaml(text) as one,
+        Guard(one, Mode.ENFORCE) as guard,
+        Client(references) as client,
+    ):
+        key = guard.create_key(client, "dek", "orders").unique_identifier
+        assert isinstance(key, Id)
+        assert key == Id.reference(str(key))
+        client.activate(key)
+        assert guard.key(client, "orders") == key
+        gcm = CryptographicParameters(
+            block_cipher_mode=BlockCipherMode.GCM, tag_length=16, random_iv=True
+        ).to_item()
+        kept = Encrypted.of(client.encrypt(key, b"data", cryptographic_parameters=gcm))
+        assert (kept.unique_identifier, kept.reference) == (str(key), True)
+        rotated = guard.rotate(client, "dek", "orders")
+        assert rotated.replaced.unique_identifier == key
+        assert rotated.created.unique_identifier == guard.key(client, "orders")
+        # The public key of a pair is found by a link, and named as the pair is.
+        pair = guard.create_key(client, "signing", "contracts")
+        for each in (pair.unique_identifier, pair.public_key):
+            assert each is not None
+            client.activate(each)
+        rotated = guard.rotate(client, "signing", "contracts")
+        assert (rotated.replaced.public_key, rotated.problems) == (pair.public_key, [])
+        assert isinstance(rotated.created.public_key, Id)
+        assert all(isinstance(one.unique_identifier, Id) for one in guard.inventory(client).keys)
+        web = next(
+            one for one in certificates(client, timedelta(0)).certificates if one.names == ["web"]
+        )
+        renewed = renew_certificate(client, web.unique_identifier)
+        assert renewed.replaced.unique_identifier == web.unique_identifier
+        assert isinstance(renewed.created.unique_identifier, Id)
         # A key the program names so arrives so: the server wants no other.
-        other = guard.create_key(client, "dek", "others").unique_identifier
+        made, other = str(key), str(guard.create_key(client, "dek", "others").unique_identifier)
 
         def refused(reference: bool) -> str:
             both = (
@@ -113,14 +145,11 @@ def test_what_a_step_gives_says_if_its_key_is_a_reference(reference: bool) -> No
     signature = KeySignature("a", b"one", reference=reference)
     encrypted = Encrypted("a", b"data", reference=reference)
     with keeping() as keep:
-        lent = signature_to_c(signature, keep)
-        assert signature_of(lent) == signature
-        lent.contents.size = type(lent.contents).public_key_kind.offset  # an older library's
-        assert signature_of(lent) == KeySignature("a", b"one")
+        assert signature_of(signature_to_c(signature, keep)) == signature
         assert encrypted_of(encrypted_to_c(encrypted, keep)) == encrypted
 
 
-def test_a_name_has_no_zero_character() -> None:
+def test_common_agility_name_with_a_zero() -> None:
     """Two recipes whose names C would cut into one."""
     with pytest.raises(AgilityError, match="zero character") as refused:
         Policy.from_yaml('format: 1\nname: "a\\0b"\n')

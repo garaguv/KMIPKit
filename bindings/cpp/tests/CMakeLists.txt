@@ -25,6 +25,11 @@ add_kmipkit_cpp_test(test_profiles_probe test_profiles_probe.cpp)
 add_kmipkit_cpp_test(test_serve_diagnostics test_serve_diagnostics.cpp)
 add_kmipkit_cpp_test(test_items_safety test_items_safety.cpp)
 add_kmipkit_cpp_test(test_request_hook test_request_hook.cpp)
+add_kmipkit_cpp_test(test_fips_state test_fips_state.cpp)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fips-by-default.cnf"
+    "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n")
+set_tests_properties(test_fips_state PROPERTIES
+    ENVIRONMENT "OPENSSL_CONF=${CMAKE_CURRENT_BINARY_DIR}/fips-by-default.cnf")
 add_kmipkit_cpp_test(test_hints test_hints.cpp)
 add_kmipkit_cpp_test(test_envelope test_envelope.cpp)
 # It calls the translation itself, which no public header has.
@@ -32,6 +37,7 @@ target_include_directories(test_hints PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../src" "${KMIPKIT_C_INCLUDE_DIR}")
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types test_types.cpp)
+add_kmipkit_cpp_test(test_common_cases test_common_cases.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 
 # The adapters for OpenTelemetry, of C++ and of C (kmipkit/telemetry.hpp, kmipkit_otel.h), with the
@@ -59,6 +65,10 @@ endif()
 if(TARGET example_byok)
     add_kmipkit_cpp_test(test_byok test_byok.cpp "$<TARGET_FILE:example_byok>")
     add_dependencies(test_byok example_byok)
+endif()
+if(TARGET example_config_secret)
+    add_kmipkit_cpp_test(test_config_secret test_config_secret.cpp "$<TARGET_FILE:example_config_secret>")
+    add_dependencies(test_config_secret example_config_secret)
 endif()
 if(TARGET example_transfer)
     add_kmipkit_cpp_test(test_transfer test_transfer.cpp "$<TARGET_FILE:example_transfer>")

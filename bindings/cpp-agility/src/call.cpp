@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "detail/access.hpp"
+#include "detail/ids.hpp"
 #include "detail/read.hpp"
 #include "detail/steps.hpp"
 
@@ -12,11 +13,12 @@ namespace kmipkit::agility::detail {
 namespace {
 
 /// The identifiers `next` gives of `error`, up to its null.
-std::vector<std::string> identifiers(
-    const char* (*next)(const kmip_agility_error*, std::size_t), const kmip_agility_error* error) {
-    std::vector<std::string> keys;
-    while (const char* key = next(error, keys.size())) {
-        keys.emplace_back(key);
+std::vector<Id> identifiers(
+    const kmip_id* (*next)(const kmip_agility_error*, std::size_t),
+    const kmip_agility_error* error) {
+    std::vector<Id> keys;
+    while (const kmip_id* key = next(error, keys.size())) {
+        keys.push_back(id_of(*key).value_or(Id{}));
     }
     return keys;
 }
@@ -36,8 +38,9 @@ void throw_error(kmip_status status, kmip_agility_error* error) {
     fields.column = kmip_agility_error_column(error);
     fields.key = text(kmip_agility_error_key(error));
     if (fields.status == Status::Unfinished) {
+        const kmip_id* named = kmip_agility_error_named(error);
         fields.unfinished = Unfinished{
-            optional_text(kmip_agility_error_named(error)),
+            named != nullptr ? id_of(*named) : std::nullopt,
             identifiers(kmip_agility_error_replaced, error),
             identifiers(kmip_agility_error_waiting, error)};
     }

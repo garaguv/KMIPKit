@@ -24,23 +24,22 @@ The package imports nothing outside the standard library: `go.mod` has no
 
 The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires
 of a module in a subdirectory of its repository); the first was
-`bindings/go/v0.1.0`, the latest is `bindings/go/v1.4.0`. Two things are
+`bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.0`. Two things are
 needed: the Go package, which `go get` fetches, and the native library
 `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it
 without making every download of the repository heavy). From 1.1.0 on one
 command fetches it:
 
 ```bash
-go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.4.0)"
+go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.5.0)"
 go run .
 ```
 
 On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which
 must be installed; on macOS and Windows it carries its own. To run with a
 FIPS provider: [FIPS 140](../fips.md).
-`kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with, or an
-error if the library cannot say it (one linked statically, or older than 1.1.0).
+`kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with.
 
 ### The native library
 
@@ -55,8 +54,8 @@ user's cache directory (`~/.cache/kmipkit` on Linux,
 and prints, for a POSIX shell, what to set:
 
 ```text
-export PKG_CONFIG_PATH='/home/me/.cache/kmipkit/kmipkit_c-1.4.0-linux-x86_64/lib/pkgconfig'"${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-export CGO_LDFLAGS='-Wl,-rpath,/home/me/.cache/kmipkit/kmipkit_c-1.4.0-linux-x86_64/lib'"${CGO_LDFLAGS:+ $CGO_LDFLAGS}"
+export PKG_CONFIG_PATH='/home/me/.cache/kmipkit/kmipkit_c-1.5.0-linux-x86_64/lib/pkgconfig'"${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+export CGO_LDFLAGS='-Wl,-rpath,/home/me/.cache/kmipkit/kmipkit_c-1.5.0-linux-x86_64/lib'"${CGO_LDFLAGS:+ $CGO_LDFLAGS}"
 ```
 
 `PKG_CONFIG_PATH` is for `go build`; the rpath lets the program find the
@@ -81,21 +80,21 @@ without the C library. What it does by hand is the next section.
 
 #### From a release archive
 
-Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.4.0`), has
+Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.0`), has
 an archive per platform on its
 [GitHub release](https://github.com/garaguv/KMIPKit/releases):
-`kmipkit_c-1.4.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`,
-`macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.4.0-windows-x86_64.zip`
+`kmipkit_c-1.5.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`,
+`macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.0-windows-x86_64.zip`
 ([what it holds](../releases.md#what-a-release-contains),
 [how to check a download](../releases.md#checking-a-download)). The
-archives of 1.4.0 are of ABI 1, the ABI the module 1.4.0 is built for;
-the module 1.4.0 does not compile against the headers of an older one,
-so take the library 1.4.0 or newer with it.
+archives of 1.5.0 are of ABI 2, the ABI the module 1.5.0 is built for;
+the module 1.5.0 does not compile against the headers of an older one,
+so take the library 1.5.0 or newer with it.
 No Rust, cargo or clone is needed:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.4.0/kmipkit_c-1.4.0-linux-x86_64.tar.gz
-tar -xzf kmipkit_c-1.4.0-linux-x86_64.tar.gz      # the directory kmipkit_c-1.4.0-linux-x86_64
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/kmipkit_c-1.5.0-linux-x86_64.tar.gz
+tar -xzf kmipkit_c-1.5.0-linux-x86_64.tar.gz      # the directory kmipkit_c-1.5.0-linux-x86_64
 ```
 
 Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its
@@ -103,7 +102,7 @@ Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its
 no rpath, so the program must also be told where the library is when it
 runs: with an rpath written into it when it is linked, or, on Linux, with
 `LD_LIBRARY_PATH` each time it runs. On macOS the library is named
-`@rpath/libkmipkit_c.1.dylib`, so the rpath is the way. With `<archive>`
+`@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>`
 the directory it was unpacked into:
 
 ```bash
@@ -133,17 +132,17 @@ where the library comes from, build once with `go build -a`
 
 For a platform without an archive, a library with other features, or a
 change not released yet: build it from a clone, at the tag of a release
-(`c-v1.4.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with
+(`c-v1.5.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with
 its headers ([platforms.md](../platforms.md#what-every-language-needs)).
 
 ```bash
-git clone --branch c-v1.4.0 https://github.com/garaguv/KMIPKit
+git clone --branch c-v1.5.0 https://github.com/garaguv/KMIPKit
 make -C KMIPKit/crates/kmipkit-ffi install PREFIX=$HOME/.local
 ```
 
 `make install` builds the library for release with cargo and installs the
-headers, the shared library named for its ABI (`libkmipkit_c.so.1`, and
-the link `libkmipkit_c.so`; macOS `libkmipkit_c.1.dylib` and
+headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and
+the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and
 `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc`
 ([the C guide](../c/building.md) has the details). With the default
 `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader
@@ -157,22 +156,16 @@ export LD_LIBRARY_PATH=$HOME/.local/lib              # for running, on Linux
 ### The package, with go get
 
 ```bash
-go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0
+go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0
 ```
 
-The path `github.com/garaguv/KMIPKit/bindings/go` is that of 1.0.0 and the
-versions after it. Version 0.4.0 and the older ones have
-`github.com/NeverWe1come/KMIPKit/bindings/go`: the GitHub account was renamed
-after them. A program that moves from one to the other changes its imports
-([how](stability.md#from-04-to-10)).
-
-`@v1.4.0` is the tag `bindings/go/v1.4.0`, published with 1.4.0. When it
+`@v1.5.0` is the tag `bindings/go/v1.5.0`, published with 1.5.0. When it
 made the tag, the release workflow asked proxy.golang.org for the version,
 so that the proxy keeps it and pkg.go.dev lists it
 ([releases](../releases.md#go)). With no version, `go get` takes the
 newest release. `@main`, or `@<commit>`, takes a commit that is not
 released, as a pseudo-version (for a commit after the tag,
-`v1.3.1-0.<date and time>-<commit>`), and needs a native library built
+`v1.4.1-0.<date and time>-<commit>`), and needs a native library built
 from the same commit.
 
 `go get` brings only the Go package: until the native library is
@@ -299,10 +292,10 @@ A program linked with the shared library loads `libkmipkit_c.so`
 it does not start:
 
 ```text
-./app: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./app: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
-The `1` is the library's ABI: the program asks the loader for a library of
+The `2` is the library's ABI: the program asks the loader for a library of
 the ABI it was built for. One that is found but has another ABI stops the
 program when it starts
 ([troubleshooting](troubleshooting.md#the-library-has-another-abi)).
@@ -324,10 +317,10 @@ To ship the library next to the program, link with an rpath of `$ORIGIN`:
 export CGO_CFLAGS="-I$HOME/.local/include"
 export CGO_LDFLAGS="-L$HOME/.local/lib -lkmipkit_c -Wl,-rpath,\$ORIGIN"
 go build -tags kmipkit_manual -o dist/app .
-cp $HOME/.local/lib/libkmipkit_c.so.1 dist/
+cp $HOME/.local/lib/libkmipkit_c.so.2 dist/
 ```
 
-The program then finds `libkmipkit_c.so.1` in its own directory wherever
+The program then finds `libkmipkit_c.so.2` in its own directory wherever
 `dist/` is copied (`readelf -d dist/app` shows `RUNPATH [$ORIGIN]`). On
 macOS the install name decides instead (`otool -L app` shows it); moving
 the library next to the program there means changing it
@@ -453,7 +446,7 @@ OpenSSL stays a shared library of the system.
 A program built against the shared library needs, on the machine where it
 runs:
 
-- `libkmipkit_c.so.1` (macOS: `libkmipkit_c.1.dylib`; Windows:
+- `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`; Windows:
   `kmipkit_c.dll`), of the ABI the program was built for and as new as the
   headers it was built against, found as [above](#when-running), or
   nothing if it was [linked statically](#static-linking);
@@ -473,7 +466,7 @@ variables it knows, `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, turn its logs on
 
 | Job | Systems | Go | What |
 |---|---|---|---|
-| generated code, gofmt, vet | Linux | newest | `cargo xtask go --check`; `gofmt -l`; `go vet` of the package, the examples and the battery; the package built and vetted with `kmipkit_no_async` and `kmipkit_no_probe` against a library without the pool and the probe. |
+| generated code, gofmt, vet | Linux | newest | `cargo xtask go --check`; `gofmt -l`; `go vet` of the package, the examples and the battery; the package built and vetted with `kmipkit_no_async` and `kmipkit_no_probe` against a library without the pool and the probe; crypto-agility built so too. |
 | test | Linux, macOS, Windows | 1.24 and newest | `go test ./...` against the test server; on Linux also `go test -race ./...` and the examples built; on Windows with `kmipkit_manual` and MinGW-w64. |
 | battery | Linux, macOS | newest | [`verifications/go`](../../verifications/go/README.md) built and started. |
 

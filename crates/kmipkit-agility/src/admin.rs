@@ -220,14 +220,11 @@ pub fn validate(
                     PolicyError::Invalid(problem) => located(&problem),
                     other => other.to_string(),
                 })
-            });
+            })
+            .and_then(|policy| Ok((policy, crate::store::sha256(&file.bytes)?)));
         match checked {
-            Ok(policy) => {
-                let id = format!(
-                    "{}-{}",
-                    policy.name(),
-                    &crate::store::hex(&openssl::sha::sha256(&file.bytes))[..16]
-                );
+            Ok((policy, digest)) => {
+                let id = format!("{}-{}", policy.name(), crate::store::hex(&digest[..8]));
                 policies
                     .entry(policy.name().to_string())
                     .or_default()

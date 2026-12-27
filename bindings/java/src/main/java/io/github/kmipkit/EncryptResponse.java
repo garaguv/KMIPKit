@@ -26,6 +26,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  * @param rawXml the response message as it arrived, if it was XML; null otherwise
  * @param extensions the fields with a vendor's tag
  * @param unreadAttributes the attributes the library could not read (see {@code unreadableAttributes})
+ * @param messageExtensions the Message Extensions of the answer that are not critical
  */
 @SuppressWarnings("unused")
 public record EncryptResponse(
@@ -38,7 +39,8 @@ public record EncryptResponse(
         byte[] rawJson,
         byte[] rawXml,
         List<Item> extensions,
-        List<Item> unreadAttributes) implements Response {
+        List<Item> unreadAttributes,
+        List<io.github.kmipkit.types.MessageExtension> messageExtensions) implements Response {
 
     /** The layout of {@code kmip_encrypt_response}. */
     static final StructLayout LAYOUT = Layouts.struct("kmip_encrypt_response",
@@ -53,7 +55,8 @@ public record EncryptResponse(
         Structs.KMIP_BYTES.withName("raw_json"),
         Structs.KMIP_BYTES.withName("raw_xml"),
         Structs.KMIP_ITEM_LIST.withName("extensions"),
-        Structs.KMIP_ITEM_LIST.withName("unread_attributes"));
+        Structs.KMIP_ITEM_LIST.withName("unread_attributes"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     private static final long UNIQUE_IDENTIFIER = Layouts.offset(LAYOUT, "unique_identifier");
     private static final long DATA = Layouts.offset(LAYOUT, "data");
@@ -66,25 +69,30 @@ public record EncryptResponse(
     private static final long RAW_XML = Layouts.offset(LAYOUT, "raw_xml");
     private static final long EXTENSIONS = Layouts.offset(LAYOUT, "extensions");
     private static final long UNREAD_ATTRIBUTES = Layouts.offset(LAYOUT, "unread_attributes");
+    private static final long MESSAGE_EXTENSIONS = Layouts.offset(LAYOUT, "message_extensions");
 
     /**
      * Makes the lists it is given its own: none can be changed afterwards.
-     * {@code extensions} and {@code unreadAttributes} are empty when absent.
+     * {@code extensions}, {@code unreadAttributes} and {@code messageExtensions} are empty when absent.
      */
     public EncryptResponse {
         extensions = Show.list(extensions);
         unreadAttributes = Show.list(unreadAttributes);
+        messageExtensions = Show.list(messageExtensions);
     }
 
     /**
      * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
      *
      * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
      * @return the response the server would have given at once
-     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
      */
-    public static EncryptResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.ENCRYPT, LAYOUT, EncryptResponse::read);
+    public static EncryptResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.ENCRYPT, version, LAYOUT, EncryptResponse::read);
     }
 
     /** Reads the C structure the library filled. */
@@ -99,7 +107,8 @@ public record EncryptResponse(
             Read.bytes(structure, RAW_JSON),
             Read.bytes(structure, RAW_XML),
             Read.items(structure, EXTENSIONS),
-            Read.items(structure, UNREAD_ATTRIBUTES));
+            Read.items(structure, UNREAD_ATTRIBUTES),
+            Read.messageExtensions(structure, MESSAGE_EXTENSIONS));
     }
 
     /**
@@ -122,7 +131,7 @@ public record EncryptResponse(
      * @return a new response
      */
     public EncryptResponse withUniqueIdentifier(Id value) {
-        return new EncryptResponse(value, data, ivCounterNonce, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new EncryptResponse(value, data, ivCounterNonce, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -132,7 +141,7 @@ public record EncryptResponse(
      * @return a new response
      */
     public EncryptResponse withData(byte[] value) {
-        return new EncryptResponse(uniqueIdentifier, value, ivCounterNonce, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new EncryptResponse(uniqueIdentifier, value, ivCounterNonce, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -142,7 +151,7 @@ public record EncryptResponse(
      * @return a new response
      */
     public EncryptResponse withIvCounterNonce(byte[] value) {
-        return new EncryptResponse(uniqueIdentifier, data, value, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new EncryptResponse(uniqueIdentifier, data, value, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -152,7 +161,7 @@ public record EncryptResponse(
      * @return a new response
      */
     public EncryptResponse withCorrelationValue(byte[] value) {
-        return new EncryptResponse(uniqueIdentifier, data, ivCounterNonce, value, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new EncryptResponse(uniqueIdentifier, data, ivCounterNonce, value, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -162,7 +171,7 @@ public record EncryptResponse(
      * @return a new response
      */
     public EncryptResponse withAuthenticatedEncryptionTag(byte[] value) {
-        return new EncryptResponse(uniqueIdentifier, data, ivCounterNonce, correlationValue, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new EncryptResponse(uniqueIdentifier, data, ivCounterNonce, correlationValue, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override
@@ -177,12 +186,13 @@ public record EncryptResponse(
             && Show.same(rawJson, that.rawJson)
             && Show.same(rawXml, that.rawXml)
             && Show.same(extensions, that.extensions)
-            && Show.same(unreadAttributes, that.unreadAttributes);
+            && Show.same(unreadAttributes, that.unreadAttributes)
+            && Show.same(messageExtensions, that.messageExtensions);
     }
 
     @Override
     public int hashCode() {
-        return Show.hash(uniqueIdentifier, data, ivCounterNonce, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return Show.hash(uniqueIdentifier, data, ivCounterNonce, correlationValue, authenticatedEncryptionTag, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override

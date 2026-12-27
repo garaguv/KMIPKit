@@ -22,7 +22,7 @@ its [changelog](../crates/kmipkit-kubernetes/CHANGELOG.md) says how to go on.
 Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):
 
 ```sh
-files=https://github.com/garaguv/KMIPKit/releases/download/v1.4.0/kmipkit-kubernetes-1.3.1
+files=https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/kmipkit-kubernetes-1.5.0
 kubectl apply -f $files-crds.yaml
 kubectl apply -f $files-operator.yaml       # the operator, in kmipkit-system
 kubectl apply -f $files-csi-provider.yaml   # the provider, in kmipkit-csi
@@ -31,7 +31,7 @@ kubectl apply -f $files-csi-provider.yaml   # the provider, in kmipkit-csi
 They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a
 release name the image by its digest. The image of a release is on `ghcr.io` a
 little after its files; while pulling it answers `denied`, copy
-`kmipkit-kubernetes-1.3.1-image.tar` of the release to a registry of yours, and
+`kmipkit-kubernetes-1.5.0-image.tar` of the release to a registry of yours, and
 name it there in the `image:` of the last two. Those of the repository
 ([`manifests/`](../crates/kmipkit-kubernetes/manifests)) name it by its version.
 
@@ -70,7 +70,17 @@ spec:
   secretName: kms-client
 ```
 
-`kubectl get kmipconnections` says whether it connected. The keys of the Secret
+`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a
+*Query* with the credential, every `refreshSeconds` (3600) and when the connection changes.
+
+| Reason | Ready | |
+|---|---|---|
+| `Connected` | True | The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used |
+| `AuthenticationFailed` | False | The server refused the certificate, or the user name, the password or the device of the Secret |
+| `InvalidSpec`, `InvalidSecret`, `SecretNotFound`, `Forbidden` | False | Something is wrong or missing in the namespace. The message says what |
+| `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
+
+The keys of the Secret
 are those cert-manager writes, so a `Certificate` can keep it renewed: each look
 at the KMS reads the Secret again.
 
@@ -78,13 +88,32 @@ at the KMS reads the Secret again.
 |---|---|
 | `tls.crt`, `tls.key` | The certificate of the client and its private key, in PEM, without a passphrase |
 | `ca.crt` | The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself |
+| `ca.crl` | Optional, from 1.5.0 on: the [revocation lists](tls-recipes.md#revoked-certificates) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked |
 | `username`, `password` | Optional, for a server that asks for them |
+| `device-serial-number`, `device-password`, `device-identifier`, `network-identifier`, `machine-identifier`, `media-identifier` | Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it |
+
+A new list is used from the next look on, as a new certificate is.
 
 The rest of a connection, each with the default of the library
 ([configuration](configuration.md)): `port`, `transport` (`ttlv-tls`,
 `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`,
 and `profile` for a server with habits of its own, as in
-`profile: Cosmian KMS 5.30.0` ([profiles](profiles.md)).
+`profile: Cosmian KMS 5.30.0` ([profiles](profiles.md)). From 1.5.0 on, those of TLS for who has [a list to follow](tls-recipes.md):
+`minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:
+
+| | Default | |
+|---|---|---|
+| `httpsPath` | `/kmip` | The path of the requests over HTTPS |
+| `timeoutSeconds` | 30 | The longest that connecting, a read or a write may take |
+| `connectTimeoutSeconds` | `timeoutSeconds` | The longest that connecting may take |
+| `exchangeTimeoutSeconds` | 120 | The longest that a request and its whole answer may take |
+| `connection` | `persistent` | `per-request` for a server that closes the connection after its answer |
+
+The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider
+gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With
+the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not:
+to be told which request it was, set `exchangeTimeoutSeconds` to less than 100.
+
 `kubectl explain kmipconnection.spec` describes each, as for every resource here.
 
 A connection serves its own namespace and no other. No resource can name one of
@@ -130,6 +159,10 @@ refuses any other.
 | `Retain`, the default | The object stays in the KMS as it is |
 | `Destroy` | The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again |
 
+> [!WARNING]
+> **`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is
+> lost. Leave `Retain` for every key that protects data.
+
 With `Destroy`, the resource stays until the KMS has destroyed the object. If
 the KMS is gone for good, set `Retain` and the resource goes, once the attempt that
 is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed
@@ -138,6 +171,7 @@ object that has the name now and is as declared. The ones before it, which lost
 the name, stay. If the operator never had the object as declared, nothing is
 destroyed, and nothing holds the resource.
 
+> [!WARNING]
 > **Before you delete a namespace, delete its resources with `Destroy`**, and
 > wait for them to go: `kubectl delete kmipobjects --all --namespace team`.
 > Kubernetes deletes the contents of a namespace in no order, so the
@@ -164,6 +198,7 @@ change any annotation: `kubectl annotate kmipobject payments look=1`.
 | `Ambiguous` | False | Several objects have that name. Take the name from the others |
 | `Incomplete`, `TooMany` | False | The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others |
 | `Forbidden`, `SecretNotFound`, `ConnectionNotFound`, `InvalidSecret` | False | Something is missing in the namespace. The message says what |
+| `AuthenticationFailed` | False | The server refused who the client is: see [the connection](#connect) |
 | `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
 
 What the object may do beyond what was declared is in `status.extraUsage`; it is
@@ -314,11 +349,11 @@ library's lines, which have none either.
 ## Check the image
 
 ```sh
-gh attestation verify oci://ghcr.io/garaguv/kmipkit-kubernetes:1.3.1 --repo garaguv/KMIPKit
+gh attestation verify oci://ghcr.io/garaguv/kmipkit-kubernetes:1.5.0 --repo garaguv/KMIPKit
 ```
 
 The [release](releases.md#checking-a-download) has the SBOM and the image as a
-file, `kmipkit-kubernetes-1.3.1-image.tar`, for a cluster without Internet. The
+file, `kmipkit-kubernetes-1.5.0-image.tar`, for a cluster without Internet. The
 image has one program, linked whole, with OpenSSL inside, and its licences: no
 shell and no package. A fix of OpenSSL comes with a new version of the image
 ([releases](releases.md#openssl-in-the-prebuilt-libraries)).

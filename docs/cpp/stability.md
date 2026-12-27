@@ -18,6 +18,9 @@ program can rely on ([what a version number says](../releases.md#what-a-version-
 - **MAJOR (`2.0.0`)**: the only one that may remove, rename or change what a
   program uses. What is deprecated is said one MINOR before.
 
+1.5.0 is the one MINOR that breaks a program
+([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)).
+
 The promise is about the source: the binding is compiled into the program, so
 build the program again with each release. The text of an error, a hint, a line
 of the logs or a report may change in any release: decide by the kind and the
@@ -26,36 +29,13 @@ result reason.
 ## C ABI compatibility
 
 `kmipkit::cpp` checks compatibility against `kmipkit_c` via
-`kmipkit::kExpectedAbiVersion` (`1`) and `kmipkit::check_abi()`. It runs with
+`kmipkit::kExpectedAbiVersion` (`2`) and `kmipkit::check_abi()`. It runs with
 the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI.
 
-An older one of the same ABI may lack functions, or not know an option ([the
-rules](../releases.md#the-abi-of-the-c-library)):
-
-- **A function added after 1.0.0** is looked up when it is called instead of
-  linked, so the binding still builds and runs with the older library, and only
-  that call throws `LibraryError`. It cannot be looked up in a `kmipkit_c`
-  linked statically: there the call throws too.
-
-  | `kmipkit_c` | What it brought |
-  |---|---|
-  | 1.1.0 | `openssl_version` and the envelope |
-  | 1.2.0 | `Envelope::rewrap_files` and the `in_use` of the pools |
-  | 1.3.0 | `Transfer`, `Byok`, `KmipKey`, `JwsKey`, `BlindIndex`, and `reuse_data_key_bytes` and `clear_data_keys` of the envelope |
-  | 1.4.0 | `AsyncPool::tls_details`, `Listener::incoming` and `address`, `KmipKey::decrypt`, `vendor_tags` and `vendor_values`, `Item::decode_with`, `Item::describe(const Naming&)`, `send_operation`, `Batch::add_operation`, `any_order` and `extensions`, `message_length`, the structures of `kmipkit::types`, and `from_poll` of every response |
-
-  Three do not throw: `Error::values()` is none with a library older than 1.4.0 or linked statically;
-  the span of a call of an `AsyncPool` has no parent with one older than 1.4.0
-  ([metrics and traces](telemetry.md#the-parent-of-a-span)); and
-  `Connection::close()`, with one older than 1.2.0 or linked statically,
-  waits for the `serve()` in progress
-  ([stopping](server-requests.md#stopping)).
-- **An option the library does not know**: from 1.2.0 on, `kmipkit_c` refuses
-  it, and the call throws `InvalidArgumentError` with `the structure sets a
-  field this library does not know`. A `kmipkit_c` 1.0 or 1.1 ignores it
-  without a word, so the binding itself refuses with them (`LibraryError`) the
-  TLS settings and the message timeout of a listener, and
-  `ClientOptions::credentials`, of 1.4.0.
+An older one of the same ABI may lack functions, and then the program does not
+start, or not know an option ([the rules](../releases.md#the-abi-of-the-c-library)),
+which is refused: the call throws `InvalidArgumentError` with `the structure
+sets a field this library does not know`.
 
 ## Supported compilers and platforms
 

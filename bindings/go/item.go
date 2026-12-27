@@ -328,8 +328,7 @@ func (i *Item) String() string {
 
 // DescribeNaming is String with the items and values of the products in
 // naming.Vendors by their names instead of their numbers; nothing else of
-// naming is looked at, and nil is String. It needs kmipkit_c 1.4.0 or later.
-// A product the library does not know is an error of kind
+// naming is looked at, and nil is String. A product the library does not know is an error of kind
 // StatusInvalidArgument.
 func (i *Item) DescribeNaming(naming *Naming) (string, error) {
 	if i == nil {
@@ -338,9 +337,6 @@ func (i *Item) DescribeNaming(naming *Naming) (string, error) {
 	if naming == nil {
 		return i.String(), nil
 	}
-	if C.kmipkit_go_item_describe_naming_present() == 0 {
-		return "", olderThan140("Item.DescribeNaming")
-	}
 	a := newArena()
 	defer a.free()
 	item := a.item(i)
@@ -348,21 +344,11 @@ func (i *Item) DescribeNaming(naming *Naming) (string, error) {
 	if a.err != nil {
 		return "", a.err
 	}
-	text := C.kmipkit_go_item_describe_naming(item, names)
+	text := C.kmip_item_describe_naming(item, names)
 	if text == nil {
 		return "", argumentError("Naming.Vendors: the library knows no product called so")
 	}
 	return strings.TrimSuffix(takeText(text), "\n"), nil
-}
-
-// olderThan140 is the error of what came with kmipkit_c 1.4.0, with an older
-// library.
-func olderThan140(what string) *Error {
-	return &Error{
-		Kind:           StatusConfiguration,
-		Message:        libraryPrefix + "the C library is older than " + what + ": use kmipkit_c 1.4.0 or later",
-		NothingWasSent: true,
-	}
 }
 
 // GoString is String, for %#v: the fields would show the bytes.
@@ -476,9 +462,9 @@ func (a *arena) ownedItem(i *Item) *C.kmip_item {
 func (a *arena) textItem(i *Item) *C.kmip_item {
 	tag := C.uint32_t(i.Tag)
 	// C text would end at a zero byte, which an item that was read can have.
-	if strings.IndexByte(i.Text, 0) >= 0 && C.kmipkit_go_since_1_4() != 0 {
+	if strings.IndexByte(i.Text, 0) >= 0 {
 		text := a.bytes([]byte(i.Text))
-		return C.kmipkit_go_item_text_of(tag, C.uint32_t(i.Type), (*C.char)(unsafe.Pointer(text.data)), text.len)
+		return C.kmip_item_text_of(tag, C.uint32_t(i.Type), (*C.char)(unsafe.Pointer(text.data)), text.len)
 	}
 	text := a.cText(i.Text)
 	switch i.Type {
@@ -617,8 +603,8 @@ type Naming struct {
 	// XMLNamespace, in XML only, puts the root element in KMIP's namespace.
 	XMLNamespace bool
 	// StrictReading reads only the forms the KMIP Profiles define, instead
-	// of also a name that differs from KMIP's only in underscores and a
-	// hexadecimal number with fewer digits than its width.
+	// of also a name that differs from KMIP's only in underscores or in upper
+	// and lower case and a hexadecimal number with fewer digits than its width.
 	StrictReading bool
 }
 
@@ -699,11 +685,8 @@ func DecodeNaming(encoding Encoding, data []byte, naming *Naming) (*Item, error)
 // maxDepth the deepest nesting (at most 128). 0 is the default of each, 16
 // MiB and 64 levels: Decode reads TTLV of any size. What is beyond a limit
 // is an error of kind StatusInvalidArgument, as anything else that cannot be
-// read. It needs kmipkit_c 1.4.0 or later.
+// read.
 func DecodeWith(encoding Encoding, data []byte, naming *Naming, maxMessageSize, maxDepth int) (*Item, error) {
-	if C.kmipkit_go_item_decode_with_present() == 0 {
-		return nil, olderThan140("DecodeWith")
-	}
 	a := newArena()
 	defer a.free()
 	bytes := a.bytes(nonNil(data))
@@ -715,7 +698,7 @@ func DecodeWith(encoding Encoding, data []byte, naming *Naming, maxMessageSize, 
 	}
 	var out *C.kmip_item
 	var failure *C.kmip_error
-	status := C.kmipkit_go_item_decode_with(C.uint32_t(encoding), bytes.data, bytes.len, names, size, depth, &out, &failure)
+	status := C.kmip_item_decode_with(C.uint32_t(encoding), bytes.data, bytes.len, names, size, depth, &out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}

@@ -14,6 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unsafe"
 )
 
 // Handler answers what a server sends to the client: Put, Notify and
@@ -36,16 +37,17 @@ type Handler struct {
 	// they receive is written in that version. A panic in it is logged and
 	// does not stop the serving.
 	OnMessage func(version Version)
-	// OnMessageExtension is given each Message Extension, what a vendor adds
-	// to a request, before any request of the message is performed: the
-	// operation of the request and the extension. It returns the Message Extension to put in the response, or nil. For one it does
-	// not understand it returns a Refusal with
-	// ResultReasonUnknownMessageExtension: the extension is ignored, or the
-	// whole message refused if it is critical, as KMIP asks. Any other
-	// Refusal refuses the whole message, of which nothing is performed. Nil:
-	// none is understood. It needs kmipkit_c 1.4.0 or later: with an older
-	// one, serving fails.
-	OnMessageExtension func(operation Operation, extension *MessageExtension, version Version) (*MessageExtension, *Refusal)
+	// OnMessageExtensions is given the Message Extensions of a request, what
+	// vendors add to it: once for each request that has any, with all of
+	// them, before any request of the message is performed. operation is
+	// that of the request. It returns the Message Extensions to put in the
+	// response, if any. If it does not understand one that is critical, or
+	// any of them, it returns a Refusal with
+	// ResultReasonUnknownMessageExtension: they are ignored if none is
+	// critical, and the whole message is refused if one is, as KMIP asks. Any
+	// other Refusal refuses the whole message, of which nothing is
+	// performed. Nil: none is understood. From 1.5.0 on.
+	OnMessageExtensions func(operation Operation, extensions []*MessageExtension, version Version) ([]*MessageExtension, *Refusal)
 }
 
 // Refusal is how a handler refuses a request.
@@ -123,9 +125,6 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 	// The functions it has now: one changed while it serves is for the next time.
 	set := *h
 	h = &set
-	if h.OnMessageExtension != nil && C.kmipkit_go_since_1_4() == 0 {
-		return argumentError("OnMessageExtension needs kmipkit_c 1.4.0 or later")
-	}
 	state := &handlerState{handler: h}
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()
@@ -140,7 +139,7 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 		}
 		return 0
 	}
-	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtension != nil))
+	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtensions != nil))
 	return f(c)
 }
 
@@ -167,14 +166,46 @@ func (c *Client) Serve(h *Handler) (ServeEnd, error) {
 // whoever carries the messages on their own; role is the role the client
 // has after it.
 func Respond(h *Handler, request []byte) (reply []byte, role EndpointRole, err error) {
+	return RespondWith(h, request, nil)
+}
+
+// RespondOptions is what RespondWith is told besides the request.
+type RespondOptions struct {
+	// TimeStamp is the Time Stamp of the response, to the second. Zero: now.
+	TimeStamp time.Time
+	// MaxMessageSize is the largest request read, in bytes. 0: 16 MiB. One
+	// over a limit is answered with Invalid Message. Negative is refused.
+	MaxMessageSize int
+	// MaxDepth is the deepest nesting read. 0: 64 levels. Negative is
+	// refused.
+	MaxDepth int
+}
+
+// RespondWith is Respond with the time and the limits of options; nil: those
+// of Respond. From 1.5.0 on.
+func RespondWith(h *Handler, request []byte, options *RespondOptions) (reply []byte, role EndpointRole, err error) {
+	if options == nil {
+		options = new(RespondOptions)
+	}
 	err = serving(h, func(handler *C.kmip_handler) error {
 		a := newArena()
 		defer a.free()
 		message := a.bytes(nonNil(request))
+		largest := a.count("RespondOptions.MaxMessageSize", options.MaxMessageSize)
+		deepest := a.count("RespondOptions.MaxDepth", options.MaxDepth)
+		if a.err != nil {
+			return a.err
+		}
 		out := newBuffer()
 		var after C.uint32_t
 		var failure *C.kmip_error
-		if status := C.kmip_respond(handler, message, &out, &after, &failure); status != C.KMIP_STATUS_OK {
+		var now *C.int64_t
+		if !options.TimeStamp.IsZero() {
+			now = (*C.int64_t)(a.alloc(C.sizeof_int64_t))
+			*now = C.int64_t(options.TimeStamp.Unix())
+		}
+		status := C.kmip_respond_with(handler, message, now, largest, deepest, &out, &after, &failure)
+		if status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		reply = takeBuffer(&out)
@@ -187,12 +218,8 @@ func Respond(h *Handler, request []byte) (reply []byte, role EndpointRole, err e
 // MessageLength is the size in bytes, header included, of the TTLV message
 // that starts with header, its first 8 bytes or more: for a Transport that
 // reads its messages from a stream. It fails if they do not start a KMIP
-// message, or if it is larger than maxMessageSize (0: 16 MiB). It needs
-// kmipkit_c 1.4.0 or later.
+// message, or if it is larger than maxMessageSize (0: 16 MiB).
 func MessageLength(header []byte, maxMessageSize int) (int, error) {
-	if C.kmipkit_go_since_1_4() == 0 {
-		return 0, argumentError("MessageLength needs kmipkit_c 1.4.0 or later")
-	}
 	a := newArena()
 	defer a.free()
 	start := a.bytes(nonNil(header))
@@ -202,7 +229,7 @@ func MessageLength(header []byte, maxMessageSize int) (int, error) {
 	}
 	var length C.size_t
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_message_length(start.data, start.len, limit, &length, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_message_length(start.data, start.len, limit, &length, &failure); status != C.KMIP_STATUS_OK {
 		return 0, newError(status, failure)
 	}
 	return int(length), nil
@@ -233,7 +260,9 @@ type ListenerOptions struct {
 	KeyPassphrase SecretText
 	// CAFile is a file with the CAs whose servers are accepted, PEM.
 	CAFile string
-	// CAPEM is the same, in memory.
+	// CAFiles are more files like it: those of all of them are accepted. From 1.5.0 on.
+	CAFiles []string
+	// CAPEM is the same as CAFile, in memory.
 	CAPEM []byte
 	// InsecureAcceptAnyone accepts whoever connects, with or without a
 	// certificate. For tests.
@@ -242,7 +271,8 @@ type ListenerOptions struct {
 	Encoding Encoding
 	// HTTPS expects the messages in HTTPS POST requests.
 	HTTPS bool
-	// HTTPSPath is the path of those requests. "": /kmip.
+	// HTTPSPath is the path of those requests: it turns HTTPS on by itself.
+	// "": /kmip.
 	HTTPSPath string
 	// Timeout is how long to wait for a server to speak. 0: the default;
 	// negative: for ever.
@@ -250,8 +280,9 @@ type ListenerOptions struct {
 	// AcceptTimeout is how long Accept waits for a server to connect before
 	// it fails with an error of kind StatusTimeout (no other failure of
 	// Accept has that kind); the listener is still usable: a loop that
-	// serves accepts again. 0, the default: 5 minutes; negative: for as
-	// long as it takes. Close interrupts the wait either way.
+	// serves accepts again. 0, the default: 5 minutes; NoWait: it does not
+	// wait, and takes a server that has already connected; another negative:
+	// for as long as it takes. Close interrupts the wait either way.
 	AcceptTimeout time.Duration
 	// HandshakeTimeout is how long the whole TLS handshake with a server
 	// that connected may take, however its reads and writes are spread:
@@ -265,9 +296,7 @@ type ListenerOptions struct {
 	// kind StatusTimeout and the connection is closed. The wait for the next
 	// message is not in it: that is Timeout, which is also the longest
 	// between two bytes. 0, the default: 120 seconds, or Timeout if that is
-	// longer or for ever; negative: no bound beyond Timeout for each read and write. From 1.2.0 on: with an older
-	// kmipkit_c, which would ignore it, Listen fails with an error of kind
-	// StatusConfiguration.
+	// longer or for ever; negative: no bound beyond Timeout for each read and write. From 1.2.0 on.
 	MessageTimeout time.Duration
 	// MinimumTLSVersion is the oldest TLS accepted from whoever connects:
 	// one that offers only older versions fails the handshake. 0, the
@@ -296,6 +325,14 @@ type ListenerOptions struct {
 	// strictly the requests are read, and which products' names are
 	// understood. Nil: the forms of the standard, KMIP's names only.
 	Naming *Naming
+	// HandOverUnreadable is whether the program is told of a request over
+	// HTTPS whose JSON or XML cannot be read. False: it is not, and whoever
+	// sent it is answered "400 Bad Request". True: Connection.Receive fails
+	// with an error of kind StatusInvalidResponse, as it does without HTTPS,
+	// and the connection goes on: the program answers with Connection.Reply,
+	// which writes in the encoding of the request (Connection.Encoding), and
+	// receives again. From 1.5.0 on.
+	HandOverUnreadable bool
 }
 
 // Listener is a port servers connect to. It can be used by several
@@ -327,6 +364,8 @@ type Listener struct {
 	mu       sync.RWMutex
 	listener *C.kmip_listener
 	cleanup  runtime.Cleanup
+	port     uint16
+	address  string
 }
 
 // VerifiesClients is whether a listener with these options asks whoever
@@ -342,16 +381,6 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	if options == nil {
 		return nil, argumentError("no options")
 	}
-	if (options.MessageTimeout != 0 || options.MinimumTLSVersion != 0 ||
-		options.CipherList != "" || options.CipherSuites != "") &&
-		C.kmipkit_go_connection_close_present() == 0 {
-		return nil, &Error{
-			Kind: StatusConfiguration,
-			Message: libraryPrefix + "the C library is older than MessageTimeout, MinimumTLSVersion, " +
-				"CipherList and CipherSuites of a listener, and would ignore them: use kmipkit_c 1.2.0 or later",
-			NothingWasSent: true,
-		}
-	}
 	a := newArena()
 	defer a.free()
 	c := (*C.kmip_listener_options)(a.alloc(C.sizeof_kmip_listener_options))
@@ -365,6 +394,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.pkcs12_password = a.cTextOrNil(string(options.PKCS12Password))
 	c.key_passphrase = a.cTextOrNil(string(options.KeyPassphrase))
 	c.ca_file = a.cTextOrNil(options.CAFile)
+	c.ca_files = a.texts(options.CAFiles)
 	c.ca_pem = a.bytes(options.CAPEM)
 	c.insecure_accept_anyone = C.bool(options.InsecureAcceptAnyone)
 	c.encoding = C.uint32_t(options.Encoding)
@@ -380,6 +410,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.max_message_size = a.count("ListenerOptions.MaxMessageSize", options.MaxMessageSize)
 	c.max_depth = a.count("ListenerOptions.MaxDepth", options.MaxDepth)
 	c.naming = a.naming(options.Naming)
+	c.hand_over_unreadable = C.bool(options.HandOverUnreadable)
 	if a.err != nil {
 		return nil, a.err
 	}
@@ -388,45 +419,25 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	if status := C.kmip_listener_bind(c, &listener, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
-	l := &Listener{listener: listener}
+	l := &Listener{listener: listener, port: uint16(C.kmip_listener_port(listener))}
+	l.address = takeText(C.kmip_listener_address(listener))
 	l.self = l
 	l.cleanup = runtime.AddCleanup(l, func(listener *C.kmip_listener) { C.kmip_listener_free(listener) }, listener)
 	return l, nil
 }
 
-// Port is the port it listens at (useful when the address asked for port
-// 0); 0 if it cannot be known.
-func (l *Listener) Port() uint16 {
-	l = original(l.self, l)
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-	if l.listener == nil {
-		return 0
-	}
-	return uint16(C.kmip_listener_port(l.listener))
-}
+// Port is the port it listens at (useful when the address asked for port 0).
+// It answers also once the listener is closed.
+func (l *Listener) Port() uint16 { return original(l.self, l).port }
 
 // Address is the whole address it listens at ("127.0.0.1:5697"), with the
-// port the system chose if the options asked for port 0; "" if the listener
-// is closed or kmipkit_c is older than 1.4.0.
-func (l *Listener) Address() string {
-	l = original(l.self, l)
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-	if l.listener == nil {
-		return ""
-	}
-	text := C.kmipkit_go_listener_address(l.listener)
-	if text == nil {
-		return ""
-	}
-	return takeText(text)
-}
+// port the system chose if the options asked for port 0. It answers also once the listener is closed.
+func (l *Listener) Address() string { return original(l.self, l).address }
 
 // Incoming waits for a server to connect, as Accept does, and gives it
 // before the TLS handshake: look at who connected (Incoming.Peer) and make
 // the handshake (Incoming.Handshake) in a goroutine of the connection's own,
-// so that a slow one holds no other. It needs kmipkit_c 1.4.0 or later.
+// so that a slow one holds no other.
 func (l *Listener) Incoming() (*Incoming, error) {
 	l = original(l.self, l)
 	l.mu.RLock()
@@ -434,18 +445,15 @@ func (l *Listener) Incoming() (*Incoming, error) {
 	if l.listener == nil {
 		return nil, errListenerClosed()
 	}
-	if C.kmipkit_go_listener_incoming_present() == 0 {
-		return nil, olderThan140("Listener.Incoming")
-	}
 	var incoming *C.kmip_incoming
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_listener_incoming(l.listener, &incoming, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_listener_incoming(l.listener, &incoming, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	i := &Incoming{incoming: incoming}
 	i.self = i
-	i.cleanup = runtime.AddCleanup(i, func(incoming *C.kmip_incoming) { C.kmipkit_go_incoming_free(incoming) }, incoming)
-	if text := C.kmipkit_go_incoming_peer(incoming); text != nil {
+	i.cleanup = runtime.AddCleanup(i, func(incoming *C.kmip_incoming) { C.kmip_incoming_free(incoming) }, incoming)
+	if text := C.kmip_incoming_peer(incoming); text != nil {
 		i.peer = takeText(text)
 	}
 	return i, nil
@@ -455,7 +463,10 @@ func (l *Listener) Incoming() (*Incoming, error) {
 // handshake (Listener.Incoming). Any goroutine may make the handshake, not
 // only the one that accepted it.
 type Incoming struct {
-	self     *Incoming
+	self *Incoming
+	// Held while the library reads: it is not freed, nor its handshake made,
+	// meanwhile.
+	reading  sync.Mutex
 	mu       sync.Mutex
 	incoming *C.kmip_incoming
 	cleanup  runtime.Cleanup
@@ -465,6 +476,42 @@ type Incoming struct {
 // Peer is the address of the server ("192.0.2.1:40312"), or "" if it cannot
 // be known. It answers also once this is closed.
 func (i *Incoming) Peer() string { return original(i.self, i).peer }
+
+// ReadExactly reads the next n bytes of what comes before the TLS handshake:
+// the header by which a balancer tells who connected (the PROXY protocol). It
+// takes that many from the connection, and none beyond. Call it as many times
+// as the header needs, and ask for no byte that is not of it: ONE BYTE TOO MANY
+// AND THE HANDSHAKE FAILS. A length that comes in the header is of whoever sent
+// it: put a bound on it first.
+//
+// The first of these reads starts the time of the handshake
+// (ListenerOptions.HandshakeTimeout), which is for all of them and the
+// handshake together: past it, the error is of kind StatusTimeout. If the other
+// end closes the connection before, it is of kind StatusConnection. After
+// either the connection is of no use: close it. A Close in another goroutine
+// waits for the read. From 1.5.0 on.
+func (i *Incoming) ReadExactly(n int) ([]byte, error) {
+	i = original(i.self, i)
+	if n < 0 {
+		return nil, argumentError("the number of bytes is negative: %d", n)
+	}
+	i.reading.Lock()
+	defer i.reading.Unlock()
+	i.mu.Lock()
+	incoming := i.incoming
+	i.mu.Unlock()
+	if incoming == nil {
+		return nil, errClosed("incoming connection")
+	}
+	data := make([]byte, n)
+	var failure *C.kmip_error
+	status := C.kmip_incoming_read_exactly(incoming, (*C.uint8_t)(unsafe.SliceData(data)), C.size_t(n), &failure)
+	runtime.KeepAlive(i)
+	if status != C.KMIP_STATUS_OK {
+		return nil, newError(status, failure)
+	}
+	return data, nil
+}
 
 // Handshake makes the TLS handshake, within ListenerOptions.HandshakeTimeout;
 // the listener may be closed meanwhile. This is closed from then on, whether
@@ -477,7 +524,7 @@ func (i *Incoming) Handshake() (*Connection, error) {
 	}
 	var connection *C.kmip_connection
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_incoming_handshake(incoming, &connection, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_incoming_handshake(incoming, &connection, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	return newConnection(connection), nil
@@ -487,7 +534,7 @@ func (i *Incoming) Handshake() (*Connection, error) {
 // otherwise.
 func (i *Incoming) Close() error {
 	if incoming := original(i.self, i).take(); incoming != nil {
-		C.kmipkit_go_incoming_free(incoming)
+		C.kmip_incoming_free(incoming)
 	}
 	return nil
 }
@@ -503,6 +550,8 @@ func (i *Incoming) Closed() bool {
 
 // take is the pointer, of whoever takes it from now on; nil if it was taken.
 func (i *Incoming) take() *C.kmip_incoming {
+	i.reading.Lock()
+	defer i.reading.Unlock()
 	i.mu.Lock()
 	defer i.mu.Unlock()
 	taken := i.incoming
@@ -598,7 +647,9 @@ type Connection struct {
 	// the turn.
 	freeing    sync.Mutex
 	connection *C.kmip_connection
-	cleanup    runtime.Cleanup
+	// Closed by a function of the handler: Serve frees it when it ends.
+	closing bool
+	cleanup runtime.Cleanup
 	// Read once, when it is accepted: Serve has the turn for as long as it
 	// lasts.
 	peer        string
@@ -626,15 +677,36 @@ func (c *Connection) Peer() string { return c.peer }
 // it gave none.
 func (c *Connection) PeerCertificate() []byte { return bytes.Clone(c.certificate) }
 
+// Encoding is the encoding of the last request that was received, or that could
+// not be read: the one its response goes in. Over HTTPS each request chooses it,
+// and it is EncodingTTLV before the first; without HTTPS it is that of the
+// listener's options. It answers in any goroutine, in a function of the handler
+// too, and fails if the connection is closed. From 1.5.0 on, as Receive.
+func (c *Connection) Encoding() (Encoding, error) {
+	c = original(c.self, c)
+	c.freeing.Lock()
+	defer c.freeing.Unlock()
+	if c.connection == nil {
+		return 0, errClosed("connection")
+	}
+	return Encoding(C.kmip_connection_encoding(c.connection)), nil
+}
+
 // Serve answers what the server sends until it closes the connection or
 // gives the roles back, or until the server says nothing for
 // ListenerOptions.Timeout (30 s by default; negative: for ever) or takes
 // longer than ListenerOptions.MessageTimeout for a message, which end it
-// with an error of kind StatusTimeout. Close, from another goroutine, ends
-// it with an error of kind StatusConnection.
+// with an error of kind StatusTimeout. Close, from another goroutine or from
+// a function of the handler, ends it with an error of kind StatusConnection
+// whose ClosedHere is true. With ListenerOptions.HandOverUnreadable, a request
+// over HTTPS that cannot be read ends it with an error of kind
+// StatusInvalidResponse, unanswered: the connection goes on, Reply answers it, and
+// Serve can be called again.
 func (c *Connection) Serve(h *Handler) (ServeEnd, error) {
+	c = original(c.self, c)
 	var how C.uint32_t
 	err := c.with(func(connection *C.kmip_connection) error {
+		defer c.freeClosed()
 		return serving(h, func(handler *C.kmip_handler) error {
 			var failure *C.kmip_error
 			if status := C.kmip_connection_serve(connection, handler, &how, &failure); status != C.KMIP_STATUS_OK {
@@ -646,32 +718,92 @@ func (c *Connection) Serve(h *Handler) (ServeEnd, error) {
 	return ServeEnd(how), err
 }
 
+// freeClosed frees the connection if a function of the handler closed it. It
+// is called with the turn.
+func (c *Connection) freeClosed() {
+	c.freeing.Lock()
+	defer c.freeing.Unlock()
+	if c.closing {
+		c.free()
+	}
+}
+
+// free is called with the turn and with freeing.
+func (c *Connection) free() {
+	if c.connection != nil {
+		c.cleanup.Stop()
+		C.kmip_connection_free(c.connection)
+		c.connection = nil
+	}
+}
+
+// Receive waits for the next request message of the server, for a program
+// that answers them one by one instead of with Serve: with Respond and Reply.
+// In TTLV whatever the encoding of the connection; nil if the server closed
+// the connection. The times and the limits are those of the listener's
+// options. After an error the connection is of no more use, but for a request
+// that cannot be read with ListenerOptions.HandOverUnreadable: Reply answers that
+// one. Over HTTPS, one whose head cannot be read, or that is too large, is answered
+// "400 Bad Request" or "413 Content Too Large" before this fails with an error of
+// kind StatusHTTP, and the next call gives nil. From 1.5.0 on.
+func (c *Connection) Receive() ([]byte, error) {
+	var request []byte
+	err := c.with(func(connection *C.kmip_connection) error {
+		out := newBuffer()
+		var failure *C.kmip_error
+		if status := C.kmip_connection_receive(connection, &out, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		if out.data != nil {
+			request = takeBuffer(&out)
+		}
+		return nil
+	})
+	return request, err
+}
+
+// Reply sends the response to the request Receive gave, in TTLV: it is
+// written in the encoding of the connection. What Respond says of the roles is
+// for the program to follow. From 1.5.0 on, as Receive.
+func (c *Connection) Reply(response []byte) error {
+	return c.with(func(connection *C.kmip_connection) error {
+		a := newArena()
+		defer a.free()
+		message := a.bytes(nonNil(response))
+		var failure *C.kmip_error
+		if status := C.kmip_connection_reply(connection, message, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		return nil
+	})
+}
+
 // Close closes the connection. Closing twice does nothing. A Serve in
 // another goroutine, whatever it waits for, fails with an error of kind
 // StatusConnection at once, or as soon as the function of the handler it is
-// in returns, and Close waits for that. With a kmipkit_c older than 1.2.0 it
-// waits until the server closes the connection or ListenerOptions.Timeout
-// passes. In a function of its handler Close fails, and closes nothing.
+// in returns, and Close waits for that. A function of its handler may call it:
+// it returns at once, and Serve fails when that function has returned.
 func (c *Connection) Close() error {
 	c = original(c.self, c)
-	if !c.turn.here() {
+	if c.turn.here() {
 		c.freeing.Lock()
-		if c.connection != nil {
-			C.kmipkit_go_connection_close(c.connection)
-		}
-		c.freeing.Unlock()
+		defer c.freeing.Unlock()
+		C.kmip_connection_close(c.connection)
+		c.closing = true
+		return nil
 	}
+	c.freeing.Lock()
+	if c.connection != nil {
+		C.kmip_connection_close(c.connection)
+	}
+	c.freeing.Unlock()
 	if err := c.turn.take("connection"); err != nil {
 		return err
 	}
 	defer c.turn.leave()
 	c.freeing.Lock()
 	defer c.freeing.Unlock()
-	if c.connection != nil {
-		c.cleanup.Stop()
-		C.kmip_connection_free(c.connection)
-		c.connection = nil
-	}
+	c.free()
 	return nil
 }
 
@@ -681,5 +813,5 @@ func (c *Connection) Closed() bool {
 	c = original(c.self, c)
 	c.freeing.Lock()
 	defer c.freeing.Unlock()
-	return c.connection == nil
+	return c.connection == nil || c.closing
 }

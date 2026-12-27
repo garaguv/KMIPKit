@@ -68,7 +68,7 @@ async function pendingCreations(): Promise<{ finished: Buffer[]; running: Buffer
 const { finished, running } = await pendingCreations();
 for (const correlationValue of finished) {
   const polled = await client.poll({ asynchronousCorrelationValue: correlationValue });
-  console.log('ready:', CreateResponse.fromPoll(polled).uniqueIdentifier);
+  console.log('ready:', CreateResponse.fromPoll(polled, client.version).uniqueIdentifier);
 }
 console.log(running.length, 'still running');
 ```

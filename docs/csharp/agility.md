@@ -81,7 +81,7 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 | `Mode` | `Off`, `Warn` (only report), `Enforce`; `Other`, one of a later library this package does not know (a guard refuses it). |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default; its namespace is `Guard.TagNamespace`), `VendorAttribute` (of the vendor `Guard.TagVendor`, named `Guard.TagAttribute`), `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `Other`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its `FindingKind` (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `Other`, a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. The name of the public key of a pair is that of the private one and `Guard.PublicSuffix`. |
+| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id.Reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `Text` is its text. The name of the public key of a pair is that of the private one and `Guard.PublicSuffix`. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change` (its `ChangeKind`; `Other` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
@@ -137,7 +137,7 @@ private static int Example(Client client, Guard guard)
         // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
         CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.Des, 64));
         Console.Error.WriteLine("the policy did not refuse a DES key");
-        Common.Retire(client, made.UniqueIdentifier!.Text!);
+        Common.Retire(client, made.UniqueIdentifier!);
         return 1;
     }
     catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)
@@ -179,7 +179,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `Created` and `Replaced`, a `Created` each; `State`, `PublicState`, `ReplacedState` and `ReplacedPublicState`, read afterwards (null if one could not be read, or there is no public key); and `Problems`. |
 | `RotationProblem` | The `Message`, with the identifier of the key, and the `Kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `Keys` there are, so `inventory with { Keys = some }` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). With a `kmipkit_agility_c` older than 1.1.0 they throw `NotSupportedException`. Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `Keys` there are, so `inventory with { Keys = some }` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `Answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
 
@@ -212,14 +212,16 @@ client.Activate(mine[0]).Send();
 
 // The key in use, by its name. What is kept is the identifier of the
 // key with the data, not the name: the name will lead to another key.
-string key = guard.Key(client, name);
+Id key = guard.Key(client, name);
 byte[] order = "order 1: 3 pens"u8.ToArray();
 CryptographicParameters gcm = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
+    .WithTagLength(16) // in bytes: GCM needs it
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes);
 // To encrypt, the server makes the IV, and returns it.
 CryptographicParameters gcmRandomIv = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
+    .WithTagLength(16) // in bytes: GCM needs it
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .WithRandomIv(true);
 EncryptResponse encrypted = client.Encrypt(key, order).WithParameters(gcmRandomIv).Send();
@@ -234,7 +236,7 @@ if (due is not null)
 
 // New material now, whatever its age.
 Rotated rotated = guard.Rotate(client, "orders-dek", name);
-string made = rotated.Created.UniqueIdentifier;
+Id made = rotated.Created.UniqueIdentifier;
 mine.Add(made);
 Console.WriteLine($"rotated: the new key is {Shown(rotated.State)}, the old one {Shown(rotated.ReplacedState)}");
 // The new key was made all the same: whether the program can go on
@@ -341,9 +343,8 @@ known is not one that lasts: tell somebody of it too.
 What a renewal fails with, before there is a new certificate, is
 an `AgilityException` whose `Status` is `NotKnown` (the certificate or its *State* cannot be read),
 `Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done);
-or what the request threw, as it is. With a `kmipkit_agility_c` older than 1.2.0, both
-throw `NotSupportedException`, which says so.
-Once there is one it does not fail: look at the problems before you install it.
+or what the request threw, as it is. Once there is one it does not fail: look at
+the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
 example does with `Common.Escaped` ([`CertificateExpiryExample.cs`](../../bindings/csharp-agility/examples/CertificateExpiryExample.cs)). Without an argument it lists, and
@@ -360,7 +361,7 @@ private static void Expiring(Client client)
     }
     foreach (InventoryCertificate one in found.Certificates)
     {
-        string id = Common.Escaped(one.UniqueIdentifier);
+        string id = Common.Escaped(one.UniqueIdentifier.ToString());
         if (one.Expiring is null)
         {
             // Not a no: somebody has to look at it.
@@ -380,7 +381,7 @@ private static void Renew(Client client, string id)
 {
     // Of a new key: new RenewOptions { PublicKey = ... }, or CertificateRequest.
     Renewed renewed = Certificates.Renew(client, id);
-    Console.WriteLine($"renewed: {Common.Escaped(renewed.Created.UniqueIdentifier)} replaces {id}");
+    Console.WriteLine($"renewed: {Common.Escaped(renewed.Created.UniqueIdentifier.ToString())} replaces {id}");
     foreach (RotationProblem problem in renewed.Problems)
     {
         Console.WriteLine($"look at it before you install it: {problem.Kind}: {Common.Escaped(problem.Message)}");
@@ -392,21 +393,21 @@ private static void Renew(Client client, string id)
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `Inventory.Read(client, pageSize)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `MadeUnder` is `MadeUnder.NotAsked`, `Today.Answer` is `RulesAnswer.NotAsked`, `Policies` is empty, and `Recipe` and `Due` are null. `Error` also says which attribute the server gave and cannot be read. |
 | `inventory.Cbom(certificates)` | The CBOM with the `CertificateInventory` that `Certificates.List` gave, of this inventory or of a guard's. `inventory.Cbom()` has the keys only. No request is sent. `InvalidOperationException` if your program made one of the two without its `Json`. |
 
-With an older library both throw `NotSupportedException`.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`KmsCbomExample.cs`](../../bindings/csharp-agility/examples/KmsCbomExample.cs) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`KmsCbomExample.cs`](../../bindings/csharp-agility/examples/KmsCbomExample.cs)
+prints the CBOM of a KMS and changes nothing:
 
 <!-- csharp-example: bindings/csharp-agility/examples/KmsCbomExample.cs#cbom -->
 ```csharp
@@ -417,7 +418,7 @@ private static string Cbom(Client client)
     {
         if (key.Error is not null)
         {
-            Console.Error.WriteLine($"not read: {Common.Escaped(key.UniqueIdentifier)}: {Common.Escaped(key.Error)}");
+            Console.Error.WriteLine($"not read: {Common.Escaped(key.UniqueIdentifier.ToString())}: {Common.Escaped(key.Error)}");
         }
     }
     // The time is for Expiring, which a CBOM does not say.
@@ -426,6 +427,10 @@ private static string Cbom(Client client)
 ```
 
 ## Migration, re-encryption and two signatures
+
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
 
 What each does, and what to be careful with, in every language:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
@@ -436,7 +441,7 @@ What each does, and what to be careful with, in every language:
 | `guard.Reencrypt(client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or null if that key had encrypted it already. |
 | `guard.SignDual(client, keys, data)` | Two signatures of `data`, with the keys of a list of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). `data` may be empty, and not null. |
 | `guard.VerifyDual(client, data, signatures, options)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
-| `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IvCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `Item`). `Encrypted.Of(answer, additionalData, parameters)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IvCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `Item`). `Encrypted.Of(answer, additionalData, parameters)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `Recipe`, a `Name`, and `CryptographicParameters` if needed. |
 | `KeySignature` | `PublicKey`, `Signature` and `CryptographicParameters`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `Reference` says so, `Id` is the key as a request takes it, and `new KeySignature(Id.Reference(key), signature, parameters)` makes one. An `Encrypted` has the same three. |
 | `SignatureCheck` | The `State` (`Valid`, `Invalid`, `Denied`, `Unknown`) and, of the last two, `Why`. What a later library says and this package does not know is `Unknown`. |
@@ -584,7 +589,7 @@ version ([`PolicyRolloutExample.cs`](../../bindings/csharp-agility/examples/Poli
 // 1. Warn mode: the key is made, and the finding says what would be
 //    refused.
 guard.OnFinding(Report);
-string first = ShortKey(client);
+Id first = ShortKey(client);
 Console.WriteLine($"warn mode: made {first}");
 Common.Retire(client, first);
 
@@ -592,7 +597,7 @@ Common.Retire(client, first);
 guard.Mode = Mode.Enforce;
 try
 {
-    string made = ShortKey(client);
+    Id made = ShortKey(client);
     Console.Error.WriteLine("the enforced policy did not refuse a 128-bit key");
     Common.Retire(client, made);
     return 1;
@@ -608,7 +613,7 @@ using (Policy relaxed = Policy.FromYaml(Relaxed))
 {
     guard.SetPolicy(relaxed);
 }
-string last = ShortKey(client);
+Id last = ShortKey(client);
 Console.WriteLine($"policy relaxed: made {last}");
 Common.Retire(client, last);
 return 0;
@@ -673,7 +678,7 @@ Reading the mark:
 /// The mark of a key, as the server keeps it; null if it has none. A key may have several <em>Application Specific
 /// Information</em>, each of a namespace: the guard's is one.
 /// </summary>
-private static string? Mark(Client client, string key) =>
+private static string? Mark(Client client, Id key) =>
     client.GetAttributes(key).WithAttribute(Tag.ApplicationSpecificInformation).Send()
         .Attributes!.All(Tag.ApplicationSpecificInformation)
         .FirstOrDefault(information =>
@@ -692,7 +697,7 @@ LocateResponse found = client.Locate()
         Item.Text(Tag.ApplicationNamespace, Guard.TagNamespace),
         Item.Text(Tag.ApplicationData, mark)))
     .Send();
-string[] keys = (found.UniqueIdentifiers ?? []).Select(id => id.Text!).ToArray();
+Id[] keys = [.. found.UniqueIdentifiers ?? []];
 string among = keys.Contains(key) ? "true" : "false";
 Console.WriteLine($"a Locate by it finds {keys.Length} key(s), {key} among them: {among}");
 ```
@@ -808,8 +813,7 @@ XML, with a certificate from memory or in PKCS#12, credentials, a profile.
 The store reads the policies with it, and `Store.CheckWith` checks a KMS
 with it. A trace and a request hook are of a client, and are refused here. A
 profile is one that the crypto-agility library knows. A central server
-speaks TTLV over TLS only. From 1.4.0 on; it needs `kmipkit_agility_c`
-1.3.0.
+speaks TTLV over TLS only. From 1.4.0 on.
 
 ```csharp
 var kms = new ServerConnection(new ClientOptions
@@ -824,6 +828,49 @@ var kms = new ServerConnection(new ClientOptions
 });
 using var store = new Store(Source.Kmip(kms, ["payments"]));
 ```
+
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function (a `Func<ServerConnection>`) that
+returns the `ServerConnection`. `Source.Kmip`, `Source.Central` and
+`Store.CheckWith` take it. The store calls it for each connection it opens.
+From 1.5.0 on.
+
+```csharp
+// The password that is in the file when the store connects.
+using var store = new Store(Source.Kmip(
+    () => new ServerConnection(new ClientOptions
+    {
+        Host = "kms.example.com",
+        CaFile = "ca.pem",
+        CertificateFile = "client.pem",
+        KeyFile = "client.key",
+        Username = "payments",
+        Password = System.IO.File.ReadAllText("/run/secrets/kms-password").Trim(),
+    }),
+    ["payments"]));
+```
+
+- **It is not called when the source is made**, but by the first `Guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it throws**, or returns null, it is as if the server could not be
+  reached: the first `Guard()` throws `AgilityException` with `Unavailable`,
+  and later `WhenUnavailable` says what happens. The message of the exception
+  is in that error and in the logs, so it must have no password. A central
+  server is never told it.
+- **It has to return.** The store waits for it, and so do `Refresh()`,
+  `Dispose()` and the `CheckWith` that replaces it. The `Timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `Refresh()`, `Guard()` and
+  `CheckWith()` throw `AgilityException` with `InvalidArgument`, and
+  `Dispose()` throws `InvalidOperationException`.
+- The copies the library makes of a password are wiped. A `string` of .NET
+  cannot be ([secrets](../secrets.md)).
 
 A folder, changed while the program runs
 ([`StoreExample.cs`](../../bindings/csharp-agility/examples/StoreExample.cs)):
@@ -859,10 +906,10 @@ the `Fingerprint` of the text it was read from.
 The listener of `OnChange` is called on the thread that read the policy:
 the store's, the program's (`Refresh`, the first `Guard`), or the
 connection to a central server, maybe two at once. It may use its store
-(a refresh tells its changes on the same thread), but not change any
-listener (`InvalidArgument`) nor dispose the store
-(`InvalidOperationException`). Disposing the store stops its thread; its
-guards keep the policies they have.
+(a refresh tells its changes on the same thread) and, from 1.5.0 on, dispose it,
+but not change any listener (`InvalidArgument`). Disposing the store stops its
+thread; its guards keep the policies they have. Until then the store goes on,
+while the program has one of its guards.
 
 ### From a KMIP server, and replacing it
 
@@ -896,18 +943,18 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- csharp-example: bindings/csharp-agility/examples/PolicyFromKmipExample.cs#publish -->
 ```csharp
 /// <summary>Keeps <paramref name="text"/> on the server as an <em>Opaque Object</em> named <paramref name="name"/>.</summary>
-private static string Publish(Client admin, string name, string text) =>
+private static Id Publish(Client admin, string name, string text) =>
     admin.Register(Item.Structure(
             Tag.OpaqueObject,
             Item.Enumeration(Tag.OpaqueDataType, PolicyDataType),
             Item.Bytes(Tag.OpaqueDataValue, System.Text.Encoding.UTF8.GetBytes(text))))
-        .WithName(name).Send().UniqueIdentifier!.Text!;
+        .WithName(name).Send().UniqueIdentifier!;
 
 /// <summary>
 /// Removes the object <paramref name="id"/>, once its <em>Get Attributes</em> says it is named <paramref name="name"/>:
 /// never an object of someone else's.
 /// </summary>
-private static void RetirePolicy(Client admin, string id, string name)
+private static void RetirePolicy(Client admin, Id id, string name)
 {
     if (admin.GetAttributes(id).WithAttribute(Tag.Name).Send().Attributes!.Name() == name)
     {
@@ -930,7 +977,7 @@ names are unique on a server:
 // A refresh in between finds no policy, and keeps the version in force
 // (or refuses, with WhenUnavailable.Refuse) until the next.
 string second = first.Replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-string old = kept;
+Id old = kept;
 kept = null;
 RetirePolicy(admin, old, name);
 kept = Publish(admin, name, second);
@@ -942,7 +989,7 @@ try
 {
     CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.ChaCha20, 256));
     Console.Error.WriteLine("the new version did not refuse ChaCha20");
-    Common.Retire(client, made.UniqueIdentifier!.Text!);
+    Common.Retire(client, made.UniqueIdentifier!);
     return 1;
 }
 catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)
@@ -1001,7 +1048,7 @@ try
 {
     CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.Aes, 128));
     Console.Error.WriteLine("an unsigned change was put in force");
-    Common.Retire(client, made.UniqueIdentifier!.Text!);
+    Common.Retire(client, made.UniqueIdentifier!);
     return 1;
 }
 catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)
@@ -1075,7 +1122,7 @@ certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
 *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 `new CentralOptions(folder)` is given what the other constructor takes as files:
 the certificate of the server in one of three ways, and the authorities of the
@@ -1084,7 +1131,7 @@ clients:
 | Properties | What they are |
 |---|---|
 | `CertificateFile`, `KeyFile` | The certificate, and the chain after it, and its key: PEM files. |
-| `CertificatePem`, `KeyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `CertificatePem`, `KeyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `Pkcs12`, `Pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one). |
 | `KeyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `CaFile`, `CaPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1096,13 +1143,13 @@ and numbers above:
 
 | Property | Default | What it does |
 |---|---|---|
-| `MinimumTlsVersion` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer.Start` throws `NotSupportedException` if it is set. |
-| `CipherList`, `CipherSuites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `AgilityStatus.Configuration` from `CentralServer.Start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer.Start` throws `NotSupportedException` if either is set. |
-| `Timeout` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `MinimumTlsVersion` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. |
+| `CipherList`, `CipherSuites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `AgilityStatus.Configuration` from `CentralServer.Start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
+| `Timeout` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `AcceptTimeout` | null: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
 | `MaxMessageSize` | 0: 16 MiB | The largest message accepted, in bytes. |
 | `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
-| `MessageTimeout` | null: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.4.0 on). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer.Start` throws `NotSupportedException` if it is set. |
+| `MessageTimeout` | null: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.4.0 on). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it
 ([`CentralExample.cs`](../../bindings/csharp-agility/examples/CentralExample.cs)):
@@ -1218,6 +1265,10 @@ The variables are those of the example above. The folder of the server is one
 of its own, removed at the end.
 
 ### Deprecating a policy, and restoring it
+
+> [!WARNING]
+> **It is for every program that has the policy**: each one that listens stops applying it, and
+> then nothing it refused is refused.
 
 `Admin.Deprecate` writes a new version of the policy's file, with `deprecated:
 true` and its serial raised by one; its rules and recipes stay in it, and

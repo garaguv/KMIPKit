@@ -13,7 +13,7 @@ internal sealed unsafe class SigningKey
 {
     private readonly nint _handle;
 
-    private SigningKey(Pool pool, string privateKey, nint handle)
+    private SigningKey(Pool pool, Id privateKey, nint handle)
     {
         Pool = pool;
         PrivateKey = privateKey;
@@ -27,25 +27,24 @@ internal sealed unsafe class SigningKey
 
     internal Pool Pool { get; }
 
-    internal string PrivateKey { get; }
+    internal Id PrivateKey { get; }
 
     /// <summary>The public key, as a SubjectPublicKeyInfo.</summary>
     internal byte[] PublicKey { get; }
 
-    internal static SigningKey Read(Pool pool, string privateKey, string publicKey)
+    internal static SigningKey Read(Pool pool, Id privateKey, Id publicKey)
     {
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(privateKey);
         ArgumentNullException.ThrowIfNull(publicKey);
-        Library.Require("kmip_signing_key_read", "kmipkit_c 1.3.0");
         using Client client = pool.Get();
         return client.WithHandle(handle =>
         {
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer(), error = arena.AllocPointer();
             KmipException.Check(
-                Native.kmip_signing_key_read(handle, arena.WriteText(privateKey, "privateKey"),
-                    arena.WriteText(publicKey, "publicKey"), outPtr, error),
+                Native.kmip_signing_key_read(handle, arena.IdPointer(privateKey, "privateKey"),
+                    arena.IdPointer(publicKey, "publicKey"), outPtr, error),
                 error);
             return new SigningKey(pool, privateKey, *(nint*)outPtr);
         });

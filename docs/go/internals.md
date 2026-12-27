@@ -28,8 +28,7 @@ bindings/go/
   noasync.go                    what replaces async.go under the tag kmipkit_no_async
   noprobe.go                    what replaces probe.go under the tag kmipkit_no_probe
   nocgo.go                      built only without cgo: stops the build with "kmipkit needs cgo"
-  shim.c, shim.h                the C side of the functions the library calls back, and of those
-                                that a kmipkit_c older than the module may lack
+  shim.c, shim.h                the C side of the functions the library calls back
   *_test.go                     the tests; example_test.go holds the examples of go doc
   examples/                     one program per task
   cmd/kmipkit-probe/            the command kmipkit-probe
@@ -67,12 +66,8 @@ written by hand anywhere in the binding.
 
 - **Linking.** cgo compiles the package against `kmipkit.h` and links
   `kmipkit_c`, found by pkg-config or by `CGO_CFLAGS` and `CGO_LDFLAGS`
-  ([how](install.md#how-the-native-library-is-found)). The functions of
-  `kmipkit_c` 1.0.0 are linked: one that is missing is a link error. Those
-  that came later may be missing when the program runs: `shim.c` has weak
-  references to them (on Windows, it looks them up in `kmipkit_c.dll`), and
-  `OpenSSLVersion` looks its own up. What needs one that is not there returns an
-  error ([stability](stability.md#how-the-interface-grows-without-breaking)).
+  ([how](install.md#how-the-native-library-is-found)). One of its
+  functions that is missing is a link error.
 - **Structures.** A request is written into C memory from an arena that
   lives for the call: texts and bytes are copied, every block is
   overwritten with zeros and freed when the call returns. The library is
@@ -134,14 +129,16 @@ cannot be built or does not start (`server_test.go`).
 | Tests | What they check |
 |---|---|
 | `kmipkit_test.go`, `async_test.go` | What `crates/kmipkit-ffi/tests/c/abi.c` checks in C, in Go: names and statuses, items in the three encodings, attributes, a key's life with its errors, KMIP 3.0 over HTTPS and JSON, batches, a pool shared by goroutines, the asynchronous pool, a transport of the test's own (closed once an exchange fails, and every later call failing with `StatusConnection`), a handler and a listener; and, in `TestMain`, that every object created was destroyed. |
+| `async_client_test.go`, `exchange_test.go` | `AsyncClient`: several requests over one connection, one whose context ended or that is lost goes back, closing it in its request hook and with its pool. A message already encoded, a payload of the program for an operation of KMIP, and the payload of every answer of a batch. |
 | `async_change_test.go` | What changes on an `AsyncPool` while it is used, read back from the echo server; a trace and a request hook replaced while requests run, called by those that had them and let go after; `AsyncPoolOver` with a transport that answers at once, later, too late, with an error, with a panic, or ends its goroutine: closed once, its request erased. |
 | `probe_test.go` | The probe against servers that depart from KMIP: each [scenario](../testing.md#the-profile-probe) gives what every language gives; whatever ends the run (its end, the end of the context, Ctrl-C, SIGTERM, `kill -9` and then `--cleanup`), the server is as it was; the command writes byte for byte the files of the Rust library. |
+| `once_test.go` | A batch is sent once, `Pool.Close` with a client lent, a request checked with a pool and no connection, and a 0 told from absent. |
 | `profiles_test.go`, `profiles_async_test.go` | What reaches the wire, read back from the echo server, for each setting of [profiles.md](../profiles.md) in JSON and XML, in both its forms, told by the connection and by one call; that a call comes before the connection, which comes before its profile, which comes before the standard; batches, `SendRaw`, `ValidateRequest` and `PreviewRequest`, a `Pool` and an `AsyncPool`; the Cosmian KMS profile and the error of a version it does not know; values that are not one of the constants; and a listener that writes as its `Naming` says. |
 | `detect_test.go`, `detect_async_test.go` | Detecting the profile of a server, against the servers started with `--identity`: a known product at a known version gives its profile and changes no setting of the connection; a newer version gives none, only the nearest older one; an unknown product, and the first server, which says nothing of itself, give no product; `IdentifyProfile` on an answer to *Query* of a client and of an `AsyncPool`, and on one with a value no C structure could hold where it reads nothing; `AsyncPool.DetectProfile`, and with a context already done. Loading the example profile file (`crates/kmipkit/tests/profile-files/example-kms.yaml`): found by `FindProfile`, listed once by `Profiles` after the built-in ones, not `BuiltIn`, the same when loaded again from the file or its text, detected on its server and used there; a refused text names the line and the key; a file that is not there; `Source`, `BuiltIn` and `Identifies` of a built-in profile. |
 | `shortcuts_test.go`, `shortcuts_async_test.go` | Every shortcut builds the request the request form builds, as a Go value and as the message it sends; each is sent to the test server ([where they are tested](shortcuts.md#where-they-are-tested)); every start of [shortcuts.md](../shortcuts.md) marked "all" is in the package; an option given to a request it does not refine does not compile; the methods of the shortcuts, `Go`, `ValidateRequest` and `PreviewRequest` of an `AsyncPool`. |
 | `request_hook_test.go`, `request_hook_async_test.go` | The request hook, against the test server: what it is given, without the credentials; a request refused, which is not sent; one filled, sent and previewed with what was added; a hook that changes what the program wrote, or panics, refuses; every client of a `Pool` and an `AsyncPool` ask it; a function of a client that uses that client is an error. |
 | `types_test.go` | Every structure of KMIP, built from `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back; what has no place is an error that names it; no verb prints a secret. |
-| `structures_test.go` | The typed structures (`Name`, `RevocationReason`, `CryptographicParameters`, `CryptographicDomainParameters`, the objects for *Register*, `CosmianCertificateAttributes`) as they are put on the wire, read back from a transport of the test's own; `Item.AsProtocolVersion`; required and optional fields; an enumeration value no version defines, sent as given. |
+| `structures_test.go` | The typed structures (`Name`, `RevocationReason`, `CryptographicParameters`, `CryptographicDomainParameters`, the objects for *Register*, `cosmian.CertificateAttributes`) as they are put on the wire, read back from a transport of the test's own; `Item.AsProtocolVersion`; required and optional fields; an enumeration value no version defines, sent as given. |
 | `abi_test.go` | Every function of `kmipkit.h` is called by the binding, or is listed as one it does not need. |
 | `gc_test.go`, `gc_async_test.go` | Every function that gives C a handle, under a garbage collector running in a loop and stacks that move. (That a client never closed is freed is in `kmipkit_test.go`.) |
 | `review_test.go`, `review_async_test.go`, `review_internal_test.go` | The cases an independent review of the binding found: texts with a zero byte, nil requests and responses, negative sizes, short delays, the memory of a long `Serve`, how long a `Serve` makes `Close` wait, a `Send` whose context ends as the answer arrives. |

@@ -3,7 +3,7 @@
 # headers expects of the library. docs/decisions/0021-versions-and-releases.md
 # says which changes need another KMIP_AGILITY_ABI_VERSION.
 
-abi 1
+abi 2
 number KMIP_AGILITY_CHANGE_APPLIED 1
 number KMIP_AGILITY_CHANGE_AVAILABLE 4
 number KMIP_AGILITY_CHANGE_DEPRECATED 5
@@ -127,6 +127,10 @@ function kmip_agility_changes_at(const kmip_agility_changes *, size_t) -> const 
 function kmip_agility_changes_count(const kmip_agility_changes *) -> size_t
 function kmip_agility_changes_free(kmip_agility_changes *) -> void
 function kmip_agility_check_with_server(const char *, const char *, const char *, uint64_t, char **, kmip_agility_error **) -> kmip_status
+function-type kmip_agility_connect_function(void *user, kmip_agility_connecting *connecting) -> void
+opaque kmip_agility_connecting
+function kmip_agility_connecting_fail(kmip_agility_connecting *, const char *, kmip_agility_error **) -> kmip_status
+function kmip_agility_connecting_use(kmip_agility_connecting *, const kmip_agility_connection *, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_connection
     size_t size
     const char * host
@@ -140,9 +144,11 @@ struct-sized kmip_agility_connection
     uint64_t timeout_ms
     const kmip_options * options
     kmip_bytes credentials
+    kmip_agility_connect_function connect
+    void * connect_user
 struct kmip_agility_created
-    char * unique_identifier
-    char * public_key
+    kmip_id unique_identifier
+    kmip_id public_key
 struct-sized kmip_agility_decision
     size_t size
     uint32_t verdict
@@ -153,13 +159,12 @@ function kmip_agility_decision_free(kmip_agility_decision *) -> void
 function kmip_agility_deprecate(const char *, const char *, const kmip_agility_signing_key *, char **, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_encrypted
     size_t size
-    const char * unique_identifier
+    kmip_id unique_identifier
     kmip_bytes data
     kmip_bytes iv_counter_nonce
     kmip_bytes authenticated_encryption_tag
     kmip_bytes authenticated_encryption_additional_data
     kmip_bytes cryptographic_parameters
-    uint32_t identifier_kind
 opaque kmip_agility_error
 function kmip_agility_error_check(const kmip_agility_error *, size_t) -> uint32_t
 function kmip_agility_error_check_why(const kmip_agility_error *, size_t) -> const char *
@@ -168,10 +173,10 @@ function kmip_agility_error_free(kmip_agility_error *) -> void
 function kmip_agility_error_key(const kmip_agility_error *) -> const char *
 function kmip_agility_error_line(const kmip_agility_error *) -> size_t
 function kmip_agility_error_message(const kmip_agility_error *) -> const char *
-function kmip_agility_error_named(const kmip_agility_error *) -> const char *
-function kmip_agility_error_replaced(const kmip_agility_error *, size_t) -> const char *
+function kmip_agility_error_named(const kmip_agility_error *) -> const kmip_id *
+function kmip_agility_error_replaced(const kmip_agility_error *, size_t) -> const kmip_id *
 function kmip_agility_error_status(const kmip_agility_error *) -> kmip_status
-function kmip_agility_error_waiting(const kmip_agility_error *, size_t) -> const char *
+function kmip_agility_error_waiting(const kmip_agility_error *, size_t) -> const kmip_id *
 struct-sized kmip_agility_finding
     size_t size
     const char * policy
@@ -229,13 +234,11 @@ function kmip_agility_profile_load_file(const char *, kmip_agility_error **) -> 
 function kmip_agility_profile_load_text(const char *, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_renewal
     size_t size
-    const char * certificate
+    kmip_id certificate
     const uint32_t * offset
-    const char * public_key
+    kmip_id public_key
     kmip_bytes certificate_request
     kmip_bytes attributes
-    uint32_t certificate_kind
-    uint32_t public_key_kind
 function kmip_agility_renewal_start(const kmip_agility_renewal *, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
 function kmip_agility_restore(const char *, const char *, const kmip_agility_signing_key *, char **, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_sign_with
@@ -245,10 +248,9 @@ struct-sized kmip_agility_sign_with
     kmip_bytes cryptographic_parameters
 struct-sized kmip_agility_signature
     size_t size
-    const char * public_key
+    kmip_id public_key
     kmip_bytes signature
     kmip_bytes cryptographic_parameters
-    uint32_t public_key_kind
 opaque kmip_agility_signing_key
 function kmip_agility_signing_key_free(kmip_agility_signing_key *) -> void
 function kmip_agility_signing_key_from_pem(const uint8_t *, size_t, kmip_agility_signing_key **, kmip_agility_error **) -> kmip_status
@@ -268,8 +270,8 @@ struct-sized kmip_agility_step
     uint32_t offset
     bool has_offset
     uint32_t problems
-    char * unique_identifier
-    char * public_key
+    kmip_id unique_identifier
+    kmip_id public_key
     uint8_t * items
     size_t items_len
     char * json
@@ -283,7 +285,6 @@ struct-sized kmip_agility_step
     const char * check_whys[2]
     void * owner
 function kmip_agility_step_free(kmip_agility_step *) -> void
-function kmip_agility_step_identifier_kind(const kmip_agility_step *) -> uint32_t
 opaque kmip_agility_steps
 function kmip_agility_steps_answer(kmip_agility_steps *, const uint8_t *, size_t, const char *, bool) -> void
 function kmip_agility_steps_free(kmip_agility_steps *) -> void
@@ -336,4 +337,8 @@ function kmip_agility_validate(const char *, const char *, const kmip_agility_tr
 struct kmip_bytes
     const uint8_t * data
     size_t len
+struct kmip_id
+    const char * text
+    uint32_t kind
+    int32_t number
 alias kmip_status = uint32_t

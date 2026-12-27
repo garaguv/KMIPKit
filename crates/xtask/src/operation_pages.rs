@@ -115,6 +115,8 @@ struct Entry {
     short: String,
     /// What it is for, in Markdown.
     about: String,
+    /// What it can destroy or change for everybody, as a `[!WARNING]`; empty if nothing.
+    warning: String,
     /// What can go wrong, a point each.
     wrong: Vec<String>,
     /// The operations to read next.
@@ -449,6 +451,10 @@ impl Page<'_> {
             self.language.guide(),
             self.entry.about.trim()
         );
+        if !self.entry.warning.is_empty() {
+            let warning = self.entry.warning.trim().replace('\n', "\n> ");
+            let _ = writeln!(out, "> [!WARNING]\n> {warning}\n");
+        }
         out += "| | |\n|---|---|\n";
         let _ = writeln!(out, "| KMIP | {} |", self.versions.join(", "));
         if self.server {
@@ -1184,6 +1190,7 @@ fn entry(node: Node) -> Result<Entry, String> {
         match (key.as_str(), value) {
             ("short", Node::Text(text)) => entry.short = text,
             ("about", Node::Text(text)) => entry.about = text,
+            ("warning", Node::Text(text)) => entry.warning = text,
             ("wrong", Node::List(items)) => entry.wrong = list(items)?,
             ("related", Node::List(items)) => entry.related = list(items)?,
             _ => return Err(format!("`{key}`: not a key, or not its type of value")),

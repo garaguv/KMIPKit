@@ -370,7 +370,7 @@ static void guard(void)
     kmip_agility_error *refused = NULL;
     CHECK(kmip_agility_create_key(client, guard, "payments-dek", "orders", &created, &refused,
                                   &error) == KMIP_STATUS_OK);
-    CHECK(created.unique_identifier != NULL && created.public_key == NULL);
+    CHECK(created.unique_identifier.text != NULL && created.public_key.text == NULL);
     kmip_agility_created_free(&created);
 
     /* Made, but its identifier cannot be copied: a failure, not a null. */
@@ -378,7 +378,7 @@ static void guard(void)
     CHECK(kmip_agility_create_key(client, guard, "payments-dek", "lost", &created, &refused,
                                   &error) == KMIP_STATUS_INTERNAL);
     out_of_memory = 0;
-    CHECK(created.unique_identifier == NULL && refused == NULL && error == NULL);
+    CHECK(created.unique_identifier.text == NULL && refused == NULL && error == NULL);
 
     /* A recipe no policy has: refused before anything is sent. */
     CHECK(kmip_agility_create_key(client, guard, "nothing", "x", &created, &refused, &error)

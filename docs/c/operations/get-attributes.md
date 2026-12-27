@@ -74,9 +74,7 @@ static kmip_status print_attributes(kmip_client *client, const char *id, kmip_er
 static kmip_status print_vendor_attribute(kmip_client *client, const char *id, const char *vendor,
                                           const char *name, kmip_error **error)
 {
-    kmip_item *reference = kmip_item_structure(KMIP_TAG_ATTRIBUTE_REFERENCE);
-    kmip_item_add(reference, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, vendor));
-    kmip_item_add(reference, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, name));
+    kmip_item *reference = kmip_item_vendor_attribute_reference(vendor, name);
     const kmip_item *const wanted[] = {reference};
 
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
@@ -86,9 +84,9 @@ static kmip_status print_vendor_attribute(kmip_client *client, const char *id, c
     kmip_get_attributes_response read = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
     kmip_status status = kmip_get_attributes(client, &request, &read, error);
     if (status == KMIP_STATUS_OK) {
-        /* Null all the way if the object does not have it. */
-        const kmip_item *found = kmip_attributes_get(read.attributes, KMIP_TAG_ATTRIBUTE);
-        char *value = kmip_item_copy_text(kmip_item_child(found, KMIP_TAG_ATTRIBUTE_VALUE));
+        /* Null if the object does not have it, or if it is not a text. */
+        char *value = kmip_item_copy_text(
+            kmip_attributes_get_vendor_attribute(read.attributes, vendor, name));
         printf("%s: %s\n", name, value != NULL ? value : "not there, or not a text");
         kmip_string_free(value);
     }

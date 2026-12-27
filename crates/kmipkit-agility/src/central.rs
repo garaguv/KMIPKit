@@ -44,7 +44,7 @@ use crate::admin;
 use crate::clients::Clients;
 use crate::policy::Policy;
 use crate::signature::TrustedKey;
-use crate::store::{hex, or_default};
+use crate::store::{NO_DIGEST, hex, or_default, sha256};
 use crate::yaml::MAX_BYTES;
 
 use checks::{Asked, Question};
@@ -329,9 +329,9 @@ fn now() -> i64 {
         })
 }
 
-/// The identifier of the version of `name` with these `bytes`.
-fn version_id(name: &str, bytes: &[u8]) -> String {
-    format!("{name}-{}", &hex(&openssl::sha::sha256(bytes))[..16])
+/// The identifier of the version of `name` whose bytes have this `digest`.
+fn version_id(name: &str, digest: &[u8; 32]) -> String {
+    format!("{name}-{}", hex(&digest[..8]))
 }
 
 impl State {
@@ -600,7 +600,7 @@ impl State {
         }
         let text = std::str::from_utf8(bytes).map_err(|_| "not UTF-8 text".to_string())?;
         let policy = self.check(name, text)?;
-        self.later(name, &version_id(name, bytes), policy)
+        self.later(name, &version_id(name, &sha256(bytes)?), policy)
     }
 
     /// The version `id` of `name`, as the history keeps it, if it is
@@ -608,7 +608,8 @@ impl State {
     fn in_history(&self, name: &str, serial: u64, id: &str) -> Result<Published, String> {
         let bytes = std::fs::read(admin::kept(&self.state, name, serial, id))
             .map_err(|error| error.to_string())?;
-        if version_id(name, &bytes) != id {
+        let digest = sha256(&bytes)?;
+        if version_id(name, &digest) != id {
             return Err("it is not the version the journal says".into());
         }
         let text = std::str::from_utf8(&bytes).map_err(|_| "not UTF-8 text".to_string())?;
@@ -618,7 +619,7 @@ impl State {
             serial,
             deprecated: policy.deprecated(),
             id: id.to_string(),
-            digest: openssl::sha::sha256(&bytes),
+            digest,
             text: Arc::new(bytes),
             changed: now(),
         })
@@ -663,7 +664,15 @@ impl State {
     /// The policy `name` in the file `path`, if it is a valid new version:
     /// kept in the history and the journal, then returned.
     fn read_policy(&self, name: &str, path: &Path, bytes: &[u8]) -> Option<Published> {
-        let digest = openssl::sha::sha256(bytes);
+        let digest = match sha256(bytes) {
+            Ok(digest) => digest,
+            Err(why) => {
+                self.left_out(name, why.clone(), || {
+                    format!("policy {name:?}: {}: {why}; not published", path.display())
+                });
+                return None;
+            }
+        };
         if lock(&self.policies)
             .get(name)
             .is_some_and(|published| published.digest == digest)
@@ -674,7 +683,7 @@ impl State {
         if lock(&self.rejected).get(name) == Some(&hex(&digest)) {
             return None;
         }
-        let id = version_id(name, bytes);
+        let id = version_id(name, &digest);
         let policy = match self.readable(name, bytes) {
             Ok(policy) => policy,
             Err(why) => {
@@ -689,7 +698,10 @@ impl State {
                 );
                 log::warn!(target: LOG_TARGET, "{line}");
                 lock(&self.problems).insert(name.to_string(), line);
-                lock(&self.rejected).insert(name.to_string(), hex(&digest));
+                // Tried again, if what failed was not the file.
+                if !why.contains(NO_DIGEST) {
+                    lock(&self.rejected).insert(name.to_string(), hex(&digest));
+                }
                 return None;
             }
         };
@@ -1959,6 +1971,7 @@ fn answer(
                 raw_xml: Default::default(),
                 extensions: Vec::new(),
                 unread_attributes: Vec::new(),
+                message_extensions: Vec::new(),
             }
             .encode(version)
             .map_err(written)
@@ -1987,6 +2000,7 @@ fn answer(
                 raw_xml: Default::default(),
                 extensions: Vec::new(),
                 unread_attributes: Vec::new(),
+                message_extensions: Vec::new(),
             }
             .encode(version)
             .map_err(written)
@@ -2013,6 +2027,7 @@ fn answer(
                 raw_xml: Default::default(),
                 extensions: Vec::new(),
                 unread_attributes: Vec::new(),
+                message_extensions: Vec::new(),
             }
             .encode(version)
             .map_err(written)

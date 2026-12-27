@@ -20,7 +20,9 @@ const RenewingSuffix = "-renewing"
 // what its X.509 value says. Its texts come from the server: print them with
 // %q. What is not known is nil, or "". From 1.2.0 on.
 type InventoryCertificate struct {
-	UniqueIdentifier string `json:"unique_identifier"`
+	// UniqueIdentifier is as the server wrote it, as PublicKey and ReplacedBy:
+	// a kmipkit.ReferenceID if as a Reference of KMIP 3.0.
+	UniqueIdentifier kmipkit.ID `json:"unique_identifier"`
 	// Names is empty in one that was renewed.
 	Names []string `json:"names"`
 	// State is nil if the server does not say it, or if it cannot be read,
@@ -39,10 +41,11 @@ type InventoryCertificate struct {
 	// NotAfter is until when it is valid: the date in the certificate, not
 	// the Deactivation Date of the object.
 	NotAfter *time.Time `json:"-"`
-	// PublicKey is the identifier of its public key in the server.
-	PublicKey string `json:"public_key"`
+	// PublicKey is the identifier of its public key in the server; the zero ID
+	// if it is not known, as ReplacedBy.
+	PublicKey kmipkit.ID `json:"public_key"`
 	// ReplacedBy is the identifier of the certificate that replaces it.
-	ReplacedBy string `json:"replaced_by"`
+	ReplacedBy kmipkit.ID `json:"replaced_by"`
 	// Expiring is whether it ends within the time asked, or has ended; false
 	// if it is not in use; nil if it is not known, which is not a no.
 	Expiring *bool `json:"expiring"`
@@ -65,9 +68,11 @@ func (c *InventoryCertificate) UnmarshalJSON(text []byte) error {
 		NotBefore *int64 `json:"not_before"`
 		NotAfter  *int64 `json:"not_after"`
 	}
-	if err := json.Unmarshal(text, (*plain)(c)); err != nil {
+	var named identifiers
+	if err := named.read(text, (*plain)(c)); err != nil {
 		return err
 	}
+	c.UniqueIdentifier, c.PublicKey, c.ReplacedBy = named.ids()
 	if err := json.Unmarshal(text, &dates); err != nil {
 		return err
 	}
@@ -80,6 +85,12 @@ func (c *InventoryCertificate) UnmarshalJSON(text []byte) error {
 	}
 	c.NotBefore, c.NotAfter = date(dates.NotBefore), date(dates.NotAfter)
 	return nil
+}
+
+// MarshalJSON writes what UnmarshalJSON reads, but the dates.
+func (c InventoryCertificate) MarshalJSON() ([]byte, error) {
+	type plain InventoryCertificate
+	return identifiersOf(c.UniqueIdentifier, c.PublicKey, c.ReplacedBy).write(plain(c))
 }
 
 // written is the JSON the library reads, of the certificates there are now.
@@ -131,8 +142,8 @@ type RenewOptions struct {
 	// in whole seconds. nil: at once.
 	Offset *time.Duration
 	// PublicKey is that of a new pair in the server, for a certificate of
-	// another key (Certify). "": the same key (Re-certify).
-	PublicKey string
+	// another key (Certify). The zero ID: the same key (Re-certify).
+	PublicKey kmipkit.ID
 	// CertificateRequest is a PKCS#10 certificate request, DER or PEM, or
 	// nil; not together with PublicKey. If its key is that of the
 	// certificate it is a Re-certify, otherwise a Certify.
@@ -141,15 +152,6 @@ type RenewOptions struct {
 	// Offset, without an Activation Date. If there are none, a Certify of a
 	// PublicKey has the subject of the old certificate.
 	Attributes []*kmipkit.Item
-	// CertificateReference and PublicKeyReference are whether the certificate
-	// to renew, and PublicKey, are a Reference of KMIP 3.0, and not an
-	// Identifier. From 1.3.0 on, with kmipkit_agility_c 1.3.0 or later.
-	CertificateReference, PublicKeyReference bool
-}
-
-func certificatesMissing() error {
-	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: the certificates need " +
-		"kmipkit_agility_c 1.2.0 or later, and the library loaded is older"}
 }
 
 // Certificates is the certificates client sees, and which end within that
@@ -164,9 +166,6 @@ func Certificates(ctx context.Context, client *kmipkit.Client, within time.Durat
 }
 
 func certificatesWith(ctx context.Context, client sender, within time.Duration, options *InventoryOptions) (*CertificateInventory, error) {
-	if C.kmipkit_agility_go_certificates_present() == 0 {
-		return nil, certificatesMissing()
-	}
 	if client == nil {
 		return nil, argument("the client, or the pool, is nil")
 	}
@@ -178,7 +177,7 @@ func certificatesWith(ctx context.Context, client sender, within time.Duration, 
 		return nil, err
 	}
 	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_certificates_start(C.uint64_t(within/time.Second), size, version, steps, e)
+		return C.kmip_agility_certificates_start(C.uint64_t(within/time.Second), size, version, steps, e)
 	})
 	if err != nil {
 		return nil, err
@@ -193,7 +192,8 @@ func certificatesWith(ctx context.Context, client sender, within time.Duration, 
 // RenewCertificate renews a certificate: the server issues another for the
 // same subject, by Re-certify or, for another key, by Certify, and its names
 // move to it. The old one is neither revoked nor destroyed. It needs no
-// Guard. options may be nil. From 1.2.0 on (docs/certificates.md).
+// Guard. certificate is as Certificates gave it, or a kmipkit.TextID or a
+// kmipkit.ReferenceID, as the PublicKey of options, which may be nil. From 1.2.0 on (docs/certificates.md).
 //
 // Look at Problems before you install the new one: once the server made it
 // this does not fail. Before it, the error is the request's (many servers do
@@ -202,14 +202,11 @@ func certificatesWith(ctx context.Context, client sender, within time.Duration, 
 // StatusRefused if what is asked cannot be done. Call it again with the same
 // options if it was interrupted or has problems: it goes on with the
 // certificate made before.
-func RenewCertificate(ctx context.Context, client *kmipkit.Client, certificate string, options *RenewOptions) (*Renewed, error) {
+func RenewCertificate(ctx context.Context, client *kmipkit.Client, certificate kmipkit.ID, options *RenewOptions) (*Renewed, error) {
 	return renewCertificateWith(ctx, byClient(client), certificate, options)
 }
 
-func renewCertificateWith(ctx context.Context, client sender, certificate string, options *RenewOptions) (*Renewed, error) {
-	if C.kmipkit_agility_go_certificates_present() == 0 {
-		return nil, certificatesMissing()
-	}
+func renewCertificateWith(ctx context.Context, client sender, certificate kmipkit.ID, options *RenewOptions) (*Renewed, error) {
 	if client == nil {
 		return nil, argument("the client, or the pool, is nil")
 	}
@@ -220,11 +217,11 @@ func renewCertificateWith(ctx context.Context, client sender, certificate string
 	defer texts.free()
 	renewal := lent[C.kmip_agility_renewal](&texts, C.sizeof_kmip_agility_renewal)
 	renewal.size = C.sizeof_kmip_agility_renewal
-	renewal.certificate = texts.text(certificate)
+	renewal.certificate = texts.idOrReference(certificate, "the certificate")
 	renewal.offset = texts.offset(options.Offset)
-	renewal.public_key = texts.of(options.PublicKey)
-	renewal.certificate_kind = texts.kind(options.CertificateReference)
-	renewal.public_key_kind = texts.kind(options.PublicKeyReference)
+	if !options.PublicKey.IsZero() {
+		renewal.public_key = texts.idOrReference(options.PublicKey, "the public key")
+	}
 	renewal.certificate_request = texts.bytes(options.CertificateRequest)
 	if len(options.Attributes) != 0 {
 		renewal.attributes = texts.item(kmipkit.Structure(kmipkit.TagAttributes, options.Attributes...))
@@ -233,7 +230,7 @@ func renewCertificateWith(ctx context.Context, client sender, certificate string
 		return nil, texts.err
 	}
 	done, err := runSteps(ctx, client, true, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_renewal_start(renewal, version, steps, e)
+		return C.kmip_agility_renewal_start(renewal, version, steps, e)
 	})
 	if err != nil {
 		return nil, err

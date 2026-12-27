@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/hex"
 	"errors"
 	"io"
 	"os"
@@ -61,7 +62,7 @@ func kindOf(err error) kmipkit.Status {
 
 func newEnvelope(t *testing.T, key string) *kmipkit.Envelope {
 	t.Helper()
-	envelope, err := kmipkit.NewEnvelope(key)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +82,7 @@ func TestACopyOfAnEnvelopeIsTheOriginal(t *testing.T) {
 	duplicate := copied(envelope)
 	expect(t, duplicate.Close() == nil && envelope.Closed(), "closing the copy closes the original")
 	expect(t, envelope.Close() == nil && duplicate.Closed(), "once")
-	expect(t, kindOf(duplicate.Accept("another")) == kmipkit.StatusInvalidArgument, "a closed one")
+	expect(t, kindOf(duplicate.Accept(kmipkit.TextID("another"))) == kmipkit.StatusInvalidArgument, "a closed one")
 }
 
 func TestEnvelopeEverySizeOpensAndEveryChangeIsRefused(t *testing.T) {
@@ -132,7 +133,7 @@ func TestEnvelopeAnotherKeyIsAcceptedOnlyWhenSaidAndRewrapMovesTheData(t *testin
 		t.Fatal(err)
 	}
 	strict, accepting, anyone := newEnvelope(t, rotated), newEnvelope(t, rotated), newEnvelope(t, rotated)
-	if err := accepting.Accept(old); err != nil {
+	if err := accepting.Accept(kmipkit.TextID(old)); err != nil {
 		t.Fatal(err)
 	}
 	if err := anyone.AcceptAnyKey(); err != nil {
@@ -146,7 +147,7 @@ func TestEnvelopeAnotherKeyIsAcceptedOnlyWhenSaidAndRewrapMovesTheData(t *testin
 			t.Fatal(err)
 		}
 	}
-	rewrapped, err := accepting.Rewrap(client, sealed, rotated)
+	rewrapped, err := accepting.Rewrap(client, sealed, kmipkit.TextID(rotated))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +182,7 @@ func TestEnvelopeFilesMoveToTheNewKeyAndAStoppedRunGoesOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	envelope := newEnvelope(t, rotated)
-	if err := envelope.Accept(old); err != nil {
+	if err := envelope.Accept(kmipkit.TextID(old)); err != nil {
 		t.Fatal(err)
 	}
 	if report, err := envelope.RewrapFiles(client, files[:1]); err != nil || report.Rewrapped != 1 {
@@ -242,7 +243,7 @@ func TestEnvelopeStreamsThatLoseDataFail(t *testing.T) {
 
 func TestEnvelopeSettingsLimitsAndKey(t *testing.T) {
 	envelope := newEnvelope(t, "a-key")
-	expect(t, envelope.Key() == "a-key", "the key")
+	expect(t, envelope.Key() == kmipkit.TextID("a-key"), "the key")
 	for _, err := range []error{envelope.ReuseDataKey(1, -1), envelope.CacheDataKeys(1, -time.Second)} {
 		if !errors.Is(err, kmipkit.StatusInvalidArgument) {
 			t.Errorf("a negative time: %v", err)
@@ -291,7 +292,7 @@ func envelopeAndClients(t *testing.T) (envelope *kmipkit.Envelope, client, other
 	if other, err = kmipkit.Connect(acmeOptions(s)); err != nil {
 		t.Fatal(err)
 	}
-	if envelope, err = kmipkit.NewEnvelope(kmsKey(t, client)); err != nil {
+	if envelope, err = kmipkit.NewEnvelope(kmipkit.TextID(kmsKey(t, client))); err != nil {
 		t.Fatal(err)
 	}
 	return envelope, client, other
@@ -301,7 +302,7 @@ func TestWhatACallCallsCannotChangeNorCloseItsEnvelope(t *testing.T) {
 	envelope, client, other := envelopeAndClients(t)
 	refused := 0
 	tries := func() {
-		for _, err := range []error{envelope.Accept("another"), envelope.AcceptAnyKey(), envelope.SetSegmentSize(64),
+		for _, err := range []error{envelope.Accept(kmipkit.TextID("another")), envelope.AcceptAnyKey(), envelope.SetSegmentSize(64),
 			envelope.ReuseDataKey(5, time.Minute), envelope.ReuseDataKeyBytes(5), envelope.CacheDataKeys(5, time.Minute),
 			envelope.Close()} {
 			if kindOf(err) == kmipkit.StatusInvalidArgument && strings.Contains(err.Error(), "in a call") {
@@ -404,7 +405,7 @@ func TestEnvelopeStreamsAndFiles(t *testing.T) {
 	}
 }
 
-func TestEnvelopeTheVectorsSayWhatTheyAre(t *testing.T) {
+func TestCommonEnvelopeVectors(t *testing.T) {
 	vectors := filepath.Join("..", "..", "docs", "envelope", "vectors")
 	list, err := os.Open(filepath.Join(vectors, "vectors.txt"))
 	if err != nil {
@@ -442,6 +443,109 @@ func TestEnvelopeTheVectorsSayWhatTheyAre(t *testing.T) {
 	}
 }
 
+func TestASuiteIsWrittenWhenSetAndReadWithoutSaying(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	key, other := kmsKey(t, client), kmsKey(t, client)
+	envelopeOf := func(key string) *kmipkit.Envelope {
+		envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { envelope.Close() })
+		return envelope
+	}
+	plain, second, ofOther := envelopeOf(key), envelopeOf(key), envelopeOf(other)
+	if err := errors.Join(second.SetSuite(2), second.SetSegmentSize(16)); err != nil {
+		t.Fatal(err)
+	}
+	data, sealed := envelopeData(40), map[string][]byte{}
+	for name, envelope := range map[string]*kmipkit.Envelope{"plain": plain, "second": second} {
+		out, err := envelope.Seal(client, data, []byte("c"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sealed[name] = out
+	}
+	if sealed["plain"][5] != 1 || sealed["second"][5] != 2 {
+		t.Fatal(sealed["plain"][5], sealed["second"][5])
+	}
+	info, err := kmipkit.EnvelopeInfo(sealed["second"])
+	if err != nil || info.PlaintextSize != 40 || info.SealedSize-info.HeaderSize != 40+3*28 {
+		t.Fatal(info, err)
+	}
+	if opened, err := plain.Open(client, sealed["second"], []byte("c")); err != nil || !bytes.Equal(opened, data) {
+		t.Fatal(opened, err)
+	}
+	moved, err := plain.Rewrap(client, sealed["second"], kmipkit.TextID(other))
+	if err != nil || moved[5] != 2 {
+		t.Fatal(err)
+	}
+	if opened, err := ofOther.Open(client, moved, []byte("c")); err != nil || !bytes.Equal(opened, data) {
+		t.Fatal(opened, err)
+	}
+	if err := second.SetSuite(3); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := second.Seal(client, data, nil); kindOf(err) != kmipkit.StatusConfiguration {
+		t.Fatal(err)
+	}
+}
+
+func TestTheVectorsOfSuite2OpenThroughAKMS(t *testing.T) {
+	s := needServer(t)
+	port, err := strconv.Atoi(strings.TrimPrefix(s.ask(t, "envelope"), "envelope "))
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := s.options()
+	options.Port = uint16(port)
+	client := s.connect(t, options)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID("vector-kms-key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer envelope.Close()
+	fromHex := func(digits string) []byte {
+		out, err := hex.DecodeString(strings.TrimPrefix(digits, "-"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	vectors := filepath.Join("..", "..", "docs", "envelope", "vectors", "suite-2")
+	list, err := os.ReadFile(filepath.Join(vectors, "vectors.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	opened, refused := 0, 0
+	for line := range strings.Lines(string(list)) {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || fields[0] == "#" || fields[0] == "kms-key" {
+			continue
+		}
+		sealed, err := os.ReadFile(filepath.Join(vectors, fields[1]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fields[0] == "valid" {
+			data, err := envelope.Open(client, sealed, fromHex(fields[5]))
+			if err != nil || !bytes.Equal(data, fromHex(fields[6])) {
+				t.Fatal(line, data, err)
+			}
+			opened++
+			continue
+		}
+		if _, err := envelope.Open(client, sealed, fromHex(fields[2])); kindOf(err) != kmipkit.StatusIntegrity {
+			t.Fatal(line, err)
+		}
+		refused++
+	}
+	if opened != 11 || refused != 19 {
+		t.Fatal(opened, refused)
+	}
+}
+
 // keyPart is the same bytes in two sealed values when they share a data key.
 func keyPart(t *testing.T, sealed []byte) []byte {
 	t.Helper()
@@ -475,7 +579,8 @@ func TestEnvelopeDataKeysAreKeptUpToTheirBytesAndUntilCleared(t *testing.T) {
 	if _, err := envelope.Open(client, sealed[0], envelopeContext); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.Destroy(context.Background(), kmipkit.NewDestroyRequest(kmipkit.TextID(key))); err != nil {
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	if _, err := client.Retire(context.Background(), kmipkit.TextID(key), reason); err != nil {
 		t.Fatal(err)
 	}
 	// The window docs/envelope.md warns of: until it is cleared.
@@ -619,7 +724,7 @@ func TestEnvelopeTheExampleOpensWhatItSealed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with another context: INTEGRITY",
+	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with suite 2: 29 bytes open too", "with another context: INTEGRITY",
 		"rewrap_files: 2 rewrapped, 0 failed", "again: 0 rewrapped, 2 already done",
 		"100 values sealed and opened with 2 calls to the KMS"} {
 		if !strings.Contains(string(out), line) {

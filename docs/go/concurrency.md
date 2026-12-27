@@ -51,18 +51,19 @@ it is honoured as far as the library can be stopped:
 
 | Call | Context done before the call | Context done during the call |
 |---|---|---|
-| `Client`: every operation, `Send`, `SendBatch`, `SendRaw` | returns `ctx.Err()`; nothing sent | **not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes |
-| `Pool`: every operation, `Send` | returns `ctx.Err()`; nothing sent | **not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: `ctx.Err()`, and nothing sent. **Not noticed** while the request is out |
-| `Pool.Acquire` | returns `ctx.Err()` | **not noticed** while waiting: `Options.PoolWait` |
-| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | returns `ctx.Err()`; nothing sent | **returns `ctx.Err()` at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open |
+| `Client`: every operation, `Send`, `SendBatch`, `SendRaw` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes |
+| `Pool`: every operation, `Send` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: the same error, and nothing sent. **Not noticed** while the request is out |
+| `Pool.Acquire` | the same error | **not noticed** while waiting: `Options.PoolWait` |
+| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | fails with [`StatusCancelled`](#whether-it-had-been-sent); nothing sent | **fails with it at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open |
 | `Connect`, `NewPool`, `NewAsyncPool`, `Listen` | take no context | `Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails |
 
-The error returned for a context is the context's own (`context.Canceled`,
-`context.DeadlineExceeded`), not a `*kmipkit.Error`:
+The error is always a `*kmipkit.Error` of kind `StatusCancelled`, and
+`errors.Is(err, context.Canceled)` (or `context.DeadlineExceeded`) is true of
+it; `err == context.Canceled` is not:
 
 <!-- go-error: canceled -->
 ```text
-error: context canceled
+error: KMIPKit: the request was cancelled: context canceled
 ```
 
 Why not more in a `Client`: its request is in C, in the middle of a TLS
@@ -79,7 +80,8 @@ bounded by time, not by a context:
   stretch it. It is a `StatusTimeout` error too.
 - **`Options.ConnectTimeout`** bounds opening a connection.
 - **`Options.PoolWait`** bounds waiting for a free connection of a pool:
-  `StatusPoolTimeout` when it passes (no limit by default).
+  `StatusPoolTimeout` when it passes (no limit by default; `kmipkit.NoWait`
+  does not wait).
 
 A program that serves requests with deadlines sets `Timeout` below them,
 or uses an `AsyncPool`, whose requests end with the context. Even then
@@ -92,11 +94,30 @@ three requests: those not sent yet are not sent, and the object may be left revo
 deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave,
 which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
 still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose
-`NothingWasSent` says whether the request had not left. `ctx.Err()` does not say
-it: with a context, take the request as sent, or use `Go` and `Cancel`. With a kmipkit_c older
-than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
-false. The server's own *Cancel* is for asynchronous
-operations ([batches](batches.md#asynchronous-operations)).
+`NothingWasSent` says whether the request had not left. If a
+[request hook](request-hook.md) is running, its end is waited for, because it
+decides whether the request leaves. The server's own *Cancel* is for
+asynchronous operations ([batches](batches.md#asynchronous-operations)).
+
+### Whether it had been sent
+
+`NothingWasSent` of that error says whether the request can be sent again
+without doing anything twice:
+
+```go
+func createWithDeadline(ctx context.Context, pool *kmipkit.AsyncPool) error {
+	_, err := pool.Create(ctx, kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")))
+	var failure *kmipkit.Error
+	if errors.Is(err, context.DeadlineExceeded) && errors.As(err, &failure) && failure.NothingWasSent {
+		return nil // no key was made: ask again later
+	}
+	return err // nil, or perhaps the key exists: Locate it by its name
+}
+```
+
+`failure.Unwrap()` gives the context's error. The call returns once the library
+has let the request go, at once, and not when the server answers; if the answer
+arrived first, the call returns it.
 
 ## What blocks in C
 
@@ -218,18 +239,17 @@ takes the requests the others build, as a `Client` does.
   never closed is given back when the garbage collector finds it, which
   may be much later: until then the pool has one connection fewer.
 - **`Size`** is the most connections the pool may have, **`Idle`** how
-  many are open and free, and **`InUse`** (from 1.2.0 on; -1 with an older
-  `kmipkit_c`) how many are lent. All three are 0 once the pool is closed.
+  many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed.
   **`Closed`** (from 1.3.0 on) is whether it is.
 - **`ValidateRequest` and `PreviewRequest`** are those of a client
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
-  on a connection of the pool: each takes one, waiting as `Acquire` does,
-  checks against its KMIP version without sending anything, and gives it
-  back. The pools of the other languages do it without taking one, and
-  without a server: there, before the first connection, the request is checked
-  for the newest version the options allow.
-- **`Pool.Close`** closes the pool. A client still lent keeps working; the
-  pool's memory goes when the last one is given back.
+  for a request that would go through the pool. They take no connection, send
+  nothing and do not wait: the request is checked for the version the pool's
+  first connection agreed on.
+- **`Pool.Close`** closes the pool and the clients it lent, each after the call
+  it is in, which it waits for. Every later call of theirs fails with
+  `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is
+  sent.
 - **What is changed on a lent client** (`SetSettings`, `SetTrace`,
   `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets
   the connection as the pool's `Options` say. The pool itself, which all
@@ -322,6 +342,9 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) ([][
   ([a server's profile](connecting.md#detecting-the-profile-of-a-server)):
   its *Query* goes on a connection of the pool, and it waits as `Send`
   does. Only a suggestion: the pool goes on as it was.
+- **`Exchange`** and **`GoExchange`** send [a message already
+  encoded](requests.md#a-message-already-encoded), and **`Acquire`** takes [one
+  connection to keep](#keeping-one-connection).
 - **`InFlight`** is how many requests are in flight, **`Size`**,
   **`Idle`**, **`InUse`** and **`Closed`** as for a `Pool`,
   **`Version`** the KMIP version agreed when
@@ -329,13 +352,52 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) ([][
   client ([diagnostics](diagnostics.md#checking-and-previewing-a-request)),
   against that version: they need no connection of the pool, so they do
   not wait while every connection is in use.
-- **`Close`** waits for the requests in flight to be answered or to fail:
+- **`Close`** closes the clients taken with `Acquire`, and waits for the requests in
+  flight to be answered or to fail:
   longer than `Options.Timeout`, which bounds each read and write, since a
   request may wait for a connection, take up to its `ExchangeTimeout`, and be
   [sent again](settings.md#which-timeout-applies-where). Then it closes the
   connections and stops the thread.
   A request given after `Close` fails with
   `the asynchronous pool is closed`.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection
+back. From 1.5.0 on.
+
+```go
+func overOneConnection(ctx context.Context, pool *kmipkit.AsyncPool, key kmipkit.ID) error {
+	client, err := pool.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer client.Close()
+	if _, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("first"))); err != nil {
+		return err
+	}
+	_, err = client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("second")))
+	return err
+}
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `Acquire` waits for one, as long as `Options.PoolWait` says.
+- **A context that ends** while `Acquire` waits loses no connection: a client
+  that was already on its way goes back by itself.
+- **What you change on it is its own** (a credential, the settings, the trace,
+  the request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the
+  next one opens another, as in a pool. What the server kept of the first is
+  gone.
+- **Closing it does not wait**, and may be done in a function the library calls,
+  but for the request hook that its own `ValidateRequest` or `PreviewRequest`
+  asks: its requests in flight end first. One that is lost without closing goes
+  back when the garbage collector finds it.
 
 ### Changing the asynchronous pool
 
@@ -385,7 +447,11 @@ func poolOver(tunnel kmipkit.Transport) (*kmipkit.AsyncPool, error) {
 - An exchange that is not answered in 120 seconds, or in the
   `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`.
   `Exchange` is not interrupted: the transport's `Close` should make it
-  return. What it returns then is dropped.
+  return. What it returns then is dropped. `LimitNextExchange`, if the
+  transport has it, is told that limit before `Exchange`, on the pool's thread.
+- An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that
+  nothing was sent: the request fails with that kind, its `NothingWasSent` is
+  true, and the transport stays for the next one. From 1.5.0 on.
 - `Close`, if the transport has it, is called once: when an exchange fails,
   runs out of time or is abandoned, before its request is answered, or when the pool is
   closed. It runs on the pool's thread, or in the pool's `Close`: it must not

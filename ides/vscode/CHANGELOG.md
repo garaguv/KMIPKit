@@ -10,6 +10,22 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- The settings of TLS of the command line's configuration file: `minimum-tls-version`,
+  `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms` and
+  `crl-file`.
+- The rest of the connection in the same file: `key-passphrase-file`, `pkcs12`, `https-path`,
+  the time limits, `connection`, the *Device* credential and `pool-wait`.
+
+### Changed
+
+- The snippet that encrypts says the *Tag Length*, which KMIP asks for with GCM.
+- The help of `port` in the file of the command line says 5696 over HTTPS too, which is what
+  the command line takes now.
+
 ## [1.2.1] - 2026-12-27
 
 ### Changed
@@ -45,7 +61,8 @@ A change to the extension adds a line under **Unreleased** in the same commit.
   `kmipkit.path`, `kmipkit.server`, `kmipkit.config` and
   `kmipkit.validateOnSave`. Nothing runs in a workspace that is not trusted.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/vscode-v1.2.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/vscode-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.2.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/vscode-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/vscode-v1.1.0

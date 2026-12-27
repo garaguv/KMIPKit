@@ -25,7 +25,7 @@ import java.nio.file.Path;
  * </pre>
  *
  * <p>The server is the one KMIP_HOST, KMIP_PORT... name, and the same over
- * HTTPS at KMIP_HTTPS_PORT (9998 if not set). KMIP_PROBE_VENDOR names the
+ * HTTPS at KMIP_HTTPS_PORT (5696 if not set). KMIP_PROBE_VENDOR names the
  * vendor tables of the product (cosmian), KMIP_PROBE_READ_ONLY makes it send
  * nothing that creates an object. KMIP_PROBE_PRODUCT,
  * KMIP_PROBE_PRODUCT_VERSION and KMIP_PROBE_PRODUCT_VENDOR say what a server
@@ -44,7 +44,7 @@ public final class ProbeExample {
         // Where the server is and who the client is, as for Client.connect. The
         // ports are the probe's own: it uses both, and it tries every setting
         // itself.
-        ClientOptions connection = Common.standardOptions().port(0).trace(null);
+        ClientOptions connection = Common.standardOptions().port(null).trace(null);
         ProbeOptions options = new ProbeOptions()
             .connection(connection)
             .vendor(Common.variable("KMIP_PROBE_VENDOR"))

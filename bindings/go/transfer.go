@@ -94,26 +94,26 @@ func named[T ~uint32](value T, names map[T]string) string {
 }
 
 // TransferOptions is how a [Transfer] is done (kmip_transfer_options in C). The
-// zero value moves all that the client of the source can see, and no secret
-// material: say how it may travel with the wrapping key or AllowClearMaterial.
+// zero value moves nothing: say what with Everything or Only, and how secret
+// material may travel with the wrapping key or AllowClearMaterial.
 type TransferOptions struct {
 	// DryRun is a rehearsal: it asks both servers and says what would happen to
 	// each object. Nothing is written in either, nor is the journal written.
 	DryRun bool
-	// Only these objects, by their Unique Identifier in the source. Nil moves
-	// everything the client can see, and a slice nothing was appended to is
-	// nil: with a list that is found or filtered, set OnlyThese.
+	// Everything moves all that the client of the source can see. Not
+	// together with Only.
+	Everything bool
+	// Only these objects, by their Unique Identifier in the source: none, if
+	// it is nil or empty.
 	Only []string
-	// OnlyThese says that Only is the whole list, even if it is empty: nil
-	// then moves none. From 1.4.0 on.
-	OnlyThese bool
 	// WrappingKeyInSource is the key that wraps the others on the way: an AES
 	// key Active in both servers, by its Unique Identifier in the source. With
-	// WrappingKeyInTarget.
-	WrappingKeyInSource string
+	// WrappingKeyInTarget. It is a text (TextID), and an empty one is a key
+	// that is not there, not none: only the zero ID of both is no key.
+	WrappingKeyInSource ID
 	// WrappingKeyInTarget is the same key, by its Unique Identifier in the
 	// target.
-	WrappingKeyInTarget string
+	WrappingKeyInTarget ID
 	// AllowClearMaterial lets secret material pass in clear through the memory
 	// of this process, where it cannot go wrapped. Without it, such an object
 	// is not moved.
@@ -202,15 +202,8 @@ type TransferReport struct {
 // StatusConfiguration for a name, a journal or a wrapping key that cannot be
 // used, and for a target that makes no objects; with StatusInvalidArgument if both
 // clients are the same one; or with the error of listing the source. From 1.3.0
-// on; with a kmipkit_c older than that, it fails with StatusConfiguration.
+// on.
 func Transfer(source, target *Client, sourceName, journal string, options *TransferOptions) (*TransferReport, error) {
-	if C.kmipkit_go_transfer_present() == 0 {
-		return nil, &Error{
-			Kind:           StatusConfiguration,
-			Message:        libraryPrefix + "the C library does not move the objects of a server: it is older than kmipkit_c 1.3.0",
-			NothingWasSent: true,
-		}
-	}
 	if source == nil || target == nil {
 		return nil, argumentError("no client")
 	}
@@ -221,7 +214,10 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		options = &TransferOptions{}
 	}
 	only := options.Only
-	if options.OnlyThese && only == nil {
+	switch {
+	case options.Everything && only != nil:
+		return nil, argumentError("Everything and Only do not go together")
+	case !options.Everything && only == nil:
 		only = []string{}
 	}
 	a := newArena()
@@ -233,8 +229,8 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		allow_clear_material:   C.bool(options.AllowClearMaterial),
 		register_only:          C.bool(options.RegisterOnly),
 		check_use:              C.bool(options.CheckUse),
-		wrapping_key_in_source: a.cTextOrNil(options.WrappingKeyInSource),
-		wrapping_key_in_target: a.cTextOrNil(options.WrappingKeyInTarget),
+		wrapping_key_in_source: a.wrappingKey(options.WrappingKeyInSource),
+		wrapping_key_in_target: a.wrappingKey(options.WrappingKeyInTarget),
 		only:                   a.texts(only),
 	}
 	if a.err != nil {
@@ -244,14 +240,25 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 	err := withBoth(source, target, func(from, to *C.kmip_client) error {
 		var report *C.kmip_transfer_report
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_transfer(from, to, name, file, &given, &report, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_transfer(from, to, name, file, &given, &report, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
-		defer C.kmipkit_go_transfer_report_free(report)
+		defer C.kmip_transfer_report_free(report)
 		out = readTransferReport(report)
 		return nil
 	})
 	return out, err
+}
+
+// wrappingKey is the text of id, or nil if it is not given.
+func (a *arena) wrappingKey(id ID) *C.char {
+	if id == (ID{}) {
+		return nil
+	}
+	if id.Kind != IDText {
+		a.fail(argumentError("a wrapping key is named by its Unique Identifier: TextID"))
+	}
+	return a.cText(id.Text)
 }
 
 // withBoth runs f with two clients that are not the same one. It takes them
@@ -282,19 +289,19 @@ func withBoth(source, target *Client, f func(from, to *C.kmip_client) error) err
 
 func readTransferReport(report *C.kmip_transfer_report) *TransferReport {
 	out := &TransferReport{
-		Complete: bool(C.kmipkit_go_transfer_report_complete(report)),
-		Stopped:  goText(C.kmipkit_go_transfer_report_stopped(report)),
-		DryRun:   bool(C.kmipkit_go_transfer_report_dry_run(report)),
-		Source:   goText(C.kmipkit_go_transfer_report_source(report)),
-		Text:     goText(C.kmipkit_go_transfer_report_text(report)),
-		JSON:     goText(C.kmipkit_go_transfer_report_json(report)),
-		CSV:      goText(C.kmipkit_go_transfer_report_csv(report)),
+		Complete: bool(C.kmip_transfer_report_complete(report)),
+		Stopped:  goText(C.kmip_transfer_report_stopped(report)),
+		DryRun:   bool(C.kmip_transfer_report_dry_run(report)),
+		Source:   goText(C.kmip_transfer_report_source(report)),
+		Text:     goText(C.kmip_transfer_report_text(report)),
+		JSON:     goText(C.kmip_transfer_report_json(report)),
+		CSV:      goText(C.kmip_transfer_report_csv(report)),
 	}
-	for i := C.size_t(0); i < C.kmipkit_go_transfer_report_note_count(report); i++ {
-		out.Notes = append(out.Notes, goText(C.kmipkit_go_transfer_report_note(report, i)))
+	for i := C.size_t(0); i < C.kmip_transfer_report_note_count(report); i++ {
+		out.Notes = append(out.Notes, goText(C.kmip_transfer_report_note(report, i)))
 	}
-	for i := C.size_t(0); i < C.kmipkit_go_transfer_report_object_count(report); i++ {
-		lent := C.kmipkit_go_transfer_report_object(report, i)
+	for i := C.size_t(0); i < C.kmip_transfer_report_object_count(report); i++ {
+		lent := C.kmip_transfer_report_object(report, i)
 		out.Objects = append(out.Objects, TransferredObject{
 			SourceID:    goText(lent.source_id),
 			TargetID:    goText(lent.target_id),

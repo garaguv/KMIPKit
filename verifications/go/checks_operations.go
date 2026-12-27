@@ -23,12 +23,15 @@ static int ops_x509_verify(X509 *certificate, EVP_PKEY *key)
 import "C"
 
 import (
+	"bytes"
+	gox509 "crypto/x509"
 	"fmt"
 	"slices"
 	"strings"
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 // ---- What the checks of this file share ------------------------------------
@@ -97,11 +100,9 @@ func gcm() *kmipkit.Item {
 // gcmRandomIV is AES-GCM with an IV the server chooses: some servers refuse to
 // choose the parameters, or the IV, without being asked.
 func gcmRandomIV() *kmipkit.Item {
-	return makeParameters(&cryptoParameters{
-		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
-		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		RandomIV:               ptr(true),
-	})
+	parameters := modeParameters(kmipkit.CryptographicAlgorithmAES, kmipkit.BlockCipherModeGCM, 0)
+	parameters.RandomIV = ptr(true)
+	return makeParameters(&parameters)
 }
 
 // createAESNamed is Create: an AES key that Encrypts and Decrypts, with name
@@ -283,7 +284,11 @@ func queryBaseObject(asked queryFunction) checkBody {
 		default:
 			count = len(answer.CapabilityInformation)
 		}
-		return s.ensure(count > 0, "the response has no %s", asked.baseObject)
+		if count == 0 {
+			// It has none to tell of, which is an answer.
+			return s.failNotRun("the server offers no " + asked.baseObject)
+		}
+		return true
 	}
 }
 
@@ -343,7 +348,11 @@ func createAES256(s *session) bool {
 func getRevoked(reason kmipkit.RevocationReasonCode, state kmipkit.State) checkBody {
 	return func(s *session) bool {
 		id, ok := s.activeAES(256, cipherUsage)
-		if !ok || !s.revoke(id, reason) || !s.expectState(id, state) {
+		stop := func() bool { return s.revoke(id, reason) }
+		if state == kmipkit.StateDeactivated && s.version() >= kmipkit.Version30 {
+			stop = func() bool { return s.deactivate(id, nil) }
+		}
+		if !ok || !stop() || !s.expectState(id, state) {
 			return false
 		}
 		key, ok := s.getBytes(id)
@@ -361,8 +370,12 @@ func activatePreActive(s *session) bool {
 
 func revokeCessation(s *session) bool {
 	id, ok := s.activeAES(256, cipherUsage)
+	state := kmipkit.StateDeactivated
+	if s.version() >= kmipkit.Version30 {
+		state = kmipkit.StateCompromised // 6.1.51: whatever the reason is
+	}
 	return ok && s.revoke(id, kmipkit.RevocationReasonCodeCessationOfOperation) &&
-		s.expectState(id, kmipkit.StateDeactivated)
+		s.expectState(id, state)
 }
 
 func revokeCompromiseDate(s *session) bool {
@@ -670,7 +683,7 @@ func lifeCycle(s *session) {
 		createAES256)
 
 	s.check(areaOperation, "Get", "a Deactivated key",
-		"Create; Activate; Revoke (Cessation of Operation); Get",
+		"Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
 		getRevoked(kmipkit.RevocationReasonCodeCessationOfOperation, kmipkit.StateDeactivated))
 	s.check(areaOperation, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
 		getRevoked(kmipkit.RevocationReasonCodeKeyCompromise, kmipkit.StateCompromised))
@@ -1322,18 +1335,14 @@ func encryptGCM(s *session) bool {
 	if !ok {
 		return false
 	}
-	plaintext := []byte("interoperability with Cosmian KMS")
+	plaintext := []byte("a message for one reader")
 	encrypted := &kmipkit.EncryptResponse{}
 	if !s.send("Encrypt", &kmipkit.EncryptRequest{
 		UniqueIdentifier: kmipkit.TextID(id),
 		// Random IV is how a client asks the server for the IV (KMIP 2.1,
 		// section 4.16): without it a server may refuse.
-		CryptographicParameters: makeParameters(&cryptoParameters{
-			BlockCipherMode:        kmipkit.BlockCipherModeGCM,
-			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-			RandomIV:               ptr(true),
-		}),
-		Data: kmipkit.DataBytes(plaintext),
+		CryptographicParameters: gcmRandomIV(),
+		Data:                    kmipkit.DataBytes(plaintext),
 	}, encrypted) {
 		return false
 	}
@@ -1357,7 +1366,7 @@ func decryptGCM(s *session) bool {
 	if !ok {
 		return false
 	}
-	plaintext := []byte("interoperability with Cosmian KMS")
+	plaintext := []byte("a message for one reader")
 	iv := kitBytes(8, 12)
 	ciphertext, tag, ok := localSeal(localAESGCM(material), material, iv, []byte{}, plaintext)
 	if !s.localOK(ok) {
@@ -1399,11 +1408,7 @@ func signPSS(s *session) bool {
 	if signed.SignatureData == nil {
 		return s.failWrong("no Signature Data")
 	}
-	block, ok := s.getBlock(publicID, kmipkit.KeyFormatTypePKCS8)
-	if !ok {
-		return false
-	}
-	spki, ok := s.blockBytes(block)
+	spki, ok := s.publicKeyInfo(publicID)
 	if !ok {
 		return false
 	}
@@ -1820,47 +1825,14 @@ func addSubjectAttributes(attributes *kmipkit.Attributes, commonName string) {
 	attributes.AddText(kmipkit.TagCertificateSubjectC, "ES")
 }
 
-// cosmianSubject is the same subject inside the structure Cosmian KMS
-// reads: Certificate Attributes, with the first extension tag after the
-// reserved one. nil if the library does not know the tag.
+// cosmianSubject is the same subject inside the structure Cosmian KMS reads,
+// Certificate Attributes.
 func cosmianSubject(commonName string) *kmipkit.Item {
-	// Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-	// tag for the structure, the second of the extension range.
-	tag, ok := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
-	if !ok {
-		return nil
-	}
-	subject := kmipkit.Structure(tag,
-		kmipkit.Text(kmipkit.TagCertificateSubjectCN, commonName),
-		kmipkit.Text(kmipkit.TagCertificateSubjectO, "KMIPKit interoperability"),
-		kmipkit.Text(kmipkit.TagCertificateSubjectOU, ""),
-		kmipkit.Text(kmipkit.TagCertificateSubjectEmail, ""),
-		kmipkit.Text(kmipkit.TagCertificateSubjectC, "ES"))
-	empty := []kmipkit.Tag{
-		kmipkit.TagCertificateSubjectST,
-		kmipkit.TagCertificateSubjectL,
-		kmipkit.TagCertificateSubjectUID,
-		kmipkit.TagCertificateSubjectSerialNumber,
-		kmipkit.TagCertificateSubjectTitle,
-		kmipkit.TagCertificateSubjectDC,
-		kmipkit.TagCertificateSubjectDNQualifier,
-		kmipkit.TagCertificateIssuerCN,
-		kmipkit.TagCertificateIssuerO,
-		kmipkit.TagCertificateIssuerOU,
-		kmipkit.TagCertificateIssuerEmail,
-		kmipkit.TagCertificateIssuerC,
-		kmipkit.TagCertificateIssuerST,
-		kmipkit.TagCertificateIssuerL,
-		kmipkit.TagCertificateIssuerUID,
-		kmipkit.TagCertificateIssuerSerialNumber,
-		kmipkit.TagCertificateIssuerTitle,
-		kmipkit.TagCertificateIssuerDC,
-		kmipkit.TagCertificateIssuerDNQualifier,
-	}
-	for _, each := range empty {
-		subject.Add(kmipkit.Text(each, ""))
-	}
-	return subject
+	return cosmian.CertificateAttributes{
+		SubjectCN: commonName,
+		SubjectO:  "KMIPKit interoperability",
+		SubjectC:  "ES",
+	}.Item()
 }
 
 // certifyingPair is an RSA-2048 pair that can sign certificates, both keys
@@ -1892,13 +1864,10 @@ func (s *session) certify(step, publicID string, requestType kmipkit.Certificate
 	certificateRequest []byte, attributes *kmipkit.Attributes) (string, bool) {
 	certified := &kmipkit.CertifyResponse{}
 	request := &kmipkit.CertifyRequest{
+		UniqueIdentifier:        idOrNone(publicID),
 		CertificateRequestType:  requestType,
 		CertificateRequestValue: certificateRequest,
 		Attributes:              attributes,
-	}
-	// An empty TextID is sent, and is the identifier of nothing.
-	if publicID != "" {
-		request.UniqueIdentifier = kmipkit.TextID(publicID)
 	}
 	if !s.send(step, request, certified) {
 		s.certifying()
@@ -1908,22 +1877,29 @@ func (s *session) certify(step, publicID string, requestType kmipkit.Certificate
 	return certified.UniqueIdentifier.Text, true
 }
 
-// selfSigned certifies a new RSA public key, self-signed, with the subject
-// in the form Cosmian KMS reads when --vendor cosmian.
+// selfSigned certifies a new RSA public key, self-signed. The subject is given
+// as the attributes KMIP defines, or, the flexible way against Cosmian KMS, in
+// the structure it reads.
 func (s *session) selfSigned(commonName string) (certificate, privateID, publicID string, ok bool) {
+	ofVendor := s.way == wayFlexible && vendorIs("cosmian")
+	if ofVendor {
+		s.note("the subject is in the structure of the vendor")
+	}
+	return s.selfSignedWith(commonName, ofVendor)
+}
+
+// selfSignedWith is selfSigned with the subject in the structure of Cosmian
+// KMS, or as attributes.
+func (s *session) selfSignedWith(commonName string, ofCosmian bool) (certificate, privateID, publicID string,
+	ok bool) {
 	privateID, publicID, ok = s.certifyingPair()
 	if !ok {
 		return "", privateID, publicID, false
 	}
 	attributes := kmipkit.NewAttributes().
 		AddEnumeration(kmipkit.TagCertificateType, uint32(kmipkit.CertificateTypeX509))
-	if s.serverIs("cosmian") {
-		subject := cosmianSubject(commonName)
-		if subject == nil {
-			return "", privateID, publicID,
-				s.failWrong("the library has no tag for Cosmian's Certificate Attributes")
-		}
-		attributes.Add(subject)
+	if ofCosmian {
+		attributes.Add(cosmianSubject(commonName))
 	} else {
 		addSubjectAttributes(attributes, commonName)
 	}
@@ -2026,13 +2002,58 @@ func certifyKMIPSubject(s *session) bool {
 
 func certifyCosmianSubject(s *session) bool {
 	commonName := s.newName()
-	certificate, _, publicID, ok := s.selfSigned(commonName)
+	certificate, _, publicID, ok := s.selfSignedWith(commonName, true)
 	if !ok {
 		return false
 	}
 	return s.expectCertificateOf(certificate, commonName, publicID) &&
 		s.expectLink(certificate, kmipkit.LinkTypePublicKeyLink, publicID) &&
 		s.expectLink(publicID, kmipkit.LinkTypeCertificateLink, certificate)
+}
+
+// certifiedByVendor is the certificate, in DER, that Certify of a new public
+// key makes with one of Cosmian's vendor attributes.
+func (s *session) certifiedByVendor(name kmipkit.VendorAttributeName, value any) ([]byte, bool) {
+	_, publicID, ok := s.certifyingPair()
+	if !ok {
+		return nil, false
+	}
+	certificate, ok := s.certify("Certify", publicID, 0, nil, kmipkit.NewAttributes().
+		AddEnumeration(kmipkit.TagCertificateType, uint32(kmipkit.CertificateTypeX509)).
+		Add(cosmianSubject(s.newName())).
+		AddVendorAttribute(name, value))
+	if !ok {
+		return nil, false
+	}
+	read, ok := s.getCertificate(certificate)
+	if !ok {
+		return nil, false
+	}
+	der, ok := localX509ToDER(read)
+	return der, s.localOK(ok)
+}
+
+func certifyForDays(s *session) bool {
+	der, ok := s.certifiedByVendor(cosmian.AttributeRequestedValidityDays, 7)
+	if !ok {
+		return false
+	}
+	certificate, err := gox509.ParseCertificate(der)
+	if err != nil {
+		return s.failWrong("the certificate cannot be read: %s", err)
+	}
+	days := int(certificate.NotAfter.Sub(certificate.NotBefore).Hours() / 24)
+	return s.ensure(days == 7, "the certificate lasts %d days", days)
+}
+
+func certifyWithExtension(s *session) bool {
+	der, ok := s.certifiedByVendor(cosmian.AttributeX509Extension,
+		[]byte("[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n"))
+	// Basic Constraints in DER: critical, an authority, with a path length of 0.
+	wanted := []byte{0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF,
+		0x04, 0x08, 0x30, 0x06, 0x01, 0x01, 0xFF, 0x02, 0x01, 0x00}
+	return ok && s.ensure(bytes.Contains(der, wanted),
+		"the certificate does not have the Basic Constraints asked for")
 }
 
 func certifyRequest(s *session) bool {
@@ -2277,15 +2298,20 @@ func certificates(s *session) {
 			"Subject CN, O, C); Get of the certificate and of the public key; compare the subject "+
 			"and the key",
 		certifyKMIPSubject)
-	// What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-	if s.serverIs("cosmian") {
-		s.check(areaOperation, "Certify",
-			"a public key, subject in Cosmian's Certificate Attributes structure",
-			"Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "+
-				"Cosmian's extension tag); Get of the certificate and of the public key; compare "+
-				"the subject and the key",
-			certifyCosmianSubject)
-	}
+	s.check(areaVendorCosmian, "Certify: the subject in its Certificate Attributes", "a public key",
+		"Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "+
+			"Cosmian's extension tag); Get of the certificate and of the public key; compare "+
+			"the subject and the key",
+		certifyCosmianSubject)
+	s.check(areaVendorCosmian, "Vendor Attribute: requested_validity_days", "7 days",
+		"Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of the "+
+			"certificate, which must last 7 days",
+		certifyForDays)
+	s.check(areaVendorCosmian, "Vendor Attribute: x509-extension", "Basic Constraints",
+		"Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a Basic "+
+			"Constraints that is critical and has a path length of 0); Get of the certificate, which "+
+			"must have it",
+		certifyWithExtension)
 	s.check(areaOperation, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
 		"Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "+
 			"Request Value; Link to the issuer's private key); Get; the subject and the public key "+
@@ -2336,18 +2362,14 @@ func (s *session) createSplitKey(how splitMethod, of string) ([]kmipkit.ID, bool
 	// as not unique.
 	attributes := aes256Attributes()
 	created := &kmipkit.CreateSplitKeyResponse{}
-	request := &kmipkit.CreateSplitKeyRequest{
+	if !s.send("Create Split Key", &kmipkit.CreateSplitKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSplitKey,
+		UniqueIdentifier:  idOrNone(of),
 		SplitKeyParts:     how.parts,
 		SplitKeyThreshold: how.threshold,
 		SplitKeyMethod:    how.method,
 		Attributes:        attributes,
-	}
-	// An empty TextID is sent, and is the identifier of nothing.
-	if of != "" {
-		request.UniqueIdentifier = kmipkit.TextID(of)
-	}
-	if !s.send("Create Split Key", request, created) {
+	}, created) {
 		return nil, false
 	}
 	ids := created.UniqueIdentifiers
@@ -2568,30 +2590,55 @@ func delegatedLogin(s *session) bool {
 		&kmipkit.DelegatedLoginResponse{})
 }
 
-// setConstraints is Set Constraints; nil clears them.
-func (s *session) setConstraints(step string, constraints *kmipkit.Item) bool {
-	return s.send(step, &kmipkit.SetConstraintsRequest{Constraints: constraints},
-		&kmipkit.SetConstraintsResponse{})
+// needsServerSettings is what a check that changes the settings of the whole
+// server needs: nobody runs it by accident where there are other clients.
+var needsServerSettings = []string{"--server-settings"}
+
+// keeping runs body, which changes a setting of the whole server, and leaves
+// the server with the one it had, whatever happened in between.
+//
+// It is read and compared the standard way, always: the flexible one reads an
+// answer without what it does not understand, and that would be put back
+// without it. What cannot be read cannot be put back, and then nothing is
+// changed. It is put back on a connection of its own, since the one of the
+// check may be what failed.
+func (s *session) keeping(of setting, body func() bool) bool {
+	had, err := of.readNow(s.config, wayStandard)
+	if err != nil {
+		result := classify("read the "+of.what, err)
+		if result.kind != outcomeNotInVersion {
+			result = notRunOutcome(fmt.Sprintf("the %s of the server cannot be read, so they could not be "+
+				"put back (%s)", of.what, result.text))
+		}
+		s.setFailure(result)
+		return false
+	}
+	done := body()
+	left := ""
+	// The second time, in case the server takes only that.
+	for _, w := range []way{wayStandard, wayFlexible} {
+		back := of.writeNow(s.config, w, had)
+		now, err := of.readNow(s.config, wayStandard)
+		switch {
+		case err == nil && itemEqual(now, had):
+			return done
+		case back != nil:
+			left = failure(back).Message
+		case err != nil:
+			left = failure(err).Message
+		default:
+			left = "the server says others"
+		}
+	}
+	// Said even if the body failed: somebody has to look at the server.
+	s.leftBehind = append(s.leftBehind, fmt.Sprintf("the %s of before, not put back (%s)", of.what, left))
+	return s.failWrong("the %s of before were not put back: %s", of.what, left)
 }
 
-// clearConstraints is Set Constraints with none, so that the server does not
-// keep those of a check: as the test cases TC-MD-22 to 24 do (no
-// Constraints), and, if a server refuses that, with an empty Constraints (2.1
-// Table 325 has the field REQUIRED). A failure the attempt had before is the
-// one that counts.
-func (s *session) clearConstraints() bool {
-	earlier, failed := s.failure, s.failed
-	s.forgive()
-	cleared := s.setConstraints("Set Constraints (none)", nil)
-	if !cleared {
-		s.forgive()
-		cleared = s.setConstraints("Set Constraints (empty)", kmipkit.Structure(kmipkit.TagConstraints))
-	}
-	if failed {
-		s.forgive()
-		s.setFailure(earlier)
-	}
-	return cleared
+// setConstraints is Set Constraints.
+func (s *session) setConstraints(constraints *kmipkit.Item) bool {
+	return s.send("Set Constraints", &kmipkit.SetConstraintsRequest{Constraints: constraints},
+		&kmipkit.SetConstraintsResponse{})
 }
 
 // getConstraints is Get Constraints.
@@ -2603,12 +2650,7 @@ func (s *session) getConstraints() (*kmipkit.Item, bool) {
 	return answer.Constraints, true
 }
 
-// noConstraints reports whether a server with these Constraints has none.
-func noConstraints(constraints *kmipkit.Item) bool {
-	return constraints == nil || len(constraints.Items) == 0
-}
-
-func setConstraintsAndClear(s *session) bool {
+func setConstraintsAndBack(s *session) bool {
 	objectTypes := []kmipkit.ObjectType{
 		kmipkit.ObjectTypeCertificate, kmipkit.ObjectTypeSymmetricKey,
 		kmipkit.ObjectTypePublicKey, kmipkit.ObjectTypePrivateKey,
@@ -2622,24 +2664,14 @@ func setConstraintsAndClear(s *session) bool {
 	}
 	constraints := kmipkit.Structure(kmipkit.TagConstraints, kmipkit.Structure(kmipkit.TagConstraint, types))
 
-	if !s.setConstraints("Set Constraints", constraints) {
-		return false
-	}
-	set, got := s.getConstraints()
-	// Whatever happened, the server must not keep the constraints.
-	cleared := s.clearConstraints()
-	if !got || !cleared {
-		// The first of the two failures is the one the session recorded.
-		return false
-	}
-	if !s.ensure(itemEqual(set, constraints), "Get Constraints returned %s", maybeLine(set)) {
-		return false
-	}
-	none, ok := s.getConstraints()
-	if !ok {
-		return false
-	}
-	return s.ensure(noConstraints(none), "after clearing, Get Constraints returned %s", maybeLine(none))
+	var set *kmipkit.Item
+	return s.keeping(serverConstraints, func() bool {
+		got := false
+		if s.setConstraints(constraints) {
+			set, got = s.getConstraints()
+		}
+		return got
+	}) && s.ensure(itemEqual(set, constraints), "Get Constraints returned %s", maybeLine(set))
 }
 
 func getNoConstraints(s *session) bool {
@@ -2655,9 +2687,9 @@ func getNoConstraints(s *session) bool {
 	return true
 }
 
-// setDefaults is Set Defaults; nil returns the server to its own.
-func (s *session) setDefaults(step string, defaults *kmipkit.Item) bool {
-	return s.send(step, &kmipkit.SetDefaultsRequest{DefaultsInformation: defaults},
+// setDefaults is Set Defaults.
+func (s *session) setDefaults(defaults *kmipkit.Item) bool {
+	return s.send("Set Defaults", &kmipkit.SetDefaultsRequest{DefaultsInformation: defaults},
 		&kmipkit.SetDefaultsResponse{})
 }
 
@@ -2667,11 +2699,7 @@ func setDefaultLength(s *session) bool {
 			kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey),
 			kmipkit.Structure(kmipkit.TagAttributes, kmipkit.Integer(kmipkit.TagCryptographicLength, 256))))
 
-	if !s.setDefaults("Set Defaults", defaults) {
-		return false
-	}
-	// Back to the server's own.
-	return s.setDefaults("Set Defaults (none)", nil)
+	return s.keeping(serverDefaults, func() bool { return s.setDefaults(defaults) })
 }
 
 func sessions(s *session) {
@@ -2685,18 +2713,19 @@ func sessions(s *session) {
 	s.check(areaOperation, "Delegated Login", "rights over one operation",
 		"Delegated Login (Rights: Operations [Get])", delegatedLogin)
 
-	s.check(areaOperation, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-		"Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "+
-			"(none, or else empty); "+
-			"Get Constraints",
-		setConstraintsAndClear)
+	s.checkIf(areaOperation, "Set Constraints",
+		"a constraint every object of this suite satisfies, then those of before",
+		"Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; "+
+			"Set Constraints (those of before, none or else empty); Get Constraints",
+		needsServerSettings, setConstraintsAndBack)
 	s.check(areaOperation, "Get Constraints", "with no constraints set by the client", "Get Constraints",
 		getNoConstraints)
 
-	s.check(areaOperation, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-		"Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults "+
-			"(none)",
-		setDefaultLength)
+	s.checkIf(areaOperation, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+		"Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "+
+			"Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query "+
+			"Defaults Information)",
+		needsServerSettings, setDefaultLength)
 }
 
 // ---- Operations the server is expected to refuse --------------------------------------
@@ -2836,18 +2865,6 @@ func interopBegin(s *session) bool {
 	}, &kmipkit.InteropResponse{})
 }
 
-func reProvision(s *session) bool {
-	der, ok := localCertificateRequest(localRSA(), "kmipkit-interop-client")
-	if !s.localOK(ok) {
-		return false
-	}
-	certificateRequest := kmipkit.Structure(kmipkit.TagCertificateRequest,
-		kmipkit.Enumeration(kmipkit.TagCertificateRequestType, kmipkit.CertificateRequestTypePKCS10),
-		kmipkit.Bytes(kmipkit.TagCertificateRequestValue, der))
-	return s.send("Re-Provision", &kmipkit.ReProvisionRequest{CertificateRequest: certificateRequest},
-		&kmipkit.ReProvisionResponse{})
-}
-
 func unsupported(s *session) {
 	s.check(areaOperation, "Archive", "a key", "Create; Archive", archive)
 	s.check(areaOperation, "Recover", "a key", "Create; Archive; Recover; Get", recoverKey)
@@ -2873,8 +2890,10 @@ func unsupported(s *session) {
 		"Set Endpoint Role (Server)", setEndpointRole)
 	s.check(areaOperation, "PKCS#11", "C_Initialize", "PKCS#11 (Function 1, C_Initialize)", pkcs11Initialize)
 	s.check(areaOperation, "Interop", "Begin", "Interop (Begin, an identifier)", interopBegin)
-	s.check(areaOperation, "Re-Provision", "with a certificate request",
-		"Re-Provision (Certificate Request: PKCS#10)", reProvision)
+	// Never sent, whatever the options: the server that does it makes invalid
+	// the credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+	s.notRun(areaOperation, "Re-Provision", "never sent", "nothing",
+		"it would make the credential of this run invalid")
 }
 
 // checksOperations runs the checks of every operation.

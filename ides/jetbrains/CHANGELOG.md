@@ -10,13 +10,29 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- The settings of TLS of the command line's configuration file: `minimum-tls-version`,
+  `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms` and
+  `crl-file`.
+- The rest of the connection in the same file: `key-passphrase-file`, `pkcs12`, `https-path`,
+  the time limits, `connection`, the *Device* credential and `pool-wait`.
+
+### Changed
+
+- The snippet that encrypts says the *Tag Length*, which KMIP asks for with GCM.
+- The help of `port` in the file of the command line says 5696 over HTTPS too, which is what
+  the command line takes now.
+
 ## [1.2.1] - 2026-12-27
 
 ### Changed
 
 - The snippet that encrypts asks the server to make the IV (*Random IV*): some
   servers refuse a request that neither gives an IV nor asks for one.
-- The snippets that encrypt in Rust, C++ and C# are as the examples are now: an answer
+- The snippets that encrypt in Rust and C++ are as the examples are now: an answer
   that leaves out the data, the IV or the tag is an error and not a crash.
 
 ### Fixed
@@ -43,7 +59,8 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
   validate`, with the tool's path in *Settings | Tools | KMIPKit*. Nothing
   runs in a project that is not trusted.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.2.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.2.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.1.0

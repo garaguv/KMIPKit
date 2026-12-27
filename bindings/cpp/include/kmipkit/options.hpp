@@ -26,22 +26,19 @@ namespace kmipkit {
 /// Supports both C++20 designated initializers and fluent builder methods.
 struct ClientOptions {
     std::string host{};
-    std::uint16_t port{5696};
+    /// None: 5696. Zero is refused.
+    std::optional<std::uint16_t> port{};
 
     std::optional<std::string> ca_file{};
-    /// Empty is not set, and the authorities of the system are used: after reading
-    /// a file into it, look at `ca_pem.empty()`, or give `ca_file`, which fails.
-    std::vector<std::uint8_t> ca_pem{};
+    /// More files like `ca_file`: those of all of them are trusted. From 1.5.0 on.
+    std::vector<std::string> ca_files{};
+    std::optional<std::vector<std::uint8_t>> ca_pem{};
     std::optional<std::string> certificate_file{};
     std::optional<std::string> key_file{};
-    /// Empty is not set, as `key_pem` and `pkcs12`: after reading a file into one,
-    /// look at its `empty()`.
-    std::vector<std::uint8_t> certificate_pem{};
-    /// Empty is not set.
-    Secret key_pem{};
+    std::optional<std::vector<std::uint8_t>> certificate_pem{};
+    std::optional<Secret> key_pem{};
     std::optional<Secret> key_passphrase{};
-    /// Empty is not set.
-    Secret pkcs12{};
+    std::optional<Secret> pkcs12{};
     std::optional<Secret> pkcs12_password{};
 
     std::optional<std::string> server_name{};
@@ -53,17 +50,46 @@ struct ClientOptions {
     /// OpenSSL 3.5 or later; one this OpenSSL does not have is a `ConfigurationError` when
     /// connecting. `Client::tls_details` says which one TLS agreed on.
     std::optional<std::string> groups{};
+    /// The signature algorithms of the TLS handshake, in order of preference, by the names OpenSSL
+    /// gives them: `"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"`. They are those the server may
+    /// sign with, and those this client signs with if it has a certificate; TLS announces them for
+    /// the signatures of the certificates too. None: OpenSSL's list. `mldsa87` and its like need
+    /// OpenSSL 3.5 or later; a name this OpenSSL does not have is a `ConfigurationError` when
+    /// connecting, which says which. From 1.5.0 on.
+    std::optional<std::string> signature_algorithms{};
+    /// A PEM file with the certificate revocation lists (CRL) that say whether the server's
+    /// certificate, or one of its chain, was revoked: one of each authority of the chain, the
+    /// root's included, one after another. None: nothing is checked. With a file, a certificate that
+    /// was revoked does not connect, and neither does one whose authority has no list in it, or one out
+    /// of date or signed by somebody else. The file is read again for each connection that is
+    /// opened; the library never downloads a list. With `insecure_skip_verification` nothing is
+    /// checked. From 1.5.0 on.
+    std::optional<std::string> crl_file{};
+    /// The same as `crl_file`, in memory: one list or several, one after another. With both, the
+    /// lists of both count. An empty one is refused, not taken for none. They are those of the client,
+    /// or of the pool, for as long as it lives: with new ones the program makes another. From 1.5.0
+    /// on.
+    std::optional<std::vector<std::uint8_t>> crl_pem{};
     std::optional<TlsVersion> minimum_tls_version{};
     std::optional<TlsVersion> maximum_tls_version{};
 
     bool https{false};
+    /// The path of the HTTPS requests: it turns `https` on by itself. None: `/kmip`.
     std::optional<std::string> https_path{};
     Encoding encoding{Encoding::Ttlv};
+    /// The versions of KMIP to agree on with the server, which is asked which of them it has, also
+    /// if there is one. Empty: every one of the library. `version` asks nothing.
     std::vector<Version> versions{};
+    /// The version of KMIP to speak, without asking the server whether it has it: one that does
+    /// not refuses the first request. `versions` does nothing then. None: one is agreed on. From
+    /// 1.5.0 on.
+    std::optional<Version> version{};
 
     std::optional<std::chrono::milliseconds> timeout{};
     std::optional<std::chrono::milliseconds> connect_timeout{};
     std::optional<std::chrono::milliseconds> exchange_timeout{};
+    /// How long `Pool::get` waits for a connection. None or negative: for as long as it takes; zero
+    /// does not wait.
     std::optional<std::chrono::milliseconds> pool_wait{};
     std::size_t max_message_size{0};
     std::size_t max_depth{0};
@@ -80,8 +106,7 @@ struct ClientOptions {
     std::optional<RetryPolicy> retry{};
     std::optional<RetryPolicy> connect_retry{};
     /// Fields of the header of every request, such as the *Maximum Response Size*, but of those
-    /// that agree on the version. A call or a batch may say others. From 1.4.0 on; an older
-    /// kmipkit_c refuses them.
+    /// that agree on the version. A call or a batch may say others. From 1.4.0 on.
     std::optional<HeaderFields> header_fields{};
     TraceCallback trace{};
     /// Asked about every request message before it leaves: to send it, refuse it (the call throws
@@ -105,6 +130,14 @@ struct ClientOptions {
     std::optional<Negotiation> negotiation{};
     std::optional<std::int64_t> keep_unread_answer{};
     std::optional<IdentifierCheck> identifier_check{};
+
+    /// Checks the settings of TLS without connecting: it reads the files and gives everything to
+    /// OpenSSL, as `Client::connect` would, and keeps nothing. Nothing is sent and no name is looked
+    /// up: the host is not needed. Throws `ConfigurationError` if one cannot be used, and
+    /// `ErrorValues::setting` of its `values()` says which. Whether the server accepts them only
+    /// connecting says. A private key that OpenSSL reads from a device, with a provider of its own, is asked
+    /// for: its module is loaded, and may log in. From 1.5.0 on.
+    void check_tls() const;
 
     /// Applies a `Profile` (product and optional version) to these options.
     ClientOptions& with_profile(const Profile& p) {
@@ -134,9 +167,9 @@ struct ClientOptions {
 
     /// Overwrites secrets (private key PEM, passphrases, PKCS#12, passwords) with zeros.
     void wipe() noexcept {
-        key_pem.wipe();
+        if (key_pem) key_pem->wipe();
         if (key_passphrase) key_passphrase->wipe();
-        pkcs12.wipe();
+        if (pkcs12) pkcs12->wipe();
         if (pkcs12_password) pkcs12_password->wipe();
         if (password) password->wipe();
         for (Item& credential : credentials) credential.wipe();
@@ -145,31 +178,34 @@ struct ClientOptions {
 
 /// Configuration for binding a server-request `Listener`.
 struct ListenerOptions {
-    std::string address{"127.0.0.1:0"};
+    /// Where to listen: `"0.0.0.0:5696"`. Required. With port 0 the system chooses one, which
+    /// `Listener::port` says.
+    std::string address{};
     std::optional<std::string> certificate_file{};
     std::optional<std::string> key_file{};
-    /// Empty is not set, as `key_pem` and `pkcs12`: after reading a file into one,
-    /// look at its `empty()`.
-    std::vector<std::uint8_t> certificate_pem{};
-    /// Empty is not set.
-    Secret key_pem{};
+    std::optional<std::vector<std::uint8_t>> certificate_pem{};
+    std::optional<Secret> key_pem{};
     std::optional<Secret> key_passphrase{};
-    /// Empty is not set.
-    Secret pkcs12{};
+    std::optional<Secret> pkcs12{};
     std::optional<Secret> pkcs12_password{};
     std::optional<std::string> ca_file{};
-    /// Empty is not set: with no `ca_file` either, the listener does not start.
-    std::vector<std::uint8_t> ca_pem{};
+    /// More files like `ca_file`: those of all of them are accepted. From 1.5.0 on.
+    std::vector<std::string> ca_files{};
+    /// With no file of authorities either, the listener does not start.
+    std::optional<std::vector<std::uint8_t>> ca_pem{};
     bool insecure_accept_anyone{false};
     /// Whether a listener with these options asks whoever connects for a certificate that its
     /// authorities sign: true unless `insecure_accept_anyone` is set. From 1.4.0 on.
     [[nodiscard]] bool verifies_clients() const noexcept { return !insecure_accept_anyone; }
     Encoding encoding{Encoding::Ttlv};
     bool https{false};
+    /// The path of the HTTPS requests: it turns `https` on by itself. None: `/kmip`.
     std::optional<std::string> https_path{};
     /// How long to wait for a server to speak, and for its whole TLS handshake. None: 30
     /// seconds; negative: for ever.
     std::optional<std::chrono::milliseconds> timeout{};
+    /// How long `Listener::accept` waits for a server to connect. None: 5 minutes; zero: it does
+    /// not wait, and takes one that has already connected; negative: for ever.
     std::optional<std::chrono::milliseconds> accept_timeout{};
     /// How long the whole TLS handshake with a server that connected may take, however its reads
     /// and writes are spread: past it, the handshake fails and the connection is closed. None:
@@ -183,8 +219,7 @@ struct ListenerOptions {
     /// `Connection::serve` throws a `TimeoutError` and the connection is closed. The wait for the
     /// next message is not in it: that is `timeout`. None: 120 seconds, or `timeout` if that is
     /// longer or for ever; negative: no bound beyond `timeout` for each read and
-    /// write. From 1.2.0 on: with an older kmipkit_c, which would ignore it, `Listener::bind`
-    /// throws a `LibraryError`.
+    /// write. From 1.2.0 on.
     std::optional<std::chrono::milliseconds> message_timeout{};
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails
     /// the handshake. None: TLS 1.2. From 1.2.0 on, as `message_timeout`.
@@ -200,11 +235,17 @@ struct ListenerOptions {
     /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. From 1.2.0
     /// on, as `message_timeout`.
     std::optional<std::string> cipher_suites{};
+    /// Whether the program is told of a request over HTTPS whose JSON or XML cannot be read.
+    /// False: it is not, and whoever sent it is answered `400 Bad Request`. True:
+    /// `Connection::receive` throws an `InvalidResponseError`, as it does without HTTPS, and the
+    /// connection goes on: the program answers with `Connection::reply`, which writes in the
+    /// encoding of the request (`Connection::encoding`), and receives again. From 1.5.0 on.
+    bool hand_over_unreadable{false};
 
     void wipe() noexcept {
-        key_pem.wipe();
+        if (key_pem) key_pem->wipe();
         if (key_passphrase) key_passphrase->wipe();
-        pkcs12.wipe();
+        if (pkcs12) pkcs12->wipe();
         if (pkcs12_password) pkcs12_password->wipe();
     }
 };

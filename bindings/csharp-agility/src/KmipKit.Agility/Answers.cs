@@ -43,6 +43,12 @@ internal static class Json
     /// <summary>The JSON of a list of texts.</summary>
     internal static JsonArray Texts(IEnumerable<string> texts) => new([.. texts.Select(text => JsonValue.Create(text))]);
 
+    /// <summary>
+    /// The identifier <paramref name="name"/>, of the kind next to it (none, from a library before 1.5.0); or null.
+    /// </summary>
+    internal static Id? Id(this JsonElement json, string name) =>
+        AgilityNative.Named(json.Text(name), json.Number(name + "_kind") ?? 0);
+
     internal static uint? Number(this JsonElement json, string name) => json.Value(name)?.GetUInt32();
 
     internal static IReadOnlyList<T> All<T>(this JsonElement list, Func<JsonElement, T> of) =>
@@ -132,7 +138,7 @@ public sealed record KmsReport(
     }
 }
 
-/// <summary>One connection registered with <see cref="Store.CheckWith"/>, checked.</summary>
+/// <summary>One connection registered with <see cref="Store.CheckWith(string, ServerConnection)"/>, checked.</summary>
 /// <param name="Name">The name it was registered with.</param>
 /// <param name="Report">The report; null if the KMS could not be asked.</param>
 /// <param name="Error">Why it could not be asked; null if there is a report.</param>
@@ -300,7 +306,7 @@ public sealed record ClientReport(
 
 /// <summary>
 /// What a central server knows, read from the JSON of <see cref="CentralServer.Status"/> or of its <c>status.json</c>
-/// (<see cref="Of"/>). From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+/// (<see cref="Of"/>). From 1.4.0 on.
 /// </summary>
 /// <param name="Policies">Each policy published, by name.</param>
 /// <param name="Clients">Each program that listens or listened, and each refused.</param>
@@ -322,7 +328,6 @@ public sealed record CentralStatus(
     /// <exception cref="AgilityException"><see cref="AgilityStatus.InvalidArgument"/> if it is not a status.</exception>
     public static CentralStatus Of(string json)
     {
-        AgilityNative.RequireFrom130("kmip_agility_status_has_trouble");
         using var arena = new MarshalArena();
         AgilityException.Check(
             AgilityNative.kmip_agility_status_has_trouble(arena.Required(json), out byte trouble, out nint error), error);
@@ -543,7 +548,7 @@ public sealed record Rotated(
             json.GetProperty("problems").All(RotationProblem.Of));
     }
 
-    private static Created Key(JsonElement json) => new(json.Word("unique_identifier"), json.Text("public_key"));
+    private static Created Key(JsonElement json) => new(json.Id("unique_identifier")!, json.Id("public_key"));
 }
 
 // ---- the inventory
@@ -644,7 +649,7 @@ public sealed record MarkedPolicy(string Name, string Version, ulong Serial);
 /// cannot be read.
 /// </param>
 public sealed record InventoryKey(
-    string UniqueIdentifier,
+    Id UniqueIdentifier,
     uint ObjectType,
     IReadOnlyList<string> Names,
     uint? State,
@@ -657,12 +662,12 @@ public sealed record InventoryKey(
     bool? Due,
     string? Error)
 {
-    /// <summary>What <see cref="Of"/> reads.</summary>
+    /// <summary>What <see cref="Of"/> reads, but the kind of the identifier, which no export says.</summary>
     internal JsonObject Written()
     {
         var json = new JsonObject
         {
-            ["unique_identifier"] = UniqueIdentifier,
+            ["unique_identifier"] = UniqueIdentifier.Text,
             ["object_type"] = ObjectType,
             ["names"] = Json.Texts(Names),
             ["state"] = State,
@@ -695,7 +700,7 @@ public sealed record InventoryKey(
     }
 
     internal static InventoryKey Of(JsonElement json) => new(
-        json.Word("unique_identifier"),
+        json.Id("unique_identifier")!,
         json.GetProperty("object_type").GetUInt32(),
         json.GetProperty("names").All(name => name.GetString()!),
         json.Number("state"),
@@ -738,8 +743,7 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// The keys <paramref name="client"/> sees, compared with nothing: for a program without policies that wants to know
     /// what is in the server. It needs no <see cref="Guard"/>. It only reads: a <i>Locate</i> for each page of
     /// <paramref name="pageSize"/> keys (0 for 500), then a request for each key. It fails only if the keys cannot be
-    /// listed: one that cannot be read has its <see cref="InventoryKey.Error"/>. From 1.4.0 on, with kmipkit_agility_c
-    /// 1.3.0 or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// listed: one that cannot be read has its <see cref="InventoryKey.Error"/>. From 1.4.0 on.
     /// </summary>
     public static Inventory Read(Client client, int pageSize = 0) =>
         Steps.Now(ReadWith(Steps.Sender.Of(client), pageSize));
@@ -753,7 +757,6 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
 
     private static Task<Inventory> ReadWith(Steps.Sender sender, int pageSize)
     {
-        AgilityNative.RequireInventory();
         ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
         return Steps.Start(sender, makes: false, _ =>
         {
@@ -794,12 +797,10 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
 
     /// <summary>
     /// <see cref="Cbom()"/> with the certificates of the same server, that <see cref="Certificates.List"/> gave
-    /// (docs/agility.md, "The certificates in the CBOM"). No request is sent. From 1.4.0 on, with kmipkit_agility_c 1.3.0
-    /// or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// (docs/agility.md, "The certificates in the CBOM"). No request is sent. From 1.4.0 on.
     /// </summary>
     public string Cbom(CertificateInventory certificates)
     {
-        AgilityNative.RequireInventory();
         ArgumentNullException.ThrowIfNull(certificates);
         using var arena = new MarshalArena();
         AgilityException.Check(
@@ -823,16 +824,9 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     {
         string json = Written();
         using var arena = new MarshalArena();
-        try
-        {
-            AgilityException.Check(
-                AgilityNative.kmip_agility_inventory_export(arena.Required(json), format, out nint written, out nint error),
-                error);
-            return AgilityNative.Owned(written);
-        }
-        catch (EntryPointNotFoundException missing)
-        {
-            throw new NotSupportedException("the kmipkit_agility_c library is older than 1.1.0", missing);
-        }
+        AgilityException.Check(
+            AgilityNative.kmip_agility_inventory_export(arena.Required(json), format, out nint written, out nint error),
+            error);
+        return AgilityNative.Owned(written);
     }
 }

@@ -3,8 +3,9 @@
 //! server its turn (*Set Endpoint Role*) and answers what it sends.
 
 use std::panic::AssertUnwindSafe;
-use std::sync::Weak;
+use std::sync::atomic::Ordering;
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
+use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use kmipkit::Version;
@@ -25,6 +26,12 @@ use crate::yaml::MAX_BYTES;
 /// from the shortest.
 const HELD: Duration = Duration::from_secs(60);
 
+/// The store, unless it is closed or gone.
+pub(crate) fn live(shared: &Weak<Shared>) -> Option<Arc<Shared>> {
+    let shared = shared.upgrade()?;
+    (!shared.closed.load(Ordering::SeqCst)).then_some(shared)
+}
+
 /// Starts the thread that keeps the connection open, opening it again
 /// after a wait between `shortest` and `longest` when it is lost. Dropping
 /// the sender returned stops it between connections; while connected, it
@@ -39,7 +46,7 @@ pub(crate) fn start(
         .name("kmipkit-agility-central".into())
         .spawn(move || {
             let mut wait = shortest;
-            while shared.strong_count() > 0 {
+            while live(&shared).is_some() {
                 let mut channel = Channel {
                     shared: shared.clone(),
                     served: false,
@@ -76,7 +83,7 @@ fn listen(connect: &Connect, channel: &mut Channel) {
             // The store may have nothing else that finds out: reading its
             // policies now says they cannot be had, if so it is, once.
             // `on_message` reads them again when the server is back.
-            if let Some(shared) = channel.shared.upgrade()
+            if let Some(shared) = live(&channel.shared)
                 && !shared.lost()
             {
                 shared.refresh();
@@ -118,12 +125,12 @@ struct Channel {
 }
 
 impl Channel {
-    fn store(&mut self) -> Result<std::sync::Arc<Shared>, Refusal> {
-        self.shared.upgrade().ok_or_else(|| {
+    fn store(&mut self) -> Result<Arc<Shared>, Refusal> {
+        live(&self.shared).ok_or_else(|| {
             self.closed = true;
             Refusal::new(
                 ResultReason::PermissionDenied,
-                "the program no longer follows policies: its store was dropped",
+                "the program no longer follows policies: its store was closed",
             )
         })
     }
@@ -137,7 +144,7 @@ impl Handler for Channel {
         // it is while the policies cannot be had: the server is there, and
         // may give them again (a line of its assignments put back).
         let first = !std::mem::replace(&mut self.served, true);
-        if let Some(shared) = self.shared.upgrade()
+        if let Some(shared) = live(&self.shared)
             && (first || shared.lost())
         {
             shared.refresh();
@@ -170,8 +177,9 @@ impl Handler for Channel {
             ));
         }
         let id = put.unique_identifier.to_string();
-        let fingerprint =
-            kept_fingerprint(&id, attributes).unwrap_or_else(|| value_fingerprint(&id, bytes));
+        let fingerprint = kept_fingerprint(&id, attributes)
+            .map_or_else(|| value_fingerprint(&id, bytes), Ok)
+            .map_err(|why| Refusal::new(ResultReason::GeneralFailure, why))?;
         let text = String::from_utf8(bytes.to_vec()).map_err(|_| {
             Refusal::new(
                 ResultReason::InvalidField,
@@ -182,10 +190,11 @@ impl Handler for Channel {
             .pushed(&name, fingerprint, text)
             .map_err(|refused| match refused {
                 Pushed::Invalid(why) => Refusal::new(ResultReason::InvalidField, why),
-                Pushed::Unread(why) => Refusal::new(
+                // Why is the program's alone, as in `check::told`: its logs have it.
+                Pushed::Unread => Refusal::new(
                     ResultReason::GeneralFailure,
                     format!(
-                        "whether the policy {name:?} is still given is not known, since the policies cannot be read ({why}); it is not put in force until they can"
+                        "whether the policy {name:?} is still given is not known, since the policies cannot be read; it is not put in force until they can"
                     ),
                 ),
             })
@@ -281,7 +290,7 @@ mod tests {
     fn what_is_not_a_policy_is_refused_and_a_policy_is_taken() {
         let store = crate::Store::builder(crate::Source::folder("nowhere")).build();
         let mut channel = Channel {
-            shared: std::sync::Arc::downgrade(&store.shared),
+            shared: Arc::downgrade(&store.shared),
             served: false,
             closed: false,
         };

@@ -27,7 +27,7 @@ import (
 func example(client *kmipkit.Client, key string) error {
 	iban := []byte("ES91 2100 0418 4502 0005 1332")
 	context := []byte("table=users;column=iban")
-	envelope, err := kmipkit.NewEnvelope(key)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 	if err != nil {
 		return err
 	}
@@ -57,6 +57,23 @@ func example(client *kmipkit.Client, key string) error {
 	defer opened.Wipe()
 	fmt.Printf("opened: %s\n", []byte(opened))
 
+	// The suite 2: the nonces are made inside the cryptographic module. The
+	// setting is for what this envelope seals from now on; any envelope reads
+	// both suites. docs/envelope.md says when to use it.
+	if err := envelope.SetSuite(2); err != nil {
+		return err
+	}
+	second, err := envelope.Seal(client, iban, context)
+	if err != nil {
+		return err
+	}
+	again, err := envelope.Open(client, second, context)
+	if err != nil {
+		return err
+	}
+	defer again.Wipe()
+	fmt.Printf("with suite 2: %d bytes open too\n", len(again))
+
 	// With another context it does not open.
 	_, err = envelope.Open(client, sealed, []byte("table=users;column=name"))
 	var failed *kmipkit.Error
@@ -71,7 +88,7 @@ func example(client *kmipkit.Client, key string) error {
 // up to 1000 values, 16 MiB or 5 minutes, and the keys it opened are kept as
 // long. What that costs in safety is in docs/envelope.md.
 func manyValues(client *kmipkit.Client, key string) error {
-	envelope, err := kmipkit.NewEnvelope(key)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 	if err != nil {
 		return err
 	}
@@ -115,7 +132,7 @@ func rotateFiles(client *kmipkit.Client, old, newKey string) error {
 		return err
 	}
 	defer os.RemoveAll(folder)
-	sealing, err := kmipkit.NewEnvelope(old)
+	sealing, err := kmipkit.NewEnvelope(kmipkit.TextID(old))
 	if err != nil {
 		return err
 	}
@@ -132,12 +149,12 @@ func rotateFiles(client *kmipkit.Client, old, newKey string) error {
 	}
 
 	// The new key seals; the old one is still accepted, to open what it sealed.
-	envelope, err := kmipkit.NewEnvelope(newKey)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(newKey))
 	if err != nil {
 		return err
 	}
 	defer envelope.Close()
-	if err := envelope.Accept(old); err != nil {
+	if err := envelope.Accept(kmipkit.TextID(old)); err != nil {
 		return err
 	}
 	report, err := envelope.RewrapFiles(client, files)

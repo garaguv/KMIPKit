@@ -14,7 +14,8 @@ as the key:
 ```c
 kmip_jws_key *signer = NULL;
 /* NULL: the algorithm of the key; RS256 for RSA. "PS256" and the others are for RSA. */
-if (kmip_jws_key_read(client, public_key, NULL, &signer, &error) == KMIP_STATUS_OK) {
+if (kmip_jws_key_read(client, &(kmip_id){.text = public_key}, NULL, &signer, &error) ==
+    KMIP_STATUS_OK) {
     printf("{\"alg\":\"%s\",\"typ\":\"JWT\",\"kid\":\"%s\"}\n",
            kmip_jws_key_algorithm(signer), kmip_jws_key_kid(signer));
 }
@@ -35,8 +36,9 @@ static kmip_status sign_token(kmip_client *client, const kmip_jws_key *signer,
                               const char *private_key, const char *signing_input,
                               kmip_buffer *signature, kmip_error **error)
 {
-    return kmip_jws_key_sign(signer, client, private_key, (const uint8_t *)signing_input,
-                             strlen(signing_input), signature, error);
+    return kmip_jws_key_sign(signer, client, &(kmip_id){.text = private_key},
+                             (const uint8_t *)signing_input, strlen(signing_input), signature,
+                             error);
 }
 ```
 

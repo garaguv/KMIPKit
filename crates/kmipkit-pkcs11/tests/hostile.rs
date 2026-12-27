@@ -203,6 +203,11 @@ fn a_wrong_configuration_is_an_error() {
         "servers:\n  default:\n    port: 1\n",
         "servers:\n  default:\n    host: localhost\n    pool: 0\n",
         "servers:\n  default:\n    host: localhost\n    ca: /nothing/here\n",
+        "servers:\n  default:\n    host: localhost\n    crl-file: /nothing/here\n",
+        "servers:\n  default:\n    host: localhost\n    groups: no-such-group\n",
+        "servers:\n  default:\n    host: localhost\n    pool-wait: 0\n",
+        "servers:\n  default:\n    host: localhost\n    timeout: soon\n",
+        "servers:\n  default:\n    host: localhost\n    device-password: hunter2\n",
         "servers:\n  default:\n    host: localhost\n    password-file: /nothing/here\n",
         "default: main\nservers:\n  default:\n    host: localhost\n",
     ] {
@@ -253,11 +258,10 @@ fn a_token_is_the_same_with_its_port_written() {
         assert_eq!(call!(world, C_Finalize(null_mut())), CKR_OK);
         info.serialNumber
     };
-    let https = "    transport: json-https\n";
     assert_eq!(serial(""), serial("    port: 5696\n"));
-    let written = format!("{https}    port: 9998\n");
-    assert_eq!(serial(https), serial(&written));
-    assert_ne!(serial(""), serial(https));
+    // Over HTTPS the port is the same.
+    assert_eq!(serial(""), serial("    transport: json-https\n"));
+    assert_ne!(serial(""), serial("    port: 9998\n"));
 }
 
 #[test]
@@ -498,12 +502,12 @@ fn wrong_arguments_are_errors() {
         assert_eq!(call!(world, C_DigestInit(session, &mut sha256)), CKR_OK);
         assert_eq!(call!(world, C_DigestFinal(session, data, null_mut())), bad);
     }
-    // What the module does not have.
-    let missing = CKR_FUNCTION_NOT_SUPPORTED;
     assert_eq!(
         call!(world, C_SeedRandom(session, null_mut(), huge)),
-        missing
+        CKR_RANDOM_SEED_NOT_SUPPORTED
     );
+    // What the module does not have.
+    let missing = CKR_FUNCTION_NOT_SUPPORTED;
     assert_eq!(
         call!(world, C_CreateObject(session, null_mut(), huge, null_mut())),
         missing
@@ -532,6 +536,37 @@ fn wrong_arguments_are_errors() {
         call!(world, C_CancelFunction(session)),
         CKR_FUNCTION_NOT_PARALLEL
     );
+}
+
+#[test]
+fn random_bytes_are_written_where_there_is_room_for_them() {
+    let (world, _turn) = world();
+    let mut room = [0u8; 310];
+    let to = room.as_mut_ptr();
+    assert_eq!(
+        call!(world, C_GenerateRandom(1, to, 300)),
+        CKR_CRYPTOKI_NOT_INITIALIZED
+    );
+    assert_eq!(call!(world, C_Initialize(null_mut())), CKR_OK);
+    let session = session(world);
+    for (session, to, length, answer) in [
+        (session + 1, to, 300, CKR_SESSION_HANDLE_INVALID),
+        (session, null_mut(), 300, CKR_ARGUMENTS_BAD),
+        // On Windows a CK_ULONG has 32 bits: 4 GB, that a caller may have.
+        #[cfg(not(windows))]
+        (session, to, CK_ULONG::MAX, CKR_ARGUMENTS_BAD),
+        (session, null_mut(), 0, CKR_OK),
+        (session, to, 0, CKR_OK),
+    ] {
+        let given = call!(world, C_GenerateRandom(session, to, length));
+        assert_eq!(given, answer, "{length}");
+    }
+    assert_eq!(room, [0; 310]);
+    let to = room.as_mut_ptr();
+    assert_eq!(call!(world, C_GenerateRandom(session, to, 300)), CKR_OK);
+    // More than it makes at a time, and nothing after the end.
+    assert!(room[290..300].iter().any(|byte| *byte != 0));
+    assert_eq!(room[300..], [0; 10]);
 }
 
 #[test]

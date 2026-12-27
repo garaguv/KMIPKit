@@ -45,7 +45,7 @@ let pool = Client::builder("kms.example.com")
     )
     .connection(Connection::Persistent)
     .pool_wait(Some(Duration::from_secs(5)))
-    .pool(8);
+    .pool(8)?;
 ```
 
 A builder is `Clone`, `Send` and `Sync`: it can be kept and connected from

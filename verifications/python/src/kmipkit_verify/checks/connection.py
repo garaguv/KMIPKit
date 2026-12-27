@@ -21,9 +21,6 @@ from ..catalogue import Area
 from ..harness import Reach, Session
 from ..options import option
 
-_said = False  # whether the line that the IPv6 check is not tried was printed
-_said_pq = False  # the same, for the check of X25519MLKEM768
-
 
 def _query(s: Session) -> bool:
     request = QueryRequest(query_functions=[QueryFunction.QUERY_SERVER_INFORMATION])
@@ -96,7 +93,6 @@ def _ipv6(s: Session, address: str) -> bool:
 
 
 def run(s: Session) -> None:
-    global _said, _said_pq
     area = Area.CONNECTION
     s.check(
         area,
@@ -125,16 +121,24 @@ def run(s: Session) -> None:
             _tls_1_3_x25519mlkem768,
         )
     else:
-        only = option("only")
-        if (only is None or only in "TLS 1.3 with X25519MLKEM768") and not _said_pq:
-            _said_pq = True
-            print("TLS 1.3 with X25519MLKEM768: not tried: this OpenSSL is older than 3.5")
+        s.not_run(
+            area,
+            "TLS 1.3 with X25519MLKEM768",
+            "the hybrid post-quantum group alone",
+            "Query (Server Information), offering TLS 1.3 and the key exchange group "
+            "X25519MLKEM768 only",
+            "the OpenSSL of this program is older than 3.5",
+        )
     address = ipv6_address()
     if address is None:
-        only = option("only")
-        if (only is None or only in "IPv6") and not _said:
-            _said = True
-            print("IPv6: not tried: --host has no IPv6 address, and --ipv6-host gives none")
+        s.not_run(
+            area,
+            "IPv6",
+            "an IPv6 address of the server",
+            "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one "
+            "--host has)",
+            "needs --ipv6-host",
+        )
         return
     s.check(
         area,

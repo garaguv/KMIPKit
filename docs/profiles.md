@@ -126,7 +126,7 @@ The settings, with the values of each (the default first):
 | `unreadable_attributes`: `UnreadableAttributes::{Fail, Keep}` | `KMIP_UNREADABLE_ATTRIBUTES_*` | `unreadableAttributes`: `UnreadableAttributes.{FAIL, KEEP}` | `UnreadableAttributes`: `UnreadableAttributes.{Fail, Keep}` | `unreadable_attributes`: `UnreadableAttributes::{Fail, Keep}` | `unreadable_attributes`: `UnreadableAttributes.{FAIL, KEEP}` | `UnreadableAttributes`: `UnreadableAttributes{Fail, Keep}` | `unreadableAttributes`: `UnreadableAttributes.{FAIL, KEEP}` |
 | `negotiation` (the connection only): `Negotiation::{UnreadableIsRefusal, OnlyRefusals}` | `KMIP_NEGOTIATION_*` | `negotiation`: `Negotiation.{UNREADABLE_IS_REFUSAL, ONLY_REFUSALS}` | `Negotiation`: `Negotiation.{UnreadableIsRefusal, OnlyRefusals}` | `negotiation`: `Negotiation::{UnreadableIsRefusal, OnlyRefusals}` | `negotiation`: `Negotiation.{UNREADABLE_IS_REFUSAL, ONLY_REFUSALS}` | `Negotiation`: `Negotiation{UnreadableIsRefusal, OnlyRefusals}` | `negotiation`: `Negotiation.{UNREADABLE_IS_REFUSAL, ONLY_REFUSALS}` |
 | `identifier_check` (no profile sets it): `IdentifierCheck::{Match, Off}` | `KMIP_IDENTIFIER_CHECK_*` | `identifierCheck`: `IdentifierCheck.{MATCH, OFF}` | `IdentifierCheck`: `IdentifierCheck.{Match, Off}` | `identifier_check`: `IdentifierCheck::{Match, Off}` | `identifier_check`: `IdentifierCheck.{MATCH, OFF}` | `IdentifierCheck`: `IdentifierCheck{Match, Off}` | `identifierCheck`: `IdentifierCheck.{MATCH, OFF}` |
-| `keep_unread_answer` (a number of bytes, for diagnosing; no profile sets it): `Some(0)` none, `Some(n)` up to n | `keep_unread_answer`, `int64_t`: 0 nothing said, negative none, positive up to that | `keepUnreadAnswer`: `Integer`, `null` nothing said, 0 none | `KeepUnreadAnswer`: `int?`, `null` nothing said, 0 none | `keep_unread_answer`: `std::optional<std::int64_t>`, empty nothing said, 0 or negative none | `keep_unread_answer`: `int`, 0 nothing said, negative none | `KeepUnreadAnswer`: `int`, 0 nothing said, negative none | `keepUnreadAnswer`: a number, 0 or left out nothing said, negative none |
+| `keep_unread_answer` (a number of bytes, for diagnosing; no profile sets it): `Some(0)` none, `Some(n)` up to n | `keep_unread_answer`, `int64_t`: 0 nothing said, negative none, positive up to that | `keepUnreadAnswer`: `Integer`, `null` nothing said, 0 none | `KeepUnreadAnswer`: `int?`, `null` nothing said, 0 none | `keep_unread_answer`: `std::optional<std::int64_t>`, empty nothing said, 0 none | `keep_unread_answer`: `int`, `None` nothing said, 0 none | `KeepUnreadAnswer`: `int`, 0 nothing said, negative none | `keepUnreadAnswer`: a number, left out nothing said, 0 none |
 
 In Go the constants join the type and the value: `MaskNamesNumber`,
 `JSONNumbersHexadecimal`, `NegotiationOnlyRefusals`. A `Naming` (for a
@@ -174,7 +174,7 @@ The profiles built into the library:
 
 | Function | Product | Versions known | Vendor tables | What it sets, and the server measured |
 |---|---|---|---|---|
-| `profiles::cosmian_kms(version)` | Cosmian KMS | 5.30.0 | `vendors::cosmian` | [Cosmian KMS 5.30.0](interop/cosmian-kms-5.30.0.md#its-profile) |
+| `profiles::cosmian_kms(version)` | Cosmian KMS | 5.30.0 | `vendors::cosmian` | [Cosmian KMS](interop/cosmian-kms-5.31.0.md#its-profile); 5.31.0 needs the same |
 | `profiles::utimaco_eskm(version)` | Utimaco ESKM | 8.50.0, 8.54.9 | none | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md#its-profile) |
 
 A server that is not in the table gets its profile from a file
@@ -360,7 +360,7 @@ Whatever the settings say, every form the Profiles define is read.
 
 | Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
 |---|---|---|---|---|
-| A name that differs from KMIP's only in underscores (`SHA256` for `SHA_256`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask) | read: neither can mean something else | `text_reading`: `TextReading::Strict` reads only the forms the Profiles define | yes | `Lenient` |
+| A name of a tag or of a value that differs from KMIP's only in underscores or in upper and lower case (`SHA256` for `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask) | read: neither can mean something else | `text_reading`: `TextReading::Strict` reads only the forms the Profiles define | yes | `Lenient` |
 | An attribute not as KMIP defines it (a Text String where KMIP says Byte String, an attribute of another version) | the response fails: it is not KMIP | `unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](#what-a-raw-send-gives)) | yes | `Keep` |
 
 `Lenient` is on by default because it only reads more: no server that
@@ -431,7 +431,7 @@ the same request shows what the server answered.
 
 | Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
 |---|---|---|---|---|
-| The versions the client may agree on | 2.0, 2.1 and 3.0, the newest first | `versions([..])`, or `version(v)` without asking | no: the version is agreed once, for the connection | — |
+| The versions the client may agree on | 2.0, 2.1 and 3.0: the first of the server's list that is one of them | `versions([..])`, or `version(v)` without asking | no: the version is agreed once, for the connection | — |
 | An answer to *Discover Versions* that cannot be read | a refusal of the version it was asked in: the next is tried | `negotiation`: `Negotiation::OnlyRefusals` ends the agreement with that error | no, as above | `UnreadableIsRefusal` |
 
 `UnreadableIsRefusal` is the default because a server that speaks KMIP
@@ -492,14 +492,14 @@ it at run time and, once contributed, the library, which builds it in.
    file in a build or a test.
 4. **Contribute it** ([CONTRIBUTING](../CONTRIBUTING.md#contributing-a-server-profile)):
    the file in `profiles/<name>/`, named after the product (`Acme KMS` is
-   `acme-kms/`), and `cargo xtask codegen` writes
+   `acme-kms/`), and `cargo xtask generate` writes
    `crates/kmipkit/src/profiles/generated.rs` (a function `profiles::acme_kms`
    and its table) and the JSON Schema, with the same checks as the loader.
    The pull request has the report of the probe; tests of the settings
    it uses that run without the server, if the existing ones do not cover
    them; the table of [Profiles](#profiles); the page of the server among
    the [tested KMS servers](interop/README.md), with what the profile sets
-   ([an example](interop/cosmian-kms-5.30.0.md#its-profile)); and the rows
+   ([an example](interop/cosmian-kms-5.31.0.md#its-profile)); and the rows
    of [interop.md](interop.md#servers-tested).
 
 A server that needs something no setting does is a reason for a new

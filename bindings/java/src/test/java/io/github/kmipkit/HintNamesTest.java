@@ -91,7 +91,8 @@ class HintNamesTest {
                 return false;
             }
             return Arrays.stream(type.getMethods()).anyMatch(m -> m.getName().equals(member))
-                || Arrays.stream(type.getFields()).anyMatch(f -> f.getName().equals(member));
+                || Arrays.stream(type.getFields()).anyMatch(f -> f.getName().equals(member))
+                || Arrays.stream(type.getClasses()).anyMatch(c -> c.getSimpleName().equals(member));
         }
         return false;
     }

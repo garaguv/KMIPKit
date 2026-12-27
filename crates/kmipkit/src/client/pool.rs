@@ -2,6 +2,7 @@
 
 use std::fmt;
 use std::ops::{Deref, DerefMut};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -22,7 +23,7 @@ use crate::protocol::operations::Operation;
 /// ```no_run
 /// use kmipkit::Client;
 ///
-/// let pool = Client::builder("kms.example.com").pool(4);
+/// let pool = Client::builder("kms.example.com").pool(4)?;
 /// let workers: Vec<_> = (0..8)
 ///     .map(|_| {
 ///         let pool = pool.clone();
@@ -55,6 +56,8 @@ struct Shared {
     size: usize,
     state: Mutex<State>,
     returned: Condvar,
+    /// Set by `Pool::close`, with the state locked; each client lent has it.
+    closed: Arc<AtomicBool>,
 }
 
 struct State {
@@ -67,38 +70,43 @@ struct State {
 }
 
 impl Pool {
-    /// A pool of at most `size` connections (at least one) made as
-    /// `builder` says. None is opened yet.
-    pub fn new(builder: ClientBuilder, size: usize) -> Pool {
+    /// A pool of at most `size` connections made as `builder` says. None is
+    /// opened yet: this fails only if `size` is zero, or a setting cannot be
+    /// used ([`ErrorKind::Configuration`](super::ErrorKind::Configuration)).
+    pub fn new(builder: ClientBuilder, size: usize) -> Result<Pool, Error> {
+        let size = ClientBuilder::pool_size(size)?;
+        builder.usable()?;
         let id = logging::next_id();
         log_line_of!(
             info,
             logging::POOL,
             Ids::NONE,
             "pool={id} made: up to {} connections to {}:{}",
-            size.max(1),
+            size,
             builder.host,
             builder.port
         );
-        Pool {
+        Ok(Pool {
             shared: Arc::new(Shared {
                 id,
                 builder,
-                size: size.max(1),
+                size,
                 state: Mutex::new(State {
                     idle: Vec::new(),
                     open: 0,
                     version: None,
                 }),
                 returned: Condvar::new(),
+                closed: Arc::new(AtomicBool::new(false)),
             }),
-        }
+        })
     }
 
     /// A client of the pool, for this thread alone until it is dropped.
     ///
     /// If every connection is in use and the pool is at its size, waits for
-    /// one to come back. Fails only if a new connection cannot be opened.
+    /// one to come back. Fails only if a new connection cannot be opened, or
+    /// if the pool was closed ([`close`](Pool::close)).
     ///
     /// It waits for as long as it takes unless the builder said otherwise
     /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
@@ -117,6 +125,7 @@ impl Pool {
                     return Ok(lent);
                 }
                 Next::Open(builder) => break *builder,
+                Next::Closed => return Err(Error::PoolClosed),
                 Next::Full => {
                     waited = true;
                     let returned = &self.shared.returned;
@@ -169,8 +178,68 @@ impl Pool {
         match next {
             Next::Idle(client) => Some(Ok(self.lend(*client))),
             Next::Open(builder) => Some(self.open(*builder, None)),
+            Next::Closed => Some(Err(Error::PoolClosed)),
             Next::Full => None,
         }
+    }
+
+    /// Sends one request through a client of the pool, taken for it with
+    /// [`get`](Pool::get) and given back at the end: [`Client::send`].
+    ///
+    /// ```no_run
+    /// # fn example(pool: &kmipkit::client::Pool) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::GetRequest;
+    ///
+    /// let request = GetRequest {
+    ///     unique_identifier: Some("the-key-id".into()),
+    ///     ..GetRequest::default()
+    /// };
+    /// let key = pool.send(&request)?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// For several calls one after another take a client. From 1.5.0 on.
+    pub fn send<O: Operation>(&self, request: &O) -> Result<O::Response, Error> {
+        self.get()?.send(request)
+    }
+
+    /// [`send`](Pool::send) with what the request is sent with besides its
+    /// fields: [`Client::send_with`]. From 1.5.0 on.
+    pub fn send_with<O: Operation>(
+        &self,
+        request: &O,
+        options: &CallOptions,
+    ) -> Result<O::Response, Error> {
+        self.get()?.send_with(request, options)
+    }
+
+    /// Closes the pool, for every clone of it, and the clients it lent, each
+    /// after the call it is in, which ends as it would have.
+    ///
+    /// Then [`get`](Pool::get), one that waits for a connection too, and
+    /// every call of a client lent before fail with [`Error::PoolClosed`],
+    /// and nothing is sent. The connections nobody uses are closed now, and
+    /// that of each client lent when it is dropped. Closing twice does
+    /// nothing.
+    ///
+    /// Dropping every clone of a pool closes it too, but a client it lent
+    /// goes on working until it is dropped. From 1.5.0 on.
+    pub fn close(&self) {
+        let mut state = self.lock();
+        if self.shared.closed.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let idle = std::mem::take(&mut state.idle);
+        state.open -= idle.len();
+        drop(state);
+        self.shared.returned.notify_all();
+        self.shared.log_closed(idle.len());
+    }
+
+    /// Whether [`close`](Pool::close) was called. From 1.5.0 on.
+    pub fn is_closed(&self) -> bool {
+        self.shared.closed.load(Ordering::SeqCst)
     }
 
     /// The most connections the pool opens.
@@ -197,7 +266,7 @@ impl Pool {
     }
 
     /// A function that reads, while the pool lives, its connections in use,
-    /// idle, and its size; `None` once it is dropped. It does not keep the
+    /// idle, and its size; `None` once it is closed or dropped. It does not keep the
     /// pool alive: for gauges that outlive it.
     #[cfg(feature = "opentelemetry")]
     pub(crate) fn usage(&self) -> impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static {
@@ -206,7 +275,7 @@ impl Pool {
             let pool = Pool {
                 shared: shared.upgrade()?,
             };
-            Some([pool.in_use(), pool.idle(), pool.size()])
+            (!pool.is_closed()).then(|| [pool.in_use(), pool.idle(), pool.size()])
         }
     }
 
@@ -272,6 +341,9 @@ impl Pool {
     /// What a thread that wants a client does next. `Open` has already
     /// counted the connection it is about to open.
     fn next(&self, state: &mut State) -> Next {
+        if self.is_closed() {
+            return Next::Closed;
+        }
         if let Some(client) = state.idle.pop() {
             return Next::Idle(Box::new(client));
         }
@@ -299,6 +371,10 @@ impl Pool {
         let slot = Slot(Some(&self.shared));
         self.waited(waited);
         let mut client = builder.connect()?;
+        client.pool_closed = Some(Arc::clone(&self.shared.closed));
+        if self.is_closed() {
+            return Err(Error::PoolClosed);
+        }
         slot.filled();
         // The first of several opened at once decides for them all.
         let version = *self.lock().version.get_or_insert(client.version());
@@ -358,10 +434,19 @@ impl Drop for Slot<'_> {
 /// Closing a pool closes its idle connections; the logs say so.
 impl Drop for Shared {
     fn drop(&mut self) {
+        if self.closed.load(Ordering::SeqCst) {
+            return;
+        }
         let idle = match self.state.get_mut() {
             Ok(state) => state.idle.len(),
             Err(mut poisoned) => poisoned.get_mut().idle.len(),
         };
+        self.log_closed(idle);
+    }
+}
+
+impl Shared {
+    fn log_closed(&self, idle: usize) {
         log_line_of!(
             info,
             logging::POOL,
@@ -376,6 +461,7 @@ enum Next {
     Idle(Box<Client>),
     Open(Box<ClientBuilder>),
     Full,
+    Closed,
 }
 
 impl fmt::Debug for Pool {
@@ -437,6 +523,12 @@ impl Drop for PooledClient {
                 .state
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if self.shared.closed.load(Ordering::SeqCst) {
+                state.open -= 1;
+                drop(state);
+                // `client`, and its connection, end here.
+                return;
+            }
             state.idle.push(client);
             drop(state);
             self.shared.returned.notify_one();

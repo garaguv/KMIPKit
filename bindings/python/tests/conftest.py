@@ -104,6 +104,12 @@ class Servers:
         assert started == "probe"
         return int(tls), int(https)
 
+    def posts(self, port: int, what: str) -> str:
+        """What the listener over HTTPS at `port` answers to requests that cannot be read."""
+        said, answers = self._ask(f"posts {port} {what}").split(" ", 1)
+        assert said == "posts"
+        return answers.strip()
+
     def state(self, tls_port: int) -> str:
         """What one of those servers holds: `untouched`, how many objects
         can be used, how many records of destroyed ones, what was asked."""
@@ -125,6 +131,15 @@ class Servers:
         started, port, stored = self._ask("signing").split()
         assert started == "signing"
         return int(port), int(stored)
+
+    def another(self, kind: str) -> int:
+        """The port of a new server of the kind of that command."""
+        return int(self._ask(kind).removeprefix(f"{kind} "))
+
+    def envelope(self) -> int:
+        """The port of a new server that has the KMS key of
+        docs/envelope/vectors/suite-2, and encrypts with it for real."""
+        return int(self._ask("envelope").removeprefix("envelope "))
 
     def wraps(self, how: str) -> int:
         """The port of a new server that wraps keys as `how` says, and writes

@@ -22,8 +22,7 @@ struct JwsKeyState;
 /// It is not a JWT library: the header, the claims and base64url are of the program, or of the
 /// library it uses (docs/cpp/jwt.md). docs/jwt.md has the change of a key, how long a JWKS may be
 /// cached and what each token costs. A key does not change, its copies are the same key, and it is
-/// used by many threads at once. From 1.3.0 on (of the library too); with an older one, making one
-/// throws.
+/// used by many threads at once. From 1.3.0 on.
 class JwsKey {
 public:
     /// Reads the public key `public_key` (its *Unique Identifier*) with one *Get* of `client`.
@@ -34,7 +33,9 @@ public:
     ///
     /// Throws an error of `ErrorKind::Configuration` if it is not a public key, JOSE has no
     /// algorithm for it, it is not of `algorithm`, or it is an RSA key of less than 2048 bits.
-    JwsKey(Client& client, std::string_view public_key, std::string_view algorithm = {});
+    JwsKey(Client& client, const Id& public_key, std::string_view algorithm = {});
+    JwsKey(Client& client, std::string_view public_key, std::string_view algorithm = {})
+        : JwsKey(client, Id::of(std::string(public_key)), algorithm) {}
     // No move: a key that was moved from would be none.
     JwsKey(const JwsKey&) = default;
     JwsKey& operator=(const JwsKey&) = default;
@@ -55,7 +56,11 @@ public:
     /// right throws an error of `ErrorKind::InvalidResponse` (the private key is of another pair, or
     /// the server signs in another way).
     [[nodiscard]] std::vector<std::uint8_t> sign(
-        Client& client, std::string_view private_key, std::string_view signing_input) const;
+        Client& client, const Id& private_key, std::string_view signing_input) const;
+    [[nodiscard]] std::vector<std::uint8_t> sign(
+        Client& client, std::string_view private_key, std::string_view signing_input) const {
+        return sign(client, Id::of(std::string(private_key)), signing_input);
+    }
 
     /// The JWK Set (RFC 7517), `{"keys":[...]}`, a program answers with at the address its verifiers
     /// read: the key that signs, the one that will and those whose tokens have not expired. The

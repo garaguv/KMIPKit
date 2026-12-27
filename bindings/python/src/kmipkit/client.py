@@ -21,7 +21,18 @@ import os
 import threading
 import weakref
 from collections.abc import Callable, Iterable, Sequence
-from ctypes import byref, c_bool, c_size_t, c_uint32, c_void_p, pointer, sizeof, string_at
+from ctypes import (
+    byref,
+    c_bool,
+    c_char_p,
+    c_int64,
+    c_size_t,
+    c_uint32,
+    c_void_p,
+    pointer,
+    sizeof,
+    string_at,
+)
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
@@ -31,6 +42,7 @@ from ._core import (
     SETTING_TYPES,
     Call,
     HeaderFields,
+    Id,
     Request,
     Response,
     Settings,
@@ -38,7 +50,7 @@ from ._core import (
 )
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, received, taken
-from ._values import buffer, number, set_field, wipe
+from ._values import buffer, kept, limit, number, set_field, spoken, wipe
 from ._values import text as c_text
 from .constants import (
     Encoding,
@@ -50,7 +62,15 @@ from .constants import (
     Version,
     VersionFrom,
 )
-from .errors import ClosedError, check, in_python, stopped
+from .errors import (
+    LIBRARY_PREFIX,
+    ClosedError,
+    ConfigurationError,
+    InvalidArgument,
+    check,
+    in_python,
+    stopped,
+)
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
 
@@ -76,18 +96,19 @@ class Retry:
     """When to send a request again after the connection failed.
 
     Attributes:
-        attempts: How many times more, at most. 0: never, whatever the other
-            fields say: if one is given, the logs warn of it.
+        attempts: How many times more, at most. 0: never; with another field
+            given, connecting refuses it.
         delay_ms: How long to wait before the first, in milliseconds.
-        backoff: By how much the wait is multiplied each time. 0: the default, 2.
-        max_delay_ms: The longest wait, in milliseconds. 0: the default, 30 s.
+        backoff: By how much the wait is multiplied each time; 1 waits the same
+            every time. 0 is refused.
+        max_delay_ms: The longest wait, in milliseconds. 0: no wait.
         also: Operations (`Operation`) to repeat besides the ones that only read.
     """
 
     attempts: int = 0
     delay_ms: int = 0
-    backoff: int = 0
-    max_delay_ms: int = 0
+    backoff: int = 2
+    max_delay_ms: int = 30_000
     also: Sequence[int] = field(default_factory=tuple)
 
 
@@ -121,7 +142,8 @@ class Event:
         error: The error (`RETRYING`, `FAILED`).
         hint: What may fix it (`FAILED`), or None.
         operation: The operation of the call as KMIP names it, `Batch` for a
-            batch (`CALL`), or None. From 1.2.0 on.
+            batch, `Message` for one already encoded (`CALL`), or None. From
+            1.2.0 on.
         duration_us: How long the whole call took (`CALL`), or how long it
             waited for a connection (`POOL_WAITED`), in microseconds. From
             1.2.0 on.
@@ -657,10 +679,12 @@ class Options:
     Attributes:
         host: The server: a name, an IPv4 address or an IPv6 address
             without brackets, never with a port (`port`).
-        port: Its port. 0: 5696.
+        port: Its port. None: 5696. 0 is refused.
         ca_file: A file with the CA certificates to trust, in PEM. Neither
             this nor `ca_pem`: the authorities of the system.
-        ca_pem: The same, in memory.
+        ca_files: More files like it: those of all of them are trusted. From
+            1.5.0 on.
+        ca_pem: The same as `ca_file`, in memory.
         certificate_file: The client's certificate (and its chain), a PEM file.
         key_file: The client's private key, a PEM file.
         certificate_pem: The client's certificate, in memory.
@@ -682,24 +706,53 @@ class Options:
             list. A hybrid post-quantum group needs OpenSSL 3.5 or later;
             one this OpenSSL does not have is a `ConfigurationError` when
             connecting. `Client.tls_details` says which one TLS agreed on.
-        minimum_tls_version: `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
+        signature_algorithms: The signature algorithms of the TLS handshake,
+            in order of preference, by the names OpenSSL gives them:
+            `"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"`. They are those
+            the server may sign with, and those this client signs with if it
+            has a certificate; TLS announces them for the signatures of the
+            certificates too. None: OpenSSL's list. `mldsa87` and its like
+            need OpenSSL 3.5 or later; a name this OpenSSL does not have is
+            a `ConfigurationError` when connecting, which says which. From
+            1.5.0 on.
+        crl_file: A PEM file with the certificate revocation lists (CRL) that
+            say whether the server's certificate, or one of its chain, was
+            revoked: one of each authority of the chain, the root's
+            included, one after another. None: nothing is checked. With a
+            file, a certificate that was revoked does not connect, and
+            neither does one whose authority has no list in it, or one out
+            of date or signed by somebody else. The file is read again for
+            each connection that is opened; the library never downloads a
+            list. With `insecure_skip_verification` nothing is checked. From
+            1.5.0 on.
+        crl_pem: The same as `crl_file`, in memory: one list or several, one
+            after another. With both, the lists of both count. They are those
+            of the client, or of the pool, for as long as it lives: with new
+            ones the program makes another. From 1.5.0 on. minimum_tls_version:
+            `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
         maximum_tls_version: The newest TLS offered, to see whether a server
             accepts an older one. 0: the newest OpenSSL has. Older than
             `minimum_tls_version` is a `ConfigurationError`.
         https: Send the messages in HTTPS POST requests instead of over TLS.
-        https_path: The path of those requests. None: `/kmip`. Only used
-            when `https` is True.
+        https_path: The path of those requests. None: `/kmip`. It turns
+            `https` on by itself.
         encoding: `Encoding.TTLV`, `JSON` or `XML`. 0: TTLV.
-        versions: The KMIP versions to accept (`Version`). One: that one,
-            without asking the server. None: the first of the
-            server's list that this client has.
-        timeout_ms: How long to wait for an answer, in milliseconds. 0: the
-            default (30 s); negative: for ever.
-        connect_timeout_ms: How long to wait for the connection. 0: the
+        versions: The KMIP versions to agree on with the server
+            (`Version`), which is asked which of them it has, also if there
+            is one: the first of its list that is here. None: every one of
+            the library.
+        version: The KMIP version to speak (`Version`), without asking the
+            server whether it has it: one that does not refuses the first
+            request. `versions` does nothing then. None: one is agreed on.
+            From 1.5.0 on.
+        timeout_ms: How long to wait for an answer, in milliseconds. None: the
+            default (30 s); negative: for ever. 0 is refused, as in the two
+            below.
+        connect_timeout_ms: How long to wait for the connection. None: the
             default; negative: for ever.
         exchange_timeout_ms: The longest a whole exchange may take, in
             milliseconds: writing a request and reading its whole
-            response. 0: the default, 120 s, so that a server that answers
+            response. None: the default, 120 s, so that a server that answers
             a few bytes at a time, each within `timeout_ms`, cannot hold a
             call for ever. Negative: no bound beyond `timeout_ms` for each
             read and write. When it passes, the call raises
@@ -709,7 +762,7 @@ class Options:
             most 128: more is taken as 128, so that no message can overflow
             the stack of the thread that reads it.
         pool_wait_ms: How long a pool makes a caller wait for a connection,
-            in milliseconds. 0: the default (for ever); negative: for ever.
+            in milliseconds. None or negative: for ever. 0: it does not wait.
         username: *Username* of a credential sent with every request.
         password: Its *Password*.
         credentials: More credentials sent with every request, of any type
@@ -740,8 +793,8 @@ class Options:
             and cannot be read (TTLV that is not valid, JSON or XML that is
             not KMIP) in the `InvalidResponse`, where
             `KmipError.unread_answer` gives it: up to this many bytes,
-            never more than `UnreadAnswer.MAX` (1 MiB). 0, the default, or
-            negative: nothing, unless a `Call` says otherwise; no profile
+            never more than `UnreadAnswer.MAX` (1 MiB). None, the default,
+            and 0: nothing, unless a `Call` says otherwise; no profile
             sets it. The answer can hold secrets (keys, passwords): for
             diagnosing a server only.
         identifier_check: `IdentifierCheck`: whether a response must be
@@ -774,13 +827,12 @@ class Options:
             or by the pool's thread, and must be quick.
         header_fields: Fields of the header of every request
             (`HeaderFields`), but those that agree on the version; a call or
-            a batch may say others. None, the default: none. From 1.4.0 on;
-            an older kmipkit_c refuses them.
-    """
+            a batch may say others. None, the default: none. From 1.4.0 on."""
 
     host: str
-    port: int = 0
+    port: int | None = None
     ca_file: str | os.PathLike[str] | None = None
+    ca_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
     ca_pem: bytes | None = None
     certificate_file: str | os.PathLike[str] | None = None
     key_file: str | os.PathLike[str] | None = None
@@ -800,12 +852,12 @@ class Options:
     https_path: str | None = None
     encoding: int = 0
     versions: Sequence[int] = field(default_factory=tuple)
-    timeout_ms: int = 0
-    connect_timeout_ms: int = 0
-    exchange_timeout_ms: int = 0
+    timeout_ms: int | None = None
+    connect_timeout_ms: int | None = None
+    exchange_timeout_ms: int | None = None
     max_message_size: int = 0
     max_depth: int = 0
-    pool_wait_ms: int = 0
+    pool_wait_ms: int | None = None
     username: str | None = None
     password: str | None = field(default=None, repr=False)
     credentials: Sequence[Item] = field(default_factory=tuple, repr=False)
@@ -820,7 +872,7 @@ class Options:
     structure_types: int = 0
     xml_namespace: int = 0
     text_reading: int = 0
-    keep_unread_answer: int = 0
+    keep_unread_answer: int | None = None
     identifier_check: int = 0
     negotiation: int = 0
     profile: Profile | None = None
@@ -830,12 +882,34 @@ class Options:
     trace: Trace | None = None
     request_hook: RequestHook | None = None
     header_fields: HeaderFields | None = None
+    signature_algorithms: str | None = None
+    crl_file: str | os.PathLike[str] | None = None
+    crl_pem: bytes | None = None
+    version: int | None = None
 
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
-        settings (`ClientBuilder::settings` in Rust); what `settings` leaves
-        at 0 stays as it was."""
+        settings (`ClientBuilder::settings` in Rust); what `settings` does
+        not say stays as it was."""
         return dataclasses.replace(self, **_given_settings(settings))
+
+    def check_tls(self) -> None:
+        """Checks the settings of TLS without connecting: it reads the files
+        and gives everything to OpenSSL, as `Client` would, and keeps nothing.
+        Nothing is sent and no name is looked up. A `ConfigurationError` if
+        one cannot be used, whose `values.setting` says which. Whether the server
+        accepts them only connecting says. A private key that OpenSSL
+        reads from a device, with a provider of its own, is asked for: its module
+        is loaded, and may log in. From 1.5.0 on."""
+        library = _library.lib()
+        keep = _convert.Keep()
+        error = c_void_p()
+        try:
+            c, _ = options_to_c(self, keep)
+            status = library.kmip_options_check_tls(byref(c), byref(error))
+        finally:
+            keep.wipe()
+        check(status, error)
 
 
 def _path(value: str | os.PathLike[str] | None, keep: _convert.Keep, what: str) -> bytes | None:
@@ -844,6 +918,16 @@ def _path(value: str | os.PathLike[str] | None, keep: _convert.Keep, what: str) 
     if not isinstance(value, (str, os.PathLike)):
         raise TypeError(f"{what} is a path, not {type(value).__name__}")
     return keep.text(os.fspath(value), what)
+
+
+def _paths(values: Any, keep: _convert.Keep, what: str) -> _ffi.kmip_text_list:
+    out = _ffi.kmip_text_list()
+    paths = [_path(value, keep, what) for value in _convert._sequence(values, what)]
+    if None in paths:
+        raise TypeError(f"{what} is of paths, not None")
+    if paths:
+        out.items, out.count = keep.array(c_char_p, paths), len(paths)
+    return out
 
 
 def _vendor(vendor: Vendor | str, keep: _convert.Keep) -> _ffi.kmip_vendor:
@@ -872,6 +956,17 @@ def _retry(given: Retry, name: str, keep: _convert.Keep) -> Any:
     retry.size = sizeof(_ffi.kmip_retry)
     for field_name in ("attempts", "delay_ms", "backoff", "max_delay_ms"):
         set_field(retry, field_name, getattr(given, field_name), f"Retry.{field_name}")
+    if retry.backoff == 0:
+        raise ValueError("Retry.backoff cannot be 0: 1 waits the same every time")
+    if retry.attempts == 0:
+        if given != Retry():
+            raise ValueError(
+                "a Retry without attempts never retries: what else it says means nothing"
+            )
+        retry.backoff = retry.max_delay_ms = 0
+    if retry.max_delay_ms == 0:
+        # 0 is the default there: with a zero, no first wait, and so none.
+        retry.delay_ms = 0
     if given.also:
         also = [number(o, c_uint32, "Retry.also") for o in given.also]
         retry.also.items = keep.array(c_uint32, also)
@@ -910,19 +1005,12 @@ def _trace_function(
         except ValueError:
             kind = e.kind
         hint = text(e.hint)
-        # A library older than 1.2.0 made a smaller event: what it lacks is
-        # not read.
-        last = _ffi.kmip_event.result_reason
-        call = e.size >= last.offset + last.size
-        error_kind = e.error_kind if call else 0
+        error_kind = e.error_kind
         try:
             failed = Status(error_kind) if error_kind else None
         except ValueError:  # a kind of a newer library
             failed = Status.INTERNAL
-        # A library older than 1.4.0 does not say which request it is of.
-        last = _ffi.kmip_event.call_user
-        request = e.call_user if e.size >= last.offset + last.size else None
-        context = made_in(request) if made_in and request else None
+        context = made_in(e.call_user) if made_in and e.call_user else None
         told = Event(
             kind=kind,  # type: ignore[arg-type]
             text=_event_text(text(e.text) or ""),
@@ -936,10 +1024,10 @@ def _trace_function(
             # The hint is the library's own words, written for C: with
             # the Python names.
             hint=None if hint is None else in_python(hint),
-            operation=text(e.operation) if call else None,
-            duration_us=e.duration_us if call else 0,
+            operation=text(e.operation),
+            duration_us=e.duration_us,
             error_kind=failed,
-            result_reason=text(e.result_reason) if call else None,
+            result_reason=text(e.result_reason),
         )
         try:
             if context is None:
@@ -1003,7 +1091,9 @@ def _settings_to_c(settings: Settings) -> Any:
     c = _ffi.kmip_settings()
     c.size = sizeof(_ffi.kmip_settings)
     for name in CALL_SETTINGS:
-        set_field(c, name, getattr(settings, name), f"Settings.{name}")
+        if name != "keep_unread_answer":
+            set_field(c, name, getattr(settings, name), f"Settings.{name}")
+    c.keep_unread_answer = kept(settings.keep_unread_answer, "Settings.keep_unread_answer")
     return c
 
 
@@ -1023,33 +1113,45 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         "cipher_list",
         "cipher_suites",
         "groups",
+        "signature_algorithms",
     ):
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.text(value, f"Options.{name}"))
     if options.https_path is not None:
         c.https_path = keep.text(options.https_path, "Options.https_path")
-    for name in ("ca_file", "certificate_file", "key_file"):
+    for name in ("ca_file", "certificate_file", "key_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"Options.{name}"))
-    for name, secret in (("ca_pem", False), ("certificate_pem", False), ("key_pem", True)):
+    c.ca_files = _paths(options.ca_files, keep, "Options.ca_files")
+    for name, secret in (
+        ("ca_pem", False),
+        ("certificate_pem", False),
+        ("key_pem", True),
+        ("crl_pem", False),
+    ):
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.data(value, secret, f"Options.{name}"))
     if options.pkcs12 is not None:
         c.pkcs12 = keep.data(options.pkcs12, True, "Options.pkcs12")
+    if options.port is not None:
+        if options.port == 0:
+            raise ValueError("Options.port cannot be 0: None is 5696")
+        set_field(c, "port", options.port, "Options.port")
+    for name in ("timeout_ms", "connect_timeout_ms", "exchange_timeout_ms"):
+        setattr(c, name, limit(getattr(options, name), f"Options.{name}"))
+    if options.pool_wait_ms is not None:
+        wait = number(options.pool_wait_ms, c_int64, "Options.pool_wait_ms")
+        c.pool_wait_ms = wait or -(2**63)  # KMIP_NO_WAIT
+    c.keep_unread_answer = kept(options.keep_unread_answer, "Options.keep_unread_answer")
     for name in (
-        "port",
         "insecure_skip_verification",
         "minimum_tls_version",
         "maximum_tls_version",
         "https",
         "encoding",
-        "timeout_ms",
-        "connect_timeout_ms",
-        "exchange_timeout_ms",
         "max_message_size",
         "max_depth",
-        "pool_wait_ms",
         "extension_names",
         "enumeration_names",
         "unreadable_attributes",
@@ -1060,7 +1162,6 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         "structure_types",
         "xml_namespace",
         "text_reading",
-        "keep_unread_answer",
         "identifier_check",
         "negotiation",
         "connection",
@@ -1072,6 +1173,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
             raise TypeError(f"Options.profile is a Profile, not {type(profile).__name__}")
         c.profile_product = keep.text(profile.product, "Profile.product")
         c.profile_version = keep.text(profile.version, "Profile.version")
+    c.version = spoken(options.version, "Options.version")
     if options.versions:
         versions = [number(v, c_uint32, "Options.versions") for v in options.versions]
         c.versions.items = keep.array(c_uint32, versions)
@@ -1081,12 +1183,6 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         if value is not None:
             setattr(c, name, keep.text(value, f"Options.{name}"))
     if options.credentials:
-        if not _library.has_release("1.2.0"):
-            # It passes over what it does not know, and says nothing.
-            raise NotImplementedError(
-                "the kmipkit_c library is older than Options.credentials, and would send "
-                "every request without them: use kmipkit_c 1.4.0 or later"
-            )
         _convert.to_c_field(
             c, "credentials", "items", options.credentials, keep, what="Options.credentials"
         )
@@ -1122,29 +1218,33 @@ class Transport(Protocol):
     closed, or as soon as an exchange fails (`exchange` raised, or what it
     returned is not bytes), since a late answer must not be read as the
     answer to the next request. Bytes that come back keep the transport,
-    even bytes that cannot be read as a response.
+    even bytes that cannot be read as a response. So does a
+    `ConfigurationError` that `exchange` raises: it says that nothing was
+    sent, for what the transport finds before it writes anything. The call
+    raises one too, with its `nothing_was_sent`, and the next call uses the
+    transport. From 1.5.0 on.
 
     It may also have these, from 1.4.0 on:
 
     - `encoding`, an `Encoding`: what the messages are written in, TTLV
       without it. With JSON or XML, `exchange` is given that text, and what
-      it returns is read as it: the library translates. With an older
-      kmipkit_c, another than TTLV is a `NotImplementedError`.
-    - `tls_details`, a `TlsDetails`: what TLS agreed on for the connection
-      the messages travel on, for `Client.tls_details`.
-    - `limit_next_exchange(timeout_ms) -> bool`: called before `exchange`
-      for a call with an `exchange_timeout_ms` of its own, with what the
-      next exchange, and only that one, may take (negative: no limit). The
-      transport keeps it: the library cannot interrupt `exchange`. False, or
-      no such method: the call raises `ConfigurationError` and nothing is
-      sent.
-    - `receive() -> bytes | None` and `reply(response: bytes) -> None`, for
-      `Client.serve`: the next request message of the server (None: it
-      closed the connection), and the response to it. An exception ends
-      `serve` with a `ConnectionFailure` that says its text. Without both,
-      `serve` raises `ConfigurationError`.
+      it returns is read as it: the library translates. - `tls_details`, a
+      `TlsDetails`: what TLS agreed on for the connection the messages travel
+      on, for `Client.tls_details`: read each time that is. None: not TLS, or
+      not said. - `limit_next_exchange(timeout_ms) -> bool`: called before
+      `exchange` for a call with an `exchange_timeout_ms` of its own, with what
+      the next exchange, and only that one, may take (negative: no limit). The
+      transport keeps it: the library cannot interrupt `exchange`. False, or no
+      such method: the call raises `ConfigurationError` and nothing is sent. -
+      `receive() -> bytes | None` and `reply(response: bytes) -> None`, for
+      `Client.serve`: the next request message of the server (None: it closed
+      the connection), and the response to it. An exception ends `serve` with a
+      `ConnectionFailure` that says its text. Without both, `serve` raises
+      `ConfigurationError`. - `max_message_size` and `max_depth`, from 1.5.0 on:
+      the largest message `receive` may give, in bytes, and its deepest nesting.
+      A larger one ends `serve`. Without them, or 0: 16 MiB and 64 levels.
 
-    The first two are read once, by `Client.over`."""
+    `encoding` and the last two are read once, by `Client.over`."""
 
     def exchange(self, request: bytes) -> bytes:
         """Sends one request message (TTLV, or `encoding`) and returns the
@@ -1167,24 +1267,38 @@ def reason_of(error: BaseException) -> bytes:
     return message.replace("\0", " ").encode("utf-8", "replace")
 
 
+def fail_reply(reply: int | None, error: BaseException, failed: str, unsent: str) -> None:
+    """Says to C, with `kmip_reply_fail` or `kmip_async_reply_fail` (`failed`), why
+    there is no answer; and that nothing was sent, if a transport says so."""
+    if isinstance(error, ConfigurationError):
+        why = error.message.removeprefix(LIBRARY_PREFIX).replace("\0", " ")
+        getattr(_lib(), unsent)(reply, why.encode("utf-8", "replace"))
+    else:
+        getattr(_lib(), failed)(reply, reason_of(error))
+
+
 def say_carried(c: Any, transport: object) -> None:
     """What a transport says of itself, in its C structure."""
     encoding = getattr(transport, "encoding", Encoding.TTLV)
     if encoding != Encoding.TTLV:
-        # An older one would give it TTLV without a word.
-        if not _library.has_release("1.4.0"):
-            raise NotImplementedError(
-                "the kmipkit_c library is older than the encoding of a transport: "
-                "it needs 1.4.0 or later"
-            )
         c.encoding = number(encoding, c_uint32, "encoding")
-    details: TlsDetails | None = getattr(transport, "tls_details", None)
-    if details is not None:
-        c.tls_version = c_text(details.version, "TlsDetails.version")
-        if details.cipher_suite is not None:
-            c.tls_cipher_suite = c_text(details.cipher_suite, "TlsDetails.cipher_suite")
-        if details.group is not None:
-            c.tls_group = c_text(details.group, "TlsDetails.group")
+
+
+def say_tls(transport: object, out: int) -> None:
+    """Tells C what TLS agreed on, in a function it calls."""
+    try:
+        details: TlsDetails | None = getattr(transport, "tls_details", None)
+        if details is not None:
+            _lib().kmip_tls_details_set(
+                out,
+                c_text(details.version, "TlsDetails.version"),
+                None
+                if details.cipher_suite is None
+                else c_text(details.cipher_suite, "TlsDetails.cipher_suite"),
+                None if details.group is None else c_text(details.group, "TlsDetails.group"),
+            )
+    except BaseException as error:  # noqa: BLE001 - nothing may cross back into C
+        _log.error("tls_details of a transport failed", exc_info=error)
 
 
 def _transport_functions(transport: Transport) -> Any:
@@ -1199,7 +1313,7 @@ def _transport_functions(transport: Transport) -> Any:
                     return
                 array, size = buffer(response, f"what Transport.{what} returns")
             except BaseException as error:  # noqa: BLE001
-                _lib().kmip_reply_fail(reply, reason_of(error))
+                fail_reply(reply, error, "kmip_reply_fail", "kmip_reply_fail_unsent")
                 return
             try:
                 _lib().kmip_reply_set(reply, array, size)
@@ -1241,6 +1355,7 @@ def _transport_functions(transport: Transport) -> Any:
     c.exchange = fields["exchange"](exchange)
     c.close = fields["close"](close)
     say_carried(c, transport)
+    c.tls_details = fields["tls_details"](lambda _user, out: say_tls(transport, out))
     limiter: Any = getattr(transport, "limit_next_exchange", None)
     if callable(limiter):
         c.limit_next_exchange = fields["limit_next_exchange"](limit)
@@ -1249,6 +1364,8 @@ def _transport_functions(transport: Transport) -> Any:
     if callable(receiver) and callable(replier):
         c.receive = fields["receive"](receive)
         c.reply = fields["reply"](respond)
+        for name in ("max_message_size", "max_depth"):
+            set_field(c, name, getattr(transport, name, 0), f"Transport.{name}")
     return c
 
 
@@ -1391,6 +1508,7 @@ class Client(_Changeable, Operations):
         hook: object = None,
     ) -> None:
         self._life = Life(handle, free, "client", one_at_a_time=True)
+        self._version = Version(_lib().kmip_client_version(handle))
         # What C calls (transport, trace, hook) lives until the handle is
         # freed. It is held here, not by the finalizer: a trace that refers to
         # its client does not keep it for ever.
@@ -1408,10 +1526,10 @@ class Client(_Changeable, Operations):
         return client
 
     @classmethod
-    def over(cls, transport: Transport, version: int = 0) -> Client:
+    def over(cls, transport: Transport, version: int | None = None) -> Client:
         """A client that carries its messages through `transport` instead of
-        TLS. `version` is the KMIP version to speak (`Version`), or 0 to ask
-        the server which.
+        TLS. `version` is the KMIP version to speak (`Version`), or None to
+        ask the server which.
 
         The client cannot open the transport again and sends nothing twice:
         once an exchange has failed, the transport is closed (its `close`,
@@ -1420,9 +1538,9 @@ class Client(_Changeable, Operations):
         then."""
         c = _transport_functions(transport)
         error = c_void_p()
-        version = number(version, c_uint32, "version")
+        spoken_version = spoken(version, "version")
         with received(_lib().kmip_client_free) as handle:
-            status = _lib().kmip_client_over(byref(c), version, byref(handle), byref(error))
+            status = _lib().kmip_client_over(byref(c), spoken_version, byref(handle), byref(error))
             check(status, error)
             client = cls.__new__(cls)
             client._setup(taken(handle), _lib().kmip_client_free, [c, transport])
@@ -1437,8 +1555,8 @@ class Client(_Changeable, Operations):
         if self._life.freed:
             self._finalizer.detach()
             # C calls them no more, and a closed client keeps nothing.
-            for kept in (self._keep_alive, self._traces, self._hooks):
-                kept.clear()
+            for held in (self._keep_alive, self._traces, self._hooks):
+                held.clear()
 
     @property
     def closed(self) -> bool:
@@ -1454,10 +1572,9 @@ class Client(_Changeable, Operations):
     @property
     def version(self) -> Version:
         """The KMIP version the client speaks: `str()` writes it as people do
-        (`"2.1"`), and it is the number `Version.V2_1` too."""
-        with self._life.call() as handle:
-            version: int = _lib().kmip_client_version(handle)
-        return Version(version)
+        (`"2.1"`), and it is the number `Version.V2_1` too. Also after the
+        client is closed."""
+        return self._version
 
     @property
     def tls_details(self) -> TlsDetails | None:
@@ -1540,21 +1657,25 @@ class Client(_Changeable, Operations):
     def send_operation(
         self, operation: int, payload: Sequence[Item] = (), call: Call | None = None
     ) -> Item:
-        """Asks for an operation of a vendor, one KMIP does not define:
-        `operation` is its number, 0x80000000 to 0x8FFFFFFF, and `payload` the
-        fields of its *Request Payload*, in order. Returns the payload of the
-        response as the server wrote it, a *Response Payload* item.
+        """Asks for an operation by its number, with a payload the program
+        writes itself: `operation` is one of a vendor, 0x80000000 to
+        0x8FFFFFFF, which KMIP does not define, or, from 1.5.0 on, one of KMIP
+        (`Operation.GET`), for a field that its own method does not have;
+        `payload` has the fields of its *Request Payload*, in order. Returns
+        the payload of the response as the server wrote it, a *Response
+        Payload* item.
 
         It is a call as any other: the version, the credentials and the
         header of the connection, with what `call` says, its errors, its
-        trace. The library cannot know what the operation does, so the
-        request is only sent again (`Options.retry`) if nothing of it had
-        been sent. An operation of KMIP is not asked for here but with its own
-        method or `send_raw`: another number is an `InvalidRequest`, and
-        nothing is sent. From 1.4.0 on; an older kmipkit_c raises
-        `NotImplementedError`."""
+        trace. The fields are sent as given: the library checks none of them.
+        An operation of KMIP is sent again (`Options.retry`), and its answer
+        compared with the object it named (`IdentifierCheck`), as its own
+        method does. The library cannot know what one of a vendor does, so
+        that is only sent again if nothing of it had been sent. A number of
+        neither, or an operation the version of the connection does not have,
+        is an `InvalidRequest`, and nothing is sent. From 1.4.0 on."""
         given = _convert.vendor_payload(payload)
-        library = _library.lib_since("1.4.0")
+        library = _library.lib()
         code = number(operation, c_uint32, "operation")
         keep = _convert.Keep()
         error = c_void_p()
@@ -1570,6 +1691,41 @@ class Client(_Changeable, Operations):
                 keep.wipe()
             check(status, error)
             return Item._own(taken(answer))
+
+    def exchange(self, message: bytes | bytearray | memoryview, call: Call | None = None) -> bytes:
+        """Sends a whole request message that the program encoded itself, in
+        TTLV, through the connection of the client, and gives the answer in
+        TTLV, whatever it says: to send again a message that was kept, or to
+        see what a server does with one that is not valid.
+
+        **The credentials of the client are not added**, nor anything of its
+        header: the message is sent as it is, and the library does not check
+        it. A refusal of the server is an answer as any other. A connection in
+        JSON or XML translates both. The limits of time and size of the
+        connection hold, a lost one is opened again, and the trace is told.
+        The message is never sent again once it may have reached the server.
+        The request hook is shown it, and lets it go or refuses it: with one
+        that would add fields it is not sent (`Refused`). Of `call`, only the
+        time limit and the settings of JSON and XML are for it: anything else
+        is an `InvalidRequest`, and nothing is sent. From 1.5.0 on."""
+        library = _library.lib()
+        data, length = buffer(message, "message")
+        keep = _convert.Keep()
+        answer = _ffi.kmip_buffer()
+        answer.size = sizeof(_ffi.kmip_buffer)
+        error = c_void_p()
+        try:
+            c_call = _convert.call_to_c(call, keep)
+            with self._life.call() as handle:
+                status = library.kmip_client_exchange(
+                    handle, data, length, c_call, byref(answer), byref(error)
+                )
+            check(status, error)
+            return string_at(answer.data, answer.len)
+        finally:
+            wipe(data)
+            keep.wipe()
+            library.kmip_buffer_free(byref(answer))
 
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
         """Checks, without sending anything, everything about a request that
@@ -1613,20 +1769,37 @@ class Client(_Changeable, Operations):
         check(status, error)
         return _take_string(text.value) or ""
 
+    def batch(self) -> Batch:
+        """An empty batch, to send with `send_batch`: several requests in one
+        message. `Batch(client, ...)` makes one with its options."""
+        from .batch import Batch
+
+        return Batch(self)
+
+    def _new_batch(self) -> int:
+        with self._life.call() as handle:
+            batch: int = _lib().kmip_batch_new(handle)
+            return batch
+
     def send_batch(self, batch: Batch) -> BatchResults:
-        """Sends the requests of a batch in one message and waits for the
-        answer. Each result is read from what this returns."""
+        """Sends the requests of a batch of this client in one message and waits
+        for the answer. Each result is read from what this returns."""
         from .batch import Batch, _send
 
         if not isinstance(batch, Batch):
             raise TypeError(f"expected a Batch, not {type(batch).__name__}")
-        with self._life.call() as handle:
-            return _send(batch, _lib().kmip_batch_new(handle))
+        if batch._client is not self:
+            raise InvalidArgument(
+                "KMIPKit: the batch was made for another client: send it with that one",
+                nothing_was_sent=True,
+            )
+        with self._life.call():
+            return _send(batch)
 
     # ---- Retiring an object ---------------------------------------------
 
     def retire(
-        self, unique_identifier: str, reason: Item, state: int | None = None
+        self, unique_identifier: str | Id, reason: Item, state: int | None = None
     ) -> DestroyResponse:
         """Revokes the object if it is Active, then destroys it: what a
         program does to take an object out of use whatever state it is in.
@@ -1652,18 +1825,22 @@ class Client(_Changeable, Operations):
            the name of its code;
         3. *Destroy*, whose response it returns.
 
+        The object is any `str` or, in KMIP 3.0, an `Id` that is a *Reference*
+        or a *Name*. A place in a batch (`Id.placeholder()`, `Id.index(n)`)
+        names nothing here, and raises `InvalidRequest`.
+
         An object whose state the server does not give is destroyed without
         revoking it. The first request that fails raises its `KmipError`,
         and what was done stays done: an object revoked and not destroyed
         is Deactivated (or Compromised, as `reason` says).
         """
-        known = _retire_arguments(unique_identifier, reason, state)
+        known = _retire_arguments(reason, state)
         keep = _convert.Keep()
         c_response = DestroyResponse._C()
         c_response.size = sizeof(DestroyResponse._C)  # as its _INIT macro sets it
         error = c_void_p()
         try:
-            identifier = keep.text(unique_identifier, "unique_identifier")
+            identifier = _convert.id_pointer(unique_identifier, "unique_identifier")
             given = keep.item(reason)
             with self._life.call() as handle:
                 status = _lib().kmip_retire(
@@ -1740,12 +1917,9 @@ def _expect_client(client: object) -> None:
         raise TypeError(f"expected a Client, not {type(client).__name__}")
 
 
-def _retire_arguments(unique_identifier: object, reason: object, state: int | None) -> int:
+def _retire_arguments(reason: object, state: int | None) -> int:
     """Checks the arguments of `retire` (`Client.retire`, `AsyncPool.retire`)
     and gives the state as C takes it: 0 to read it from the server."""
-    if not isinstance(unique_identifier, str):
-        given = type(unique_identifier).__name__
-        raise TypeError(f"unique_identifier is the str a server gave, not {given}")
     if not isinstance(reason, Item):
         raise TypeError(f"reason is an Item (a Revocation Reason), not {type(reason).__name__}")
     known = 0 if state is None else number(state, c_uint32, "state")
@@ -1850,20 +2024,27 @@ class Pool(Uncopied):
     @property
     def in_use(self) -> int:
         """How many connections the pool has lent and not had back. From
-        1.2.0 on: `NotImplementedError` with an older kmipkit_c."""
+        1.2.0 on."""
         with self._life.call() as pool:
-            in_use: int = _library.lib_1_2_0().kmip_pool_in_use(pool)
+            in_use: int = _library.lib().kmip_pool_in_use(pool)
         return in_use
+
+    def send(self, request: Request[_R], call: Call | None = None) -> _R:
+        """Sends a request through a client of the pool, taken for it with
+        `get` and given back at the end: `Client.send`. For several requests
+        one after another take a client. From 1.5.0 on."""
+        _convert.check_request(request)
+        with self.get() as client:
+            return client.send(request, call)
 
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
         """`Client.validate_request` for a request that would go through a
         client of the pool. It needs no connection: it neither opens one nor
         waits for one, and sends nothing. The request is checked for the
         version of KMIP the first connection agreed on; before the pool has
-        opened one, for the newest of `Options.versions`. From 1.4.0 on:
-        `NotImplementedError` with an older kmipkit_c."""
+        opened one, for the newest of `Options.versions`. From 1.4.0 on."""
         _convert.check_request(request)
-        lib = _library.lib_since("1.4.0")
+        lib = _library.lib()
         keep = _convert.Keep()
         error = c_void_p()
         try:
@@ -1882,7 +2063,7 @@ class Pool(Uncopied):
         client of the pool. Like `validate_request`, it needs no connection.
         From 1.4.0 on."""
         _convert.check_request(request)
-        lib = _library.lib_since("1.4.0")
+        lib = _library.lib()
         keep = _convert.Keep()
         text = c_void_p()
         error = c_void_p()

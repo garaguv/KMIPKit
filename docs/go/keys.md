@@ -39,7 +39,7 @@ Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
 after every Re-key: *Permission Denied*, `DENIED`. It is the server's
 policy, not the client's identity, and the error's hint says both;
 `client.Export` gives the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```go
 func lifeOfAKey(ctx context.Context, client *kmipkit.Client, name string) error {
@@ -101,17 +101,15 @@ with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened,
 ### Other key types
 
 A key pair is created in one request, with attributes for both halves and
-for each: the algorithm and the length, and `WithName` and `WithAttribute`,
-go in the common attributes; `WithKeyPairUsage(private, public)`,
+for each: the algorithm and the length, and `WithAttribute`, go in the common
+attributes; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`,
 `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key.
-In KMIP a name is of one object only, and Utimaco ESKM 8.54.9 holds to it
-(`NOT_UNIQUE`), so give each key its own: `WithName` gives the same to both:
+In KMIP a name is of one object only, so each key has its own:
 
 ```go
 func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithPrivateKeyAttribute(kmipkit.Name("signer")),
-		kmipkit.WithPublicKeyAttribute(kmipkit.Name("signer-public")),
+		kmipkit.WithKeyPairName("signer", "signer-public"),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
@@ -241,7 +239,7 @@ empty result is not an error. How a server matches (a name exactly, a date
 as a range) is the specification's, and servers differ in what they search
 by: Cosmian KMS 5.30.0 ignores an attribute it does not index, so a
 *Locate* by it also finds objects that do not have it
-([D12](../interop/cosmian-kms-5.30.0.md#d12-locate-ignores-attributes-it-does-not-index)).
+([D12](../interop/cosmian-kms-5.31.0.md#d12-locate-ignores-attributes-it-does-not-index)).
 Check what is found before destroying it.
 
 ## Importing and exporting keys
@@ -250,11 +248,12 @@ Check what is found before destroying it.
 
 ```go
 func registerAESKey(ctx context.Context, client *kmipkit.Client, material kmipkit.Secret) (kmipkit.ID, error) {
+	bits := int32(8 * len(material))
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            material,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    int32(8 * len(material)),
+		CryptographicLength:    &bits,
 	}}.Item()
 	// The Object Type is read from the object: Symmetric Key.
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key,
@@ -273,18 +272,22 @@ Material*, the algorithm and the length. `SymmetricKey`, `KeyBlock` and the
 other objects write it as the specification does, the same as the Rust
 API; their `Item` is the `*Item` the request takes, and a field left out
 that the object needs (no format, no material) gives nil, which the
-request then refuses as a required field. The other objects *Register*
+request then refuses as a required field. The
+`CryptographicLength` is a pointer: nil is left out, and a 0 is sent. So is the
+`QLength` of `CryptographicDomainParameters`. The other objects *Register*
 takes:
 
 ```go
-func otherObjects(privateKeyPKCS8, password []byte, certificateDER []byte) []*kmipkit.Item {
+// publicKeySPKI is a SubjectPublicKeyInfo in DER, what x509.MarshalPKIXPublicKey gives: not a certificate.
+func otherObjects(privateKeyPKCS8, publicKeySPKI, password, certificateDER []byte) []*kmipkit.Item {
+	bits := int32(2048)
 	return []*kmipkit.Item{
 		kmipkit.PrivateKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypePKCS8, KeyMaterial: privateKeyPKCS8,
-			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: 2048,
+			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: &bits,
 		}}.Item(),
 		kmipkit.PublicKey{KeyBlock: kmipkit.KeyBlock{
-			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: certificateDER,
+			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: publicKeySPKI,
 		}}.Item(),
 		kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword, KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: password,
@@ -408,8 +411,13 @@ func secret(ctx context.Context, client *kmipkit.Client, reference string) (stri
 		if err != nil {
 			return "", fmt.Errorf("%s: %w", reference, err)
 		}
-		if len(found.UniqueIdentifiers) != 1 {
-			return "", fmt.Errorf("%s: the KMS has %d objects with that name", reference, len(found.UniqueIdentifiers))
+		count := len(found.UniqueIdentifiers)
+		// A server may give the first alone, and say how many there are.
+		if count == 1 && found.LocatedItems != nil {
+			count = max(count, int(*found.LocatedItems))
+		}
+		if count != 1 {
+			return "", fmt.Errorf("%s: the KMS has %d objects with that name", reference, count)
 		}
 		id = found.UniqueIdentifiers[0]
 	}
@@ -516,5 +524,5 @@ signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
 `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one.
 How the subject is given differs between servers: KMIP 2.x has an attribute
 per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its
-own ([discrepancy D13](../interop/cosmian-kms-5.30.0.md#the-differences),
+own ([discrepancy D13](../interop/cosmian-kms-5.31.0.md#the-differences),
 [vendor extensions](vendors.md)); `examples/certificate` does either.

@@ -29,7 +29,7 @@ func protectLonger(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) 
 	const days30 = 30 * 24 * 60 * 60 // seconds
 	adjusted, err := client.AdjustAttribute(ctx, &kmipkit.AdjustAttributeRequest{
 		UniqueIdentifier:   key,
-		AttributeReference: kmipkit.Enumeration(kmipkit.TagAttributeReference, kmipkit.TagProtectionPeriod),
+		AttributeReference: kmipkit.NewAttributeReference(kmipkit.TagProtectionPeriod),
 		AdjustmentType:     kmipkit.AdjustmentTypeIncrement,
 		AdjustmentValue:    kmipkit.Interval(kmipkit.TagAdjustmentValue, days30),
 	})
@@ -53,16 +53,22 @@ the second reads what the first left.
 func shortenProtection(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, days uint32,
 ) (time.Duration, error) {
-	batch := kmipkit.NewBatch()
-	adjust := batch.Add(&kmipkit.AdjustAttributeRequest{
+	batch := client.NewBatch()
+	adjust, err := batch.Add(&kmipkit.AdjustAttributeRequest{
 		UniqueIdentifier:   key,
-		AttributeReference: kmipkit.Enumeration(kmipkit.TagAttributeReference, kmipkit.TagProtectionPeriod),
+		AttributeReference: kmipkit.NewAttributeReference(kmipkit.TagProtectionPeriod),
 		AdjustmentType:     kmipkit.AdjustmentTypeDecrement,
 		AdjustmentValue:    kmipkit.Interval(kmipkit.TagAdjustmentValue, days*24*60*60),
 	}, nil)
+	if err != nil {
+		return 0, err
+	}
 	var read kmipkit.GetAttributesResponse
-	get := batch.Add(kmipkit.NewGetAttributesRequest(key,
+	get, err := batch.Add(kmipkit.NewGetAttributesRequest(key,
 		kmipkit.WithAttributeReference(kmipkit.TagProtectionPeriod)), &read)
+	if err != nil {
+		return 0, err
+	}
 
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {

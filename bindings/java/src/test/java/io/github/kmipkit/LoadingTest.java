@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,16 +69,31 @@ class LoadingTest {
         }
     }
 
+    /** Prints what the library says of the FIPS module. */
+    public static final class Fips {
+        private Fips() {}
+
+        public static void main(String[] arguments) {
+            System.out.println(Kmip.fipsState());
+        }
+    }
+
     private static List<String> probe(String library) throws IOException, InterruptedException {
+        return run(Probe.class, library, Map.of());
+    }
+
+    private static List<String> run(Class<?> program, String library, Map<String, String> variables)
+            throws IOException, InterruptedException {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.add("--enable-native-access=ALL-UNNAMED");
         command.add("-D" + Library.PROPERTY + "=" + library);
         command.add("-classpath");
         command.add(System.getProperty("java.class.path"));
-        command.add(Probe.class.getName());
+        command.add(program.getName());
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(false);
         builder.environment().remove(Library.VARIABLE);
+        builder.environment().putAll(variables);
         Process process = builder.start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         process.getErrorStream().readAllBytes();
@@ -118,22 +134,6 @@ class LoadingTest {
     }
 
     @Test
-    void aLibraryOlderThanTheTlsOfAListenerIsRefused() {
-        Library.requireListenerSettings();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Library.requireListenerSettings(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
-    }
-
-    @Test
-    void aLibraryOlderThanTheCredentialsIsRefused() {
-        Library.requireCredentials();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Library.requireCredentials(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("credential"), refused.getMessage());
-    }
-
-    @Test
     void aFunctionTheLibraryLacksThrowsANewExceptionEachCall() {
         MethodHandle handle = Library.missing("kmip_nothing", FunctionDescriptor.ofVoid());
         UnsupportedOperationException first =
@@ -146,6 +146,19 @@ class LoadingTest {
             });
         assertNotSame(first, second);
         assertTrue(first.getMessage().contains("kmip_nothing"), first.getMessage());
+    }
+
+    @Test
+    void theStateOfTheFipsModuleIsWhatOpenSslSays(@TempDir Path directory) throws IOException, InterruptedException {
+        FipsState state = Kmip.fipsState();
+        assertEquals(state.fipsByDefault() && state.providerLoaded(), state.inUse());
+        assertEquals(state.providerLoaded(), state.providerVersion().isPresent());
+        // The properties alone are not the module.
+        Path configuration = Files.writeString(directory.resolve("openssl.cnf"), "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n");
+        assertEquals(List.of("FipsState[inUse=false, openSslVersion=" + Kmip.openSslVersion()
+            + ", fipsByDefault=true, providerLoaded=false, providerName=Optional.empty,"
+            + " providerVersion=Optional.empty]"),
+            run(Fips.class, Kmip.libraryPath(), Map.of("OPENSSL_CONF", configuration.toString())));
     }
 
     @Test

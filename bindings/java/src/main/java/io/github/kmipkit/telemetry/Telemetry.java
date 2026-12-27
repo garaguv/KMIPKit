@@ -3,6 +3,7 @@ package io.github.kmipkit.telemetry;
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Event;
 import io.github.kmipkit.EventKind;
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.TraceContext;
 import io.opentelemetry.api.GlobalOpenTelemetry;
@@ -72,13 +73,14 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
     private boolean observing;
 
     /**
-     * The instruments, made with {@code openTelemetry}'s meter and tracer.
+     * The instruments, made with {@code openTelemetry}'s meter and tracer,
+     * whose version is that of the library ({@link Kmip#libraryVersion()}).
      *
      * @param openTelemetry the program's OpenTelemetry
      */
     public Telemetry(OpenTelemetry openTelemetry) {
-        meter = openTelemetry.getMeter(SCOPE);
-        tracer = openTelemetry.getTracer(SCOPE);
+        meter = openTelemetry.meterBuilder(SCOPE).setInstrumentationVersion(Kmip.libraryVersion()).build();
+        tracer = openTelemetry.tracerBuilder(SCOPE).setInstrumentationVersion(Kmip.libraryVersion()).build();
         calls = meter.histogramBuilder("rpc.client.call.duration").setUnit("s")
             .setDescription("How long each KMIP call took, retries included.")
             .setExplicitBucketBoundariesAdvice(SECONDS).build();
@@ -189,8 +191,7 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
      * Reports the connections of {@code pool} while it is open, as
      * {@code kmip.client.connection.count} ({@code used} and {@code idle}) and
      * {@code kmip.client.connection.max}, with {@code kmip.pool.name}. The
-     * gauges do not keep the pool from being collected. A native library older
-     * than 1.2.0 does not say how many are used: the others are reported. A
+     * gauges do not keep the pool from being collected. A
      * pool is reported once: observed again, under its last name.
      *
      * @param name the name of the pool in the metrics
@@ -198,7 +199,7 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
      * @return what stops the reports when closed
      */
     public AutoCloseable observePool(String name, Pool pool) {
-        return observe(name, pool, p -> new int[] {used(p::inUse), p.idle(), p.size()});
+        return observe(name, pool, p -> new int[] {p.inUse(), p.idle(), p.size()});
     }
 
     /**
@@ -209,16 +210,7 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
      * @return what stops the reports when closed
      */
     public AutoCloseable observeAsyncPool(String name, AsyncPool pool) {
-        return observe(name, pool, p -> new int[] {used(p::inUse), p.idle(), p.size()});
-    }
-
-    /** -1 with a native library older than 1.2.0, which does not say it. */
-    private static int used(IntSupplier inUse) {
-        try {
-            return inUse.getAsInt();
-        } catch (UnsupportedOperationException older) {
-            return -1;
-        }
+        return observe(name, pool, p -> new int[] {p.inUse(), p.idle(), p.size()});
     }
 
     private <P> AutoCloseable observe(String name, P pool, Function<P, int[]> read) {
@@ -248,9 +240,7 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
             .setUnit("{connection}")
             .setDescription("Connections of a pool, used or idle.")
             .buildWithCallback(measure -> each((of, now) -> {
-                if (now[0] >= 0) {
-                    measure.record(now[0], of.toBuilder().put(STATE, "used").build());
-                }
+                measure.record(now[0], of.toBuilder().put(STATE, "used").build());
                 measure.record(now[1], of.toBuilder().put(STATE, "idle").build());
             }));
         meter.upDownCounterBuilder("kmip.client.connection.max")

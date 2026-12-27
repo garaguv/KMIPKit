@@ -44,9 +44,15 @@ import * as kit from '../kit.ts';
 import * as local from '../local.ts';
 
 import { Area } from '../catalogue.ts';
-import { type Session } from '../harness.ts';
+import { type Session, Way } from '../harness.ts';
 import { option } from '../options.ts';
-import { certificateDer, expectInvalid, getCertificate, registerPassword } from './operations.ts';
+import {
+  certificateDer,
+  expectInvalid,
+  gcmRandomIv,
+  getCertificate,
+  registerPassword,
+} from './operations.ts';
 
 const SIGN = CryptographicUsageMask.SIGN;
 const VERIFY = CryptographicUsageMask.VERIFY;
@@ -354,6 +360,23 @@ async function getIsKey(
   return sameKey(s, keyOf(s, block, private_), key);
 }
 
+/** Whether a public key of the server is `key`. */
+async function publicKeyIs(s: Session, identifier: string, key: KeyObject): Promise<boolean> {
+  const der = await kit.publicKeyInfo(s, identifier);
+  return der !== null && sameKey(s, local.readPublicKey(s, der), key);
+}
+
+/**
+ * KMIP says of PKCS#8 that it is an encoded private key: a server that
+ * refuses to have a public key so does nothing wrong. The first time, the
+ * standard way, it may be refused for something else.
+ */
+function ofPrivateKeys(s: Session, passed: boolean): boolean {
+  if (passed || !s.wasRefused() || s.way !== Way.FLEXIBLE) return passed;
+  const refused = s.setAside()!;
+  return s.failNotInVersion(`KMIP has PKCS#8 for private keys only (${refused.text})`);
+}
+
 /**
  * The traditional encoding of a private key: PKCS#1 RSAPrivateKey for
  * RSA, SEC 1 ECPrivateKey for EC.
@@ -465,7 +488,7 @@ async function symmetricRegisterAndGet(s: Session): Promise<boolean> {
  * A Secret Data that is a password in a key block of `formatType`, with
  * neither algorithm nor length.
  */
-function passwordObject(formatType: number, secret: Buffer): Item {
+export function passwordObject(formatType: number, secret: Buffer): Item {
   return Item.structure(
     Tag.SECRET_DATA,
     Item.enumeration(Tag.SECRET_DATA_TYPE, SecretDataType.PASSWORD),
@@ -949,7 +972,7 @@ async function credentialInHeader(s: Session): Promise<boolean> {
     Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.USERNAME_AND_PASSWORD),
     Item.structure(
       Tag.CREDENTIAL_VALUE,
-      Item.text(Tag.USERNAME, 'kmipkit'),
+      Item.text(Tag.USERNAME, 'kmipkit-interop-user'),
       Item.text(Tag.PASSWORD, 'not checked by a server that trusts the certificate'),
     ),
   );
@@ -1071,7 +1094,7 @@ async function additionalData(s: Session): Promise<boolean> {
     new EncryptRequest({
       uniqueIdentifier: identifier,
       data: plaintext,
-      cryptographicParameters: gcm(),
+      cryptographicParameters: gcmRandomIv(),
       authenticatedEncryptionAdditionalData: aad,
     }),
   );
@@ -1393,7 +1416,7 @@ async function baseObjects(s: Session): Promise<void> {
     area,
     'Authenticated Encryption Additional Data',
     'AES-GCM with additional data',
-    'Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; ' +
+    'Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; ' +
       'Decrypt with the same Additional Data, then with other (must fail)',
     additionalData,
   );
@@ -1659,7 +1682,7 @@ async function transparentRsaPublic(s: Session): Promise<boolean> {
     return false;
   }
   return (
-    (await getIsKey(s, identifier, KeyFormatType.PKCS_8, 0, false, local.rsaKey())) &&
+    (await publicKeyIs(s, identifier, local.rsaKey())) &&
     (await getIsKey(
       s,
       identifier,
@@ -1847,7 +1870,7 @@ async function transparentKeys(s: Session): Promise<void> {
     area,
     'RSA Public Key',
     'Register in this structure and Get',
-    'Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get ' +
+    'Register (Public Key, Transparent RSA Public Key); Get (X.509); Get ' +
       '(Transparent RSA Public Key)',
     transparentRsaPublic,
   );
@@ -2223,8 +2246,8 @@ interface RegisterCase {
 }
 
 /**
- * Register a key in the format of the case and Get it in the format
- * every key can be returned in.
+ * Register a key in the format of the case and Get it: a private key in
+ * PKCS#8, a public one in X.509.
  */
 async function registerInFormat(s: Session, kase: RegisterCase): Promise<boolean> {
   const key = localKey(kase.key);
@@ -2256,12 +2279,22 @@ async function registerInFormat(s: Session, kase: RegisterCase): Promise<boolean
   if (identifier === null) {
     return false;
   }
-  // KMIP defines PKCS#8 as a format of private keys.
-  let returned: number = KeyFormatType.PKCS_8;
-  if (!kase.key.private && kase.key.ec && kase.key.formatType !== KeyFormatType.PKCS_8) {
-    returned = KeyFormatType.TRANSPARENT_EC_PUBLIC_KEY;
-  }
-  return await getIsKey(s, identifier, returned, returned, kase.key.private, key);
+  if (!kase.key.private) return await publicKeyIs(s, identifier, key);
+  return await getIsKey(s, identifier, KeyFormatType.PKCS_8, KeyFormatType.PKCS_8, true, key);
+}
+
+function publicPkcs8(kase: FormatCase): boolean {
+  return !kase.private && kase.formatType === KeyFormatType.PKCS_8;
+}
+
+async function fetch(s: Session, kase: FormatCase): Promise<boolean> {
+  const passed = await fetchInFormat(s, kase);
+  return publicPkcs8(kase) ? ofPrivateKeys(s, passed) : passed;
+}
+
+async function register(s: Session, kase: RegisterCase): Promise<boolean> {
+  const passed = await registerInFormat(s, kase);
+  return publicPkcs8(kase.key) ? ofPrivateKeys(s, passed) : passed;
 }
 
 /**
@@ -2282,7 +2315,7 @@ async function fetchChecks(
       kase.row,
       'Get and Export asking for the format',
       sent,
-      fetchInFormat,
+      fetch,
       kase,
     );
   }
@@ -2295,7 +2328,7 @@ async function registerChecks(s: Session, cases: readonly RegisterCase[]): Promi
       kase.key.row,
       'Register in the format and Get',
       kase.key.sent || '',
-      registerInFormat,
+      register,
       kase,
     );
   }
@@ -2410,7 +2443,7 @@ async function rsaFormats(s: Session): Promise<void> {
         ec: false,
         private: false,
         formatType: KeyFormatType.PKCS_1,
-        sent: 'Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)',
+        sent: 'Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)',
       },
       der: Der.PKCS1_PUBLIC,
     },
@@ -2420,7 +2453,7 @@ async function rsaFormats(s: Session): Promise<void> {
         ec: false,
         private: false,
         formatType: KeyFormatType.PKCS_8,
-        sent: 'Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)',
+        sent: 'Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)',
       },
       der: Der.SPKI,
     },
@@ -2430,7 +2463,7 @@ async function rsaFormats(s: Session): Promise<void> {
         ec: false,
         private: false,
         formatType: KeyFormatType.X_509,
-        sent: 'Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)',
+        sent: 'Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)',
       },
       der: Der.SPKI,
     },
@@ -2579,7 +2612,7 @@ async function ecFormats(s: Session): Promise<void> {
         ec: true,
         private: false,
         formatType: KeyFormatType.PKCS_8,
-        sent: 'Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)',
+        sent: 'Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)',
       },
       der: Der.SPKI,
     },
@@ -2589,9 +2622,7 @@ async function ecFormats(s: Session): Promise<void> {
         ec: true,
         private: false,
         formatType: KeyFormatType.X_509,
-        sent:
-          'Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get ' +
-          '(Transparent EC Public Key)',
+        sent: 'Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get ' + '(the same)',
       },
       der: Der.SPKI,
     },
@@ -2823,17 +2854,14 @@ async function otherFormats(s: Session): Promise<void> {
       'the certificate it links to, which must be the one of the archive',
     pkcs12Import,
   );
-  // The way Cosmian KMS documents: only against it (`--vendor cosmian`).
-  if (s.serverIs('cosmian')) {
-    await s.check(
-      area,
-      'Private Key: PKCS#12',
-      'Import with the password in the link, as Cosmian documents',
-      'Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose ' +
-        'Linked Object Identifier is the password itself); Get',
-      pkcs12ImportCosmian,
-    );
-  }
+  await s.check(
+    Area.VENDOR_COSMIAN,
+    'Import: a PKCS#12 with its password in the link',
+    'an EC P-256 key',
+    'Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose ' +
+      'Linked Object Identifier is the password itself); Get',
+    pkcs12ImportCosmian,
+  );
 
   // Verifying with the registered certificate shows the server reads the
   // key inside an X.509 certificate.

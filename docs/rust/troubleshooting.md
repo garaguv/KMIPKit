@@ -143,7 +143,8 @@ own log says why: the library sees only the alert.
 ## The certificate or key files cannot be read
 
 They are read when connecting, and the error is of the kind `Configuration`:
-nothing was sent.
+nothing was sent. `TlsConfig::check` says it before
+([how](connecting.md#check-the-settings-before-connecting)).
 
 ```text
 error: KMIPKit: a setting cannot be used: cannot read the file /nonexistent/ca.pem (it does not exist)
@@ -307,7 +308,7 @@ server's own message.
 | *Operation Not Supported* | No server has every operation. [Ask it](connecting.md#what-the-server-supports) what it has. |
 | *Item Not Found*, *Object Not Found* | No such identifier, or the object belongs to another user: a server may answer the same to both. |
 | *Wrong Key Lifecycle State* | The object's state does not allow it: a key that is not *Active* does not encrypt; an *Active* key is not destroyed before it is revoked. Revoke it first, or `client.retire(id, reason)`, which revokes it only if it is Active and then destroys it ([the life of a key](keys.md#the-life-of-a-key)). The hint says what each state allows. |
-| *Permission Denied* | The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. Which of these two reasons a server gives for a state can differ. |
+| *Permission Denied* | The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. Which of these two reasons a server gives for a state can differ. |
 | *Invalid Field*, "Certify from Subject: the subject name is not found" | Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](../vendors.md#vendor-structures-by-name)). The hint says so, and names the profile if the connection has none. |
 | *Invalid Field*, *Invalid Message*, *Feature Not Supported* | The server does not take something the request has: an attribute, a parameter, a key format. [A preview](../diagnostics.md#checking-and-previewing-a-request) shows what is sent. |
 

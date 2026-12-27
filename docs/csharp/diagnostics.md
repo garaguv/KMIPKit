@@ -82,7 +82,9 @@ RequestMessage
 
 Neither method touches the network, though both require a connected `Client` or
 `AsyncPool` because validity depends on the negotiated KMIP version and active
-vendors/settings. Both accept an optional `Call`. Shortcuts expose the same via
+vendors/settings. A `Pool` has both too (from 1.4.0 on), and opens no connection:
+before the first one, the request is checked for the newest version the options
+allow. Both accept an optional `Call`. Shortcuts expose the same via
 `.Validate()` and `.Preview()` ([shortcuts](shortcuts.md#checking-and-previewing)).
 
 ## Tracing every exchange
@@ -217,7 +219,7 @@ not write `Bytes()` or `Text()` to a log. See
 Useful helpers that require no connection (only `kmipkit_c` loaded):
 
 ```csharp
-Console.WriteLine(Kmip.LibraryVersion);                         // e.g. "1.4.0"
+Console.WriteLine(Kmip.LibraryVersion);                         // e.g. "1.5.0"
 Console.WriteLine(Kmip.LibraryPath);                            // from 1.3.0 on: the file it was loaded from
 Console.WriteLine(Kmip.AbiVersion);                             // 1
 Console.WriteLine(Kmip.OpenSslVersion);                         // from 1.1.0 on: e.g. "OpenSSL 3.5.5 27 Jan 2026"
@@ -227,3 +229,21 @@ Console.WriteLine(Kmip.TagName(Tag.CryptographicLength));       // "Cryptographi
 Console.WriteLine(Kmip.ValueName(Tag.State, State.PreActive));  // "Pre-Active"
 Console.WriteLine(Kmip.TagInVersion(Tag.ObjectClass, KmipVersion.V2_1)); // False
 ```
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `Kmip.FipsState()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```csharp
+FipsState state = Kmip.FipsState();
+Console.WriteLine($"FIPS module in use: {state.InUse}, {state.OpenSslVersion}");
+if (state.ProviderLoaded)
+{
+    Console.WriteLine($"{state.ProviderName} {state.ProviderVersion}"); // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

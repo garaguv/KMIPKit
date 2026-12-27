@@ -112,14 +112,14 @@ const (
 type ProbeOptions struct {
 	// Connection is the server and how to reach it: Host, the fields of
 	// TLS, the waiting (Timeout, ConnectTimeout, ExchangeTimeout), Username
-	// and Password or one item in Credentials, HTTPSPath, and in Versions the versions of KMIP to
+	// Password and Credentials, HTTPSPath, and in Versions the versions of KMIP to
 	// measure (none: every one the server answers in). The probe opens
 	// every connection and tries every setting itself, so any other field
 	// that is set is a StatusInvalidArgument that names it.
 	Connection *Options
 	// TLSPort is the port of KMIP over TLS. 0: 5696.
 	TLSPort uint16
-	// HTTPSPort is the port of KMIP over HTTPS. 0: 9998.
+	// HTTPSPort is the port of KMIP over HTTPS. 0: 5696.
 	HTTPSPort uint16
 	// Transports are the ways of talking to the server to measure. None:
 	// the four. Keep one in TTLV: JSON and XML are compared with it.
@@ -310,7 +310,7 @@ func Probe(ctx context.Context, options *ProbeOptions) (*ProbeResult, error) {
 // started: ctx is only looked at before.
 func ProbeCleanup(ctx context.Context, options *ProbeOptions) (*ProbeResult, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil {
+		if err := ended(ctx); err != nil {
 			return nil, err
 		}
 	}

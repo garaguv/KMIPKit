@@ -15,7 +15,6 @@ import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.CreateResponse;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.Id;
-import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RequestHook;
@@ -216,26 +215,21 @@ public final class Guard extends Owned {
                 return;
             }
             MemorySegment finding = pointer.reinterpret(Native.FINDING.byteSize());
-            // Only the fields that fit in the library's structure are there.
             listener.accept(new Finding(
                 text(finding, "policy"),
                 text(finding, "rule"),
-                Finding.Kind.of(Native.fits(finding, Native.FINDING, "kind")
-                    ? finding.get(JAVA_INT, Native.offset(Native.FINDING, "kind")) : 0),
-                Native.fits(finding, Native.FINDING, "operation")
-                    ? finding.get(JAVA_INT, Native.offset(Native.FINDING, "operation")) : 0,
+                Finding.Kind.of(finding.get(JAVA_INT, Native.offset(Native.FINDING, "kind"))),
+                finding.get(JAVA_INT, Native.offset(Native.FINDING, "operation")),
                 text(finding, "message"),
-                Native.fits(finding, Native.FINDING, "enforced")
-                    && finding.get(JAVA_BOOLEAN, Native.offset(Native.FINDING, "enforced"))));
+                finding.get(JAVA_BOOLEAN, Native.offset(Native.FINDING, "enforced"))));
         } catch (Throwable failure) {
             Listening.failed("a listener of findings failed; the request goes on", failure);
         }
     }
 
-    /** The text field {@code field} of a finding, or null if it does not fit. */
+    /** The text field {@code field} of a finding. */
     private static String text(MemorySegment finding, String field) {
-        return Native.fits(finding, Native.FINDING, field)
-            ? Native.text(finding.get(ADDRESS, Native.offset(Native.FINDING, field))) : null;
+        return Native.text(finding.get(ADDRESS, Native.offset(Native.FINDING, field)));
     }
 
     /**
@@ -384,8 +378,7 @@ public final class Guard extends Owned {
      * @throws AgilityException {@link AgilityException#REFUSED} if no policy
      *     in force has the recipe, before anything is sent;
      *     {@link AgilityException#INTERNAL} if the server named it with no
-     *     identifier it assigned (a <em>Name</em> or a <em>Reference</em> of
-     *     KMIP 3.0, say): it may have made the key
+     *     text: it may have made the key
      */
     public Created createKey(Client client, String recipe, String name) {
         KeyRequest request = keyRequest(recipe, name, client.version());
@@ -424,19 +417,21 @@ public final class Guard extends Owned {
                 made(response.privateKeyUniqueIdentifier()), made(response.publicKeyUniqueIdentifier())));
     }
 
-    /** The text {@code id} is, if a server assigned it; null for any other, a name or a reference too. */
-    static String assigned(Id id) {
-        return id != null && id.kind() == IdKind.TEXT && !id.text().isEmpty() ? id.text() : null;
+    /** {@code id}, the key of an answer, which has to have a text. */
+    static Id named(Id id) {
+        if (id == null || id.text() == null || id.text().isEmpty()) {
+            throw new IllegalArgumentException("the answer does not name the key");
+        }
+        return id;
     }
 
-    /** The text of the identifier of a key made; what a server does not assign is refused. */
-    private static String made(Id id) {
-        String text = assigned(id);
-        if (text == null) {
+    /** The identifier of a key made, as the server wrote it; one that is no text, or empty, is refused. */
+    private static Id made(Id id) {
+        if (id == null || id.text() == null || id.text().isEmpty()) {
             throw new AgilityException(AgilityException.INTERNAL,
                 "kmipkit-agility: the server named the key it made with " + id + ", which is no identifier", 0, 0, "");
         }
-        return text;
+        return id;
     }
 
     /**
@@ -448,12 +443,12 @@ public final class Guard extends Owned {
      * @param client the client that sends each request, which its hook sees,
      *     as in the methods that follow
      * @param name the key's name
-     * @return its identifier
+     * @return its identifier, as the server wrote it: {@link Id#reference} if as a <em>Reference</em> of KMIP 3.0
      * @throws AgilityException {@link AgilityException#NOT_FOUND} or
      *     {@link AgilityException#SEVERAL} if it is not one key;
      *     {@link AgilityException#NOT_KNOWN} if the server did not look at the name
      */
-    public String key(Client client, String name) {
+    public Id key(Client client, String name) {
         return Steps.now(key(Sender.of(client), name));
     }
 
@@ -464,11 +459,11 @@ public final class Guard extends Owned {
      * @param name the key's name
      * @return its <em>Unique Identifier</em>, or the failures of {@link #key}
      */
-    public CompletableFuture<String> keyAsync(AsyncPool pool, String name) {
+    public CompletableFuture<Id> keyAsync(AsyncPool pool, String name) {
         return key(Sender.of(pool), name);
     }
 
-    private CompletableFuture<String> key(Sender sender, String name) {
+    private CompletableFuture<Id> key(Sender sender, String name) {
         return Steps.start(this, sender, Steps.KEY, null, name, null).then(Steps.Done::key);
     }
 
@@ -861,7 +856,7 @@ public final class Guard extends Owned {
      */
     @Override
     public void close() {
-        listening.refuseClose("guard");
+        listening.refuseClose();
         super.close();
     }
 }

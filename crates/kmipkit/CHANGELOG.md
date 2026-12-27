@@ -14,6 +14,212 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- *Message Extensions*: `Call::message_extension` and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#message-extensions)). Breaking: a
+  program that writes a response itself, with all its fields, adds
+  `message_extensions: Vec::new()`, and one that implements `Response` for a type of its own
+  adds `set_message_extensions`.
+- `vendors::load_file` and `vendors::load_str` (feature `profile-files`): a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#defining-your-own-vendor)).
+- The bits a vendor adds to a mask have names, as its tags and the values it adds
+  to an enumeration have ([docs/vendors.md](../../docs/vendors.md)).
+- `vendors::all` and `vendors::find`: the products the library has the tables of,
+  and one by its name.
+- A vendor attribute by its name, the pair of its vendor and its name: `VendorAttribute::new` and
+  `WithAttributes::vendor_attribute` set one,
+  `("example", "tier")` in `get_attributes(..).attribute(..)` and `delete_attribute`
+  ask for it and delete it, and
+  `VendorAttribute::find` reads its value. A text, a
+  number, a `bool`, a `SystemTime` and bytes convert into a `ttlv::Value`
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
+- `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values
+  of enumerations go as the numbers given, without checking that the KMIP
+  version in use defines them. Only `protocol::as_received` did it before, and
+  not for the asynchronous client.
+- `PollResponse::response`: the answer of a *Poll* as the response of the
+  operation polled, with the fields of a vendor, the message as it arrived and
+  the attributes that were not read. `payload` reads only the fields of the
+  operation.
+- `Ttlv::find`: the first item with a tag in an item, itself or at any depth, as the
+  other languages have it ([items](../../docs/rust/requests.md)).
+- `listener::Connection::encoding`: the encoding of the request that was received, which over
+  HTTPS each request chooses.
+- `ListenerConfig::hand_over_unreadable`: `receive` gives a request over HTTPS whose JSON or XML
+  cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
+  with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
+  program does not hear of it.
+- `listener::Incoming::read_exact`: reads what comes before the TLS handshake, the header of
+  a balancer that says who connected, within the time of the handshake. `Incoming::stream`
+  is the connection itself, for a program that needs more
+  ([docs/rust/server-requests.md](../../docs/rust/server-requests.md#behind-a-balancer)).
+- The example `config_secret`: a function to copy that reads a password of the program's
+  settings from the KMS when it starts
+  ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).
+- `TlsConfig::crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `TlsConfig::check`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `transport::Error::Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- `Client::exchange_message` and `aio::Client::exchange_message`: send a message that the
+  program encoded itself, in TTLV, with the time limit, the size limits, the trace and the
+  request hook of the client, and give the answer as it is. The credentials of the client
+  are not added
+  ([docs/rust/requests.md](../../docs/rust/requests.md#a-message-already-encoded)).
+- `send_operation` of both clients and `Batch::add_operation` take the number of an
+  operation of KMIP too, for a payload the program writes itself: it is sent again, and
+  the identifier of its answer checked, as for its own request
+  ([docs/rust/requests.md](../../docs/rust/requests.md#a-payload-you-write-yourself)). It
+  was refused before.
+- `client::Pool::close` and `aio::Pool::close` close a pool and the clients it lent, each after
+  the call it is in: `get` and every later call of theirs fail with the new
+  `Error::PoolClosed`, of the kind `Configuration`, and nothing is sent. `is_closed` says
+  whether it was. Dropping the pool leaves the clients it lent working, as before.
+- `fips_state()`: whether OpenSSL's FIPS module is in use, and which: the version of OpenSSL,
+  whether `fips=yes` is asked for by default, and the name and version that the provider gives
+  itself ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `Envelope::suite(2)`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
+- `TlsConfig::signature_algorithms`: the signature algorithms of the TLS handshake, of the server and of the
+  client, by OpenSSL's names. The default is OpenSSL's list, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#the-signature)).
+- `TlsConfig::crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
+  chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)).
+- `Pool::send` and `Pool::send_with`, and those of `aio::Pool`: one request without
+  taking a client. The pool takes one for it and has it back at the end.
+
+### Changed
+
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption and the blind index, and the check of use of a transfer, tell the
+  server the *Tag Length* and the *IV Length* of AES-GCM, as KMIP 2.1 §4.16 says. A server
+  that held to it refused the request. What was sealed before opens as before.
+- Breaking: `.name(...)` of `create_key_pair` takes a name for each key:
+  `.name("signing", "verifying")`. Before, with the trait `WithAttributes`, it took one for both.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `Batch::send`, of the client and of the asynchronous one, takes `&mut self`:
+  write `let mut batch`. The batch is still sent once, and a second `send` is
+  `Error::InvalidRequest`. If nothing was sent (`Error::nothing_was_sent`), it stays as
+  it was and can be sent again: it was lost before.
+- Breaking: `PollResponse::payload` gives the fields of a vendor too, as the other
+  languages do: a program that compares it with a payload it expects has to expect them.
+- Breaking: every response (`CreateResponse`...) has one more field, `message_extensions`.
+  A program that makes one itself, in a test, gives it too:
+  `message_extensions: Vec::new()`.
+- Breaking: a receipt of another batch is `Error::InvalidRequest`, in `BatchResults` too. It
+  was `Error::UnexpectedResponse` there: a `match` that expects it names the other.
+- Breaking: `ClientBuilder::pool` and `client::Pool::new` give a `Result`: write
+  `.pool(8)?` and `Pool::new(builder, 8)?`. A pool of size
+  zero is refused (`Error::Configuration`); it had one connection.
+- Breaking: `ClientBuilder::pool_async` is `async`, gives a `Result` and opens the first
+  connection: write `.pool_async(8).await?`. A server that cannot be reached fails
+  there, as in the other languages, and not in the first request.
+- Breaking: connecting refuses (`Error::Configuration`) a port 0, a `Retry` with
+  `backoff(0)`, and a `Retry::times(0)` with anything else said, which mean nothing.
+  Write `Retry::never()` for no retry.
+- Breaking: `aio::Pool::in_flight` counts the calls running through the clients taken
+  from the pool, and those waiting for a connection, as in the other languages.
+- Breaking: `aio::Pool::tls_details` gives what TLS agreed on for the last connection
+  opened, also when none is free: it was `None` then.
+- Breaking: `AsyncTransport::limit_next_exchange` returns nothing. `aio::Client` ends by
+  itself an exchange over a transport of the program: after the `timeout` of the call,
+  or else after what the new `AsyncTransport::exchange_timeout` says, 120 seconds by
+  default. An implementation of `limit_next_exchange` no longer returns a `bool`; one
+  whose exchanges may take longer implements `exchange_timeout`, with `None` for no
+  limit.
+- A request hook that panics refuses the request, with `Error::Refused`, as one that throws
+  does in the other languages: the panic went through the call before. In a task of
+  crypto-agility it lost what the task had done, such as the identifier of a new key
+  ([docs/request-hook.md](../../docs/request-hook.md)).
+- Breaking: `Envelope::key` and `SigningKey::private_key` give an `&Identifier`, not a
+  text: a server of KMIP 3.0 may name its objects by a *Reference* and take nothing else
+  back. Write `envelope.key().to_string()` where a text is needed.
+- `Envelope::new`, `accept`, `rewrap` and `rewrap_file`, `JwsKey::read` and `sign`,
+  `SigningKey::read` and `byok::wrap` take any `Into<Identifier>`: a text as before, or the
+  identifier the server gave, a *Reference* too.
+- `Client::retire` takes the *Reference* that a server answers a *Name* with, and refuses
+  the *ID Placeholder* and a place in a batch before it sends anything.
+- Breaking: a setting of TLS that cannot be used (a file, a key, a cipher) is
+  `transport::Error::Setting { setting, reason }`. It was `transport::Error::Configuration`,
+  which is now for the other settings: a `match` on it has to name both. The kind of the
+  client's error is the same, `ErrorKind::Configuration`.
+- The library has `unsafe` code, which it did not have: the calls to OpenSSL that `fips_state()` and
+  suite 2 need, in one file, `src/module.rs`. The compiler refuses it in the rest
+  ([why](../../docs/evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
+  The crates `openssl-sys` and `foreign-types`, which `openssl` already brought, are
+  dependencies of its own now.
+- Breaking: `Event::Cancelled` has `sent`, whether the call that was dropped may have
+  been sent: `false` if the server received nothing. A `match` that names its fields
+  takes it or ends in `..`.
+
+### Fixed
+
+- A JSON item with two members `tag` cannot be read. The last one was taken.
+- `aio::Pool::tls_details` is that of the connection opened last also while all are in use. It
+  was that of the first. A pool of more connections than it can have is an error of its settings,
+  and no longer a panic.
+- `validate_request` and `preview_request` refuse a `timeout` of zero, as
+  sending does.
+- In JSON and XML, `TextReading::Lenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- The verification of a server (`verifications/`, not in the crate) no longer leans on what
+  some servers let pass. It asks for a public key in X.509, or raw, and not in PKCS#8, which
+  KMIP has for private keys: a server that refuses that has no failure. AES-GCM has its *Tag
+  Length*, and RSA-OAEP and RSASSA-PSS the hash of their mask; one check of each leaves it
+  out. What a *Query* has nothing to tell of is "not run". `--https-port` is 5696 by default,
+  and not 9998, the port of one server.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content
+  Too Large` to a body over the limit, before it closes the connection: it was closed with no
+  answer. What it refuses is in the log at `debug`.
+- JSON is read straight into the items of the message, with no tree of the JSON in between:
+  reading takes the memory of the message, a few times that of the text at most.
+- A listener over HTTPS answers `100 Continue` to a client that asks for it before it sends
+  the body (`Expect: 100-continue`), or the status that refuses the request, without
+  reading the body.
+- A listener over HTTPS can answer a request again when its first answer could not be written
+  in the encoding (`Error::Encoding`): the second was refused.
+- If OpenSSL fails to make the SHA-256 of the context of an envelope, or of a key for the `kid` of a
+  `JwsKey`, the call fails. The failure was ignored, and the hash was whatever was in memory.
+- Streams sealed at the same moment could pass the limit of `reuse_data_key_bytes` together. Nothing
+  shares the data key of a stream until it ends now: of several at once, each asks the KMS for its
+  own (one *Encrypt*).
+- Opening an envelope with an OpenSSL that cannot decrypt (one configured without AES-256-GCM, for
+  example) is an error of kind `Configuration`. It was `Integrity`, as if the data had been changed.
+- What was decrypted of a segment whose tag is wrong is erased from memory. It was only freed; it
+  was never handed out.
+- When `seal_file`, `open_file` or `rewrap_file` replaced the target and only writing the rename to
+  the disk fails (Unix), the error says that the target was replaced. It said that it cannot be
+  written. `RewrapReport::failed` can have one.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -986,7 +1192,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.2.0

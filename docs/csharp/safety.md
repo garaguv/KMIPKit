@@ -31,7 +31,8 @@ implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 | `Client` | Sends TLS `close_notify`, closes socket, frees handle, unregisters the trace callback and the request hook. | Any active call on another thread. |
 | `Client` borrowed from `Pool` | Returns the connection to the pool (connection stays open). | Any active call on another thread. |
 | `Pool` | Closes the clients it lent, then the pool. | Any active call of the pool or of a lent `Client` on another thread. |
-| `AsyncPool` (`Dispose` / `DisposeAsync`) | Stops accepting new requests, closes connections, stops native worker thread. | Every in-flight request and batch. |
+| `AsyncClient`, taken from an `AsyncPool` | Returns the connection to the pool once its requests in flight end. | Nothing. |
+| `AsyncPool` (`Dispose` / `DisposeAsync`) | Closes the clients it lent, stops accepting new requests, closes connections, stops native worker thread. | Every in-flight request and batch. |
 | `Batch` | Frees native batch handle. | Any active call on the batch. |
 | `Listener` | Signals `kmip_listener_close` so waiting `Accept()` throws `ErrorKind.ListenerClosed` promptly, then frees listener. | Any in-progress `Accept()`. Accepted `Connection`s are not touched. |
 | `Incoming` | Closes the inbound connection, if its handshake was not made. | Nothing. |
@@ -90,8 +91,9 @@ trampolines in `Upcalls`:
 Safety guarantees on every upcall:
 
 - **Re-entry prevention:** `HandleLock` tracks the managed thread ID of active
-  calls. Re-entering or calling `Dispose()` on the same `Client`, `Batch`, or
-  `Connection` from inside its own callback throws `InvalidOperationException`
+  calls. Re-entering the same `Client`, `Batch` or `Connection` from inside its
+  own callback, or calling `Dispose()` on the first two, throws
+  `InvalidOperationException`
   instead of deadlocking or corrupting memory, and so does calling
   `Pool.Dispose()` or `Pool.Get()`, which could wait for the connection of that
   call, from a callback of a client it lent. Similarly, calling

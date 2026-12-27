@@ -74,13 +74,14 @@ func (r *ActivateResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ActivateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_activate_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ActivateResponse) newC(a *arena) unsafe.Pointer {
@@ -170,13 +171,14 @@ func (r *AddAttributeResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *AddAttributeResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_add_attribute_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*AddAttributeResponse) newC(a *arena) unsafe.Pointer {
@@ -278,13 +280,14 @@ func (r *AdjustAttributeResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *AdjustAttributeResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_adjust_attribute_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*AdjustAttributeResponse) newC(a *arena) unsafe.Pointer {
@@ -368,13 +371,14 @@ func (r *ArchiveResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ArchiveResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_archive_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ArchiveResponse) newC(a *arena) unsafe.Pointer {
@@ -460,6 +464,7 @@ func (r *CancelResponse) toC(a *arena) unsafe.Pointer {
 	c.cancellation_result = C.uint32_t(r.CancellationResult)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -467,7 +472,7 @@ func (r *CancelResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_cancel_response)(p)
 	r.AsynchronousCorrelationValue = getBytes(c.asynchronous_correlation_value)
 	r.CancellationResult = CancellationResult(c.cancellation_result)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CancelResponse) newC(a *arena) unsafe.Pointer {
@@ -577,13 +582,14 @@ func (r *CertifyResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *CertifyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_certify_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CertifyResponse) newC(a *arena) unsafe.Pointer {
@@ -758,6 +764,7 @@ func (r *CheckResponse) toC(a *arena) unsafe.Pointer {
 	c.lease_time = a.optionalUint32(r.LeaseTime)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -767,7 +774,7 @@ func (r *CheckResponse) fromC(p unsafe.Pointer) {
 	r.UsageLimitsCount = getOptionalInt64(c.usage_limits_count)
 	r.CryptographicUsageMask = getOptionalMask[CryptographicUsageMask](c.cryptographic_usage_mask)
 	r.LeaseTime = getOptionalUint32(c.lease_time)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CheckResponse) newC(a *arena) unsafe.Pointer {
@@ -865,6 +872,7 @@ func (r *CreateResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -872,7 +880,7 @@ func (r *CreateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_create_response)(p)
 	r.ObjectType = ObjectType(c.object_type)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CreateResponse) newC(a *arena) unsafe.Pointer {
@@ -967,13 +975,14 @@ func (r *CreateCredentialResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *CreateCredentialResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_create_credential_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CreateCredentialResponse) newC(a *arena) unsafe.Pointer {
@@ -1055,13 +1064,14 @@ func (r *CreateGroupResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *CreateGroupResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_create_group_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CreateGroupResponse) newC(a *arena) unsafe.Pointer {
@@ -1189,6 +1199,7 @@ func (r *CreateKeyPairResponse) toC(a *arena) unsafe.Pointer {
 	c.public_key_unique_identifier = a.id(r.PublicKeyUniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -1196,7 +1207,7 @@ func (r *CreateKeyPairResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_create_key_pair_response)(p)
 	r.PrivateKeyUniqueIdentifier = getID(c.private_key_unique_identifier)
 	r.PublicKeyUniqueIdentifier = getID(c.public_key_unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CreateKeyPairResponse) newC(a *arena) unsafe.Pointer {
@@ -1318,13 +1329,14 @@ func (r *CreateSplitKeyResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifiers = a.ids(r.UniqueIdentifiers)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *CreateSplitKeyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_create_split_key_response)(p)
 	r.UniqueIdentifiers = getIDs(c.unique_identifiers)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CreateSplitKeyResponse) newC(a *arena) unsafe.Pointer {
@@ -1406,13 +1418,14 @@ func (r *CreateUserResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *CreateUserResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_create_user_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*CreateUserResponse) newC(a *arena) unsafe.Pointer {
@@ -1516,13 +1529,14 @@ func (r *DeactivateResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *DeactivateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_deactivate_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DeactivateResponse) newC(a *arena) unsafe.Pointer {
@@ -1624,13 +1638,14 @@ func (r *DecapsulateResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *DecapsulateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_decapsulate_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DecapsulateResponse) newC(a *arena) unsafe.Pointer {
@@ -1800,6 +1815,7 @@ func (r *DecryptResponse) toC(a *arena) unsafe.Pointer {
 	c.correlation_value = a.bytes(r.CorrelationValue)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -1808,7 +1824,7 @@ func (r *DecryptResponse) fromC(p unsafe.Pointer) {
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.Data = Secret(getBytes(c.data))
 	r.CorrelationValue = getBytes(c.correlation_value)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DecryptResponse) newC(a *arena) unsafe.Pointer {
@@ -1922,13 +1938,14 @@ func (r *DelegatedLoginResponse) toC(a *arena) unsafe.Pointer {
 	c.ticket = a.item(r.Ticket)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *DelegatedLoginResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_delegated_login_response)(p)
 	r.Ticket = getItem(c.ticket)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DelegatedLoginResponse) newC(a *arena) unsafe.Pointer {
@@ -2027,13 +2044,14 @@ func (r *DeleteAttributeResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *DeleteAttributeResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_delete_attribute_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DeleteAttributeResponse) newC(a *arena) unsafe.Pointer {
@@ -2137,13 +2155,14 @@ func (r *DeriveKeyResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *DeriveKeyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_derive_key_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DeriveKeyResponse) newC(a *arena) unsafe.Pointer {
@@ -2227,13 +2246,14 @@ func (r *DestroyResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *DestroyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_destroy_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DestroyResponse) newC(a *arena) unsafe.Pointer {
@@ -2320,13 +2340,14 @@ func (r *DiscoverVersionsResponse) toC(a *arena) unsafe.Pointer {
 	c.protocol_versions = a.items(r.ProtocolVersions)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *DiscoverVersionsResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_discover_versions_response)(p)
 	r.ProtocolVersions = getItems(c.protocol_versions)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*DiscoverVersionsResponse) newC(a *arena) unsafe.Pointer {
@@ -2427,6 +2448,7 @@ func (r *EncapsulateResponse) toC(a *arena) unsafe.Pointer {
 	c.data = a.bytes(r.Data)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -2434,7 +2456,7 @@ func (r *EncapsulateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_encapsulate_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.Data = Secret(getBytes(c.data))
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*EncapsulateResponse) newC(a *arena) unsafe.Pointer {
@@ -2609,6 +2631,7 @@ func (r *EncryptResponse) toC(a *arena) unsafe.Pointer {
 	c.authenticated_encryption_tag = a.bytes(r.AuthenticatedEncryptionTag)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -2619,7 +2642,7 @@ func (r *EncryptResponse) fromC(p unsafe.Pointer) {
 	r.IVCounterNonce = getBytes(c.iv_counter_nonce)
 	r.CorrelationValue = getBytes(c.correlation_value)
 	r.AuthenticatedEncryptionTag = getBytes(c.authenticated_encryption_tag)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*EncryptResponse) newC(a *arena) unsafe.Pointer {
@@ -2742,6 +2765,7 @@ func (r *ExportResponse) toC(a *arena) unsafe.Pointer {
 	c.object = a.item(r.Object)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -2751,7 +2775,7 @@ func (r *ExportResponse) fromC(p unsafe.Pointer) {
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.Attributes = getAttributes(c.attributes)
 	r.Object = getItem(c.object)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ExportResponse) newC(a *arena) unsafe.Pointer {
@@ -2871,6 +2895,7 @@ func (r *GetResponse) toC(a *arena) unsafe.Pointer {
 	c.object = a.item(r.Object)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -2879,7 +2904,7 @@ func (r *GetResponse) fromC(p unsafe.Pointer) {
 	r.ObjectType = ObjectType(c.object_type)
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.Object = getItem(c.object)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*GetResponse) newC(a *arena) unsafe.Pointer {
@@ -2969,6 +2994,7 @@ func (r *GetAttributeListResponse) toC(a *arena) unsafe.Pointer {
 	c.attribute_references = a.items(r.AttributeReferences)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -2976,7 +3002,7 @@ func (r *GetAttributeListResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_get_attribute_list_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.AttributeReferences = getItems(c.attribute_references)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*GetAttributeListResponse) newC(a *arena) unsafe.Pointer {
@@ -3073,6 +3099,7 @@ func (r *GetAttributesResponse) toC(a *arena) unsafe.Pointer {
 	c.attributes = a.attributes(r.Attributes)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -3080,7 +3107,7 @@ func (r *GetAttributesResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_get_attributes_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.Attributes = getAttributes(c.attributes)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*GetAttributesResponse) newC(a *arena) unsafe.Pointer {
@@ -3161,13 +3188,14 @@ func (r *GetConstraintsResponse) toC(a *arena) unsafe.Pointer {
 	c.constraints = a.item(r.Constraints)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *GetConstraintsResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_get_constraints_response)(p)
 	r.Constraints = getItem(c.constraints)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*GetConstraintsResponse) newC(a *arena) unsafe.Pointer {
@@ -3258,13 +3286,14 @@ func (r *GetUsageAllocationResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *GetUsageAllocationResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_get_usage_allocation_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*GetUsageAllocationResponse) newC(a *arena) unsafe.Pointer {
@@ -3400,6 +3429,7 @@ func (r *HashResponse) toC(a *arena) unsafe.Pointer {
 	c.correlation_value = a.bytes(r.CorrelationValue)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -3407,7 +3437,7 @@ func (r *HashResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_hash_response)(p)
 	r.Data = Secret(getBytes(c.data))
 	r.CorrelationValue = getBytes(c.correlation_value)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*HashResponse) newC(a *arena) unsafe.Pointer {
@@ -3530,13 +3560,14 @@ func (r *ImportResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ImportResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_import_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ImportResponse) newC(a *arena) unsafe.Pointer {
@@ -3619,12 +3650,13 @@ func (r *InteropResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_interop_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *InteropResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_interop_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*InteropResponse) newC(a *arena) unsafe.Pointer {
@@ -3730,13 +3762,14 @@ func (r *JoinSplitKeyResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *JoinSplitKeyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_join_split_key_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*JoinSplitKeyResponse) newC(a *arena) unsafe.Pointer {
@@ -3903,6 +3936,7 @@ func (r *LocateResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifiers = a.ids(r.UniqueIdentifiers)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -3910,7 +3944,7 @@ func (r *LocateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_locate_response)(p)
 	r.LocatedItems = getOptionalInt32(c.located_items)
 	r.UniqueIdentifiers = getIDs(c.unique_identifiers)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*LocateResponse) newC(a *arena) unsafe.Pointer {
@@ -3988,12 +4022,13 @@ func (r *LogResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_log_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *LogResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_log_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*LogResponse) newC(a *arena) unsafe.Pointer {
@@ -4099,13 +4134,14 @@ func (r *LoginResponse) toC(a *arena) unsafe.Pointer {
 	c.ticket = a.item(r.Ticket)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *LoginResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_login_response)(p)
 	r.Ticket = getItem(c.ticket)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*LoginResponse) newC(a *arena) unsafe.Pointer {
@@ -4185,12 +4221,13 @@ func (r *LogoutResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_logout_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *LogoutResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_logout_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*LogoutResponse) newC(a *arena) unsafe.Pointer {
@@ -4340,6 +4377,7 @@ func (r *MACResponse) toC(a *arena) unsafe.Pointer {
 	c.correlation_value = a.bytes(r.CorrelationValue)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -4348,7 +4386,7 @@ func (r *MACResponse) fromC(p unsafe.Pointer) {
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.MACData = getBytes(c.mac_data)
 	r.CorrelationValue = getBytes(c.correlation_value)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*MACResponse) newC(a *arena) unsafe.Pointer {
@@ -4504,6 +4542,7 @@ func (r *MACVerifyResponse) toC(a *arena) unsafe.Pointer {
 	c.correlation_value = a.bytes(r.CorrelationValue)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -4512,7 +4551,7 @@ func (r *MACVerifyResponse) fromC(p unsafe.Pointer) {
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.ValidityIndicator = ValidityIndicator(c.validity_indicator)
 	r.CorrelationValue = getBytes(c.correlation_value)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*MACVerifyResponse) newC(a *arena) unsafe.Pointer {
@@ -4610,13 +4649,14 @@ func (r *ModifyAttributeResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ModifyAttributeResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_modify_attribute_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ModifyAttributeResponse) newC(a *arena) unsafe.Pointer {
@@ -4708,12 +4748,13 @@ func (r *NotifyResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_notify_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *NotifyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_notify_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*NotifyResponse) newC(a *arena) unsafe.Pointer {
@@ -4791,12 +4832,13 @@ func (r *ObliterateResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_obliterate_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ObliterateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_obliterate_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ObliterateResponse) newC(a *arena) unsafe.Pointer {
@@ -4890,6 +4932,7 @@ func (r *ObtainLeaseResponse) toC(a *arena) unsafe.Pointer {
 	c.last_change_date = C.int64_t(r.LastChangeDate)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -4898,7 +4941,7 @@ func (r *ObtainLeaseResponse) fromC(p unsafe.Pointer) {
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.LeaseTime = uint32(c.lease_time)
 	r.LastChangeDate = int64(c.last_change_date)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ObtainLeaseResponse) newC(a *arena) unsafe.Pointer {
@@ -4973,12 +5016,13 @@ func (r *PingResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_ping_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *PingResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_ping_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*PingResponse) newC(a *arena) unsafe.Pointer {
@@ -5121,6 +5165,7 @@ func (r *PKCS11Response) toC(a *arena) unsafe.Pointer {
 	c.return_code = C.uint32_t(r.ReturnCode)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -5131,7 +5176,7 @@ func (r *PKCS11Response) fromC(p unsafe.Pointer) {
 	r.CorrelationValue = getBytes(c.correlation_value)
 	r.OutputParameters = Secret(getBytes(c.output_parameters))
 	r.ReturnCode = uint32(c.return_code)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*PKCS11Response) newC(a *arena) unsafe.Pointer {
@@ -5215,13 +5260,14 @@ func (r *PollResponse) toC(a *arena) unsafe.Pointer {
 	c.fields = a.items(r.Fields)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *PollResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_poll_response)(p)
 	r.Fields = getItems(c.fields)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*PollResponse) newC(a *arena) unsafe.Pointer {
@@ -5305,13 +5351,14 @@ func (r *ProcessResponse) toC(a *arena) unsafe.Pointer {
 	c.asynchronous_correlation_value = a.bytes(r.AsynchronousCorrelationValue)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ProcessResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_process_response)(p)
 	r.AsynchronousCorrelationValue = getBytes(c.asynchronous_correlation_value)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ProcessResponse) newC(a *arena) unsafe.Pointer {
@@ -5414,12 +5461,13 @@ func (r *PutResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_put_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *PutResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_put_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*PutResponse) newC(a *arena) unsafe.Pointer {
@@ -5584,6 +5632,7 @@ func (r *QueryResponse) toC(a *arena) unsafe.Pointer {
 	c.credential_information = a.item(r.CredentialInformation)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -5604,7 +5653,7 @@ func (r *QueryResponse) fromC(p unsafe.Pointer) {
 	r.DefaultsInformation = getItem(c.defaults_information)
 	r.ProtectionStorageMasks = getU32List[ProtectionStorageMask](c.protection_storage_masks)
 	r.CredentialInformation = getItem(c.credential_information)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*QueryResponse) newC(a *arena) unsafe.Pointer {
@@ -5703,13 +5752,14 @@ func (r *QueryAsynchronousRequestsResponse) toC(a *arena) unsafe.Pointer {
 	c.asynchronous_requests = a.items(r.AsynchronousRequests)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *QueryAsynchronousRequestsResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_query_asynchronous_requests_response)(p)
 	r.AsynchronousRequests = getItems(c.asynchronous_requests)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*QueryAsynchronousRequestsResponse) newC(a *arena) unsafe.Pointer {
@@ -5843,13 +5893,14 @@ func (r *ReCertifyResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ReCertifyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_re_certify_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ReCertifyResponse) newC(a *arena) unsafe.Pointer {
@@ -5962,13 +6013,14 @@ func (r *ReKeyResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ReKeyResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_re_key_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ReKeyResponse) newC(a *arena) unsafe.Pointer {
@@ -6111,6 +6163,7 @@ func (r *ReKeyKeyPairResponse) toC(a *arena) unsafe.Pointer {
 	c.public_key_unique_identifier = a.id(r.PublicKeyUniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -6118,7 +6171,7 @@ func (r *ReKeyKeyPairResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_re_key_key_pair_response)(p)
 	r.PrivateKeyUniqueIdentifier = getID(c.private_key_unique_identifier)
 	r.PublicKeyUniqueIdentifier = getID(c.public_key_unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ReKeyKeyPairResponse) newC(a *arena) unsafe.Pointer {
@@ -6209,13 +6262,14 @@ func (r *ReProvisionResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ReProvisionResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_re_provision_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ReProvisionResponse) newC(a *arena) unsafe.Pointer {
@@ -6299,13 +6353,14 @@ func (r *RecoverResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *RecoverResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_recover_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*RecoverResponse) newC(a *arena) unsafe.Pointer {
@@ -6406,13 +6461,14 @@ func (r *RegisterResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *RegisterResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_register_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*RegisterResponse) newC(a *arena) unsafe.Pointer {
@@ -6519,13 +6575,14 @@ func (r *RevokeResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *RevokeResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_revoke_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*RevokeResponse) newC(a *arena) unsafe.Pointer {
@@ -6607,13 +6664,14 @@ func (r *RNGRetrieveResponse) toC(a *arena) unsafe.Pointer {
 	c.data = a.bytes(r.Data)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *RNGRetrieveResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_rng_retrieve_response)(p)
 	r.Data = Secret(getBytes(c.data))
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*RNGRetrieveResponse) newC(a *arena) unsafe.Pointer {
@@ -6696,13 +6754,14 @@ func (r *RNGSeedResponse) toC(a *arena) unsafe.Pointer {
 	c.data_length = C.int32_t(r.DataLength)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *RNGSeedResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_rng_seed_response)(p)
 	r.DataLength = int32(c.data_length)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*RNGSeedResponse) newC(a *arena) unsafe.Pointer {
@@ -6792,13 +6851,14 @@ func (r *SetAttributeResponse) toC(a *arena) unsafe.Pointer {
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *SetAttributeResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_set_attribute_response)(p)
 	r.UniqueIdentifier = getID(c.unique_identifier)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*SetAttributeResponse) newC(a *arena) unsafe.Pointer {
@@ -6877,12 +6937,13 @@ func (r *SetConstraintsResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_set_constraints_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *SetConstraintsResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_set_constraints_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*SetConstraintsResponse) newC(a *arena) unsafe.Pointer {
@@ -6962,12 +7023,13 @@ func (r *SetDefaultsResponse) toC(a *arena) unsafe.Pointer {
 	c.size = C.sizeof_kmip_set_defaults_response
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *SetDefaultsResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_set_defaults_response)(p)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*SetDefaultsResponse) newC(a *arena) unsafe.Pointer {
@@ -7049,13 +7111,14 @@ func (r *SetEndpointRoleResponse) toC(a *arena) unsafe.Pointer {
 	c.endpoint_role = C.uint32_t(r.EndpointRole)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *SetEndpointRoleResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_set_endpoint_role_response)(p)
 	r.EndpointRole = EndpointRole(c.endpoint_role)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*SetEndpointRoleResponse) newC(a *arena) unsafe.Pointer {
@@ -7211,6 +7274,7 @@ func (r *SignResponse) toC(a *arena) unsafe.Pointer {
 	c.correlation_value = a.bytes(r.CorrelationValue)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -7219,7 +7283,7 @@ func (r *SignResponse) fromC(p unsafe.Pointer) {
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.SignatureData = getBytes(c.signature_data)
 	r.CorrelationValue = getBytes(c.correlation_value)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*SignResponse) newC(a *arena) unsafe.Pointer {
@@ -7387,6 +7451,7 @@ func (r *SignatureVerifyResponse) toC(a *arena) unsafe.Pointer {
 	c.correlation_value = a.bytes(r.CorrelationValue)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
@@ -7396,7 +7461,7 @@ func (r *SignatureVerifyResponse) fromC(p unsafe.Pointer) {
 	r.ValidityIndicator = ValidityIndicator(c.validity_indicator)
 	r.Data = Secret(getBytes(c.data))
 	r.CorrelationValue = getBytes(c.correlation_value)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*SignatureVerifyResponse) newC(a *arena) unsafe.Pointer {
@@ -7501,13 +7566,14 @@ func (r *ValidateResponse) toC(a *arena) unsafe.Pointer {
 	c.validity_indicator = C.uint32_t(r.ValidityIndicator)
 	c.extensions = a.items(r.Extensions)
 	c.unread_attributes = a.items(r.UnreadAttributes)
+	c.message_extensions = a.messageExtensions(r.MessageExtensions, "MessageExtensions")
 	return unsafe.Pointer(c)
 }
 
 func (r *ValidateResponse) fromC(p unsafe.Pointer) {
 	c := (*C.kmip_validate_response)(p)
 	r.ValidityIndicator = ValidityIndicator(c.validity_indicator)
-	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)
+	r.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)
 }
 
 func (*ValidateResponse) newC(a *arena) unsafe.Pointer {

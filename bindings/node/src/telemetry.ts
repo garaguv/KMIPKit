@@ -19,6 +19,7 @@ import { metrics, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 
 import { EventKind, Status } from './constants.ts';
 import { constantName } from './errors.ts';
+import { libraryVersion } from './item.ts';
 import { LibraryError } from './native.ts';
 import type { Event, Trace } from './options.ts';
 import type { AsyncPool, Pool } from './pool.ts';
@@ -50,10 +51,17 @@ export class Telemetry {
   #pools: { name: string; pool: WeakRef<Pool | AsyncPool> }[] = [];
   #observing = false;
 
-  /** The instruments, made with the given providers or the global ones. */
+  /** The instruments, made with the given providers or the global ones. Their meter and their tracer
+   * have the version of the library. */
   constructor(providers: { meterProvider?: MeterProvider; tracerProvider?: TracerProvider } = {}) {
-    this.#meter = (providers.meterProvider ?? metrics.getMeterProvider()).getMeter(SCOPE);
-    this.#tracer = (providers.tracerProvider ?? trace.getTracerProvider()).getTracer(SCOPE);
+    this.#meter = (providers.meterProvider ?? metrics.getMeterProvider()).getMeter(
+      SCOPE,
+      libraryVersion(),
+    );
+    this.#tracer = (providers.tracerProvider ?? trace.getTracerProvider()).getTracer(
+      SCOPE,
+      libraryVersion(),
+    );
     this.#calls = this.#meter.createHistogram('rpc.client.call.duration', {
       unit: 's',
       description: 'How long each KMIP call took, retries included.',
@@ -95,9 +103,8 @@ export class Telemetry {
 
   /** Reports the connections of `pool` while it is alive and open, as `kmip.client.connection.count`
    * (`used` and `idle`) and `kmip.client.connection.max`, with `kmip.pool.name`. The gauges do not keep
-   * the pool alive. A kmipkit_c older than 1.2.0 does not say how many are used: the others are
-   * reported. A pool is reported once: observed again, under its last name. Returns the function that
-   * stops the reports. */
+   * the pool alive. A pool is reported once: observed again, under its last name. Returns the
+   * function that stops the reports. */
   observePool(name: string, pool: Pool | AsyncPool): () => void {
     if (!this.#observing) {
       this.#makeGauges();
@@ -152,7 +159,6 @@ export class Telemetry {
       try {
         used = alive.inUse;
       } catch (error) {
-        // A kmipkit_c older than 1.2.0.
         if (!(error instanceof LibraryError)) throw error;
       }
       report(name, { used, idle: alive.idle, most: alive.size });

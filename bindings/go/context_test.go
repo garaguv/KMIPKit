@@ -90,9 +90,9 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 	client := s.connect(t, options)
 	view := client.WithContext(task("view"))
 	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
-	batch := func() *kmipkit.Batch {
-		b := &kmipkit.Batch{}
-		b.Add(query, nil)
+	batch := func(client *kmipkit.Client) *kmipkit.Batch {
+		b := client.NewBatch()
+		added(b.Add(query, nil))
 		return b
 	}
 	raw := func(client *kmipkit.Client, ctx context.Context) error {
@@ -104,7 +104,7 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 		return err
 	}
 	together := func(client *kmipkit.Client, ctx context.Context) error {
-		_, err := client.SendBatch(ctx, batch())
+		_, err := client.SendBatch(ctx, batch(client))
 		return err
 	}
 	retired := func(client *kmipkit.Client, ctx context.Context) error {
@@ -146,6 +146,8 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 	expect(t, len(events.taken()) == 0, "nothing sent")
 	expect(t, of.Send(task("given"), query, nil) == nil, "the one given wins")
 	events.all(t, "ended view", "given")
+	expect(t, together(of, task("given")) == nil, "a batch made by it too")
+	events.all(t, "batch of an ended view", "given")
 
 	// Many goroutines, each with its view of the one client.
 	var wait sync.WaitGroup
@@ -197,17 +199,17 @@ func TestTheCallsOfWhatTakesAClientHaveItsContext(t *testing.T) {
 	expect(t, signer.SetTrace(events.trace) == nil, "trace")
 	private, public := signingPair(t, signer, kmipkit.CryptographicAlgorithmEC, 256)
 	events.taken()
-	key, err := kmipkit.ReadJWSKey(signer.WithContext(view), public, "")
+	key, err := kmipkit.ReadJWSKey(signer.WithContext(view), kmipkit.TextID(public), "")
 	expect(t, err == nil, "read")
 	events.all(t, "read a key of JWS", "view")
-	_, err = key.Sign(signer.WithContext(view), private, []byte("a.b"))
+	_, err = key.Sign(signer.WithContext(view), kmipkit.TextID(private), []byte("a.b"))
 	expect(t, err == nil, "sign")
 	events.all(t, "sign a JWS", "view")
 
 	w, port, cloud := wrappingServer(t, "well")
 	wrapper, wrapped := wrappingClient(t, w, port)
 	expect(t, wrapper.SetTrace(events.trace) == nil, "trace")
-	_, err = kmipkit.BYOKWrap(wrapper.WithContext(view), wrapped, kmipkit.CloudAWS, cloud, "")
+	_, err = kmipkit.BYOKWrap(wrapper.WithContext(view), kmipkit.TextID(wrapped), kmipkit.CloudAWS, cloud, "")
 	expect(t, err == nil, "wrap")
 	events.all(t, "wrap for a cloud", "view")
 
@@ -220,7 +222,8 @@ func TestTheCallsOfWhatTakesAClientHaveItsContext(t *testing.T) {
 		{source.WithContext(view), target.WithContext(task("other"))},
 	} {
 		_, err = kmipkit.Transfer(of[0], of[1], "old", filepath.Join(t.TempDir(), "journal"), &kmipkit.TransferOptions{
-			WrappingKeyInSource: "kek-source", WrappingKeyInTarget: "kek-target", DryRun: true})
+			Everything:          true,
+			WrappingKeyInSource: kmipkit.TextID("kek-source"), WrappingKeyInTarget: kmipkit.TextID("kek-target"), DryRun: true})
 		expect(t, err == nil, fmt.Sprint("transfer: ", err))
 		events.all(t, fmt.Sprint("transfer ", i), "view")
 	}
@@ -284,7 +287,7 @@ func TestTheCallsOfASigningKeyHaveItsContext(t *testing.T) {
 	private, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmEC, 256)
 	events.taken()
 	reading, cancel := context.WithCancel(task("read"))
-	key, err := kmipkit.ReadSigningKey(pool.WithContext(reading), private, public)
+	key, err := kmipkit.ReadSigningKey(pool.WithContext(reading), kmipkit.TextID(private), kmipkit.TextID(public))
 	if err != nil {
 		t.Fatal(err)
 	}

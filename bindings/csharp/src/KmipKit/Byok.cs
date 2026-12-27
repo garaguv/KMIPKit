@@ -23,7 +23,6 @@ public enum Cloud : uint
 /// </summary>
 /// <remarks>
 /// docs/byok.md has the commands of each cloud before and after, what a KMS has to support, and what does not work.
-/// It throws <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
 /// </remarks>
 public static unsafe class Byok
 {
@@ -44,11 +43,10 @@ public static unsafe class Byok
     /// <param name="kekId">The identifier of that key in Azure (<c>kid</c>), with its version; null for the
     /// others.</param>
     public static byte[] Wrap(
-        Client client, string key, Cloud cloud, ReadOnlySpan<byte> wrappingKey, string? kekId = null)
+        Client client, Id key, Cloud cloud, ReadOnlySpan<byte> wrappingKey, string? kekId = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(key);
-        Library.Require("kmip_byok_wrap", "kmipkit_c 1.3.0");
         fixed (byte* pinned = wrappingKey)
         {
             nint bytes = (nint)pinned;
@@ -59,7 +57,7 @@ public static unsafe class Byok
                 nint error = arena.AllocPointer();
                 KmipBuffer* buffer = arena.AllocBuffer();
                 KmipException.Check(
-                    Native.kmip_byok_wrap(handle, arena.WriteText(key, "key"), (uint)cloud, bytes, length,
+                    Native.kmip_byok_wrap(handle, arena.IdPointer(key, "key"), (uint)cloud, bytes, length,
                         arena.WriteText(kekId, "kekId"), (nint)buffer, error),
                     error);
                 return Envelope.TakeBuffer(buffer, wipe: false);

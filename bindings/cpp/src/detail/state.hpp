@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <list>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -11,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "kmipkit/batch.hpp"
 #include "kmipkit/errors.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/request_hook.hpp"
@@ -80,6 +82,7 @@ struct ClientState {
     static constexpr const char* kName = "Client";
     std::mutex mutex;
     std::atomic<kmip_client*> handle{nullptr};
+    std::uint32_t version{0}; // told after it is closed, too
     std::shared_ptr<PoolState> pool; // of a lent client: freed after it
     TraceCallback trace;
     RequestHook hook;
@@ -95,6 +98,8 @@ struct ConnectionState {
     std::atomic<kmip_connection*> handle{nullptr};
     /// Had by whoever frees the handle, or ends a call that has `mutex`.
     std::mutex freeing;
+    /// Closed by a function of the handler: `serve` frees the handle when it ends.
+    std::atomic<bool> closing{false};
     /// Read once, when it is accepted: `serve` has `mutex` for as long as it lasts.
     std::string peer;
     std::vector<std::uint8_t> peer_certificate;
@@ -158,6 +163,9 @@ struct PoolState : SharedState<kmip_pool> {
 };
 
 struct ListenerState : SharedState<kmip_listener> {
+    std::uint16_t port{0};
+    std::string address; // told after it is closed, too
+
     ~ListenerState() noexcept { kmip_listener_free(handle); }
 };
 
@@ -169,7 +177,9 @@ struct ListenerState : SharedState<kmip_listener> {
 /// with: one that was replaced goes with the last request that could call it.
 template <typename Function>
 struct Replaceable {
-    explicit Replaceable(Function given) : function(std::move(given)) {}
+    explicit Replaceable(Function given)
+        : function(std::make_shared<const Function>(std::move(given))) {}
+    explicit Replaceable(std::shared_ptr<const Function> given) : function(std::move(given)) {}
     Replaceable(const Replaceable&) = delete;
     Replaceable& operator=(const Replaceable&) = delete;
 
@@ -188,9 +198,27 @@ struct Replaceable {
         }
     }
 
-    const Function function;
+    /// What C calls; never null.
+    const std::shared_ptr<const Function> function;
     std::shared_ptr<Replaceable> next;
+    /// In a client taken from a pool, the others of the pool that its connection may have.
+    std::vector<std::shared_ptr<const Function>> others;
 };
+
+/// What a client has that was asked for when the pool had `first`: the last of those that replaced
+/// it until now, and not what holds those set later. With the lock of the functions of the pool.
+template <typename Function>
+[[nodiscard]] std::shared_ptr<Replaceable<Function>> lent(
+    const std::shared_ptr<Replaceable<Function>>& first) {
+    std::vector<std::shared_ptr<const Function>> others;
+    const auto* last = first.get();
+    for (; last->next; last = last->next.get()) {
+        others.push_back(last->function);
+    }
+    auto mine = std::make_shared<Replaceable<Function>>(last->function);
+    mine->others = std::move(others);
+    return mine;
+}
 
 /// What the program gave to `set_trace_context`, or null.
 [[nodiscard]] std::shared_ptr<const TraceContext> trace_context_now();
@@ -224,6 +252,26 @@ struct AsyncPoolState : SharedState<kmip_async_pool> {
     std::unique_ptr<AsyncTransport> transport;
     std::mutex functions_mutex;
     PoolFunctions functions;
+    /// The pool C cancels the requests of this one in: itself, or the one a client was taken from.
+    const kmip_async_pool* requests{nullptr};
+    std::uint32_t version{0}; // told after it is closed, too
+    std::mutex lent_mutex;
+    std::vector<std::weak_ptr<AsyncPoolState>> lent;
+
+    // Of a client taken from a pool (`AsyncClient`): `handle` is the pool of one connection that
+    // it is, and goes with `client`.
+    std::shared_ptr<AsyncPoolState> from; // freed after it
+    kmip_async_client* client{nullptr};
+    void (*free_client)(kmip_async_client*){nullptr};
+
+    /// Frees what `handle` was; not with a lock held, for a pool waits for its answers.
+    void free(kmip_async_pool* had) noexcept {
+        if (from) {
+            free_client(std::exchange(client, nullptr));
+        } else {
+            kmip_async_pool_free(had);
+        }
+    }
 
     /// Those a request made now may call: it keeps them until it ends.
     [[nodiscard]] PoolFunctions functions_now() {
@@ -231,7 +279,7 @@ struct AsyncPoolState : SharedState<kmip_async_pool> {
         return functions;
     }
 
-    ~AsyncPoolState() noexcept { kmip_async_pool_free(handle); }
+    ~AsyncPoolState() noexcept { free(handle); }
 };
 #else
 struct AsyncPoolState {};
@@ -261,6 +309,23 @@ private:
     Inside inside_;
     std::shared_lock<std::shared_mutex> lock_;
     decltype(State::handle) handle_{nullptr};
+};
+
+/// What a batch is: its handle in C, and how to read the answer to each of its requests.
+struct BatchState {
+    BatchState() = default;
+    BatchState(const BatchState&) = delete;
+    BatchState& operator=(const BatchState&) = delete;
+    ~BatchState() noexcept;
+
+    kmip_batch* handle{nullptr};
+    std::uint64_t number{0}; // which batch of the process it is, in its receipts and its results
+    std::shared_ptr<ClientState> client;
+    std::shared_ptr<AsyncPoolState> pool;
+    /// Of each request, what C gave for it and what reads its response. A list, for one made
+    /// before C has the request can be put here after with nothing that fails.
+    std::list<std::pair<std::size_t, Batch::Extractor>> requests;
+    bool keep_payloads{false};
 };
 
 } // namespace kmipkit::detail

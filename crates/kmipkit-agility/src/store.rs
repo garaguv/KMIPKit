@@ -2,9 +2,11 @@
 //! the background (decision 0036, point 4): the set of policies a program
 //! applies, every one at once (decision 0037).
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
@@ -16,6 +18,7 @@ use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::LocateResponse;
 use kmipkit::spec::{ObjectType, ResultReason, Tag};
 use kmipkit::{Client, Error};
+use openssl::hash::{MessageDigest, hash};
 
 use crate::check::Checks;
 use crate::policy::{Policy, PolicyError, combine};
@@ -111,6 +114,16 @@ impl Source {
         })
     }
 
+    /// Closes the connection kept between two reads. One that is reading now is
+    /// not waited for: [`Shared::refresh`] closes it.
+    fn disconnect(&self) {
+        if let Kind::Kmip { client, .. } = &self.0
+            && let Ok(mut client) = client.try_lock()
+        {
+            *client = None;
+        }
+    }
+
     /// How to connect to the server that pushes policies, if the source
     /// is a central server.
     fn listened(&self) -> Option<Connect> {
@@ -158,7 +171,7 @@ impl Source {
                         ))
                     } else {
                         let file = files.pop().expect("one");
-                        let fingerprint = hex(&openssl::sha::sha256(&file.bytes));
+                        let fingerprint = hex(&sha256(&file.bytes)?);
                         if held_of(&name).contains(&fingerprint) {
                             Ok(Fetched::Held(fingerprint))
                         } else {
@@ -370,7 +383,9 @@ fn from_kmip(client: &mut Client, name: &str, held: &[String]) -> Result<Fetched
             "the object named {name:?} is over {MAX_BYTES} bytes"
         )));
     }
-    let fingerprint = kept.unwrap_or_else(|| value_fingerprint(&id.to_string(), bytes));
+    let fingerprint = kept
+        .map_or_else(|| value_fingerprint(&id.to_string(), bytes), Ok)
+        .map_err(Failed::Answer)?;
     if held.contains(&fingerprint) {
         return Ok(Fetched::Held(fingerprint));
     }
@@ -399,8 +414,19 @@ pub(crate) fn kept_fingerprint(id: &str, attributes: &[Attribute]) -> Option<Str
 
 /// The fingerprint of the object `id` from its value, when its attributes
 /// give none.
-pub(crate) fn value_fingerprint(id: &str, bytes: &[u8]) -> String {
-    format!("{id} {}", hex(&openssl::sha::sha256(bytes)))
+pub(crate) fn value_fingerprint(id: &str, bytes: &[u8]) -> Result<String, String> {
+    Ok(format!("{id} {}", hex(&sha256(bytes)?)))
+}
+
+/// What tells one text from another. Not `openssl::sha::sha256`, which does
+/// not say when OpenSSL fails: a new version would pass for the old one.
+/// What a failure of [`sha256`] says, which is not of the bytes.
+pub(crate) const NO_DIGEST: &str = "OpenSSL cannot make a SHA-256";
+
+pub(crate) fn sha256(bytes: &[u8]) -> Result<[u8; 32], String> {
+    let digest =
+        hash(MessageDigest::sha256(), bytes).map_err(|error| format!("{NO_DIGEST}: {error}"))?;
+    Ok(std::array::from_fn(|at| digest[at]))
 }
 
 pub(crate) fn hex(bytes: &[u8]) -> String {
@@ -613,7 +639,7 @@ pub(crate) enum Pushed {
     Invalid(String),
     /// Nobody can say whether it is new or was taken away: the source cannot
     /// be read, for the reason given. Nothing is remembered of it.
-    Unread(String),
+    Unread,
 }
 
 pub(crate) struct Shared {
@@ -631,6 +657,14 @@ pub(crate) struct Shared {
     listener: Mutex<Option<Listener>>,
     /// The connections that may be checked, and the last check.
     pub(crate) checks: Mutex<Checks>,
+    /// Nothing of a central server is taken any more.
+    pub(crate) closed: AtomicBool,
+}
+
+thread_local! {
+    /// Whether this thread is in a listener of changes: what ends a store
+    /// waits for nothing there, since another thread may be waiting for it.
+    static TELLING: Cell<bool> = const { Cell::new(false) };
 }
 
 pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -638,10 +672,6 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
-}
-
-fn sha256(text: &str) -> String {
-    hex(&openssl::sha::sha256(text.as_bytes()))
 }
 
 /// The most bytes read of a file of serials.
@@ -702,13 +732,13 @@ fn invalid(message: String) -> PolicyError {
 impl Shared {
     /// What identifies the text of a version: with signatures, the part
     /// signed, so that the same policy signed again is not a new version.
-    fn content(&self, text: &str) -> String {
+    fn content(&self, text: &str) -> Result<String, String> {
         let signed = if self.trusted.is_empty() {
             None
         } else {
             crate::signature::split(text).map(|(body, _)| body)
         };
-        sha256(signed.unwrap_or(text))
+        Ok(hex(&sha256(signed.unwrap_or(text).as_bytes())?))
     }
 
     /// The policy in `text`, given as `name`, if it can be put in the set as
@@ -960,7 +990,10 @@ impl Shared {
                 None
             }
             Ok(Fetched::New(fingerprint, text)) => {
-                let content = self.content(&text);
+                let content = match self.content(&text) {
+                    Ok(content) => content,
+                    Err(why) => return self.apply(set, name, Err(why)),
+                };
                 // The same text is not a new version, if its signature is
                 // good: one stripped or forged is checked as any other.
                 if let Some(member) = set.members.iter_mut().find(|member| member.name == name)
@@ -1064,7 +1097,7 @@ impl Shared {
                 let together: Vec<_> = waiting
                     .into_iter()
                     .filter_map(|(name, fingerprint, text)| {
-                        let content = self.content(&text);
+                        let content = self.content(&text).ok()?;
                         let policy = self.version(set, &name, &text, &content).ok()?;
                         Some((policy, content, fingerprint))
                     })
@@ -1146,7 +1179,7 @@ impl Shared {
             for (name, result) in listing.policies {
                 match result.map_err(StoreError::Unavailable)? {
                     Fetched::New(fingerprint, text) => {
-                        let content = self.content(&text);
+                        let content = self.content(&text).map_err(StoreError::Unavailable)?;
                         let policy = self
                             .version(set, &name, &text, &content)
                             .map_err(StoreError::Invalid)?;
@@ -1335,8 +1368,9 @@ impl Shared {
         set.member(name)
             .filter(|member| !member.policy.deprecated())?;
         match &set.unavailable {
-            Some(why) => Some(format!(
-                "the policy {name:?} is kept: the policies cannot be had ({why}); those in force stay"
+            // Why is the program's alone, as in `check::told`: its logs have it.
+            Some(_) => Some(format!(
+                "the policy {name:?} is kept: the policies cannot be had; those in force stay"
             )),
             // Still given: nothing to keep.
             None if set.given.iter().any(|given| given == name) => None,
@@ -1376,7 +1410,7 @@ impl Shared {
             set = lock(&self.set);
             if not_given(&set) {
                 return match &set.unavailable {
-                    Some(why) => Err(Pushed::Unread(why.clone())),
+                    Some(_) => Err(Pushed::Unread),
                     None => Ok(()),
                 };
             }
@@ -1406,8 +1440,17 @@ impl Shared {
             self.refresh();
             return Ok(());
         }
+        if self.closed.load(Ordering::SeqCst) {
+            return Err(Pushed::Invalid("the store was closed".into()));
+        }
         let before = set.before();
         let change = self.apply(&mut set, name, Ok(Fetched::New(fingerprint, text)));
+        // Refused for a reason said before, which is told once and is one still.
+        if change.is_none()
+            && let Some((_, why)) = set.reported.get(name)
+        {
+            return Err(Pushed::Invalid(why.clone()));
+        }
         let mut changes: Vec<Change> = change.into_iter().collect();
         if !changes.is_empty() {
             self.retry(&mut set, &mut changes);
@@ -1441,6 +1484,11 @@ impl Shared {
         let listing = self.source.fetch(&held);
         let changes = {
             let mut set = lock(&self.set);
+            // Closed while it was read: the guards keep what they have.
+            if self.closed.load(Ordering::SeqCst) {
+                self.source.disconnect();
+                return Vec::new();
+            }
             self.update(&mut set, listing, false).unwrap_or_default()
         };
         drop(reading);
@@ -1469,10 +1517,13 @@ impl Shared {
                     log::warn!(target: LOG_TARGET, "{line}")
                 }
             }
-            if let Some(listener) = &listener
-                && std::panic::catch_unwind(AssertUnwindSafe(|| listener(change))).is_err()
-            {
-                log::error!(target: LOG_TARGET, "a listener of changes failed; the store goes on");
+            if let Some(listener) = &listener {
+                let outer = TELLING.replace(true);
+                let told = std::panic::catch_unwind(AssertUnwindSafe(|| listener(change)));
+                TELLING.set(outer);
+                if told.is_err() {
+                    log::error!(target: LOG_TARGET, "a listener of changes failed; the store goes on");
+                }
             }
         }
     }
@@ -1589,6 +1640,7 @@ impl StoreBuilder {
             reading: Mutex::new(()),
             listener: Mutex::new(None),
             checks: Mutex::default(),
+            closed: AtomicBool::new(false),
         });
         let (stop, thread) = match self.every {
             None => (None, None),
@@ -1613,11 +1665,15 @@ impl StoreBuilder {
             }
         };
         Store {
+            running: Arc::new(Running {
+                shared: Arc::clone(&shared),
+                stop: Mutex::new(stop),
+                thread: Mutex::new(thread),
+                channel: Mutex::new(None),
+            }),
             shared,
-            stop,
-            thread,
+            refreshes: self.every.is_some(),
             listened: listened.map(|connect| (connect, self.reconnect)),
-            channel: Mutex::new(None),
         }
     }
 }
@@ -1628,28 +1684,67 @@ impl StoreBuilder {
 /// clone it: each call of [`Store::guard`] makes a guard of its own, which
 /// the store keeps up to date as long as the program holds it.
 ///
-/// Dropping the store stops its thread, once a refresh in progress ends;
-/// its guards keep the policy they have, and a guard refusing for want of a
-/// policy ([`WhenUnavailable::Refuse`]) goes on refusing. The connection to
-/// a [`Source::central`] is not waited for: from then on it refuses what
-/// the server sends, and closes at the server's next request or when its
-/// wait for one ends.
+/// A store that is dropped while one of its guards, a clone of it or its hook is
+/// in use goes on keeping them up to date, and ends with the last of them;
+/// [`close`](Store::close) ends it at once. A listener ([`Store::on_change`]) that
+/// has a guard of its own store is one of those that use it.
 pub struct Store {
     pub(crate) shared: Arc<Shared>,
-    stop: Option<Sender<()>>,
-    thread: Option<JoinHandle<()>>,
+    running: Arc<Running>,
+    refreshes: bool,
     /// How to connect to a central server, to listen once the first guard
     /// has read the policies.
     listened: Option<(Connect, (Duration, Duration))>,
+}
+
+/// What keeps a store up to date, until it is closed or nobody has it: the
+/// store, and each of its guards.
+pub(crate) struct Running {
+    shared: Arc<Shared>,
+    stop: Mutex<Option<Sender<()>>>,
+    thread: Mutex<Option<JoinHandle<()>>>,
     /// Stops the thread of the connection to a central server.
     channel: Mutex<Option<Sender<()>>>,
+}
+
+impl Running {
+    fn end(&self) {
+        {
+            // Not while a refresh puts in force what it read, nor before it looks.
+            let _set = lock(&self.shared.set);
+            self.shared.closed.store(true, Ordering::SeqCst);
+        }
+        // The thread of a central server's connection is not waited for: it
+        // may be waiting for the server, and it ends by itself.
+        drop(lock(&self.channel).take());
+        drop(lock(&self.stop).take());
+        let thread = lock(&self.thread).take();
+        if let Some(thread) = thread
+            // From a listener, or on the thread itself, which ends after this
+            // refresh.
+            && !TELLING.get()
+            && thread.thread().id() != std::thread::current().id()
+        {
+            let _ = thread.join();
+        }
+        // Its guards may hold the rest for long: neither the connection nor the
+        // listener, which may have one of them.
+        self.shared.source.disconnect();
+        let _listener = lock(&self.shared.listener).take();
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.end();
+    }
 }
 
 impl std::fmt::Debug for Store {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Store")
             .field("source", &self.shared.source)
-            .field("refreshes", &self.thread.is_some())
+            .field("refreshes", &self.refreshes)
             .finish_non_exhaustive()
     }
 }
@@ -1708,19 +1803,21 @@ impl Store {
             let combined = set.combined.clone().unwrap_or_else(|| {
                 Arc::new(combine(&[], self.shared.floor.as_ref()).expect("no recipe to check"))
             });
-            let guard = Guard::with_set(set.in_force.clone(), combined, set.deprecated(), mode);
+            let mut guard = Guard::with_set(set.in_force.clone(), combined, set.deprecated(), mode);
             if let (Some(why), WhenUnavailable::Refuse) =
                 (&set.unavailable, self.shared.when_unavailable)
             {
                 guard.set_unavailable(why.clone());
             }
             set.guards.push(guard.clone());
+            // Not in the store's own copy, which would keep it for ever.
+            guard.store = Some(Arc::clone(&self.running));
             guard
         };
         drop(reading);
         self.shared.tell(&changes);
         if first && let Some((connect, reconnect)) = &self.listened {
-            *lock(&self.channel) = Some(crate::channel::start(
+            *lock(&self.running.channel) = Some(crate::channel::start(
                 Arc::downgrade(&self.shared),
                 Arc::clone(connect),
                 *reconnect,
@@ -1761,6 +1858,12 @@ impl Store {
         *lock(&self.shared.listener) = Some(Arc::new(listener));
     }
 
+    /// Takes away the listener of [`on_change`](Store::on_change), if there is
+    /// one. The log line stays.
+    pub fn clear_listener(&self) {
+        *lock(&self.shared.listener) = None;
+    }
+
     /// Lets a central server ask whether the KMS of `connect` can make the
     /// keys of a policy ([`CentralServer::check`](crate::CentralServer::check)):
     /// `connect` is called for each check, on a thread of its own, and only a
@@ -1776,21 +1879,16 @@ impl Store {
     ) {
         lock(&self.shared.checks).register(name.into(), Arc::new(connect));
     }
-}
 
-impl Drop for Store {
-    fn drop(&mut self) {
-        // The thread of a central server's connection is not waited for: it
-        // may be waiting for the server, and it ends by itself.
-        drop(lock(&self.channel).take());
-        drop(self.stop.take());
-        if let Some(thread) = self.thread.take()
-            // The store dropped by its own listener, on its own thread: the
-            // thread ends by itself after this refresh.
-            && thread.thread().id() != std::thread::current().id()
-        {
-            let _ = thread.join();
-        }
+    /// Ends the store although its guards are in use: its thread stops, once a
+    /// refresh in progress ends (from a listener of changes, its own too,
+    /// that is not waited for), and its guards keep the policies they have; one that
+    /// refuses for want of a policy ([`WhenUnavailable::Refuse`]) goes on
+    /// refusing. The connection to a [`Source::central`] is not waited for: from
+    /// then on it refuses what the server sends, and closes at the server's
+    /// next request or when its wait for one ends.
+    pub fn close(self) {
+        self.running.end();
     }
 }
 
@@ -1875,9 +1973,15 @@ mod tests {
                 .pushed("payments", "1".into(), text("payments"))
         };
         for _ in 0..2 {
-            assert!(matches!(push(), Err(Pushed::Unread(_))));
+            assert!(matches!(push(), Err(Pushed::Unread)));
             assert_eq!(guard.policies().len(), 1);
         }
+        // What a central server is told does not say why: here, the folder.
+        let kept = store.shared.keeps("base-1").unwrap();
+        assert!(
+            kept.contains("cannot be had") && !kept.contains("kmipkit-unread"),
+            "{kept}"
+        );
         // Read again, it says so; and given again, the same push is taken.
         std::fs::rename(&away, &folder).unwrap();
         assert!(push().is_ok());

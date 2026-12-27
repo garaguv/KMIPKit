@@ -40,11 +40,13 @@ import io.github.kmipkit.spec.ValidityIndicator;
 import io.github.kmipkit.spec.WrappingMethod;
 import io.github.kmipkit.vendors.Cosmian;
 import io.github.kmipkit.verify.Area;
+import io.github.kmipkit.verify.Catalogue;
 import io.github.kmipkit.verify.Der;
 import io.github.kmipkit.verify.Ec;
 import io.github.kmipkit.verify.Fail;
 import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
+import io.github.kmipkit.verify.Outcome;
 import io.github.kmipkit.verify.Session;
 import java.math.BigInteger;
 import java.security.KeyPair;
@@ -205,13 +207,45 @@ public final class Algorithms {
     }
 
     /**
+     * The SubjectPublicKeyInfo of a public key that came as its bytes: one of RFC 8410 by the algorithm its key
+     * block says, since one of SLH-DSA has as many, and a post-quantum one by how many there are.
+     */
+    public static byte[] publicKeyInfo(int said, byte[] raw) throws Fail {
+        String edwards = said == CryptographicAlgorithm.ED25519 && raw.length == 32 ? "302A300506032B6570032100"
+            : said == CryptographicAlgorithm.ED448 && raw.length == 57 ? "3043300506032B6571033A00"
+            : said == CryptographicAlgorithm.ECDH && raw.length == 32 ? "302A300506032B656E032100"
+            : said == CryptographicAlgorithm.ECDH && raw.length == 56 ? "3042300506032B656F033900" : null;
+        if (edwards != null) {
+            return HexFormat.of().parseHex(edwards + HexFormat.of().formatHex(raw));
+        }
+        int algorithm = switch (raw.length) {
+            case 800 -> CryptographicAlgorithm.ML_KEM_512;
+            case 1184 -> CryptographicAlgorithm.ML_KEM_768;
+            case 1568 -> CryptographicAlgorithm.ML_KEM_1024;
+            case 1312 -> CryptographicAlgorithm.ML_DSA_44;
+            case 1952 -> CryptographicAlgorithm.ML_DSA_65;
+            case 2592 -> CryptographicAlgorithm.ML_DSA_87;
+            case 32 -> CryptographicAlgorithm.SLH_DSA_SHA2_128S;
+            default -> throw Fail.wrong("the public key came as " + raw.length + " bytes, of no known algorithm");
+        };
+        byte[] start = spkiStart(algorithm);
+        byte[] whole = Arrays.copyOf(start, start.length + raw.length);
+        System.arraycopy(raw, 0, whole, start.length, raw.length);
+        return whole;
+    }
+
+    /**
      * How the SubjectPublicKeyInfo of an algorithm of FIPS 203, 204 or 205
      * starts, up to the key, with the object identifier NIST gives it.
      */
-    private static byte[] spkiStart(int algorithm) {
+    static byte[] spkiStart(int algorithm) {
         return HexFormat.of().parseHex(switch (algorithm) {
+            case CryptographicAlgorithm.ML_KEM_512 -> "30820332300B06096086480165030404010382032100";
             case CryptographicAlgorithm.ML_KEM_768 -> "308204B2300B0609608648016503040402038204A100";
+            case CryptographicAlgorithm.ML_KEM_1024 -> "30820632300B06096086480165030404030382062100";
+            case CryptographicAlgorithm.ML_DSA_44 -> "30820532300B06096086480165030403110382052100";
             case CryptographicAlgorithm.ML_DSA_65 -> "308207B2300B0609608648016503040312038207A100";
+            case CryptographicAlgorithm.ML_DSA_87 -> "30820A32300B060960864801650304031303820A2100";
             case CryptographicAlgorithm.SLH_DSA_SHA2_128S -> "3030300B0609608648016503040314032100";
             default -> throw new IllegalArgumentException("no SubjectPublicKeyInfo of algorithm " + algorithm);
         });
@@ -389,10 +423,18 @@ public final class Algorithms {
             PairKind.OTHER, EVP_PKEY_ED448),
         new KeyPairCase("DSA-2048", "DSA", CryptographicAlgorithm.DSA, false, 2048, 0, PairKind.DSA, 2048),
         new KeyPairCase("DH-2048", "DH", CryptographicAlgorithm.DH, false, 2048, 0, PairKind.DH, 2048),
+        new KeyPairCase("ML-KEM-512", "by name", CryptographicAlgorithm.ML_KEM_512, false, 0, 0, PairKind.SPKI, 800),
+        new KeyPairCase("ML-KEM-512", BY_VALUE, CryptographicAlgorithm.ML_KEM_512, true, 0, 0, PairKind.SPKI, 800),
         new KeyPairCase("ML-KEM-768", "by name", CryptographicAlgorithm.ML_KEM_768, false, 0, 0, PairKind.SPKI, 1184),
         new KeyPairCase("ML-KEM-768", BY_VALUE, CryptographicAlgorithm.ML_KEM_768, true, 0, 0, PairKind.SPKI, 1184),
+        new KeyPairCase("ML-KEM-1024", "by name", CryptographicAlgorithm.ML_KEM_1024, false, 0, 0, PairKind.SPKI, 1568),
+        new KeyPairCase("ML-KEM-1024", BY_VALUE, CryptographicAlgorithm.ML_KEM_1024, true, 0, 0, PairKind.SPKI, 1568),
+        new KeyPairCase("ML-DSA-44", "by name", CryptographicAlgorithm.ML_DSA_44, false, 0, 0, PairKind.SPKI, 1312),
+        new KeyPairCase("ML-DSA-44", BY_VALUE, CryptographicAlgorithm.ML_DSA_44, true, 0, 0, PairKind.SPKI, 1312),
         new KeyPairCase("ML-DSA-65", "by name", CryptographicAlgorithm.ML_DSA_65, false, 0, 0, PairKind.SPKI, 1952),
         new KeyPairCase("ML-DSA-65", BY_VALUE, CryptographicAlgorithm.ML_DSA_65, true, 0, 0, PairKind.SPKI, 1952),
+        new KeyPairCase("ML-DSA-87", "by name", CryptographicAlgorithm.ML_DSA_87, false, 0, 0, PairKind.SPKI, 2592),
+        new KeyPairCase("ML-DSA-87", BY_VALUE, CryptographicAlgorithm.ML_DSA_87, true, 0, 0, PairKind.SPKI, 2592),
         new KeyPairCase("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SLH_DSA_SHA2_128S, false, 0, 0,
             PairKind.SPKI, 32),
         new KeyPairCase("SLH-DSA-SHA2-128s", BY_VALUE, CryptographicAlgorithm.SLH_DSA_SHA2_128S, true, 0, 0,
@@ -407,7 +449,7 @@ public final class Algorithms {
         if (pair.kind() == PairKind.DH) {
             privateUsage = CryptographicUsageMask.KEY_AGREEMENT;
             publicUsage = CryptographicUsageMask.KEY_AGREEMENT;
-        } else if (pair.algorithm() == CryptographicAlgorithm.ML_KEM_768) {
+        } else if (pair.row().startsWith("ML-KEM-")) {
             privateUsage = Versions.KEM_PRIVATE_USAGE;
             publicUsage = Versions.KEM_PUBLIC_USAGE;
         }
@@ -416,7 +458,7 @@ public final class Algorithms {
             : Kit.createKeyPair(s, pair.algorithm(), pair.bits(), pair.curve(), privateUsage, publicUsage);
         Operations.expectLink(s, created.privateId(), LinkType.PUBLIC_KEY_LINK, created.publicId());
         Operations.expectLink(s, created.publicId(), LinkType.PRIVATE_KEY_LINK, created.privateId());
-        byte[] der = Kit.blockBytes(Kit.getBlock(s, created.publicId(), KeyFormatType.PKCS_8));
+        byte[] der = Kit.publicKeyInfo(s, created.publicId());
         if (pair.kind() == PairKind.SPKI) {
             byte[] start = spkiStart(pair.algorithm());
             Session.ensure(der.length == start.length + pair.expected()
@@ -473,7 +515,7 @@ public final class Algorithms {
     private record Symmetric(String row, String variant, int keyAlgorithm, int keyBytes, int algorithm, int mode,
             int padding, int ivBytes, int plaintextBytes, Local.Ciphers local, boolean pads, boolean aead) {
         Item parameters() {
-            return new Kit.Parameters().mode(mode).padding(padding).algorithm(algorithm).item();
+            return Kit.mode(algorithm, mode, padding);
         }
     }
 
@@ -481,9 +523,9 @@ public final class Algorithms {
 
     /*
      * INTEROP (2026-12-08, Cosmian KMS 5.30.0)
-     * Change: a Block Cipher Mode value outside the standard, tried only against
-     *   that product (--vendor cosmian).
-     *   It is Cosmian.BLOCK_CIPHER_MODE_GCM_SIV in the table below.
+     * Change: a Block Cipher Mode value outside the standard, a row of the suite
+     *   vendor (--vendor cosmian).
+     *   It is Cosmian.BlockCipherMode.GCM_SIV in the table below.
      * Reason: KMIP has no Block Cipher Mode for AES-GCM-SIV; this is the value
      *   Cosmian KMS adds for it.
      * Standard: KMIP 2.1 section 11.3 (Block Cipher Mode Enumeration); values
@@ -522,7 +564,7 @@ public final class Algorithms {
         new Symmetric("AES-XTS", "a 256-bit key", AES, 32, AES, BlockCipherMode.XTS, 0, 16, 48,
             Local.Ciphers.AES_128_XTS, false, false),
         new Symmetric("AES-GCM-SIV", "AES-256, Cosmian's Block Cipher Mode 0x80000002", AES, 32, AES,
-            Cosmian.BLOCK_CIPHER_MODE_GCM_SIV, 0, 12, 45, null, false, true),
+            Cosmian.BlockCipherMode.GCM_SIV, 0, 12, 45, null, false, true),
         new Symmetric("AES Key Wrap (RFC 3394) as a mode of Encrypt", "AES-256", AES, 32, AES,
             BlockCipherMode.NISTKEYWRAP, 0, 0, 32, null, false, false),
         new Symmetric("AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt", "AES-256", AES, 32, AES,
@@ -625,11 +667,6 @@ public final class Algorithms {
 
     private static void symmetricEncryption(Session s) {
         for (Symmetric cipher : SYMMETRIC) {
-            // KMIP has no Block Cipher Mode for GCM-SIV: the value is one
-            // Cosmian KMS adds, tried only against it (--vendor cosmian).
-            if (cipher.row().equals("AES-GCM-SIV") && !s.serverIs("cosmian")) {
-                continue;
-            }
             StringBuilder sent = new StringBuilder();
             sent.append("Register (").append(value(Tag.CRYPTOGRAPHIC_ALGORITHM, cipher.keyAlgorithm()))
                 .append(" key of ").append(Kit.keyBits(cipher.keyAlgorithm(), cipher.keyBytes()))
@@ -644,8 +681,37 @@ public final class Algorithms {
             sent.append(", IV/Counter/Nonce of ").append(cipher.ivBytes()).append(" bytes, ")
                 .append(cipher.plaintextBytes())
                 .append(" bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext");
-            s.check(Area.ENCRYPTION, cipher.row(), cipher.variant(), sent.toString(), x -> symmetricCipher(x, cipher));
+            s.check(Catalogue.areaOf(cipher.row(), Area.ENCRYPTION), cipher.row(), cipher.variant(), sent.toString(),
+                x -> symmetricCipher(x, cipher));
         }
+        // What a server does then says something of it, and is no failure.
+        s.check(Area.ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
+            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "
+                + "refused, or the tag is the one OpenSSL computes",
+            Algorithms::gcmWithoutTagLength);
+    }
+
+    private static void gcmWithoutTagLength(Session s) throws Fail {
+        byte[] material = Kit.bytes(50, 32);
+        String id = Kit.registerSymmetric(s, AES, material, Kit.CIPHER_USAGE);
+        byte[] plaintext = Kit.bytes(51, 45);
+        byte[] iv = Kit.bytes(52, 12);
+        EncryptResponse encrypted;
+        try {
+            encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id).data(plaintext).ivCounterNonce(iv)
+                .cryptographicParameters(new Kit.Parameters().mode(BlockCipherMode.GCM).algorithm(AES).item()));
+        } catch (Fail f) {
+            if (!f.wasRefused()) {
+                throw f;
+            }
+            s.note("refused with " + f.refusalReason() + ": KMIP 2.1 (4.16) says that it SHALL be provided");
+            return;
+        }
+        byte[] expected = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext).tag();
+        byte[] tag = encrypted.authenticatedEncryptionTag() == null ? NO_BYTES : encrypted.authenticatedEncryptionTag();
+        s.note("the server takes it, with a tag of " + tag.length + " bytes");
+        Session.ensure(tag.length >= 4 && tag.length <= expected.length && same(slice(expected, 0, tag.length), tag),
+            "the tag is not the one OpenSSL computes");
     }
 
     /** Encrypts with one key and decrypts with the other, on the server. {@code parameters} may be null. */
@@ -682,14 +748,45 @@ public final class Algorithms {
         Session.ensure(decrypted.data() != null && same(decrypted.data(), plaintext), "Decrypt returned other data");
     }
 
-    /** RSA parameters: OAEP with {@code hash}, and MGF1 with it too if {@code mgf1}. */
-    private static Item oaep(int hash, boolean mgf1) {
-        Kit.Parameters parameters = new Kit.Parameters().padding(PaddingMethod.OAEP).hash(hash)
+    /** RSA parameters: OAEP with {@code hash}. */
+    private static Item oaep(int hash) {
+        return rsaPadded(PaddingMethod.OAEP, hash);
+    }
+
+    /** RSA parameters with a padding and SHA-256, and nothing of the mask. */
+    private static Item maskless(int padding) {
+        Kit.Parameters parameters = new Kit.Parameters().padding(padding).hash(HashingAlgorithm.SHA_256)
             .algorithm(CryptographicAlgorithm.RSA);
-        if (mgf1) {
-            parameters.maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(hash);
-        }
-        return parameters.item();
+        return (padding == PaddingMethod.PSS ? parameters.saltLength(32) : parameters).item();
+    }
+
+    /** What a check does with the hash of the mask that the server may have taken. */
+    @FunctionalInterface
+    private interface WithMask {
+        void run(Session s, int mask) throws Fail;
+    }
+
+    /**
+     * A check whose request leaves out the Mask Generator Hashing Algorithm,
+     * with SHA-256 for the message. The standard says two things of it: SHA-1
+     * (KMIP 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is
+     * right, and a note says which it is.
+     */
+    private static Session.Body withEitherMask(WithMask body) {
+        return s -> {
+            int hash = HashingAlgorithm.SHA_1;
+            try {
+                body.run(s, hash);
+            } catch (Fail f) {
+                if (f.outcome().kind() != Outcome.Kind.WRONG) {
+                    throw f;
+                }
+                hash = HashingAlgorithm.SHA_256;
+                body.run(s, hash);
+            }
+            s.note("without a Mask Generator Hashing Algorithm this server takes "
+                + Kit.enumName(Tag.HASHING_ALGORITHM, hash));
+        };
     }
 
     /** RSA parameters with a padding and a hash (0: none). */
@@ -697,42 +794,44 @@ public final class Algorithms {
         return Kit.padded(CryptographicAlgorithm.RSA, padding, hash);
     }
 
+    private static final String WITHOUT_MASK =
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256";
+
     /** A way of encrypting with RSA; {@code hash} is what OAEP uses locally, or 0 for PKCS#1 v1.5. */
     private record RsaEncryption(String row, String variant, Item parameters, int hash) {}
 
     private static final RsaEncryption[] RSA_ENCRYPTION = {
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-1", oaep(HashingAlgorithm.SHA_1, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-1", oaep(HashingAlgorithm.SHA_1),
             HashingAlgorithm.SHA_1),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-256", oaep(HashingAlgorithm.SHA_256, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-256", oaep(HashingAlgorithm.SHA_256),
             HashingAlgorithm.SHA_256),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-384", oaep(HashingAlgorithm.SHA_384, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-384", oaep(HashingAlgorithm.SHA_384),
             HashingAlgorithm.SHA_384),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-512", oaep(HashingAlgorithm.SHA_512, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-512", oaep(HashingAlgorithm.SHA_512),
             HashingAlgorithm.SHA_512),
-        new RsaEncryption("RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-            oaep(HashingAlgorithm.SHA_256, true), HashingAlgorithm.SHA_256),
         new RsaEncryption("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsaPadded(PaddingMethod.PKCS1_V1_5, 0), 0),
     };
 
-    private static void rsaEncryptBothWays(Session s, RsaEncryption scheme) throws Fail {
+    /** RSA between the server and the local side, in the two directions; {@code mask}: the hash of the mask of OAEP. */
+    private static void rsaEncryptBothWays(Session s, Item parameters, int hash, int mask) throws Fail {
         Kit.Pair pair = Objects.registerRsa(s);
         byte[] plaintext = Kit.bytes(54, 32);
         EncryptResponse encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(pair.publicId())
-            .cryptographicParameters(scheme.parameters()).data(plaintext));
+            .cryptographicParameters(parameters).data(plaintext));
         if (encrypted.data() == null) {
             throw Fail.wrong("no Data");
         }
         byte[] opened;
         try {
-            opened = Local.rsaDecrypt(Local.rsa().getPrivate(), scheme.hash(), encrypted.data());
+            opened = Local.rsaDecrypt(Local.rsa().getPrivate(), hash, mask, encrypted.data());
         } catch (Fail f) {
             opened = null;
         }
         Session.ensure(opened != null && same(opened, plaintext),
             "OpenSSL cannot decrypt what the server encrypted with these parameters");
-        byte[] ciphertext = Local.rsaEncrypt(Local.rsa().getPublic(), scheme.hash(), plaintext);
+        byte[] ciphertext = Local.rsaEncrypt(Local.rsa().getPublic(), hash, mask, plaintext);
         DecryptResponse decrypted = s.go("Decrypt", new DecryptRequest().uniqueIdentifier(pair.privateId())
-            .cryptographicParameters(scheme.parameters()).data(ciphertext));
+            .cryptographicParameters(parameters).data(ciphertext));
         Session.ensure(decrypted.data() != null && same(decrypted.data(), plaintext), "Decrypt returned other data");
     }
 
@@ -764,25 +863,25 @@ public final class Algorithms {
             s.check(Area.ENCRYPTION, scheme.row(), scheme.variant(),
                 "Register an RSA-2048 pair made here; Activate; Encrypt with the public key and decrypt with OpenSSL; "
                     + "encrypt with OpenSSL and Decrypt with the private key",
-                x -> rsaEncryptBothWays(x, scheme));
+                x -> rsaEncryptBothWays(x, scheme.parameters(), scheme.hash(), scheme.hash()));
         }
+        s.check(Area.ENCRYPTION, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm", WITHOUT_MASK,
+            withEitherMask((x, mask) ->
+                rsaEncryptBothWays(x, maskless(PaddingMethod.OAEP), HashingAlgorithm.SHA_256, mask)));
 
-        // KMIP has no hybrid encryption with an RSA key: the scheme is one
-        // Cosmian KMS adds, tried only against it (--vendor cosmian).
-        if (s.serverIs("cosmian")) {
-            s.check(Area.ENCRYPTION, "RSA-OAEP with AES-128-GCM (hybrid)", "an RSA key, Cryptographic Algorithm AES",
-                "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic Algorithm AES); "
-                    + "Decrypt with the private key",
-                Algorithms::rsaHybrid);
-        }
-
+        // KMIP does not say how data is encrypted with these keys: each product
+        // has its own way.
+        s.check(Area.VENDOR_COSMIAN, "RSA-OAEP with AES-128-GCM (hybrid)", "an RSA key, Cryptographic Algorithm AES",
+            "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic Algorithm AES); "
+                + "Decrypt with the private key",
+            Algorithms::rsaHybrid);
         for (EncryptionPair pair : ECIES_PAIRS) {
-            s.check(Area.ENCRYPTION, "ECIES (NIST curves)", pair.variant(),
+            s.check(Area.VENDOR_COSMIAN, "ECIES (NIST curves)", pair.variant(),
                 "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the public key, no "
                     + "Cryptographic Parameters; Decrypt with the private key",
                 x -> pairRoundTrip(x, pair));
         }
-        s.check(Area.ENCRYPTION, "Salsa sealed box (X25519)", X25519_PAIR.variant(),
+        s.check(Area.VENDOR_COSMIAN, "Salsa sealed box (X25519)", X25519_PAIR.variant(),
             "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the public key, no "
                 + "Cryptographic Parameters; Decrypt with the private key",
             x -> pairRoundTrip(x, X25519_PAIR));
@@ -890,12 +989,12 @@ public final class Algorithms {
      * {@code here}, the local side verifies the signature too, with the public
      * key the server returns. {@code parameters} may be null.
      */
-    private static void serverSignature(Session s, Kit.Pair pair, Item parameters, boolean here) throws Fail {
+    static void serverSignature(Session s, Kit.Pair pair, Item parameters, boolean here) throws Fail {
         byte[] data = Kit.text("the message the server signs");
         byte[] signature = sign(s, pair.privateId(), parameters, new SignRequest().data(data));
         s.note("a signature of " + signature.length + " bytes");
         if (here) {
-            byte[] spki = Kit.blockBytes(Kit.getBlock(s, pair.publicId(), KeyFormatType.PKCS_8));
+            byte[] spki = Kit.publicKeyInfo(s, pair.publicId());
             PublicKey key = Local.publicKeyFromDer(spki);
             Session.ensure(Local.verify(key, 0, null, data, signature),
                 "OpenSSL does not accept the server's signature");
@@ -945,7 +1044,8 @@ public final class Algorithms {
         new SignatureCase("RSASSA-PSS, SHA-256", PSS_AND_HASH, null,
             rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_256), HashingAlgorithm.SHA_256, Local.RsaScheme.PSS),
         new SignatureCase("RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", null,
-            new Kit.Parameters().hash(HashingAlgorithm.SHA_256).signature(DigitalSignatureAlgorithm.RSASSA_PSS).item(),
+            new Kit.Parameters().hash(HashingAlgorithm.SHA_256).signature(DigitalSignatureAlgorithm.RSASSA_PSS)
+                .saltLength(32).maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(HashingAlgorithm.SHA_256).item(),
             HashingAlgorithm.SHA_256, Local.RsaScheme.PSS),
         new SignatureCase("RSASSA-PSS, SHA-384", PSS_AND_HASH, null,
             rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_384), HashingAlgorithm.SHA_384, Local.RsaScheme.PSS),
@@ -1056,6 +1156,10 @@ public final class Algorithms {
                     + "Signature Verify; Signature Verify of other data",
                 x -> signWithLocalKey(x, wanted));
         }
+        s.check(Area.SIGNATURE, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm", WITHOUT_MASK,
+            withEitherMask((x, mask) -> signBothWays(x, Objects.registerRsa(x), Local.rsa(), maskless(PaddingMethod.PSS),
+                HashingAlgorithm.SHA_256, mask == HashingAlgorithm.SHA_1 ? Local.RsaScheme.PSS_MASK_SHA1
+                    : Local.RsaScheme.PSS_MASK_SHA256)));
         for (SignatureCase wanted : EC_SIGNATURES) {
             s.check(Area.SIGNATURE, wanted.row(), wanted.variant(),
                 "Register an EC pair made here; Activate; Sign and verify with OpenSSL; sign with OpenSSL and "
@@ -1089,14 +1193,16 @@ public final class Algorithms {
                 + "verify with OpenSSL over the message; Signature Verify (Digested Data)",
             Algorithms::digestedEc);
 
-        ServerSigner[] mlDsa = {
+        ServerSigner[] postQuantum = {
             new ServerSigner("ML-DSA-65", "by name", CryptographicAlgorithm.ML_DSA_65, 0, false, false),
             new ServerSigner("ML-DSA-65", BY_VALUE, CryptographicAlgorithm.ML_DSA_65, 0, false, true),
+            new ServerSigner("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SLH_DSA_SHA2_128S, 0, false, false),
+            new ServerSigner("SLH-DSA-SHA2-128s", BY_VALUE, CryptographicAlgorithm.SLH_DSA_SHA2_128S, 0, false, true),
         };
-        for (ServerSigner signer : mlDsa) {
+        for (ServerSigner signer : postQuantum) {
             s.check(Area.SIGNATURE, signer.row(), signer.variant(),
-                "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
-                    + "(valid, then other data)",
+                "Create Key Pair (" + signer.row() + "); Activate; Sign with no Cryptographic Parameters; "
+                    + "Signature Verify (valid, then other data)",
                 x -> signWithServerKey(x, signer));
         }
 
@@ -1107,7 +1213,7 @@ public final class Algorithms {
             new JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm.ED25519, 256, 0),
         };
         for (JwsSigner signer : jws) {
-            s.check(Area.SIGNATURE, signer.row(), "a pair the server generates",
+            s.check(Area.TOKENS, signer.row(), "a pair the server generates",
                 "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
                     + "verify with OpenSSL the signature as JWS writes it",
                 x -> signToken(x, signer));
@@ -1242,7 +1348,8 @@ public final class Algorithms {
                 x -> cmacBothWays(x, bytes));
         }
 
-        s.check(Area.MAC, "AES-GMAC", "AES-256",
+        // The answer of MAC has no place for an IV: where it goes is its own.
+        s.check(Area.VENDOR_COSMIAN, "AES-GMAC, the IV before the tag", "AES-256",
             "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher Mode GCM); check IV "
                 + "|| tag with OpenSSL; MAC Verify (valid, then other data)",
             Algorithms::gmac);
@@ -1562,18 +1669,24 @@ public final class Algorithms {
 
     /** A symmetric wrapping scheme to check against the local side. */
     private enum WrapScheme {
-        KEY_WRAP, KEY_WRAP_PADDED, GCM;
+        KEY_WRAP, KEY_WRAP_PADDED,
+        /**
+         * The IV in Key Wrapping Data, "if required by the wrapping method"
+         * (KMIP 2.1, 3.3), and the tag after the ciphertext.
+         */
+        GCM,
+        /** The IV before the ciphertext, and nothing in Key Wrapping Data. */
+        GCM_IV_INSIDE;
 
         Item parameters() {
             int mode = this == KEY_WRAP ? BlockCipherMode.NISTKEYWRAP
                 : this == KEY_WRAP_PADDED ? BlockCipherMode.AESKEYWRAPPADDING : BlockCipherMode.GCM;
-            return new Kit.Parameters().mode(mode).algorithm(CryptographicAlgorithm.AES).item();
+            return Kit.mode(CryptographicAlgorithm.AES, mode, 0);
         }
     }
 
     /** Unwraps locally what the server wrapped; {@code data} is its Key Wrapping Data. */
-    private static byte[] schemeUnwrap(Session s, WrapScheme scheme, byte[] kek, byte[] wrapped, Item data)
-            throws Fail {
+    private static byte[] schemeUnwrap(WrapScheme scheme, byte[] kek, byte[] wrapped, Item data) throws Fail {
         switch (scheme) {
             case KEY_WRAP:
                 try {
@@ -1588,23 +1701,19 @@ public final class Algorithms {
                     throw Fail.wrong("OpenSSL cannot unwrap the key with AES Key Wrap with Padding (RFC 5649)");
                 }
             case GCM:
+                byte[] iv = Kit.childBytes(data, Tag.IV_COUNTER_NONCE);
+                Session.ensure(iv != null, "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it");
+                int body = wrapped.length > 16 ? wrapped.length - 16 : 0;
+                try {
+                    return Local.open(Local.Ciphers.AES_256_GCM, kek, iv, NO_BYTES, slice(wrapped, 0, body),
+                        slice(wrapped, body, wrapped.length - body));
+                } catch (Fail f) {
+                    throw Fail.wrong("OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data");
+                }
+            case GCM_IV_INSIDE:
                 break;
         }
-        // KMIP has the IV in Key Wrapping Data; without it, the layout is the
-        // server's own.
-        byte[] iv = Kit.childBytes(data, Tag.IV_COUNTER_NONCE);
-        if (iv != null) {
-            s.note("the IV is in Key Wrapping Data");
-            int body = wrapped.length > 16 ? wrapped.length - 16 : 0;
-            try {
-                return Local.open(Local.Ciphers.AES_256_GCM, kek, iv, NO_BYTES, slice(wrapped, 0, body),
-                    slice(wrapped, body, wrapped.length - body));
-            } catch (Fail f) {
-                throw Fail.wrong("OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data");
-            }
-        }
         Session.ensure(wrapped.length > 28, "the wrapped key is too short");
-        s.note("no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || tag");
         try {
             return Local.open(Local.Ciphers.AES_256_GCM, kek, slice(wrapped, 0, 12), NO_BYTES,
                 slice(wrapped, 12, wrapped.length - 28), slice(wrapped, wrapped.length - 16, 16));
@@ -1613,18 +1722,18 @@ public final class Algorithms {
         }
     }
 
+    /** A key wrapped here, and the IV for Key Wrapping Data; null if none goes there. */
+    private record WrappedHere(byte[] bytes, byte[] iv) {}
+
     /** Wraps locally, the way the server is expected to unwrap. */
-    private static byte[] schemeWrap(WrapScheme scheme, byte[] kek, byte[] key) throws Fail {
-        if (scheme != WrapScheme.GCM) {
-            return Local.aesWrap(kek, key, scheme == WrapScheme.KEY_WRAP_PADDED);
+    private static WrappedHere schemeWrap(WrapScheme scheme, byte[] kek, byte[] key) throws Fail {
+        if (scheme == WrapScheme.KEY_WRAP || scheme == WrapScheme.KEY_WRAP_PADDED) {
+            return new WrappedHere(Local.aesWrap(kek, key, scheme == WrapScheme.KEY_WRAP_PADDED), null);
         }
         byte[] iv = Kit.bytes(80, 12);
         Local.Sealed sealed = Local.seal(Local.Ciphers.AES_256_GCM, kek, iv, NO_BYTES, key);
-        byte[] all = new byte[iv.length + sealed.ciphertext().length + sealed.tag().length];
-        System.arraycopy(iv, 0, all, 0, iv.length);
-        System.arraycopy(sealed.ciphertext(), 0, all, iv.length, sealed.ciphertext().length);
-        System.arraycopy(sealed.tag(), 0, all, iv.length + sealed.ciphertext().length, sealed.tag().length);
-        return all;
+        byte[] withTag = Objects.joined(sealed.ciphertext(), sealed.tag());
+        return scheme == WrapScheme.GCM ? new WrappedHere(withTag, iv) : new WrappedHere(Objects.joined(iv, withTag), null);
     }
 
     /** The key encryption key and the key to wrap, both known here. */
@@ -1640,13 +1749,17 @@ public final class Algorithms {
     }
 
     /** A Symmetric Key whose key block holds a wrapped key and says how it was wrapped. */
-    private static Item wrappedKey(Session s, String kek, Item parameters, byte[] wrapped) {
-        Item data = Item.structure(Tag.KEY_WRAPPING_DATA, Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-            keyInformation(s, Tag.ENCRYPTION_KEY_INFORMATION, kek, parameters),
-            Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING));
+    private static Item wrappedKey(Session s, String kek, Item parameters, WrappedHere wrapped) {
+        List<Item> how = new ArrayList<>(List.of(Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
+            keyInformation(s, Tag.ENCRYPTION_KEY_INFORMATION, kek, parameters)));
+        if (wrapped.iv() != null) {
+            how.add(Item.bytes(Tag.IV_COUNTER_NONCE, wrapped.iv()));
+        }
+        how.add(Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING));
+        Item data = Item.structure(Tag.KEY_WRAPPING_DATA, how.toArray(Item[]::new));
         Item block = Item.structure(Tag.KEY_BLOCK, Item.enumeration(Tag.KEY_FORMAT_TYPE, KeyFormatType.RAW),
             // The Key Value of a wrapped key is the wrapped bytes themselves.
-            Item.bytes(Tag.KEY_VALUE, wrapped),
+            Item.bytes(Tag.KEY_VALUE, wrapped.bytes()),
             Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
             Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256), data);
         return Kit.makeKey(Tag.SYMMETRIC_KEY, block);
@@ -1680,7 +1793,7 @@ public final class Algorithms {
         Session.ensure(method == WrappingMethod.ENCRYPT,
             () -> "the Wrapping Method is " + Kit.enumName(Tag.WRAPPING_METHOD, method));
         expectEncoding(wrapped.data(), EncodingOption.NO_ENCODING);
-        byte[] unwrapped = schemeUnwrap(s, scheme, pair.kekMaterial(), wrapped.bytes(), wrapped.data());
+        byte[] unwrapped = schemeUnwrap(scheme, pair.kekMaterial(), wrapped.bytes(), wrapped.data());
         Session.ensure(same(unwrapped, pair.keyMaterial()),
             () -> "what OpenSSL unwraps (" + unwrapped.length + " bytes) is not the key");
     }
@@ -1692,7 +1805,7 @@ public final class Algorithms {
         Kit.Exported out = Kit.export(s, request);
         Wrapped wrapped = wrappedBytes(out.object());
         expectEncoding(wrapped.data(), EncodingOption.NO_ENCODING);
-        byte[] unwrapped = schemeUnwrap(s, scheme, pair.kekMaterial(), wrapped.bytes(), wrapped.data());
+        byte[] unwrapped = schemeUnwrap(scheme, pair.kekMaterial(), wrapped.bytes(), wrapped.data());
         Session.ensure(same(unwrapped, pair.keyMaterial()), "what OpenSSL unwraps is not the key");
     }
 
@@ -1700,7 +1813,7 @@ public final class Algorithms {
         byte[] kekMaterial = Kit.bytes(83, 32);
         String kek = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, kekMaterial, Kit.WRAP_USAGE);
         byte[] keyMaterial = Kit.bytes(84, 32);
-        byte[] wrapped = schemeWrap(scheme, kekMaterial, keyMaterial);
+        WrappedHere wrapped = schemeWrap(scheme, kekMaterial, keyMaterial);
         Item object = wrappedKey(s, kek, scheme.parameters(), wrapped);
         String id = Kit.register(s, object, Kit.keyAttributes(CryptographicAlgorithm.AES, 256, Kit.CIPHER_USAGE));
         Item plain = getAs(s, "Get (Not Wrapped)", id, KeyWrapType.NOT_WRAPPED);
@@ -1708,7 +1821,7 @@ public final class Algorithms {
         Session.ensure(bytes != null && same(bytes, keyMaterial), () -> "Get (Not Wrapped) returned "
             + Kit.describe(plain));
         Item registered = getAs(s, "Get (As Registered)", id, KeyWrapType.AS_REGISTERED);
-        Session.ensure(same(wrappedBytes(registered).bytes(), wrapped),
+        Session.ensure(same(wrappedBytes(registered).bytes(), wrapped.bytes()),
             "Get (As Registered) returned other bytes than the ones registered");
     }
 
@@ -1716,7 +1829,7 @@ public final class Algorithms {
         byte[] kekMaterial = Kit.bytes(85, 32);
         String kek = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, kekMaterial, Kit.WRAP_USAGE);
         byte[] keyMaterial = Kit.bytes(86, 32);
-        byte[] wrapped = schemeWrap(scheme, kekMaterial, keyMaterial);
+        WrappedHere wrapped = schemeWrap(scheme, kekMaterial, keyMaterial);
         importUnwrapping(s, wrappedKey(s, kek, scheme.parameters(), wrapped), keyMaterial);
     }
 
@@ -1766,7 +1879,7 @@ public final class Algorithms {
         if (noteEncoding) {
             s.note("Encoding Option in the response: " + encodingText(wrapped.data()));
         }
-        byte[] unwrapped = schemeUnwrap(s, WrapScheme.KEY_WRAP_PADDED, pair.kekMaterial(), wrapped.bytes(),
+        byte[] unwrapped = schemeUnwrap(WrapScheme.KEY_WRAP_PADDED, pair.kekMaterial(), wrapped.bytes(),
             wrapped.data());
         return new Encoded(pair.keyMaterial(), wrapped.data(), unwrapped);
     }
@@ -1792,15 +1905,14 @@ public final class Algorithms {
     private record RsaWrapping(String row, String variant, int padding, int hash, Item parameters) {}
 
     private static RsaWrapping rsaWrapping(String row, String variant, int padding, int hash) {
-        Item parameters = padding == PaddingMethod.OAEP ? oaep(hash, false) : rsaPadded(padding, hash);
-        return new RsaWrapping(row, variant, padding, hash, parameters);
+        return new RsaWrapping(row, variant, padding, hash, rsaPadded(padding, hash));
     }
 
     private static final RsaWrapping[] RSA_WRAPPING = {
         rsaWrapping("RSA-OAEP", "SHA-256", PaddingMethod.OAEP, HashingAlgorithm.SHA_256),
         rsaWrapping("RSA-OAEP", "SHA-1", PaddingMethod.OAEP, HashingAlgorithm.SHA_1),
         rsaWrapping("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", PaddingMethod.PKCS1_V1_5, 0),
-        rsaWrapping("RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256", PaddingMethod.NONE,
+        rsaWrapping("Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256", PaddingMethod.NONE,
             HashingAlgorithm.SHA_256),
     };
 
@@ -1868,7 +1980,7 @@ public final class Algorithms {
         Kit.Pair pair = Objects.registerRsa(s);
         byte[] keyMaterial = Kit.bytes(88, 32);
         byte[] wrapped = Local.rsaEncrypt(Local.rsa().getPublic(), HashingAlgorithm.SHA_256, keyMaterial);
-        Item object = wrappedKey(s, pair.privateId(), oaep(HashingAlgorithm.SHA_256, false), wrapped);
+        Item object = wrappedKey(s, pair.privateId(), oaep(HashingAlgorithm.SHA_256), new WrappedHere(wrapped, null));
         String id = Kit.register(s, object, Kit.keyAttributes(CryptographicAlgorithm.AES, 256, Kit.CIPHER_USAGE));
         Item plain = getAs(s, "Get (Not Wrapped)", id, KeyWrapType.NOT_WRAPPED);
         byte[] bytes = Kit.keyBytes(s, plain);
@@ -1961,10 +2073,12 @@ public final class Algorithms {
             new SymmetricWrapping("AES Key Wrap (RFC 3394)", WrapScheme.KEY_WRAP),
             new SymmetricWrapping("AES Key Wrap with Padding (RFC 5649)", WrapScheme.KEY_WRAP_PADDED),
             new SymmetricWrapping("AES-GCM", WrapScheme.GCM),
+            new SymmetricWrapping("Key wrapping: AES-GCM, the IV inside the wrapped key", WrapScheme.GCM_IV_INSIDE),
         };
         for (SymmetricWrapping wanted : symmetricWrapping) {
             WrapScheme scheme = wanted.scheme();
-            s.check(Area.WRAPPING, wanted.row(), "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
+            Area area = Catalogue.areaOf(wanted.row(), Area.WRAPPING);
+            s.check(area, wanted.row(), "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
                 "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the "
                     + "wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x -> getWrappedAndUnwrap(x, scheme));
@@ -1972,17 +2086,17 @@ public final class Algorithms {
                 s.also(Area.BASE_OBJECT, "Key Wrapping Data");
                 s.also(Area.BASE_OBJECT, "Key Wrapping Specification");
             }
-            s.check(Area.WRAPPING, wanted.row(), "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
+            s.check(area, wanted.row(), "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
                 "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, "
                     + "the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x -> exportWrappedAndUnwrap(x, scheme));
-            s.check(Area.WRAPPING, wanted.row(),
+            s.check(area, wanted.row(),
                 "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
                 "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the wrapped bytes; Key "
                     + "Wrapping Data: Encrypt, the wrapping key, the mode, No Encoding); Get (Key Wrap Type Not "
                     + "Wrapped); Get (Key Wrap Type As Registered)",
                 x -> registerWrapped(x, scheme));
-            s.check(Area.WRAPPING, wanted.row(),
+            s.check(area, wanted.row(),
                 "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
                 "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not Wrapped; the wrapped key "
                     + "block); Get",
@@ -2000,7 +2114,8 @@ public final class Algorithms {
             Algorithms::ttlvEncodingByDefault);
 
         for (RsaWrapping wanted : RSA_WRAPPING) {
-            s.check(Area.WRAPPING, wanted.row(), "Get wrapped (" + wanted.variant() + "); unwrap with OpenSSL",
+            s.check(Catalogue.areaOf(wanted.row(), Area.WRAPPING), wanted.row(),
+                "Get wrapped (" + wanted.variant() + "); unwrap with OpenSSL",
                 "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping "
                     + "Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
                 x -> rsaGetWrapped(x, wanted));
@@ -2021,7 +2136,7 @@ public final class Algorithms {
                 RecommendedCurve.CURVE25519),
         };
         for (WrappingPairRow wanted : pairs) {
-            s.check(Area.WRAPPING, wanted.row(),
+            s.check(Area.VENDOR_COSMIAN, wanted.row(),
                 "Get wrapped with a " + wanted.variant() + " public key; Import it back with the private key",
                 "Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping Specification: Encrypt, the "
                     + "public key, No Encoding); Import (Key Wrap Type Not Wrapped; the wrapped block naming the "

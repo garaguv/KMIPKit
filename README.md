@@ -8,14 +8,15 @@ can create, find, use and retire keys that never leave the server
 One library written in Rust, and the same library from **C**, **Java**, **C#**,
 **C++**, **Python**, **Go** and **Node.js**.
 
-> **Status: version 1.4.0; the first stable release was 1.0.0.**
+> **Status: version 1.5.0; the first stable release was 1.0.0.**
 > Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and
 > publishes its releases ([versions and releases](docs/releases.md)); 1.3.0 is the first of Node.js. Every
 > operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS
 > test cases are read and written: they cover 56 of the 64 a client sends
 > ([testing](docs/testing.md)); three real servers have been tested so far (Cosmian KMS
-> 5.30.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface
-> is settled: only a MAJOR version breaks a program.
+> 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface
+> is settled: only a MAJOR version breaks a program, but for 1.5.0, the one
+> exception ([why](docs/decisions/0084-one-way-in-the-eight-languages.md), [what to change](docs/upgrading-to-1.5.0.md)).
 > [What exists and what does not](docs/evaluating/README.md) is written
 > down for those who have to approve it.
 
@@ -47,12 +48,12 @@ and TLS is OpenSSL's. [Scope, and when not to use it](docs/evaluating/adoption.m
 | Language | It needs | Install | Guide |
 |---|---|---|---|
 | Rust | Rust 1.94 or later, OpenSSL 3 with its headers | `cargo add kmipkit` ([crates.io](https://crates.io/crates/kmipkit)) | [docs/rust.md](docs/rust.md) |
-| C | A C11 compiler | A prebuilt archive of the [release `v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0) | [docs/c-abi.md](docs/c-abi.md) |
+| C | A C11 compiler | A prebuilt archive of the [release `v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0) | [docs/c-abi.md](docs/c-abi.md) |
 | Java | Java 22 or later (no JNI) | `io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside | [docs/java.md](docs/java.md) |
 | C# (.NET) | .NET 8 (LTS) or later (NativeAOT compatible) | `dotnet add package KmipKit` ([NuGet](https://www.nuget.org/packages/KmipKit)); from 1.1.0 on the C library is inside | [docs/csharp.md](docs/csharp.md) |
-| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
+| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
 | Python | Python 3.10 or later | `pip install kmipkit` ([PyPI](https://pypi.org/project/kmipkit/)) | [docs/python.md](docs/python.md) |
-| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
+| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
 | Node.js | Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript | `npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([which systems](docs/node/install.md#from-npm)) | [docs/node.md](docs/node.md) |
 
 Every language has every operation of KMIP with all its fields, its own guide
@@ -83,7 +84,8 @@ it. The key never leaves the server:
 
 ```rust
 use kmipkit::Client;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 use kmipkit::transport::tls::TlsConfig;
 
 // The server is verified with ca.pem; the client proves who it is with a
@@ -101,7 +103,11 @@ let key = client
     .unique_identifier;
 client.activate(&key).send()?;
 
-let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+let gcm = CryptographicParameters::new()
+    .block_cipher_mode(BlockCipherMode::Gcm)
+    .tag_length(16) // in bytes: GCM needs it
+    .random_iv(true); // the server makes the IV
+let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
 ```
 
 No tags, no TTLV, no batch items: every operation of the specification has
@@ -180,11 +186,12 @@ From there:
 | Look for one operation | Its page, with a basic and an advanced example, in [Rust](docs/rust/operations.md), [C](docs/c/operations.md), [Java](docs/java/operations.md), [C#](docs/csharp/operations.md), [C++](docs/cpp/operations.md), [Python](docs/python/operations.md), [Go](docs/go/operations.md) or [Node.js](docs/node/operations.md) |
 | Have never used KMIP | [What KMIP is](docs/kmip.md) and the [glossary](docs/glossary.md) |
 | Have to approve it as a dependency (security, legal, architecture, risk) | [docs/evaluating/](docs/evaluating/README.md): each question answered in a few lines, with the evidence |
-| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.30.0](docs/interop/cosmian-kms-5.30.0.md) |
+| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](docs/interop/cosmian-kms-5.31.0.md) |
 | Use it in Spring Boot or ASP.NET Core | [The starter](docs/java/spring-boot.md): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](docs/csharp/aspnetcore.md): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key |
 | Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |
 | Give pods keys and secrets of a KMS, or declare its keys in a cluster | [Kubernetes](docs/kubernetes.md): an operator, and a provider for the Secrets Store CSI Driver |
 | Have OpenSSL, nginx, SSH or Java use the keys of a KMS | [PKCS#11](docs/pkcs11.md): a module that turns PKCS#11 into KMIP; the keys never leave the KMS |
+| Keep the root key of your data in AWS in your own KMIP server | [An external key store of AWS KMS](docs/aws-external-key-store.md), with the sample proxy of AWS and the PKCS#11 module |
 | Write policies and code with help in the editor | [Editors](docs/editors.md): JSON Schemas for any editor, plugins for VS Code and the JetBrains IDEs |
 | Take a password, a token or a certificate of the configuration from the KMS | [Secrets in a program's configuration](docs/config-secrets.md): Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run` |
 | Manage keys, encrypt files or check policies from a terminal or a script | [`kmipkit`](docs/cli.md), the command line: `kmipkit key create --name k --activate`, `--json` for scripts |

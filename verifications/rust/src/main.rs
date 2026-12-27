@@ -19,6 +19,10 @@
 //! names by name). A check that passes either way passes, and the report
 //! says which; only one that fails both ways fails.
 //!
+//! `--suite` says what is tried (`--list-suites`): what KMIP defines, by
+//! default. Each suite has its own result. A check that needs an option or an
+//! operation that is not there is not run, which is no failure.
+//!
 //! A check never stops the run: its outcome is recorded (pass, the server
 //! refuses, the library fails, the result is wrong) and the next one starts.
 //! Every object a check creates has a name starting with `kmipkit-interop-`
@@ -31,7 +35,8 @@
 //!
 //! The process ends with 0 when the verification was done, whatever the
 //! server supports; with 1 when it could not be done (the server cannot be
-//! reached, an option is wrong) or left objects on the server.
+//! reached, an option is wrong), left objects on the server, or the
+//! constraints or the defaults of the server are not those of before.
 
 mod catalogue;
 mod checks;
@@ -44,6 +49,7 @@ mod local;
 mod logs;
 mod options;
 mod report;
+mod settings;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -130,12 +136,21 @@ fn command() -> String {
         "connection",
         "vendor",
         "name",
+        "suite",
+        "file-size",
+        "concurrency",
+        "oasis-profiles",
+        "connections",
+        "duration",
     ];
     let mut parts: Vec<String> = shown
         .iter()
         .filter_map(|name| option(name).map(|value| format!("--{name} {value}")))
         .collect();
-    for name in ["profile", "claims"] {
+    if option("server-settings").is_some() {
+        parts.push("--server-settings".into());
+    }
+    for name in ["profile", "claims", "vendor-cases"] {
         let Some(file) = option(name) else {
             continue;
         };
@@ -150,10 +165,25 @@ fn command() -> String {
     parts.join(" ")
 }
 
+/// The result of a suite in a line.
+fn sentence(tally: &report::Tally) -> String {
+    format!(
+        "{} of {} checks pass, {} of them only the flexible way; {} not run",
+        tally.pass,
+        tally.tried(),
+        tally.flexible,
+        tally.not_run
+    )
+}
+
 fn run() -> Result<bool, String> {
     options::parse(std::env::args().skip(1))?;
     if option("help").is_some() {
         print!("{}", options::usage());
+        return Ok(true);
+    }
+    if option("list-suites").is_some() {
+        print!("{}", options::suites_text());
         return Ok(true);
     }
     if option("host").is_none() {
@@ -161,6 +191,7 @@ fn run() -> Result<bool, String> {
     }
     let vendor = options::vendor()?;
     let profile = options::profile()?;
+    options::to_profile()?;
     let claims = match option("claims") {
         Some(path) => {
             let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -196,6 +227,16 @@ fn run() -> Result<bool, String> {
     };
     let configs = Config::all(&versions, &transports);
 
+    // Before anything else is asked, whatever the suites.
+    let had = settings::Settings::look(&configs);
+    let mut told = had.before();
+    for note in &told.notes {
+        println!("{note}");
+    }
+    for warning in &told.warnings {
+        println!("WARNING: {warning}");
+    }
+
     let mut records = Vec::new();
     let mut left_behind = Vec::new();
     for config in &configs {
@@ -210,24 +251,43 @@ fn run() -> Result<bool, String> {
         checks::versions::run(&mut session);
         checks::agility::run(&mut session);
         checks::policies::run(&mut session);
+        checks::policy_places::run(&mut session);
         checks::envelope::run(&mut session);
-        let passed = session
-            .records
-            .iter()
-            .filter(|r| r.outcome.is_pass())
-            .count();
-        let flexible = session
-            .records
-            .iter()
-            .filter(|r| r.outcome.is_pass() && !r.outcome.is_standard_pass())
-            .count();
-        println!(
-            "{}: {passed} of {} checks pass, {flexible} of them only the flexible way",
-            config.label(),
-            session.records.len()
-        );
+        checks::data::run(&mut session);
+        checks::signing::run(&mut session);
+        checks::transfer::run(&mut session);
+        checks::client::run(&mut session);
+        checks::vendor::run(&mut session);
+        checks::oasis::run(&mut session);
+        checks::tools::run(&mut session);
+        checks::load::run(&mut session);
+        // The last one: what a server does after a wrong message is what it asks.
+        checks::security::run(&mut session);
+        for suite in report::asked_suites() {
+            let tally = report::Tally::of(&session.records, suite, Some(*config));
+            println!("{}, {}: {}", suite.key, config.label(), sentence(&tally));
+        }
         records.append(&mut session.records);
         left_behind.append(&mut session.left_behind);
+    }
+
+    let changed = had.changed(&settings::Settings::look(&configs));
+    let kept = changed.is_empty();
+    told.warnings.extend(changed.iter().cloned());
+    let doubt = !told.warnings.is_empty();
+    println!("--- result of each suite ---");
+    for suite in report::asked_suites() {
+        let tally = report::Tally::of(&records, suite, None);
+        let theirs = doubt && tally.fail > 0;
+        println!(
+            "{}: {}{}",
+            suite.key,
+            sentence(&tally),
+            if theirs { report::MAY_BE_THEIRS } else { "" }
+        );
+    }
+    for warning in &changed {
+        println!("WARNING: {warning}");
     }
 
     let command = command();
@@ -236,6 +296,8 @@ fn run() -> Result<bool, String> {
         configs: &configs,
         server: &server,
         left_behind: &left_behind,
+        settings: &told,
+        doubt,
         claims: claims.as_ref(),
         vendor: vendor.map(|vendor| vendor.product),
         profile,
@@ -252,7 +314,7 @@ fn run() -> Result<bool, String> {
         println!("report written to {}", path.display());
     }
 
-    let mut done = true;
+    let mut done = kept;
     if !left_behind.is_empty() {
         eprintln!("objects left on the server: {left_behind:?}");
         done = false;
@@ -273,6 +335,21 @@ fn run() -> Result<bool, String> {
 
 fn main() -> ExitCode {
     logs::from_environment("kmipkit-verify");
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let Some((first, others)) = arguments.split_first()
+        && first == checks::tools::IN_A_PROCESS
+    {
+        return match checks::tools::in_a_process(others) {
+            Ok(done) => {
+                println!("{done}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     match run() {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,

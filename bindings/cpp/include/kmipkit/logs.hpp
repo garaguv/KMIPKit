@@ -56,7 +56,8 @@ struct TraceEvent {
     std::uint32_t attempts{0};
     std::string error{};
     std::string hint{};
-    /// The operation of the call as KMIP names it, `Batch` for a batch (`Call`). From 1.2.0 on.
+    /// The operation of the call as KMIP names it, `Batch` for a batch, `Message`
+    /// for one already encoded (`Call`). From 1.2.0 on.
     std::string operation{};
     /// How long the whole call took (`Call`), or how long it waited for a connection
     /// (`PoolWaited`). From 1.2.0 on.
@@ -87,8 +88,7 @@ struct TraceContext {
 };
 
 /// Sets the `TraceContext` of the program, for every asynchronous pool; an empty one sets none,
-/// which is how it starts. The requests made before keep what they took. It needs `kmipkit_c`
-/// 1.4.0: with an older one the trace runs as it did, with nothing current. From 1.4.0 on.
+/// which is how it starts. The requests made before keep what they took. From 1.4.0 on.
 void set_trace_context(TraceContext context);
 
 } // namespace kmipkit

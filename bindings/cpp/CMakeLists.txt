@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(kmipkit-cpp VERSION 1.4.0 LANGUAGES CXX)
+project(kmipkit-cpp VERSION 1.5.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -16,9 +16,9 @@ set(KMIPKIT_C_LIBRARY "" CACHE FILEPATH "Path to libkmipkit_c (.so/.dylib/.dll.l
 # downloaded, checked against the release's SHA256SUMS (cmake/KmipkitFetch.cmake).
 option(KMIPKIT_CPP_FETCH_C "Download the release archive of kmipkit_c when it is not found" OFF)
 # The tag of the release it downloads from.
-set(KMIPKIT_C_RELEASE_TAG v1.4.0)
+set(KMIPKIT_C_RELEASE_TAG v1.5.0)
 # The release it downloads: the one this binding was released with (`cargo xtask check` holds it).
-set(KMIPKIT_C_RELEASE 1.4.0)
+set(KMIPKIT_C_RELEASE 1.5.0)
 
 # Locate C ABI headers (in-repo first, then standard paths)
 if(NOT KMIPKIT_C_INCLUDE_DIR)
@@ -127,10 +127,6 @@ target_include_directories(kmipkit_cpp
 )
 
 target_link_libraries(kmipkit_cpp
-    PRIVATE
-        # dlsym: the functions added after 1.0.0 are looked up, not linked
-        # (src/version.cpp, src/detail/look_up.hpp).
-        ${CMAKE_DL_LIBS}
     PUBLIC
         Threads::Threads
         # Where the C library is belongs to this build; once installed, the package config finds it.
@@ -189,11 +185,6 @@ install(FILES
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/kmipkit-cpp"
 )
 
-# dlsym is in libdl, not in libc, before glibc 2.34.
-set(_pc_dl "")
-if(CMAKE_DL_LIBS)
-    set(_pc_dl " -l${CMAKE_DL_LIBS}")
-endif()
 file(RELATIVE_PATH _pc_to_prefix
     "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig" "${CMAKE_INSTALL_PREFIX}")
 configure_file(

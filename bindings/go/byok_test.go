@@ -57,7 +57,7 @@ func TestEachCloudOpensTheKey(t *testing.T) {
 		if cloud == kmipkit.CloudAzure {
 			kek = kekID
 		}
-		wrapped, err := kmipkit.BYOKWrap(client, key, cloud, public, kek)
+		wrapped, err := kmipkit.BYOKWrap(client, kmipkit.TextID(key), cloud, public, kek)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -76,7 +76,7 @@ func TestEachCloudOpensTheKey(t *testing.T) {
 		{0, public, "", kmipkit.StatusInvalidArgument},
 		{kmipkit.CloudGoogle, []byte{1}, "", kmipkit.StatusConfiguration},
 	} {
-		_, err := kmipkit.BYOKWrap(client, key, wrong.cloud, wrong.public, wrong.kek)
+		_, err := kmipkit.BYOKWrap(client, kmipkit.TextID(key), wrong.cloud, wrong.public, wrong.kek)
 		if kind := kindOf(err); kind != wrong.kind {
 			t.Errorf("%v: %v", err, kind)
 		}
@@ -93,7 +93,7 @@ func TestAKMSThatDoesNotWrapSaysWhatItLacks(t *testing.T) {
 	} {
 		s, port, public := wrappingServer(t, c.how)
 		client, key := wrappingClient(t, s, port)
-		_, err := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, public, "")
+		_, err := kmipkit.BYOKWrap(client, kmipkit.TextID(key), kmipkit.CloudAWS, public, "")
 		var failure *kmipkit.Error
 		if !errors.As(err, &failure) {
 			t.Fatalf("%s: %v", c.how, err)

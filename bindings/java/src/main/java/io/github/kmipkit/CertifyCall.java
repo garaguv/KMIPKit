@@ -15,7 +15,7 @@ package io.github.kmipkit;
  *
  * @param <T> what {@link #send()} returns: {@link CertifyResponse}, or its future
  */
-public final class CertifyCall<T> extends AttributesCall<CertifyRequest, T, CertifyCall<T>> {
+public final class CertifyCall<T> extends NamedCall<CertifyRequest, T, CertifyCall<T>> {
     CertifyCall(CertifyRequest request, Via<CertifyRequest, T> via) {
         super(request, via, CertifyRequest::attributes, CertifyRequest::attributes);
     }

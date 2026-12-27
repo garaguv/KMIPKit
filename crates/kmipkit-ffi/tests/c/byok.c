@@ -104,7 +104,7 @@ int main(void)
     };
     for (size_t index = 0; index < 3; index++) {
         kmip_buffer wrapped = KMIP_BUFFER_INIT;
-        OK(kmip_byok_wrap(client, id, clouds[index].cloud, public_key, length,
+        OK(kmip_byok_wrap(client, &(kmip_id){.text = id}, clouds[index].cloud, public_key, length,
                           clouds[index].kek_id, &wrapped, &error));
         printf("%s %s ", clouds[index].name, id);
         for (size_t at = 0; at < wrapped.len; at++) {
@@ -142,8 +142,9 @@ int main(void)
         kmip_error *error = NULL;
         const size_t given = wrong[index].wrapping_key == public_key ? length : strlen(id);
         const kmip_status status =
-            kmip_byok_wrap(client, wrong[index].key, wrong[index].cloud, wrong[index].wrapping_key,
-                           given, wrong[index].kek_id, wrong[index].out, &error);
+            kmip_byok_wrap(client, &(kmip_id){.text = wrong[index].key}, wrong[index].cloud,
+                           wrong[index].wrapping_key, given, wrong[index].kek_id, wrong[index].out,
+                           &error);
         if (status != wrong[index].status ||
             strstr(kmip_error_message(error), wrong[index].says) == NULL) {
             fprintf(stderr, "case %zu: %s: %s\n", index, kmip_status_name(status),
@@ -159,8 +160,8 @@ int main(void)
     client = connected("KMIP_TEST_REFUSING_PORT");
     create(client, id, sizeof id);
     kmip_error *error = NULL;
-    CHECK(kmip_byok_wrap(client, id, KMIP_CLOUD_AWS, public_key, length, NULL, &wrapped, &error) ==
-          KMIP_STATUS_SERVER);
+    CHECK(kmip_byok_wrap(client, &(kmip_id){.text = id}, KMIP_CLOUD_AWS, public_key, length, NULL,
+                         &wrapped, &error) == KMIP_STATUS_SERVER);
     CHECK(kmip_error_result_reason(error) == KMIP_RESULT_REASON_CRYPTOGRAPHIC_FAILURE);
     CHECK(strcmp(kmip_error_result_message(error), "CRYPTO") == 0);
     CHECK(strstr(kmip_error_hint(error), "RSA public key") != NULL);

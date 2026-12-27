@@ -3,7 +3,6 @@
 #include "kmipkit/generated/types.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 
 #include "kmipkit.h"
 
@@ -190,7 +189,7 @@ Item type_to_item(std::uint32_t type, const T& value) {
     const auto* c = to_c(value, arena);
     kmip_item* made = nullptr;
     kmip_error* error = nullptr;
-    check(KMIPKIT_C(kmip_type_to_item)(type, c, &made, &error), &error);
+    check(kmip_type_to_item(type, c, &made, &error), &error);
     return owned_item(made, "the item");
 }
 
@@ -202,12 +201,11 @@ auto type_from_item(std::uint32_t type, const Item& item) {
         C c{};
         ~Filled() { release(type, &c); }
     };
-    const auto read = KMIPKIT_C(kmip_type_from_item);
     const ItemPtr given = to_c_item(item);
-    Filled filled{type, KMIPKIT_C(kmip_type_free)};
+    Filled filled{type, kmip_type_free};
     filled.c.size = sizeof(C);
     kmip_error* error = nullptr;
-    check(read(type, given.get(), &filled.c, &error), &error);
+    check(kmip_type_from_item(type, given.get(), &filled.c, &error), &error);
     return from_c(filled.c);
 }
 
@@ -305,15 +303,15 @@ kmip_cryptographic_parameters* to_c(const types::CryptographicParameters& value,
     c->salt_length = arena.optional_i32(value.salt_length);
     c->mask_generator = (value.mask_generator.has_value() ? static_cast<std::uint32_t>(*value.mask_generator) : 0u);
     c->mask_generator_hashing_algorithm = (value.mask_generator_hashing_algorithm.has_value() ? static_cast<std::uint32_t>(*value.mask_generator_hashing_algorithm) : 0u);
-    c->p_source = arena.bytes(value.p_source);
+    c->p_source = arena.optional_bytes(value.p_source);
     c->trailer_field = arena.optional_i32(value.trailer_field);
     c->kem_algorithm = (value.kem_algorithm.has_value() ? static_cast<std::uint32_t>(*value.kem_algorithm) : 0u);
     c->deterministic = arena.optional_bool(value.deterministic);
-    c->context_string = arena.bytes(value.context_string);
-    c->input_key_material = arena.secret(value.input_key_material);
+    c->context_string = arena.optional_bytes(value.context_string);
+    c->input_key_material = arena.optional_secret(value.input_key_material);
     c->internal = arena.optional_bool(value.internal);
     c->external_mu = arena.optional_bool(value.external_mu);
-    c->random = arena.secret(value.random);
+    c->random = arena.optional_secret(value.random);
     return c;
 }
 
@@ -335,15 +333,15 @@ types::CryptographicParameters from_c(const kmip_cryptographic_parameters& c) {
     value.salt_length = detail::get_optional_i32(c.salt_length);
     value.mask_generator = detail::get_optional_enum<spec::MaskGenerator>(c.mask_generator);
     value.mask_generator_hashing_algorithm = detail::get_optional_enum<spec::HashingAlgorithm>(c.mask_generator_hashing_algorithm);
-    value.p_source = detail::get_bytes(c.p_source);
+    value.p_source = detail::get_optional_bytes(c.p_source);
     value.trailer_field = detail::get_optional_i32(c.trailer_field);
     value.kem_algorithm = detail::get_optional_enum<spec::KEMAlgorithm>(c.kem_algorithm);
     value.deterministic = detail::get_optional_bool(c.deterministic);
-    value.context_string = detail::get_bytes(c.context_string);
-    value.input_key_material = detail::get_secret(c.input_key_material);
+    value.context_string = detail::get_optional_bytes(c.context_string);
+    value.input_key_material = detail::get_optional_secret(c.input_key_material);
     value.internal = detail::get_optional_bool(c.internal);
     value.external_mu = detail::get_optional_bool(c.external_mu);
-    value.random = detail::get_secret(c.random);
+    value.random = detail::get_optional_secret(c.random);
     return value;
 }
 
@@ -1594,8 +1592,12 @@ CryptographicParameters CryptographicParameters::from_item(const Item& item) {
 }
 
 void CryptographicParameters::wipe() noexcept {
-    input_key_material.wipe();
-    random.wipe();
+    if (input_key_material.has_value()) {
+        input_key_material->wipe();
+    }
+    if (random.has_value()) {
+        random->wipe();
+    }
 }
 
 } // namespace kmipkit

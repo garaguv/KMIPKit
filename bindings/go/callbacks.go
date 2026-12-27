@@ -8,11 +8,13 @@ package kmipkit
 /*
 #include <stdint.h>
 #include "kmipkit.h"
+#include "shim.h"
 */
 import "C"
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -117,6 +119,10 @@ func goExchange(user C.uintptr_t, request *C.uint8_t, length C.size_t, reply *C.
 	// Exchange ends, a panic too. What Exchange copied is its own.
 	defer clear(message)
 	response, err := transport.Exchange(message)
+	if why, unsent := notSent(err); unsent {
+		C.kmip_reply_fail_unsent(reply, a.cMessage(why))
+		return
+	}
 	if err != nil {
 		C.kmip_reply_fail(reply, a.cMessage(err.Error()))
 		return
@@ -125,10 +131,35 @@ func goExchange(user C.uintptr_t, request *C.uint8_t, length C.size_t, reply *C.
 	C.kmip_reply_set(reply, bytes.data, bytes.len)
 }
 
+// notSent is whether the error of a transport says that nothing was sent, and
+// why.
+func notSent(err error) (why string, unsent bool) {
+	var said *Error
+	if errors.As(err, &said) && said.Kind == StatusConfiguration {
+		return unprefixed(err), true
+	}
+	return "", false
+}
+
+// ofCaller is the transport the caller gave, without what holds it here.
+func ofCaller(user C.uintptr_t) Transport {
+	return cgo.Handle(user).Value().(interface{ given() Transport }).given()
+}
+
+//export goTLSDetails
+func goTLSDetails(user C.uintptr_t, out *C.kmip_tls_details) {
+	defer func() { _ = recover() }()
+	if details, known := ofCaller(user).(overTLS).TLSDetails(); known {
+		a := newArena()
+		defer a.free()
+		C.kmip_tls_details_set(out, a.cMessage(details.Version), a.cTextOrNil(details.CipherSuite), a.cTextOrNil(details.Group))
+	}
+}
+
 //export goLimitNextExchange
 func goLimitNextExchange(user C.uintptr_t, milliseconds C.int64_t) (can C.int) {
 	defer func() { _ = recover() }()
-	limited := cgo.Handle(user).Value().(*callerTransport).Transport.(limiter)
+	limited := ofCaller(user).(limiter)
 	if limited.LimitNextExchange(time.Duration(milliseconds) * time.Millisecond) {
 		can = 1
 	}
@@ -253,39 +284,42 @@ func goOnNotify(user C.uintptr_t, request *C.kmip_notify_request, refusal *C.kmi
 	return refuse(refusal, state, state.handler.OnNotify(notify))
 }
 
-//export goOnMessageExtension
-func goOnMessageExtension(user C.uintptr_t, operation C.uint32_t, extension *C.kmip_item, version C.uint32_t,
-	answer **C.kmip_item, refusal *C.kmip_refusal) (reason C.uint32_t) {
+//export goOnMessageExtensions
+func goOnMessageExtensions(user C.uintptr_t, operation C.uint32_t, extensions *C.kmip_item, version C.uint32_t,
+	answers *C.kmip_item, refusal *C.kmip_refusal) (reason C.uint32_t) {
 	state := cgo.Handle(user).Value().(*handlerState)
 	state.begin()
 	defer recovered(refusal, state, &reason)
-	var given *MessageExtension
-	r := &Refusal{Reason: ResultReasonGeneralFailure}
-	read := new(MessageExtension)
-	if err := read.FromItem(getItem(extension)); err != nil {
-		r.Message = "the Message Extension cannot be read: " + unprefixed(err)
-	} else {
-		given, r = state.handler.OnMessageExtension(Operation(operation), read, Version(version))
+	var received []*MessageExtension
+	for _, item := range getItem(extensions).Items {
+		read := new(MessageExtension)
+		if err := read.FromItem(item); err != nil {
+			return refuse(refusal, state, &Refusal{Message: "the Message Extension cannot be read: " + unprefixed(err)})
+		}
+		received = append(received, read)
 	}
-	if r == nil && given != nil {
-		a := state.keep()
+	given, r := state.handler.OnMessageExtensions(Operation(operation), received, Version(version))
+	if r != nil {
+		return refuse(refusal, state, r)
+	}
+	a := state.keep()
+	for _, extension := range given {
+		if extension == nil {
+			continue
+		}
+		item, err := extension.ToItem()
 		var c *C.kmip_item
-		item, err := given.ToItem()
 		if err == nil {
 			c = a.ownedItem(item)
 			err = a.err
 		}
 		if err != nil {
 			C.kmip_item_free(c)
-			r = &Refusal{
-				Reason:  ResultReasonGeneralFailure,
-				Message: "the answer of OnMessageExtension cannot be written: " + unprefixed(err),
-			}
-		} else {
-			*answer = c
+			return refuse(refusal, state, &Refusal{Message: "the answer of OnMessageExtensions cannot be written: " + unprefixed(err)})
 		}
+		C.kmip_item_add(answers, c)
 	}
-	return refuse(refusal, state, r)
+	return 0
 }
 
 //export goOnMessage

@@ -9,7 +9,6 @@ use std::sync::Arc;
 
 use kmipkit::profiles;
 use kmipkit::spec::{Enumeration, ResultStatus};
-use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{self, DecodeErrorKind};
 use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 
@@ -56,6 +55,7 @@ pub struct kmip_error {
     correlation_value: Vec<u8>,
     nothing_was_sent: bool,
     connection_failure: bool,
+    closed_here: bool,
     not_in_version: bool,
     /// The start of an answer that could not be read, if the call kept it.
     unread_answer: Option<Unread>,
@@ -147,6 +147,9 @@ pub struct kmip_error_values {
     /// Whether the item `tag` does not belong in the structure `parent_tag`, or
     /// is in it more times than KMIP allows.
     pub unexpected: bool,
+    /// A setting of TLS cannot be used: the name of its field in
+    /// `kmip_options` or `kmip_listener_options` (`"key_passphrase"`). From 1.5.0 on.
+    pub setting: *const c_char,
 }
 
 /// The bytes end in the middle of an item (`kmip_error_values.ttlv_problem`).
@@ -227,6 +230,7 @@ impl Fields {
                 profile_key: ptr::null(),
                 missing: false,
                 unexpected: false,
+                setting: ptr::null(),
             },
             texts: Vec::new(),
             lists: Vec::new(),
@@ -297,6 +301,9 @@ impl Details for Error {
                 fields.c.server_versions = fields.text_list(
                     (server.iter()).map(|version| format!("{}.{}", version.major, version.minor)),
                 );
+            }
+            Error::Transport(transport::Error::Setting { setting, .. }) => {
+                fields.c.setting = fields.text(setting);
             }
             Error::PoolTimeout { waited } => {
                 fields.c.waited_ms = i64::try_from(waited.as_millis()).unwrap_or(i64::MAX);
@@ -615,6 +622,7 @@ impl kmip_error {
             correlation_value: Vec::new(),
             nothing_was_sent: false,
             connection_failure: false,
+            closed_here: false,
             not_in_version: false,
             unread_answer: None,
             fields: None,
@@ -628,6 +636,10 @@ impl kmip_error {
         details.detail = error.detail().map(|detail| memory::c_string(&detail));
         details.nothing_was_sent = error.nothing_was_sent();
         details.connection_failure = error.is_connection_failure();
+        details.closed_here = matches!(
+            error.cause(),
+            Error::Transport(error) if transport::listener::is_closed_here(error)
+        );
         details.not_in_version = matches!(
             error.cause(),
             Error::InvalidRequest(protocol::Error::NotInVersion { .. })
@@ -664,11 +676,7 @@ impl kmip_error {
                 bytes: Secret::from(answer.bytes()),
                 text: terminated,
                 length: answer.length(),
-                encoding: match answer.encoding() {
-                    Encoding::Json => crate::item::KMIP_ENCODING_JSON,
-                    Encoding::Xml => crate::item::KMIP_ENCODING_XML,
-                    _ => crate::item::KMIP_ENCODING_TTLV,
-                },
+                encoding: crate::item::encoding_number(answer.encoding()),
             }
         });
         details
@@ -677,7 +685,7 @@ impl kmip_error {
 
 /// What the library's hints call by its Rust name, and what the header
 /// calls it. The longer names come first: one may contain another.
-const NAMES_IN_C: [(&str, &str); 49] = [
+const NAMES_IN_C: [(&str, &str); 51] = [
     ("`Envelope::accept`", "`kmip_envelope_accept`"),
     (
         "`.keep_unread_answer(bytes)`",
@@ -743,7 +751,7 @@ const NAMES_IN_C: [(&str, &str); 49] = [
     ("`ClientBuilder::trace`", "`kmip_options.trace`"),
     ("`ClientBuilder::vendor`", "`kmip_options.vendors`"),
     ("`ClientBuilder::versions`", "`kmip_options.versions`"),
-    ("`ClientBuilder::version`", "`kmip_options.versions`"),
+    ("`ClientBuilder::version`", "`kmip_options.version`"),
     (
         "`TlsConfig::identity_files`",
         "`certificate_file` and `key_file` of `kmip_options`",
@@ -765,6 +773,11 @@ const NAMES_IN_C: [(&str, &str); 49] = [
         "`ListenerConfig::message_timeout`",
         "`kmip_listener_options.message_timeout_ms`",
     ),
+    (
+        "`ListenerConfig::handshake_timeout`",
+        "`kmip_listener_options.handshake_timeout_ms`",
+    ),
+    ("`Incoming::read_exact`", "`kmip_incoming_read_exactly`"),
     ("`Listener::close`", "`kmip_listener_close`"),
     ("`Closer::close`", "`kmip_connection_close`"),
     ("`TlsConfig`", "`kmip_options`"),
@@ -1015,6 +1028,16 @@ pub unsafe extern "C" fn kmip_error_is_connection_failure(error: *const kmip_err
     })
 }
 
+/// Whether the connection of a listener ended because the program closed it
+/// (`kmip_connection_close`), and not because it was lost: the end that was
+/// asked for. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_closed_here(error: *const kmip_error) -> bool {
+    guard_value(false, || {
+        details(error).is_some_and(|error| error.closed_here)
+    })
+}
+
 /// Whether the request was refused by the library because something it
 /// uses (a field, an attribute, a value) does not exist in the version of
 /// KMIP the connection speaks: a `KMIP_STATUS_INVALID_REQUEST` that another
@@ -1189,6 +1212,7 @@ mod tests {
 
     use kmipkit::client::{EnumerationNames, MaskNames, Sent, Settings};
     use kmipkit::spec::{ResultReason, ResultStatus};
+    use kmipkit::transport::Encoding;
 
     use super::*;
 
@@ -1211,6 +1235,12 @@ mod tests {
         );
         let json = |settings: Settings, profile| Some(Sent::new(Encoding::Json, settings, profile));
         let io = |kind: io::ErrorKind| Error::Transport(transport::Error::Io(kind.into()));
+        let setting = |setting: &'static str, reason: &str| {
+            Error::Transport(transport::Error::Setting {
+                setting,
+                reason: reason.into(),
+            })
+        };
         let mut errors = vec![
             refused(ResultReason::OperationNotSupported, None, None),
             refused(ResultReason::ItemNotFound, None, None),
@@ -1314,22 +1344,27 @@ mod tests {
                 product: "Cosmian KMS",
                 version: kmipkit::vendors::ProductVersion::new(5, 0, 0),
             },
-            Error::Transport(transport::Error::Configuration("no file".into())),
+            setting("ca_file", "no file"),
             Error::Transport(transport::Error::Configuration(
                 "\"kms.example.com:5696\" is not a host name: a host has a ':' only if it is \
                  an IPv6 address, written without brackets; the port is a setting of its own"
                     .into(),
             )),
-            Error::Transport(transport::Error::Configuration(
-                "the private key is encrypted and no passphrase was given for it".into(),
-            )),
-            Error::Transport(transport::Error::Configuration(
-                "cannot decrypt the private key with the passphrase: bad decrypt".into(),
-            )),
-            Error::Transport(transport::Error::Configuration(
+            setting(
+                "key_passphrase",
+                "the private key is encrypted and no passphrase was given for it",
+            ),
+            setting(
+                "key_passphrase",
+                "cannot decrypt the private key with the passphrase: bad decrypt",
+            ),
+            setting(
+                "pkcs12",
                 "the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does \
-                 not have"
-                    .into(),
+                 not have",
+            ),
+            Error::Transport(transport::Error::Configuration(
+                "the transport sent nothing: the tunnel is not up".into(),
             )),
             io(io::ErrorKind::ConnectionRefused),
             io(io::ErrorKind::NotFound),
@@ -1556,7 +1591,7 @@ mod tests {
             "`profile_product` and `profile_version` of `kmip_options`",
             "`\"Cosmian KMS\"` and `\"5.30.0\"`",
             "`kmip_options.encoding`",
-            "`kmip_options.versions`",
+            "`kmip_options.version`",
         ] {
             assert!(hint.contains(c), "{c} in: {hint}");
         }

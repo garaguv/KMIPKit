@@ -817,6 +817,120 @@ impl From<RevocationReasonCode> for Enumerated<spec::RevocationReasonCode> {
     }
 }
 
+/// The names of the *Vendor Attributes* of Cosmian KMS, for
+/// [`VendorAttribute::new`](crate::protocol::attributes::VendorAttribute::new) and
+/// wherever an attribute is asked for, read or deleted. Each carries its
+/// *Vendor Identification*, [`VENDOR_IDENTIFICATION`](Self::VENDOR_IDENTIFICATION).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Attribute {
+    /// `tag`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for.
+    ///
+    /// Source: crate/kmip/src/kmip_2_1/extra/tagging.rs at tag 5.30.0.
+    Tag,
+    /// `x509-extension`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca.
+    ///
+    /// Source: crate/kmip/src/kmip_2_1/extra/mod.rs and certificates.rs at tag 5.30.0.
+    X509Extension,
+    /// `requested_validity_days`, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify.
+    ///
+    /// Source: crate/kmip/src/kmip_2_1/extra/certificates.rs at tag 5.30.0.
+    RequestedValidityDays,
+    /// `wrapping_key_id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object.
+    ///
+    /// Source: crate/kmip/src/kmip_2_1/extra/wrap_on_create.rs at tag 5.30.0.
+    WrappingKeyId,
+    /// `pgp-user-id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server.
+    ///
+    /// Source: crate/kmip/src/kmip_2_1/extra/mod.rs and requests/create.rs at tag 5.30.0.
+    PgpUserId,
+    /// `cover_crypt_access_structure`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server.
+    ///
+    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    CovercryptAccessStructure,
+    /// `cover_crypt_access_policy`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server.
+    ///
+    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    CovercryptAccessPolicy,
+    /// `cover_crypt_attributes`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server.
+    ///
+    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    CovercryptAttributes,
+    /// `cover_crypt_rekey_action`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server.
+    ///
+    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    CovercryptRekeyAction,
+    /// `x-cosmian-crypto-officer-ceremony`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian.
+    ///
+    /// Source: crate/server/src/core/operations/create_split_key.rs at tag 5.30.0.
+    CryptoOfficerCeremony,
+    /// `x-cosmian-split-key-source`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
+    ///
+    /// Source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0.
+    SplitKeySource,
+    /// `x-cosmian-share-wrapping-key`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
+    ///
+    /// Source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0.
+    ShareWrappingKey,
+    /// `hsm-label`, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM.
+    ///
+    /// Source: crate/kmip/src/kmip_2_1/extra/mod.rs and crate/interfaces/src/hsm/hsm_store.rs at tag 5.31.0.
+    HsmLabel,
+}
+
+impl Attribute {
+    /// The *Vendor Identification* of these attributes. For a server that was
+    /// given another, write the pair: `("other", attribute.name())`.
+    pub const VENDOR_IDENTIFICATION: &'static str = "cosmian";
+
+    /// Every one of them.
+    pub const ALL: [Attribute; 13] = [
+        Self::Tag,
+        Self::X509Extension,
+        Self::RequestedValidityDays,
+        Self::WrappingKeyId,
+        Self::PgpUserId,
+        Self::CovercryptAccessStructure,
+        Self::CovercryptAccessPolicy,
+        Self::CovercryptAttributes,
+        Self::CovercryptRekeyAction,
+        Self::CryptoOfficerCeremony,
+        Self::SplitKeySource,
+        Self::ShareWrappingKey,
+        Self::HsmLabel,
+    ];
+
+    /// The *Attribute Name*, as it travels.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Tag => "tag",
+            Self::X509Extension => "x509-extension",
+            Self::RequestedValidityDays => "requested_validity_days",
+            Self::WrappingKeyId => "wrapping_key_id",
+            Self::PgpUserId => "pgp-user-id",
+            Self::CovercryptAccessStructure => "cover_crypt_access_structure",
+            Self::CovercryptAccessPolicy => "cover_crypt_access_policy",
+            Self::CovercryptAttributes => "cover_crypt_attributes",
+            Self::CovercryptRekeyAction => "cover_crypt_rekey_action",
+            Self::CryptoOfficerCeremony => "x-cosmian-crypto-officer-ceremony",
+            Self::SplitKeySource => "x-cosmian-split-key-source",
+            Self::ShareWrappingKey => "x-cosmian-share-wrapping-key",
+            Self::HsmLabel => "hsm-label",
+        }
+    }
+}
+
+impl From<Attribute> for protocol::attributes::VendorAttributeName {
+    fn from(attribute: Attribute) -> Self {
+        (Attribute::VENDOR_IDENTIFICATION, attribute.name()).into()
+    }
+}
+
+impl From<Attribute> for protocol::operations::AttributeReference {
+    fn from(attribute: Attribute) -> Self {
+        (Attribute::VENDOR_IDENTIFICATION, attribute.name()).into()
+    }
+}
+
 /// Reads the items of Cosmian KMS from a response or from a list of
 /// attributes: one method per tag, `None` if the item is not there.
 pub trait Extensions: ExtensionItems {

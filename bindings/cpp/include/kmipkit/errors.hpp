@@ -142,6 +142,9 @@ struct ErrorValues {
     /// Whether the item `tag` does not belong in the structure `parent_tag`, or is in it more times
     /// than KMIP allows.
     bool unexpected{false};
+    /// A setting of TLS cannot be used: which, by the name of its field in C (`"key_passphrase"`), the
+    /// same word in every language. From 1.5.0 on.
+    std::string setting{};
 };
 
 /// Base exception thrown for all KMIPKit errors.
@@ -162,6 +165,7 @@ public:
         bool not_in_version{false};
         std::optional<UnreadAnswer> unread_answer;
         std::optional<ErrorValues> values;
+        bool closed_here{false};
     };
 
     explicit Error(Fields fields);
@@ -187,10 +191,14 @@ public:
     }
     [[nodiscard]] bool nothing_was_sent() const noexcept { return fields_.nothing_was_sent; }
     [[nodiscard]] bool is_connection_failure() const noexcept { return fields_.connection_failure; }
+    /// Whether the `Connection` of a listener ended because this program closed it
+    /// (`Connection::close`), and not because it was lost: the end that was asked for. From 1.5.0
+    /// on.
+    [[nodiscard]] bool closed_here() const noexcept { return fields_.closed_here; }
     [[nodiscard]] bool is_not_in_version() const noexcept { return fields_.not_in_version; }
     /// What the error knows as values, apart from its text: the identifiers of an answer about
     /// another object, the versions the server offered, where a profile is wrong... None if it has
-    /// none of them, or if kmipkit_c is older than 1.4.0.
+    /// none of them.
     [[nodiscard]] const std::optional<ErrorValues>& values() const noexcept {
         return fields_.values;
     }
@@ -205,103 +213,103 @@ private:
     Fields fields_;
 };
 
-class ConfigurationError : public Error {
-public:
-    using Error::Error;
-};
-
-class ConnectionError : public Error {
-public:
-    using Error::Error;
-};
-
-class TimeoutError : public Error {
-public:
-    using Error::Error;
-};
-
-/// The `std::stop_token` of the call was stopped: no time ran out, and its `kind()` is
-/// `ErrorKind::Cancelled`. It is a `TimeoutError` for the programs that catch that since before
-/// 1.4.0; catch this one first.
-class CancelledError : public TimeoutError {
-public:
-    using TimeoutError::TimeoutError;
-};
-
-class TlsError : public Error {
-public:
-    using Error::Error;
-};
-
-class HttpError : public Error {
-public:
-    using Error::Error;
-};
-
-class InvalidRequestError : public Error {
-public:
-    using Error::Error;
-};
-
-class InvalidResponseError : public Error {
-public:
-    using Error::Error;
-};
-
-class ServerError : public Error {
-public:
-    using Error::Error;
-};
-
-class PendingError : public Error {
-public:
-    using Error::Error;
-};
-
-class NotPerformedError : public Error {
-public:
-    using Error::Error;
-};
-
-class PoolTimeoutError : public Error {
-public:
-    using Error::Error;
-};
-
-class NoCommonVersionError : public Error {
-public:
-    using Error::Error;
-};
-
-class ListenerClosedError : public Error {
-public:
-    using Error::Error;
-};
-
-/// The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that
-/// changes what the program wrote. Nothing was sent; the message carries the hook's reason.
-class RefusedError : public Error {
-public:
-    using Error::Error;
-};
-
-/// Sealed data of an `Envelope` does not open: it was changed, or the context or the key is not
-/// the one it was sealed with, or it is not sealed data. One message for all. From 1.1.0 on.
-class IntegrityError : public Error {
-public:
-    using Error::Error;
-};
-
-/// An error of the binding itself: a `kmipkit_c` it cannot load or match, or a function that one does
-/// not have.
+/// An error of the library, with no KMIP answer to act on: its own refusal, the settings, the
+/// network, a time that ran out. The other family is `ServerError`. One that has no class below is
+/// of the binding: a `kmipkit_c` it cannot match, or a function that one does not have.
 class LibraryError : public Error {
 public:
     explicit LibraryError(Fields fields) : Error(std::move(fields)) {}
     LibraryError(ErrorKind kind, const std::string& message, std::string hint = {});
 };
 
-/// A mistake of the program: a value that cannot be, or a handle misused. Nothing was sent. It is a
-/// `LibraryError` from 1.4.0 on: catch this one first.
+/// The KMIP server answered, and it was not a success. The other family is `LibraryError`.
+class ServerError : public Error {
+public:
+    using Error::Error;
+};
+
+class ConfigurationError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class ConnectionError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class TimeoutError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+/// The `std::stop_token` of the call was stopped: no time ran out, and its `kind()` is
+/// `ErrorKind::Cancelled`.
+class CancelledError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class TlsError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class HttpError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class InvalidRequestError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class InvalidResponseError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class PendingError : public ServerError {
+public:
+    using ServerError::ServerError;
+};
+
+class NotPerformedError : public ServerError {
+public:
+    using ServerError::ServerError;
+};
+
+class PoolTimeoutError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class NoCommonVersionError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+class ListenerClosedError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+/// The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that
+/// changes what the program wrote. Nothing was sent; the message carries the hook's reason.
+class RefusedError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+/// Sealed data of an `Envelope` does not open: it was changed, or the context or the key is not
+/// the one it was sealed with, or it is not sealed data. One message for all. From 1.1.0 on.
+class IntegrityError : public LibraryError {
+public:
+    using LibraryError::LibraryError;
+};
+
+/// A mistake of the program: a value that cannot be, or a handle misused. Nothing was sent.
 class InvalidArgumentError : public LibraryError {
 public:
     explicit InvalidArgumentError(Fields fields) : LibraryError(std::move(fields)) {}
@@ -315,9 +323,9 @@ public:
     using InvalidArgumentError::InvalidArgumentError;
 };
 
-class InternalError : public Error {
+class InternalError : public LibraryError {
 public:
-    using Error::Error;
+    using LibraryError::LibraryError;
 };
 
 } // namespace kmipkit

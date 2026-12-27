@@ -18,6 +18,7 @@ struct kmip_agility_source;
 namespace kmipkit::agility {
 
 namespace detail {
+struct Asking;
 struct StoreState;
 } // namespace detail
 
@@ -31,16 +32,24 @@ public:
     /// A KMIP server: the policies `names`, each the *Opaque Object* whose *Name* it is.
     [[nodiscard]] static Source kmip(
         const Connection& connection, const std::vector<std::string>& names);
+    /// The same, connecting each time as `connection` says then.
+    [[nodiscard]] static Source kmip(
+        ConnectionFunction connection, const std::vector<std::string>& names);
 
     /// A central server of policies (docs/agility/central-server.md): every policy it gives this
     /// program, by the Common Name of its certificate, and each new version it sends.
     [[nodiscard]] static Source central(const Connection& connection);
+    /// The same, connecting each time as `connection` says then.
+    [[nodiscard]] static Source central(ConnectionFunction connection);
 
 private:
     friend struct detail::Access;
     using Pointer = std::unique_ptr<kmip_agility_source, void (*)(kmip_agility_source*)>;
-    explicit Source(kmip_agility_source* source) noexcept;
+    explicit Source(
+        kmip_agility_source* source, std::shared_ptr<detail::Asking> asking = nullptr) noexcept;
 
+    // What gives its connections, or null; freed after the source.
+    std::shared_ptr<detail::Asking> asking_;
     Pointer source_;
 };
 
@@ -148,6 +157,9 @@ public:
     /// `name`, what the KMS says it is and what it can do. The same name again replaces it. Only a
     /// store of `Source::central` is ever asked.
     void check_with(std::string_view name, const Connection& connection) const;
+    /// The same, connecting each time as `connection` says then. To replace one waits for a call of
+    /// it in progress, so it cannot be done inside one.
+    void check_with(std::string_view name, ConnectionFunction connection) const;
 
     /// Calls `listener` with every change from now on, on the thread that read the policy: the
     /// store's, the program's (`refresh`, the first `guard`), or the connection to a central

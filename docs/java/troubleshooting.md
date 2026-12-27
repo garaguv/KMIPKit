@@ -35,7 +35,7 @@ with `KMIPKIT_LOG=debug`, or `-Dkmipkit.log=debug`
 | `UnsatisfiedLinkError: the KMIPKit library ... has ABI ...`, `... has no function kmip_abi_version` | [The library has another ABI](#the-library-has-another-abi) |
 | `IllegalArgumentException: Cannot open library` | [The library is found but cannot be loaded](#the-library-is-found-but-cannot-be-loaded) |
 | `WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called`, `UnsatisfiedLinkError: native access is denied to KMIPKit` | [The native-access warning](#the-native-access-warning) |
-| `UnsupportedOperationException: the KMIPKit library has no function ...` | [The library is older than the jar](#the-library-is-older-than-the-jar) |
+| `UnsupportedOperationException: the KMIPKit library has no function ...` | [A library built without a feature](#a-library-built-without-a-feature) |
 | `the certificate of the other end was not accepted` | [The server's certificate is not trusted](#the-servers-certificate-is-not-trusted), [the name in the certificate is not the host](#the-name-in-the-certificate-is-not-the-host) |
 | `alert certificate required`, `alert unknown ca`, `the other end closed the connection` when connecting | [The server does not accept the client](#the-server-does-not-accept-the-client) |
 | `cannot read the file ...`, `the private key cannot be read as PEM`, a JKS key store | [The certificate or key files cannot be read](#the-certificate-or-key-files-cannot-be-read) |
@@ -99,7 +99,7 @@ jar that does and a platform it covers, see
 ```bash
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so \
-     -cp kmipkit-1.4.0.jar:app.jar app.Main
+     -cp kmipkit-1.5.0.jar:app.jar app.Main
 ```
 
 ```text
@@ -172,7 +172,7 @@ why.
 ## The library has another ABI
 
 ```text
-Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 2, and this jar needs ABI 1: use a release of kmipkit_c with ABI 1 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
+Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 1, and this jar needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
 ```
 
 The jar is generated for one binary interface of the C library, its ABI
@@ -191,13 +191,11 @@ the library anyway, for who knows that the two agree.
 A library with no ABI at all is refused with another message:
 
 ```text
-the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 1)
+the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 2)
 ```
 
 The version of the library (`Kmip.libraryVersion()`) is not checked: it
-is information. A library of the same ABI but older than the jar is seen
-when the jar calls a function it does not have
-([below](#the-library-is-older-than-the-jar)).
+is information.
 
 ## The native-access warning
 
@@ -206,7 +204,7 @@ this the first time the library is loaded:
 
 ```text
 WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
-WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by io.github.kmipkit.Library in an unnamed module (file:/app/lib/kmipkit-1.4.0.jar)
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by io.github.kmipkit.Library in an unnamed module (file:/app/lib/kmipkit-1.5.0.jar)
 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
 ```
@@ -218,7 +216,7 @@ Java by default, it is an error instead, at every use of the binding:
 Exception in thread "main" java.lang.UnsatisfiedLinkError: native access is denied to KMIPKit: start Java with --enable-native-access=ALL-UNNAMED, or =io.github.kmipkit for a jar on the module path (docs/java/install.md#native-access)
 	at io.github.kmipkit.Library.failure(Library.java:214)
 	...
-Caused by: java.lang.IllegalCallerException: Illegal native access from an unnamed module (file:/app/lib/kmipkit-1.4.0.jar)
+Caused by: java.lang.IllegalCallerException: Illegal native access from an unnamed module (file:/app/lib/kmipkit-1.5.0.jar)
 ```
 
 Give the flag wherever the JVM is started: `--enable-native-access=ALL-UNNAMED`
@@ -226,19 +224,17 @@ on the class path, `--enable-native-access=io.github.kmipkit` on the module
 path. Where it goes when the command line is not yours (an IDE, a test
 runner, `JDK_JAVA_OPTIONS`) is in [installing](install.md#native-access).
 
-## The library is older than the jar
+## A library built without a feature
 
 ```text
 java.lang.UnsupportedOperationException: the KMIPKit library has no function kmip_... (built without the feature it belongs to?)
 ```
 
-The jar calls a function the loaded library does not export: the library
-is of the jar's ABI but older than the jar (an older release, or an older
-commit). Use the release of `kmipkit_c` the jar was generated against or a
-newer one of the same ABI, or build both from the same commit.
-`Kmip.libraryVersion()` says which version was loaded, and
-`Kmip.libraryPath()` (from 1.3.0 on) from which file; between two
-releases, two commits of the same version are not told apart. What goes
+The library was built without the asynchronous pool (`async`) or the probe
+(`probe`), which can be left out of a build
+([building](../c/building.md#without-the-asynchronous-pool-or-the-probe)). The
+libraries of the releases have both. `Kmip.libraryVersion()` says which version
+was loaded, and `Kmip.libraryPath()` (from 1.3.0 on) from which file. What goes
 wrong when a library and a jar do not agree is in
 [safety](safety.md#when-native-code-fails).
 
@@ -452,7 +448,7 @@ A server that speaks none of the versions the client may use fails
 server, which this library does not speak, or the client was limited with
 `.versions(...)` to versions the server lacks. A server that does not
 answer *Discover Versions* is given one version, which asks nothing:
-`.versions(KmipVersion.V2_1)` ([connecting](connecting.md#the-kmip-version)).
+`.version(KmipVersion.V2_1)` ([connecting](connecting.md#the-kmip-version)).
 
 ## The server refuses
 
@@ -507,7 +503,7 @@ would be valid without them.
 <!-- error: unread-answer -->
 ```text
 error: KMIPKit: the server's answer is not KMIP in JSON: unknown tag "NoSuchTag"; tags this library does not know must be written in hexadecimal
-hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`ClientOptions.profile(Profile.find(product, version))`) reads its names and sets the rest it needs: `Profile.find("Cosmian KMS", "5.30.0")`, `Profile.find("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`ClientOptions.versions`), or not offer this encoding (`ClientOptions.encoding`). To see what it answers, `ClientOptions.keepUnreadAnswer` or `Call.keepUnreadAnswer` keeps the start of the answer in the error (`KmipException.unreadAnswer()`): only while diagnosing, since it can hold secrets. Or `Client.sendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.detectProfile()` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
+hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`ClientOptions.profile(Profile.find(product, version))`) reads its names and sets the rest it needs: `Profile.find("Cosmian KMS", "5.30.0")`, `Profile.find("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`ClientOptions.version`), or not offer this encoding (`ClientOptions.encoding`). To see what it answers, `ClientOptions.keepUnreadAnswer` or `Call.keepUnreadAnswer` keeps the start of the answer in the error (`KmipException.unreadAnswer()`): only while diagnosing, since it can hold secrets. Or `Client.sendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.detectProfile()` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
 ```
 
 To see the answer itself, as it arrived, tell the client to keep its
@@ -705,8 +701,9 @@ and from where:
 
 The issue tracker of the repository is where to report. Say:
 
-- The version of the jar and of the native library: `Kmip.libraryVersion()`
-  and `Kmip.abiVersion()`, and the releases they came from or the commit
+- The version of the jar (that of the dependency, or of its file name) and of
+  the native library (`Kmip.libraryVersion()` and `Kmip.abiVersion()`, which
+  say nothing of the jar), and the releases they came from or the commit
   both were built from (`git rev-parse HEAD` in the clone).
 - `java -version`, the system and processor, the OpenSSL the library runs with
   (`Kmip.openSslVersion()`; before 1.1.0, `openssl version` on the machine), and

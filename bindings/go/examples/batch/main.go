@@ -24,13 +24,19 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    are those the shortcuts build (NewAESKeyRequest is what
 	//    client.CreateAESKey sends). The second names no object but the ID
 	//    Placeholder: it acts on the one the first made.
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256,
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
 		kmipkit.WithName(common.UniqueName("batch")),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
-	get := batch.Add(kmipkit.NewGetRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &fetched)
+	if err != nil {
+		return err
+	}
+	get, err := batch.Add(kmipkit.NewGetRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &fetched)
+	if err != nil {
+		return err
+	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		return err
@@ -58,10 +64,16 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    message could not be exchanged; a request the server refuses is
 	//    an error of that request alone. By default the server stops at
 	//    the first failure; Continue asks it to go on.
-	batch = kmipkit.NewBatch()
+	batch = client.NewBatch()
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
-	destroy := batch.Add(kmipkit.NewDestroyRequest(key), nil)
-	getAgain := batch.Add(kmipkit.NewGetRequest(key), nil)
+	destroy, err := batch.Add(kmipkit.NewDestroyRequest(key), nil)
+	if err != nil {
+		return err
+	}
+	getAgain, err := batch.Add(kmipkit.NewGetRequest(key), nil)
+	if err != nil {
+		return err
+	}
 	results, err = client.SendBatch(ctx, batch)
 	if err != nil {
 		common.Retire(ctx, client, key.Text)

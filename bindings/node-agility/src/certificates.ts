@@ -4,12 +4,12 @@
 import type { AsyncPool, Client, Identifier, State } from 'kmipkit';
 import { Item, Tag } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
-import { fields, list, long, number, present } from 'kmipkit/internal';
+import { fields, list, milliseconds, number, present } from 'kmipkit/internal';
 
 import { written } from './checks.ts';
 import * as ffi from './ffi.ts';
 import { lib } from './library.ts';
-import { lendBytes, namedToC } from './migration.ts';
+import { bare, identifierFromC, identifierIn, lendBytes, namedToC } from './migration.ts';
 import type { RotationProblem } from './rotation.ts';
 import { problemsOf, runSteps } from './rotation.ts';
 
@@ -20,7 +20,9 @@ export const RENEWING_SUFFIX = '-renewing';
 /** A certificate of a server: its attributes, and what its X.509 value says. What is not known is
  * null. Its texts come from the server: escape them before a terminal sees them. */
 export interface InventoryCertificate {
-  readonly uniqueIdentifier: string;
+  /** As the server wrote it, as `publicKey` and `replacedBy`: an `Id.reference` if as a *Reference* of
+   * KMIP 3.0. */
+  readonly uniqueIdentifier: Identifier;
   /** Empty in one that was renewed. */
   readonly names: readonly string[];
   /** `null` if the server does not say it, or if it cannot be read, which `error` says. */
@@ -35,16 +37,16 @@ export interface InventoryCertificate {
   /** The date in the certificate, not the *Deactivation Date* of the object. */
   readonly notAfter: Date | null;
   /** The identifier of its public key. */
-  readonly publicKey: string | null;
+  readonly publicKey: Identifier | null;
   /** The identifier of the one that replaces it. */
-  readonly replacedBy: string | null;
+  readonly replacedBy: Identifier | null;
   /** Whether it ends within the time asked, or has ended: false if it is not in use, and null if it is
    * not known, which is not a no. */
   readonly expiring: boolean | null;
   /** Why it, or its *State*, could not be read. */
   readonly error: string | null;
   /** What it was signed with, by its name in OpenSSL: `sha256WithRSAEncryption`. From 1.4.0 on, as the
-   * two after it, with kmipkit_agility_c 1.3.0. */
+   * two after it. */
   readonly signatureAlgorithm?: string | null;
   /** The algorithm of its public key, by its name in KMIP: `RSA`, `EC`, `ML-DSA-65`. */
   readonly keyAlgorithm?: string | null;
@@ -86,8 +88,7 @@ const READING: ReadonlySet<string> = new Set(['pageSize', 'signal']);
  *
  * It only reads: a *Locate* for each page of certificates, then two requests for each one, whose dates
  * are read from the certificate itself. It fails only if they cannot be listed: one that cannot be
- * read has its `error`, and an `expiring` of null, of which a program that warns has to warn too. It
- * needs kmipkit_agility_c 1.2.0.
+ * read has its `error`, and an `expiring` of null, of which a program that warns has to warn too.
  */
 export async function certificates(
   client: Client | AsyncPool,
@@ -95,7 +96,7 @@ export async function certificates(
   options: CertificatesOptions = {},
 ): Promise<CertificateInventory> {
   const { pageSize, signal } = fields(options, READING, 'CertificatesOptions');
-  const within = long(withinMs, 'uint64_t', 'withinMs') / 1000n;
+  const within = milliseconds(withinMs, 'uint64_t', 'withinMs') / 1000n;
   const size = number(pageSize ?? 500, 'uint32_t', 'pageSize');
   const { json } = await runSteps(
     client,
@@ -143,8 +144,7 @@ const RENEWAL: ReadonlySet<string> = new Set([
  * fail. Before it, it fails with an `AgilityError` (`NOT_KNOWN` if the certificate cannot be read,
  * `SEVERAL` if it is not known which one renews it, `REFUSED` if what is asked cannot be done), or with
  * what the request failed with: many servers do not have *Re-certify*. Call it again with the same
- * options if it was interrupted or has problems: it goes on with the certificate made before. It needs
- * kmipkit_agility_c 1.2.0.
+ * options if it was interrupted or has problems: it goes on with the certificate made before.
  */
 export async function renewCertificate(
   client: Client | AsyncPool,
@@ -154,18 +154,14 @@ export async function renewCertificate(
   const given = fields(options, RENEWAL, 'RenewalOptions');
   const attributes = present(given.attributes) ? list(given.attributes, 'attributes') : [];
   const start = (arena: Arena, out: Pointer, error: Pointer) => {
-    const [old, kind] = namedToC(certificate, arena, 'certificate');
-    const c = arena
-      .struct(ffi.kmip_agility_renewal)
-      .set('certificate', old)
-      .set('certificate_kind', kind);
+    const c = arena.struct(ffi.kmip_agility_renewal);
+    namedToC(certificate, c.get('certificate'), arena, 'certificate');
     if (given.offset !== undefined && given.offset !== null) {
       const seconds = number(given.offset, 'uint32_t', 'offset');
       c.set('offset', arena.cell('u').set('value', seconds).address);
     }
     if (given.publicKey !== undefined && given.publicKey !== null) {
-      const [key, what] = namedToC(given.publicKey, arena, 'publicKey');
-      c.set('public_key', key).set('public_key_kind', what);
+      namedToC(given.publicKey, c.get('public_key'), arena, 'publicKey');
     }
     lendBytes(given.certificateRequest, c.get('certificate_request'), arena, 'certificateRequest');
     if (attributes.length > 0) {
@@ -189,6 +185,7 @@ export async function renewCertificate(
 
 interface CertificateJson {
   unique_identifier: string;
+  unique_identifier_kind?: number;
   names: string[];
   state: number | null;
   subject: string | null;
@@ -198,7 +195,9 @@ interface CertificateJson {
   not_before: number | null;
   not_after: number | null;
   public_key: string | null;
+  public_key_kind?: number | null;
   replaced_by: string | null;
+  replaced_by_kind?: number | null;
   expiring: boolean | null;
   error: string | null;
   signature_algorithm?: string | null;
@@ -212,7 +211,7 @@ export function certificatesJson({ certificates, complete }: CertificateInventor
   return written({
     complete,
     certificates: certificates.map((its): CertificateJson => ({
-      unique_identifier: its.uniqueIdentifier,
+      unique_identifier: bare(its.uniqueIdentifier),
       names: [...its.names],
       state: its.state,
       subject: its.subject,
@@ -221,8 +220,8 @@ export function certificatesJson({ certificates, complete }: CertificateInventor
       serial_number: its.serialNumber,
       not_before: seconds(its.notBefore),
       not_after: seconds(its.notAfter),
-      public_key: its.publicKey,
-      replaced_by: its.replacedBy,
+      public_key: its.publicKey === null ? null : bare(its.publicKey),
+      replaced_by: its.replacedBy === null ? null : bare(its.replacedBy),
       expiring: its.expiring,
       error: its.error,
       signature_algorithm: its.signatureAlgorithm ?? null,
@@ -235,7 +234,7 @@ export function certificatesJson({ certificates, complete }: CertificateInventor
 function certificateOf(value: CertificateJson): InventoryCertificate {
   const date = (seconds: number | null) => (seconds === null ? null : new Date(seconds * 1000));
   return {
-    uniqueIdentifier: value.unique_identifier,
+    uniqueIdentifier: identifierFromC(value.unique_identifier, value.unique_identifier_kind),
     names: value.names,
     state: value.state,
     subject: value.subject,
@@ -244,8 +243,8 @@ function certificateOf(value: CertificateJson): InventoryCertificate {
     serialNumber: value.serial_number,
     notBefore: date(value.not_before),
     notAfter: date(value.not_after),
-    publicKey: value.public_key,
-    replacedBy: value.replaced_by,
+    publicKey: identifierIn(value.public_key, value.public_key_kind),
+    replacedBy: identifierIn(value.replaced_by, value.replaced_by_kind),
     expiring: value.expiring,
     error: value.error,
     signatureAlgorithm: value.signature_algorithm ?? null,

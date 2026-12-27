@@ -11,6 +11,52 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- What TLS offers and accepts can be set in the configuration file: `minimum-tls-version`,
+  `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms`, and
+  `crl-file`, the revocation lists of the server's certificate, read again for each connection
+  (docs/pkcs11.md). A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
+- The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
+  `pkcs12-password-file`), the path of HTTPS (`https-path`), the time limits (`timeout`,
+  `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the
+  *Device* credential (`device-serial-number`, `device-password-file`, `device-identifier`,
+  `network-identifier`, `machine-identifier`, `media-identifier`), as in the command line.
+- `pool-wait`: how long a thread waits for a connection when all of `pool` are in use.
+- `C_GenerateRandom`, with the random bytes of the module's OpenSSL and not of the KMS. A token
+  says that it has it (`CKF_RNG`). `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`: it was
+  `CKR_FUNCTION_NOT_SUPPORTED`. With it, AWS's sample proxy for external key stores works with
+  the module (docs/aws-external-key-store.md).
+- Two more archives for Linux, `-linux-x86_64-system-openssl` and `-linux-aarch64-system-openssl`, with the
+  module linked to the system's OpenSSL 3, for a system that has to use the FIPS provider of its OpenSSL. The
+  others do not change: they have OpenSSL inside and never use that provider. With an SBOM of their own.
+- With `KMIPKIT_LOG=info`, `C_Initialize` writes which OpenSSL the module runs with and whether its FIPS
+  module is in use, with the name and version of the provider.
+
+### Changed
+
+- Breaking: over HTTPS the port of a server is 5696 if the configuration does not say it, as
+  over TLS. It was 9998: write `port: 9998` for Cosmian KMS, and the token keeps its serial
+  number. KMIP's *Profiles* say 5696 for both.
+- A key or a parameter that OpenSSL refuses to verify with, as its FIPS provider does with some, is an error of
+  `C_SignInit` and `C_VerifyInit`, `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`, and the KMS is not asked for a
+  signature that would not be handed out. It was `CKR_FUNCTION_FAILED` at the end.
+- `C_GetMechanismInfo` gives 2048 as the least size of an RSA key if the OpenSSL in use does not
+  verify with one of 1024 bits.
+
+### Fixed
+
+- What `C_Finalize` ends is freed. Each `C_Finalize` left 1 or 2 KB, so a program that ends and
+  starts the module whenever a call fails, as AWS's sample proxy does, grew for as long as the KMS
+  was down.
+- A file of `ca` that has no certificate, or one of `crl-file` that has no list, is said when the module
+  starts, by its name, and not at the first connection.
+- `C_GetTokenInfo` answers `CKR_FUNCTION_FAILED` if OpenSSL fails to make the SHA-256 the serial
+  number comes from. The failure was ignored, and the serial number was of whatever was in memory.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -55,6 +101,7 @@ The first release.
   made, changed or destroyed. What a child of `fork` keeps of its parent is in
   docs/pkcs11.md, *Safety*.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/pkcs11-v1.3.0

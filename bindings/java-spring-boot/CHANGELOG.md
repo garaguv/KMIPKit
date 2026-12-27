@@ -11,6 +11,51 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- What TLS offers and accepts can be set: `kmipkit.minimum-tls-version`,
+  `kmipkit.maximum-tls-version`, `kmipkit.cipher-list`, `kmipkit.cipher-suites`, `kmipkit.groups`,
+  `kmipkit.signature-algorithms`, and `kmipkit.crl-file`, the revocation lists of the server's
+  certificate, read again for each connection. A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
+- `kmipkit.envelope.suite`: `2` seals for programs that must use approved cryptography.
+- The health `kmipkit` says the OpenSSL of the library and whether its FIPS module is in use.
+- An encrypted key (`kmipkit.key-passphrase`), a PKCS#12 archive (`kmipkit.pkcs12`,
+  `kmipkit.pkcs12-password`), the path of HTTPS (`kmipkit.https-path`), more time limits
+  (`kmipkit.exchange-timeout`, `kmipkit.pool.wait`), `kmipkit.connection: per-request` for a server that closes
+  the connection after its answer, and the *Device* credential (`kmipkit.device-serial-number`,
+  `kmipkit.device-password`, `kmipkit.device-identifier`, `kmipkit.network-identifier`,
+  `kmipkit.machine-identifier`, `kmipkit.media-identifier`).
+
+### Changed
+
+- Breaking: `kmipkit.port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: the health `kmipkit` asks a *Query* with the credential of this client, and no longer a *Discover
+  Versions*, which some servers answer to anybody: Up means that the KMS took this client. One that was
+  Up with a credential that the server refuses is Down now: write the right one in the settings. A server
+  that denies the *Query*, or does not have it, is Up, and `query` says which.
+- Breaking: its details have `version`, the KMIP version this client speaks, and no longer `versions`: read
+  `version`. For all those of the server, ask it a *Discover Versions* yourself.
+- The health `kmipkit` of a server that answers with an error says its reason, and never the words of the
+  server.
+- A `kmipkit.ca` that cannot be read, or has no certificate, fails the start by the name of the setting,
+  and no longer the first connection. So do a wrong `kmipkit.crl-file` and the lists of TLS.
+
+### Fixed
+
+- A secret found by its name is read from a server of KMIP 3.0 that names its objects by a
+  *Reference* and takes nothing else back. It failed.
+- When the server says that more objects have the name than it gives, the secret is refused, as
+  when it gives two. The one given was taken.
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
+- A time limit of zero, which the library refuses, is said by the name of its setting.
+
 ## [1.3.1] - 2026-12-27
 
 ### Fixed
@@ -72,7 +117,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.3.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.2.0

@@ -14,6 +14,7 @@
 
 #include "kmipkit/client.hpp"
 #include "kmipkit/secret.hpp"
+#include "kmipkit/types.hpp"
 
 namespace kmipkit {
 
@@ -42,7 +43,7 @@ struct RewrapReport {
     /// How many were already under the envelope's key.
     std::uint64_t already = 0;
     /// Each file that failed, in order, with its error (an `Error`, to rethrow); it was left as
-    /// it was.
+    /// it was, unless the error says that it was replaced.
     std::vector<std::pair<std::string, std::exception_ptr>> failed;
 };
 
@@ -55,8 +56,7 @@ struct RewrapReport {
 /// throws `IntegrityError`. It opens only with its own key and those given to `accept`: the
 /// identifier in the data is not trusted. Synchronous only. One envelope is used by many
 /// threads at once, each with its own client (a `Pool` gives them); its settings wait for the
-/// calls running. docs/envelope.md says what it is and what each setting costs. Needs a
-/// kmipkit_c of 1.1.0 or later: with an older one, every call throws `LibraryError`.
+/// calls running. docs/envelope.md says what it is and what each setting costs.
 class Envelope {
 public:
     /// The size of the segments unless `segment_size` says another: 64 KiB.
@@ -75,7 +75,8 @@ public:
 
     /// An envelope that seals with the KMS key `key` (an AES key, *Active*, that may *Encrypt*
     /// and *Decrypt*) and opens only what it sealed.
-    explicit Envelope(std::string_view key);
+    explicit Envelope(const Id& key);
+    explicit Envelope(std::string_view key) : Envelope(Id::of(std::string(key))) {}
     Envelope(const Envelope&) = delete;
     Envelope& operator=(const Envelope&) = delete;
     Envelope(Envelope&& other) noexcept;
@@ -85,12 +86,18 @@ public:
 
     /// The *Unique Identifier* of the KMS key it seals with, as the constructor was given it.
     /// From 1.4.0 on.
-    [[nodiscard]] std::string key() const;
+    [[nodiscard]] Id key() const;
     /// Also opens (and rewraps) data sealed with the KMS key `key`: an older one.
-    Envelope& accept(std::string_view key);
+    Envelope& accept(const Id& key);
+    Envelope& accept(std::string_view key) { return accept(Id::of(std::string(key))); }
     /// Opens data sealed with any KMS key the client may use. Off by default: whoever can write
     /// sealed data then chooses the key it is opened with.
     Envelope& accept_any_key();
+    /// The suite of what it seals: 1, the default, or 2, for a program that must use approved
+    /// cryptography (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes
+    /// sealing fail. Opening reads the suite from the data, and rewrapping keeps it
+    /// (docs/envelope.md). From 1.5.0 on.
+    Envelope& suite(std::uint32_t suite);
     /// The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default.
     Envelope& segment_size(std::uint32_t bytes);
     /// Seals up to `messages` messages with one data key, within `time` and up to the bytes of
@@ -100,8 +107,7 @@ public:
     Envelope& reuse_data_key(std::uint64_t messages, std::chrono::milliseconds time);
     /// How many bytes of data a data key reused by `reuse_data_key` seals: 1 GiB by default, and
     /// more than 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the
-    /// size of a stream counts at its end. Zero turns the reuse off. Needs a kmipkit_c of 1.3.0
-    /// or later.
+    /// size of a stream counts at its end. Zero turns the reuse off.
     Envelope& reuse_data_key_bytes(std::uint64_t bytes);
     /// Keeps up to `entries` data keys the KMS opened, each for at most `time`. Off by default;
     /// zero for either turns it off, and a negative time is an `InvalidArgumentError` (from 1.4.0
@@ -110,7 +116,7 @@ public:
     Envelope& cache_data_keys(std::size_t entries, std::chrono::milliseconds time);
     /// Erases the data keys kept to seal and to open with, without waiting for the calls running:
     /// the next message of each kind asks the KMS. For when the KMS key was revoked or a permission
-    /// withdrawn. Needs a kmipkit_c of 1.3.0 or later.
+    /// withdrawn.
     void clear_data_keys();
 
     /// Seals `data`, bound to `context`, with one *Encrypt* of `client`.
@@ -123,7 +129,11 @@ public:
     /// The same sealed data for the KMS key `new_key`: only its key part changes, the data is
     /// copied, and the context is not needed. Its key must be one this envelope accepts.
     [[nodiscard]] std::vector<std::uint8_t> rewrap(
-        Client& client, std::span<const std::uint8_t> sealed, std::string_view new_key) const;
+        Client& client, std::span<const std::uint8_t> sealed, const Id& new_key) const;
+    [[nodiscard]] std::vector<std::uint8_t> rewrap(
+        Client& client, std::span<const std::uint8_t> sealed, std::string_view new_key) const {
+        return rewrap(client, sealed, Id::of(std::string(new_key)));
+    }
 
     /// Seals what `in` gives until its end to `out`, a segment at a time. What a stream
     /// throws, or a stream that fails (a file that did not open), makes this throw.
@@ -136,23 +146,29 @@ public:
         std::string_view context) const;
 
     /// Seals the file `source` into the file `target`, written beside it and renamed at the
-    /// end: whole or not at all.
+    /// end: whole or not at all. If all that fails is to write that rename to the disk (Unix),
+    /// the error says that `target` was replaced.
     void seal_file(Client& client, std::string_view source,
         std::string_view target, std::string_view context) const;
     /// Opens the file `source` into the file `target`, written to a new file beside it that only
     /// its owner may read (on Unix) and renamed only once the last segment is verified: a
-    /// failure leaves `target` as it was and removes what was written.
+    /// failure leaves `target` as it was and removes what was written, but for the one after
+    /// the rename, whose error says that `target` was replaced.
     void open_file(Client& client, std::string_view source,
         std::string_view target, std::string_view context) const;
-    /// `rewrap` of the file `source` into the file `target`, which may be `source`.
+    /// `rewrap` of the file `source` into the file `target`, which may be `source`. An error
+    /// after the rename says that `target` was replaced.
     void rewrap_file(Client& client, std::string_view source,
-        std::string_view target, std::string_view new_key) const;
+        std::string_view target, const Id& new_key) const;
+    void rewrap_file(Client& client, std::string_view source,
+        std::string_view target, std::string_view new_key) const {
+        rewrap_file(client, source, target, Id::of(std::string(new_key)));
+    }
     /// Moves the sealed `files` to this envelope's key, in place: what a rotation of the KMS key
     /// needs. A file already under it is left alone; any other is rewrapped, so its key must be
     /// one the envelope accepts. The header of each file is read, every time, so a run that was
     /// stopped goes on where it was when it is run again. A file that fails is in the report
-    /// with its error, and the others go on. A path given twice is done, and counted, once
-    /// (with a kmipkit_c of 1.4.0). Needs a kmipkit_c of 1.2.0 or later.
+    /// with its error, and the others go on. A path given twice is done, and counted, once.
     [[nodiscard]] RewrapReport rewrap_files(
         Client& client, const std::vector<std::string>& files) const;
 
@@ -174,7 +190,7 @@ private:
 /// **Equal values are seen as equal** by whoever reads the table, and how often each appears: a
 /// column of few possible values must not have one. docs/blind-index.md says what else it
 /// reveals. One index is of one column, and used by many threads at once. The KMS is asked only
-/// to make it. From 1.3.0 on (of the library too); with an older one, making one throws.
+/// to make it. From 1.3.0 on.
 class BlindIndex {
 public:
     /// The index of one column, with one *Decrypt* of `client`: `sealed_key` is what `new_key`

@@ -117,13 +117,10 @@ func TestNilResponseAndNilRequest(t *testing.T) {
 	err = client.Send(ctx, query, noResponse)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a typed nil response: ", err))
 
-	batch := kmipkit.NewBatch()
-	batch.Add(none, nil)
-	_, err = client.SendBatch(ctx, batch)
+	batch := client.NewBatch()
+	_, err = batch.Add(none, nil)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a nil request in a batch: ", err))
-	batch = kmipkit.NewBatch()
-	batch.Add(query, noResponse)
-	_, err = client.SendBatch(ctx, batch)
+	_, err = batch.Add(query, noResponse)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a nil response in a batch: ", err))
 }
 
@@ -271,7 +268,7 @@ func TestLongServeDoesNotGrow(t *testing.T) {
 	}()
 	options := s.options()
 	options.Port = listener.Port()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	server, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
@@ -322,7 +319,7 @@ func TestServeEndsAfterTheTimeout(t *testing.T) {
 	}()
 	options := s.options()
 	options.Port = listener.Port()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	silent, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
@@ -539,7 +536,7 @@ func TestACopyIsTheOriginal(t *testing.T) {
 	other := copied(listener)
 	listener.Close()
 	_, err = other.Accept()
-	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && other.Port() == 0, fmt.Sprint("a copy of a closed listener: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && other.Port() == listener.Port() && other.Port() != 0, fmt.Sprint("a copy of a closed listener: ", err))
 	other.Close()
 }
 
@@ -562,12 +559,12 @@ func TestACopyOfAKeyKeepsTheOriginal(t *testing.T) {
 	var collected atomic.Int32
 	count := func(struct{}) { collected.Add(1) }
 	view, jws := func() (*kmipkit.SigningKey, *kmipkit.JWSKey) {
-		key, err := kmipkit.ReadSigningKey(pool, private, public)
+		key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(private), kmipkit.TextID(public))
 		if err != nil {
 			t.Fatal(err)
 		}
 		runtime.AddCleanup(key, count, struct{}{})
-		token, err := kmipkit.ReadJWSKey(client, public, "")
+		token, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(public), "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -584,7 +581,7 @@ func TestACopyOfAKeyKeepsTheOriginal(t *testing.T) {
 	}
 	_, err = view.SignMessage(nil, []byte("message"), crypto.SHA256)
 	expect(t, err == nil, fmt.Sprint("sign: ", err))
-	_, err = jws.Sign(client, private, []byte("a.b"))
+	_, err = jws.Sign(client, kmipkit.TextID(private), []byte("a.b"))
 	expect(t, err == nil, fmt.Sprint("sign a token: ", err))
 }
 

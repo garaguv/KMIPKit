@@ -15,7 +15,6 @@
 //! (`client.encrypt(id, data)`) have no function: in C they are the fields
 //! of the request.
 
-use std::ffi::c_char;
 use std::mem::offset_of;
 use std::ptr::addr_of_mut;
 
@@ -24,6 +23,7 @@ use kmipkit::ttlv::{Ttlv, Value};
 
 use crate::attributes::kmip_attributes;
 use crate::client::kmip_client;
+use crate::convert::kmip_id;
 use crate::generated::create::kmip_create_request;
 use crate::generated::create_key_pair::kmip_create_key_pair_request;
 use crate::generated::destroy::kmip_destroy_response;
@@ -268,43 +268,47 @@ pub unsafe extern "C" fn kmip_register_request_set_object(
 /// kmip_item *reason =
 ///     kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
 /// kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-/// kmip_retire(client, key, reason, 0, &destroyed, &error);
+/// kmip_retire(client, &created.unique_identifier, reason, 0, &destroyed, &error);
 /// kmip_response_free(&destroyed);
 /// kmip_item_free(reason);
 /// ```
 ///
+/// The object is named to the server as `unique_identifier` says, by its text
+/// or, in KMIP 3.0, by a *Reference* or a *Name*. A place in a batch
+/// (`KMIP_ID_PLACEHOLDER`, `KMIP_ID_INDEX`) names nothing in a message of its
+/// own: it fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent.
+///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if
-/// `client`, `unique_identifier` or `reason` is null or `reason` is not a
-/// *Revocation Reason*, or `response` does not come from its `_INIT` macro.
+/// `client`, `unique_identifier` or `reason` is null, `unique_identifier` has
+/// no text, `reason` is not a *Revocation Reason*, or `response` does not come
+/// from its `_INIT` macro.
 ///
 /// # Safety
 /// `client` is null or a client of the caller; `unique_identifier` null or
-/// C text; `reason` null or an item of this library; `response` null or a
+/// an identifier; `reason` null or an item of this library; `response` null or a
 /// response of the caller that starts with its size; `error` null or a
 /// place for an error.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_retire(
     client: *mut kmip_client,
-    unique_identifier: *const c_char,
+    unique_identifier: *const kmip_id,
     reason: *const kmip_item,
     state: u32,
     response: *mut kmip_destroy_response,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
-    use kmipkit::protocol::Item as _;
     use kmipkit::protocol::attributes::RevocationReason;
-    use kmipkit::protocol::{Enumerated, Identifier};
+    use kmipkit::protocol::{Enumerated, Item as _};
 
     guard(error, || {
         // SAFETY: the caller's promises (above), for each.
         let client = unsafe { kmip_client::of(client) }?;
         unsafe { crate::operations::check_response(response.cast()) }?;
-        let id = unsafe { crate::memory::required_text(unique_identifier) }
-            .map_err(|failure| failure.at("unique_identifier"))?;
+        let id = crate::convert::get::given_id(unique_identifier, "unique_identifier")?;
         let reason = crate::item::required(reason).map_err(|failure| failure.at("reason"))?;
         let reason = RevocationReason::decode(reason, Tag::RevocationReason, client.version())
             .map_err(|error| Failure::detailed(&error).at("reason"))?;
-        let mut call = client.retire(Identifier::from(id), reason);
+        let mut call = client.retire(id, reason);
         if state != 0 {
             call = call.state(Enumerated::from_value(state));
         }

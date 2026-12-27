@@ -12,7 +12,7 @@ package io.github.kmipkit;
  *
  * @param <T> what {@link #send()} returns: {@link LocateResponse}, or its future
  */
-public final class LocateCall<T> extends AttributesCall<LocateRequest, T, LocateCall<T>> {
+public final class LocateCall<T> extends NamedCall<LocateRequest, T, LocateCall<T>> {
     LocateCall(LocateRequest request, Via<LocateRequest, T> via) {
         super(request, via, LocateRequest::attributes, LocateRequest::attributes);
     }

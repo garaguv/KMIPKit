@@ -278,6 +278,26 @@ pub unsafe fn output(
     }
 }
 
+/// Writes `length` bytes at `to`, which `make` gives a few at a time.
+///
+/// # Safety
+///
+/// If it is not null, `to` has room for `length` bytes.
+pub unsafe fn fill_bytes(to: *mut CK_BYTE, length: CK_ULONG, make: impl Fn(&mut [u8]) -> Rv) -> Rv {
+    let length = usize::try_from(length).map_err(|_| CKR_ARGUMENTS_BAD)?;
+    if (to.is_null() && length > 0) || isize::try_from(length).is_err() {
+        return Err(CKR_ARGUMENTS_BAD);
+    }
+    let mut some = Zeroizing::new([0; 256]);
+    for start in (0..length).step_by(some.len()) {
+        let some = &mut some[..(length - start).min(256)];
+        make(some)?;
+        // SAFETY: not null, and `some` ends where the room does or before.
+        unsafe { std::ptr::copy(some.as_ptr(), to.add(start), some.len()) };
+    }
+    Ok(())
+}
+
 /// Gives the caller a list of numbers, in the same two calls. The count is of
 /// elements.
 ///

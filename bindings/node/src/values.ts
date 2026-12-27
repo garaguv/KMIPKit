@@ -77,6 +77,42 @@ export function long(value: unknown, type: 'int64_t' | 'uint64_t', what: string)
   return inRange(value, type, what);
 }
 
+/** `value`, a time in milliseconds, as an integer of C of 64 bits. A fraction goes away from zero: a
+ * short time is not none, and a negative one goes on being so. */
+export function milliseconds(value: unknown, type: 'int64_t' | 'uint64_t', what: string): bigint {
+  const given = typeof value === 'number' && Number.isFinite(value);
+  return inRange(given ? Math.sign(value) * Math.ceil(Math.abs(value)) : value, type, what);
+}
+
+/** A time for C, where 0 is one not given: undefined here. A 0 here would fail at once. */
+export function limit(value: unknown, what: string): bigint {
+  const given = milliseconds(value, 'int64_t', what);
+  if (given === 0n) {
+    throw new RangeError(
+      `${what} cannot be 0: it would fail at once. Not given is the default, and a negative ` +
+        'number is no limit',
+    );
+  }
+  return given;
+}
+
+/** How much of an unread answer C keeps: there 0 is not given and a negative number is nothing. */
+export function kept(value: unknown, what: string): bigint {
+  const given = inRange(value, 'int64_t', what);
+  if (given < 0n) throw new RangeError(`${what} cannot be negative: 0 keeps nothing`);
+  return given === 0n ? -1n : given;
+}
+
+/** A version of KMIP for C, where 0 is one not given: undefined here. */
+export function spoken(value: unknown, what: string): number {
+  if (!present(value)) return 0;
+  const given = number(value, 'uint32_t', what);
+  if (given === 0) {
+    throw new RangeError(`${what} is a Version, or not given to ask the server which`);
+  }
+  return given;
+}
+
 /** `value` as a `bool` of C: only `true` or `false`. */
 export function flag(value: unknown, what: string): boolean {
   if (typeof value !== 'boolean') {

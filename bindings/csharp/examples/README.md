@@ -13,6 +13,7 @@ example. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
 | [`KeyLifecycle.cs`](KeyLifecycle.cs) | Create, locate by name, activate, rotate (Re-key), and retire with `client.Retire`. |
 | [`Encrypt.cs`](Encrypt.cs) | Server-side AES-GCM encryption and decryption with AAD. |
 | [`Sign.cs`](Sign.cs) | Create an RSA key pair, sign with RSASSA-PSS on the server, and verify. |
+| [`ConfigSecretExample.cs`](ConfigSecretExample.cs) | A password of the program's settings that lives in the KMS: a function to copy, that reads it when the program starts ([the guide](../../../docs/config-secrets.md)). |
 | [`WrapExport.cs`](WrapExport.cs) | Wrap and export a key using AES Key Wrap. |
 | [`Certificate.cs`](Certificate.cs) | Issue an X.509 certificate for a key pair, write PEM, and use a vendor extension. |
 | [`PoolExample.cs`](PoolExample.cs) | Share a synchronous `Pool` across threads with retries. |
@@ -58,7 +59,7 @@ Run without arguments to list all available examples.
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | Second server port and HTTPS toggle for `Profiles` | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | External profile YAML file to load for `Profiles` | none |
 | `KMIP_LISTEN` | Bind address for `ListenerExample` | `127.0.0.1:5696` |
-| `KMIP_HTTPS_PORT` | HTTPS port of the server, for `ProbeExample` | `9998` |
+| `KMIP_HTTPS_PORT` | HTTPS port of the server, for `ProbeExample` | `5696` (Cosmian KMS: `9998`) |
 | `KMIP_PROBE_READ_ONLY` | Set to any non-empty value for `ProbeExample` to send only requests that change nothing | off |
 | `KMIP_PROBE_VENDOR` | Vendor table for `ProbeExample` to try (`cosmian`) | none |
 | `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` | What the server is, for the profile `ProbeExample` writes | what the server says |

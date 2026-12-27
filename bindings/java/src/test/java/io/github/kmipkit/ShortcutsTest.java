@@ -120,7 +120,9 @@ class ShortcutsTest {
         SignCall.class, SignatureVerifyCall.class, MacCall.class, MacVerifyCall.class);
 
     private static final List<Refinement> REFINEMENTS = List.of(
-        new Refinement("name", WITH_ATTRIBUTES, List.of(String.class)),
+        new Refinement("name", WITH_ATTRIBUTES.stream().filter(on -> on != CreateKeyPairCall.class).toList(),
+            List.of(String.class)),
+        new Refinement("name", List.of(CreateKeyPairCall.class), List.of(String.class, String.class)),
         new Refinement("attribute", WITH_ATTRIBUTES, List.of(Item.class)),
         new Refinement("usage", List.of(CreateCall.class, RegisterCall.class), List.of(int.class)),
         new Refinement("usage", List.of(CreateKeyPairCall.class), List.of(int.class, int.class)),
@@ -290,9 +292,9 @@ class ShortcutsTest {
                     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm._3DES)
                     .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 192)));
 
-            // Create Key Pair: name and attribute for both keys, the rest for one.
+            // Create Key Pair: attribute for both keys, the rest for one.
             same(tls, echo, c -> c.createKeyPair(CryptographicAlgorithm.RSA, 2048)
-                    .name("pair")
+                    .name("signing", "verifying")
                     .attribute(contact("both"))
                     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
                     .privateKeyAttribute(contact("private"))
@@ -301,12 +303,13 @@ class ShortcutsTest {
                     .commonAttributes(new Attributes()
                         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.RSA)
                         .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 2048)
-                        .addName("pair")
                         .addItem(contact("both")))
                     .privateKeyAttributes(new Attributes()
+                        .addName("signing")
                         .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.SIGN)
                         .addItem(contact("private")))
                     .publicKeyAttributes(new Attributes()
+                        .addName("verifying")
                         .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.VERIFY)
                         .addItem(contact("public"))));
 
@@ -345,10 +348,10 @@ class ShortcutsTest {
             // Also one the latest version no longer has.
             assertEquals(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.LINK), Starts.attributeReference(Tag.LINK));
             // A vendor's attribute: by a tag of the vendor, or by an Attribute Reference item.
-            same(tls, echo, c -> c.getAttributes("k").attribute(Cosmian.TAG_CERTIFICATE_ATTRIBUTES)
+            same(tls, echo, c -> c.getAttributes("k").attribute(Cosmian.Tag.CERTIFICATE_ATTRIBUTES)
                     .attribute(tierReference()),
                 new GetAttributesRequest().uniqueIdentifier("k").attributeReferences(List.of(
-                    Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Cosmian.TAG_CERTIFICATE_ATTRIBUTES), tierReference())));
+                    Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Cosmian.Tag.CERTIFICATE_ATTRIBUTES), tierReference())));
 
             // The life of a key.
             same(tls, echo, c -> c.activate("k"), new ActivateRequest().uniqueIdentifier("k"));
@@ -601,7 +604,8 @@ class ShortcutsTest {
             client.activate(active).send();
             client.retire(active, reason).send();
             assertThrows(KmipException.class, () -> client.retire(active, reason).state(State.DEACTIVATED).send());
-            assertThrows(IllegalArgumentException.class, () -> client.retire(Id.placeholder(1), reason));
+            assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class,
+                () -> client.retire(Id.placeholder(1), reason).send()).kind());
             assertThrows(NullPointerException.class, () -> client.retire("k", null));
             assertEquals("RetireCall[id=k, state=3]", client.retire("k", reason).state(State.DEACTIVATED).toString());
         }
@@ -642,7 +646,9 @@ class ShortcutsTest {
             CompletionException gone = assertThrows(CompletionException.class,
                 () -> pool.retire(active, reason).state(State.DEACTIVATED).send().join());
             assertTrue(KmipException.from(gone).isPresent(), gone::toString);
-            assertThrows(IllegalArgumentException.class, () -> pool.retire(Id.placeholder(1), reason));
+            CompletionException place = assertThrows(CompletionException.class,
+                () -> pool.retire(Id.placeholder(1), reason).send().join());
+            assertEquals(ErrorKind.INVALID_REQUEST, KmipException.from(place).orElseThrow().kind());
 
             CreateCall<CompletableFuture<CreateResponse>> call = pool.createAesKey(256).name("checked");
             call.validate();
@@ -684,7 +690,7 @@ class ShortcutsTest {
             GetCall<GetResponse> later = client.get("k").asynchronous(AsynchronousIndicator.OPTIONAL);
             assertEquals(client.previewRequest(new GetRequest().uniqueIdentifier("k"),
                 new Call().asynchronous(AsynchronousIndicator.OPTIONAL)), later.preview());
-            Item extension = Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES, Item.text(Tag.CERTIFICATE_SUBJECT_CN, "x"));
+            Item extension = Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES, Item.text(Tag.CERTIFICATE_SUBJECT_CN, "x"));
             assertEquals(
                 echoed(() -> echo.send(new GetRequest().uniqueIdentifier("k"), new Call().extension(extension)
                     .asynchronous(AsynchronousIndicator.PROHIBITED))),

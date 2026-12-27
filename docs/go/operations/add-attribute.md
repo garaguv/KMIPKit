@@ -42,26 +42,24 @@ so it does not clash with those of other programs.
 
 ```go
 func tagWithCostCenter(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, costCenter string) error {
-	const vendor, name = "example.com", "cost-center"
-	if _, err := client.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(key,
-		kmipkit.Structure(kmipkit.TagAttribute,
-			kmipkit.Text(kmipkit.TagVendorIdentification, vendor),
-			kmipkit.Text(kmipkit.TagAttributeName, name),
-			kmipkit.Text(kmipkit.TagAttributeValue, costCenter)))); err != nil {
-		return err
-	}
-
-	// Read it back: it is asked for by the same two names.
-	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(key,
-		kmipkit.WithAttributeReference(kmipkit.Structure(kmipkit.TagAttributeReference,
-			kmipkit.Text(kmipkit.TagVendorIdentification, vendor),
-			kmipkit.Text(kmipkit.TagAttributeName, name)))))
+	name := kmipkit.VendorAttributeName{VendorIdentification: "example.com", AttributeName: "cost-center"}
+	attribute, err := kmipkit.VendorAttributeItem(name, costCenter)
 	if err != nil {
 		return err
 	}
-	stored, ok := read.Attributes.Get(kmipkit.TagAttribute).Child(kmipkit.TagAttributeValue).AsText()
+	if _, err := client.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(key, attribute)); err != nil {
+		return err
+	}
+
+	// Read it back: it is asked for by the same name.
+	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(key,
+		kmipkit.WithAttributeReference(name)))
+	if err != nil {
+		return err
+	}
+	stored, ok := read.Attributes.VendorAttribute(name).AsText()
 	if !ok || stored != costCenter {
-		return fmt.Errorf("the server did not keep %s of %v", name, key)
+		return fmt.Errorf("the server did not keep %s of %v", name.AttributeName, key)
 	}
 	return nil
 }

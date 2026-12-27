@@ -24,6 +24,7 @@ import { DataKind, IdKind, UniqueIdentifier } from './constants.ts';
 import { constantName } from './errors.ts';
 import type { Item } from './item.ts';
 import type { Layout } from './native.ts';
+import type { MessageExtension } from './types.ts';
 import { fields as only, number, present, text } from './values.ts';
 
 /**
@@ -103,8 +104,8 @@ export class DataSource {
 /**
  * How a connection, a call or a profile writes and reads where servers differ.
  *
- * What is not given, or is 0, says nothing about it, and the next level
- * decides: a call, then the connection, then its profile, then the standard
+ * What is not given says nothing about it, nor does a 0 but in `keepUnreadAnswer`, and the next
+ * level decides: a call, then the connection, then its profile, then the standard
  * (docs/profiles.md). No profile sets `keepUnreadAnswer` (it is for diagnosing,
  * not a property of a server) or `identifierCheck`.
  */
@@ -130,9 +131,9 @@ export interface Settings {
   /** What to do with an attribute of a response that cannot be read. */
   unreadableAttributes?: UnreadableAttributes | undefined;
   /** How many bytes of an answer that arrives whole and cannot be read to keep in the
-   * `InvalidResponse`, as `KmipError.unreadAnswer`: 0 says nothing, negative keeps nothing (turns
-   * off what the connection keeps), positive keeps up to that many (never more than
-   * `UnreadAnswer.MAX`, 1 MiB). The answer can hold secrets (keys, passwords): for diagnosing a
+   * `InvalidResponse`, as `KmipError.unreadAnswer`, never more than `UnreadAnswer.MAX`
+   * (1 MiB). Not given says nothing, and 0 keeps nothing (turns off what the connection keeps).
+   * The answer can hold secrets (keys, passwords): for diagnosing a
    * server only. */
   keepUnreadAnswer?: number | undefined;
   /** Whether a response must be about the object its request named (`MATCH`, the default) or is not
@@ -164,7 +165,7 @@ const SETTING_FIELDS: ReadonlySet<string> = new Set(SETTINGS);
  *
  * The library writes none by itself, but the *Time Stamp* of a *Put* or a *Notify*. The rest of the
  * header is not the program's: the version, the credentials and the number of requests are the
- * library's to write. They need kmipkit_c 1.4.0.
+ * library's to write.
  */
 export interface HeaderFields {
   /** *Maximum Response Size*: the most bytes of TTLV the program is able to receive in the response.
@@ -198,25 +199,28 @@ export interface Call extends Settings {
   /** Fields of a vendor to send after those of the request: items built from a tag of the vendor. A
    * vendor's *attribute* goes in the attributes instead. */
   extensions?: readonly Item[] | undefined;
+  /** The *Message Extensions* of the request (`types.MessageExtension`): what a vendor lets a client
+   * say beside the payload. A server that does not know a critical one refuses the request, and
+   * ignores one that is not critical. From 1.5.0 on. */
+  messageExtensions?: readonly MessageExtension[] | undefined;
   /** Send the values of enumerations as the numbers given, without checking that the KMIP version
    * in use defines them. */
   valuesAsGiven?: boolean | undefined;
   /** The longest the exchange of this call may take, in milliseconds, instead of the connection's
-   * `exchangeTimeoutMs`: 0, what the connection says; negative, no limit. When it passes the call
+   * `exchangeTimeoutMs`; negative, no limit. 0 is refused. When it passes the call
    * fails with a `TimeoutFailure` and the connection is closed; the server may still do what was
    * asked. */
   exchangeTimeoutMs?: number | bigint | undefined;
   /** The *Client Correlation Value* of the request header: a text of the program's own, which a
    * server may write in its logs, to find there what this call did. Not the correlation value of an
-   * asynchronous operation. It needs kmipkit_c 1.2.0. */
+   * asynchronous operation. */
   clientCorrelationValue?: string | null | undefined;
-  /** Other fields of the request header, before those of `Options.headerFields`, field by field. They
-   * need kmipkit_c 1.4.0. */
+  /** Other fields of the request header, before those of `Options.headerFields`, field by field. */
   headerFields?: HeaderFields | null | undefined;
   /** Cancels a request of an `AsyncPool` when it is aborted, which fails with a `CancelledError`. One that
    * waits for a connection is not sent; one already sent is abandoned: its connection is closed, and
    * the server may have done it. An error in the request of a `Client`, which nothing can interrupt.
-   * It needs kmipkit_c 1.4.0. */
+   * */
   signal?: AbortSignal | null | undefined;
 }
 
@@ -225,6 +229,7 @@ export const CALL_FIELDS: ReadonlySet<string> = new Set([
   ...SETTINGS,
   'asynchronous',
   'extensions',
+  'messageExtensions',
   'valuesAsGiven',
   'exchangeTimeoutMs',
   'clientCorrelationValue',
@@ -236,7 +241,9 @@ export const CALL_FIELDS: ReadonlySet<string> = new Set([
  * settings; what `settings` does not say stays as it was. */
 export function withSettings<T extends Settings>(given: T, settings: Settings): T {
   const of = only(settings, SETTING_FIELDS, 'the settings');
-  const said = Object.entries(of).filter(([, value]) => present(value) && value !== 0);
+  const said = Object.entries(of).filter(
+    ([name, value]) => present(value) && (value !== 0 || name === 'keepUnreadAnswer'),
+  );
   return { ...given, ...(Object.fromEntries(said) as Settings) };
 }
 
@@ -352,6 +359,9 @@ export abstract class Response {
   /** The attributes the library could not read, kept apart when the client is told so
    * (`UnreadableAttributes.KEEP`). */
   readonly unreadAttributes!: readonly Item[];
+  /** The *Message Extensions* of the answer that are not critical. An answer with a critical one is
+   * an error. */
+  readonly messageExtensions!: readonly MessageExtension[];
 
   /** Of the fields of the operation, those that are not in `values` are null, but for those a
    * response always has. */
@@ -363,6 +373,7 @@ export abstract class Response {
       rawXml: null,
       extensions: [],
       unreadAttributes: [],
+      messageExtensions: [],
     };
     const names = new Set([...known.map(([name]) => name), ...Object.keys(common)]);
     const given = only(values, names, new.target.name);
@@ -390,6 +401,7 @@ export abstract class Response {
 export class Receipt<R extends Response | Item> {
   /** Its place in the batch. */
   readonly index: number;
+  /** The request it was given for. */
   readonly request: Request<R>;
   /** The batch it was added to. @internal */
   readonly batch: object;

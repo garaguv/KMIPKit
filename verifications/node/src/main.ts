@@ -21,6 +21,10 @@
 //
 // A check never stops the run: its outcome is recorded (pass, the server
 // refuses, the library fails, the result is wrong) and the next one starts.
+// --suite says what is tried (--list-suites): what KMIP defines, by default.
+// Each suite has its own result. A check that needs an option or an operation
+// that is not there is not run, which is no failure.
+//
 // Every object a check creates has a name starting with `kmipkit-interop-` and
 // is destroyed when the check ends.
 //
@@ -31,7 +35,8 @@
 //
 // The process ends with 0 when the verification was done, whatever the server
 // supports; with 1 when it could not be done (the server cannot be reached, an
-// option is wrong) or left objects on the server.
+// option is wrong), left objects on the server, or the constraints or the
+// defaults of the server are not those of before.
 //
 // This is the Node.js counterpart of verifications/rust and verifications/c:
 // the same options, the same checks and the same report, so that they can be
@@ -46,19 +51,24 @@ import { KmipError, QueryFunction, Tag, vendorProduct, vendorProducts } from 'km
 import * as agility from './checks/agility.ts';
 import * as algorithms from './checks/algorithms.ts';
 import * as attributes from './checks/attributes.ts';
+import * as client from './checks/client.ts';
+import * as vendor from './checks/vendor.ts';
 import * as connection from './checks/connection.ts';
+import * as data from './checks/data.ts';
 import * as envelope from './checks/envelope.ts';
 import * as messages from './checks/messages.ts';
 import * as objects from './checks/objects.ts';
 import * as operations from './checks/operations.ts';
 import * as policies from './checks/policies.ts';
+import * as policyPlaces from './checks/policyPlaces.ts';
+import * as signing from './checks/signing.ts';
+import * as transfer from './checks/transfer.ts';
 import * as versions from './checks/versions.ts';
 import { Claims, ClaimsError } from './claims.ts';
 import type { Config, Record, Transport } from './harness.ts';
 import {
   ALL_VERSIONS,
   configLabel,
-  isPass,
   Kind,
   Session,
   transportConnect,
@@ -68,9 +78,19 @@ import {
   versionLabel,
   Way,
 } from './harness.ts';
-import { option, OptionError, optionList, parse, profile, PROGRAM, usage } from './options.ts';
-import type { ServerIdentity } from './report.ts';
-import { render } from './report.ts';
+import {
+  option,
+  OptionError,
+  optionList,
+  parse,
+  profile,
+  PROGRAM,
+  suitesText,
+  usage,
+} from './options.ts';
+import type { ServerIdentity, Tally } from './report.ts';
+import { askedSuites, MAY_BE_THEIRS, render, tallyOf } from './report.ts';
+import { before, changed, look } from './settings.ts';
 
 /** Why the verification could not be done at all. */
 class Problem extends Error {}
@@ -156,12 +176,17 @@ function command(): string {
     'connection',
     'vendor',
     'name',
+    'suite',
+    'file-size',
+    'concurrency',
+    'server-settings',
     'profile',
     'claims',
   ];
   const parts = shown.flatMap((name) => {
     const value = option(name);
     if (value === null) return [];
+    if (name === 'server-settings') return ['--server-settings'];
     // An absolute path says where the files of whoever ran it are.
     const file = name === 'profile' || name === 'claims';
     return [`--${name} ${file && isAbsolute(value) ? basename(value) : value}`];
@@ -195,14 +220,32 @@ const CHECKS = [
   versions,
   agility,
   policies,
+  policyPlaces,
   envelope,
+  data,
+  signing,
+  transfer,
+  client,
+  vendor,
 ];
+
+/** The result of a suite in a line. */
+function sentence({ passed, tried, flexible, notRun }: Tally): string {
+  return (
+    `${passed} of ${tried} checks pass, ${flexible} of them only the flexible way; ` +
+    `${notRun} not run`
+  );
+}
 
 /** The run. Resolves to 0 if the verification was done, 1 if it left something undone; rejects with a
  * Problem if it could not be done at all. */
 async function run(): Promise<number> {
   if (option('help') !== null) {
     process.stdout.write(usage());
+    return 0;
+  }
+  if (option('list-suites') !== null) {
+    process.stdout.write(suitesText());
     return 0;
   }
   if (option('host') === null) {
@@ -215,6 +258,7 @@ async function run(): Promise<number> {
     throw new Problem(`--vendor ${vendor}: KMIPKit has tables for ${vendorProducts().join(', ')}`);
   }
   const adapted: Profile | null = profile();
+  profile('to-profile');
   const claimsPath = option('claims');
   const documented = claimsPath === null ? null : readClaims(claimsPath);
 
@@ -238,6 +282,13 @@ async function run(): Promise<number> {
   const configs: Config[] = asked.flatMap((version) =>
     transports.map((transport) => ({ version, transport })),
   );
+
+  // Before anything else is asked, whatever the suites.
+  const had = await look(configs);
+  const told = before(had);
+  for (const text of told.notes) console.log(text);
+  for (const text of told.warnings) console.log(`WARNING: ${text}`);
+
   const records: Record[] = [];
   const leftBehind: string[] = [];
   for (const config of configs) {
@@ -249,21 +300,31 @@ async function run(): Promise<number> {
     } finally {
       await session.close();
     }
-    const outcomes = session.records.map(({ outcome }) => outcome);
-    const flexible = outcomes.filter(({ kind }) => kind === Kind.FLEXIBLE).length;
-    console.log(
-      `${label}: ${outcomes.filter(isPass).length} of ${outcomes.length} checks pass, ` +
-        `${flexible} of them only the flexible way`,
-    );
+    for (const suite of askedSuites()) {
+      console.log(`${suite.key}, ${label}: ${sentence(tallyOf(session.records, suite, config))}`);
+    }
     records.push(...session.records);
     leftBehind.push(...session.leftBehind);
   }
+
+  const others = changed(had, await look(configs));
+  told.warnings.push(...others);
+  const doubt = told.warnings.length > 0;
+  console.log('--- result of each suite ---');
+  for (const suite of askedSuites()) {
+    const tally = tallyOf(records, suite);
+    const theirs = doubt && tally.failed > 0 ? MAY_BE_THEIRS : '';
+    console.log(`${suite.key}: ${sentence(tally)}${theirs}`);
+  }
+  for (const text of others) console.log(`WARNING: ${text}`);
 
   const document = render({
     records,
     configs,
     server,
     leftBehind,
+    settings: told,
+    doubt,
     claims: documented,
     vendor: product,
     profile: adapted,
@@ -282,7 +343,7 @@ async function run(): Promise<number> {
     console.log(`report written to ${path}`);
   }
 
-  let result = 0;
+  let result = others.length > 0 ? 1 : 0;
   if (leftBehind.length > 0) {
     console.error(`objects left on the server: ${leftBehind.join(', ')}`);
     result = 1;

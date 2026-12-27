@@ -85,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(24, sources.size(), sources::toString);
+        assertEquals(25, sources.size(), sources::toString);
     }
 
     @Test
@@ -258,10 +258,32 @@ class ExamplesTest {
         String output = output("EnvelopeExample", java("EnvelopeExample", variables));
         assertTrue(output.contains("under the KMS key created here"), output);
         assertTrue(output.contains("opened: ES91 2100 0418 4502 0005 1332"), output);
+        assertTrue(output.contains("with suite 2: 29 bytes open too"), output);
         assertTrue(output.contains("with another context: INTEGRITY"), output);
         assertTrue(output.contains("rewrap_files: 2 rewrapped, 0 failed"), output);
         assertTrue(output.contains("again: 0 rewrapped, 2 already done"), output);
         assertTrue(output.contains("100 values sealed and opened with 2 calls to the KMS"), output);
+    }
+
+    /** The test server answers <em>Get Attributes</em> as Cosmian KMS does. */
+    @Test
+    void theSecretOfTheSettingsIsRead() throws Exception {
+        TestServer test = TestServer.get();
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT",
+            String.valueOf(test.identityPorts.get(TestServer.IDENTITIES.indexOf("cosmian|Cosmian KMS|5.30.0"))));
+        variables.put("KMIP_PROFILE", "Cosmian KMS 5.30.0");
+        assertEquals("a password of 13 characters\nwithout the secret, the program would not start\n",
+            output("ConfigSecret", java("ConfigSecret", variables)));
+        // What cannot be read may be the state of a revoked secret: the profile sets it apart, instead of an error.
+        test.ask("garbles State");
+        try {
+            Process process = java("ConfigSecret", variables).redirectErrorStream(true).start();
+            String said = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(process.waitFor() != 0 && said.contains("its state cannot be read"), said);
+        } finally {
+            test.ask("garbles ");
+        }
     }
 
     /** Two servers: the TLS port of the test server, and its HTTPS port with the profile of Cosmian KMS. */
@@ -321,7 +343,7 @@ class ExamplesTest {
                     Item.structure(Tag.KEY_VALUE, Item.bytes(Tag.KEY_MATERIAL, new byte[32])),
                     Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
                     Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)));
-            try (Client server = Client.connect(test.options().port(port).versions(KmipVersion.V2_1))) {
+            try (Client server = Client.connect(test.options().port(port).version(KmipVersion.V2_1))) {
                 server.put(new PutRequest().uniqueIdentifier("key-1").putFunction(PutFunction.NEW).object(key));
                 server.notify(new NotifyRequest().uniqueIdentifier("key-1")
                     .attributes(new Attributes().addEnumeration(Tag.STATE, State.ACTIVE)));

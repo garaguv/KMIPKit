@@ -2,8 +2,9 @@
 #include "kmipkit/errors.hpp"
 #include "kmipkit/secret.hpp"
 #include "detail/arena.hpp"
-#include "detail/look_up.hpp"
+#include "detail/convert.hpp"
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <string>
@@ -39,37 +40,47 @@ std::string library_version() {
 }
 
 std::string openssl_version() {
-    // Looked up, not linked: a kmipkit_c older than 1.1.0 lacks the function, and the
-    // binding still builds and runs with that library.
-    auto function =
-        reinterpret_cast<decltype(&::kmip_openssl_version)>(detail::find("kmip_openssl_version"));
-    if (function == nullptr) {
-        throw LibraryError(
-            ErrorKind::Internal,
-            "the kmipkit_c library does not say which OpenSSL it runs with",
-            "it is older than kmipkit_c 1.1.0, or linked statically: use a newer shared library");
+    return detail::get_text(kmip_openssl_version());
+}
+
+FipsState fips_state() {
+    FipsState state{};
+    std::array<char*, 2> texts{};
+    state.in_use =
+        kmip_copy_fips_state(&state.fips_by_default, &state.provider_loaded, &texts[0], &texts[1]);
+    const detail::Owned<char, kmip_string_free> name(texts[0]);
+    const detail::Owned<char, kmip_string_free> version(texts[1]);
+    if (name) {
+        state.provider_name = name.get();
     }
-    return detail::get_text(function());
+    if (version) {
+        state.provider_version = version.get();
+    }
+    state.openssl_version = openssl_version();
+    return state;
 }
 
 std::uint32_t abi_version() noexcept {
     return kmip_abi_version();
 }
 
-void check_abi() {
-    static std::atomic<bool> checked{false};
-    if (checked.load(std::memory_order_acquire)) {
-        return;
-    }
-    const std::uint32_t actual = kmip_abi_version();
-    if (actual != kExpectedAbiVersion) {
+void detail::check_abi(std::uint32_t found) {
+    if (found != kExpectedAbiVersion) {
         throw LibraryError(
             ErrorKind::Internal,
             "kmipkit_c ABI version mismatch: expected " + std::to_string(kExpectedAbiVersion) +
-                ", loaded " + std::to_string(actual),
-            "rebuild or install a matching kmipkit_c shared library");
+                ", loaded " + std::to_string(found),
+            "install a release of kmipkit_c with ABI " + std::to_string(kExpectedAbiVersion) +
+                ", or build the program again with the library it runs with");
     }
-    checked.store(true, std::memory_order_release);
+}
+
+void check_abi() {
+    static std::atomic<bool> checked{false};
+    if (!checked.load(std::memory_order_acquire)) {
+        detail::check_abi(kmip_abi_version());
+        checked.store(true, std::memory_order_release);
+    }
 }
 
 bool has_async() noexcept {
@@ -123,6 +134,28 @@ std::string vendor_product(std::string_view vendor) {
     return name != nullptr ? std::string(name) : std::string{};
 }
 
+namespace {
+
+template <typename Load>
+std::string loaded_vendor(std::string_view given, Load load) {
+    check_abi();
+    detail::Arena arena;
+    const char* product = nullptr;
+    kmip_error* err = nullptr;
+    detail::check(load(arena.c_str(given), &product, &err), &err);
+    return product;
+}
+
+} // namespace
+
+std::string load_vendor(std::string_view path) {
+    return loaded_vendor(path, kmip_vendor_load_file);
+}
+
+std::string load_vendor_text(std::string_view yaml) {
+    return loaded_vendor(yaml, kmip_vendor_load_text);
+}
+
 std::vector<std::string> vendor_products() {
     const std::size_t count = kmip_vendor_product_count();
     std::vector<std::string> out;
@@ -167,12 +200,12 @@ std::vector<VendorEntry> vendor_entries(std::string_view vendor, Count count, At
 } // namespace
 
 std::vector<VendorEntry> vendor_tags(std::string_view vendor) {
-    return vendor_entries(vendor, KMIPKIT_C(kmip_vendor_tag_count), KMIPKIT_C(kmip_vendor_tag_at));
+    return vendor_entries(vendor, kmip_vendor_tag_count, kmip_vendor_tag_at);
 }
 
 std::vector<VendorEntry> vendor_values(std::string_view vendor) {
     return vendor_entries(
-        vendor, KMIPKIT_C(kmip_vendor_value_count), KMIPKIT_C(kmip_vendor_value_at));
+        vendor, kmip_vendor_value_count, kmip_vendor_value_at);
 }
 
 std::uint32_t vendor_tag(std::string_view vendor, std::string_view name) {

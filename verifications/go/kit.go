@@ -388,19 +388,55 @@ func makeParameters(p *cryptoParameters) *kmipkit.Item {
 	return item
 }
 
-// kitMode is cryptographic parameters for a block cipher mode (padding 0: none).
-func kitMode(algorithm kmipkit.CryptographicAlgorithm, mode kmipkit.BlockCipherMode,
-	padding kmipkit.PaddingMethod) *kmipkit.Item {
-	return makeParameters(&cryptoParameters{BlockCipherMode: mode, PaddingMethod: padding,
-		CryptographicAlgorithm: algorithm})
+// modeParameters is cryptographic parameters for a block cipher mode (padding
+// 0: none). GCM has its Tag Length, which KMIP 2.1 (4.16) says SHALL be
+// provided.
+func modeParameters(algorithm kmipkit.CryptographicAlgorithm, mode kmipkit.BlockCipherMode,
+	padding kmipkit.PaddingMethod) cryptoParameters {
+	parameters := cryptoParameters{BlockCipherMode: mode, PaddingMethod: padding, CryptographicAlgorithm: algorithm}
+	if mode == kmipkit.BlockCipherModeGCM {
+		parameters.TagLength = ptr(int32(16))
+	}
+	return parameters
 }
 
-// kitPadded is cryptographic parameters naming an algorithm, a padding and
-// a hash (0: not given).
+// kitMode is the same as a structure.
+func kitMode(algorithm kmipkit.CryptographicAlgorithm, mode kmipkit.BlockCipherMode,
+	padding kmipkit.PaddingMethod) *kmipkit.Item {
+	parameters := modeParameters(algorithm, mode, padding)
+	return makeParameters(&parameters)
+}
+
+// paddedParameters is cryptographic parameters naming an algorithm, a padding
+// and a hash (0: not given). The paddings with a mask, OAEP and PSS, name its
+// hash too, the same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out,
+// whatever the other is. PSS has its Salt Length too, that of the digest: one
+// left out is the block size.
+func paddedParameters(algorithm kmipkit.CryptographicAlgorithm, padding kmipkit.PaddingMethod,
+	hash kmipkit.HashingAlgorithm) cryptoParameters {
+	parameters := cryptoParameters{PaddingMethod: padding, HashingAlgorithm: hash, CryptographicAlgorithm: algorithm}
+	if hash != 0 && (padding == kmipkit.PaddingMethodOAEP || padding == kmipkit.PaddingMethodPSS) {
+		parameters.MaskGenerator = kmipkit.MaskGeneratorMGF1
+		parameters.MaskGeneratorHashingAlgorithm = hash
+	}
+	if hash != 0 && padding == kmipkit.PaddingMethodPSS {
+		salt := int32(32)
+		switch hash {
+		case kmipkit.HashingAlgorithmSHA384:
+			salt = 48
+		case kmipkit.HashingAlgorithmSHA512:
+			salt = 64
+		}
+		parameters.SaltLength = &salt
+	}
+	return parameters
+}
+
+// kitPadded is the same as a structure.
 func kitPadded(algorithm kmipkit.CryptographicAlgorithm, padding kmipkit.PaddingMethod,
 	hash kmipkit.HashingAlgorithm) *kmipkit.Item {
-	return makeParameters(&cryptoParameters{PaddingMethod: padding, HashingAlgorithm: hash,
-		CryptographicAlgorithm: algorithm})
+	parameters := paddedParameters(algorithm, padding, hash)
+	return makeParameters(&parameters)
 }
 
 // kitKeyAttributes are the attributes for registering a key: Cryptographic
@@ -411,6 +447,15 @@ func kitKeyAttributes(algorithm kmipkit.CryptographicAlgorithm, bits int32,
 		Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, algorithm)).
 		AddInteger(kmipkit.TagCryptographicLength, bits).
 		Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, usage))
+}
+
+// idOrNone is the identifier of an object, or none for "": an empty TextID is
+// sent, and is the identifier of nothing.
+func idOrNone(id string) kmipkit.ID {
+	if id == "" {
+		return kmipkit.ID{}
+	}
+	return kmipkit.TextID(id)
 }
 
 // ---- Steps -----------------------------------------------------------------------
@@ -708,6 +753,76 @@ func (s *session) getBlock(id string, format kmipkit.KeyFormatType) (*kmipkit.It
 		return nil, s.failWrong("Get returned no key block: %s", describe(got.Object))
 	}
 	return block, true
+}
+
+// publicKeyInfo is the SubjectPublicKeyInfo of a public key, by whatever name
+// this server gives it: a check that tries something else does not fail for a
+// format.
+//
+// It is the format X.509 of KMIP, whose PKCS#8 is of private keys only. A
+// server that refuses it is asked as Cosmian KMS calls it, and then for the key
+// as it gives it when nobody says a format.
+func (s *session) publicKeyInfo(id string) ([]byte, bool) {
+	block, ok := s.getBlock(id, kmipkit.KeyFormatTypeX509)
+	if !ok && !s.wasRefused() {
+		return nil, false
+	}
+	if ok {
+		return s.blockBytes(block)
+	}
+	refused := s.failure
+	s.forgive()
+	block, ok = s.getBlock(id, kmipkit.KeyFormatTypePKCS8)
+	if ok {
+		der, ok := s.blockBytes(block)
+		if ok {
+			s.note("the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP " +
+				"has for private keys only")
+		}
+		return der, ok
+	}
+	if !s.wasRefused() {
+		return nil, false
+	}
+	s.forgive()
+	if block, ok = s.getBlock(id, 0); !ok {
+		s.forgive()
+		s.setFailure(refused)
+		return nil, false
+	}
+	format := childEnumeration(block, kmipkit.TagKeyFormatType)
+	s.note("the server refuses the public key in X.509: read as it gives it, %s",
+		enumName(kmipkit.TagKeyFormatType, format))
+	if kmipkit.KeyFormatType(format) != kmipkit.KeyFormatTypeRaw {
+		key := s.publicOf(block)
+		if key == nil {
+			return nil, false
+		}
+		der, ok := localPublicKeyToDER(key)
+		return der, s.localOK(ok)
+	}
+	raw, ok := s.blockBytes(block)
+	if !ok {
+		return nil, false
+	}
+	// A key of RFC 8410 by the algorithm its key block says, since one of
+	// SLH-DSA has as many bytes, and a post-quantum one by how many there are.
+	switch of := kmipkit.CryptographicAlgorithm(childEnumeration(block, kmipkit.TagCryptographicAlgorithm)); {
+	case of == kmipkit.CryptographicAlgorithmEd25519 && len(raw) == 32:
+		return append([]byte("\x30\x2A\x30\x05\x06\x03\x2B\x65\x70\x03\x21\x00"), raw...), true
+	case of == kmipkit.CryptographicAlgorithmEd448 && len(raw) == 57:
+		return append([]byte("\x30\x43\x30\x05\x06\x03\x2B\x65\x71\x03\x3A\x00"), raw...), true
+	case of == kmipkit.CryptographicAlgorithmECDH && len(raw) == 32:
+		return append([]byte("\x30\x2A\x30\x05\x06\x03\x2B\x65\x6E\x03\x21\x00"), raw...), true
+	case of == kmipkit.CryptographicAlgorithmECDH && len(raw) == 56:
+		return append([]byte("\x30\x42\x30\x05\x06\x03\x2B\x65\x6F\x03\x39\x00"), raw...), true
+	}
+	for _, known := range spkiStarts {
+		if known.length == len(raw) {
+			return append([]byte(known.start), raw...), true
+		}
+	}
+	return nil, s.failWrong("the public key came as %d bytes, of no known algorithm", len(raw))
 }
 
 // blockBytes is the byte-string key material of a key block; fails the

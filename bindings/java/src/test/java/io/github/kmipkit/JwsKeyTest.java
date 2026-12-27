@@ -7,8 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.ObjectType;
+import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.Tag;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Base64;
 import java.util.List;
 import org.jose4j.jwk.JsonWebKeySet;
@@ -72,6 +77,41 @@ class JwsKeyTest {
         assertFalse(verified(jwks, forged), algorithm);
     }
 
+    private static String register(Client client, Item object, int use) {
+        int type = object.tag() == Tag.PUBLIC_KEY ? ObjectType.PUBLIC_KEY : ObjectType.PRIVATE_KEY;
+        String identifier = client.register(new RegisterRequest().objectType(type).object(object)
+            .attributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, use))).uniqueIdentifier().text();
+        client.activate(identifier).send();
+        return identifier;
+    }
+
+    @Test
+    void commonJwtVectors() throws IOException {
+        int signed = 0;
+        try (Client client = client()) {
+            for (String line : Files.readAllLines(TestServer.repository().resolve("docs/jwt/vectors.txt"))) {
+                String[] words = line.split(" ");
+                if (line.isEmpty() || line.startsWith("#") || words[3].equals("-")) {
+                    continue;
+                }
+                int kind = words[1].startsWith("RS") ? CryptographicAlgorithm.RSA
+                    : words[1].startsWith("ES") ? CryptographicAlgorithm.ECDSA : CryptographicAlgorithm.ED25519;
+                JwsKey key = JwsKey.read(client, register(client, Structures.publicKey(
+                    Structures.keyBlock(KeyFormatType.X_509, Cases.unhex(words[4]), kind, 256)),
+                    CryptographicUsageMask.VERIFY));
+                assertEquals(words[1] + " " + words[2], key.algorithm() + " " + key.kid());
+                String own = register(client, Structures.privateKey(
+                    Structures.keyBlock(KeyFormatType.PKCS_8, Cases.unhex(words[3]), kind, 256)),
+                    CryptographicUsageMask.SIGN);
+                String made = base64url(key.sign(client, own, words[5].getBytes(StandardCharsets.US_ASCII)));
+                // ECDSA signs with a random number.
+                assertEquals(!words[1].startsWith("ES"), made.equals(words[6]), line);
+                signed++;
+            }
+        }
+        assertEquals(4, signed);
+    }
+
     @Test
     void anotherLibraryVerifiesEveryAlgorithm() throws JoseException {
         try (Client client = client()) {
@@ -106,5 +146,41 @@ class JwsKeyTest {
             assertEquals(ErrorKind.INVALID_RESPONSE, error.kind());
         }
         assertEquals("{\"keys\":[]}", JwsKey.jwkSet(List.of()));
+    }
+
+    /** A server of KMIP 3.0 that names its objects by references, and takes nothing else back. */
+    @Test
+    void aReferenceTheServerGaveIsTakenBack() throws Exception {
+        TestServer server = TestServer.get();
+        ClientOptions options = server.options().port(Integer.parseInt(server.ask("references").split(" ")[1]))
+            .versions(KmipVersion.V3_0);
+        Item reason = Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
+        try (Pool pool = Pool.open(options, 1); AsyncPool async = AsyncPool.open(options, 1)) {
+            CreateKeyPairResponse pair;
+            Id key;
+            try (Client client = pool.get()) {
+                pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+                    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+                assertEquals(IdKind.REFERENCE, pair.privateKeyUniqueIdentifier().kind());
+                client.activate(pair.privateKeyUniqueIdentifier()).send();
+                key = client.createAesKey(256)
+                    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+                client.activate(key).send();
+                JwsKey.read(client, pair.publicKeyUniqueIdentifier())
+                    .sign(client, pair.privateKeyUniqueIdentifier(), new byte[] {1});
+                try (Envelope envelope = new Envelope(key)) {
+                    assertEquals(key, envelope.key());
+                    byte[] sealed = envelope.seal(client, new byte[] {1}, null);
+                    assertEquals(1, envelope.accept(key).open(client, envelope.rewrap(client, sealed, key), null)[0]);
+                }
+            }
+            KmipKey signing = KmipKey.read(pool, pair.privateKeyUniqueIdentifier(), pair.publicKeyUniqueIdentifier());
+            assertEquals(pair.privateKeyUniqueIdentifier(), signing.privateKeyId());
+            try (Client client = pool.get()) {
+                assertEquals(key, client.retire(key, reason).send().uniqueIdentifier());
+            }
+            assertEquals(pair.privateKeyUniqueIdentifier(),
+                async.retire(pair.privateKeyUniqueIdentifier(), reason).send().get().uniqueIdentifier());
+        }
     }
 }

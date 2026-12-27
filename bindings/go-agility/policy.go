@@ -135,11 +135,8 @@ type Recipe struct {
 }
 
 // Recipe is what its recipe name says; nil if it does not have it. From 1.3.0
-// on, with kmipkit_agility_c 1.3.0.
+// on.
 func (p *Policy) Recipe(name string) (*Recipe, error) {
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return nil, before130()
-	}
 	pointer, err := p.get()
 	if err != nil {
 		return nil, err
@@ -158,7 +155,7 @@ func (p *Policy) Recipe(name string) (*Recipe, error) {
 	made := C.kmip_agility_key_request{size: C.size_t(unsafe.Sizeof(C.kmip_agility_key_request{}))}
 	var seconds C.uint64_t
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_policy_recipe(pointer, c, &made, &seconds, e)
+		return C.kmip_agility_policy_recipe(pointer, c, &made, &seconds, e)
 	}); err != nil {
 		return nil, err
 	}
@@ -179,13 +176,10 @@ func (p *Policy) Recipe(name string) (*Recipe, error) {
 // always applied, with floor/ before their names, then this policy's own. The
 // floor's recipes are not used, and of a deprecated policy only the floor is
 // left. An *Error of StatusInvalidPolicy if a recipe of this policy breaks a
-// rule of the floor. From 1.3.0 on, with kmipkit_agility_c 1.3.0.
+// rule of the floor. From 1.3.0 on.
 func (p *Policy) Under(floor *Policy) (*Policy, error) {
 	if floor == nil {
 		return nil, argument("the floor is nil")
-	}
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return nil, before130()
 	}
 	pointer, err := p.get()
 	if err != nil {
@@ -199,7 +193,7 @@ func (p *Policy) Under(floor *Policy) (*Policy, error) {
 	defer floor.done()
 	var out *C.kmip_agility_policy
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_policy_under(pointer, limit, &out, e)
+		return C.kmip_agility_policy_under(pointer, limit, &out, e)
 	}); err != nil {
 		return nil, err
 	}
@@ -300,12 +294,8 @@ func (k *SigningKey) Sign(text string) (string, error) {
 // SignWith is Sign with the digest named digest: "sha256", "sha384", "sha512",
 // "sha3-256", "sha3-384", "sha3-512" or "sm3"; "" for a key that signs the
 // text itself (Ed25519, ML-DSA). An *Error of StatusSignature for any other, or
-// if the key does not sign that way. From 1.3.0 on, with kmipkit_agility_c
-// 1.3.0.
+// if the key does not sign that way. From 1.3.0 on.
 func (k *SigningKey) SignWith(text, digest string) (string, error) {
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return "", before130()
-	}
 	var texts cstrings
 	defer texts.free()
 	var named *C.char
@@ -316,7 +306,7 @@ func (k *SigningKey) SignWith(text, digest string) (string, error) {
 		return "", texts.err
 	}
 	return k.sign(text, func(key *C.kmip_agility_signing_key, c *C.char, out **C.char, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_sign_with(key, c, named, out, e)
+		return C.kmip_agility_signing_key_sign_with(key, c, named, out, e)
 	})
 }
 

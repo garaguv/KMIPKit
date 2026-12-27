@@ -24,6 +24,7 @@ Decrypt ciphertext with AES-GCM using the shortcut:
 ```cpp
 kmipkit::CryptographicParameters gcm{};
 gcm.block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM;
+gcm.tag_length = 16; // in bytes: GCM needs it
 
 auto res = client.decrypt(key, ciphertext)
     .cryptographic_parameters(gcm)
@@ -40,7 +41,10 @@ Decrypt multi-part data with additional authenticated data using `DecryptRequest
 kmipkit::DecryptRequest init_req{};
 init_req.unique_identifier = kmipkit::Id::of(key);
 init_req.cryptographic_parameters = kmipkit::Structures::cryptographic_parameters(
-    kmipkit::CryptographicParameters{.block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM});
+    kmipkit::CryptographicParameters{
+        .block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM,
+        .tag_length = 16,
+    });
 init_req.iv_counter_nonce = iv;
 init_req.authenticated_encryption_additional_data = aad;
 init_req.init_indicator = true;

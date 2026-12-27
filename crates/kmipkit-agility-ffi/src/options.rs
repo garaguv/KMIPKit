@@ -142,6 +142,11 @@ pub struct kmip_options {
     pub groups: *const c_char,
     pub credentials: kmip_list<*const kmip_item>,
     pub header_fields: *const kmip_header_fields,
+    pub signature_algorithms: *const c_char,
+    pub crl_file: *const c_char,
+    pub version: u32,
+    pub ca_files: kmip_list<*const c_char>,
+    pub crl_pem: kmip_bytes,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -228,6 +233,11 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     if let Some(path) = text(options.ca_file, "ca_file")? {
         tls = tls.ca_file(path);
     }
+    // SAFETY: a list of the caller.
+    for path in unsafe { values(&options.ca_files) } {
+        let path = text(*path, "ca_files")?;
+        tls = tls.ca_file(path.ok_or_else(|| Failure::argument("options.ca_files is null"))?);
+    }
     if let Some(pem) = bytes(options.ca_pem, "ca_pem")? {
         tls = tls.ca_pem(pem);
     }
@@ -276,6 +286,15 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     }
     if let Some(groups) = text(options.groups, "groups")? {
         tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = text(options.signature_algorithms, "signature_algorithms")? {
+        tls = tls.signature_algorithms(algorithms);
+    }
+    if let Some(path) = text(options.crl_file, "crl_file")? {
+        tls = tls.crl_file(path);
+    }
+    if let Some(pem) = bytes(options.crl_pem, "crl_pem")? {
+        tls = tls.crl_pem(pem);
     }
     let version = |number, field| match number {
         0 => Ok(None),
@@ -379,6 +398,11 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
             .ok_or_else(|| not_one_of(&format!("{field}.also"), "KMIP_OPERATION"))?;
         retry = retry.also([operation]);
     }
+    if given.attempts == 0 && retry != Retry::never() {
+        return Err(Failure::argument(format!(
+            "options.{field}: it says how to try again, and attempts is 0: say how many"
+        )));
+    }
     Ok(Some(retry))
 }
 
@@ -408,24 +432,17 @@ unsafe fn products_of(vendors: &kmip_list<kmip_vendor>) -> Result<Vec<Product>, 
         }
         // SAFETY: null or C text.
         let name = unsafe { text(vendor.product, "vendors.product") }?
-            .ok_or_else(|| Failure::argument("options.vendors.product is null"))?
-            .to_lowercase();
-        let known = vendors::ALL
-            .iter()
-            .find(|known| {
-                let product = known.product.to_lowercase();
-                product == name || product.split(' ').next() == Some(&name)
-            })
-            .ok_or_else(|| {
-                Failure::argument(format!("the library knows no product called `{name}`"))
-            })?;
+            .ok_or_else(|| Failure::argument("options.vendors.product is null"))?;
+        let known = vendors::find(&name).ok_or_else(|| {
+            Failure::argument(format!("the library knows no product called `{name}`"))
+        })?;
         products.push(if vendor.versioned {
             Product::at(
                 known,
                 ProductVersion::new(vendor.major, vendor.minor, vendor.patch),
             )
         } else {
-            Product::from(*known)
+            Product::from(known)
         });
     }
     Ok(products)
@@ -503,28 +520,30 @@ pub(crate) unsafe fn builder(
     if options.port != 0 {
         builder = builder.port(options.port);
     }
-    if options.https {
-        builder = match text(options.https_path, "https_path")? {
-            Some(path) => builder.https_path(path),
-            None => builder.https(),
-        };
-    }
+    builder = match text(options.https_path, "https_path")? {
+        Some(path) => builder.https_path(path),
+        None if options.https => builder.https(),
+        None => builder,
+    };
     builder = builder.encoding(match options.encoding {
         0 => Encoding::Ttlv,
         1 => Encoding::Json,
         2 => Encoding::Xml,
         _ => return Err(not_one_of("encoding", "KMIP_ENCODING")),
     });
-    // SAFETY: a list of the caller.
-    let versions = unsafe { values(&options.versions) }
-        .iter()
-        .map(|number| version_of(*number))
-        .collect::<Result<Vec<Version>, Failure>>()?;
-    builder = match versions[..] {
-        [] => builder,
-        [only] => builder.version(only),
-        _ => builder.versions(versions.clone()),
+    let versions = if options.version == 0 {
+        // SAFETY: a list of the caller.
+        let versions = unsafe { values(&options.versions) }.iter();
+        let versions = versions.map(|number| version_of(*number));
+        versions.collect::<Result<Vec<Version>, Failure>>()?
+    } else {
+        vec![version_of(options.version)?]
     };
+    if options.version != 0 {
+        builder = builder.version(versions[0]);
+    } else if !versions.is_empty() {
+        builder = builder.versions(versions.clone());
+    }
     if let Some(timeout) = wait(options.timeout_ms) {
         builder = builder.timeout(timeout);
     }

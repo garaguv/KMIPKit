@@ -31,7 +31,6 @@ def for_aws(client: Client, key: str) -> None:
 | `ConfigurationError` | The cloud does not import that key, or the wrapping key is not one of it. Nothing was made in the KMS |
 | `ServerError` | The KMS refused a step, which the message names. `hint` says what it lacks |
 | `InvalidResponse` | The KMS did not wrap the key as it was asked. It is not given |
-| `NotImplementedError` | The `kmipkit_c` library is older than 1.3.0 |
 
 A `Client` is for one call at a time; in a program with a [pool](concurrency.md), use one
 of it. [The example](../../bindings/python/examples/byok_wrap.py) makes a key in the KMS and

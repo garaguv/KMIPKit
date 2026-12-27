@@ -160,6 +160,19 @@ pub struct Problem {
     pub message: String,
 }
 
+impl Problem {
+    /// A problem of the whole file, or of a key of it, with no place.
+    #[allow(dead_code)] // the generator does not use it
+    pub(crate) fn whole(key: &str, message: String) -> Problem {
+        Problem {
+            line: 0,
+            column: 0,
+            key: key.to_string(),
+            message,
+        }
+    }
+}
+
 impl fmt::Display for Problem {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.line > 0 {
@@ -174,7 +187,7 @@ impl fmt::Display for Problem {
 
 /// Where something is in the text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-struct Position {
+pub(crate) struct Position {
     line: usize,
     column: usize,
 }
@@ -188,7 +201,7 @@ impl Position {
     }
 }
 
-fn problem(at: Position, key: &str, message: impl Into<String>) -> Problem {
+pub(crate) fn problem(at: Position, key: &str, message: impl Into<String>) -> Problem {
     Problem {
         line: at.line,
         column: at.column,
@@ -199,14 +212,14 @@ fn problem(at: Position, key: &str, message: impl Into<String>) -> Problem {
 
 /// A value of the document: every scalar is text.
 #[derive(Debug)]
-enum Node {
+pub(crate) enum Node {
     Text(String, Position),
     List(Vec<Node>, Position),
     Map(Vec<(String, Position, Node)>, Position),
 }
 
 impl Node {
-    fn position(&self) -> Position {
+    pub(crate) fn position(&self) -> Position {
         match self {
             Node::Text(_, at) | Node::List(_, at) | Node::Map(_, at) => *at,
         }
@@ -217,6 +230,8 @@ impl Node {
 /// format: what YAML has and a profile never needs.
 struct Events<'a> {
     parser: Parser<'a, saphyr_parser::StrInput<'a>>,
+    /// The deepest nesting of mappings and lists.
+    max_depth: usize,
 }
 
 impl<'a> Events<'a> {
@@ -278,8 +293,8 @@ fn node<'a>(
     match event {
         Event::Scalar(text, ..) => Ok(Node::Text(text.into_owned(), at)),
         Event::SequenceStart(..) => {
-            if depth >= MAX_DEPTH {
-                return Err(problem(at, "", "nested too deep for a profile"));
+            if depth >= events.max_depth {
+                return Err(problem(at, "", "nested too deep"));
             }
             let mut items = Vec::new();
             loop {
@@ -298,8 +313,8 @@ fn node<'a>(
             }
         }
         Event::MappingStart(..) => {
-            if depth >= MAX_DEPTH {
-                return Err(problem(at, "", "nested too deep for a profile"));
+            if depth >= events.max_depth {
+                return Err(problem(at, "", "nested too deep"));
             }
             let mut entries: Vec<(String, Position, Node)> = Vec::new();
             loop {
@@ -321,20 +336,22 @@ fn node<'a>(
     }
 }
 
-/// The document of `text`: one mapping.
-fn document(text: &str) -> Result<Node, Problem> {
+/// The document of `text`: one mapping, nested at most `max_depth` deep. The
+/// tables of the vendors are read with it too (`crates/xtask/src/vendors.rs`).
+pub(crate) fn document(text: &str, max_depth: usize) -> Result<Node, Problem> {
     if text.len() > MAX_BYTES {
         return Err(problem(
             Position::default(),
             "",
             format!(
-                "the file has {} bytes; a profile has at most {MAX_BYTES}",
+                "the file has {} bytes; it may have at most {MAX_BYTES}",
                 text.len()
             ),
         ));
     }
     let mut events = Events {
         parser: Parser::new_from_str(text),
+        max_depth,
     };
     let mut root = None;
     loop {
@@ -344,7 +361,7 @@ fn document(text: &str) -> Result<Node, Problem> {
             Event::StreamEnd => break,
             Event::DocumentStart(_) => {
                 if root.is_some() {
-                    return Err(problem(at, "", "a profile file holds one document"));
+                    return Err(problem(at, "", "the file holds more than one document"));
                 }
                 let first = events.next()?;
                 if matches!(first.0, Event::DocumentEnd) {
@@ -361,7 +378,7 @@ fn document(text: &str) -> Result<Node, Problem> {
 /// Reads and checks the profile in `text`. `vendors` are the names of the
 /// vendor tables `vendor:` may name.
 pub fn parse(text: &str, vendors: &[&str]) -> Result<File, Problem> {
-    let root = document(text)?;
+    let root = document(text, MAX_DEPTH)?;
     let Node::Map(entries, at) = root else {
         return Err(problem(
             root.position(),
@@ -633,21 +650,25 @@ fn note(prefix: &str, node: Node) -> Result<Note, Problem> {
 
 /// Whether a key must be there.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Need {
+pub(crate) enum Need {
     Required,
     Optional,
 }
 
 /// The keys of one mapping, taken one by one: what is left at the end is a
 /// key the format does not have.
-struct Fields {
-    entries: Vec<(String, Position, Node)>,
-    at: Position,
-    prefix: String,
+pub(crate) struct Fields {
+    pub(crate) entries: Vec<(String, Position, Node)>,
+    pub(crate) at: Position,
+    pub(crate) prefix: String,
 }
 
 impl Fields {
-    fn new(entries: Vec<(String, Position, Node)>, at: Position, prefix: &str) -> Fields {
+    pub(crate) fn new(
+        entries: Vec<(String, Position, Node)>,
+        at: Position,
+        prefix: &str,
+    ) -> Fields {
         Fields {
             entries,
             at,
@@ -659,13 +680,13 @@ impl Fields {
         format!("{}{key}", self.prefix)
     }
 
-    fn take(&mut self, key: &str) -> Option<(Position, Node)> {
+    pub(crate) fn take(&mut self, key: &str) -> Option<(Position, Node)> {
         let index = self.entries.iter().position(|(name, ..)| name == key)?;
         let (_, at, node) = self.entries.remove(index);
         Some((at, node))
     }
 
-    fn require(&mut self, key: &str) -> Result<Node, Problem> {
+    pub(crate) fn require(&mut self, key: &str) -> Result<Node, Problem> {
         self.take(key)
             .map(|(_, node)| node)
             .ok_or_else(|| problem(self.at, &self.key(key), "is required"))
@@ -699,7 +720,11 @@ impl Fields {
     }
 
     /// A text of one line.
-    fn line(&mut self, key: &str, need: Need) -> Result<Option<(String, Position)>, Problem> {
+    pub(crate) fn line(
+        &mut self,
+        key: &str,
+        need: Need,
+    ) -> Result<Option<(String, Position)>, Problem> {
         let value = self.text(key, need)?;
         if let Some((text, at)) = &value
             && (text.contains('\n') || text.contains('\t'))

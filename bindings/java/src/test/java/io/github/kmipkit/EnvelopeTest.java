@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.RevocationReasonCode;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -18,7 +19,10 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -201,7 +205,7 @@ class EnvelopeTest {
     @Test
     void theSettingsTheLimitsAndTheKey() {
         try (Envelope envelope = new Envelope("a-key")) {
-            assertEquals("a-key", envelope.key());
+            assertEquals(Id.of("a-key"), envelope.key());
             Duration negative = Duration.ofNanos(-1);
             for (Executable wrong : List.<Executable>of(() -> envelope.segmentSize(-1),
                     () -> envelope.reuseDataKey(1, negative), () -> envelope.cacheDataKeys(1, negative))) {
@@ -251,7 +255,7 @@ class EnvelopeTest {
     }
 
     @Test
-    void theVectorsSayWhatTheyAre() throws IOException {
+    void commonEnvelopeVectors() throws IOException {
         Path vectors = TestServer.repository().resolve("docs/envelope/vectors");
         int checked = 0;
         for (String line : Files.readAllLines(vectors.resolve("vectors.txt"))) {
@@ -274,6 +278,64 @@ class EnvelopeTest {
         assertTrue(checked >= 17);
     }
 
+    @Test
+    void aSuiteIsWrittenWhenSetAndReadWithoutSaying() {
+        try (Client client = Client.connect(options())) {
+            String key = kmsKey(client);
+            String other = kmsKey(client);
+            try (Envelope plain = new Envelope(key); Envelope second = new Envelope(key).suite(2).segmentSize(16);
+                 Envelope ofOther = new Envelope(other)) {
+                assertEquals(1, plain.seal(client, bytes(40), CONTEXT)[5]);
+                byte[] sealed = second.seal(client, bytes(40), CONTEXT);
+                assertEquals(2, sealed[5]);
+                SealedInfo info = Envelope.info(sealed);
+                assertEquals(40, info.plaintextSize());
+                assertEquals(40 + 3 * 28, info.sealedSize() - info.headerSize());
+                assertArrayEquals(bytes(40), plain.open(client, sealed, CONTEXT));
+                byte[] moved = plain.rewrap(client, sealed, other);
+                assertEquals(2, moved[5]);
+                assertArrayEquals(bytes(40), ofOther.open(client, moved, CONTEXT));
+                second.suite(3);
+                assertEquals(ErrorKind.CONFIGURATION,
+                    assertThrows(KmipException.class, () -> second.seal(client, bytes(1), CONTEXT)).kind());
+            }
+        }
+    }
+
+    @Test
+    void theVectorsOfSuite2OpenThroughAKms() throws IOException {
+        TestServer test = TestServer.get();
+        int port = Integer.parseInt(test.ask("envelope").split(" ")[1]);
+        Path vectors = TestServer.repository().resolve("docs/envelope/vectors/suite-2");
+        int opened = 0;
+        int refused = 0;
+        try (Client client = Client.connect(test.options().port(port));
+             Envelope envelope = new Envelope("vector-kms-key")) {
+            for (String line : Files.readAllLines(vectors.resolve("vectors.txt"))) {
+                if (line.startsWith("#") || line.startsWith("kms-key ") || line.isBlank()) {
+                    continue;
+                }
+                String[] fields = line.split(" ");
+                byte[] sealed = Files.readAllBytes(vectors.resolve(fields[1]));
+                if (fields[0].equals("valid")) {
+                    assertArrayEquals(fromHex(fields[6]), envelope.open(client, sealed, fromHex(fields[5])), line);
+                    opened++;
+                } else {
+                    byte[] context = fromHex(fields[2]);
+                    assertEquals(ErrorKind.INTEGRITY,
+                        assertThrows(KmipException.class, () -> envelope.open(client, sealed, context)).kind(), line);
+                    refused++;
+                }
+            }
+        }
+        assertEquals(List.of(11, 19), List.of(opened, refused));
+    }
+
+    /** {@code -} or hexadecimal digits, as bytes. */
+    private static byte[] fromHex(String digits) {
+        return digits.equals("-") ? new byte[0] : HexFormat.of().parseHex(digits);
+    }
+
     /** The same bytes in two sealed values when they share a data key. */
     private static byte[] keyPart(byte[] sealed) {
         return Arrays.copyOfRange(sealed, 76, (int) Envelope.info(sealed).headerSize());
@@ -291,12 +353,25 @@ class EnvelopeTest {
                 assertArrayEquals(keyPart(first), keyPart(second));
                 assertFalse(Arrays.equals(keyPart(first), keyPart(third)));
                 envelope.open(client, first, CONTEXT);
-                client.destroy(key).send();
+                var reason = Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
+                client.retire(key, reason).send();
                 // The window docs/envelope.md warns of: until it is cleared.
                 assertArrayEquals(bytes(10), envelope.open(client, second, CONTEXT));
                 envelope.clearDataKeys();
                 assertEquals(ErrorKind.SERVER,
                     assertThrows(KmipException.class, () -> envelope.open(client, second, CONTEXT)).kind());
+            }
+        }
+    }
+
+    @Test
+    void commonEnvelopeTimeUnderAMillisecond() {
+        try (Client client = Client.connect(options());
+             Envelope envelope = new Envelope(kmsKey(client)).reuseDataKey(200, Duration.ofNanos(900_000))) {
+            Set<String> keys = new HashSet<>();
+            long start = System.nanoTime();
+            while (keys.add(Arrays.toString(keyPart(envelope.seal(client, new byte[0], new byte[0]))))) {
+                assertTrue(System.nanoTime() - start < 10_000_000_000L, "no data key was used twice");
             }
         }
     }

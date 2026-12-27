@@ -11,6 +11,9 @@ record that it existed.
 Only an object that is not Active is destroyed: a new one, or one that
 was deactivated or revoked before.
 
+> [!WARNING]
+> **It cannot be undone**: what only that key could decrypt is lost.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |
@@ -52,7 +55,8 @@ static size_t retire_all(kmip_client *client, const char *const *keys, size_t co
         kmip_error *error = NULL;
         kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
         /* 0: the program does not know the state. A KMIP_STATE_* saves reading it. */
-        if (kmip_retire(client, keys[i], reason, 0, &destroyed, &error) == KMIP_STATUS_OK) {
+        if (kmip_retire(client, &(kmip_id){.text = keys[i]}, reason, 0, &destroyed, &error) ==
+            KMIP_STATUS_OK) {
             printf("%s is destroyed\n", destroyed.unique_identifier.text);
         } else {
             fprintf(stderr, "%s: %s\n", keys[i], kmip_error_message(error));
@@ -88,7 +92,6 @@ done stays done.
 ## What can go wrong
 
 - **It is still Active**: revoke it first (*Revoke*, or *Deactivate* in 3.0).
-- **It cannot be undone**: what only that key could decrypt is lost.
 - **A pair is two objects**: each key is destroyed with a request of its own.
 - **The name may stay taken** by the record of the destroyed object.
 

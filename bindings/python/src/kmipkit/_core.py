@@ -29,6 +29,7 @@ from .constants import (
 if TYPE_CHECKING:
     from .item import Item
     from .operations import PollResponse
+    from .structures import MessageExtension
 
 #: Bytes given to the library: any of the three forms, copied once into C and
 #: erased there after the call.
@@ -160,6 +161,11 @@ class Call:
         extensions: Fields of a vendor to send after those of the request:
             items built from a tag of the vendor. A vendor's *attribute* goes
             in the attributes instead.
+        message_extensions: The *Message Extensions* of the request
+            (`structures.MessageExtension`): what a vendor lets a client say
+            beside the payload. A server that does not know a critical one
+            refuses the request, and ignores one that is not critical. From
+            1.5.0 on.
         values_as_given: Send the values of enumerations as the numbers
             given, without checking that the KMIP version in use defines
             them (off: everything that is not strictly the standard is
@@ -184,9 +190,9 @@ class Call:
             attribute of the response that cannot be read.
         keep_unread_answer: How many bytes of an answer that arrives whole
             and cannot be read to keep in the `InvalidResponse`, as
-            `KmipError.unread_answer`: 0 says nothing (what the connection
-            says), negative keeps nothing (turns off what the connection
-            keeps), positive keeps up to that many (never more than
+            `KmipError.unread_answer`: None says nothing (what the connection
+            says), 0 keeps nothing (turns off what the connection
+            keeps), more keeps up to that many (never more than
             `UnreadAnswer.MAX`, 1 MiB). The answer can hold secrets (keys,
             passwords): for diagnosing a server only.
         identifier_check: `IdentifierCheck`: whether the response must be
@@ -194,21 +200,21 @@ class Call:
             is not compared (`OFF`).
         exchange_timeout_ms: The longest the exchange of this call may
             take, in milliseconds, instead of `Options.exchange_timeout_ms`:
-            0, what the connection says; negative, no limit. When it passes
+            None, what the connection says; negative, no limit. When it passes
             the call raises `TimeoutFailure` and the connection is closed;
             the server may still do what was asked.
         client_correlation_value: The *Client Correlation Value* of the
             request header: a text of the program's own, which a server may
             write in its logs, to find there what this call did. Not the
             correlation value of an asynchronous operation. None: none is
-            sent. From 1.2.0 on; an older kmipkit_c ignores it.
+            sent. From 1.2.0 on.
         header_fields: Other fields of the request header (`HeaderFields`),
             before those of `Options.header_fields`, one by one. None: those
-            of the connection. From 1.4.0 on; an older kmipkit_c refuses them.
-    """
+            of the connection. From 1.4.0 on."""
 
     asynchronous: int = 0
     extensions: Sequence[Item] = field(default_factory=tuple)
+    message_extensions: Sequence[MessageExtension] = field(default_factory=tuple)
     values_as_given: bool = False
     tag_names: int = 0
     enumeration_names: int = 0
@@ -220,15 +226,15 @@ class Call:
     xml_namespace: int = 0
     text_reading: int = 0
     unreadable_attributes: int = 0
-    keep_unread_answer: int = 0
+    keep_unread_answer: int | None = None
     identifier_check: int = 0
-    exchange_timeout_ms: int = 0
+    exchange_timeout_ms: int | None = None
     client_correlation_value: str | None = None
     header_fields: HeaderFields | None = None
 
     def with_settings(self, settings: Settings) -> Call:
         """A copy of this call with what `settings` says over its own
-        settings; what `settings` leaves at 0 stays as it was."""
+        settings; what `settings` does not say stays as it was."""
         return dataclasses.replace(self, **_given(settings))
 
 
@@ -274,7 +280,8 @@ class Settings:
     back (`Client.settings`, `Profile.settings`).
 
     Each field is the field of `Options` and `Call` of the same name, with
-    the same values; 0 says nothing about it, and the next level decides (a
+    the same values; 0, or None for `keep_unread_answer`, says nothing about
+    it, and the next level decides (a
     call, then the connection, then its profile, then the standard:
     docs/profiles.md in the repository). `negotiation` is not here: the
     version is agreed once, when the connection opens (`Options.negotiation`).
@@ -296,8 +303,8 @@ class Settings:
         text_reading: `TextReading`.
         unreadable_attributes: `UnreadableAttributes`.
         keep_unread_answer: The most bytes of an answer that cannot be read
-            kept in the error (`KmipError.unread_answer`); negative: none
-            (read back as -1). Off by default; it can hold secrets.
+            kept in the error (`KmipError.unread_answer`); 0: none. Off by
+            default; it can hold secrets.
         identifier_check: `IdentifierCheck`.
     """
 
@@ -311,7 +318,7 @@ class Settings:
     xml_namespace: int = 0
     text_reading: int = 0
     unreadable_attributes: int = 0
-    keep_unread_answer: int = 0
+    keep_unread_answer: int | None = None
     identifier_check: int = 0
 
     def or_(self, fallback: Settings) -> Settings:
@@ -323,21 +330,28 @@ class Settings:
 
 
 def _given(settings: Settings) -> dict[str, Any]:
-    """What `settings` says: its fields that are not 0."""
+    """What `settings` says: its fields that are not 0, or None."""
     if not isinstance(settings, Settings):
         raise TypeError(f"expected Settings, not {type(settings).__name__}")
-    return {name: value for name in CALL_SETTINGS if (value := getattr(settings, name))}
+    given = {name: getattr(settings, name) for name in CALL_SETTINGS}
+    return {
+        name: value
+        for name, value in given.items()
+        if (value is not None if name == "keep_unread_answer" else value)
+    }
 
 
 def read_settings(c: Any) -> Settings:
     """The `Settings` of a `kmip_settings` the library filled: each value
-    as its constant (a number of bytes for `keep_unread_answer`), 0 where
-    nothing is said."""
-    values: dict[str, int] = {}
+    as its constant (a number of bytes for `keep_unread_answer`), 0 or None
+    where nothing is said."""
+    values: dict[str, Any] = {}
     for name in CALL_SETTINGS:
         value = int(getattr(c, name))
         kind = SETTING_TYPES.get(name)
         values[name] = kind(value) if value and kind is not None else value
+    kept = values["keep_unread_answer"]
+    values["keep_unread_answer"] = max(kept, 0) if kept else None
     return Settings(**values)
 
 
@@ -381,6 +395,8 @@ class Response:
         extensions: The fields with a vendor's tag.
         unread_attributes: The attributes the library could not read, kept
             apart when the client is told so (`UnreadableAttributes.KEEP`).
+        message_extensions: The *Message Extensions* of the answer that are not
+            critical. An answer with a critical one is an error.
     """
 
     _C: ClassVar[Any]
@@ -391,15 +407,17 @@ class Response:
     raw_xml: bytes | None = field(default=None, repr=False)
     extensions: tuple[Item, ...] = field(default=(), repr=False)
     unread_attributes: tuple[Item, ...] = field(default=(), repr=False)
+    message_extensions: tuple[MessageExtension, ...] = field(default=(), repr=False)
 
     @classmethod
-    def from_poll(cls: type[_R], polled: PollResponse) -> _R:
+    def from_poll(cls: type[_R], polled: PollResponse, version: int) -> _R:
         """The answer of a *Poll*, read as this response: that of the operation
-        polled, as in `CreateResponse.from_poll(client.poll(...))`. Raises
-        `InvalidArgument` if it is the answer of another operation."""
+        polled, as in `CreateResponse.from_poll(client.poll(...), client.version)`.
+        `version` is that of the connection. Raises `InvalidArgument` if it is the
+        answer of another operation, or not as that version writes it."""
         from . import _convert
 
-        return _convert.response_from_poll(cls, polled)
+        return _convert.response_from_poll(cls, polled, version)
 
 
 @dataclass(frozen=True)

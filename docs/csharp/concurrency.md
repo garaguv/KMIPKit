@@ -63,6 +63,9 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
 - `pool.Get()` waits for an available connection; `pool.TryGet()` returns `null`
   immediately if all connections are busy. Exceeding `ClientOptions.PoolWait`
   throws `KmipLibraryException` with `ErrorKind.PoolTimeout`.
+- `pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client:
+  the pool takes one for it and has it back at the end. For several requests one
+  after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on.
 - `pool.ValidateRequest(request)` and `pool.PreviewRequest(request)`
   check and show a request without a client of the pool: they need no
   connection, and send nothing. The request is checked for the KMIP version the
@@ -105,6 +108,7 @@ native worker thread.
 `EncryptAsync`..., each accepting an optional `CancellationToken`),
 `IAsyncShortcuts` (all 24 shortcuts whose `.Send()` returns `Task<TResponse>`),
 `Retire(...)`, `DetectProfileAsync(...)`, `SendRawAsync(...)`, `Batch()`,
+`GetAsync()` for [one connection to keep](#keeping-one-connection),
 `IDisposable`, and `IAsyncDisposable`:
 
 ```csharp
@@ -151,13 +155,13 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)). With a token cancelled
-  before the call nothing is sent, and a batch keeps its requests. With a
-  `kmipkit_c` older than 1.4.0 the token is looked at only before sending.
+  before the call nothing is sent, and a batch keeps its requests.
 - **Batches.** `using var batch = pool.Batch();` creates a batch sent with
   `await batch.SendAsync()`, or `SendAsync(cancellationToken)`.
 - **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.InUse` (from 1.2.0
   on), and `pool.InFlight`, the requests and batches not answered yet.
-- **Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` waits for all
+- **Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` gives back the
+  clients taken with `GetAsync()`, waits for all
   in-flight operations to finish, closes every connection, and stops the native
   worker thread. Use `await using` (`DisposeAsync()`) in async methods so
   shutdown does not block the caller's thread.
@@ -169,6 +173,40 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
   transport of the pool does after an `await`, or in a task it started, while its
   exchange is not answered. It could wait for itself.
   Any other function, such as a trace of a `Client`, may close it.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`pool.GetAsync()` gives an `AsyncClient`. Dispose of it to give the connection
+back. From 1.5.0 on.
+
+```csharp
+static async Task OverOneConnectionAsync(AsyncPool pool, QueryRequest first, GetRequest second, CancellationToken ct)
+{
+    await using AsyncClient client = await pool.GetAsync(ct);
+    await client.QueryAsync(first, ct);
+    GetResponse answer = await client.GetAsync(second, ct);
+    Console.WriteLine(answer.Object);
+}
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `GetAsync` waits for one, as long as `WithPoolWait` says.
+- **A token that is cancelled** ends the waiting and never loses a connection:
+  if the client was already on its way, the task gives it, to be disposed of as
+  any other. `Task.WaitAsync` does not cancel: a client that arrives later goes
+  back when the garbage collector finds it.
+- **What you change on it is its own** (a credential, the settings, the trace,
+  the request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the
+  next one opens another, as in a pool. What the server kept of the first is
+  gone.
+- **Closing it does not wait**, and may be done on the pool's native thread: its
+  requests in flight end first. A client that is lost without closing goes back
+  when the garbage collector finds it, which may be never.
 
 ### Changing the asynchronous pool
 
@@ -221,9 +259,14 @@ await using var pool = AsyncPool.Over(
   later, on any thread.
 - What `ExchangeAsync` throws, or what its task fails with, fails the request
   with `ErrorKind.Connection` and its message; so does an answer of null.
+- If that is a `KmipException` with `ErrorKind.Configuration`, it says that
+  nothing was sent: the request fails with that kind, `NothingWasSent` is true,
+  and the transport stays for the next one.
 - An exchange that is not answered in 120 seconds, or in the
   `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer
-  that comes later is dropped.
+  that comes later is dropped. A transport that passes the limit of a call on
+  implements `LimitNextExchange(timeout)`, which is called before
+  `ExchangeAsync`.
 - The array `ExchangeAsync` is given is filled with zeros when the task ends, or
   when the transport is closed.
 - `Dispose()` of the transport is called once: when an exchange fails or runs out

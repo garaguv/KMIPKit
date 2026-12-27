@@ -12,7 +12,6 @@ build the fields of their request; nothing here sends anything.
 
 from __future__ import annotations
 
-import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -20,7 +19,7 @@ from . import _library
 from ._core import Bytes, DataSource, Id
 from .attributes import Attributes
 from .constants import Tag
-from .item import Item, _tag
+from .item import Item
 
 
 def _lib() -> Any:
@@ -57,31 +56,38 @@ def attributes(
 
 def given(identifier: str | Id | None, instead: object = None) -> str | Id | None:
     """The identifier a shortcut was given. Without one a server takes the
-    object an earlier request of the batch left, which should be asked for.
+    object an earlier request of the batch left, which has to be asked for.
     `instead` is what the call may give in its place."""
     if identifier is None and instead is None:
-        _deprecated(
-            "None as the identifier is deprecated, and the next major version refuses it: "
-            "for the object of an earlier request of the batch, write Id.placeholder()"
+        raise TypeError(
+            "the identifier is None: for the object of an earlier request of the batch, "
+            "write Id.placeholder()"
         )
     return identifier
 
 
 def given_data(data: Bytes | DataSource | None, *instead: object) -> Bytes | DataSource | None:
-    """The data a shortcut was given; without it, the call should say why: a
+    """The data a shortcut was given; without it, the call has to say why: a
     digest in its place, or a part of a longer operation."""
     if data is None and all(other is None for other in instead):
-        _deprecated(
-            "None as the data is deprecated, and the next major version refuses it: "
-            "for none, write b''; None is for a call with a digest or with a part of "
-            "a longer operation (final_indicator)"
+        raise TypeError(
+            "the data is None: for none, write b''; None is for a call with a digest or with "
+            "a part of a longer operation (final_indicator)"
         )
     return data
 
 
-def _deprecated(what: str) -> None:
-    # The line of the program: above this one, given or given_data, and the shortcut.
-    warnings.warn(what, DeprecationWarning, stacklevel=4)
+def name_of(name: tuple[str, str] | None, key: int) -> str | None:
+    """The name of one key of a pair (0: the private key, 1: the public key)
+    from `name=(private, public)`, Rust's `.name(private, public)`."""
+    if name is None:
+        return None
+    if not isinstance(name, tuple) or len(name) != 2:
+        raise TypeError(
+            "a key pair is two objects, and in KMIP a name is of one only: give a tuple "
+            f'(private, public), not {type(name).__name__}: name=("signing", "verifying")'
+        )
+    return name[key]
 
 
 def usage_of(usage: tuple[int, int] | None, key: int) -> int | None:
@@ -114,19 +120,19 @@ def object_type(given: int, object: Item | None) -> int:
     return found
 
 
-def reference(attribute: Item | int | None) -> Item | None:
+def reference(attribute: Item | int | tuple[str, str] | None) -> Item | None:
     """An *Attribute Reference*: `attribute` itself if it is an item, or, if
     it is a tag (`Tag.STATE`), the reference to the attribute of that tag, a
-    standard one or one with a tag of a vendor."""
+    standard one or one with a tag of a vendor. The name of a vendor
+    attribute, `("example", "tier")`, is the reference to that one."""
     if attribute is None or isinstance(attribute, Item):
         return attribute
-    made = _lib().kmip_item_attribute_reference(_tag(attribute))
-    if not made:
-        raise ValueError(f"{attribute:#08x} is not a tag")
-    return Item._own(made, "Attribute Reference")
+    return Item.attribute_reference(attribute)
 
 
-def references(attributes: Sequence[Item | int] | None) -> list[Item] | None:
+def references(
+    attributes: Sequence[Item | int | tuple[str, str]] | None,
+) -> list[Item] | None:
     """The *Attribute Reference* of each of `attributes`, as `reference`."""
     if attributes is None:
         return None
@@ -134,6 +140,6 @@ def references(attributes: Sequence[Item | int] | None) -> list[Item] | None:
     for attribute in attributes:
         made = reference(attribute)
         if made is None:
-            raise TypeError("an attribute reference is an Item or a tag, not None")
+            raise TypeError("an attribute reference is an Item, a tag or a pair, not None")
         found.append(made)
     return found

@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import sys
+import threading
 from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
 from typing import Any
@@ -20,7 +21,7 @@ from kmipkit_agility import AgilityError, Created, Guard, Rotated, SignWith
 from .conftest import Server
 from .test_agility import options
 from .test_certificates import MONTH, named
-from .test_migration import VALID, encrypted, old_key, policy
+from .test_migration import VALID, encrypted, gcm, old_key, policy
 from .test_rotation import connected, make
 
 
@@ -91,7 +92,9 @@ def test_migration_over_a_pool(server: Server) -> None:
             assert pair.public_key is not None
 
             # Several requests in one message.
-            moved = await guard.reencrypt_async(pool, "dek", "python-async-data", kept)
+            moved = await guard.reencrypt_async(
+                pool, "dek", "python-async-data", kept, cryptographic_parameters=gcm()
+            )
             assert moved is not None and moved.data != kept.data
             assert moved.unique_identifier == guard.key(client, "python-async-data")
 
@@ -126,7 +129,7 @@ def test_certificates_over_a_pool(server: Server) -> None:
         asyncio.run(tasks(client, port))
 
 
-def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
+def test_common_agility_cancelled_rotation_keeps_the_new_key(server: Server) -> None:
     async def tasks(guard: Guard, client: Client) -> None:
         loop, sent = asyncio.get_running_loop(), []
         cancelled_at = Operation.RE_KEY
@@ -193,6 +196,37 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
     with connected(server) as (guard, client):
         make(guard, client, "dek", "python-cancelled")
         asyncio.run(tasks(guard, client))
+
+
+def test_a_cancelled_task_that_makes_nothing_does_not_wait(server: Server) -> None:
+    async def tasks(guard: Guard) -> None:
+        loop, go = asyncio.get_running_loop(), threading.Event()
+
+        def hook(message: Item) -> Verdict:
+            loop.call_soon_threadsafe(asked.set)
+            assert go.wait(20)
+            return guard.decide(message)
+
+        async with await AsyncPool.connect(options(server, request_hook=hook), 1) as pool:
+            for task in (
+                guard.key_async(pool, "python-reads"),
+                guard.inventory_async(pool),
+                agility.inventory_async(pool),
+                agility.certificates_async(pool, MONTH),
+            ):
+                asked = asyncio.Event()
+                go.clear()
+                running = asyncio.ensure_future(task)
+                await asked.wait()
+                running.cancel()
+                # The hook goes on only once it has ended.
+                loop.call_later(0.1, go.set)
+                with pytest.raises(asyncio.CancelledError):
+                    await running
+
+    with connected(server) as (guard, client):
+        make(guard, client, "dek", "python-reads")
+        asyncio.run(tasks(guard))
 
 
 @pytest.mark.skipif(sys.version_info < (3, 11), reason="asyncio.timeout is of Python 3.11")

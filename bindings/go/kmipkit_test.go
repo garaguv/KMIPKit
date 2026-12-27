@@ -12,10 +12,13 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -23,6 +26,7 @@ import (
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 var ctx = context.Background()
@@ -46,8 +50,8 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, !kmipkit.TagRotateName.InVersion(kmipkit.Version20), "Rotate Name not in 2.0")
 	expect(t, len(kmipkit.LibraryVersion()) >= 5, "library version")
 	expect(t, strings.Contains(filepath.Base(kmipkit.LibraryPath()), "kmipkit_c"), "library path "+kmipkit.LibraryPath())
-	openssl, err := kmipkit.OpenSSLVersion()
-	expect(t, err == nil && strings.HasPrefix(openssl, "OpenSSL "), "OpenSSL version "+openssl)
+	openssl := kmipkit.OpenSSLVersion()
+	expect(t, strings.HasPrefix(openssl, "OpenSSL "), "OpenSSL version "+openssl)
 	expect(t, kmipkit.ABIVersion() == kmipkit.ABI && kmipkit.ABI >= 1, "the ABI of the library is the package's")
 	expect(t, regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(kmipkit.ModuleVersion), "module version "+kmipkit.ModuleVersion)
 	expect(t, kmipkit.Version21.String() == "2.1", "version")
@@ -55,7 +59,7 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, ok && product == "Cosmian KMS", "vendor product")
 	_, ok = kmipkit.VendorProduct("no such product")
 	expect(t, !ok, "no vendor product")
-	expect(t, len(kmipkit.VendorProducts()) >= 1 && kmipkit.VendorProducts()[0] == "Cosmian KMS", "products")
+	expect(t, slices.Contains(kmipkit.VendorProducts(), "Cosmian KMS"), "products")
 	var listed int
 	for _, entry := range kmipkit.VendorTags("cosmian") {
 		if entry.WireName == "CertificateAttributes" {
@@ -74,11 +78,11 @@ func TestNamesAndStatuses(t *testing.T) {
 	}
 	expect(t, listed == 2 && len(kmipkit.VendorTags("no such product")) == 0, "what a vendor adds")
 	tag, ok := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
-	expect(t, ok && tag == kmipkit.CosmianTagCertificateAttributes, "vendor tag")
+	expect(t, ok && tag == cosmian.TagCertificateAttributes, "vendor tag")
 	expect(t, tag >= kmipkit.TagExtensionFirst && tag <= kmipkit.TagExtensionLast, "vendor range")
-	expect(t, uint32(kmipkit.CosmianBlockCipherModeGCMSIV) >= kmipkit.EnumerationExtensionFirst, "vendor value")
+	expect(t, uint32(cosmian.BlockCipherModeGCMSIV) >= kmipkit.EnumerationExtensionFirst, "vendor value")
 	value, ok := kmipkit.VendorValue("Cosmian KMS", kmipkit.TagBlockCipherMode, "GCMSIV")
-	expect(t, ok && value == uint32(kmipkit.CosmianBlockCipherModeGCMSIV), "vendor value by name")
+	expect(t, ok && value == uint32(cosmian.BlockCipherModeGCMSIV), "vendor value by name")
 
 	mask, ok := kmipkit.DescribeMask(kmipkit.TagCryptographicUsageMask,
 		uint32(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
@@ -165,7 +169,7 @@ func TestItems(t *testing.T) {
 	expect(t, got.Equal(when), "date time")
 
 	// The names of a vendor in JSON and XML.
-	theirs := kmipkit.Structure(kmipkit.CosmianTagCertificateAttributes,
+	theirs := kmipkit.Structure(cosmian.TagCertificateAttributes,
 		kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey))
 	names := &kmipkit.Naming{Vendors: []string{"cosmian"}, VendorNames: true, HexadecimalEnumerations: true}
 	for _, encoding := range []kmipkit.Encoding{kmipkit.EncodingJSON, kmipkit.EncodingXML} {
@@ -176,7 +180,7 @@ func TestItems(t *testing.T) {
 		expect(t, err == nil && strings.Contains(string(named), "CertificateAttributes") &&
 			strings.Contains(string(named), "0x00000002"), "named "+encoding.String())
 		back, err := kmipkit.DecodeNaming(encoding, named, names)
-		expect(t, err == nil && back.Tag == kmipkit.CosmianTagCertificateAttributes, "decoded named")
+		expect(t, err == nil && back.Tag == cosmian.TagCertificateAttributes, "decoded named")
 		_, err = kmipkit.Decode(encoding, named)
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "unknown vendor name")
 	}
@@ -416,6 +420,14 @@ func TestKeyLifecycle(t *testing.T) {
 	expect(t, errors.As(err, &failure) && failure.NotInVersion, "value of 3.0")
 	asGiven := &kmipkit.CallOptions{ValuesAsGiven: true}
 	expect(t, client.ValidateRequest(newer, asGiven) == nil, "as given")
+	inBatch := client.NewBatch()
+	locate := &kmipkit.LocateRequest{Attributes: newer.Attributes}
+	_, err = inBatch.Add(locate, &kmipkit.LocateResponse{})
+	expect(t, errors.As(err, &failure) && failure.NotInVersion && inBatch.Len() == 0, "value of 3.0 in a batch")
+	inBatch.ValuesAsGiven = true
+	added(inBatch.Add(locate, &kmipkit.LocateResponse{}))
+	_, err = client.SendBatch(ctx, inBatch)
+	expect(t, err == nil, "a batch as given")
 	asGiven.Asynchronous = kmipkit.AsynchronousIndicatorOptional
 	preview, err = client.PreviewRequest(newer, asGiven)
 	expect(t, err == nil && strings.Contains(preview, "AsynchronousIndicator"), "preview with indicator")
@@ -492,19 +504,27 @@ func TestKMIP30(t *testing.T) {
 	destroy(t, client, id)
 }
 
+// added is the receipt of a request that a batch takes.
+func added(receipt kmipkit.Receipt, err error) kmipkit.Receipt {
+	if err != nil {
+		panic(err)
+	}
+	return receipt
+}
+
 func TestBatch(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, s.options())
 	id := createKey(t, client, "go-batch-key")
 
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
 	var got kmipkit.GetResponse
 	var destroyed kmipkit.DestroyResponse
-	first := batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &got)
-	second := batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("no-such-object")}, nil)
-	third := batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.TextID(id)}, &destroyed)
-	expect(t, first == 0 && second == 1 && third == 2 && batch.Len() == 3, "receipts")
+	first := added(batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &got))
+	second := added(batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("no-such-object")}, nil))
+	third := added(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.TextID(id)}, &destroyed))
+	expect(t, first != second && second != third && batch.Len() == 3, "receipts")
 
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
@@ -518,12 +538,14 @@ func TestBatch(t *testing.T) {
 	expect(t, results.Err(7) != nil, "no such receipt")
 
 	// A response of another operation is refused before anything is sent.
-	wrong := kmipkit.NewBatch()
-	wrong.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &kmipkit.DestroyResponse{})
-	_, err = client.SendBatch(ctx, wrong)
+	_, err = client.NewBatch().Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &kmipkit.DestroyResponse{})
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "wrong response")
-	_, err = client.SendBatch(ctx, kmipkit.NewBatch())
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "empty batch")
+	// An empty batch fails, and the trace says so.
+	var events []string
+	expect(t, client.SetTrace(func(event kmipkit.Event) { events = append(events, event.Text) }) == nil, "trace")
+	_, err = client.SendBatch(ctx, client.NewBatch())
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "empty batch")
+	expect(t, len(events) > 0, "the trace of an empty batch")
 }
 
 // The client offers the groups it is told, and says which one TLS agreed on.
@@ -543,6 +565,92 @@ func TestTLSDetails(t *testing.T) {
 	expect(t, !ok, "closed")
 }
 
+// The signatures a client accepts, and the lists of revoked certificates it
+// looks in.
+func TestSignatureAlgorithmsAndRevocation(t *testing.T) {
+	s := needServer(t)
+	options := s.options()
+	// The key of the server is on P-256.
+	options.SignatureAlgorithms = "ecdsa_secp256r1_sha256"
+	options.CRLFile = s.file("ca.crl")
+	s.connect(t, options).Close()
+	refused := func(algorithms, list string, status kmipkit.Status, says string) {
+		t.Helper()
+		options.SignatureAlgorithms, options.CRLFile = algorithms, list
+		_, err := kmipkit.Connect(options)
+		expect(t, errors.Is(err, status) && strings.Contains(err.Error(), says), says)
+	}
+	refused("rsa_pss_rsae_sha256", "", kmipkit.StatusTLS, "handshake")
+	refused("ed25519:NO-SUCH-NAME", "", kmipkit.StatusConfiguration, "NO-SUCH-NAME")
+	refused("", s.file("revoked.crl"), kmipkit.StatusTLS, "certificate revoked")
+	refused("", s.file("no-such.crl"), kmipkit.StatusConfiguration, "no-such.crl")
+}
+
+// The revocation lists in memory are as those of a file.
+func TestCommonRevocationListsFromText(t *testing.T) {
+	s := needServer(t)
+	read := func(name string) []byte {
+		list, err := os.ReadFile(s.file(name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return list
+	}
+	options := s.options()
+	options.CRLPEM = read("ca.crl")
+	s.connect(t, options).Close()
+	options.CRLFile = s.file("ca.crl")
+	s.connect(t, options).Close()
+	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
+	_, err := kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+}
+
+func TestCommonTlsCheckedWithoutConnecting(t *testing.T) {
+	s := needServer(t)
+	none, encrypted := s.file("no-such-file"), s.file("client-encrypted.key")
+	for _, wrong := range []struct {
+		setting string
+		change  func(*kmipkit.Options)
+	}{
+		{"ca_file", func(o *kmipkit.Options) { o.CAFile = none }},
+		{"certificate_file", func(o *kmipkit.Options) { o.CertificateFile = none }},
+		{"key_file", func(o *kmipkit.Options) { o.KeyFile = s.file("server.key") }},
+		{"key_passphrase", func(o *kmipkit.Options) { o.KeyFile = encrypted }},
+		{"key_passphrase", func(o *kmipkit.Options) { o.KeyFile, o.KeyPassphrase = encrypted, kmipkit.SecretText("hunter2") }},
+		{"cipher_list", func(o *kmipkit.Options) { o.CipherList = "NO-SUCH-CIPHER" }},
+		{"groups", func(o *kmipkit.Options) { o.Groups = "NO-SUCH-GROUP" }},
+		{"maximum_tls_version", func(o *kmipkit.Options) {
+			o.MinimumTLSVersion, o.MaximumTLSVersion = kmipkit.TLS13, kmipkit.TLS12
+		}},
+		{"crl_file", func(o *kmipkit.Options) { o.CRLFile = none }},
+		{"crl_pem", func(o *kmipkit.Options) { o.CRLPEM = []byte{} }},
+	} {
+		options := s.options()
+		wrong.change(options)
+		_, refused := kmipkit.Connect(options)
+		// Connecting says the same.
+		checked := options.CheckTLS()
+		for _, err := range []error{checked, refused} {
+			var found *kmipkit.Error
+			if !errors.As(err, &found) || found.Kind != kmipkit.StatusConfiguration || found.Values == nil {
+				t.Fatalf("%s: %v", wrong.setting, err)
+			}
+			expect(t, found.Values.Setting == wrong.setting, wrong.setting+", not "+found.Values.Setting)
+			expect(t, !strings.Contains(err.Error(), "hunter2"), "a secret")
+			expect(t, err.Error() == checked.Error(), "the same words")
+		}
+	}
+	// It needs no server, and what only the server can say is not an error.
+	good := &kmipkit.Options{
+		CertificateFile: s.file("client.pem"),
+		KeyFile:         encrypted,
+		KeyPassphrase:   kmipkit.SecretText("kmipkit test passphrase"),
+		CRLFile:         s.file("revoked.crl"),
+	}
+	expect(t, good.CheckTLS() == nil, "good settings")
+}
+
 // An ephemeral Decrypt keeps its output on the server for the Encrypt after
 // it: the plaintext does not come back.
 func TestBatchEphemeral(t *testing.T) {
@@ -558,14 +666,14 @@ func TestBatchEphemeral(t *testing.T) {
 		t.Fatalf("encrypt: %v", err)
 	}
 
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
-	decrypt := batch.Add(kmipkit.NewDecryptRequest(kmipkit.TextID(old), stored.Data), &decrypted)
-	encrypt := batch.Add(&kmipkit.EncryptRequest{
+	decrypt := added(batch.Add(kmipkit.NewDecryptRequest(kmipkit.TextID(old), stored.Data), &decrypted))
+	encrypt := added(batch.Add(&kmipkit.EncryptRequest{
 		UniqueIdentifier: kmipkit.TextID(fresh),
 		Data:             kmipkit.DataOutputOf(kmipkit.DataDecrypt),
-	}, &encrypted)
+	}, &encrypted))
 	expect(t, errors.Is(batch.Ephemeral(5), kmipkit.StatusInvalidArgument), "no such receipt")
 	expect(t, batch.Ephemeral(decrypt) == nil, "ephemeral")
 	results, err := client.SendBatch(ctx, batch)
@@ -576,8 +684,11 @@ func TestBatchEphemeral(t *testing.T) {
 	expect(t, results.Err(encrypt) == nil && len(encrypted.Data) == 6, "encrypted again")
 	opened, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(fresh), encrypted.Data))
 	expect(t, err == nil && string(opened.Data) == "secret", "the new key opens it")
-	destroy(t, client, old)
-	destroy(t, client, fresh)
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	for _, key := range []string{old, fresh} {
+		_, err := client.Retire(ctx, kmipkit.TextID(key), reason)
+		expect(t, err == nil, "retire")
+	}
 }
 
 func TestPool(t *testing.T) {
@@ -591,7 +702,7 @@ func TestPool(t *testing.T) {
 	defer pool.Close()
 	expect(t, pool.Size() == 2, "size")
 	var group sync.WaitGroup
-	for range 4 {
+	for number := range 4 {
 		group.Add(1)
 		go func() {
 			defer group.Done()
@@ -601,7 +712,7 @@ func TestPool(t *testing.T) {
 					t.Errorf("acquire: %v", err)
 					return
 				}
-				id := createKey(t, client, "go-pool-key")
+				id := createKey(t, client, fmt.Sprint("go-pool-key-", number))
 				destroy(t, client, id)
 				client.Close()
 			}
@@ -623,12 +734,34 @@ func TestPool(t *testing.T) {
 	three, err3 := pool.TryAcquire()
 	expect(t, err1 == nil && err2 == nil && err3 == nil && one != nil && two != nil && three == nil, "try")
 	one.Close()
-	// Closing the pool while a client is lent: the C pool goes when it is
-	// given back.
+	// Closing the pool closes the client that is lent.
 	pool.Close()
 	_, err = pool.Acquire(ctx)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "closed pool")
 	two.Close()
+}
+
+func TestCommonPoolSendsByItself(t *testing.T) {
+	s := needServer(t)
+	open := func(options *kmipkit.Options) *kmipkit.Pool {
+		pool, err := kmipkit.NewPool(options, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { pool.Close() })
+		return pool
+	}
+	pool := open(s.options())
+	var versions kmipkit.DiscoverVersionsResponse
+	err := pool.Send(ctx, &kmipkit.DiscoverVersionsRequest{}, &versions)
+	expect(t, err == nil && len(versions.ProtocolVersions) > 0, fmt.Sprint("answered: ", err))
+	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back")
+
+	pool = open(echoOptions(s, kmipkit.EncodingJSON))
+	err = pool.SendWith(ctx, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("a-key")},
+		&kmipkit.GetResponse{}, &kmipkit.CallOptions{ClientCorrelationValue: "by-the-pool"})
+	expect(t, errors.Is(err, kmipkit.StatusServer) && strings.Contains(err.Error(), "by-the-pool"), fmt.Sprint(err))
+	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back after an error")
 }
 
 func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
@@ -655,9 +788,7 @@ func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	expect(t, !pool.Closed() && !held.Closed(), "open")
 	pool.Close()
-	expect(t, pool.Closed() && !held.Closed(), "the pool is closed, and the client it lent is not")
-	held.Close()
-	expect(t, held.Closed(), "the client is closed")
+	expect(t, pool.Closed() && held.Closed(), "the pool is closed, and the client it lent too")
 	expect(t, (&kmipkit.Client{}).Closed() && (&kmipkit.Pool{}).Closed(), "what was never open")
 	for range 3 {
 		err := <-failures
@@ -694,6 +825,10 @@ func TestConnectionErrors(t *testing.T) {
 	_, err = kmipkit.Connect(untrusting)
 	var failure *kmipkit.Error
 	expect(t, errors.As(err, &failure) && failure.Kind == kmipkit.StatusTLS && failure.NothingWasSent && failure.Hint != "", "untrusted")
+	// It may be in any of several files.
+	untrusting.CAFiles = []string{s.file("client.pem"), s.file("ca.pem")}
+	trusting, err := kmipkit.Connect(untrusting)
+	expect(t, err == nil && trusting.Close() == nil, fmt.Sprint("several files: ", err))
 
 	closed := s.options()
 	closed.Port = 1
@@ -996,7 +1131,7 @@ func TestIncoming(t *testing.T) {
 		Address:         "127.0.0.1:0",
 		CertificateFile: s.file("server.pem"),
 		KeyFile:         s.file("server.key"),
-		CAFile:          s.file("ca.pem"),
+		CAFiles:         []string{s.file("ca.pem")},
 		Timeout:         10 * time.Second,
 	})
 	if err != nil {
@@ -1022,7 +1157,7 @@ func TestIncoming(t *testing.T) {
 	go func() {
 		options := s.options()
 		options.Port = listener.Port()
-		options.Versions = []kmipkit.Version{kmipkit.Version21}
+		options.Version = kmipkit.Version21
 		server, err := kmipkit.Connect(options)
 		connected <- connecting{server, err}
 	}()
@@ -1051,7 +1186,7 @@ func TestIncoming(t *testing.T) {
 	}
 	listener.Close()
 	_, err = listener.Incoming()
-	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && listener.Address() == "", fmt.Sprint("closed: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && listener.Address() != "", fmt.Sprint("closed: ", err))
 }
 
 func TestListener(t *testing.T) {
@@ -1090,7 +1225,7 @@ func TestListener(t *testing.T) {
 	}()
 	options := s.options()
 	options.Port = port
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	server, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
@@ -1172,7 +1307,7 @@ func TestListenerMinimumTLSVersionAndCiphers(t *testing.T) {
 		// One version of KMIP: connecting is the TLS handshake and no more.
 		connecting := s.options()
 		connecting.Port = listener.Port()
-		connecting.Versions = []kmipkit.Version{kmipkit.Version21}
+		connecting.Version = kmipkit.Version21
 		client(connecting)
 		server, connectErr := kmipkit.Connect(connecting)
 		// The client stays until the listener has accepted. In TLS 1.3 its
@@ -1322,7 +1457,7 @@ func connected(t *testing.T, s *testServer, listener *kmipkit.Listener, port uin
 	}()
 	options := s.options()
 	options.Port = port
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	options.Retry = &kmipkit.Retry{}
 	client, err := kmipkit.Connect(options)
 	if err != nil {
@@ -1417,7 +1552,7 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 	}
 	var failure *kmipkit.Error
 	expect(t, errors.Is(err, kmipkit.StatusConnection) && errors.As(err, &failure) &&
-		strings.Contains(failure.Message, "closed by this program") &&
+		strings.Contains(failure.Message, "closed by this program") && failure.ClosedHere &&
 		strings.Contains(failure.Hint, "Connection.Close"), fmt.Sprint("closed: ", err))
 	expect(t, <-closed == nil, "close")
 	expect(t, connection.Close() == nil, "close twice")
@@ -1446,8 +1581,9 @@ func TestTheClientCorrelationValueArrives(t *testing.T) {
 	}
 	expect(t, !strings.Contains(send(nil), "order-1234"), "none")
 	expect(t, strings.Contains(send(&kmipkit.CallOptions{ClientCorrelationValue: "order-1234"}), "order-1234"), "of a call")
-	batch := &kmipkit.Batch{ClientCorrelationValue: "order-5678"}
-	batch.Add(query, nil)
+	batch := client.NewBatch()
+	batch.ClientCorrelationValue = "order-5678"
+	added(batch.Add(query, nil))
 	if _, err := client.SendBatch(ctx, batch); err != nil {
 		t.Fatal(err)
 	}
@@ -1499,12 +1635,29 @@ func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
 	}
 	says("of a call")
 	expect(t, header().Child(kmipkit.TagBatchOrderOption) == nil, "no order by itself")
-	batch := &kmipkit.Batch{HeaderFields: fields, AnyOrder: true}
-	batch.Add(query, nil)
+	anyOrder := func(client *kmipkit.Client) *kmipkit.Batch {
+		batch := client.NewBatch()
+		batch.HeaderFields, batch.AnyOrder = fields, true
+		added(batch.Add(query, nil))
+		return batch
+	}
+	batch := anyOrder(client)
 	if _, err := client.SendBatch(ctx, batch); err != nil {
 		t.Fatal(err)
 	}
 	says("of a batch")
+	empty := &kmipkit.CallOptions{ClientCorrelationValue: kmipkit.EmptyText,
+		HeaderFields: &kmipkit.HeaderFields{ServerCorrelationValue: kmipkit.EmptyText}}
+	if err := client.SendWith(ctx, query, nil, empty); err != nil {
+		t.Fatal(err)
+	}
+	for _, tag := range []kmipkit.Tag{kmipkit.TagClientCorrelationValue, kmipkit.TagServerCorrelationValue} {
+		value, said := header().Child(tag).AsText()
+		expect(t, said && value == "", "an empty text that is given")
+	}
+	if _, err := client.SendBatch(ctx, anyOrder(client)); err != nil {
+		t.Fatal(err)
+	}
 	ordered, said := header().Child(kmipkit.TagBatchOrderOption).AsBoolean()
 	expect(t, said && !ordered, "any order")
 
@@ -1515,7 +1668,7 @@ func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
 	}
 	defer newer.Close()
 	sent := transport.exchanges
-	_, err = newer.SendBatch(ctx, batch)
+	_, err = newer.SendBatch(ctx, anyOrder(newer))
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "any order in 3.0")
 	err = newer.SendWith(ctx, query, nil, &kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: -1}})
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "a negative size")
@@ -1539,10 +1692,10 @@ func TestTheFieldsOfAVendorGoInOneRequestOfABatch(t *testing.T) {
 	}
 	defer client.Close()
 	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	answer := &kmipkit.QueryResponse{}
-	first := batch.Add(query, answer)
-	second := batch.Add(query, nil)
+	first := added(batch.Add(query, answer))
+	second := added(batch.Add(query, nil))
 	asked, err := batch.AddOperation(0x80000001, []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")})
 	if err != nil {
 		t.Fatal(err)
@@ -1558,7 +1711,6 @@ func TestTheFieldsOfAVendorGoInOneRequestOfABatch(t *testing.T) {
 		}
 	}
 	expect(t, kindOf(batch.Extensions(3, nil)) == kmipkit.StatusInvalidArgument, "a receipt of no request")
-	expect(t, kindOf(batch.Extensions(-1, nil)) == kmipkit.StatusInvalidArgument, "a negative receipt")
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		t.Fatal(err)
@@ -1589,13 +1741,7 @@ func TestTheFieldsOfAVendorGoInOneRequestOfABatch(t *testing.T) {
 	expect(t, len(payload) == 2 && payload[1].Tag == tag, "after the fields of the operation")
 	expect(t, last.Child(kmipkit.TagEphemeral) != nil, "an operation of a vendor can be ephemeral")
 
-	// A nil field is refused, and nothing is sent.
-	exchanges := transport.exchanges
-	if err := batch.Extensions(first, []*kmipkit.Item{nil}); err != nil {
-		t.Fatal(err)
-	}
-	_, err = client.SendBatch(ctx, batch)
-	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && transport.exchanges == exchanges, "a nil field")
+	expect(t, kindOf(client.NewBatch().Extensions(first, []*kmipkit.Item{nil})) == kmipkit.StatusInvalidArgument, "a nil field")
 }
 
 // An operation of a vendor, alone, in a batch and through a pool: the
@@ -1622,26 +1768,27 @@ func TestAnOperationOfAVendor(t *testing.T) {
 		expect(t, answer.Tag == kmipkit.TagResponsePayload && said == "hello", "the answer")
 	}
 	says(client.SendOperation(ctx, echo, hello, nil))
-	_, err := client.SendOperation(ctx, kmipkit.OperationGet, nil, nil)
-	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of KMIP")
+	_, err := client.SendOperation(ctx, 0x7FFFFFFF, nil, nil)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of nobody")
 	_, err = client.SendOperation(ctx, unknown, nil, nil)
 	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one")
 	small := &kmipkit.HeaderFields{MaximumResponseSize: 64}
 	_, err = client.SendOperation(ctx, echo, hello, &kmipkit.CallOptions{HeaderFields: small})
 	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large")
 
-	batch := &kmipkit.Batch{ErrorContinuation: kmipkit.BatchErrorContinuationOptionContinue}
+	batch := client.NewBatch()
+	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
 	first, err := batch.AddOperation(echo, hello)
 	if err != nil {
 		t.Fatal(err)
 	}
 	refused, _ := batch.AddOperation(unknown, nil)
-	for _, standard := range []kmipkit.Operation{kmipkit.OperationGet, 0x7FFFFFFF, 0x90000000} {
-		none, err := batch.AddOperation(standard, nil)
-		expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && none < 0 && batch.Len() == 2, "not of a vendor")
+	for _, wrong := range []kmipkit.Operation{0x7FFFFFFF, 0x90000000} {
+		_, err := batch.AddOperation(wrong, nil)
+		expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && batch.Len() == 2, "of nobody")
 	}
 	found := &kmipkit.QueryResponse{}
-	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found)
+	query := added(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found))
 	expect(t, strings.Contains(batch.String(), "80000001"), batch.String())
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
@@ -1671,9 +1818,8 @@ func TestAnOperationOfAVendor(t *testing.T) {
 }
 
 // vendorEphemeral is a batch of one ephemeral operation of a vendor.
-func vendorEphemeral(t *testing.T) *kmipkit.Batch {
+func vendorEphemeral(t *testing.T, batch *kmipkit.Batch) *kmipkit.Batch {
 	t.Helper()
-	batch := kmipkit.NewBatch()
 	asked, err := batch.AddOperation(0x80000001, nil)
 	expect(t, err == nil && batch.Ephemeral(asked) == nil, "ephemeral")
 	return batch
@@ -1708,7 +1854,7 @@ func TestAnEphemeralOperationOfAVendor(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer client.Close()
-		_, _ = client.SendBatch(ctx, vendorEphemeral(t))
+		_, _ = client.SendBatch(ctx, vendorEphemeral(t, client.NewBatch()))
 		expectEphemeral(t, version, transport.last)
 	}
 }
@@ -1751,7 +1897,7 @@ func TestListenerServingLoop(t *testing.T) {
 	expect(t, timeouts.Load() >= 3, fmt.Sprint("timeouts: ", timeouts.Load()))
 	options := s.options()
 	options.Port = listener.Port()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	server, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
@@ -1849,12 +1995,12 @@ func TestRetireRevokesOnlyAnActiveObjectThenDestroysIt(t *testing.T) {
 	expect(t, err == nil, fmt.Sprint("retire a deactivated key: ", err))
 	expect(t, s.stored() == 0, "everything destroyed")
 
-	// The first request that fails is the error; what is not a server's
-	// identifier, or no reason, is refused before anything is sent.
+	// The first request that fails is the error; a place in
+	// a batch, or no reason, is refused before anything is sent.
 	_, err = client.Retire(ctx, active.UniqueIdentifier, reason)
 	expect(t, errors.Is(err, kmipkit.StatusServer), fmt.Sprint("retire again: ", err))
 	_, err = client.Retire(ctx, kmipkit.PlaceholderID(0), reason)
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a placeholder: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidRequest), fmt.Sprint("a placeholder: ", err))
 	_, err = client.Retire(ctx, active.UniqueIdentifier, nil)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("no reason: ", err))
 }
@@ -1919,4 +2065,28 @@ func TestCredentialsOfTheOptions(t *testing.T) {
 	options.Credentials = []*kmipkit.Item{kmipkit.Text(kmipkit.TagUsername, "not a credential")}
 	_, err = kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "not a credential")
+}
+
+func TestTheStateOfTheFIPSModule(t *testing.T) {
+	state := kmipkit.FIPSState()
+	if os.Getenv("KMIPKIT_FIPS_CHILD") != "" {
+		fmt.Printf("child: %+v\n", state)
+		return
+	}
+	expect(t, state.InUse == (state.FIPSByDefault && state.ProviderLoaded), "in use")
+	expect(t, state.ProviderLoaded == (state.ProviderVersion != ""), "the version of the module")
+	// The properties alone are not the module.
+	configuration := filepath.Join(t.TempDir(), "openssl.cnf")
+	text := "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n"
+	if err := os.WriteFile(configuration, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	command := exec.Command(os.Args[0], "-test.run=^"+t.Name()+"$", "-test.v")
+	command.Env = append(os.Environ(), "KMIPKIT_FIPS_CHILD=1", "OPENSSL_CONF="+configuration)
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v\n%s", err, output)
+	}
+	want := fmt.Sprintf("child: %+v", kmipkit.FIPSDetails{OpenSSLVersion: state.OpenSSLVersion, FIPSByDefault: true})
+	expect(t, strings.Contains(string(output), want), string(output))
 }

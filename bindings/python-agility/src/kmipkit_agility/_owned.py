@@ -16,7 +16,7 @@ from typing import Any, NoReturn
 from kmipkit import Id, Item
 from kmipkit.constants import IdKind
 
-from ._ffi import lib, needs_130
+from ._ffi import Identifier, lib
 from .errors import INVALID_ARGUMENT, AgilityError
 
 #: Whether this thread is in a listener, of whatever guard or store: `depth`.
@@ -35,10 +35,10 @@ class Listening:
         self._inside = threading.local()
         # The last is the one in use; before it, one the library may still have
         # because an exception came while it was replaced.
-        self._kept: list[_Listener] = []
+        self._kept: list[Called] = []
 
     def refuse_inside(self) -> None:
-        if getattr(self._inside, "depth", 0):
+        if self.is_inside():
             raise AgilityError(
                 INVALID_ARGUMENT,
                 "kmipkit-agility: a listener cannot close what holds it",
@@ -54,26 +54,50 @@ class Listening:
                 INVALID_ARGUMENT, "kmipkit-agility: a listener cannot change a listener"
             )
         with self._lock:
-            given = _Listener(listener, self._inside)
+            given = Called(listener, self._inside)
             self._kept.append(given)
             give(given.number)
             del self._kept[:-1]
+
+    def is_inside(self) -> bool:
+        """Whether this thread is in the listener."""
+        return bool(getattr(self._inside, "depth", 0))
 
     def forget(self) -> None:
         """The library calls it no more."""
         self._kept.clear()
 
 
-class _Listener:
-    def __init__(self, call: Callable[[Any], object] | None, inside: threading.local) -> None:
+class Called:
+    """A function of the program that the library calls by its number, while
+    something keeps this."""
+
+    def __init__(self, call: Callable[..., object] | None, inside: threading.local) -> None:
         self.call = call
         self.inside = inside
         self.number = next(_numbers)
-        _listeners[self.number] = self
+        _called[self.number] = self
+
+    @contextmanager
+    def running(self) -> Iterator[None]:
+        """This thread is in it."""
+        levels = (self.inside, _in_any)
+        for level in levels:
+            level.depth = getattr(level, "depth", 0) + 1
+        try:
+            yield
+        finally:
+            for level in levels:
+                level.depth -= 1
 
 
 _numbers = count(1)
-_listeners: weakref.WeakValueDictionary[int, _Listener] = weakref.WeakValueDictionary()
+_called: weakref.WeakValueDictionary[int, Called] = weakref.WeakValueDictionary()
+
+
+def called(number: int | None) -> Called | None:
+    """The function of `number`, if it is still there."""
+    return _called.get(number or 0)
 
 
 _log = logging.getLogger("kmipkit_agility")
@@ -83,19 +107,13 @@ def tell(number: int | None, read: Callable[[], object], failed: str) -> None:
     """Calls the listener of `number`, if it is still there, with what `read`
     gives; what it raises is logged as `failed`, and does not cross into the
     library."""
-    listener = _listeners.get(number or 0)
+    listener = called(number)
     if listener is None or listener.call is None:
         return
-    inside = listener.inside
     try:
         told = read()
-        for level in (inside, _in_any):
-            level.depth = getattr(level, "depth", 0) + 1
-        try:
+        with listener.running():
             listener.call(told)
-        finally:
-            for level in (inside, _in_any):
-                level.depth -= 1
     except Exception as error:  # noqa: BLE001 - it is told in the logs
         _log.error(failed, exc_info=error)
 
@@ -111,6 +129,8 @@ class _Held:
         self._users: list[int] = []
         # The thread that is taking the pointer, or freeing it.
         self._taker: int | None = None
+        # What `leave` left to the last of the calls.
+        self._left: int | None = None
         self._changed = threading.Condition(threading.Lock())
 
     @contextmanager
@@ -124,9 +144,27 @@ class _Held:
         try:
             yield pointer
         finally:
+            left = None
             with self._changed:
                 self._users.remove(me)
+                if not self._users:
+                    left, self._left = self._left, None
                 self._changed.notify_all()
+            if left:
+                getattr(lib(), self._free)(left)
+
+    def leave(self) -> None:
+        """Frees it without waiting for its calls, which may be waiting for this
+        one: the last of them does it. A new one finds it closed."""
+        with self._changed:
+            # Another thread that is freeing it goes on.
+            if self._taker is not None:
+                return
+            pointer, self._pointer = self._pointer, None
+            if self._users:
+                self._left, pointer = pointer or self._left, None
+        if pointer:
+            getattr(lib(), self._free)(pointer)
 
     @contextmanager
     def take(self, what: str) -> Iterator[int | None]:
@@ -233,22 +271,19 @@ def flag(value: object, what: str) -> bool:
     return value
 
 
-def identifier_text(identifier: str | Id | None) -> str | None:
-    """The identifier a server gave an object, or None: a reference, a name, a
-    placeholder or an index is not one, nor is an empty text."""
-    return identifier if isinstance(identifier, str) and identifier else None
+def bare(identifier: str | Id | None) -> str | None:
+    """The text of `identifier`, whichever its kind."""
+    return identifier.text if isinstance(identifier, Id) else identifier
 
 
-def named(identifier: str | Id | None, what: str) -> tuple[bytes | None, int]:
-    """`identifier` for the library: its text, and its `KMIP_ID_*`, 1 if it is
-    a *Reference* of KMIP 3.0. Another form of `Id` is a `ValueError`."""
+def named(identifier: str | Id | None, what: str) -> Identifier:
+    """`identifier` for the library: a text, or a *Reference* of KMIP 3.0.
+    Another form of `Id` is a `ValueError`."""
     if not isinstance(identifier, Id):
-        return c_text(identifier), IdKind.TEXT
+        return Identifier(c_text(identifier), IdKind.TEXT)
     if identifier.kind not in (IdKind.TEXT, IdKind.REFERENCE):
         raise ValueError(f"{what} is an identifier or a reference, not a {identifier.kind.name}")
-    if identifier.kind == IdKind.REFERENCE:
-        needs_130("kmip_agility_status_has_trouble")  # an older one would take it for a text
-    return c_text(identifier.text), identifier.kind
+    return Identifier(c_text(identifier.text), identifier.kind)
 
 
 def read_item(address: int, length: int) -> Item:

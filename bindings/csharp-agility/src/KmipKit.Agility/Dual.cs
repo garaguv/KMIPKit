@@ -49,7 +49,7 @@ public sealed unsafe record Encrypted(
 
     /// <summary>
     /// Whether <see cref="UniqueIdentifier"/> is a <i>Reference</i> of KMIP 3.0, as a server that names its keys so gives it, and
-    /// not an <i>Identifier</i>. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// not an <i>Identifier</i>. From 1.4.0 on.
     /// </summary>
     public bool Reference { get; init; }
 
@@ -57,7 +57,10 @@ public sealed unsafe record Encrypted(
     public Id Id => Reference ? Id.Reference(UniqueIdentifier) : Id.Of(UniqueIdentifier);
 
     /// <summary>What <i>Encrypt</i> answered, with what an answer does not have.</summary>
-    /// <param name="answer">The answer, which has to name the key.</param>
+    /// <param name="answer">
+    /// The answer, which has to name the key with the identifier the server assigned, or a <i>Reference</i> of KMIP 3.0 to it: a
+    /// <i>Name</i> will lead to another key, and is refused.
+    /// </param>
     /// <param name="additionalData">
     /// The <i>Authenticated Encryption Additional Data</i> of the request, or null.
     /// </param>
@@ -67,7 +70,7 @@ public sealed unsafe record Encrypted(
     {
         ArgumentNullException.ThrowIfNull(answer);
         return new Encrypted(
-            Guard.Assigned(answer.UniqueIdentifier) ?? throw new ArgumentException("it does not name the key", nameof(answer)),
+            Guard.Named(answer.UniqueIdentifier) ?? throw new ArgumentException("it does not name the key", nameof(answer)),
             answer.Data ?? throw new ArgumentException("it has no data", nameof(answer)),
             answer.IvCounterNonce,
             answer.AuthenticatedEncryptionTag,
@@ -76,23 +79,22 @@ public sealed unsafe record Encrypted(
     }
 
     internal static Encrypted Read(in KmipAgilityEncrypted lent) => new(
-        NativeRead.Text(lent.UniqueIdentifier)!,
+        NativeRead.Text(lent.UniqueIdentifier.Text)!,
         NativeRead.Bytes(lent.Data)!,
         NativeRead.Bytes(lent.IvCounterNonce),
         NativeRead.Bytes(lent.AuthenticatedEncryptionTag),
         NativeRead.Bytes(lent.AuthenticatedEncryptionAdditionalData),
         Steps.Parameters(lent.CryptographicParameters))
     {
-        Reference = lent.IdentifierKind == 1,
+        Reference = lent.UniqueIdentifier.Kind == (uint)IdKind.Reference,
     };
 
     internal nint Write(MarshalArena arena)
     {
         var made = (KmipAgilityEncrypted*)arena.Alloc((nuint)sizeof(KmipAgilityEncrypted));
         made->Size = (nuint)sizeof(KmipAgilityEncrypted);
-        made->UniqueIdentifier = arena.Required(UniqueIdentifier);
+        made->UniqueIdentifier = arena.WriteId(Id, nameof(UniqueIdentifier));
         made->Data = arena.WriteBytes(Data ?? throw new ArgumentNullException(nameof(Data)));
-        made->IdentifierKind = AgilityNative.Kind(Reference);
         made->IvCounterNonce = arena.WriteBytes(IvCounterNonce);
         made->AuthenticatedEncryptionTag = arena.WriteBytes(AuthenticatedEncryptionTag);
         made->AuthenticatedEncryptionAdditionalData = arena.WriteBytes(AuthenticatedEncryptionAdditionalData);
@@ -169,7 +171,7 @@ public sealed unsafe record KeySignature(string PublicKey, byte[] Signature, Ite
 
     /// <summary>
     /// Whether <see cref="PublicKey"/> is a <i>Reference</i> of KMIP 3.0, as a server that names its keys so gives it, and
-    /// not an <i>Identifier</i>. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// not an <i>Identifier</i>. From 1.4.0 on.
     /// </summary>
     public bool Reference { get; init; }
 
@@ -177,17 +179,16 @@ public sealed unsafe record KeySignature(string PublicKey, byte[] Signature, Ite
     public Id Id => Reference ? Id.Reference(PublicKey) : Id.Of(PublicKey);
 
     internal static KeySignature Read(in KmipAgilitySignature lent) => new(
-        NativeRead.Text(lent.PublicKey)!, NativeRead.Bytes(lent.Signature)!, Steps.Parameters(lent.CryptographicParameters))
+        NativeRead.Text(lent.PublicKey.Text)!, NativeRead.Bytes(lent.Signature)!, Steps.Parameters(lent.CryptographicParameters))
     {
-        Reference = lent.PublicKeyKind == 1,
+        Reference = lent.PublicKey.Kind == (uint)IdKind.Reference,
     };
 
     internal nint Write(MarshalArena arena)
     {
         var made = (KmipAgilitySignature*)arena.Alloc((nuint)sizeof(KmipAgilitySignature));
         made->Size = (nuint)sizeof(KmipAgilitySignature);
-        made->PublicKey = arena.Required(PublicKey);
-        made->PublicKeyKind = AgilityNative.Kind(Reference);
+        made->PublicKey = arena.WriteId(Id, nameof(PublicKey));
         made->Signature = arena.WriteBytes(Signature ?? throw new ArgumentNullException(nameof(Signature)));
         made->CryptographicParameters = Steps.Parameters(arena, CryptographicParameters);
         return (nint)made;

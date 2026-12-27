@@ -160,7 +160,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Build the libraries
-        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi --locked
+        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
       # There is no KMIP server here: the battery is installed (as in
       # `checks`), its command line and its claims file are read, and it
       # fails as it must when the server cannot be reached.
@@ -179,6 +179,10 @@ jobs:
             exit 1
           fi
           ../check-options.sh .venv/bin/kmipkit-verify-python
+          ../check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            .venv/bin/kmipkit-verify-python
+          ../check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            .venv/bin/kmipkit-verify-python
 
   # One check that stands for every job above: the one the rulesets
   # require (docs/branching.md), so that a job added, renamed or with

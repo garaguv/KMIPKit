@@ -28,6 +28,8 @@ is written in the request form.
 | `CreateRequest`, `CreateResponse`... | The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation. | `kmip_create_request`... |
 | `client.Send(request)`, `client.Send(request, call)` | Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`). | `kmip_send_with` |
 | `client.SendRaw(request)`, `client.SendRaw(request, call)` | Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](#payloads-the-library-does-not-read)). | `kmip_send_raw` |
+| `client.SendOperation(number, fields)` | Sends an operation with a payload you write ([below](#a-payload-you-write-yourself)). | `kmip_send_operation` |
+| `client.Exchange(message)` | Sends a message you encoded ([below](#a-message-already-encoded)). | `kmip_client_exchange` |
 | `Id` | A *Unique Identifier*: server text, batch placeholder/index, or KMIP 3.0 reference/name. | `kmip_id` |
 | `OperationData` | Data for cryptographic operations: raw `byte[]`, batch output reference, or batch index. | `kmip_data` |
 | `Attributes` | The attributes of an object: an ordered list of `Item`s. | `kmip_attributes` |
@@ -62,6 +64,8 @@ read-only properties, value equality (`IEquatable<T>`), and non-mutating
 ```csharp
 Item parameters = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
+    .WithTagLength(16) // in bytes: GCM needs it
+    .WithRandomIv(true) // the server makes the IV
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .ToItem();
 
@@ -94,7 +98,7 @@ provides static factories:
 |---|---|---|
 | `"7c2e..."` or `Id.Of("7c2e...")` | The object with that server-assigned identifier (`IdKind.Text`). | all |
 | `Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)` | The *ID Placeholder*: object produced by the preceding batch item ([batches](batches.md)). | all |
-| `Id.Index(n)` | The nth identifier in a batch (`IdKind.Index`). | all |
+| `Id.Index(n)` | The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`). | all |
 | `Id.Reference(text)` | A KMIP 3.0 Reference (`IdKind.Reference`). | 3.0 |
 | `Id.Name(text)` | A KMIP 3.0 Name Reference (`IdKind.Name`). | 3.0 |
 
@@ -182,7 +186,10 @@ items) holding no native memory between calls:
 ```csharp
 Item pss = Item.Structure(Tag.CryptographicParameters,
     Item.Enumeration(Tag.PaddingMethod, PaddingMethod.Pss),
-    Item.Integer(Tag.SaltLength, 32));
+    Item.Enumeration(Tag.HashingAlgorithm, HashingAlgorithm.Sha256),
+    Item.Integer(Tag.SaltLength, 32),
+    Item.Enumeration(Tag.MaskGenerator, MaskGenerator.Mgf1),
+    Item.Enumeration(Tag.MaskGeneratorHashingAlgorithm, HashingAlgorithm.Sha256));
 
 Item? salt = pss.Child(Tag.SaltLength);
 Console.WriteLine($"{salt?.IntegerValue} {salt?.Type == ItemType.Integer}");
@@ -246,7 +253,7 @@ tags by hand:
 | *Cryptographic Domain Parameters* | `Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`) |
 | *Key Block* and managed objects for *Register* | `Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](keys.md#importing-and-exporting-keys)) |
 | *Protocol Version* | `item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one |
-| Cosmian KMS *Certificate Attributes* | `KmipKit.Vendors.CosmianCertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
+| Cosmian KMS *Certificate Attributes* | `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
 
 ```csharp
 Item gcm = new CryptographicParameters()
@@ -412,6 +419,52 @@ Console.WriteLine(payload.Describe());
 If the response cannot be decoded as KMIP at all (corrupt TTLV or non-KMIP
 JSON/XML), `SendRaw` fails too; enable `KeepUnreadAnswer` to inspect the raw
 bytes in `ex.UnreadAnswer` ([exceptions](errors.md#the-answer-that-could-not-be-read)).
+
+## A payload you write yourself
+
+`client.SendOperation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```csharp
+Item answer = client.SendOperation(Operation.Get, [Item.Text(Tag.UniqueIdentifier, key)]);
+Console.WriteLine(answer.Child(Tag.SymmetricKey)?.Describe());
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are an
+`ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync`
+does it without waiting, and `Batch.AddOperation` in a batch, whose answer
+`BatchResults.Payload` gives.
+
+## A message already encoded
+
+`client.Exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```csharp
+static Item SendKept(Client client, byte[] message)
+{
+    byte[] answer = client.Exchange(message, new Call().WithExchangeTimeout(TimeSpan.FromSeconds(10)));
+    return Item.Decode(Encoding.Ttlv, answer);
+}
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an exception. What is of the connection holds: its
+limits of size, its time limits (`Call.WithExchangeTimeout` for this message),
+its encoding (a connection in JSON or XML translates the two), opening it again
+when it was lost, and the trace. A message that may have reached the server is
+never sent again. The [request hook](request-hook.md) is shown it, and lets it
+go or refuses it. `AsyncPool.ExchangeAsync` does it without waiting.
 
 ## Names
 

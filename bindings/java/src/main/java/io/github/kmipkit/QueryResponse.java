@@ -37,6 +37,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  * @param rawXml the response message as it arrived, if it was XML; null otherwise
  * @param extensions the fields with a vendor's tag
  * @param unreadAttributes the attributes the library could not read (see {@code unreadableAttributes})
+ * @param messageExtensions the Message Extensions of the answer that are not critical
  */
 @SuppressWarnings("unused")
 public record QueryResponse(
@@ -59,7 +60,8 @@ public record QueryResponse(
         byte[] rawJson,
         byte[] rawXml,
         List<Item> extensions,
-        List<Item> unreadAttributes) implements Response {
+        List<Item> unreadAttributes,
+        List<io.github.kmipkit.types.MessageExtension> messageExtensions) implements Response {
 
     /** The layout of {@code kmip_query_response}. */
     static final StructLayout LAYOUT = Layouts.struct("kmip_query_response",
@@ -84,7 +86,8 @@ public record QueryResponse(
         Structs.KMIP_BYTES.withName("raw_json"),
         Structs.KMIP_BYTES.withName("raw_xml"),
         Structs.KMIP_ITEM_LIST.withName("extensions"),
-        Structs.KMIP_ITEM_LIST.withName("unread_attributes"));
+        Structs.KMIP_ITEM_LIST.withName("unread_attributes"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     private static final long OPERATIONS = Layouts.offset(LAYOUT, "operations");
     private static final long OBJECT_TYPES = Layouts.offset(LAYOUT, "object_types");
@@ -107,10 +110,11 @@ public record QueryResponse(
     private static final long RAW_XML = Layouts.offset(LAYOUT, "raw_xml");
     private static final long EXTENSIONS = Layouts.offset(LAYOUT, "extensions");
     private static final long UNREAD_ATTRIBUTES = Layouts.offset(LAYOUT, "unread_attributes");
+    private static final long MESSAGE_EXTENSIONS = Layouts.offset(LAYOUT, "message_extensions");
 
     /**
      * Makes the lists it is given its own: none can be changed afterwards.
-     * {@code extensions} and {@code unreadAttributes} are empty when absent.
+     * {@code extensions}, {@code unreadAttributes} and {@code messageExtensions} are empty when absent.
      */
     public QueryResponse {
         operations = Show.copy(operations);
@@ -126,17 +130,21 @@ public record QueryResponse(
         protectionStorageMasks = Show.copy(protectionStorageMasks);
         extensions = Show.list(extensions);
         unreadAttributes = Show.list(unreadAttributes);
+        messageExtensions = Show.list(messageExtensions);
     }
 
     /**
      * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
      *
      * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
      * @return the response the server would have given at once
-     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
      */
-    public static QueryResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.QUERY, LAYOUT, QueryResponse::read);
+    public static QueryResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.QUERY, version, LAYOUT, QueryResponse::read);
     }
 
     /** Reads the C structure the library filled. */
@@ -161,7 +169,8 @@ public record QueryResponse(
             Read.bytes(structure, RAW_JSON),
             Read.bytes(structure, RAW_XML),
             Read.items(structure, EXTENSIONS),
-            Read.items(structure, UNREAD_ATTRIBUTES));
+            Read.items(structure, UNREAD_ATTRIBUTES),
+            Read.messageExtensions(structure, MESSAGE_EXTENSIONS));
     }
 
     /**
@@ -194,7 +203,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withOperations(List<Integer> value) {
-        return new QueryResponse(value, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(value, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -204,7 +213,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withObjectTypes(List<Integer> value) {
-        return new QueryResponse(operations, value, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, value, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -214,7 +223,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withVendorIdentification(String value) {
-        return new QueryResponse(operations, objectTypes, value, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, value, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -224,7 +233,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withServerInformation(Item value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, value, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, value, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -234,7 +243,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withApplicationNamespaces(List<String> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, value, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, value, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -244,7 +253,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withExtensionInformation(List<Item> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, value, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, value, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -254,7 +263,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withAttestationTypes(List<Integer> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, value, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, value, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -264,7 +273,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withRngParameters(List<Item> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, value, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, value, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -274,7 +283,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withProfileInformation(List<Item> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, value, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, value, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -284,7 +293,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withValidationInformation(List<Item> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, value, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, value, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -294,7 +303,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withCapabilityInformation(List<Item> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, value, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, value, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -304,7 +313,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withClientRegistrationMethods(List<Integer> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, value, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, value, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -314,7 +323,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withDefaultsInformation(Item value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, value, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, value, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -324,7 +333,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withProtectionStorageMasks(List<Integer> value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, value, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, value, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -334,7 +343,7 @@ public record QueryResponse(
      * @return a new response
      */
     public QueryResponse withCredentialInformation(Item value) {
-        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new QueryResponse(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override
@@ -359,12 +368,13 @@ public record QueryResponse(
             && Show.same(rawJson, that.rawJson)
             && Show.same(rawXml, that.rawXml)
             && Show.same(extensions, that.extensions)
-            && Show.same(unreadAttributes, that.unreadAttributes);
+            && Show.same(unreadAttributes, that.unreadAttributes)
+            && Show.same(messageExtensions, that.messageExtensions);
     }
 
     @Override
     public int hashCode() {
-        return Show.hash(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return Show.hash(operations, objectTypes, vendorIdentification, serverInformation, applicationNamespaces, extensionInformation, attestationTypes, rngParameters, profileInformation, validationInformation, capabilityInformation, clientRegistrationMethods, defaultsInformation, protectionStorageMasks, credentialInformation, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override

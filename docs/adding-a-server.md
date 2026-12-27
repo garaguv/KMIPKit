@@ -26,15 +26,17 @@ KMIP 3.0 tries to create users, groups and credentials.
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 What it needs, whatever the product calls it:
 
@@ -94,6 +96,10 @@ cargo run -p kmipkit-verify -- --host kms.example.com \
     --profile probe/acme-kms-8.5.0-profile.yaml \
     --name acme-kms-8.5.0 --output reports/
 ```
+
+That builds the library of this repository. With the published packages, in the language you
+have and without Rust, the options are the same: [how, language by
+language](../verifications/README.md#with-the-published-packages).
 
 Give `--transports` those the probe found. It takes a few minutes for each
 version and transport.
@@ -157,8 +163,9 @@ as its default ([profiles.md](profiles.md#adding-a-profile)).
 
 | What | Where |
 |---|---|
-| The profile | `profiles/<product>/`, and `cargo xtask codegen` builds it in ([how](profiles.md#adding-a-profile)) |
-| The page of the server: the run, what it says about the library, its profile, between two marks the tables of the report, then the analysis, then two marks for the list of every check | `docs/interop/<product>-<version>.md`, like [that of Cosmian KMS](interop/cosmian-kms-5.30.0.md), and its entry in the menu (`docs/website/SUMMARY.md`) |
+| The profile | `profiles/<product>/`, and `cargo xtask generate` builds it in ([how](profiles.md#adding-a-profile)) |
+| What the product adds to KMIP (tags, values of enumerations, operations, vendor attributes) | `vendors/<product>/vendor.yaml`: [adding a vendor](vendors.md#adding-a-vendor), step by step |
+| The page of the server: the run, what it says about the library, its profile, between two marks the tables of the report, then the analysis, then two marks for the list of every check | `docs/interop/<product>-<version>.md`, like [that of Cosmian KMS](interop/cosmian-kms-5.31.0.md), and its entry in the menu (`docs/website/SUMMARY.md`) |
 | The tables and the checks, from the report of the Rust program | `cargo xtask server-pages --report <product>-<version>-results.md`. Then `cargo xtask server-pages --check` fails on any row with a wrong result, a library error or a transport error that the analysis does not explain |
 | What the product makes and refuses, for the check of a policy ([crypto-agility](agility.md#can-the-kms-do-it)) | `cargo xtask measured`, from sections 8 and 9 of the page. A row it does not know is added to its map, in `crates/xtask/src/measured.rs` |
 | The analysis: each difference a heading `### X1. Title`, and under it `*Whose:* the server. *Rows:* 1 Locate; 16 Comment.`: whose it is (the server, KMIPKit, the verification, neither, the server's design) and the rows of the tables it explains, which get a comment that links to it. Then what KMIP says with its section, and how to see it again | The same page |

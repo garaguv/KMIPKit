@@ -11,17 +11,9 @@ package main
 import (
 	"fmt"
 	"net"
-	"strings"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
-
-// ipv6Said is whether the line that the IPv6 check is not tried was printed.
-var ipv6Said bool
-
-// pqSaid is whether the line that the X25519MLKEM768 check is not tried was
-// printed.
-var pqSaid bool
 
 func connectionQuery(s *session) bool {
 	return s.send("Query", &kmipkit.QueryRequest{
@@ -84,19 +76,15 @@ func checksConnection(s *session) {
 				return s.ensure(details.Group == "X25519MLKEM768", "the connection agreed on %s", agreed)
 			})
 	} else {
-		only := option("only")
-		if (only == "" || strings.Contains("TLS 1.3 with X25519MLKEM768", only)) && !pqSaid {
-			pqSaid = true
-			fmt.Println("TLS 1.3 with X25519MLKEM768: not tried: this OpenSSL is older than 3.5")
-		}
+		s.notRun(areaConnection, "TLS 1.3 with X25519MLKEM768", "the hybrid post-quantum group alone",
+			"Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only",
+			"the OpenSSL of this program is older than 3.5")
 	}
 	address := ipv6Address()
 	if address == "" {
-		only := option("only")
-		if (only == "" || strings.Contains("IPv6", only)) && !ipv6Said {
-			ipv6Said = true
-			fmt.Println("IPv6: not tried: --host has no IPv6 address, and --ipv6-host gives none")
-		}
+		s.notRun(areaConnection, "IPv6", "an IPv6 address of the server",
+			"Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host has)",
+			"needs --ipv6-host")
 		return
 	}
 	s.check(areaConnection, "IPv6", "an IPv6 address of the server",

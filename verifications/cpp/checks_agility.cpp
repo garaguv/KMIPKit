@@ -21,7 +21,7 @@ namespace kmipkit::verify {
 
 namespace {
 
-constexpr area AREA = AREA_AGILITY;
+constexpr area AREA = AREA_ROTATION;
 
 /// The plaintext the checks encrypt.
 Bytes plaintext() {
@@ -487,15 +487,16 @@ void create_outside_constraints(Session& s) {
             {Item::structure(
                  Tag::ObjectTypes, {Item::enumeration(Tag::ObjectType, ObjectType::SymmetricKey)}),
              Item::structure(Tag::Attributes, {Item::integer(Tag::CryptographicLength, 256)})})});
-    set_constraints(s, "Set Constraints", constraints);
-    // 2.1 §6.1.52 says what the constraints are, not how a server applies
-    // them: this row measures whether it refuses a Create that does not meet
-    // them.
-    const auto outside = failure_of([&] { create(s, "Create (AES-128)", aes_attributes(128)); });
-    const auto inside = failure_of([&] { create(s, "Create (AES-256)", aes_attributes(256)); });
-    // Whatever happened, the server must not keep the constraints. If that
-    // goes wrong, it is the failure that counts, then that of the AES-256 key.
-    clear_constraints(s);
+    std::optional<Fail> outside;
+    std::optional<Fail> inside;
+    keeping(s, SETTING_CONSTRAINTS, [&] {
+        s.go("Set Constraints", SetConstraintsRequest{.constraints = constraints});
+        // 2.1 §6.1.52 says what the constraints are, not how a server applies
+        // them: this row measures whether it refuses a Create that does not meet
+        // them.
+        outside = failure_of([&] { create(s, "Create (AES-128)", aes_attributes(128)); });
+        inside = failure_of([&] { create(s, "Create (AES-256)", aes_attributes(256)); });
+    });
     if (inside) {
         throw Fail(*inside);
     }
@@ -510,12 +511,13 @@ void enforcing(Session& s) {
         "5 seconds after Create, 7 seconds later",
         "Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt",
         protect_stop_date);
-    s.check(
+    s.check_if(
         AREA, "Set Constraints: a Create outside them is refused",
         "symmetric keys of 256 bits only",
-        "Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; "
-        "Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set "
-        "Constraints (none, or else empty)",
+        "Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: "
+        "Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); "
+        "Set Constraints (those of before, none or else empty); Get Constraints",
+        OF_THE_SERVER,
         create_outside_constraints);
 }
 
@@ -664,6 +666,4 @@ void checks_agility(session* raw) {
     policy_objects(s);
     enforcing(s);
     marks(s);
-    checks_policies(raw);
-    checks_envelope(raw);
 }

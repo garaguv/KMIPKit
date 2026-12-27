@@ -2,10 +2,7 @@
 // an authority.
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { pathToFileURL } from 'node:url';
 
 import {
   Client,
@@ -28,7 +25,6 @@ import {
   RENEWING_SUFFIX,
   renewCertificate,
 } from '../src/index.ts';
-import { without } from '../../node/tests/server.ts';
 import { Between, closing, failed, options, Server } from './helpers.ts';
 
 const DAY = 86_400_000;
@@ -101,7 +97,7 @@ test('the CBOM has them and needs no policy', async () => {
   const its = cbom.components.find(({ name }) => name === 'web')!.cryptoProperties;
   const { subjectName, subjectPublicKeyRef } = its.certificateProperties as Record<string, string>;
   assert.equal(subjectName, 'CN=web.example.com, O=Example');
-  assert.equal(subjectPublicKeyRef, `key:${web.publicKey}`);
+  assert.equal(subjectPublicKeyRef, `key:${String(web.publicKey)}`);
   // Those there are now, and not those that were read.
   assert.equal(keys.cbom({ ...found }), keys.cbom(found));
   assert.equal(keys.cbom({ ...found, certificates: [] }), alone);
@@ -183,34 +179,3 @@ test('what fails after the Re-certify loses nothing', async () => {
   assert.equal(again.created.uniqueIdentifier, renewed.created.uniqueIdentifier);
   assert.deepEqual(again.problems, []);
 });
-
-test(
-  'a library older than the certificates says which is needed',
-  { skip: process.platform !== 'linux' },
-  () => {
-    const index = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
-    for (const [name, call, needs] of [
-      ['kmip_agility_certificates_start', 'certificates({}, 1)', '1.2.0'],
-      ['kmip_agility_renewal_start', "renewCertificate({}, 'certificate')", '1.2.0'],
-      ['kmip_agility_inventory_start', 'inventory({})', '1.3.0'],
-      [
-        'kmip_agility_policy_recipe',
-        "Policy.fromYaml('format: 1\\nname: a\\nserial: 1').recipe('b')",
-        '1.3.0',
-      ],
-      ['kmip_agility_central_clients', 'CentralServer.start({ caPem: Buffer.of(1) })', '1.3.0'],
-    ] as const) {
-      without(process.env['KMIPKIT_AGILITY_LIBRARY']!, name, (file) => {
-        // In a process of its own, where no library is loaded.
-        const code = `const agility = await import('${index}');
-          try { await agility.${call}; } catch (error) { console.log(error.code, error.message); }`;
-        const said = execFileSync(process.execPath, ['--input-type=module', '-e', code], {
-          env: { ...process.env, KMIPKIT_AGILITY_LIBRARY: file },
-          encoding: 'utf8',
-        });
-        assert.match(said, /^ERR_KMIP_LIBRARY_TOO_OLD the library kmipkit_agility_c is older /);
-        assert.ok(said.includes(` ${needs} or later`), said);
-      });
-    }
-  },
-);

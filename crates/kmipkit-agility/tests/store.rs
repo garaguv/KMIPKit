@@ -216,7 +216,7 @@ fn no_policy_from_outside_can_lower_the_local_floor() {
 }
 
 #[test]
-fn a_store_with_an_interval_refreshes_on_its_own_thread_until_dropped() {
+fn a_store_with_an_interval_goes_on_while_a_guard_uses_it_until_closed() {
     let folder = folder("interval");
     write(&folder, "payments", &policy("DES"));
     let store = Store::builder(Source::folder(&folder))
@@ -233,9 +233,84 @@ fn a_store_with_an_interval_refreshes_on_its_own_thread_until_dropped() {
         ChangeKind::Applied
     );
     assert!(refused(&guard, CryptographicAlgorithm::TripleDes));
-    drop(store);
-    // The guard keeps the policy it has.
-    assert!(refused(&guard, CryptographicAlgorithm::TripleDes));
+    // Its hook uses it as much as the guard.
+    let hook = guard.hook();
+    drop((store, guard));
+    write(&folder, "payments", &policy("DES, 3DES, RC4"));
+    assert_eq!(
+        changes.recv_timeout(Duration::from_secs(5)).unwrap(),
+        ChangeKind::Applied
+    );
+    drop(hook);
+    // The last that used it is gone, and with it the listener.
+    let ended = changes.recv_timeout(Duration::from_secs(5));
+    assert_eq!(ended, Err(mpsc::RecvTimeoutError::Disconnected));
+}
+
+#[test]
+fn a_store_closed_leaves_its_guards_the_policies_they_have() {
+    let folder = folder("closed");
+    write(&folder, "payments", &policy("DES"));
+    let store = Store::builder(Source::folder(&folder))
+        .every(Duration::from_millis(10))
+        .build();
+    let guard = store.guard(Mode::Enforce).unwrap();
+    store.close();
+    write(&folder, "payments", &policy("3DES"));
+    std::thread::sleep(Duration::from_millis(100));
+    assert!(refused(&guard, CryptographicAlgorithm::Des));
+    assert!(!refused(&guard, CryptographicAlgorithm::TripleDes));
+}
+
+/// What was being read when the store was closed is not put in force.
+#[test]
+fn a_store_closed_while_it_reads_puts_nothing_in_force() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Arc, Barrier};
+    let certificates = Certificates::new();
+    let server = servers::serve(&certificates, 0);
+    let port = server.port;
+    let tls = certificates.config();
+    let builder = move || {
+        Client::builder("localhost")
+            .port(port)
+            .tls(tls.clone())
+            .version(Version::V2_1)
+    };
+    let mut admin = builder().connect().unwrap();
+    let mut put = |deny: &str| {
+        let made = admin.register(opaque(&policy(deny))).name("payments");
+        made.send().unwrap().unique_identifier
+    };
+    let first = put("DES");
+    let (stops, met) = (Arc::new(AtomicBool::new(false)), Arc::new(Barrier::new(2)));
+    let (stop, meets) = (Arc::clone(&stops), Arc::clone(&met));
+    let connect = move || {
+        let (stop, meets) = (Arc::clone(&stop), Arc::clone(&meets));
+        let hook = move |_: &RequestMessage| {
+            if stop.swap(false, Ordering::SeqCst) {
+                meets.wait();
+                meets.wait();
+            }
+            Verdict::Send
+        };
+        builder().request_hook(hook).connect()
+    };
+    let store = Store::builder(Source::kmip(connect, ["payments"]))
+        .every(Duration::from_millis(10))
+        .build();
+    let guard = store.guard(Mode::Enforce).unwrap();
+    stops.store(true, Ordering::SeqCst);
+    met.wait();
+    server.state.lock().unwrap().repeats_names = true;
+    put("DES, 3DES");
+    admin.destroy(&first).send().unwrap();
+    let closing = std::thread::spawn(move || store.close());
+    std::thread::sleep(Duration::from_millis(100));
+    met.wait();
+    closing.join().unwrap();
+    assert!(refused(&guard, CryptographicAlgorithm::Des));
+    assert!(!refused(&guard, CryptographicAlgorithm::TripleDes));
 }
 
 #[test]
@@ -294,7 +369,9 @@ fn a_policy_from_a_kmip_server_is_an_opaque_object_found_by_name() {
     assert!(refused(&guard, CryptographicAlgorithm::Des));
     assert_eq!(kinds(&store), []);
 
-    // A second object of the same name: which one is meant is unknown.
+    // A second object of the same name, which a server that is not strict lets
+    // there be: which one is meant is unknown.
+    server.state.lock().unwrap().repeats_names = true;
     let second = admin
         .register(opaque(&policy("DES, 3DES")))
         .name("payments")
@@ -473,8 +550,8 @@ fn a_policy_from_outside_cannot_pass_its_rules_off_as_the_floor() {
 }
 
 #[test]
-fn a_store_dropped_by_its_own_listener_ends_quietly() {
-    let folder = folder("dropped");
+fn a_store_closed_by_its_own_listener_ends_quietly() {
+    let folder = folder("own-listener");
     write(&folder, "payments", &policy("DES"));
     let store = Store::builder(Source::folder(&folder))
         .every(Duration::from_millis(20))
@@ -484,11 +561,17 @@ fn a_store_dropped_by_its_own_listener_ends_quietly() {
     let (told, done) = mpsc::channel();
     let inside = std::sync::Arc::clone(&held);
     held.lock().unwrap().as_ref().unwrap().on_change(move |_| {
-        let store = inside.lock().unwrap().take();
-        drop(store);
+        if let Some(store) = inside.lock().unwrap().take() {
+            store.close();
+        }
         let _ = told.send(());
     });
     write(&folder, "payments", &policy("DES, 3DES"));
+    write(
+        &folder,
+        "other",
+        &common::policy("other", "DES, 3DES", "AES"),
+    );
     done.recv_timeout(Duration::from_secs(5)).unwrap();
     assert!(held.lock().unwrap().is_none());
 }

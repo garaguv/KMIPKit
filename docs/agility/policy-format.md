@@ -72,7 +72,7 @@ known.
 |---|---|---|
 | `format` | yes | `1`: the version of this format. A library reads only the formats it knows. |
 | `serial` | no | A whole number, 0 if not given, raised with every new version. A store that asks for [signed policies](#signed-policies) takes a new version only if its serial is higher than the one in force. |
-| `name` | yes | The policy's name: what refusals, warnings and logs say. In a [store](../agility.md#where-policies-are-kept-the-store), it is also how the policy is found: in a folder, the file that says it, whatever the file is called; on a KMIP server, the object named so. Any text but none, of at most 1024 bytes, and without a zero character (`"\0"`), as the names of the recipes and the rules: it is never a path. |
+| `name` | yes | The policy's name: what refusals, warnings and logs say. In a [store](../agility.md#where-policies-are-kept-the-store), it is also how the policy is found: in a folder, the file that says it, whatever the file is called; on a KMIP server, the object named so. Any text but none, of at most 1024 bytes, and without a zero character (`"\0"`), which the names of the recipes and the rules cannot have either: it is never a path. |
 | `deprecated` | no | `true` or `false` (the default). A version that says `true` takes the policy out of a [store's set](../agility.md#where-policies-are-kept-the-store): its rules no longer apply, and its recipes are gone (asking for one says the policy is deprecated). Raise `serial` with it; a later version without it restores the policy. The policy's rules and recipes may stay in the file as they were. The central server's `deprecate` and `restore` commands write these versions ([commands](central-server.md#commands)). |
 | `recipes` | no | How each kind of key is made: a mapping from a recipe's name to the recipe. |
 | `rules` | no | What is refused, warned of, required or filled in: a list of rules, applied in order. |
@@ -124,7 +124,7 @@ sent to the server. To have the server rotate the key, if it does that,
 write its attributes in the recipe (`Rotate Automatic: true`, `Rotate
 Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate
 the key in its own time. Cosmian KMS keeps those attributes and
-[does nothing with them by default](../interop/cosmian-kms-5.30.0.md#d28-rotate-automatic-does-nothing-by-default).
+[does nothing with them by default](../interop/cosmian-kms-5.31.0.md#d28-rotate-automatic-does-nothing-by-default).
 
 Each attribute is written by its name, with its value:
 

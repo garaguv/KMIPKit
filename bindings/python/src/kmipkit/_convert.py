@@ -35,7 +35,7 @@ from typing import Any, ClassVar, TypeVar
 
 from . import _ffi, _library
 from ._core import CALL_SETTINGS, Call, DataSource, HeaderFields, Id, Request, Response
-from ._values import buffer, flag, number, set_field, text, wipe
+from ._values import buffer, flag, kept, limit, number, set_field, text, wipe
 from .attributes import Attributes
 from .constants import DataKind, IdKind, Tag
 from .errors import InvalidArgument, InvalidRequest, check
@@ -139,6 +139,13 @@ def _id(value: str | Id | None, keep: Keep, what: str) -> _ffi.kmip_id:
     return out
 
 
+def id_pointer(value: str | Id, what: str) -> Any:
+    """The identifier of a function that is not a request; it keeps its text."""
+    if value is None:
+        raise TypeError(f"{what} is a str or an Id, not None")
+    return pointer(_id(value, Keep(), what))
+
+
 def _handle(value: Any, kind: type[Any], keep: Keep, what: str) -> int | None:
     if value is None:
         return None
@@ -226,8 +233,8 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
             setattr(c, name, pointer(mask))
     elif kind.startswith("value:"):
         setattr(c, name, _number(value, _NUMBERS[kind.split(":", 1)[1]], what))
-    elif kind.startswith(("optional:", "positive:")):
-        if value is not None and (value != 0 or kind.startswith("optional:")):
+    elif kind.startswith("optional:"):
+        if value is not None:
             ctype = _NUMBERS[kind.split(":", 1)[1]]
             given_number = ctype(_number(value, ctype, what))
             keep.alive.append(given_number)
@@ -259,6 +266,17 @@ def vendor_payload(payload: Any, what: str = "payload") -> tuple[Item, ...]:
         if not isinstance(field, Item):
             raise TypeError(f"{what} is of Item, not {type(field).__name__}")
     return fields
+
+
+def message_extensions(given: Any, what: str) -> tuple[Item, ...]:
+    """The items of the *Message Extensions* a program gives."""
+    from .structures import MessageExtension
+
+    extensions = _sequence(given, what)
+    for each in extensions:
+        if not isinstance(each, MessageExtension):
+            raise TypeError(f"{what} is of MessageExtension, not {type(each).__name__}")
+    return tuple(each.to_item() for each in extensions)
 
 
 def vendor_payload_to_c(payload: tuple[Item, ...], keep: Keep) -> int:
@@ -334,8 +352,10 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
     set_field(c, "asynchronous", call.asynchronous, "Call.asynchronous")
     set_field(c, "values_as_given", call.values_as_given, "Call.values_as_given")
     for name in CALL_SETTINGS:
-        set_field(c, name, getattr(call, name), f"Call.{name}")
-    set_field(c, "exchange_timeout_ms", call.exchange_timeout_ms, "Call.exchange_timeout_ms")
+        if name != "keep_unread_answer":
+            set_field(c, name, getattr(call, name), f"Call.{name}")
+    c.keep_unread_answer = kept(call.keep_unread_answer, "Call.keep_unread_answer")
+    c.exchange_timeout_ms = limit(call.exchange_timeout_ms, "Call.exchange_timeout_ms")
     if call.client_correlation_value is not None:
         c.client_correlation_value = keep.text(
             call.client_correlation_value, "Call.client_correlation_value"
@@ -343,6 +363,9 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
     if call.header_fields is not None:
         c.header_fields = header_fields_to_c(call.header_fields, keep, "Call.header_fields")
     _extensions_to_c(call, c, keep)
+    if given := message_extensions(call.message_extensions, "Call.message_extensions"):
+        items = keep.array(c_void_p, [keep.item(each) for each in given])
+        c.message_extensions = _list(_ffi.kmip_item_list, items, len(given))
     keep.alive.append(c)
     return byref(c)
 
@@ -430,8 +453,6 @@ def from_c_field(c: Any, name: str, kind: str) -> Any:
         return tuple(value.items[i] for i in range(value.count))
     if kind == "optional_mask" or kind.startswith("optional:"):
         return value[0] if value else None
-    if kind.startswith("positive:"):
-        return value[0] if value else 0
     if kind.startswith(("nested:", "optional_nested:")):
         return _nested_from_c(value[0], kind) if value else None
     if kind.startswith("nested_list:"):
@@ -510,8 +531,6 @@ class Structure:
         out, error = c_void_p(), c_void_p()
         try:
             c = _structure_to_c(self, keep)
-            if not _library.has_release("1.4.0"):
-                return Item._own(_made_before_1_4_0(self, c), type(self).__name__)
             check(
                 _library.lib().kmip_type_to_item(self._TYPE, byref(c), byref(out), byref(error)),
                 error,
@@ -529,7 +548,7 @@ class Structure:
         field or has one the class has no place for."""
         if not isinstance(item, Item):
             raise TypeError(f"expected an Item, not {type(item).__name__}")
-        lib = _library.lib_since("1.4.0")
+        lib = _library.lib()
         # Another thread may change it meanwhile.
         copy = item.clone()
         c, error = cls._C(), c_void_p()
@@ -556,60 +575,6 @@ def _structure_to_c(value: Structure, keep: Keep) -> Any:
 
 #: How the classes of 1.3.0 are made by a library that has no `kmip_type_to_item`:
 #: the function, and the fields it takes. The others need 1.4.0.
-_BEFORE_1_4_0 = {
-    "Name": ("kmip_item_name", ("value",)),
-    "RevocationReason": ("kmip_item_revocation_reason", ("code", "message")),
-    "CryptographicDomainParameters": (
-        "kmip_item_cryptographic_domain_parameters",
-        ("recommended_curve", "qlength"),
-    ),
-    "CryptographicParameters": ("kmip_item_cryptographic_parameters", ()),
-    "KeyBlock": (
-        "kmip_item_key_block",
-        (
-            "key_format_type",
-            "key_material",
-            "cryptographic_algorithm",
-            "cryptographic_length",
-        ),
-    ),
-    "SymmetricKey": ("kmip_item_symmetric_key", ("key_block",)),
-    "PrivateKey": ("kmip_item_private_key", ("key_block",)),
-    "PublicKey": ("kmip_item_public_key", ("key_block",)),
-    "SecretData": ("kmip_item_secret_data", ("secret_data_type", "key_block")),
-    "Certificate": ("kmip_item_certificate", ("certificate_type", "certificate_value")),
-}
-
-
-def _made_before_1_4_0(value: Structure, c: Any) -> int | None:
-    """The item a library older than 1.4.0 makes of a structure."""
-    owner = type(value).__name__
-    set_later = [
-        each.name
-        for each in fields(value)  # type: ignore[arg-type]
-        if each.kw_only and getattr(value, each.name) != each.default
-    ]
-    known = owner in ("CryptographicParameters", "CryptographicDomainParameters")
-    if owner not in _BEFORE_1_4_0 or (set_later and not known):
-        _library.lib_since("1.4.0")
-    function, names = _BEFORE_1_4_0[owner]
-    arguments: list[Any] = [] if names else [byref(c)]
-    for name in names:
-        given = getattr(c, name)
-        if name == "key_block":
-            arguments.append(_made_before_1_4_0(value.key_block, given[0]))  # type: ignore[attr-defined]
-        elif isinstance(given, _ffi.kmip_bytes):
-            arguments += [given.data, given.len]
-        elif name in ("qlength", "cryptographic_length"):
-            arguments.append(given[0] if given else 0)
-        else:
-            arguments.append(given)
-    made: int | None = getattr(_library.lib(), function)(*arguments)
-    if not made:
-        raise ValueError(f"the {owner} could not be made from the fields given")
-    return made
-
-
 def _nested_to_c(value: Any, kind: str, keep: Keep, what: str) -> Any:
     name = kind.split(":", 1)[1]
     if not isinstance(value, _STRUCTURES[name]):
@@ -645,11 +610,17 @@ def payload_from_c(
         values["raw_ttlv"], values["raw_json"], values["raw_xml"] = raw
         values["extensions"] = _items(c.extensions)
         values["unread_attributes"] = _items(c.unread_attributes)
+        if c.message_extensions.count:
+            from .structures import MessageExtension
+
+            values["message_extensions"] = tuple(
+                map(MessageExtension.from_item, _items(c.message_extensions))
+            )
     return cls(**values)
 
 
-def response_from_poll(cls: type[_P], polled: Response) -> _P:
-    """The answer of a *Poll*, read as the response `cls`."""
+def response_from_poll(cls: type[_P], polled: Response, version: int) -> _P:
+    """The answer of a *Poll*, read as the response `cls`, in `version`."""
     from .operations import REQUESTS, PollResponse
 
     if not isinstance(polled, PollResponse):
@@ -657,7 +628,8 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
     operation = next((of for of, request in REQUESTS.items() if request._RESPONSE is cls), None)
     if operation is None:
         raise TypeError(f"{cls.__name__} is not the response of an operation")
-    lib = _library.lib_since("1.4.0")
+    number(version, c_uint32, "version")
+    lib = _library.lib()
     given, c, error, keep = polled._C(), cls._C(), c_void_p(), Keep()  # type: ignore[attr-defined]
     given.size, c.size = sizeof(given), sizeof(c)
     try:
@@ -670,7 +642,17 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
             keep,
             what="PollResponse.unread_attributes",
         )
-        check(lib.kmip_from_poll(byref(given), operation, byref(c), byref(error)), error)
+        extensions = [each.to_item() for each in polled.message_extensions]
+        to_c_field(
+            given,
+            "message_extensions",
+            "items",
+            extensions,
+            keep,
+            what="PollResponse.message_extensions",
+        )
+        status = lib.kmip_from_poll(byref(given), operation, version, byref(c), byref(error))
+        check(status, error)
     finally:
         keep.wipe()
     try:

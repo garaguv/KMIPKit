@@ -2,14 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { ROOT, without } from './server.ts';
 import * as kmipkit from '../src/index.ts';
-import { abiProblem, addon, library } from '../src/native.ts';
+import { abiProblem, addon, lib, library, openLibrary } from '../src/native.ts';
 import * as ffi from '../src/ffi.ts';
 
 /** Runs `code`, a module, in a process of its own, where no library is loaded. */
@@ -53,6 +54,20 @@ test('another ABI is refused, with both numbers', () => {
   assert.equal(abiProblem(1, 1, 'kmipkit_c'), null);
   assert.match(abiProblem(2, 1, 'kmipkit_c')!, /it has ABI 2 of kmipkit_c.*needs ABI 1/);
   assert.match(abiProblem(null, 1, 'kmipkit_c')!, /it is not kmipkit_c/);
+  // At load, and the message says what to install.
+  const wanted = {
+    name: 'kmipkit_c',
+    variable: 'KMIPKIT_LIBRARY',
+    folder: '',
+    abiFunction: 'kmip_abi_version',
+    abi: 99,
+    owns: () => false,
+    build: '',
+  };
+  assert.throws(() => openLibrary(wanted, library().path, true), {
+    code: 'ERR_KMIP_LIBRARY',
+    message: /it has ABI \d+ of .*: use a release of kmipkit_c with ABI 99/,
+  });
 });
 
 test(
@@ -67,6 +82,31 @@ test(
     }
   },
 );
+
+test('the state of the FIPS module is what OpenSSL says', (t) => {
+  const state = kmipkit.fipsState();
+  assert.equal(state.inUse, state.fipsByDefault && state.providerLoaded);
+  assert.equal(state.providerLoaded, state.providerVersion !== null);
+  // The properties alone are not the module.
+  const folder = mkdtempSync(join(tmpdir(), 'kmipkit-fips-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const configuration = join(folder, 'openssl.cnf');
+  writeFileSync(
+    configuration,
+    'openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n',
+  );
+  const said = alone('console.log(JSON.stringify(kmipkit.fipsState()));', {
+    OPENSSL_CONF: configuration,
+  });
+  assert.deepEqual(JSON.parse(said), {
+    inUse: false,
+    opensslVersion: kmipkit.opensslVersion(),
+    fipsByDefault: true,
+    providerLoaded: false,
+    providerName: null,
+    providerVersion: null,
+  });
+});
 
 test('a library that is not there says where it was looked for', () => {
   const said = alone(
@@ -97,7 +137,7 @@ test('loadLibrary takes a path, once', () => {
      console.log(kmipkit.abiVersion());`,
     { KMIPKIT_LIBRARY: '' },
   );
-  assert.equal(said, 'the KMIPKit library is already loaded\n1');
+  assert.equal(said, `the KMIPKit library is already loaded\n${ffi.KMIP_ABI_VERSION}`);
 });
 
 test('KMIPKIT_OPENSSL is system or bundled, whatever the library', () => {
@@ -129,67 +169,32 @@ test('a worker thread uses the library too', () => {
       "import('" + index + "').then((k) => console.log(k.abiVersion()))", { eval: true });
     await new Promise((done) => worker.once('exit', done));
     console.log(kmipkit.abiVersion());`);
-  assert.equal(said, '1\n1');
+  assert.equal(said, `${ffi.KMIP_ABI_VERSION}\n${ffi.KMIP_ABI_VERSION}`);
 });
 
 test(
-  'an older library says which one is needed, and does the rest',
+  'a library without a function that no build leaves out is another library',
   { skip: process.platform !== 'linux' },
   () => {
     without(process.env['KMIPKIT_LIBRARY']!, 'kmip_jws_jwk_set', (file) => {
       const said = alone(
-        `console.log(kmipkit.libraryVersion());
-         try { kmipkit.jwkSet([]); } catch (error) { console.log(error.code, error.message); }`,
+        `try { kmipkit.libraryVersion(); } catch (error) { console.log(error.code, error.message); }`,
         { KMIPKIT_LIBRARY: file },
       );
-      const [version, refused] = said.split('\n');
-      assert.equal(version, kmipkit.libraryVersion());
-      assert.match(refused!, /^ERR_KMIP_LIBRARY_TOO_OLD .*1\.3\.0/);
+      assert.match(said, /^ERR_KMIP_LIBRARY .* has no function kmip_jws_jwk_set/);
     });
   },
 );
 
-test(
-  'a library without a feature is not an older one',
-  { skip: process.platform !== 'linux' },
-  () => {
-    const native = pathToFileURL(join(import.meta.dirname, '../src/native.ts')).href;
-    const code = `const { library } = await import('${native}');
-      console.log(library().has('1.2.0'), library().has('async'));
+test('a library without a feature says so', { skip: process.platform !== 'linux' }, () => {
+  const native = pathToFileURL(join(import.meta.dirname, '../src/native.ts')).href;
+  const code = `const { library } = await import('${native}');
+      console.log(library().has('probe'), library().has('async'));
       try { library().now.kmip_async_pool_in_use(); } catch (error) { console.log(error.message); }`;
-    // Of the functions of the feature, one that needs it alone and one that needs a release too.
-    without(process.env['KMIPKIT_LIBRARY']!, 'kmip_async_pool_new', (one) => {
-      without(one, 'kmip_async_pool_in_use', (file) => {
-        const [has, said] = alone(code, { KMIPKIT_LIBRARY: file }).split('\n');
-        assert.equal(has, 'true false');
-        assert.match(said!, /was built without its feature async /);
-      });
-    });
-  },
-);
-
-test('an empty list of ciphers is an option that an older library lacks', async (t) => {
-  const opened = library() as { has(needs: string): boolean };
-  const { has } = opened;
-  t.after(() => (opened.has = has));
-  opened.has = (needs) => needs !== '1.2.0';
-  await assert.rejects(kmipkit.Listener.bind({ cipherList: '' } as never), {
-    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
-  });
-  // Nor does it send every request without the credentials of the options.
-  const { Item, Tag } = kmipkit;
-  const credential = Item.structure(
-    Tag.CREDENTIAL,
-    Item.enumeration(Tag.CREDENTIAL_TYPE, kmipkit.CredentialType.DEVICE),
-    Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042')),
-  );
-  await assert.rejects(kmipkit.Client.connect({ host: 'localhost', credentials: [credential] }), {
-    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
-    message: /Options\.credentials: use 1\.4\.0/,
-  });
-  // Zero is the default, as a bigint too.
-  await assert.rejects(kmipkit.Listener.bind({ messageTimeoutMs: 0n } as never), {
-    message: /address is required/,
+  without(process.env['KMIPKIT_LIBRARY']!, 'kmip_async_pool_in_use', (file) => {
+    const [has, said] = alone(code, { KMIPKIT_LIBRARY: file }).split('\n');
+    assert.equal(has, 'true false');
+    assert.match(said!, /was built without its feature async /);
   });
 });
 
@@ -201,7 +206,7 @@ test('a path of the library may be relative', () => {
     { KMIPKIT_LIBRARY: '' },
     dirname(file),
   );
-  assert.equal(said, '1');
+  assert.equal(said, String(ffi.KMIP_ABI_VERSION));
 });
 
 test('the package can be loaded twice in a process', async () => {
@@ -210,4 +215,10 @@ test('the package can be loaded twice in a process', async () => {
   const other = (await import(again)) as { addon: typeof addon };
   assert.notEqual(other.addon(), addon());
   assert.deepEqual(other.addon().functions(), addon().functions());
+});
+
+test('a receipt above 2^53 is a number of C as any other', () => {
+  // Of no batch: the library refuses it, and not the way to it.
+  assert.notEqual(lib().kmip_batch_set_ephemeral(null, 2n ** 60n, null), 0);
+  assert.throws(() => lib().kmip_batch_set_ephemeral(null, 2n ** 64n, null), /argument 2/);
 });

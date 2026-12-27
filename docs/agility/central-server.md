@@ -105,6 +105,10 @@ for more, `KMIPKIT_LOG=warn` for less; `info` by default.
 The same program, with a command first, does what an administrator does
 by hand, without the network:
 
+> [!WARNING]
+> **`deprecate` and `restore` are for every program that has the policy.** With `deprecate`, each
+> stops applying it as soon as the server reads the file, and what only it refused is let through.
+
 ```bash
 kmipkit-agility-server validate --folder /etc/kmipkit/policies --trusted signing.pub.pem --state /var/lib/kmipkit
 kmipkit-agility-server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.pem
@@ -157,9 +161,9 @@ folder, nor signed. No program applies it, and nothing is made on a KMS
 
 ```text
 pay-01  connection 2
-  main: Cosmian KMS 5.30.0, KMIP 2.1, compared with Cosmian KMS 5.30.0
-    next-dek      yes      verified on Cosmian KMS 5.30.0 over KMIP 2.1
-    next-legacy   no       Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+  main: Cosmian KMS 5.31.0, KMIP 2.1, compared with Cosmian KMS 5.31.0
+    next-dek      yes      verified on Cosmian KMS 5.31.0 over KMIP 2.1
+    next-legacy   no       Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
     next-signing  no       KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
 pay-02  connection 5  registers no KMS to check
 pay-07  not connected
@@ -316,8 +320,8 @@ opened by the program, so that firewalls and NAT are no obstacle.
   keep `--ping` well under it.
 - **The server's certificate** must be one the program's client trusts,
   for the name it connects to.
-- **A dropped store** refuses what the server sends from then on; the
-  server closes its connection at its next question.
+- **A store that is closed**, or let go with no guard of it in use, refuses what
+  the server sends from then on; the server closes its connection at its next question.
 
 ## Security
 

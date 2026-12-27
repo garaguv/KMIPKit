@@ -60,6 +60,7 @@ the system:
 | Java, C#, C++, Go, C, with a release archive of the C library (as the command `kmipkit-library` of Go and the option `KMIPKIT_CPP_FETCH_C` of C++ fetch) | Installed: OpenSSL 3 (every supported distribution has it) | Inside | Inside |
 | The programs `kmipkit` and `kmipkit-probe`, from their release archives | Installed: OpenSSL 3 | Inside | Inside |
 | The Terraform provider, the PKCS#11 module, and the image for Kubernetes (Linux only) | Inside | Inside | Inside |
+| The PKCS#11 module, the archives `-system-openssl`, from 1.5.0 on | Installed: OpenSSL 3 | | |
 | Rust (the crate, compiled into the program) | Installed, with its headers, to build | Installed, with its headers, to build | Installed, with its headers, to build |
 | Any language, the library built from source | Installed, unless built with `vendored-openssl` | The same | The same |
 
@@ -76,6 +77,9 @@ Why:
   library, the Python and npm packages, from 1.1.0 on the jars and the NuGet
   packages, the programs, the Terraform provider and the PKCS#11 module), and
   no FIPS provider comes inside ([which can load one](fips.md#what-each-package-can-use)).
+- **The PKCS#11 module, from 1.5.0 on: two archives for Linux.** The usual one has OpenSSL inside,
+  because the OpenSSL of the program may be the one that calls it. The other links the system's, for a system that has to use its
+  FIPS provider ([which to take](pkcs11.md#with-the-openssl-of-the-system)).
 - **Java and C#, from 1.1.0 on, and Node.js: both on Linux.** The package carries the
   library linked to the system's OpenSSL, tried first, and one with OpenSSL
   inside, for a system without OpenSSL 3 (a minimal container image).
@@ -102,14 +106,14 @@ on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: R
 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or
 newer) and Windows x86-64. [releases.md](releases.md#what-a-release-contains)
 has the table and which OpenSSL each uses. Every release publishes them
-(the latest, 1.4.0): the archives `kmipkit_c-1.4.0-<platform>.tar.gz`
+(the latest, 1.5.0): the archives `kmipkit_c-1.5.0-<platform>.tar.gz`
 (`.zip` on Windows) on the GitHub release
-[`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0),
+[`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0),
 and the packages on their registries
 ([which](releases.md#registries)). The programs
 [`kmipkit-probe`](probe.md) and [`kmipkit`](cli.md) and the
 [PKCS#11 module](pkcs11.md) have archives for the same five platforms on
-their own releases; the [Terraform provider](terraform.md) and the
+their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](terraform.md) and the
 [image for Kubernetes](kubernetes.md) say theirs. A program finds out which OpenSSL it runs with by
 asking the library (`kmip_openssl_version()` and its counterpart in each
 language, from 1.1.0 on).
@@ -175,8 +179,9 @@ Listed here so that nobody has to find out the hard way:
   a program and a library of different releases do not agree on it.
 - **Other TLS libraries.** LibreSSL, BoringSSL and AWS-LC are not tested.
   Neither is OpenSSL 1.1.1 or older.
-- **OpenSSL's FIPS provider** is tested on Linux only, with the Rust, C and PKCS#11
-  crates ([how](fips.md#how-it-is-tested)).
+- **OpenSSL's FIPS provider** is tested on Linux x86-64 only, with the Rust, C and PKCS#11
+  crates and the archive of the PKCS#11 module that links the system's OpenSSL ([how](fips.md#how-it-is-tested)). That of
+  a distribution (RHEL's, Ubuntu Pro's) is not.
 - **OpenSSL built into the library.** The tests of the library and of the
   bindings link the system's OpenSSL. With the feature `vendored-openssl`,
   the PKCS#11 module, the Terraform provider and the image for Kubernetes are

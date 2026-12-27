@@ -111,20 +111,17 @@ what an earlier request produced
 `register` reads the *Object Type* from the object, and refuses an item
 that is not a managed object (`INVALID_ARGUMENT`) before anything is sent.
 `deleteAttribute` and `.attribute(...)` of *Get Attributes* take the
-attribute in either of two forms, as Rust's take a `Tag` or an
-`AttributeReference`:
+attribute in any of three forms:
 
 - **its tag**, an `int` (`Tag.CONTACT_INFORMATION`, or a tag of a vendor,
-  `Cosmian.TAG_CERTIFICATE_ATTRIBUTES`), from which they make the
+  `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), from which they make the
   *Attribute Reference*; a number that is not a tag is `INVALID_ARGUMENT`;
-- **the *Attribute Reference* itself**, an `Item`, sent as it is: what
-  names a vendor's attribute by its vendor and name
-  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
+- **the name of a vendor attribute**, a `VendorAttributeName`: its vendor and
+  its name ([vendors](vendors.md#vendor-attributes-by-vendor-and-name));
+- **the *Attribute Reference* itself**, an `Item`, sent as it is.
 
 ```java
-Item tier = Item.structure(Tag.ATTRIBUTE_REFERENCE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"));
+VendorAttributeName tier = VendorAttributeName.of("example", "tier");
 GetAttributesResponse read = client.getAttributes(key).attribute(Tag.STATE).attribute(tier).send();
 client.deleteAttribute(key, tier).send();
 ```
@@ -142,9 +139,11 @@ it, and nowhere else.
 
 | Rust | Java | On |
 |---|---|---|
-| `.name(text)` | `.name(text)`: a *Name* of type *Uninterpreted Text String* | `CreateCall`, `CreateKeyPairCall` (both keys), `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall` |
+| `.name(text)` | `.name(text)`: a *Name* of type *Uninterpreted Text String* | `CreateCall`, `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall` |
 | `.attribute(attribute)` | `.attribute(item)`: one more attribute, as an `Item` | the same |
+| `.vendor_attribute(name, value)` | `.vendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value | the same |
 | `.usage(mask)` | `.usage(mask)`: the *Cryptographic Usage Mask* | `CreateCall`, `RegisterCall` |
+| `.name(private, public)` | `.name(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only | `CreateKeyPairCall` |
 | `.usage(private, public)` | `.usage(privateMask, publicMask)`: a mask for each key | `CreateKeyPairCall` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `.privateKeyAttribute(item)`, `.publicKeyAttribute(item)` | `CreateKeyPairCall` |
 | `.maximum_items(n)`, `.offset_items(n)` | `.maximumItems(n)`, `.offsetItems(n)` | `LocateCall` |
@@ -285,7 +284,8 @@ System.out.println(created.uniqueIdentifier() + " " + archived.uniqueIdentifiers
 |---|---|
 | `Shortcuts`, `AsyncShortcuts` | The starts, as default methods: of `Client` and of `AsyncPool`. Sealed: only those two implement them. |
 | `Shortcut<Q, T, S>` | What every shortcut has: `send`, `request`, `with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`. `Q` is the request, `T` what `send()` returns, `S` the class itself. Rust's `kmipkit::client::Call`. |
-| `AttributesCall<Q, T, S>` | `name` and `attribute`, for the calls that take attributes. |
+| `AttributesCall<Q, T, S>` | `attribute`, for the calls that take attributes. |
+| `NamedCall<Q, T, S>` | `name` too, for those of one object. |
 | `CryptographicCall<Q, T, S>` | `parameters`, `firstPart`, `nextPart`, `lastPart`, for the six cryptographic calls. |
 | `CreateCall<T>`, `CreateKeyPairCall<T>`, `RegisterCall<T>`, `LocateCall<T>`, `GetCall<T>`, `GetAttributesCall<T>`, `RevokeCall<T>`, `ModifyAttributeCall<T>`, `ReKeyCall<T>`, `CertifyCall<T>`, `EncryptCall<T>`, `DecryptCall<T>`, `SignCall<T>`, `SignatureVerifyCall<T>`, `MacCall<T>`, `MacVerifyCall<T>` | One per operation with refinements. |
 | `OperationCall<Q, T>` | The operations with nothing to refine: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*. |

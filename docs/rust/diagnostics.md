@@ -96,7 +96,8 @@ is the program's, for one client; the library's own lines, for every
 client, are [its logs](#the-librarys-logs). `client.set_trace(function)` sets it on a
 client already connected, and `set_trace` of an `aio::Pool` on the pool;
 `clear_trace()`, from 1.3.0 on, stops it on either. A function that panics is
-logged at `error`, `a trace failed; the call goes on`.
+logged at `error`, `a trace failed; the call goes on`; in a program built with
+`panic = "abort"` the panic ends the program.
 
 The function must be `Send + Sync`: it is called on the thread that makes
 the call, by every client of a pool, so it can be called from several
@@ -218,3 +219,20 @@ system's, or the one built in when the program turns on OpenSSL's feature
 `vendored` ([platforms](../platforms.md#openssl-installed-apart-or-inside)).
 Whether an advisory of OpenSSL concerns the program is a question of this
 version.
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `kmipkit::fips_state()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```rust
+let state = kmipkit::fips_state();
+println!("FIPS module in use: {}, {}", state.in_use, state.openssl_version);
+if let (Some(name), Some(version)) = (&state.provider_name, &state.provider_version) {
+    println!("{name} {version}"); // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

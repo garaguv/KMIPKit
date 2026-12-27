@@ -31,12 +31,12 @@ The message says each file that was tried and why it failed.
 - **A library for another processor** may give `No such file or directory`
   on Linux, although it is there. Compare `file` of the library with
   `node -p process.arch`.
-- **`it has ABI 2 of kmipkit_c, and this package needs ABI 1`**, or
+- **`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or
   `it is not kmipkit_c`: use the library of the same release as the
   package ([releases](../releases.md#the-abi-of-the-c-library)).
 
-`ERR_KMIP_LIBRARY_TOO_OLD` is another thing: the library works, and is older
-than what was asked of it. The message says which release has it.
+`ERR_KMIP_LIBRARY_FEATURE` is another thing: the library works, and was built
+without the asynchronous pool or the probe, which the program uses.
 
 The build of the library that does not find OpenSSL is the same in every
 language ([Rust](../rust/troubleshooting.md#the-build-does-not-find-openssl)).
@@ -182,7 +182,7 @@ servers of several versions looks at `client.version` first
 
 A KMIP 1.x server cannot be used: `NoCommonVersion`, whose message lists what
 the server offers. A server that does not answer *Discover Versions* is given
-one version: `versions: [Version.V2_1]`.
+the version, and is not asked: `version: Version.V2_1`.
 
 ## The server refuses
 

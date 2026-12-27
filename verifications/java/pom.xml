@@ -30,12 +30,12 @@
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit</artifactId>
-      <version>1.4.0</version>
+      <version>1.5.0</version>
     </dependency>
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit-agility</artifactId>
-      <version>1.4.0</version>
+      <version>1.5.0</version>
     </dependency>
   </dependencies>
 
@@ -43,6 +43,22 @@
     <!-- The jar of these classes alone; the one to run is
          target/kmipkit-verify.jar, made by the shade plugin below. -->
     <finalName>kmipkit-verify-classes</finalName>
+    <resources>
+      <!-- The data of the common tests that are rows here. -->
+      <resource>
+        <directory>${project.basedir}/../../tests/common</directory>
+        <includes>
+          <include>cases.txt</include>
+        </includes>
+      </resource>
+      <!-- The keys that the checks of KMIP 3.0 register. -->
+      <resource>
+        <directory>${project.basedir}/../post-quantum</directory>
+        <includes>
+          <include>*.der</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

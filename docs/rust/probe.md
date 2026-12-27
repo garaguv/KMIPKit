@@ -97,8 +97,8 @@ The reference is on [docs.rs](https://docs.rs/kmipkit-probe).
 |---|---|---|
 | `host` | The server. | Required. |
 | `tls` | A `TlsConfig`: how the server is verified, who the client is, and the waiting. | The system's authorities, no certificate. |
-| `credential` | A `Credential` for every request. | None. |
-| `tls_port`, `https_port`, `https_path` | Where KMIP is over TLS and over HTTPS. | 5696, 9998, `/kmip` |
+| `credentials` | The `Credential`s for every request, in their order, as a client sends them. | None. |
+| `tls_port`, `https_port`, `https_path` | Where KMIP is over TLS and over HTTPS. | 5696 both, `/kmip` |
 | `channels` | Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Keep one in TTLV: JSON and XML are compared with it. | The four. |
 | `versions` | The KMIP versions to measure. | Empty: every one the server answers in. |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `"cosmian"`. | None, and `extension_names` is not measured. |

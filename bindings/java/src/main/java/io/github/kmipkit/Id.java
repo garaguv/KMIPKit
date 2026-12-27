@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -12,7 +13,7 @@ import java.util.Objects;
  * @param number the value of the <em>Unique Identifier</em> enumeration
  *     ({@link IdKind#PLACEHOLDER}) or the index ({@link IdKind#INDEX}); 0 otherwise
  */
-public record Id(String text, IdKind kind, int number) {
+public record Id(String text, IdKind kind, int number) implements Serializable {
     /** Checks that the identifier has what its kind needs. */
     public Id {
         Objects.requireNonNull(kind, "kind");
@@ -30,19 +31,6 @@ public record Id(String text, IdKind kind, int number) {
      */
     public static Id of(String text) {
         return new Id(Objects.requireNonNull(text, "text"), IdKind.TEXT, 0);
-    }
-
-    /**
-     * The text of {@code id}, for {@code what} takes only an identifier a
-     * server gave.
-     *
-     * @throws IllegalArgumentException if it is of another kind
-     */
-    static String serverText(Id id, String what) {
-        if (Objects.requireNonNull(id, "id").kind() != IdKind.TEXT) {
-            throw new IllegalArgumentException(what + " takes the identifier a server returned, not " + id);
-        }
-        return id.text();
     }
 
     /**

@@ -32,10 +32,13 @@ from ctypes import (
 from pathlib import Path
 from typing import Any
 
+from kmipkit import Id
+from kmipkit.constants import IdKind
+
 ENVIRONMENT = "KMIPKIT_AGILITY_LIBRARY"
 
 #: The binary interface this package is written for: KMIP_AGILITY_ABI_VERSION.
-ABI = 1
+ABI = 2
 
 
 class Finding(Structure):
@@ -80,16 +83,21 @@ class Bytes(Structure):
     _fields_ = [("data", c_void_p), ("len", c_size_t)]
 
 
+class Identifier(Structure):
+    """The core's `kmip_id`."""
+
+    _fields_ = [("text", c_char_p), ("kind", c_uint32), ("number", c_int32)]
+
+
 class Encrypted(Structure):
     _fields_ = [
         ("size", c_size_t),
-        ("unique_identifier", c_char_p),
+        ("unique_identifier", Identifier),
         ("data", Bytes),
         ("iv_counter_nonce", Bytes),
         ("authenticated_encryption_tag", Bytes),
         ("authenticated_encryption_additional_data", Bytes),
         ("cryptographic_parameters", Bytes),
-        ("identifier_kind", c_uint32),
     ]
 
 
@@ -105,10 +113,9 @@ class SignWith(Structure):
 class Signature(Structure):
     _fields_ = [
         ("size", c_size_t),
-        ("public_key", c_char_p),
+        ("public_key", Identifier),
         ("signature", Bytes),
         ("cryptographic_parameters", Bytes),
-        ("public_key_kind", c_uint32),
     ]
 
 
@@ -132,13 +139,11 @@ class Task(Structure):
 class Renewal(Structure):
     _fields_ = [
         ("size", c_size_t),
-        ("certificate", c_char_p),
+        ("certificate", Identifier),
         ("offset", POINTER(c_uint32)),
-        ("public_key", c_char_p),
+        ("public_key", Identifier),
         ("certificate_request", Bytes),
         ("attributes", Bytes),
-        ("certificate_kind", c_uint32),
-        ("public_key_kind", c_uint32),
     ]
 
 
@@ -154,8 +159,8 @@ Step._fields_ = [
     ("offset", c_uint32),
     ("has_offset", c_bool),
     ("problems", c_uint32),
-    ("unique_identifier", c_void_p),
-    ("public_key", c_void_p),
+    ("unique_identifier", Identifier),
+    ("public_key", Identifier),
     ("items", c_void_p),
     ("items_len", c_size_t),
     ("json", c_void_p),
@@ -169,6 +174,10 @@ Step._fields_ = [
     ("check_whys", c_char_p * 2),
     ("owner", c_void_p),
 ]
+
+
+#: With `connect_user`, and the kmip_agility_connecting to answer.
+ConnectFunction = CFUNCTYPE(None, c_void_p, c_void_p)
 
 
 class Connection(Structure):
@@ -185,6 +194,8 @@ class Connection(Structure):
         ("timeout_ms", c_uint64),
         ("options", c_void_p),
         ("credentials", Bytes),
+        ("connect", ConnectFunction),
+        ("connect_user", c_void_p),
     ]
 
 
@@ -261,9 +272,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_error_line": (c_size_t, (_P,)),
     "kmip_agility_error_column": (c_size_t, (_P,)),
     "kmip_agility_error_key": (c_char_p, (_P,)),
-    "kmip_agility_error_named": (c_char_p, (_P,)),
-    "kmip_agility_error_replaced": (c_char_p, (_P, c_size_t)),
-    "kmip_agility_error_waiting": (c_char_p, (_P, c_size_t)),
+    "kmip_agility_error_named": (POINTER(Identifier), (_P,)),
+    "kmip_agility_error_replaced": (POINTER(Identifier), (_P, c_size_t)),
+    "kmip_agility_error_waiting": (POINTER(Identifier), (_P, c_size_t)),
     "kmip_agility_error_check": (c_uint32, (_P, c_size_t)),
     "kmip_agility_error_check_why": (c_char_p, (_P, c_size_t)),
     "kmip_agility_error_free": (None, (_P,)),
@@ -318,6 +329,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_steps_free": (None, (_P,)),
     "kmip_agility_profile_load_file": (_S, (c_char_p, _PP)),
     "kmip_agility_profile_load_text": (_S, (c_char_p, _PP)),
+    "kmip_agility_connecting_use": (_S, (_P, POINTER(Connection), _PP)),
+    "kmip_agility_connecting_fail": (_S, (_P, c_char_p, _PP)),
     "kmip_agility_source_folder": (_S, (c_char_p, _PP, _PP)),
     "kmip_agility_source_kmip": (_S, (POINTER(Connection), POINTER(c_char_p), c_size_t, _PP, _PP)),
     "kmip_agility_source_central": (_S, (POINTER(Connection), _PP, _PP)),
@@ -351,7 +364,6 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_status_has_trouble": (_S, (c_char_p, POINTER(c_bool), _PP)),
     "kmip_agility_central_clients": (_S, (_P, _PP, _PP)),
     "kmip_agility_central_policies": (_S, (_P, _PP, _PP, _PP)),
-    "kmip_agility_step_identifier_kind": (c_uint32, (POINTER(Step),)),
     "kmip_agility_central_check": (_S, (_P, c_char_p, c_char_p, c_uint64, _PP, _PP)),
     "kmip_agility_check_with_server": (_S, (c_char_p, c_char_p, c_char_p, c_uint64, _PP, _PP)),
     "kmip_agility_central_free": (None, (_P,)),
@@ -368,26 +380,6 @@ def _file_names() -> list[str]:
     if sys.platform == "darwin":
         return ["libkmipkit_agility_c.dylib", f"libkmipkit_agility_c.{ABI}.dylib"]
     return ["libkmipkit_agility_c.so", f"libkmipkit_agility_c.so.{ABI}"]
-
-
-#: The functions added after 1.0.0, from 1.1.0 of the library on: an older library
-#: lacks them, and only their calls fail.
-LATER = frozenset(
-    {
-        "kmip_agility_inventory_export",
-        "kmip_agility_inventory_cbom",
-        "kmip_agility_inventory_start",
-        "kmip_agility_certificates_start",
-        "kmip_agility_renewal_start",
-        "kmip_agility_policy_recipe",
-        "kmip_agility_central_clients",
-        "kmip_agility_central_policies",
-        "kmip_agility_policy_under",
-        "kmip_agility_signing_key_sign_with",
-        "kmip_agility_status_has_trouble",
-        "kmip_agility_step_identifier_kind",
-    }
-)
 
 
 def _check_abi(library: ctypes.CDLL) -> None:
@@ -447,8 +439,6 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
         for name, (result, arguments) in FUNCTIONS.items():
             function = getattr(library, name, None)
             if function is None:
-                if name in LATER:
-                    continue
                 raise OSError(
                     f"{library._name} has no function {name}: it is not the "
                     "kmipkit-agility library this package was made for"
@@ -464,7 +454,12 @@ def lib() -> Any:
     return _library if _library is not None else load_library()
 
 
-def needs_130(function: str) -> None:
-    """Refuses a library that does not have `function`, added in its 1.3.0."""
-    if not hasattr(lib(), function):
-        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
+def identifier(text: str, kind: int | None) -> str | Id:
+    """The identifier `text`, of the kind of number `kind` (`KMIP_ID_*`): the
+    text itself, or an `Id` if it is a *Reference* of KMIP 3.0."""
+    return Id(IdKind(kind), text) if kind else text
+
+
+def identifier_of(value: Identifier) -> str | Id | None:
+    """A copy of what the library gave, or None if there is none."""
+    return None if value.text is None else identifier(value.text.decode("utf-8"), value.kind)

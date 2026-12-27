@@ -41,7 +41,8 @@ Every response also has `rawTtlv`, `rawJson` and `rawXml` (the whole message
 as it arrived, in the encoding of the connection; the others are `null`),
 `extensions` (the fields with a vendor's tag) and `unreadAttributes` (what a
 lenient client could not read: [settings](settings.md#server-compatibility)).
-`console.log` of a response does not show the first three.
+`console.log` and `JSON.stringify` of a response show none of the five: look at
+each by its name.
 
 What a request holds is read when it is sent. A response is a copy: it stays
 valid after the client is closed. A zero byte in a text of the server is U+FFFD
@@ -55,22 +56,19 @@ forms:
 | Form | Made with | Means |
 |---|---|---|
 | ID Placeholder | `Id.placeholder()` | In a batch, the object of the request before ([batches](batches.md)). `Id.placeholder(value)` gives another value of the enumeration `UniqueIdentifier`. |
-| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch |
+| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 
 `null` or `undefined` as the identifier of a [shortcut](shortcuts.md)
-(`client.destroy(null)`, `batch.get(null)`) leaves it out, and in a batch the
-server then uses the placeholder: the object of the request before is
-destroyed. It is a `DeprecationWarning` of the process (`KMIPKIT_DEP0001`), and
-the next MAJOR version refuses it: look at an identifier that may be missing
-before giving it, and write `Id.placeholder()` when it is what you mean. An
+(`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a
+batch, the server takes the object of the request before. Write `Id.placeholder()` when it
+is what you mean. An
 empty text is sent as it is, and the server says that there is no such object.
 `certify` takes `null` with a `certificateRequestValue`, which has the key in
 it. A request object is sent as written, and so is an operation whose fields are
 all optional (`client.archive()`): without an identifier, the server uses the
-placeholder. `null` as the data is a `DeprecationWarning` too
-(`KMIPKIT_DEP0002`), and an empty `Uint8Array` is no data. It is right where the
+placeholder. `null` as the data is a `TypeError` too, and an empty `Uint8Array` is no data. It is right where the
 call gives a digest (`digestedData`) or says that it is a part of a longer
 operation (`correlationValue`, `initIndicator`, `finalIndicator`).
 
@@ -150,7 +148,10 @@ the specification defines.
 const parameters = Item.structure(
   Tag.CRYPTOGRAPHIC_PARAMETERS,
   Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
+  Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
   Item.integer(Tag.SALT_LENGTH, 32),
+  Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+  Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
 );
 console.log(parameters.child(Tag.SALT_LENGTH)?.getInteger());
 for (const child of parameters) console.log(child.tag === Tag.PADDING_METHOD, child.value);
@@ -164,9 +165,12 @@ console.log(Item.decode(json, Encoding.JSON).equals(parameters));
 ```text
 32
 true 10
+false 6
 false 32
-<Item CryptographicParameters={PaddingMethod=PSS, SaltLength=32}>
-{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"SaltLength","type":"Integer","value":32}]}
+false 1
+false 6
+<Item CryptographicParameters={PaddingMethod=PSS, HashingAlgorithm=SHA_256, SaltLength=32, MaskGenerator=MGF1, MaskGeneratorHashingAlgorithm=SHA_256}>
+{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"HashingAlgorithm","type":"Enumeration","value":"SHA_256"},{"tag":"SaltLength","type":"Integer","value":32},{"tag":"MaskGenerator","type":"Enumeration","value":"MGF1"},{"tag":"MaskGeneratorHashingAlgorithm","type":"Enumeration","value":"SHA_256"}]}
 true
 ```
 
@@ -217,6 +221,7 @@ also have a function that gives the item:
 | `cryptographicDomainParameters({ recommendedCurve, qlength })` | *Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`) | an attribute of Create Key Pair |
 | `revocationReason(code, message?)` | *Revocation Reason* | `revoke` |
 | `name(text)` | *Name* | Add Attribute, Modify Attribute |
+| `Item.attributeReference(tag)`, `Item.attributeReference([vendor, name])` | *Attribute Reference*, to an attribute by its tag or to a vendor attribute by its name. From 1.5.0 on. | Adjust Attribute, Delete Attribute |
 | `keyBlock({ keyFormatType, keyMaterial, ... })` | *Key Block* in the clear (`KeyBlockFields`) | inside the objects below |
 | `symmetricKey({ ... })`, `privateKey({ ... })`, `publicKey({ ... })`, `secretData(type, { ... })` | the objects, from the same fields | `register` ([keys](keys.md#importing-and-exporting-keys)) |
 | `certificate(certificateType, value)` | *Certificate* | `register` |
@@ -227,6 +232,8 @@ const parameters = cryptographicParameters({
   paddingMethod: PaddingMethod.PSS,
   hashingAlgorithm: HashingAlgorithm.SHA_256,
   saltLength: 32,
+  maskGenerator: MaskGenerator.MGF1,
+  maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
 });
 console.log(parameters.describe());
 console.log(revocationReason(RevocationReasonCode.KEY_COMPROMISE, 'laptop lost'));
@@ -245,6 +252,8 @@ CryptographicParameters
   PaddingMethod: PSS
   HashingAlgorithm: SHA_256
   SaltLength: 32
+  MaskGenerator: MGF1
+  MaskGeneratorHashingAlgorithm: SHA_256
 
 <Item RevocationReason={RevocationReasonCode=KeyCompromise, RevocationMessage=laptop lost}>
 SymmetricKey
@@ -329,8 +338,6 @@ What to know of them
   `<redacted>` for those of what `fromItem` gave (not of a copy made with
   `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase
   with `fill(0)`; a password is a string, which JavaScript cannot erase.
-- They need `kmipkit_c` 1.4.0 or later: with an older one, `toItem` and
-  `fromItem` throw a `LibraryError`.
 
 ## Constants
 
@@ -430,10 +437,12 @@ const got = await client.send(request); // a GetResponse
 |---|---|
 | `send(request, call?)` | Sends any `Request` and gives its `Response`: the type of one follows from the other |
 | `sendRaw(request, call?)` | Sends it and gives the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered |
+| `sendOperation(number, fields?, call?)` | Sends an operation with a payload you write ([below](#a-payload-you-write-yourself)) |
+| `exchange(message, call?)` | Sends a message you encoded ([below](#a-message-already-encoded)) |
 | `validateRequest(request, call?)` | Every check `send` makes before sending ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |
 | `previewRequest(request, call?)` | The whole message as text, without what may be secret |
 
-`AsyncPool` has the same four. `REQUESTS` maps the number of each operation
+`AsyncPool` has them all. `REQUESTS` maps the number of each operation
 (`Operation.GET`) to its request class.
 
 ## More than the fields: `call`
@@ -465,6 +474,56 @@ try {
 | `headerFields` | the connection's | Other fields of the header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)) |
 | the fields of `Settings` | the connection's | How this request is written and read ([settings](settings.md#call)) |
 
+## A payload you write yourself
+
+`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```ts
+import { Item, Operation, Tag } from 'kmipkit';
+
+const answer = await client.sendOperation(Operation.GET, [Item.text(Tag.UNIQUE_IDENTIFIER, key)]);
+console.log(answer.child(Tag.SYMMETRIC_KEY)?.describe());
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are an
+`InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a
+pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get`
+gives.
+
+## A message already encoded
+
+`client.exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```ts
+import type { Client } from 'kmipkit';
+import { Item } from 'kmipkit';
+
+async function sendKept(client: Client, message: Buffer): Promise<Item> {
+  const answer = await client.exchange(message, { exchangeTimeoutMs: 10_000 });
+  return Item.decode(answer);
+}
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an exception. What is of the connection holds: its
+limits of size, its time limits (`Call.exchangeTimeoutMs` for this message), its
+encoding (a connection in JSON or XML translates the two), opening it again when
+it was lost, and the trace. A message that may have reached the server is never
+sent again. The [request hook](request-hook.md) is shown it, and lets it go or
+refuses it. `AsyncPool.exchange` does it in a pool.
+
 ## Without a server
 
 Over a [transport](connecting.md#custom-transports) that sends nothing,
@@ -480,7 +539,11 @@ const nowhere: Transport = {
 };
 const client = await Client.over(nowhere, Version.V2_1);
 const request = encryptRequest('key-1', Buffer.from('the data'), {
-  cryptographicParameters: cryptographicParameters({ blockCipherMode: BlockCipherMode.GCM }),
+  cryptographicParameters: cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
+  }),
 });
 await client.validateRequest(request);
 console.log(await client.previewRequest(request));
@@ -501,5 +564,7 @@ RequestMessage
       UniqueIdentifier: key-1
       CryptographicParameters
         BlockCipherMode: GCM
+        RandomIV: true
+        TagLength: 16
       Data: (8 bytes, hidden)
 ```

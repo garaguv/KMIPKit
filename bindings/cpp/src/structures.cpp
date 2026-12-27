@@ -2,6 +2,7 @@
 #include "kmipkit/vendors/cosmian.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "kmipkit/errors.hpp"
 
 #include "kmipkit.h"
 
@@ -24,7 +25,7 @@ Item key_block(
     std::span<const std::uint8_t> material,
     std::optional<spec::CryptographicAlgorithm> algorithm,
     std::optional<std::int32_t> length) {
-    return detail::owned_item(
+    Item made = detail::owned_item(
         kmip_item_key_block(
             spec::to_raw(format),
             detail::address(material),
@@ -32,6 +33,11 @@ Item key_block(
             algorithm ? spec::to_raw(*algorithm) : 0u,
             length.value_or(0)),
         "the Key Block");
+    if (length == 0) {
+        // For C it is one not given.
+        made.add(Item::integer(Tag::CryptographicLength, 0));
+    }
+    return made;
 }
 
 Item symmetric_key(Item key_block_item) {
@@ -99,11 +105,23 @@ Item attribute_reference(Tag tag) {
         "the Attribute Reference");
 }
 
-Item custom_attribute_reference(std::string_view vendor, std::string_view name_value) {
+Item attribute_reference(VendorAttributeName name) {
     return Item::structure(
         Tag::AttributeReference,
-        {Item::text(Tag::VendorIdentification, std::string(vendor)),
-         Item::text(Tag::AttributeName, std::string(name_value))});
+        {Item::text(Tag::VendorIdentification, std::string(name.vendor_identification)),
+         Item::text(Tag::AttributeName, std::string(name.attribute_name))});
+}
+
+Item vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+    if (value.item.tag() != Tag::AttributeValue) {
+        throw InvalidArgumentError(
+            "an item that is the value of a vendor attribute has the tag Tag::AttributeValue");
+    }
+    return Item::structure(
+        Tag::Attribute,
+        {Item::text(Tag::VendorIdentification, std::string(name.vendor_identification)),
+         Item::text(Tag::AttributeName, std::string(name.attribute_name)),
+         std::move(value.item)});
 }
 
 Item unique_identifier(std::string_view value, Version version) {

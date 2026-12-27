@@ -667,6 +667,9 @@ struct Ground {
     other_identifier: servers::Server,
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
+    /// The one that posts to the listener of the program what cannot be read, or
+    /// what comes after the header of a balancer.
+    posting_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.
     identified: [servers::Server; 3],
@@ -697,6 +700,20 @@ impl Ground {
             server.state.lock().unwrap().identity(vendor, name, version);
             server
         });
+        // `<port> <what>` on a connection, and what `servers::post_to` gives back.
+        let asked = TcpListener::bind("127.0.0.1:0").unwrap();
+        let posting_port = asked.local_addr().unwrap().port();
+        let its = certificates.clone();
+        std::thread::spawn(move || {
+            for stream in asked.incoming() {
+                let mut stream = BufReader::new(stream.unwrap());
+                let mut line = String::new();
+                stream.read_line(&mut line).unwrap();
+                let (port, what) = line.trim_end().split_once(' ').unwrap();
+                let answers = servers::post_to(&its, port.parse().unwrap(), what);
+                stream.get_mut().write_all(answers.as_bytes()).unwrap();
+            }
+        });
         let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         fs::create_dir_all(&directory).unwrap();
         let write = |name: &str, contents: Vec<u8>| {
@@ -710,6 +727,12 @@ impl Ground {
             certificates.client.encrypted_key_pem(),
         );
         write("server.pem", certificates.server.certificate_pem());
+        let authority = &certificates.authority;
+        write("ca.crl", authority.revocation_list(&[], 7));
+        write(
+            "revoked.crl",
+            authority.revocation_list(&[&certificates.server], 7),
+        );
         write("server.key", certificates.server.key_pem());
         write(
             "server-encrypted.key",
@@ -722,6 +745,7 @@ impl Ground {
             unreadable_port,
             other_identifier,
             trickling_port,
+            posting_port,
             identified,
             certificates,
             directory,
@@ -772,6 +796,7 @@ impl Ground {
                 self.other_identifier.port.to_string(),
             )
             .env("KMIP_TEST_TRICKLING_PORT", self.trickling_port.to_string())
+            .env("KMIP_TEST_POSTING_PORT", self.posting_port.to_string())
             .env(
                 "KMIP_TEST_COSMIAN_PORT",
                 self.identified[0].port.to_string(),
@@ -790,6 +815,8 @@ impl Ground {
                     .join("../kmipkit/tests/profile-files/example-kms.yaml"),
             )
             .env("KMIP_TEST_CA", self.file("ca.pem"))
+            .env("KMIP_TEST_CRL", self.file("ca.crl"))
+            .env("KMIP_TEST_REVOKED_CRL", self.file("revoked.crl"))
             .env("KMIP_TEST_CERT", self.file("client.pem"))
             .env("KMIP_TEST_KEY", self.file("client.key"))
             .env("KMIP_TEST_SERVER_CERT", self.file("server.pem"))
@@ -865,13 +892,8 @@ impl Ground {
     /// Runs the listener of the examples, sends it a *Put* and a *Notify*
     /// as a server would, and gives what it printed.
     fn run_listener(&self) -> String {
-        // A port that is free now; the listener says the one it has.
-        let port = TcpListener::bind("127.0.0.1:0")
-            .and_then(|socket| socket.local_addr())
-            .unwrap()
-            .port();
         let mut listener = Command::new(self.example("listener"))
-            .env("KMIP_LISTEN", format!("127.0.0.1:{port}"))
+            .env("KMIP_LISTEN", "127.0.0.1:0")
             // The certificate of the tests that is for `localhost`.
             .env("KMIP_CERT", self.file("server.pem"))
             .env("KMIP_KEY", self.file("server.key"))
@@ -887,7 +909,13 @@ impl Ground {
             printed.push('\n');
             line
         };
-        assert!(next(&mut printed).starts_with("listening on "));
+        // The system gives it a port, which it says.
+        let first = next(&mut printed);
+        let port = first
+            .strip_prefix("listening on 127.0.0.1:0 (port ")
+            .and_then(|rest| rest.strip_suffix(')'))
+            .and_then(|port| port.parse().ok())
+            .unwrap_or_else(|| panic!("{first}"));
 
         // The server's side: this library's own client, which is what a
         // server that sends requests is for as long as it does.
@@ -974,19 +1002,24 @@ fn the_abi_works_from_a_c_program() {
 #[test]
 fn envelope_encryption_works_from_c() {
     let ground = Ground::new("c-envelope");
-    {
-        let mut state = ground.server.state.lock().unwrap();
-        (state.authenticates, state.unique_names) = (true, true);
-    }
+    ground.server.state.lock().unwrap().authenticates = true;
     let vectors = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/envelope/vectors");
+    let of_vectors = servers::serve_envelope_vectors(&ground.certificates);
     let printed = ground.run_test_program_with(
         "envelope",
-        &[("KMIP_TEST_VECTORS", vectors.display().to_string())],
+        &[
+            ("KMIP_TEST_VECTORS", vectors.display().to_string()),
+            ("KMIP_TEST_ENVELOPE_PORT", of_vectors.port.to_string()),
+        ],
     );
     assert_eq!(printed, "ok\n");
     let example = ground.run_example("envelope");
     assert!(
         example.contains("opened: ES91 2100 0418 4502 0005 1332"),
+        "{example}"
+    );
+    assert!(
+        example.contains("with suite 2: 29 bytes open too"),
         "{example}"
     );
     assert!(
@@ -1002,6 +1035,33 @@ fn envelope_encryption_works_from_c() {
             && example.contains("100 values sealed and opened with 2 calls to the KMS"),
         "{example}"
     );
+}
+
+/// The common tests that are here and not in the program of what they are of
+/// (`tests/c/common_cases.c`).
+#[test]
+fn the_common_tests_pass_from_c() {
+    let ground = Ground::new("c-common");
+    let server = servers::serve_signing_tokens(&ground.certificates);
+    let printed = ground.run_test_program_with(
+        "common_cases",
+        &[
+            ("KMIP_TEST_PORT", server.port.to_string()),
+            (
+                "KMIP_TEST_CASES",
+                root().join("tests/common/cases.txt").display().to_string(),
+            ),
+            (
+                "KMIP_TEST_JWT",
+                root().join("docs/jwt").display().to_string(),
+            ),
+            (
+                "KMIP_TEST_VENDOR",
+                root().join("vendors/example.yaml").display().to_string(),
+            ),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
 }
 
 /// Tokens signed from C (`tests/c/jws.c`) and by its example, which josekit
@@ -1189,7 +1249,13 @@ fn has_text(item: &kmipkit::ttlv::Ttlv, text: &str) -> bool {
 #[test]
 fn the_programs_run_and_print_what_the_guide_shows() {
     let ground = Ground::new("c-guide-run");
-    let guide = ground.run_test_program("guide");
+    let guide = ground.run_test_program_with(
+        "guide",
+        &[(
+            "KMIP_TEST_VENDOR",
+            root().join("vendors/example.yaml").display().to_string(),
+        )],
+    );
     assert_eq!(ground.stored(), 0, "guide.c left objects behind");
 
     let printed = |name: &str| {
@@ -1293,6 +1359,43 @@ fn the_parts_of_a_document_are_found() {
     assert_eq!(
         without_numbers("port 40312, 32 bytes, KMIP 2.1, pid 12345"),
         "port #, 32 bytes, KMIP 2.1, pid #"
+    );
+}
+
+/// The function that a program copies to read a secret of its configuration
+/// (`examples/config_secret.h`), from `tests/c/config_secret.c` and in its
+/// example.
+#[test]
+fn a_secret_of_the_configuration_is_read_from_c() {
+    let ground = Ground::new("c-config-secret");
+    let profile = [("KMIP_PROFILE", "Cosmian KMS 5.30.0".to_string())];
+    assert_eq!(
+        ground.run_example_with("config_secret", &profile),
+        "a password of 13 characters\nwithout the secret, the program would not start\n"
+    );
+    assert_eq!(ground.stored(), 0);
+    ground.server.state.lock().unwrap().repeats_names = true; // for "two"
+    assert_eq!(
+        ground.run_test_program("config_secret"),
+        "contraseña\n\
+         name=empty: it is empty\n\
+         name=binary: it is not text in UTF-8\n\
+         name=two: the KMS has 2 objects with that name\n\
+         name=none: the KMS has 0 objects with that name\n\
+         name=revoked: it was revoked or destroyed\n\
+         name=key: it is not a Secret Data\n"
+    );
+    ground.server.state.lock().unwrap().longest_page = 1;
+    let alone = [("KMIP_TEST_FIRST_ALONE", "1".to_string())];
+    assert_eq!(
+        ground.run_test_program_with("config_secret", &alone),
+        "name=two: the KMS has 2 objects with that name\n"
+    );
+    ground.server.state.lock().unwrap().garbles = vec![Tag::State];
+    let garbled = [("KMIP_TEST_GARBLED", "1".to_string())];
+    assert_eq!(
+        ground.run_test_program_with("config_secret", &garbled),
+        "name=good: its state cannot be read\n"
     );
 }
 

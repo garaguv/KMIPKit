@@ -42,10 +42,10 @@ import inspect
 import os
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import textwrap
+import types
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -397,12 +397,9 @@ def run_listener(certificates: Path) -> str:
     from kmipkit import Attributes, Client, Item, Options
     from kmipkit.constants import CryptographicAlgorithm, KeyFormatType, PutFunction, Tag, Version
 
-    with socket.socket() as free:
-        free.bind(("127.0.0.1", 0))
-        port = free.getsockname()[1]
     env = dict(
         os.environ,
-        KMIP_LISTEN=f"127.0.0.1:{port}",
+        KMIP_LISTEN="127.0.0.1:0",
         # The certificate of the tests that is for `localhost`.
         KMIP_CERT=str(certificates / "server.pem"),
         KMIP_KEY=str(certificates / "server.key"),
@@ -421,7 +418,9 @@ def run_listener(certificates: Path) -> str:
     printed = []
     try:
         printed.append(listener.stdout.readline())
-        assert printed[0].startswith("listening on "), printed
+        # The system gives it a port, which it says.
+        said = re.search(r"\(port (\d+)\)", printed[0])
+        assert said is not None, printed
         key = Item.structure(
             Tag.SYMMETRIC_KEY,
             Item.structure(
@@ -434,11 +433,11 @@ def run_listener(certificates: Path) -> str:
         )
         server = Options(
             host="localhost",
-            port=port,
+            port=int(said[1]),
             ca_file=certificates / "ca.pem",
             certificate_file=certificates / "client.pem",
             key_file=certificates / "client.key",
-            versions=[Version.V2_1],
+            version=Version.V2_1,
             timeout_ms=10_000,
         )
         with Client(server) as client:
@@ -483,6 +482,11 @@ def test_the_secret_to_copy_refuses_an_empty_one(
                 secret(client, identifier)
             # Other tests count what the server has.
             client.destroy(identifier)
+    # The first alone, and how many there are.
+    located = types.SimpleNamespace(unique_identifiers=["one"], located_items=2)
+    alone = types.SimpleNamespace(locate=lambda name: located)
+    with pytest.raises(LookupError, match="the KMS has 2 objects with that name"):
+        secret(alone, "name=two")
 
 
 def test_the_programs_run_and_print_what_the_guide_shows(tmp_path: Path) -> None:

@@ -33,12 +33,12 @@ Three rules:
 
 The numbers 1 to 15 are the kinds of error of the library, the same in
 every language ([error kinds](../diagnostics.md#error-kinds)
-says what to do about each). 100 and 101 are the header's own.
+says what to do about each). 100, 101 and 102 are the header's own.
 
 | Number | Status | What happened | Was anything sent? |
 |---|---|---|---|
 | 0 | `KMIP_STATUS_OK` | The call worked. | |
-| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No. |
+| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too. |
 | 2 | `KMIP_STATUS_CONNECTION` | The connection could not be opened, or was lost. | Perhaps. |
 | 3 | `KMIP_STATUS_TIMEOUT` | The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`). |
 | 4 | `KMIP_STATUS_TLS` | The TLS handshake failed. | No. |
@@ -52,7 +52,7 @@ says what to do about each). 100 and 101 are the header's own.
 | 12 | `KMIP_STATUS_HTTP` | The HTTPS request was not answered with a KMIP message. | Perhaps. |
 | 13 | `KMIP_STATUS_LISTENER_CLOSED` | `kmip_listener_accept` on a listener that was closed (`kmip_listener_close`, or `kmip_listener_free` from another thread), before or while it waited. Not a failure: the end of accepting. | No. |
 | 14 | `KMIP_STATUS_REFUSED` | The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
-| 15 | `KMIP_STATUS_INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
+| 15 | `KMIP_STATUS_INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | 100 | `KMIP_STATUS_INVALID_ARGUMENT` | The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing. | No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing. |
 | 101 | `KMIP_STATUS_INTERNAL` | A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](safety.md#what-a-program-can-make-the-library-do)). Or the system gave no thread for [a probe](probe.md). | Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`). |
 | 102 | `KMIP_STATUS_CANCELLED` | The program cancelled the request with `kmip_async_pool_cancel` ([pools](pools.md#cancelling-a-request)). No time ran out: that is `KMIP_STATUS_TIMEOUT`. From 1.4.0 on. | Perhaps; `kmip_error_nothing_was_sent` says if nothing of it had been sent. |
@@ -75,9 +75,10 @@ treat it as a failure about which nothing is known.
 | `kmip_error_origin` | Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`. | 0 |
 | `kmip_error_hint` | What may fix it. | Null. |
 | `kmip_error_detail` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is. | Null. |
-| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. | |
+| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](#every-status)). | |
 | `kmip_error_is_connection_failure` | Whether the connection is what failed, and connecting again may help. | |
 | `kmip_error_is_not_in_version` | Whether the request was refused because it uses something the KMIP version of the connection does not have. | |
+| `kmip_error_closed_here` | Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on. | |
 | `kmip_error_result_status` | The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)... | 0 |
 | `kmip_error_result_reason` | Its *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`... | 0 |
 | `kmip_error_result_message` | Its *Result Message*: the server's own words. | Null. |
@@ -153,12 +154,13 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 | `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries. |
 | `unreadable_attributes` | The answer has attributes that are not as KMIP defines them. | Their tags. |
 | `server_versions` | The server has no version of KMIP in common with the client. | Those it offered: `"1.4"`. |
-| `waited_ms` | Every connection of the pool was in use. | How long the call waited, in whole milliseconds: what is less than one is left out. |
+| `waited_ms` | Every connection of the pool was in use. | How long the call waited, in whole milliseconds: 0 if it was less than one. |
 | `item_name`, `kmip_version` | The version of KMIP of the connection lacks something of the request. | What it lacks, and that version: `"2.1"`. Alone, `kmip_version` is one this library does not support. |
 | `item_name`, `product`, `product_version` | The version of the vendor's product lacks something of the request. | What it lacks, and the product. |
 | `product`, `product_version`, `product_versions` | There is no profile for that product, or for that version. | What was asked for, and the versions the profile knows. |
 | `tag`, `parent_tag`, `expected_tag`, `expected_type`, `found_type` | A message is not as KMIP defines it. | The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected. |
 | `missing`, `unexpected` | A field of a structure is not there, or is there and should not be. | `missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure. |
+| `setting` | A setting of TLS cannot be used. | Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](../tls-recipes.md#which-setting-is-wrong)). From 1.5.0 on. |
 | `ttlv_problem`, `ttlv_offset`, `ttlv_value` | The TTLV is wrong. | What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have. |
 | `item_path` | The JSON or XML is wrong. | Where: `"ResponseMessage/BatchItem/Operation"`. |
 | `problem` | A value of an item, a JSON or XML document, or a profile is wrong. | What is wrong, without where. |

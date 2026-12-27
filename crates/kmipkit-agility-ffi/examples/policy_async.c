@@ -152,7 +152,8 @@ static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard
             char *none = NULL;
             kmip_error *failure = NULL;
             kmip_status retired =
-                kmip_async_retire(pool, left[index], reason, 0, on_retired, answer, &failure);
+                kmip_async_retire(pool, &(kmip_id){.text = left[index]}, reason, 0, on_retired,
+                                  answer, &failure);
             retired = wait_for(answer, retired, &none, &failure);
             if (retired != KMIP_STATUS_OK) {
                 common_print_error(retired, failure);

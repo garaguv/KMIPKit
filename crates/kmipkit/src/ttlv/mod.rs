@@ -32,6 +32,7 @@ mod decode;
 mod encode;
 
 use std::fmt;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub use decode::{DecodeError, DecodeErrorKind, Limits, decode, decode_with, message_length};
 pub(crate) use encode::encode_within;
@@ -92,6 +93,20 @@ impl Ttlv {
     pub fn children_with(&self, tag: impl Into<TagId>) -> impl Iterator<Item = &Ttlv> {
         let tag = tag.into();
         self.children().iter().filter(move |c| c.tag == tag)
+    }
+
+    /// The first item with the given tag: this one, or one inside it at any
+    /// depth, in the order they are written.
+    pub fn find(&self, tag: impl Into<TagId>) -> Option<&Ttlv> {
+        let tag = tag.into();
+        let mut left = vec![self];
+        while let Some(item) = left.pop() {
+            if item.tag == tag {
+                return Some(item);
+            }
+            left.extend(item.children().iter().rev());
+        }
+        None
     }
 }
 
@@ -167,6 +182,63 @@ impl Drop for Value {
     }
 }
 
+impl From<&str> for Value {
+    fn from(text: &str) -> Value {
+        Value::TextString(text.into())
+    }
+}
+
+impl From<String> for Value {
+    fn from(text: String) -> Value {
+        Value::TextString(text)
+    }
+}
+
+/// An Integer.
+impl From<i32> for Value {
+    fn from(number: i32) -> Value {
+        Value::Integer(number)
+    }
+}
+
+/// A Long Integer.
+impl From<i64> for Value {
+    fn from(number: i64) -> Value {
+        Value::LongInteger(number)
+    }
+}
+
+impl From<bool> for Value {
+    fn from(value: bool) -> Value {
+        Value::Boolean(value)
+    }
+}
+
+impl From<&[u8]> for Value {
+    fn from(bytes: &[u8]) -> Value {
+        Value::ByteString(bytes.into())
+    }
+}
+
+impl From<Vec<u8>> for Value {
+    fn from(bytes: Vec<u8>) -> Value {
+        Value::ByteString(bytes)
+    }
+}
+
+/// A Date Time, of whole seconds: the last one before that instant.
+impl From<SystemTime> for Value {
+    fn from(time: SystemTime) -> Value {
+        Value::DateTime(match time.duration_since(UNIX_EPOCH) {
+            Ok(after) => after.as_secs() as i64,
+            Err(before) => {
+                let before = before.duration();
+                -(before.as_secs() as i64) - i64::from(before.subsec_nanos() > 0)
+            }
+        })
+    }
+}
+
 impl Value {
     /// The KMIP item type of this value.
     pub fn item_type(&self) -> ItemType {
@@ -200,6 +272,11 @@ pub struct TagId(u32);
 impl TagId {
     /// The largest value that fits in the 3-byte tag field.
     const MAX: u32 = 0x00FF_FFFF;
+
+    /// No tag of any message: marks, in an item of `kmipkit_c`, what its
+    /// structure refused.
+    #[doc(hidden)]
+    pub const REFUSED: TagId = TagId(0);
 
     /// A tag from its numeric value. Fails if the value does not fit in three
     /// bytes or is in a range the specification marks as unused.

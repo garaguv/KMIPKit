@@ -25,6 +25,7 @@ import io.github.kmipkit.Encoding;
 import io.github.kmipkit.GetAttributesRequest;
 import io.github.kmipkit.GetRequest;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.LocateRequest;
@@ -53,6 +54,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -83,7 +85,7 @@ final class Steps {
      * @param checks what each signature is
      * @param jsonText the JSON as the library wrote it, or null
      */
-    record Done(String key, Map<?, ?> json, Encrypted encrypted, List<KeySignature> signatures,
+    record Done(Id key, Map<?, ?> json, Encrypted encrypted, List<KeySignature> signatures,
             List<SignatureCheck> checks, String jsonText) {}
 
     /**
@@ -102,6 +104,9 @@ final class Steps {
         }
 
         static Sender of(AsyncPool pool) {
+            if (pool.isClosed()) {
+                throw new IllegalStateException("the asynchronous pool is closed");
+            }
             return new Sender(pool.version().number(), request -> pool.sendRaw(request), pool::batch, Batch::sendAsync);
         }
 
@@ -113,9 +118,10 @@ final class Steps {
 
     /**
      * What a task over a pool gives. To cancel it asks the task to stop, and
-     * does not end it by itself: a request on its way is waited for, since its
-     * answer may name a new key, and no other is sent. It then fails with a
-     * {@link CancellationException}, unless there is something to give.
+     * does not end it by itself: no other request is sent, and the one on its
+     * way is cancelled, or waited for in a task that makes an object, since its
+     * answer may name it. It then fails with a {@link CancellationException},
+     * unless there is something to give.
      */
     static final class Stoppable<T> extends CompletableFuture<T> {
         private final Runnable stop;
@@ -248,7 +254,7 @@ final class Steps {
 
     /** A task in progress: one request after the other, on the thread that has the answer of the last. */
     private static final class Task {
-        final Stoppable<Done> ended = new Stoppable<>(() -> this.cancelled = true);
+        final Stoppable<Done> ended = new Stoppable<>(this::cancel);
         private final MemorySegment steps;
         private final Sender sender;
         private final boolean makes;
@@ -260,12 +266,29 @@ final class Steps {
         private volatile boolean over;
         /** Set by whoever cancels {@code ended}: looked at before each request. */
         private volatile boolean cancelled;
+        /** The last request, as the pool gave it: to cancel it reaches the library. */
+        private volatile CompletableFuture<?> request = CompletableFuture.completedFuture(null);
 
         Task(MemorySegment steps, Sender sender, boolean makes, Runnable last) {
             this.steps = steps;
             this.sender = sender;
             this.makes = makes;
             this.last = last;
+        }
+
+        private void cancel() {
+            cancelled = true;
+            if (!makes) {
+                request.cancel(true);
+            }
+        }
+
+        private void sent(CompletableFuture<?> given) {
+            request = given;
+            // Cancelled between the look at it and here.
+            if (cancelled) {
+                cancel();
+            }
         }
 
         /** Goes on until an answer has to be waited for, or the end. */
@@ -280,7 +303,7 @@ final class Steps {
                                 end(done(step), null);
                                 return;
                             }
-                            told = (cancelled ? stopped() : answers(step, sender)).thenAccept(this::tell);
+                            told = (cancelled ? stopped() : answers(step, sender, this::sent)).thenAccept(this::tell);
                         } finally {
                             Native.run(Native.STEP_FREE, step);
                         }
@@ -374,16 +397,20 @@ final class Steps {
 
     /**
      * Sends the request of {@code step}, or all in one message if there are
-     * several: their answers, or one that is what was thrown. The step can be
-     * freed once this returns.
+     * several: their answers, or one that is what was thrown. {@code sent} is
+     * told what the sender gave. The step can be freed once this returns.
      */
-    private static CompletableFuture<List<Answer>> answers(MemorySegment step, Sender sender) {
+    private static CompletableFuture<List<Answer>> answers(
+            MemorySegment step, Sender sender, Consumer<CompletableFuture<?>> sent) {
         CompletableFuture<List<Answer>> answers;
         try {
-            answers = next(step).equals(MemorySegment.NULL) && !ephemeral(step)
-                ? sender.send().apply(request(step))
-                    .thenApply(answer -> List.of(new Answer(answer.encode(Encoding.TTLV), null)))
-                : together(step, sender);
+            if (next(step).equals(MemorySegment.NULL) && !ephemeral(step)) {
+                CompletableFuture<Item> request = sender.send().apply(request(step));
+                answers = request.thenApply(answer -> List.of(new Answer(answer.encode(Encoding.TTLV), null)));
+                sent.accept(request);
+            } else {
+                answers = together(step, sender, sent);
+            }
         } catch (RuntimeException | Error why) {
             answers = CompletableFuture.failedFuture(why);
         }
@@ -391,7 +418,8 @@ final class Steps {
     }
 
     /** Sends {@code step} and those that follow it in one message: of each, its payload or its failure. */
-    static CompletableFuture<List<Answer>> together(MemorySegment step, Sender sender) {
+    static CompletableFuture<List<Answer>> together(
+            MemorySegment step, Sender sender, Consumer<CompletableFuture<?>> sent) {
         Batch batch = sender.batch().get();
         try {
             List<Receipt<?>> receipts = new ArrayList<>();
@@ -407,8 +435,11 @@ final class Steps {
                     batch.ephemeral(receipt);
                 }
             }
-            return sender.together().apply(batch).thenApply(results -> payloads(results, receipts))
-                .whenComplete((answers, why) -> batch.close());
+            CompletableFuture<BatchResults> request = sender.together().apply(batch);
+            CompletableFuture<List<Answer>> answers = request.thenApply(results -> payloads(results, receipts))
+                .whenComplete((given, why) -> batch.close());
+            sent.accept(request);
+            return answers;
         } catch (RuntimeException | Error why) {
             batch.close();
             throw why;
@@ -518,39 +549,39 @@ final class Steps {
         }
     }
 
-    /** A structure of {@code layout}, with its size and the text {@code first}. */
-    private static MemorySegment sized(Arena arena, StructLayout layout, String name, String first) {
+    /** A structure of {@code layout}, with its size. */
+    private static MemorySegment sized(Arena arena, StructLayout layout) {
         MemorySegment made = arena.allocate(layout);
         made.set(JAVA_LONG, 0, layout.byteSize());
-        made.set(ADDRESS, Native.offset(layout, name), Native.c(arena, first));
         return made;
     }
 
     static MemorySegment c(Arena arena, Encrypted data) {
         StructLayout layout = Native.ENCRYPTED;
-        MemorySegment made = sized(arena, layout, "unique_identifier", data.uniqueIdentifier());
+        MemorySegment made = sized(arena, layout);
+        Native.id(arena, made, layout, "unique_identifier", data.uniqueIdentifier(), data.reference());
         put(arena, made, layout, "data", data.data());
         put(arena, made, layout, "iv_counter_nonce", data.ivCounterNonce());
         put(arena, made, layout, "authenticated_encryption_tag", data.authenticatedEncryptionTag());
         put(arena, made, layout, "authenticated_encryption_additional_data",
             data.authenticatedEncryptionAdditionalData());
         put(arena, made, layout, "cryptographic_parameters", data.cryptographicParameters());
-        Native.kind(made, layout, "identifier_kind", data.reference());
         return made;
     }
 
     static MemorySegment c(Arena arena, SignWith key) {
-        MemorySegment made = sized(arena, Native.SIGN_WITH, "recipe", key.recipe());
+        MemorySegment made = sized(arena, Native.SIGN_WITH);
+        made.set(ADDRESS, Native.offset(Native.SIGN_WITH, "recipe"), Native.c(arena, key.recipe()));
         made.set(ADDRESS, Native.offset(Native.SIGN_WITH, "name"), Native.c(arena, key.name()));
         put(arena, made, Native.SIGN_WITH, "cryptographic_parameters", key.cryptographicParameters());
         return made;
     }
 
     static MemorySegment c(Arena arena, KeySignature signature) {
-        MemorySegment made = sized(arena, Native.SIGNATURE, "public_key", signature.publicKey());
+        MemorySegment made = sized(arena, Native.SIGNATURE);
+        Native.id(arena, made, Native.SIGNATURE, "public_key", signature.publicKey(), signature.reference());
         put(arena, made, Native.SIGNATURE, "signature", signature.signature());
         put(arena, made, Native.SIGNATURE, "cryptographic_parameters", signature.cryptographicParameters());
-        Native.kind(made, Native.SIGNATURE, "public_key_kind", signature.reference());
         return made;
     }
 
@@ -588,7 +619,7 @@ final class Steps {
                 Native.text(step.get(ADDRESS, at("check_whys", index)))));
         }
         MemorySegment encrypted = step.get(ADDRESS, Native.offset(Native.STEP, "encrypted"));
-        return new Done(text(step, "unique_identifier"), json == null ? null : (Map<?, ?>) Json.read(json),
+        return new Done(Native.id(step, Native.STEP, "unique_identifier"), json == null ? null : (Map<?, ?>) Json.read(json),
             encrypted.equals(MemorySegment.NULL) ? null
                 : encrypted(Native.at(encrypted, Native.ENCRYPTED.byteSize())),
             signatures.size() == 2 ? List.copyOf(signatures) : null, List.copyOf(checks), json);
@@ -596,17 +627,19 @@ final class Steps {
 
     private static Encrypted encrypted(MemorySegment data) {
         StructLayout layout = Native.ENCRYPTED;
-        return new Encrypted(Native.text(data.get(ADDRESS, Native.offset(layout, "unique_identifier"))),
+        Id key = Native.id(data, layout, "unique_identifier");
+        return new Encrypted(key.text(),
             bytes(data, layout, "data"), bytes(data, layout, "iv_counter_nonce"),
             bytes(data, layout, "authenticated_encryption_tag"),
             bytes(data, layout, "authenticated_encryption_additional_data"), parameters(data, layout),
-            Native.reference(data, layout, "identifier_kind"));
+            key.kind() == IdKind.REFERENCE);
     }
 
     private static KeySignature signature(MemorySegment signature) {
-        return new KeySignature(Native.text(signature.get(ADDRESS, Native.offset(Native.SIGNATURE, "public_key"))),
+        Id key = Native.id(signature, Native.SIGNATURE, "public_key");
+        return new KeySignature(key.text(),
             bytes(signature, Native.SIGNATURE, "signature"), parameters(signature, Native.SIGNATURE),
-            Native.reference(signature, Native.SIGNATURE, "public_key_kind"));
+            key.kind() == IdKind.REFERENCE);
     }
 
     private static Item parameters(MemorySegment structure, StructLayout layout) {
@@ -642,8 +675,7 @@ final class Steps {
      */
     static Request<?> request(MemorySegment step) {
         int operation = step.get(JAVA_INT, Native.offset(Native.STEP, "operation"));
-        String named = text(step, "unique_identifier");
-        Id key = named == null ? null : Native.isReference(step) ? Id.reference(named) : Id.of(named);
+        Id key = Native.id(step, Native.STEP, "unique_identifier");
         Integer offset = step.get(JAVA_BOOLEAN, Native.offset(Native.STEP, "has_offset"))
             ? step.get(JAVA_INT, Native.offset(Native.STEP, "offset")) : null;
         List<Item> items = items(step, "items");

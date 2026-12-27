@@ -20,17 +20,8 @@ connection, and goes on to answer: a program hardly ever sends it itself.
 
 ## Basic example
 
-Swap roles on an open connection so the server can send *Put* or *Notify* requests:
-
-```cpp
-kmipkit::SetEndpointRoleRequest req{};
-req.endpoint_role = kmipkit::spec::EndpointRole::Server;
-auto res = client.set_endpoint_role(req);
-```
-
-## Advanced example
-
-Swap roles and immediately handle incoming server-to-client operations with `client.serve(handler)`:
+Swap roles and answer what the server sends, with `client.serve(handler)`. It
+sends *Set Endpoint Role* itself:
 
 ```cpp
 kmipkit::Handler handler{};
@@ -40,6 +31,18 @@ handler.on_notify = [](const kmipkit::NotifyRequest& note) {
 
 auto end = client.serve(handler);
 (void)end;
+```
+
+## Advanced example
+
+The request alone is for a program that then reads and answers the messages of
+the server by itself. After it, nothing in `client` answers them, and
+`client.serve` must not follow:
+
+```cpp
+kmipkit::SetEndpointRoleRequest req{};
+req.endpoint_role = kmipkit::spec::EndpointRole::Server;
+auto res = client.set_endpoint_role(req);
 ```
 
 <!-- generated: reference -->

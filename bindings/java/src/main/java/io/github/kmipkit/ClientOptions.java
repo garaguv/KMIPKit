@@ -38,6 +38,7 @@ public final class ClientOptions {
     private static final long HOST = offset("host");
     private static final long PORT = offset("port");
     private static final long CA_FILE = offset("ca_file");
+    private static final long CA_FILES = offset("ca_files");
     private static final long CA_PEM = offset("ca_pem");
     private static final long CERTIFICATE_FILE = offset("certificate_file");
     private static final long KEY_FILE = offset("key_file");
@@ -50,12 +51,16 @@ public final class ClientOptions {
     private static final long CIPHER_LIST = offset("cipher_list");
     private static final long CIPHER_SUITES = offset("cipher_suites");
     private static final long GROUPS = offset("groups");
+    private static final long SIGNATURE_ALGORITHMS = offset("signature_algorithms");
+    private static final long CRL_FILE = offset("crl_file");
+    private static final long CRL_PEM = offset("crl_pem");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
     private static final long MAXIMUM_TLS = offset("maximum_tls_version");
     private static final long HTTPS = offset("https");
     private static final long HTTPS_PATH = offset("https_path");
     private static final long ENCODING = offset("encoding");
     private static final long VERSIONS = offset("versions");
+    private static final long VERSION = offset("version");
     private static final long TIMEOUT = offset("timeout_ms");
     private static final long CONNECT_TIMEOUT = offset("connect_timeout_ms");
     private static final long MAX_MESSAGE_SIZE = offset("max_message_size");
@@ -96,8 +101,9 @@ public final class ClientOptions {
     }
 
     private String host;
-    private int port;
+    private Integer port;
     private Path caFile;
+    private List<Path> caFiles = List.of();
     private byte[] caPem;
     private Path certificateFile;
     private Path keyFile;
@@ -111,12 +117,16 @@ public final class ClientOptions {
     private String cipherList;
     private String cipherSuites;
     private String groups;
+    private String signatureAlgorithms;
+    private Path crlFile;
+    private byte[] crlPem;
     private TlsVersion minimumTlsVersion;
     private TlsVersion maximumTlsVersion;
     private boolean https;
     private String httpsPath;
     private Encoding encoding;
     private List<KmipVersion> versions = List.of();
+    private KmipVersion version;
     private Duration timeout;
     private Duration connectTimeout;
     private Duration exchangeTimeout;
@@ -153,7 +163,7 @@ public final class ClientOptions {
 
     /**
      * The server. Required: a name, an IPv4 address or an IPv6 address
-     * without brackets, never with a port ({@link #port(int)}).
+     * without brackets, never with a port ({@link #port(Integer)}).
      *
      * @param host a host name or an address
      * @return these options
@@ -164,13 +174,14 @@ public final class ClientOptions {
     }
 
     /**
-     * Its port. Default: 5696.
+     * Its port. Null, the default: 5696.
      *
      * @param port the port
      * @return these options
+     * @throws IllegalArgumentException if it is 0, or no port
      */
-    public ClientOptions port(int port) {
-        if (port < 0 || port > 65535) {
+    public ClientOptions port(Integer port) {
+        if (port != null && (port <= 0 || port > 65535)) {
             throw new IllegalArgumentException("not a port: " + port);
         }
         this.port = port;
@@ -185,6 +196,18 @@ public final class ClientOptions {
      */
     public ClientOptions caFile(Path file) {
         this.caFile = file;
+        return this;
+    }
+
+    /**
+     * More files like {@link #caFile}: those of all of them are trusted. It
+     * needs {@code kmipkit_c} 1.5.0.
+     *
+     * @param files the files
+     * @return these options
+     */
+    public ClientOptions caFiles(Path... files) {
+        this.caFiles = List.of(files);
         return this;
     }
 
@@ -334,6 +357,77 @@ public final class ClientOptions {
     }
 
     /**
+     * The signature algorithms of the TLS handshake, in order of preference,
+     * by the names OpenSSL gives them:
+     * {@code "ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"}. They are those
+     * the server may sign with, and those this client signs with if it has a
+     * certificate; TLS announces them for the signatures of the certificates
+     * too. Default: OpenSSL's list. {@code mldsa87} and its like need OpenSSL
+     * 3.5 or later; a name this OpenSSL does not have fails with
+     * {@link ErrorKind#CONFIGURATION} when connecting, and the message says
+     * which. From 1.5.0 on.
+     *
+     * @param algorithms the names, separated by colons
+     * @return these options
+     */
+    public ClientOptions signatureAlgorithms(String algorithms) {
+        this.signatureAlgorithms = algorithms;
+        return this;
+    }
+
+    /**
+     * A PEM file with the certificate revocation lists (CRL) that say whether
+     * the server's certificate, or one of its chain, was revoked: one of each
+     * authority of the chain, the root's included, one after another.
+     * Default: nothing is checked. With a file, a certificate that was revoked
+     * does not connect, and neither does one whose authority has no list in it, or
+     * one out of date or signed by somebody else. The file is read again for
+     * each connection that is opened; the library never downloads a list. With
+     * {@link #insecureSkipVerification} nothing is checked. From 1.5.0 on.
+     *
+     * @param pem the file
+     * @return these options
+     */
+    public ClientOptions crlFile(Path pem) {
+        this.crlFile = pem;
+        return this;
+    }
+
+    /**
+     * The same as {@link #crlFile}, in memory: one list or several, one after
+     * another. With both, the lists of both count. They are those of the client,
+     * or of the pool, for as long as it lives: with new ones the program makes
+     * another. From 1.5.0 on.
+     *
+     * @param pem the lists, in PEM; copied
+     * @return these options
+     */
+    public ClientOptions crlPem(byte[] pem) {
+        this.crlPem = pem == null ? null : pem.clone();
+        return this;
+    }
+
+    /**
+     * Checks the settings of TLS without connecting: it reads the files and
+     * gives everything to OpenSSL, as {@link Client#connect} would, and keeps
+     * nothing. Nothing is sent and no name is looked up: the host is not
+     * needed. Whether the server accepts them only connecting says. A private key
+     * that OpenSSL reads from a device, with a provider of its own, is asked
+     * for: its module is loaded, and may log in. From 1.5.0 on.
+     *
+     * @throws KmipException of kind {@link ErrorKind#CONFIGURATION} if one cannot
+     *     be used: {@link ErrorValues#setting} of its {@link KmipException#values}
+     *     says which
+     */
+    public void checkTls() {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            MemorySegment options = fill(marshal, MemorySegment.NULL, MemorySegment.NULL);
+            KmipException.check(Native.kmip_options_check_tls(options, error), error);
+        }
+    }
+
+    /**
      * The oldest version of TLS accepted. Default: TLS 1.2.
      *
      * @param version the version
@@ -370,8 +464,8 @@ public final class ClientOptions {
     }
 
     /**
-     * The path of the HTTPS requests. Default: {@code /kmip}. Used only with
-     * {@link #https(boolean) https(true)}: it does not turn HTTPS on.
+     * The path of the HTTPS requests. Default: {@code /kmip}. It turns
+     * HTTPS on by itself.
      *
      * @param path the path
      * @return these options
@@ -393,14 +487,28 @@ public final class ClientOptions {
     }
 
     /**
-     * The versions of KMIP to accept. One: that one, without asking the
-     * server. None (the default): the one the server prefers.
+     * The versions of KMIP to agree on with the server, which is asked which
+     * of them it has, also if there is one. None (the default): every one of
+     * the library. {@link #version} asks nothing.
      *
      * @param versions the versions
      * @return these options
      */
     public ClientOptions versions(KmipVersion... versions) {
         this.versions = List.of(versions);
+        return this;
+    }
+
+    /**
+     * The version of KMIP to speak, without asking the server whether it has
+     * it: one that does not refuses the first request. {@link #versions} does
+     * nothing then. Null, the default: one is agreed on. From 1.5.0 on.
+     *
+     * @param version the version
+     * @return these options
+     */
+    public ClientOptions version(KmipVersion version) {
+        this.version = version;
         return this;
     }
 
@@ -487,8 +595,7 @@ public final class ClientOptions {
     /**
      * How long a pool makes a caller wait for a connection. A negative
      * duration waits for ever; null: the default (for ever). Zero does not
-     * wait: it is sent as 1 ms, the shortest the C ABI can say (its 0 is the
-     * default).
+     * wait.
      *
      * @param wait the time
      * @return these options
@@ -810,8 +917,7 @@ public final class ClientOptions {
     /**
      * Fields of the header of every request, such as the <em>Maximum Response
      * Size</em>, but of those that agree on the version. A call or a batch
-     * may say others. Null, the default: none. From 1.4.0 on; an older native
-     * library refuses them.
+     * may say others. Null, the default: none. From 1.4.0 on.
      *
      * @param fields the fields, or null
      * @return these options
@@ -949,11 +1055,16 @@ public final class ClientOptions {
         if (host == null) {
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "the options do not name the host");
         }
+        return fill(marshal, traceUser, hookUser);
+    }
+
+    private MemorySegment fill(Marshal marshal, MemorySegment traceUser, MemorySegment hookUser) {
         MemorySegment o = marshal.allocate(Structs.KMIP_OPTIONS);
         o.set(JAVA_LONG, SIZE, Structs.KMIP_OPTIONS.byteSize());
         o.set(ADDRESS, HOST, marshal.cText(host, "ClientOptions.host"));
-        o.set(JAVA_SHORT, PORT, (short) port);
+        o.set(JAVA_SHORT, PORT, port == null ? 0 : port.shortValue());
         o.set(ADDRESS, CA_FILE, marshal.cText(path(caFile), "ClientOptions.caFile"));
+        marshal.texts(o, CA_FILES, caFiles.stream().map(Path::toString).toList(), "ClientOptions.caFiles");
         marshal.bytes(o, CA_PEM, caPem);
         o.set(ADDRESS, CERTIFICATE_FILE, marshal.cText(path(certificateFile), "ClientOptions.certificateFile"));
         o.set(ADDRESS, KEY_FILE, marshal.cText(path(keyFile), "ClientOptions.keyFile"));
@@ -966,18 +1077,19 @@ public final class ClientOptions {
         o.set(JAVA_BOOLEAN, INSECURE, insecureSkipVerification);
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ClientOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ClientOptions.cipherSuites"));
-        if (groups != null || requestHook != null) {
-            Library.requireRequestHook();
-        }
-        if (!credentials.isEmpty()) {
-            Library.requireCredentials();
-        }
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
+        o.set(ADDRESS, SIGNATURE_ALGORITHMS,
+            marshal.cText(signatureAlgorithms, "ClientOptions.signatureAlgorithms"));
+        o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ClientOptions.crlFile"));
+        marshal.bytes(o, CRL_PEM, crlPem);
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         o.set(JAVA_INT, MAXIMUM_TLS, maximumTlsVersion == null ? 0 : maximumTlsVersion.number());
         o.set(JAVA_BOOLEAN, HTTPS, https);
         o.set(ADDRESS, HTTPS_PATH, marshal.cText(httpsPath, "ClientOptions.httpsPath"));
         o.set(JAVA_INT, ENCODING, encoding == null ? 0 : encoding.number());
+        if (version != null) {
+            o.set(JAVA_INT, VERSION, version.number());
+        }
         if (!versions.isEmpty()) {
             marshal.integers(o, VERSIONS, versions.stream().map(KmipVersion::number).toList());
         }
@@ -986,7 +1098,8 @@ public final class ClientOptions {
         o.set(JAVA_LONG, EXCHANGE_TIMEOUT, millis(exchangeTimeout));
         o.set(JAVA_LONG, MAX_MESSAGE_SIZE, maxMessageSize);
         o.set(JAVA_LONG, MAX_DEPTH, maxDepth);
-        o.set(JAVA_LONG, POOL_WAIT, millis(poolWait));
+        // KMIP_NO_WAIT
+        o.set(JAVA_LONG, POOL_WAIT, poolWait != null && poolWait.isZero() ? Long.MIN_VALUE : millis(poolWait));
         o.set(ADDRESS, USERNAME, marshal.cText(username, "ClientOptions.username"));
         o.set(ADDRESS, PASSWORD, marshal.cText(password, "ClientOptions.password"));
         if (!credentials.isEmpty()) {
@@ -1039,8 +1152,9 @@ public final class ClientOptions {
     public String toString() {
         return Show.structure("ClientOptions",
             "host", host,
-            "port", port == 0 ? null : port,
+            "port", port,
             "caFile", caFile,
+            "caFiles", caFiles.isEmpty() ? null : caFiles,
             "caPem", caPem,
             "certificateFile", certificateFile,
             "keyFile", keyFile,
@@ -1053,12 +1167,16 @@ public final class ClientOptions {
             "cipherList", cipherList,
             "cipherSuites", cipherSuites,
             "groups", groups,
+            "signatureAlgorithms", signatureAlgorithms,
+            "crlFile", crlFile,
+            "crlPem", crlPem,
             "minimumTlsVersion", minimumTlsVersion,
             "maximumTlsVersion", maximumTlsVersion,
             "https", https ? true : null,
             "httpsPath", httpsPath,
             "encoding", encoding,
             "versions", versions.isEmpty() ? null : versions,
+            "version", version,
             "timeout", timeout,
             "connectTimeout", connectTimeout,
             "exchangeTimeout", exchangeTimeout,

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -16,6 +17,8 @@ namespace kmipkit::agility::detail {
 // What the library's answers say, in the types of this package. A word or a number it does not
 // know is `Other` or `Unknown`, and a key of JSON it does not know is passed over.
 
+/// The identifier `name` of an object, of the kind next to it; none for null.
+std::optional<Id> id_in(const Json& json, const std::string& name);
 SignatureCheck signature_check_of(std::uint32_t number, const char* why);
 std::vector<RotationProblem> problems_of(const Json& json);
 Rotated rotated_of(const Json& json);

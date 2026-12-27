@@ -25,6 +25,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         _hook = hook;
         _pool = pool;
         _transport = transport;
+        Version = KmipVersionExtensions.FromNumber(Native.kmip_client_version(handle));
         _lock = new HandleLock(handle, Free, "client", oneAtATime: true);
     }
 
@@ -43,7 +44,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         new(handle, new Registration(null), new Registration(null), pool);
 
     /// <summary>
-    /// Connects to a KMIP server: performs the TLS handshake and, unless a single version is configured,
+    /// Connects to a KMIP server: performs the TLS handshake and, unless <see cref="ClientOptions.Version"/> says it,
     /// negotiates the KMIP protocol version.
     /// </summary>
     public static unsafe Client Connect(ClientOptions options)
@@ -85,12 +86,13 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             cTransport->User = given.User;
             cTransport->Exchange = Upcalls.TransportExchangePtr;
             cTransport->Close = Upcalls.TransportClosePtr;
-            cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
-            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
-                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
+            cTransport->Encoding = (uint)transport.Encoding;
+            cTransport->TlsDetails = Upcalls.TransportTlsDetailsPtr;
             cTransport->LimitNextExchange = Upcalls.TransportLimitPtr;
-            if (transport is IResponder)
+            if (transport is IResponder responder)
             {
+                cTransport->MaxMessageSize = responder.MaxMessageSize;
+                cTransport->MaxDepth = responder.MaxDepth;
                 cTransport->Receive = Upcalls.TransportReceivePtr;
                 cTransport->Reply = Upcalls.TransportReplyPtr;
             }
@@ -123,8 +125,8 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// <summary>Whether this client has been disposed.</summary>
     public bool IsClosed => _lock.IsClosed;
 
-    /// <summary>The KMIP protocol version negotiated for this connection.</summary>
-    public KmipVersion Version => _lock.Use(h => KmipVersionExtensions.FromNumber(Native.kmip_client_version(h)));
+    /// <summary>The KMIP protocol version of this client, also after it is closed.</summary>
+    public KmipVersion Version { get; }
 
     /// <summary>
     /// What TLS agreed on for the connection this client has open. Over HTTPS, that of the last connection opened;
@@ -185,23 +187,24 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     }
 
     /// <summary>
-    /// Asks for an operation of a vendor, one KMIP does not define, and returns the payload of the response as the
-    /// server sent it: a <em>Response Payload</em> item with its fields.
+    /// Asks for an operation by its number, with a payload the program writes itself, and returns the payload of the
+    /// response as the server sent it: a <em>Response Payload</em> item with its fields. The operation is one of a vendor,
+    /// which KMIP does not define, or, from 1.5.0 on, one of KMIP: for a field that its own request does not have.
     /// </summary>
     /// <remarks>
     /// It is a call as any other: the version, the credentials and the header of the connection, with what
-    /// <paramref name="call"/> says, its errors, its trace. The library cannot know what the operation does, so the
-    /// request is only sent again (<see cref="ClientOptions.Retry"/>) if nothing of it had been sent. An operation of
-    /// KMIP is not asked for here but with its own request or <see cref="SendRaw"/>: another number fails with
-    /// <see cref="ErrorKind.InvalidRequest"/>, and nothing is sent. From 1.4.0 on.
+    /// <paramref name="call"/> says, its errors, its trace. The fields are sent as given: the library checks none of
+    /// them. An operation of KMIP is sent again (<see cref="ClientOptions.Retry"/>), and its answer compared with the
+    /// object it named (<see cref="IdentifierCheck"/>), as its own request is. The library cannot know what one of a
+    /// vendor does, so that is only sent again if nothing of it had been sent. A number of neither, or an operation the
+    /// version of the connection does not have, fails with <see cref="ErrorKind.InvalidRequest"/>, and nothing is sent.
+    /// From 1.4.0 on.
     /// </remarks>
-    /// <param name="operation">Its number, 0x80000000 to 0x8FFFFFFF.</param>
+    /// <param name="operation">Its number: of a vendor, 0x80000000 to 0x8FFFFFFF, or of KMIP (<see cref="Spec.Operation"/>).</param>
     /// <param name="payload">The fields of its <em>Request Payload</em>, in order.</param>
     /// <param name="call">What it is sent with, or null.</param>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older.</exception>
     public Item SendOperation(uint operation, IReadOnlyList<Item> payload, Call? call = null)
     {
-        Library.Require("kmip_send_operation", "kmipkit_c 1.4.0");
         return Payload((h, arena, outPtr, errPtr) => Native.kmip_send_operation(
             h,
             operation,
@@ -209,6 +212,47 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             arena.WriteCall(call),
             outPtr,
             errPtr));
+    }
+
+    /// <summary>
+    /// Sends a whole request message that the program encoded itself, through the connection of the client, and gives the
+    /// answer, whatever it says: to send again a message that was kept, or to see what a server does with one that is not
+    /// valid. From 1.5.0 on.
+    /// </summary>
+    /// <remarks>
+    /// <b>The credentials of the client are not added</b>, nor anything of its header: the message is sent as it is, and
+    /// the library does not check it. A refusal of the server is an answer as any other. A connection in JSON or XML
+    /// translates both. The limits of time and size of the connection hold, a lost one is opened again, and the trace is
+    /// told. The message is never sent again once it may have reached the server. The request hook is shown it, and lets it
+    /// go or refuses it: with one that would add fields it is not sent (<see cref="ErrorKind.Refused"/>).
+    /// </remarks>
+    /// <param name="message">The request message, in TTLV.</param>
+    /// <param name="call">
+    /// Its time limit (<see cref="Call.WithExchangeTimeout"/>) and the settings of JSON and XML, or null. Anything else it
+    /// says is refused (<see cref="ErrorKind.InvalidRequest"/>), and nothing is sent.
+    /// </param>
+    /// <returns>The answer, in TTLV.</returns>
+    public unsafe byte[] Exchange(byte[] message, Call? call = null)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        return _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            var answer = arena.AllocBuffer();
+            nint errPtr = arena.AllocPointer();
+            try
+            {
+                KmipException.Check(
+                    Native.kmip_client_exchange(
+                        h, arena.WriteBytes(message).Data, (nuint)message.Length, arena.WriteCall(call), (nint)answer, errPtr),
+                    errPtr);
+                return NativeRead.Buffer(answer);
+            }
+            finally
+            {
+                Native.kmip_buffer_free((nint)answer);
+            }
+        });
     }
 
     /// <summary>What <paramref name="send"/> answers: a payload, as an item.</summary>
@@ -432,13 +476,17 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// Revokes the object if it is Active (or deactivates in KMIP 3.0 for non-compromise reasons), then destroys it.
     /// </summary>
     public RetireCall<DestroyResponse> Retire(string id, Item reason) =>
+        Retire(Id.Of(id), reason);
+
+    /// <summary>
+    /// Retires the object of any <see cref="Id"/>: in KMIP 3.0, also a Reference or a Name. A place in a batch
+    /// (<see cref="Id.Placeholder"/>, <see cref="Id.Index"/>) names nothing here, and the call fails with
+    /// <see cref="ErrorKind.InvalidRequest"/>.
+    /// </summary>
+    public RetireCall<DestroyResponse> Retire(Id id, Item reason) =>
         new((of, why, state, _) => SendRetire(of, why, state), id, reason);
 
-    /// <summary>Retires the object identified by a server-assigned text <see cref="Id"/>.</summary>
-    public RetireCall<DestroyResponse> Retire(Id id, Item reason) =>
-        Retire(Id.RequireServerText(id, nameof(Retire)), reason);
-
-    private unsafe DestroyResponse SendRetire(string id, Item reason, uint state)
+    private unsafe DestroyResponse SendRetire(Id id, Item reason, uint state)
     {
         var destroy = new DestroyRequest();
         return _lock.Use(h =>
@@ -449,7 +497,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             nint errPtr = arena.AllocPointer();
             uint status = Native.kmip_retire(
                 h,
-                arena.WriteText(id, "id"),
+                arena.IdPointer(id, "id"),
                 arena.WriteItem(reason),
                 state,
                 respPtr,

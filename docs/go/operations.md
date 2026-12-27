@@ -186,11 +186,13 @@ func playTheServer(ctx context.Context, toTheClient *kmipkit.Client, key kmipkit
 
 | | How |
 |---|---|
-| Several requests in one message | `kmipkit.NewBatch()`, `client.SendBatch` ([batches](batches.md)) |
+| Several requests in one message | `client.NewBatch()`, `client.SendBatch` ([batches](batches.md)) |
 | Taking an object out of use whatever its state | `client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](operations/destroy.md#advanced-example)) |
 | Any request, with the response to fill | `client.Send(ctx, request, response)` ([requests](requests.md#sending-any-request-send)) |
 | Any request with `CallOptions` (asynchronous indicator, vendor fields) | `client.SendWith(ctx, request, response, options)` ([more than the fields](requests.md#more-than-the-fields-calloptions)) |
 | A response the library does not read into a struct | `client.SendRaw(ctx, request, options)`, `pool.SendRaw` and `pool.GoRaw` of an `AsyncPool` ([requests](requests.md#payloads-the-library-does-not-read)) |
+| A payload you write yourself, for an operation of KMIP or of a vendor | `client.SendOperation(ctx, number, fields, options)`, `pool.SendOperation` and `pool.GoOperation` ([requests](requests.md#a-payload-you-write-yourself)) |
+| A whole message already encoded | `client.Exchange(ctx, message, options)`, `pool.Exchange` and `pool.GoExchange` ([requests](requests.md#a-message-already-encoded)) |
 | A check or a preview without sending | `client.ValidateRequest(request, options)`, `client.PreviewRequest(request, options)` ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |
 | The key of a managed object as bytes | `kmipkit.ObjectKeyBytes(object, client.Version())` ([keys](keys.md#importing-and-exporting-keys)) |
 | An identifier inside an item, typed for the connection's version | `kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([items](requests.md#items-any-structure-of-kmip)) |

@@ -27,7 +27,7 @@ internal sealed class TestServer
     private TestServer()
     {
         var start = new ProcessStartInfo(Program()) { RedirectStandardInput = true, RedirectStandardOutput = true };
-        foreach (string argument in new[] { _folder, "--identity", "a vendor||" })
+        foreach (string argument in new[] { _folder, "--identity", "a vendor||", "--forgets-output" })
         {
             start.ArgumentList.Add(argument);
         }
@@ -42,12 +42,31 @@ internal sealed class TestServer
         string? identity = process.StandardOutput.ReadLine();
         Assert.StartsWith("identity ", identity);
         Port = int.Parse(identity!.Split(' ')[1], CultureInfo.InvariantCulture);
+        string? forgets = process.StandardOutput.ReadLine();
+        Assert.StartsWith("forgets-output ", forgets);
+        Repeats = int.Parse(forgets!.Split(' ')[1], CultureInfo.InvariantCulture);
     }
 
     internal int Port { get; }
 
+    /// <summary>The port of the server that takes a name that another object has.</summary>
+    internal int Repeats { get; }
+
+    /// <summary>A file the server wrote: a certificate, a key or a revocation list.</summary>
+    internal string PathOf(string name) => Path.Combine(_folder, name);
+
     /// <summary>The port of the server whose key pairs and signatures are real.</summary>
     internal string SigningPort() => Say("signing").Split(' ')[1];
+
+    /// <summary>The port of a new server that asks for that user, and refuses those operations if any.</summary>
+    internal string Asking(string userAndPassword, string refused) =>
+        Say($"asks {userAndPassword} {refused}".Trim()).Split(' ')[1];
+
+    /// <summary>The port of a new server of KMIP 3.0 that names every object by a Reference.</summary>
+    internal string References() => Say("references").Split(' ')[1];
+
+    /// <summary>The port of a new server whose Locate gives one object at most, and says how many there are.</summary>
+    internal string FirstAlone() => Say("first-alone").Split(' ')[1];
 
     /// <summary>Has it write those attributes with a value of another type; none for as they were.</summary>
     internal void Garbles(string tags) => Assert.Equal("garbles", Say("garbles " + tags));

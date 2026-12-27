@@ -108,14 +108,18 @@ func ExampleNewCreateKeyPairRequest() {
 	defer client.Close()
 	ctx := context.Background()
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithName("signer"),
+		kmipkit.WithKeyPairName("signer", "signer-public"),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		log.Fatal(err)
 	}
+	saltLength := int32(32) // that of the digest
 	pss := kmipkit.WithParameters(kmipkit.CryptographicParameters{
-		PaddingMethod:    kmipkit.PaddingMethodPSS,
-		HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+		PaddingMethod:                 kmipkit.PaddingMethodPSS,
+		HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+		SaltLength:                    &saltLength,
+		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	}.Item())
 	document := []byte("the contract")
 	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(pair.PrivateKeyUniqueIdentifier, document, pss))
@@ -156,9 +160,12 @@ func ExampleClient_Encrypt() {
 	defer client.Close()
 	ctx := context.Background()
 	key := kmipkit.TextID("a-key-id")
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		TagLength:              &tagLength,
+		RandomIV:               &randomIV,
 	}.Item())
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("the invoice of March"), gcm))
 	if err != nil {
@@ -225,10 +232,16 @@ func ExampleBatch() {
 		log.Fatal(err)
 	}
 	defer client.Close()
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256), &created)
-	activate := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256), &created)
+	if err != nil {
+		log.Fatal(err)
+	}
+	activate, err := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	if err != nil {
+		log.Fatal(err)
+	}
 	results, err := client.SendBatch(context.Background(), batch)
 	if err != nil {
 		log.Fatal(err)
@@ -322,11 +335,12 @@ func ExampleCryptographicParameters() {
 
 // The object Register takes for a key the program has.
 func ExampleSymmetricKey() {
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}}.Item()
 	fmt.Println(key)
 	// Output:
@@ -337,15 +351,6 @@ func ExampleSymmetricKey() {
 	//       KeyMaterial: (32 bytes, hidden)
 	//     CryptographicAlgorithm: AES
 	//     CryptographicLength: 256
-}
-
-// Cosmian KMS reads the subject of Certify from a structure of its own,
-// with every field.
-func ExampleCosmianCertificateAttributes() {
-	subject := kmipkit.CosmianCertificateAttributes{SubjectCN: "backup-signer", SubjectC: "ES"}.Item()
-	fmt.Println(len(subject.Items), subject.Child(kmipkit.TagCertificateSubjectCN).Text)
-	// Output:
-	// 24 backup-signer
 }
 
 // A version prints as people write it.

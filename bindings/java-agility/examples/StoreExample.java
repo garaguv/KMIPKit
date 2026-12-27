@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.agility.Change;
 import io.github.kmipkit.agility.Created;
@@ -66,8 +67,8 @@ public final class StoreExample {
                 write(folder, first.replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]"));
                 store.refresh();
                 try {
-                    String made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
-                        .uniqueIdentifier().text();
+                    Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
+                        .uniqueIdentifier();
                     System.err.println("the new version did not refuse ChaCha20");
                     Common.retire(client, made);
                     return 1;

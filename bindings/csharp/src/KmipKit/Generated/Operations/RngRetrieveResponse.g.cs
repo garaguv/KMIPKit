@@ -26,6 +26,7 @@ public sealed class RngRetrieveResponse : Response, IEquatable<RngRetrieveRespon
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -40,8 +41,9 @@ public sealed class RngRetrieveResponse : Response, IEquatable<RngRetrieveRespon
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         Data = data;
     }
@@ -50,10 +52,11 @@ public sealed class RngRetrieveResponse : Response, IEquatable<RngRetrieveRespon
     /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
     /// </summary>
     /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <param name="version">That of the connection, <c>Client.Version</c>.</param>
     /// <returns>The response the server would have given at once.</returns>
-    /// <exception cref="KmipException">It is the answer of another operation.</exception>
-    public static unsafe RngRetrieveResponse FromPoll(PollResponse polled) =>
-        FromPoll(polled, Spec.Operation.RngRetrieve, (nuint)sizeof(NativeStruct), Read);
+    /// <exception cref="KmipException">It is of another operation, or not as that version writes it.</exception>
+    public static unsafe RngRetrieveResponse FromPoll(PollResponse polled, KmipVersion version) =>
+        FromPoll(polled, Spec.Operation.RngRetrieve, version, (nuint)sizeof(NativeStruct), Read);
 
     internal static unsafe RngRetrieveResponse Read(nint pointer)
     {
@@ -64,7 +67,8 @@ public sealed class RngRetrieveResponse : Response, IEquatable<RngRetrieveRespon
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -75,7 +79,7 @@ public sealed class RngRetrieveResponse : Response, IEquatable<RngRetrieveRespon
     }
 
     /// <summary>Returns a copy of this response with <see cref="Data"/> replaced.</summary>
-    public RngRetrieveResponse WithData(byte[]? value) => new(value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public RngRetrieveResponse WithData(byte[]? value) => new(value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(RngRetrieveResponse? other) => other is not null
@@ -84,13 +88,14 @@ public sealed class RngRetrieveResponse : Response, IEquatable<RngRetrieveRespon
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is RngRetrieveResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(Data, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(Data, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("RngRetrieveResponse", "Data", Data);

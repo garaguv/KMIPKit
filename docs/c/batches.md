@@ -20,7 +20,7 @@ crates/kmipkit-ffi/examples/batch
 ```text
 one message created fake-1 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1 is destroyed")
 ```
 
 A KMIP message carries one or more requests, which the server performs in
@@ -61,29 +61,30 @@ kmip_attributes_free(attributes);
 
 - **`kmip_batch_add_<operation>`** takes the request structure of the
   operation, copies it, and gives a receipt: a number to ask for that
-  request's result with. It fails only for what it cannot read (a
+  request's result with. It fails for what it cannot read (a
   structure without its `_INIT`, a required field that is missing:
-  `KMIP_STATUS_INVALID_ARGUMENT`).
-- **`kmip_batch_send`** checks every request against the KMIP version of
-  the connection before sending anything: one that cannot be written fails
-  the whole send with `KMIP_STATUS_INVALID_REQUEST`, and nothing was sent.
-  A batch with no request fails the same way. Whether it worked or not,
-  the batch is left empty.
+  `KMIP_STATUS_INVALID_ARGUMENT`), and for a request that the KMIP version of
+  the connection does not have or that cannot be written
+  (`KMIP_STATUS_INVALID_REQUEST`). The batch then keeps the others.
+- **`kmip_batch_send`** sends the batch, once: after that it takes no more
+  requests and is not sent again
+  (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says
+  that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request,
+  a request hook that refused, a server that cannot be reached), the batch stays
+  as it was, and can be sent again.
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
-  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure. A
-  receipt is only the place of the request in its batch: one of another batch
-  is not detected, and gives the answer of the request in the same place.
+  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.
+- **A receipt is of its batch.** Another batch and its results refuse it, with
+  `KMIP_STATUS_INVALID_ARGUMENT`. It is a number to give back, and nothing else:
+  not the index of an array.
 - **`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is
   the *ID Placeholder*: the object of the last request of the batch that
   had one ([identifiers](messages.md#identifiers-kmip_id)). The server
   keeps it; the client never sees the identifier in between.
 - **The batch borrows its client.** The client must outlive the batch,
   and is not used for anything else until the batch is sent or freed.
-  An emptied batch can be filled again, and keeps its options (what to do
-  after an error, the settings of its call...): for others, make another. It
-  is freed with
-  `kmip_batch_free` either way
+  It is freed with `kmip_batch_free`, sent or not
   ([memory](memory.md#batches)).
 
 `kmip_batch_add` and `kmip_batch_get` are the two functions behind the
@@ -104,6 +105,10 @@ returns for that request.
 | `KMIP_STATUS_NOT_PERFORMED` | The server never got to it: an earlier request failed and the batch stopped there. |
 | `KMIP_STATUS_INVALID_RESPONSE` | The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared): `identifier_check` of the `kmip_call` given with `kmip_batch_set_call` ([options](options.md#a-response-about-another-object)). |
 | `KMIP_STATUS_PENDING` | The server will perform it later ([below](#asynchronous-operations)). |
+
+`kmip_batch_get_payload(results, receipt, &payload, &error)` gives the payload of the answer
+as the server sent it, an item with every field it has, also when the typed function cannot
+read it. Free it with `kmip_item_free`.
 
 What the server does with the rest of a batch when a request fails is
 said on the batch, before sending it:
@@ -139,10 +144,9 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 - **Settings.** A batch is one message, written and read in one form.
   `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a
   `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its
-  `asynchronous`, before those of the connection and its profile; the
-  call's `extensions` and `values_as_given` must be empty: send a request
-  that needs `values_as_given` on its own, with `kmip_send_with`
-  ([options](options.md#one-request-kmip_call)).
+  `asynchronous`, before those of the connection and its profile
+  ([options](options.md#one-request-kmip_call)). Its `values_as_given`, from
+  1.5.0 on, is for the requests added after. Its `extensions` must be empty.
 - **How many.** `kmip_batch_results_count` says how many requests the
   batch had.
 - **The raw message.** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)`
@@ -179,12 +183,14 @@ program:
 ```c
 kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
 decrypt.unique_identifier.text = old_key;
+decrypt.cryptographic_parameters = gcm;
 decrypt.data.data = stored.data.data;
 decrypt.data.len = stored.data.len;
 decrypt.iv_counter_nonce = stored.iv_counter_nonce;
 decrypt.authenticated_encryption_tag = stored.authenticated_encryption_tag;
 kmip_encrypt_request again = KMIP_ENCRYPT_REQUEST_INIT;
 again.unique_identifier.text = new_key;
+again.cryptographic_parameters = gcm;
 again.data.kind = KMIP_DATA_OUTPUT_OF;
 again.data.number = (int32_t)KMIP_DATA_DECRYPT;
 
@@ -207,7 +213,9 @@ kmip_batch_free(batch);
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is
-kept with its own: without them neither opens.
+kept with its own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request
   already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0
@@ -222,7 +230,7 @@ kept with its own: without them neither opens.
   *Ephemeral* returns the plaintext anyway, one that does not keep outputs
   may refuse the *Encrypt*, and one may encrypt something else, as Cosmian
   KMS 5.30.0 does
-  ([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
+  ([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
   Try it once against each server with a test key before relying on it. The
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
@@ -323,7 +331,7 @@ if (status == KMIP_STATUS_PENDING) {
     }
     if (status == KMIP_STATUS_OK) {
         /* The answer to Poll is that of the operation polled. */
-        status = kmip_create_from_poll(&polled, &created, &error);
+        status = kmip_create_from_poll(&polled, kmip_client_version(client), &created, &error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("created %s\n", created.unique_identifier.text);
@@ -354,9 +362,9 @@ start without waiting and `kmip_query_asynchronous_requests` lists what is
 pending.
 
 `kmip_poll_response` has the fields of the answer as items (`fields`).
-`kmip_<operation>_from_poll` (from 1.4.0 on) reads them as the response
-structure of the operation polled, which is freed as always, with
-`kmip_response_free`. For an operation known only when the program runs,
+`kmip_<operation>_from_poll` reads them, in the version of the connection
+(`kmip_client_version`), as the response structure of the operation polled, which is
+freed as always, with `kmip_response_free`. For an operation known only when the program runs,
 `kmip_from_poll` takes its number.
 
 For a whole batch the indicator is said on the batch, with
@@ -369,6 +377,6 @@ the settings of the message (`mask_names`...), from a `kmip_call`
 Of the [servers tested](../interop/README.md), the PQCToday KMIP server 0.17.0
 answers *Operation Pending*; the [verification program in
 C](../../verifications/c/README.md) asks for it. The tests of the Rust library
-play such a server for the Rust client. The code of this section is compiled
-and not run: no test of the repository answers *Operation Pending* to a C
-program.
+play such a server for the Rust client, and those of the C ABI check the pending
+status and `kmip_<operation>_from_poll`, each on its own. The loop with *Poll*
+is compiled and not run.

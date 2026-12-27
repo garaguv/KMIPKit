@@ -29,6 +29,7 @@ public sealed class ExportResponse : Response, IEquatable<ExportResponse>
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -64,8 +65,9 @@ public sealed class ExportResponse : Response, IEquatable<ExportResponse>
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         ObjectType = objectType;
         UniqueIdentifier = uniqueIdentifier;
@@ -77,10 +79,11 @@ public sealed class ExportResponse : Response, IEquatable<ExportResponse>
     /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
     /// </summary>
     /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <param name="version">That of the connection, <c>Client.Version</c>.</param>
     /// <returns>The response the server would have given at once.</returns>
-    /// <exception cref="KmipException">It is the answer of another operation.</exception>
-    public static unsafe ExportResponse FromPoll(PollResponse polled) =>
-        FromPoll(polled, Spec.Operation.Export, (nuint)sizeof(NativeStruct), Read);
+    /// <exception cref="KmipException">It is of another operation, or not as that version writes it.</exception>
+    public static unsafe ExportResponse FromPoll(PollResponse polled, KmipVersion version) =>
+        FromPoll(polled, Spec.Operation.Export, version, (nuint)sizeof(NativeStruct), Read);
 
     internal static unsafe ExportResponse Read(nint pointer)
     {
@@ -94,7 +97,8 @@ public sealed class ExportResponse : Response, IEquatable<ExportResponse>
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -108,16 +112,16 @@ public sealed class ExportResponse : Response, IEquatable<ExportResponse>
     }
 
     /// <summary>Returns a copy of this response with <see cref="ObjectType"/> replaced.</summary>
-    public ExportResponse WithObjectType(uint value) => new(value, UniqueIdentifier, Attributes, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public ExportResponse WithObjectType(uint value) => new(value, UniqueIdentifier, Attributes, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="UniqueIdentifier"/> replaced.</summary>
-    public ExportResponse WithUniqueIdentifier(Id? value) => new(ObjectType, value, Attributes, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public ExportResponse WithUniqueIdentifier(Id? value) => new(ObjectType, value, Attributes, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="Attributes"/> replaced.</summary>
-    public ExportResponse WithAttributes(Attributes? value) => new(ObjectType, UniqueIdentifier, value, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public ExportResponse WithAttributes(Attributes? value) => new(ObjectType, UniqueIdentifier, value, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="Object"/> replaced.</summary>
-    public ExportResponse WithObject(Item? value) => new(ObjectType, UniqueIdentifier, Attributes, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public ExportResponse WithObject(Item? value) => new(ObjectType, UniqueIdentifier, Attributes, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(ExportResponse? other) => other is not null
@@ -129,13 +133,14 @@ public sealed class ExportResponse : Response, IEquatable<ExportResponse>
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is ExportResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(ObjectType, UniqueIdentifier, Attributes, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(ObjectType, UniqueIdentifier, Attributes, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("ExportResponse", "ObjectType", ObjectType, "UniqueIdentifier", UniqueIdentifier, "Attributes", Attributes, "Object", Object);

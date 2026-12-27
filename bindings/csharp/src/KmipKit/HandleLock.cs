@@ -7,6 +7,47 @@ using System.Threading;
 namespace KmipKit;
 
 /// <summary>
+/// What a pool has lent and not had back, which it closes when it is closed. Weak, so that a lost one is collected, and
+/// until it really is.
+/// </summary>
+internal sealed class Lent<T> where T : class
+{
+    private readonly List<WeakReference<T>> _all = new();
+
+    internal void Add(T one)
+    {
+        lock (_all)
+        {
+            _all.Add(new WeakReference<T>(one, trackResurrection: true));
+        }
+    }
+
+    internal void Remove(T one)
+    {
+        lock (_all)
+        {
+            _all.RemoveAll(each => !each.TryGetTarget(out var lent) || lent == one);
+        }
+    }
+
+    internal List<T> All()
+    {
+        var alive = new List<T>();
+        lock (_all)
+        {
+            foreach (var each in _all)
+            {
+                if (each.TryGetTarget(out var one))
+                {
+                    alive.Add(one);
+                }
+            }
+        }
+        return alive;
+    }
+}
+
+/// <summary>
 /// Thread-safe native handle lifecycle guard:
 /// - Tracks active calls and the clients a pool has lent.
 /// - Prevents freeing while any call is running or any client is lent.
@@ -25,6 +66,8 @@ internal sealed class HandleLock
     private int _calls;
     private int _held;
     private bool _closing;
+    /// <summary>A callback closed it: it is freed when the call it is in ends.</summary>
+    private bool _closeAfter;
     /// <summary>The thread that is freeing the handle; 0 for none.</summary>
     private int _freer;
 
@@ -92,6 +135,7 @@ internal sealed class HandleLock
         }
         finally
         {
+            bool closed;
             lock (_sync)
             {
                 _calls--;
@@ -99,8 +143,33 @@ internal sealed class HandleLock
                 {
                     _threads.Remove(me);
                 }
+                closed = outer && _closeAfter;
                 Monitor.PulseAll(_sync);
             }
+            if (closed)
+            {
+                Close();
+            }
+        }
+    }
+
+    /// <summary>
+    /// In a callback of a call of this thread: runs <paramref name="end"/>, which makes that call end, refuses new
+    /// calls, and has the handle freed when it has ended. False, and nothing done, outside of one.
+    /// </summary>
+    internal bool CloseFromInside(Action<nint> end)
+    {
+        lock (_sync)
+        {
+            if (!_threads.Contains(Environment.CurrentManagedThreadId))
+            {
+                return false;
+            }
+            end(_handle);
+            _closing = true;
+            _closeAfter = true;
+            Monitor.PulseAll(_sync);
+            return true;
         }
     }
 
@@ -125,6 +194,19 @@ internal sealed class HandleLock
             {
                 action(_handle);
             }
+        }
+    }
+
+    /// <summary>
+    /// What <paramref name="read"/>, which must be quick, gives of the handle while other calls use it, this thread's
+    /// too.
+    /// </summary>
+    internal T Peek<T>(Func<nint, T> read)
+    {
+        lock (_sync)
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0 || _freer != 0, _what);
+            return read(_handle);
         }
     }
 

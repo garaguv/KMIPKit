@@ -32,8 +32,8 @@ server prefers of those both speak, a connection that stays open and is opened a
 lost, a 30-second timeout, and one retry of read-only requests.
 
 **The zero value of every field is the library's default**: `Options` is a
-plain struct, and what is left out is not said. An empty text is one left out, so
-an empty password is not sent: one goes in a *Credential* item, in `Credentials`. The options are read when a
+plain struct, and what is left out is not said. An empty text is one left out: to
+give one, as an empty password, write `kmipkit.EmptyText`. The options are read when a
 `Client`, `Pool` or `AsyncPool` is made from them, and copied into C for
 that call only: changing the struct afterwards changes nothing in what was
 made, and one `Options` can make several.
@@ -45,6 +45,7 @@ made, and one `Options` can make several.
 | `Host` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`. |
 | `Port` | 5696 | The server's port. |
 | `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. |
+| `CAFiles` | `nil`: none | More such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `CAPEM` | | The same, in memory. |
 | `CertificateFile` | none | The certificate the client presents (with its chain), a PEM file. |
 | `KeyFile` | none | Its private key, a PEM file. |
@@ -68,7 +69,7 @@ How to use each: [Connecting](connecting.md).
 | `Timeout` | 30 seconds | How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](#which-timeout-applies-where)). |
 | `ConnectTimeout` | the timeout | How long to wait for the TCP connection to open, to each address of the host. |
 | `ExchangeTimeout` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says. |
-| `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. |
+| `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. `kmipkit.NoWait`: it does not wait. |
 | `Retry` | once, at once, the requests that only read | When a request is sent again after the connection failed: a `*Retry`, below. |
 | `ConnectRetry` | `nil`: one attempt | How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `HeaderFields` | `nil`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -107,7 +108,7 @@ waits, in Rust and C: [connections.md](../connections.md#timeouts).
 
 | `Retry` | Default | What it decides |
 |---|---|---|
-| `Attempts` | 0: never | How many more times, at most. Left at 0, the other fields do nothing: the log warns of it ([logs](diagnostics.md#the-librarys-logs)). |
+| `Attempts` | 0: never | How many more times, at most. Left at 0 with another field given, it is refused with `StatusInvalidArgument`. |
 | `Delay` | 0: none | The wait before the first repetition. |
 | `Backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
 | `MaxDelay` | 0, which means 30 seconds | The longest wait, however much it has grown. |
@@ -124,7 +125,7 @@ nothing else is, is in
 |---|---|---|
 | `Connection` | `ConnectionPersistent` | A `ConnectionMode`: whether the connection stays open between requests, or one is opened and closed for each (`ConnectionPerRequest`). |
 | `HTTPS` | false: straight over TLS | Whether messages travel as HTTPS `POST` requests. |
-| `HTTPSPath` | `/kmip` | The path of those requests. It does not turn HTTPS on. |
+| `HTTPSPath` | `/kmip` | The path of those requests. It turns `HTTPS` on by itself. |
 | `Encoding` | `EncodingTTLV` | `EncodingTTLV`, `EncodingJSON` or `EncodingXML`. |
 
 The size of a pool is the second argument of `NewPool(options, size)` and
@@ -134,7 +135,8 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 
 | `Options` | Default | What it decides |
 |---|---|---|
-| `Versions` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. One version alone: that one, without asking the server. |
+| `Versions` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server, which is asked, also if there is one: the first of the server's list, its order of preference, that is one of them. |
+| `Version` | 0: one is agreed on | The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest response read, in bytes. Negative is refused. |
 | `MaxDepth` | 64 levels | The most deeply nested response read. Negative is refused. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it. |
 | `MinimumTLSVersion` | `TLS12` | The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`. |
@@ -142,6 +144,9 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 | `CipherList` | OpenSSL's | The TLS 1.2 cipher suites, in OpenSSL's format. |
 | `CipherSuites` | OpenSSL's | The TLS 1.3 cipher suites, in OpenSSL's format. |
 | `Groups` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client.TLSDetails` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
+| `SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
+| `CRLFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `CRLPEM` | nothing is checked | The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 
 ## Server compatibility
 
@@ -163,7 +168,7 @@ field of this table, 0 leaves it unset: the next level decides.
 | `JSONDateTimes` | `JSONDateTimesText` | In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`JSONDateTimesHexadecimal`). |
 | `StructureTypes` | `StructureTypesOmitted` | In JSON and XML, whether a structure says its type (`StructureTypesWritten`). |
 | `XMLNamespace` | `XMLNamespaceOmitted` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`). |
-| `TextReading` | `TextReadingLenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles. |
+| `TextReading` | `TextReadingLenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles. |
 | `UnreadableAttributes` | `UnreadableAttributesFail` | What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`UnreadableAttributesKeep`) is read without it, and the attribute is in the response's `UnreadAttributes`. |
 | `Negotiation` | `NegotiationUnreadableIsRefusal` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`NegotiationOnlyRefusals`). The connection's only: a call cannot change it. |
 | `Vendors` | none | Which products the server is: a `Vendor` each ([vendor extensions](vendors.md)). |
@@ -397,8 +402,9 @@ this table; they do not wait, and change it for every goroutine
 | `KeepUnreadAnswer` | 0: the connection's | As the field of `Options`, for the answer to this request; negative keeps nothing whatever the connection says ([above](#an-answer-that-cannot-be-read)). |
 | `IdentifierCheck` | 0: the connection's | As the field of `Options`, for the response to this request ([above](#a-response-about-another-object)). |
 | `ExchangeTimeout` | 0: the connection's | As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it. |
-| `ClientCorrelationValue` | "": none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
+| `ClientCorrelationValue` | "": none is sent; `EmptyText`: an empty one | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on. |
 | `HeaderFields` | `nil`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `MessageExtensions` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on. |
 
 A setting of a call comes before the connection's, which comes before its
 profile's ([profiles.md](../profiles.md#three-levels)). What belongs to the
@@ -408,8 +414,9 @@ transport, the version and `Negotiation`.
 ## A batch
 
 A `Batch` is sent as one message, and says how that message is written
-with the same fields as `CallOptions` but `ValuesAsGiven` and `Extensions`
-(a method, which gives them to one request), besides its own two
+with the same fields as `CallOptions` (`ValuesAsGiven` from 1.5.0 on, for every
+request in it) but `Extensions` (a method, which gives them to one request),
+besides its own two
 ([batches](batches.md)):
 
 | `Batch` | Default | What it decides |
@@ -432,6 +439,7 @@ with the same fields as `CallOptions` but `ValuesAsGiven` and `Extensions`
 | `ClientCorrelationValue` | "": none is sent | The same, for the header of the batch. |
 | `HeaderFields` | `nil`: the connection's | The same, for the header of the batch. From 1.4.0 on. |
 | `AnyOrder` | `false` | Lets the server perform the requests in any order ([batches](batches.md)). From 1.4.0 on. |
+| `KeepPayloads` | `false` | `BatchResults.Payload` gives the payload of every answer ([batches](batches.md#each-request-has-its-own-outcome)). From 1.5.0 on. |
 
 ## The fields of the request header
 
@@ -439,14 +447,14 @@ The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. These fields only the
 program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`)
 or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by
-field. From 1.4.0 on. An older kmipkit_c refuses them.
+field. From 1.4.0 on.
 
 | Field | Not said | What it is |
 |---|---|---|
 | `MaximumResponseSize` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given. |
 | `AttestationCapable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
 | `AttestationTypes` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
-| `ServerCorrelationValue` | "": none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `ServerCorrelationValue` | "": none is sent; `EmptyText`: an empty one | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
 | `TimeStamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`. |
 
 ```go
@@ -458,6 +466,9 @@ func getSmall(ctx context.Context, client *kmipkit.Client, id string) (*kmipkit.
 	return got, err
 }
 ```
+
+Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
+(from 1.5.0 on) is an empty text that is given.
 
 ## A listener
 
@@ -475,16 +486,18 @@ func getSmall(ctx context.Context, client *kmipkit.Client, id string) (*kmipkit.
 | `PKCS12Password` | | The archive's password. |
 | `KeyPassphrase` | none: an encrypted key is `StatusConfiguration` from `Listen` | The passphrase of the PEM private key, if it is encrypted. |
 | `CAFile` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. |
+| `CAFiles` | `nil`: none | More such files. From 1.5.0 on. |
 | `CAPEM` | | The same, in memory. |
 | `Encoding` | `EncodingTTLV` | The encoding of the messages, straight over TLS. |
 | `HTTPS` | false: straight over TLS | Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says. |
-| `HTTPSPath` | `/kmip` | The path of those requests. |
+| `HTTPSPath` | `/kmip` | The path of those requests. It turns `HTTPS` on by itself. |
 | `Timeout` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever. |
-| `AcceptTimeout` | 0: 5 minutes | How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative: for as long as it takes. `listener.Close()` interrupts the wait either way. |
+| `AcceptTimeout` | 0: 5 minutes | How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. `NoWait`: it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. `listener.Close()` interrupts the wait either way. |
 | `HandshakeTimeout` | 0: `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write. |
-| `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on. With an older `kmipkit_c`, giving it is `StatusConfiguration`. |
-| `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on. With an older `kmipkit_c`, giving it is `StatusConfiguration`. |
-| `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, giving either is `StatusConfiguration`. |
+| `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on. |
+| `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on. |
+| `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
+| `HandOverUnreadable` | `false` | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest request read. |
 | `MaxDepth` | 64 levels | The most deeply nested request read. At most 128. |
 | `InsecureAcceptAnyone` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |

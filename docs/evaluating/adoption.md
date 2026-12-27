@@ -27,15 +27,17 @@ The scope was decided at the start
 | **A key store, a cache, a policy engine** | It keeps no state between calls except connections, and the data keys of an envelope if [the program asks](../decisions/0054-limits-of-a-reused-data-key.md). What to do with a key once fetched is the application's. Policies are in a package apart, [crypto-agility](../agility.md). |
 | **The non-KMIP interfaces of a product** | A vendor's own REST API is not KMIP. What a vendor adds *inside* KMIP is covered ([vendors.md](../vendors.md)). |
 
-No claim of conformance to a named KMIP profile is made. The library reads
+The project states which client profiles of KMIP the library meets, with
+which TLS settings and which test shows each clause:
+[the KMIP client profiles](../client-profiles.md). The library reads
 and writes every message of the 609 OASIS test cases, with the exceptions
-listed one by one in [testing.md](../testing.md#known-deviations); that is
-evidence, not a certificate.
+listed one by one in [testing.md](../testing.md#known-deviations); all
+that is evidence, not a certificate: OASIS certifies no product.
 
 ## When not to use it
 
 - **You need something mature and supported today.** 1.0.0 was
-  the first stable release, 1.4.0 is the latest. Its history is short, all of December 2026 (C# and
+  the first stable release, 1.5.0 is the latest. Its history is short, all of December 2026 (C# and
   C++ start at 1.0.0), and it has one maintainer
   ([governance](governance.md), [releases](../releases.md)). If your policy needs a supplier, a
   contract or a stable branch, this is not it yet.
@@ -216,7 +218,7 @@ What you would have to change, and what you would not:
 
 | | |
 |---|---|
-| **Your keys** | Nothing. They are in the server, as standard KMIP objects with standard attributes. Any other KMIP client, or the server's own tools, reads them. KMIPKit adds no attribute or naming scheme of its own; only its package of crypto-agility, if you use it, writes on each object made under its policies [which ones they were](../agility.md#which-policies-each-object-was-made-under), and finds the keys it rotates [by their names](../agility.md#keys-by-name-rotation-and-the-inventory): standard attributes both. |
+| **Your keys** | Nothing. They are in the server, as standard KMIP objects with standard attributes. Any other KMIP client, or the server's own tools, reads them. KMIPKit adds no attribute or naming scheme of its own, with two exceptions, if you use them. [Moving keys to another server](../transfer.md) leaves on each object it makes there an *Alternative Name* that starts with `kmipkit-transfer:`, which can be deleted. And the package of crypto-agility writes on each object made under its policies [which ones they were](../agility.md#which-policies-each-object-was-made-under), and finds the keys it rotates [by their names](../agility.md#keys-by-name-rotation-and-the-inventory): standard attributes both. |
 | **Your stored identifiers** | Nothing. They are the server's *Unique Identifiers*, as text. |
 | **Your code** | The type behind your interface, if you made one; otherwise every place that calls the library. The calls map one to one to KMIP operations, so they translate to any client that has them. |
 | **Options you turned on for a server** (`EnumerationNames`, `UnreadableAttributes`, vendor tables) | They compensate for what your server does differently from the standard. Another client will meet the same server: the report of what it does differently ([`docs/interop/`](../interop/README.md), or your own run of the verification) is what you take with you. |

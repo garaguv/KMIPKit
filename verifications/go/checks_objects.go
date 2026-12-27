@@ -417,6 +417,34 @@ func (s *session) objGetIsKey(id string, asked, expected kmipkit.KeyFormatType, 
 	return s.objSameKey(s.objKeyOf(block, private), key)
 }
 
+// objIsPublicKey is whether the public key id of the server is that of key.
+func (s *session) objIsPublicKey(id string, key pkey) bool {
+	der, ok := s.publicKeyInfo(id)
+	if !ok {
+		return false
+	}
+	var reason [256]C.char
+	public := C.ob_public_from_der(0, (*C.uchar)(unsafe.Pointer(cptr(der))), clen(der), &reason[0], C.size_t(len(reason)))
+	if public == nil {
+		return s.failWrong("OpenSSL cannot read the public key: %s", objReasonText(reason[:]))
+	}
+	return s.objSameKey(s.keepKey(public), key)
+}
+
+// objOfPrivateKeys is the result of a check of a public key in PKCS#8. KMIP
+// says of that format that it is an encoded private key: a server that refuses
+// to have a public key so does nothing wrong. The first time, the standard way,
+// it may be refused for something else.
+func (s *session) objOfPrivateKeys(passed bool) bool {
+	if !passed && s.wasRefused() && s.way == wayFlexible {
+		refused := s.failure.text
+		s.forgive() // setFailure keeps the first failure.
+		s.setFailure(outcome{kind: outcomeNotInVersion,
+			text: "not in this version: KMIP has PKCS#8 for private keys only (" + refused + ")"})
+	}
+	return passed
+}
+
 // objRegisterPair registers a local key pair (PKCS#8 and
 // SubjectPublicKeyInfo) and activates both keys.
 func (s *session) objRegisterPair(key pkey, algorithm kmipkit.CryptographicAlgorithm,
@@ -857,7 +885,7 @@ func objCredentialInHeader(s *session) bool {
 	credential := kmipkit.Structure(kmipkit.TagCredential,
 		kmipkit.Enumeration(kmipkit.TagCredentialType, kmipkit.CredentialTypeUsernameAndPassword),
 		kmipkit.Structure(kmipkit.TagCredentialValue,
-			kmipkit.Text(kmipkit.TagUsername, "kmipkit"),
+			kmipkit.Text(kmipkit.TagUsername, "kmipkit-interop-user"),
 			kmipkit.Text(kmipkit.TagPassword, "not checked by a server that trusts the certificate")))
 	if !s.withCredential(credential) {
 		return false
@@ -942,7 +970,7 @@ func objAdditionalData(s *session) bool {
 	if !s.send("Encrypt", &kmipkit.EncryptRequest{
 		UniqueIdentifier:                      kmipkit.TextID(id),
 		Data:                                  kmipkit.DataBytes(plaintext),
-		CryptographicParameters:               kitMode(kmipkit.CryptographicAlgorithmAES, kmipkit.BlockCipherModeGCM, 0),
+		CryptographicParameters:               gcmRandomIV(),
 		AuthenticatedEncryptionAdditionalData: aad,
 	}, encrypted) {
 		return false
@@ -1187,7 +1215,7 @@ func objBaseObjects(s *session) {
 		objNonceFromClient)
 
 	s.check(a, "Authenticated Encryption Additional Data", "AES-GCM with additional data",
-		"Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; Decrypt "+
+		"Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; Decrypt "+
 			"with the same Additional Data, then with other (must fail)",
 		objAdditionalData)
 
@@ -1345,7 +1373,7 @@ func objTransparentRSAPublic(s *session) bool {
 	if !ok {
 		return false
 	}
-	return s.objGetIsKey(id, kmipkit.KeyFormatTypePKCS8, 0, false, localRSA()) &&
+	return s.objIsPublicKey(id, localRSA()) &&
 		s.objGetIsKey(id, kmipkit.KeyFormatTypeTransparentRSAPublicKey,
 			kmipkit.KeyFormatTypeTransparentRSAPublicKey, false, localRSA())
 }
@@ -1472,7 +1500,7 @@ func objTransparentKeys(s *session) {
 	s.also(a, "RSA Public Key")
 
 	s.check(a, "RSA Public Key", "Register in this structure and Get",
-		"Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get (Transparent RSA "+
+		"Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA "+
 			"Public Key)",
 		objTransparentRSAPublic)
 	s.also(areaKeyFormat, "RSA Public Key: Transparent RSA Public Key")
@@ -1689,6 +1717,15 @@ type objFormatCase struct {
 	sent    string
 }
 
+// checked is the check of the case: for a public key in PKCS#8 see
+// objOfPrivateKeys.
+func (c objFormatCase) checked(body checkBody) checkBody {
+	if c.private || c.format != kmipkit.KeyFormatTypePKCS8 {
+		return body
+	}
+	return func(s *session) bool { return s.objOfPrivateKeys(body(s)) }
+}
+
 func objLocalKey(c objFormatCase) pkey {
 	if c.ec {
 		return localEC(objCurve)
@@ -1755,8 +1792,8 @@ type objRegisterCase struct {
 	der objDERKind
 }
 
-// objRegisterInFormat registers a key in the format of the case and Gets it
-// in the format every key can be returned in.
+// objRegisterInFormat registers a key in the format of the case and Gets it: a
+// private key in PKCS#8, a public one in X.509.
 func objRegisterInFormat(s *session, c objRegisterCase) bool {
 	key := objLocalKey(c.key)
 	var der []byte
@@ -1794,12 +1831,10 @@ func objRegisterInFormat(s *session, c objRegisterCase) bool {
 	if !ok {
 		return false
 	}
-	// KMIP defines PKCS#8 as a format of private keys.
-	returned := kmipkit.KeyFormatTypePKCS8
-	if !c.key.private && c.key.ec && c.key.format != kmipkit.KeyFormatTypePKCS8 {
-		returned = kmipkit.KeyFormatTypeTransparentECPublicKey
+	if !c.key.private {
+		return s.objIsPublicKey(id, key)
 	}
-	return s.objGetIsKey(id, returned, returned, c.key.private, key)
+	return s.objGetIsKey(id, kmipkit.KeyFormatTypePKCS8, kmipkit.KeyFormatTypePKCS8, true, key)
 }
 
 // objFetchChecks runs the checks "Get and Export asking for the format" of a
@@ -1813,14 +1848,14 @@ func objFetchChecks(s *session, cases []objFormatCase, registered string) {
 		}
 		sent := fmt.Sprintf("Register (%s); Get (Key Format Type %s); Export (the same)", registered, format)
 		s.check(areaKeyFormat, c.row, "Get and Export asking for the format", sent,
-			func(s *session) bool { return objFetchInFormat(s, c) })
+			c.checked(func(s *session) bool { return objFetchInFormat(s, c) }))
 	}
 }
 
 func objRegisterChecks(s *session, cases []objRegisterCase) {
 	for _, c := range cases {
 		s.check(areaKeyFormat, c.key.row, "Register in the format and Get", c.key.sent,
-			func(s *session) bool { return objRegisterInFormat(s, c) })
+			c.key.checked(func(s *session) bool { return objRegisterInFormat(s, c) }))
 	}
 }
 
@@ -1858,13 +1893,13 @@ func objRSAFormats(s *session) {
 			"Register (RSA private key, PKCS#8 PrivateKeyInfo); Get (PKCS#8)"},
 			objDERPKCS8},
 		{objFormatCase{"RSA Public Key: PKCS#1", false, false, kmipkit.KeyFormatTypePKCS1,
-			"Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)"},
+			"Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)"},
 			objDERPKCS1Public},
 		{objFormatCase{"RSA Public Key: PKCS#8", false, false, kmipkit.KeyFormatTypePKCS8,
-			"Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)"},
+			"Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)"},
 			objDERSPKI},
 		{objFormatCase{"RSA Public Key: X.509", false, false, kmipkit.KeyFormatTypeX509,
-			"Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)"},
+			"Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)"},
 			objDERSPKI},
 	})
 }
@@ -1941,10 +1976,10 @@ func objECFormats(s *session) {
 			"Register (EC P-256 private key, SEC 1 ECPrivateKey); Get (PKCS#8)"},
 			objDERTraditional},
 		{objFormatCase{"EC Public Key: PKCS#8", true, false, kmipkit.KeyFormatTypePKCS8,
-			"Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)"},
+			"Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)"},
 			objDERSPKI},
 		{objFormatCase{"EC Public Key: X.509", true, false, kmipkit.KeyFormatTypeX509,
-			"Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (Transparent EC Public Key)"},
+			"Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)"},
 			objDERSPKI},
 	})
 
@@ -2015,7 +2050,7 @@ func objPKCS12Import(s *session) bool {
 	}
 	// Cosmian KMS also makes a public key, which no Link of the private key
 	// names: "<identifier>_pk".
-	if s.serverIs("cosmian") {
+	if vendorIs("cosmian") {
 		s.track(newID + "_pk")
 	}
 	if !s.objGetIsKey(imported, kmipkit.KeyFormatTypePKCS8, 0, true, localEC(objCurve)) {
@@ -2116,14 +2151,10 @@ func objOtherFormats(s *session) {
 			"PKCS#12 Password Link to the secret); Get; Get Attributes (Link); Get of the certificate "+
 			"it links to, which must be the one of the archive",
 		objPKCS12Import)
-	// The way Cosmian KMS documents: only against it (`--vendor cosmian`).
-	if s.serverIs("cosmian") {
-		s.check(a, "Private Key: PKCS#12",
-			"Import with the password in the link, as Cosmian documents",
-			"Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked "+
-				"Object Identifier is the password itself); Get",
-			objPKCS12ImportCosmian)
-	}
+	s.check(areaVendorCosmian, "Import: a PKCS#12 with its password in the link", "an EC P-256 key",
+		"Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked "+
+			"Object Identifier is the password itself); Get",
+		objPKCS12ImportCosmian)
 
 	// Verifying with the registered certificate shows the server reads the
 	// key inside an X.509 certificate.

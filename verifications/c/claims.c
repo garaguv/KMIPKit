@@ -32,7 +32,7 @@ struct claims {
     size_t version_count;
     struct table_source *sources;
     size_t source_count;
-    bool covered[AREA_AGILITY + 1]; /* the tables the file has a section for */
+    bool covered[AREA_COUNT]; /* the tables the file has a section for */
     struct claim_row *rows;
     size_t row_count;
 };

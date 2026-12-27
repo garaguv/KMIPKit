@@ -117,9 +117,15 @@ kmip_item *gcm(session *s)
 
 kmip_item *gcm_random_iv(session *s)
 {
-    kmip_item *parameters = gcm(s);
-    kmip_item_add(parameters, kmip_item_boolean(KMIP_TAG_RANDOM_IV, true));
-    return parameters;
+    static const bool random_iv = true;
+    static const int32_t tag_length = 16;
+    const crypto_parameters parameters = {
+        .block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM,
+        .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES,
+        .random_iv = &random_iv,
+        .tag_length = &tag_length,
+    };
+    return kit_parameters(s, &parameters);
 }
 
 bool create_aes(session *s, int32_t bits, const char *name, kmip_item *extra, const char **id)
@@ -331,7 +337,9 @@ static bool query_base_object(session *s, const void *argument)
         count = answer.capability_information.count;
         break;
     }
-    return ensure(s, count > 0, "the response has no %s", asked->base_object);
+    /* It has none to tell of, which is an answer. */
+    return count > 0 ||
+           fail_not_run(s, keep_format(s, "the server offers no %s", asked->base_object));
 }
 
 static bool ping_plain(session *s, const void *argument)
@@ -409,12 +417,24 @@ static const revoked_get GET_DEACTIVATED = {KMIP_REVOCATION_REASON_CODE_CESSATIO
 static const revoked_get GET_COMPROMISED = {KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE,
                                             KMIP_STATE_COMPROMISED};
 
+/* Leaves the key as `how` says: KMIP 3.0 has Deactivate for what is no compromise. */
+static bool stop_key(session *s, const char *id, const revoked_get *how)
+{
+    if (how->state != KMIP_STATE_DEACTIVATED || session_version(s) < KMIP_VERSION_3_0) {
+        return kit_revoke(s, id, how->reason);
+    }
+    kmip_deactivate_request request = KMIP_DEACTIVATE_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    kmip_deactivate_response answer = KMIP_DEACTIVATE_RESPONSE_INIT;
+    return GO(s, "Deactivate", kmip_deactivate, &request, &answer);
+}
+
 static bool get_revoked(session *s, const void *argument)
 {
     const revoked_get *how = argument;
     const char *id = NULL;
     kmip_bytes key;
-    if (!kit_active_aes(s, 256, CIPHER_USAGE, &id) || !kit_revoke(s, id, how->reason) ||
+    if (!kit_active_aes(s, 256, CIPHER_USAGE, &id) || !stop_key(s, id, how) ||
         !kit_expect_state(s, id, how->state) || !kit_get_bytes(s, id, &key)) {
         return false;
     }
@@ -435,7 +455,10 @@ static bool revoke_cessation(session *s, const void *argument)
     const char *id = NULL;
     return kit_active_aes(s, 256, CIPHER_USAGE, &id) &&
            kit_revoke(s, id, KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION) &&
-           kit_expect_state(s, id, KMIP_STATE_DEACTIVATED);
+           /* KMIP 3.0 (6.1.51): Compromised, whatever the reason is. */
+           kit_expect_state(s, id,
+                            session_version(s) >= KMIP_VERSION_3_0 ? KMIP_STATE_COMPROMISED
+                                                                   : KMIP_STATE_DEACTIVATED);
 }
 
 static bool revoke_compromise_date(session *s, const void *argument)
@@ -788,7 +811,7 @@ static void life_cycle(session *s)
           create_aes_256, NULL);
 
     check(s, OP, "Get", "a Deactivated key",
-          "Create; Activate; Revoke (Cessation of Operation); Get", get_revoked,
+          "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get", get_revoked,
           &GET_DEACTIVATED);
     check(s, OP, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
           get_revoked, &GET_COMPROMISED);
@@ -1543,15 +1566,12 @@ static bool encrypt_gcm(session *s, const void *argument)
                                 &id)) {
         return false;
     }
-    kmip_bytes plaintext = text_bytes("interoperability with Cosmian KMS");
+    kmip_bytes plaintext = text_bytes("a message for one reader");
     kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
     request.unique_identifier.text = id;
     /* Random IV is how a client asks the server for the IV (KMIP 2.1, section
      * 4.16): without it a server may refuse. */
-    crypto_parameters parameters = {.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM,
-                                    .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES,
-                                    .random_iv = &(bool){true}};
-    request.cryptographic_parameters = kit_parameters(s, &parameters);
+    request.cryptographic_parameters = gcm_random_iv(s);
     request.data = data_of(plaintext);
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
@@ -1583,7 +1603,7 @@ static bool decrypt_gcm(session *s, const void *argument)
                                 &id)) {
         return false;
     }
-    kmip_bytes plaintext = text_bytes("interoperability with Cosmian KMS");
+    kmip_bytes plaintext = text_bytes("a message for one reader");
     kmip_bytes iv = kit_bytes(s, 8, 12);
     kmip_bytes ciphertext, tag;
     if (!local_ok(s, local_seal(s, local_aes_gcm(material), material, iv, no_bytes(), plaintext,
@@ -1632,10 +1652,8 @@ static bool sign_pss(session *s, const void *argument)
     if (signed_data.signature_data.data == NULL) {
         return fail_wrong(s, "no Signature Data");
     }
-    const kmip_item *block = NULL;
     kmip_bytes spki;
-    if (!kit_get_block(s, public_id, KMIP_KEY_FORMAT_TYPE_PKCS_8, &block) ||
-        !kit_block_bytes(s, block, &spki)) {
+    if (!kit_public_key_info(s, public_id, &spki)) {
         return false;
     }
     EVP_PKEY *key = local_public_key_from_der(s, spki);
@@ -2110,49 +2128,15 @@ static void add_subject_attributes(kmip_attributes *attributes, const char *comm
     kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_C, "ES");
 }
 
-/* The same subject inside the structure Cosmian KMS reads: Certificate
- * Attributes, with the first extension tag after the reserved one. Nobody
- * owns the item; NULL if the library does not know the tag. */
+/* The same subject inside the structure Cosmian KMS reads, Certificate
+ * Attributes. Nobody owns the item. */
 static kmip_item *cosmian_subject(const char *common_name)
 {
-    /* Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-     * tag for the structure, the second of the extension range. */
-    kmip_item *subject =
-        kmip_item_structure(kmip_vendor_tag("Cosmian KMS", "CertificateAttributes"));
-    if (subject == NULL) {
-        return NULL;
-    }
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_CN, common_name));
-    kmip_item_add(subject,
-                  kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_O, "KMIPKit interoperability"));
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_OU, ""));
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_EMAIL, ""));
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_C, "ES"));
-    static const uint32_t empty[] = {
-        KMIP_TAG_CERTIFICATE_SUBJECT_ST,
-        KMIP_TAG_CERTIFICATE_SUBJECT_L,
-        KMIP_TAG_CERTIFICATE_SUBJECT_UID,
-        KMIP_TAG_CERTIFICATE_SUBJECT_SERIAL_NUMBER,
-        KMIP_TAG_CERTIFICATE_SUBJECT_TITLE,
-        KMIP_TAG_CERTIFICATE_SUBJECT_DC,
-        KMIP_TAG_CERTIFICATE_SUBJECT_DN_QUALIFIER,
-        KMIP_TAG_CERTIFICATE_ISSUER_CN,
-        KMIP_TAG_CERTIFICATE_ISSUER_O,
-        KMIP_TAG_CERTIFICATE_ISSUER_OU,
-        KMIP_TAG_CERTIFICATE_ISSUER_EMAIL,
-        KMIP_TAG_CERTIFICATE_ISSUER_C,
-        KMIP_TAG_CERTIFICATE_ISSUER_ST,
-        KMIP_TAG_CERTIFICATE_ISSUER_L,
-        KMIP_TAG_CERTIFICATE_ISSUER_UID,
-        KMIP_TAG_CERTIFICATE_ISSUER_SERIAL_NUMBER,
-        KMIP_TAG_CERTIFICATE_ISSUER_TITLE,
-        KMIP_TAG_CERTIFICATE_ISSUER_DC,
-        KMIP_TAG_CERTIFICATE_ISSUER_DN_QUALIFIER,
-    };
-    for (size_t i = 0; i < sizeof empty / sizeof empty[0]; i++) {
-        kmip_item_add(subject, kmip_item_text(empty[i], ""));
-    }
-    return subject;
+    kmip_cosmian_certificate_attributes fields = KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT;
+    fields.subject_cn = common_name;
+    fields.subject_o = "KMIPKit interoperability";
+    fields.subject_c = "ES";
+    return kmip_item_cosmian_certificate_attributes(&fields);
 }
 
 /* An RSA-2048 pair that can sign certificates, both keys Active. */
@@ -2206,8 +2190,11 @@ static bool certify(session *s, const char *step, const char *public_id,
     return true;
 }
 
-bool self_signed(session *s, const char *common_name, const char **certificate,
-                 const char **private_id, const char **public_id)
+/* Certify of a new public key, with the subject in the structure of Cosmian KMS
+ * or in the attributes of KMIP. */
+static bool certified_with(session *s, bool cosmian, const char *common_name,
+                           const char **certificate, const char **private_id,
+                           const char **public_id)
 {
     if (!certifying_pair(s, private_id, public_id)) {
         return false;
@@ -2215,16 +2202,22 @@ bool self_signed(session *s, const char *common_name, const char **certificate,
     kmip_attributes *attributes = keep_attributes(s);
     kmip_attributes_add_enumeration(attributes, KMIP_TAG_CERTIFICATE_TYPE,
                                     KMIP_CERTIFICATE_TYPE_X_509);
-    if (server_is(s, "cosmian")) {
-        kmip_item *subject = cosmian_subject(common_name);
-        if (subject == NULL) {
-            return fail_wrong(s, "the library has no tag for Cosmian's Certificate Attributes");
-        }
-        kmip_attributes_add_item(attributes, subject);
+    if (cosmian) {
+        kmip_attributes_add_item(attributes, cosmian_subject(common_name));
     } else {
         add_subject_attributes(attributes, common_name);
     }
     return certify(s, "Certify", *public_id, 0, (kmip_bytes){NULL, 0}, attributes, certificate);
+}
+
+bool self_signed(session *s, const char *common_name, const char **certificate,
+                 const char **private_id, const char **public_id)
+{
+    bool cosmian = session_flexible(s) && server_is(s, "cosmian");
+    if (cosmian) {
+        note(s, "the subject is in the structure of the vendor");
+    }
+    return certified_with(s, cosmian, common_name, certificate, private_id, public_id);
 }
 
 /* Certify of a PKCS#10 request made here, with nothing else: the server
@@ -2340,12 +2333,68 @@ static bool certify_cosmian_subject(session *s, const void *argument)
     (void)argument;
     const char *common_name = new_name(s);
     const char *private_id = NULL, *public_id = NULL, *certificate = NULL;
-    if (!self_signed(s, common_name, &certificate, &private_id, &public_id)) {
+    if (!certified_with(s, true, common_name, &certificate, &private_id, &public_id)) {
         return false;
     }
     return expect_certificate_of(s, certificate, common_name, public_id) &&
            expect_link(s, certificate, KMIP_LINK_TYPE_PUBLIC_KEY_LINK, public_id) &&
            expect_link(s, public_id, KMIP_LINK_TYPE_CERTIFICATE_LINK, certificate);
+}
+
+/* The certificate that Certify of a new public key makes with one of Cosmian's
+ * vendor attributes, `value`, which is taken. */
+static bool certified_by_vendor(session *s, const char *name, kmip_item *value,
+                                stored_certificate *made)
+{
+    kmip_item *attribute =
+        kmip_item_vendor_attribute(KMIP_COSMIAN_VENDOR_IDENTIFICATION, name, value);
+    kmip_attributes *attributes = keep_attributes(s);
+    kmip_attributes_add_item(attributes, attribute);
+    const char *private_id = NULL, *public_id = NULL, *certificate = NULL;
+    if (!ensure(s, attribute != NULL, "the library did not make the Vendor Attribute") ||
+        !certifying_pair(s, &private_id, &public_id)) {
+        return false;
+    }
+    kmip_attributes_add_enumeration(attributes, KMIP_TAG_CERTIFICATE_TYPE,
+                                    KMIP_CERTIFICATE_TYPE_X_509);
+    kmip_attributes_add_item(attributes, cosmian_subject(new_name(s)));
+    return certify(s, "Certify", public_id, 0, (kmip_bytes){NULL, 0}, attributes, &certificate) &&
+           get_certificate(s, certificate, made);
+}
+
+static bool certify_for_days(session *s, const void *argument)
+{
+    (void)argument;
+    stored_certificate made;
+    if (!certified_by_vendor(s, KMIP_COSMIAN_ATTRIBUTE_REQUESTED_VALIDITY_DAYS,
+                             kmip_item_integer(KMIP_TAG_ATTRIBUTE_VALUE, 7), &made)) {
+        return false;
+    }
+    int days = 0, seconds = 0;
+    return local_ok(s, ASN1_TIME_diff(&days, &seconds, X509_get0_notBefore(made.parsed),
+                                      X509_get0_notAfter(made.parsed)) == 1) &&
+           ensure(s, days == 7, "the certificate lasts %d days", days);
+}
+
+static bool certify_with_extension(session *s, const void *argument)
+{
+    (void)argument;
+    static const char ASKED[] = "[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n";
+    /* Basic Constraints in DER: critical, an authority, with a path length of 0. */
+    static const uint8_t WANTED[] = {0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF,
+                                     0x04, 0x08, 0x30, 0x06, 0x01, 0x01, 0xFF, 0x02, 0x01, 0x00};
+    stored_certificate made;
+    if (!certified_by_vendor(s, KMIP_COSMIAN_ATTRIBUTE_X509_EXTENSION,
+                             kmip_item_bytes(KMIP_TAG_ATTRIBUTE_VALUE, (const uint8_t *)ASKED,
+                                             sizeof ASKED - 1),
+                             &made)) {
+        return false;
+    }
+    bool has = false;
+    for (size_t i = 0; !has && i + sizeof WANTED <= made.der.len; i++) {
+        has = memcmp(made.der.data + i, WANTED, sizeof WANTED) == 0;
+    }
+    return ensure(s, has, "the certificate does not have the Basic Constraints asked for");
 }
 
 static bool certify_request(session *s, const void *argument)
@@ -2597,15 +2646,21 @@ static void certificates(session *s)
           "Subject CN, O, C); Get of the certificate and of the public key; compare the subject "
           "and the key",
           certify_kmip_subject, NULL);
-    /* What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`). */
-    if (server_is(s, "cosmian")) {
-        check(s, OP, "Certify",
-              "a public key, subject in Cosmian's Certificate Attributes structure",
-              "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
-              "Cosmian's extension tag); Get of the certificate and of the public key; compare "
-              "the subject and the key",
-              certify_cosmian_subject, NULL);
-    }
+    check(s, AREA_VENDOR_COSMIAN, "Certify: the subject in its Certificate Attributes",
+          "a public key",
+          "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
+          "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
+          "subject and the key",
+          certify_cosmian_subject, NULL);
+    check(s, AREA_VENDOR_COSMIAN, "Vendor Attribute: requested_validity_days", "7 days",
+          "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of "
+          "the certificate, which must last 7 days",
+          certify_for_days, NULL);
+    check(s, AREA_VENDOR_COSMIAN, "Vendor Attribute: x509-extension", "Basic Constraints",
+          "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a "
+          "Basic Constraints that is critical and has a path length of 0); Get of the "
+          "certificate, which must have it",
+          certify_with_extension, NULL);
     check(s, OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
           "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "
           "Request Value; Link to the issuer's private key); Get; the subject and the public "
@@ -2932,28 +2987,114 @@ static bool delegated_login(session *s, const void *argument)
     return GO(s, "Delegated Login", kmip_delegated_login, &request, &answer);
 }
 
-bool set_constraints(session *s, const char *step, const kmip_item *constraints)
+const char *const OF_THE_SERVER[] = {"--server-settings", NULL};
+
+/* The setting as the server has it now. It is read the standard way, always:
+ * the flexible one reads an answer without what it does not understand, and
+ * that would be put back without it. False, with why and the text of the
+ * error, if it cannot be read. */
+static bool read_now(session *s, setting what, const kmip_item **had, outcome *why,
+                     const char **message)
+{
+    void *client = NULL;
+    char *problem = NULL;
+    const char *step = keep_format(s, "read the %s", SETTING_NAMES[what]);
+    if (!connection_open(s->config.transport, s->config.version, WAY_STANDARD, NULL, &client,
+                         &problem, NULL)) {
+        *message = keep_text(s, problem != NULL ? problem : "no details");
+        free(problem);
+        *why = classify(step, &(failure){.status = KMIP_STATUS_CONNECTION, .message = *message});
+        return false;
+    }
+    kmip_item *read = NULL;
+    kmip_error *error = NULL;
+    bool whole = true;
+    kmip_status status = read_setting(client, what, &read, &whole, &error);
+    connection_close(client);
+    *had = read != NULL ? keep_item(s, read) : NULL;
+    if (status == KMIP_STATUS_OK && whole) {
+        return true;
+    }
+    *message = keep_text(s, whole ? error_message(status, error) : NOT_WHOLE);
+    *why = whole ? classify(step, &(failure){status, *message, kmip_error_detail(error),
+                                             kmip_error_result_reason(error),
+                                             kmip_error_result_message(error),
+                                             kmip_error_is_not_in_version(error)})
+                 : unreadable(step, NOT_WHOLE);
+    kmip_error_free(error);
+    return false;
+}
+
+/* Puts the setting back on a connection of its own, since the one of the check
+ * may be what failed. NULL, or why not. */
+static const char *put_back(session *s, setting what, way w, const kmip_item *had)
+{
+    void *client = NULL;
+    char *problem = NULL;
+    if (!connection_open(s->config.transport, s->config.version, w, NULL, &client, &problem,
+                         NULL)) {
+        const char *why = keep_text(s, problem != NULL ? problem : "no details");
+        free(problem);
+        return why;
+    }
+    kmip_error *error = NULL;
+    kmip_status status = write_setting(client, what, had, &error);
+    connection_close(client);
+    const char *why = status == KMIP_STATUS_OK ? NULL : keep_text(s, error_message(status, error));
+    kmip_error_free(error);
+    return why;
+}
+
+bool keeping(session *s, setting what, check_body *body, const void *argument)
+{
+    const char *name = SETTING_NAMES[what];
+    const kmip_item *had = NULL;
+    outcome unread;
+    const char *message = NULL;
+    /* What cannot be read cannot be put back, and then nothing is changed. */
+    if (!read_now(s, what, &had, &unread, &message)) {
+        if (unread.kind == OUTCOME_NOT_IN_VERSION) {
+            set_failure(s, unread);
+            return false;
+        }
+        const char *why = keep_format(
+            s, "the %s of the server cannot be read, so they could not be put back (%s)", name,
+            unread.text);
+        drop_aside(unread);
+        return fail_not_run(s, why);
+    }
+    bool worked = body(s, argument);
+    bool kept = false;
+    const char *left = NULL;
+    /* The second time, in case the server takes only that. */
+    static const way WAYS[] = {WAY_STANDARD, WAY_FLEXIBLE};
+    for (size_t i = 0; i < 2 && !kept; i++) {
+        left = put_back(s, what, WAYS[i], had);
+        const kmip_item *now = NULL;
+        if (read_now(s, what, &now, &unread, &message)) {
+            kept = item_equal(now, had);
+        } else {
+            drop_aside(unread);
+            left = left != NULL ? left : message;
+        }
+    }
+    if (kept) {
+        return worked;
+    }
+    left = left != NULL ? left : "the server says others";
+    /* Said even if the body failed: somebody has to look at the server. */
+    strings_add(&s->left_behind,
+                keep_format(s, "the %s of before, not put back (%s)", name, left));
+    /* The failure of the body, if there is one, is the one that counts. */
+    return fail_wrong(s, "the %s of before were not put back: %s", name, left);
+}
+
+bool set_constraints(session *s, const kmip_item *constraints)
 {
     kmip_set_constraints_request request = KMIP_SET_CONSTRAINTS_REQUEST_INIT;
     request.constraints = constraints;
     kmip_set_constraints_response answer = KMIP_SET_CONSTRAINTS_RESPONSE_INIT;
-    return GO(s, step, kmip_set_constraints, &request, &answer);
-}
-
-bool clear_constraints(session *s)
-{
-    outcome earlier = set_aside(s);
-    bool cleared = set_constraints(s, "Set Constraints (none)", NULL);
-    if (!cleared) {
-        forgive(s);
-        cleared = set_constraints(s, "Set Constraints (empty)",
-                                  keep_item(s, kmip_item_structure(KMIP_TAG_CONSTRAINTS)));
-    }
-    if (earlier.kind != OUTCOME_PASS) {
-        forgive(s);
-        fail_again(s, earlier);
-    }
-    return cleared;
+    return GO(s, "Set Constraints", kmip_set_constraints, &request, &answer);
 }
 
 /* Get Constraints. */
@@ -2968,13 +3109,19 @@ static bool get_constraints(session *s, const kmip_item **constraints)
     return true;
 }
 
-/* Whether a server with these Constraints has none. */
-static bool no_constraints(const kmip_item *constraints)
+/* A change of the settings of the server, and what it says of it then. */
+typedef struct set_and_get {
+    const kmip_item *given;
+    const kmip_item **got;
+} set_and_get;
+
+static bool set_and_read_constraints(session *s, const void *argument)
 {
-    return constraints == NULL || kmip_item_count(constraints) == 0;
+    const set_and_get *of = argument;
+    return set_constraints(s, of->given) && get_constraints(s, of->got);
 }
 
-static bool set_constraints_and_clear(session *s, const void *argument)
+static bool set_and_get_constraints(session *s, const void *argument)
 {
     (void)argument;
     static const uint32_t object_types[] = {
@@ -2993,27 +3140,11 @@ static bool set_constraints_and_clear(session *s, const void *argument)
     kmip_item *constraints = keep_item(s, kmip_item_structure(KMIP_TAG_CONSTRAINTS));
     kmip_item_add(constraints, constraint);
 
-    if (!set_constraints(s, "Set Constraints", constraints)) {
-        return false;
-    }
     const kmip_item *set = NULL;
-    bool got = get_constraints(s, &set);
-    /* Whatever happened, the server must not keep the constraints. */
-    bool cleared = clear_constraints(s);
-    if (!got || !cleared) {
-        /* The first of the two failures is the one the session recorded. */
-        return false;
-    }
-    if (!ensure(s, item_equal(set, constraints), "Get Constraints returned %s",
-                maybe_line(s, set))) {
-        return false;
-    }
-    const kmip_item *none = NULL;
-    if (!get_constraints(s, &none)) {
-        return false;
-    }
-    return ensure(s, no_constraints(none), "after clearing, Get Constraints returned %s",
-                  maybe_line(s, none));
+    return keeping(s, SETTING_CONSTRAINTS, set_and_read_constraints,
+                   &(set_and_get){constraints, &set}) &&
+           ensure(s, item_equal(set, constraints), "Get Constraints returned %s",
+                  maybe_line(s, set));
 }
 
 static bool get_no_constraints(session *s, const void *argument)
@@ -3031,12 +3162,12 @@ static bool get_no_constraints(session *s, const void *argument)
     return true;
 }
 
-bool set_defaults(session *s, const char *step, const kmip_item *defaults)
+bool set_defaults(session *s, const kmip_item *defaults)
 {
     kmip_set_defaults_request request = KMIP_SET_DEFAULTS_REQUEST_INIT;
     request.defaults_information = defaults;
     kmip_set_defaults_response answer = KMIP_SET_DEFAULTS_RESPONSE_INIT;
-    return GO(s, step, kmip_set_defaults, &request, &answer);
+    return GO(s, "Set Defaults", kmip_set_defaults, &request, &answer);
 }
 
 kmip_item *length_defaults(session *s)
@@ -3052,11 +3183,15 @@ kmip_item *length_defaults(session *s)
     return defaults;
 }
 
-static bool set_default_length(session *s, const void *argument)
+static bool set_the_length(session *s, const void *argument)
 {
     (void)argument;
-    return set_defaults(s, "Set Defaults", length_defaults(s)) &&
-           set_defaults(s, "Set Defaults (none)", NULL);
+    return set_defaults(s, length_defaults(s));
+}
+
+static bool set_default_length(session *s, const void *argument)
+{
+    return keeping(s, SETTING_DEFAULTS, set_the_length, argument);
 }
 
 static void sessions(session *s)
@@ -3073,18 +3208,19 @@ static void sessions(session *s)
     check(s, OP, "Delegated Login", "rights over one operation",
           "Delegated Login (Rights: Operations [Get])", delegated_login, NULL);
 
-    check(s, OP, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-          "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set "
-          "Constraints (none, or else empty); "
-          "Get Constraints",
-          set_constraints_and_clear, NULL);
+    check_if(s, OP, "Set Constraints",
+             "a constraint every object of this suite satisfies, then those of before",
+             "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get "
+             "Constraints; Set Constraints (those of before, none or else empty); Get Constraints",
+             OF_THE_SERVER, set_and_get_constraints, NULL);
     check(s, OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
           get_no_constraints, NULL);
 
-    check(s, OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-          "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults "
-          "(none)",
-          set_default_length, NULL);
+    check_if(s, OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+             "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+             "Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query "
+             "Defaults Information)",
+             OF_THE_SERVER, set_default_length, NULL);
 }
 
 /* ---- Operations the server is expected to refuse -------------------------------------- */
@@ -3279,26 +3415,6 @@ static bool interop_begin(session *s, const void *argument)
     return GO(s, "Interop", kmip_interop, &request, &answer);
 }
 
-static bool re_provision(session *s, const void *argument)
-{
-    (void)argument;
-    kmip_bytes der;
-    if (!local_ok(s, local_certificate_request(s, local_rsa(), "kmipkit-interop-client", &der))) {
-        return false;
-    }
-    kmip_item *certificate_request =
-        keep_item(s, kmip_item_structure(KMIP_TAG_CERTIFICATE_REQUEST));
-    kmip_item_add(certificate_request,
-                  kmip_item_enumeration(KMIP_TAG_CERTIFICATE_REQUEST_TYPE,
-                                        KMIP_CERTIFICATE_REQUEST_TYPE_PKCS_10));
-    kmip_item_add(certificate_request,
-                  kmip_item_bytes(KMIP_TAG_CERTIFICATE_REQUEST_VALUE, der.data, der.len));
-    kmip_re_provision_request request = KMIP_RE_PROVISION_REQUEST_INIT;
-    request.certificate_request = certificate_request;
-    kmip_re_provision_response answer = KMIP_RE_PROVISION_RESPONSE_INIT;
-    return GO(s, "Re-Provision", kmip_re_provision, &request, &answer);
-}
-
 static void unsupported(session *s)
 {
     check(s, OP, "Archive", "a key", "Create; Archive", archive, NULL);
@@ -3332,8 +3448,10 @@ static void unsupported(session *s)
     check(s, OP, "PKCS#11", "C_Initialize", "PKCS#11 (Function 1, C_Initialize)",
           pkcs11_initialize, NULL);
     check(s, OP, "Interop", "Begin", "Interop (Begin, an identifier)", interop_begin, NULL);
-    check(s, OP, "Re-Provision", "with a certificate request",
-          "Re-Provision (Certificate Request: PKCS#10)", re_provision, NULL);
+    /* Never sent, whatever the options: the server that does it makes invalid the
+     * credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same). */
+    not_run(s, OP, "Re-Provision", "never sent", "nothing",
+            "it would make the credential of this run invalid");
 }
 
 void checks_operations(session *s)

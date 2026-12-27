@@ -2,7 +2,9 @@ name: PKCS#11
 
 # The PKCS#11 module (crates/kmipkit-pkcs11, docs/pkcs11.md): its file for each
 # platform, tried, and real programs with the one for Linux (pkcs11-build.yml).
-# Its tests against the source are in ci.yml, with those of the workspace.
+# Its tests against the source are in ci.yml, with those of the workspace. And
+# AWS's sample proxy for external key stores with it
+# (docs/aws-external-key-store.md).
 
 on:
   push:
@@ -38,3 +40,36 @@ jobs:
     permissions:
       contents: read
     uses: $/.github/workflows/pkcs11-build.yml
+
+  aws-xks:
+    name: external key store of AWS KMS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: What AWS's client needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends jq uuid-runtime xxd
+      # Code of others, at a commit: a new one is read before it is written here.
+      - name: The proxy and the client of AWS
+        run: |
+          at() {
+            git init --quiet "$RUNNER_TEMP/$1"
+            git -C "$RUNNER_TEMP/$1" fetch --quiet --depth 1 "https://github.com/aws-samples/$1" "$2"
+            git -C "$RUNNER_TEMP/$1" checkout --quiet FETCH_HEAD
+          }
+          at aws-kms-xks-proxy c5dfc83e5976db02438fcea7e1c584c12389714d
+          at aws-kms-xksproxy-test-client 5982a4b0fb78536496c13088d7da43e1f09442a5
+      - name: The tests of AWS's client
+        run: |
+          crates/kmipkit-pkcs11/tests/aws-xks/run.sh \
+            "$RUNNER_TEMP/aws-kms-xks-proxy" "$RUNNER_TEMP/aws-kms-xksproxy-test-client"

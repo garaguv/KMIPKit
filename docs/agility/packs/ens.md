@@ -9,7 +9,8 @@ the *Esquema Nacional de Seguridad*.
 > **The guide was not read whole.** The site of the CCN refused to be read by
 > the tool this pack was written with. What comes from the guide comes from
 > passages of its text that a search engine shows; the table of rules says
-> which. Read the guide before relying on the file.
+> which. It refused again on 2026-12-26, and nothing here has changed since
+> 2026-12-22. Read the guide before relying on the file.
 
 **Written against**
 

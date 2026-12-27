@@ -8,6 +8,9 @@ For the interoperability tests of OASIS: the client says that a test
 case begins or has ended, and *Reset* takes the server back to the state
 it had when the tests began. A server in production must not have it.
 
+> [!WARNING]
+> ***Reset* may empty the server**: never send it to one with keys that matter.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |
@@ -94,7 +97,6 @@ No fields.
 ## What can go wrong
 
 - **The server refuses it**: that is how it should be outside a test.
-- ***Reset* may empty the server**: never send it to one with keys that matter.
 
 ## Related
 

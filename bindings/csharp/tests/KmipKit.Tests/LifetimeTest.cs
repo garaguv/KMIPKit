@@ -94,6 +94,18 @@ public sealed class LifetimeTest
         .WithInsecureAcceptAnyone();
 
     [Fact]
+    public void WhatAPoolAndAListenerSaidIsKnownAfterClosing()
+    {
+        var server = TestServer.Get();
+        var pool = AsyncPool.Open(server.Options(), 1);
+        pool.Dispose();
+        Assert.Equal(KmipVersion.V2_1, pool.Version);
+        var listener = Listener.Bind(Listening(server));
+        listener.Dispose();
+        Assert.Equal($"127.0.0.1:{listener.Port}", listener.Address);
+    }
+
+    [Fact]
     public async Task APoolClosesTheClientsItLent()
     {
         var pool = Pool.Open(TestServer.Get().Options().WithPoolWait(Limit), 1);
@@ -190,7 +202,7 @@ public sealed class LifetimeTest
         Assert.Equal($"127.0.0.1:{listener.Port}", listener.Address);
         using var silent = new System.Net.Sockets.TcpClient("127.0.0.1", listener.Port);
         var connecting = Task.Run(() => Client.Connect(
-            server.Options().WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+            server.Options().WithPort(listener.Port).WithVersion(KmipVersion.V2_1)));
         Incoming first = listener.Incoming();
         Assert.Equal($"127.0.0.1:{((System.Net.IPEndPoint)silent.Client.LocalEndPoint!).Port}", first.Peer);
         Incoming second = listener.Incoming();
@@ -214,7 +226,7 @@ public sealed class LifetimeTest
         var server = TestServer.Get();
         var listener = Listener.Bind(Listening(server));
         var connecting = Task.Run(() => Client.Connect(
-            server.Options().WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+            server.Options().WithPort(listener.Port).WithVersion(KmipVersion.V2_1)));
         using Connection connection = listener.Accept();
         using Client client = await connecting.WaitAsync(Limit);
         Assert.False(listener.IsClosed);
@@ -262,6 +274,18 @@ public sealed class LifetimeTest
         }
         Assert.Equal(12, thrown.Count);
         Assert.All(thrown, refused => Assert.IsType<InvalidOperationException>(refused));
+
+        // Nor a client taken from it, in the call that asks the hook.
+        thrown.Clear();
+        AsyncClient taken = await pool.GetAsync().WaitAsync(Limit);
+        taken.SetRequestHook(_ =>
+        {
+            thrown.Enqueue(Record.Exception(() => taken.DisposeAsync().AsTask().GetAwaiter().GetResult()));
+            return Verdict.Send();
+        });
+        await InTime(() => taken.ValidateRequest(new QueryRequest()));
+        Assert.IsType<InvalidOperationException>(Assert.Single(thrown));
+        await taken.DisposeAsync();
         await InTime(pool.Dispose);
     }
 

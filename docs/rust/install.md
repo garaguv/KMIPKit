@@ -12,7 +12,7 @@ optional features.
 | Use what is on `main` and not released yet | [From Git](#from-git), [from a clone](#from-a-clone) |
 | Use the `.crate` file of a release | [From a release's files](#from-a-releases-files) |
 | Use the asynchronous client | [The `tokio` feature](#the-tokio-feature) |
-| Load server profiles from files at run time | [The `profile-files` feature](#the-profile-files-feature) |
+| Load server profiles, or the tables of a vendor, from files at run time | [The `profile-files` feature](#the-profile-files-feature) |
 | Measure the calls with OpenTelemetry | [The `opentelemetry` feature](#the-opentelemetry-feature) |
 | Know which version a project has | [Which version a project has](#which-version-a-project-has) |
 
@@ -54,10 +54,10 @@ It writes the dependency into `Cargo.toml`:
 
 ```toml
 [dependencies]
-kmipkit = "1.4.0"
+kmipkit = "1.5.0"
 ```
 
-`"1.4.0"` (as `"1"`) takes any later 1.x, which adds and fixes but does not
+`"1.5.0"` (as `"1"`) takes any later 1.x, which adds and fixes but does not
 break a program, and never a 2.0 ([stability](stability.md)). The
 release workflow publishes each release there
 ([releases](../releases.md#cratesio)), and docs.rs builds its reference:
@@ -81,7 +81,7 @@ say which branch. Each form works from an empty project: with cargo
 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with
 `net.git-fetch-with-cli = true`, which uses the system's `git`
 ([what was tried](../decisions/0025-publishing-to-registries.md#record-before-the-first-release)).
-`tag = "rust-v1.4.0"` names a release the same way.
+`tag = "rust-v1.5.0"` names a release the same way.
 
 ## From a clone
 
@@ -108,12 +108,12 @@ unpack it into the project and depend on it by path.
 
 ```bash
 mkdir -p vendor
-tar -xzf kmipkit-1.4.0.crate -C vendor      # vendor/kmipkit-1.4.0/
+tar -xzf kmipkit-1.5.0.crate -C vendor      # vendor/kmipkit-1.5.0/
 ```
 
 ```toml
 [dependencies]
-kmipkit = { path = "vendor/kmipkit-1.4.0" }
+kmipkit = { path = "vendor/kmipkit-1.5.0" }
 ```
 
 Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first
@@ -124,7 +124,7 @@ vendor` directory configured in `.cargo/config.toml` (`[source]`); a
 project that already depends on `kmipkit` from crates.io or git can point
 it at the unpacked copy with `[patch.crates-io]` or `[patch."<git url>"]`
 instead of changing the dependency. A new project builds against the
-unpacked `kmipkit-1.4.0.crate` of `cargo package` with `cargo build
+unpacked `kmipkit-1.5.0.crate` of `cargo package` with `cargo build
 --offline` and the dependencies in cargo's cache
 ([what was tried](../decisions/0025-publishing-to-registries.md#record-before-the-first-release)).
 
@@ -147,7 +147,9 @@ How the asynchronous client is used is in
 
 For loading server profiles from files at run time
 (`Profile::from_file`, `profiles::load_file`;
-[profiles](../profiles.md#loading-a-profile-at-run-time)), add
+[profiles](../profiles.md#loading-a-profile-at-run-time)), and the tables of a
+vendor the library does not have (`vendors::load_file`;
+[vendors](vendors.md#defining-your-own-vendor)), add
 `features = ["profile-files"]`:
 
 ```toml
@@ -166,7 +168,7 @@ For metrics and spans of each call through OpenTelemetry
 add `features = ["opentelemetry"]`:
 
 ```toml
-kmipkit = { version = "1.4", features = ["opentelemetry"] }
+kmipkit = { version = "1.5", features = ["opentelemetry"] }
 ```
 
 It brings in the crate `opentelemetry`, the API alone

@@ -61,7 +61,7 @@ pub enum Event {
     /// of: see `kmipkit::telemetry` (feature `opentelemetry`). From 1.2.0 on.
     Call {
         /// The operation, as KMIP names it (`Create`, `Get`); `Batch` for
-        /// a batch.
+        /// a batch, and `Message` for one the program encoded itself.
         operation: String,
         /// How long the whole call took, retries and waits included.
         duration: Duration,
@@ -73,15 +73,20 @@ pub enum Event {
     },
     /// The future of an asynchronous call was dropped before the call
     /// ended: by `tokio::time::timeout`, by `select!`, by a task that was
-    /// aborted. One per such call, in the place of its `Call`: the server may
-    /// have done what was asked. It is told by whoever drops the future. A
+    /// aborted. One per such call, in the place of its `Call`: if it was
+    /// `sent`, the server may have done what was asked. It is told by whoever drops the future. A
     /// future dropped while it waited for a connection of a pool had made
-    /// no call yet, and has none. From 1.4.0 on.
+    /// no call yet, and has none: nothing was sent. From 1.4.0 on.
     Cancelled {
         /// The operation, as [`Call`](Event::Call) names it.
         operation: String,
         /// How long the call had taken when it was dropped.
         duration: Duration,
+        /// Whether any of it may have been sent: false if the server
+        /// certainly received nothing, as
+        /// [`Error::nothing_was_sent`](super::Error::nothing_was_sent) says of
+        /// an error. From 1.5.0 on.
+        sent: bool,
     },
     /// A pool had every connection in use, and the call that asked for one
     /// waited this long for it (and perhaps got none: then the call fails
@@ -135,6 +140,7 @@ impl fmt::Display for Event {
             Event::Cancelled {
                 operation,
                 duration,
+                ..
             } => {
                 let duration = crate::logging::Time(*duration);
                 write!(f, "kmip: call {operation} took {duration}: CANCELLED")

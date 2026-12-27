@@ -3,7 +3,8 @@
 **Status:** Accepted · 2026-12-22. Adds to
 [0025](0025-publishing-to-registries.md) (a twenty-third package, in no registry)
 and to [0017](0017-client-decisions-are-settings.md) (two settings that only the
-module has)
+module has). Point 4 amended by [0064](0064-openssl-provider.md): it exports
+`OSSL_provider_init` too
 
 ## Context
 
@@ -63,7 +64,10 @@ children, and one of which may be the very OpenSSL it needs itself.
     `C_Initialize`, so a worker of nginx that is another user does not have to read
     them. The connections of the parent are neither used nor closed. There is no lock
     around the module: one held by another thread at `fork` would stay held in the
-    child. The price is a small structure that is not freed at each `C_Finalize`.
+    child. What `C_Finalize` ends is freed when no call is inside the module, which is
+    counted; until then it waits for the next one. Until 1.5.0 it was never freed, and a
+    program that ends and starts the module whenever the KMS fails grew for as long as
+    the failure did. A child of a process that had calls inside frees nothing.
 12. **A pool of connections for each token**, made when first needed: 8 by default,
     since a program may have many threads and a KMS has other clients. A lost request
     is sent once more, also to sign and to encrypt, which the library does not do by

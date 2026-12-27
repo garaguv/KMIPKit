@@ -18,14 +18,20 @@ import io.github.kmipkit.ReKeyRequest;
 import io.github.kmipkit.RegisterRequest;
 import io.github.kmipkit.Request;
 import io.github.kmipkit.RevokeRequest;
+import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.HashingAlgorithm;
 import io.github.kmipkit.spec.ItemType;
-import io.github.kmipkit.spec.LinkType;
 import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.LinkType;
+import io.github.kmipkit.spec.MaskGenerator;
 import io.github.kmipkit.spec.NameType;
 import io.github.kmipkit.spec.ObjectType;
+import io.github.kmipkit.spec.PaddingMethod;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.verify.checks.Algorithms;
+import io.github.kmipkit.verify.checks.Objects;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -490,14 +496,37 @@ public final class Kit {
         }
     }
 
-    /** Cryptographic parameters for a block cipher mode ({@code padding} 0: none). */
+    /**
+     * Cryptographic parameters for a block cipher mode ({@code padding} 0:
+     * none). GCM has its Tag Length, which KMIP 2.1 (4.16) says SHALL be
+     * provided.
+     */
     public static Item mode(int algorithm, int mode, int padding) {
-        return new Parameters().mode(mode).padding(padding).algorithm(algorithm).item();
+        Parameters parameters = new Parameters().mode(mode).padding(padding).algorithm(algorithm);
+        return (mode == BlockCipherMode.GCM ? parameters.tagLength(16) : parameters).item();
     }
 
-    /** Cryptographic parameters naming an algorithm, a padding and a hash (0: not given). */
+    /**
+     * Cryptographic parameters naming an algorithm, a padding and a hash (0:
+     * not given). The paddings with a mask, OAEP and PSS, name its hash too,
+     * the same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out,
+     * whatever the other is. PSS has its Salt Length too, that of the digest:
+     * one left out is the block size.
+     */
     public static Item padded(int algorithm, int padding, int hash) {
-        return new Parameters().padding(padding).hash(hash).algorithm(algorithm).item();
+        Parameters parameters = new Parameters().padding(padding).hash(hash).algorithm(algorithm);
+        if (hash != 0 && padding == PaddingMethod.PSS) {
+            parameters.saltLength(saltOf(hash));
+        }
+        if (hash != 0 && (padding == PaddingMethod.OAEP || padding == PaddingMethod.PSS)) {
+            parameters.maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(hash);
+        }
+        return parameters.item();
+    }
+
+    /** The bytes of a digest, for the Salt Length of PSS. */
+    public static int saltOf(int hash) {
+        return hash == HashingAlgorithm.SHA_512 ? 64 : hash == HashingAlgorithm.SHA_384 ? 48 : 32;
     }
 
     /** The attributes for registering a key: Cryptographic Algorithm, Length and Usage Mask. */
@@ -749,6 +778,48 @@ public final class Kit {
             throw Fail.wrong("Get returned no key block: " + describe(got.object()));
         }
         return block;
+    }
+
+    /**
+     * The SubjectPublicKeyInfo of a public key, by whatever name this server
+     * gives it: a check that tries something else does not fail for a format.
+     *
+     * <p>It is the format X.509 of KMIP, whose PKCS#8 is of private keys only.
+     * A server that refuses it is asked as Cosmian KMS calls it, and then for
+     * the key as it gives it when nobody says a format.
+     */
+    public static byte[] publicKeyInfo(Session s, String id) throws Fail {
+        Fail refused;
+        try {
+            return blockBytes(getBlock(s, id, KeyFormatType.X_509));
+        } catch (Fail f) {
+            if (!f.wasRefused()) {
+                throw f;
+            }
+            refused = f;
+        }
+        try {
+            byte[] der = blockBytes(getBlock(s, id, KeyFormatType.PKCS_8));
+            s.note("the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP has for private "
+                + "keys only");
+            return der;
+        } catch (Fail f) {
+            if (!f.wasRefused()) {
+                throw f;
+            }
+        }
+        Item block;
+        try {
+            block = getBlock(s, id, 0);
+        } catch (Fail f) {
+            throw refused;
+        }
+        int format = childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+        s.note("the server refuses the public key in X.509: read as it gives it, "
+            + enumName(Tag.KEY_FORMAT_TYPE, format));
+        return format == KeyFormatType.RAW ? Algorithms.publicKeyInfo(
+            childEnumeration(block, Tag.CRYPTOGRAPHIC_ALGORITHM), blockBytes(block))
+            : Local.publicKeyToDer(Objects.publicOf(s, block));
     }
 
     /** The byte-string key material of a key block; fails the check if it has none. */

@@ -14,112 +14,16 @@ import (
 // must be called by the binding: TestEveryABIFunctionIsUsed fails when the
 // header gains one that is in neither place.
 var noWrapper = map[string]string{
-	// Looked up by name when called (kmipkit.go), so that a library older
-	// than 1.1.0 still links: OpenSSLVersion wraps it.
-	"kmip_openssl_version": "looked up at run time by OpenSSLVersion",
+	"kmip_item_key_block": "KeyBlock.ToItem writes it with kmip_type_to_item",
+	"kmip_respond":        "Respond is kmip_respond_with with no limits given",
+	"kmip_item_cosmian_certificate_attributes": "cosmian.CertificateAttributes writes the structure in Go",
 
-	// Envelope encryption came with 1.1.0 too: shim.c calls its functions
-	// through weak references (Unix) or GetProcAddress (Windows), so that a
-	// library older than 1.1.0 still links and loads.
-	"kmip_envelope_new":                 "called by shim.c through a reference that may be null",
-	"kmip_envelope_free":                "called by shim.c through a reference that may be null",
-	"kmip_envelope_accept":              "called by shim.c through a reference that may be null",
-	"kmip_envelope_accept_any_key":      "called by shim.c through a reference that may be null",
-	"kmip_envelope_set_segment_size":    "called by shim.c through a reference that may be null",
-	"kmip_envelope_set_reuse_data_key":  "called by shim.c through a reference that may be null",
-	"kmip_envelope_set_cache_data_keys": "called by shim.c through a reference that may be null",
-	"kmip_envelope_seal":                "called by shim.c through a reference that may be null",
-	"kmip_envelope_open":                "called by shim.c through a reference that may be null",
-	"kmip_envelope_rewrap":              "called by shim.c through a reference that may be null",
-	"kmip_envelope_seal_stream":         "called by shim.c through a reference that may be null",
-	"kmip_envelope_open_stream":         "called by shim.c through a reference that may be null",
-	"kmip_envelope_seal_file":           "called by shim.c through a reference that may be null",
-	"kmip_envelope_open_file":           "called by shim.c through a reference that may be null",
-	"kmip_envelope_rewrap_file":         "called by shim.c through a reference that may be null",
-	"kmip_envelope_info":                "called by shim.c through a reference that may be null",
-	"kmip_envelope_info_file":           "called by shim.c through a reference that may be null",
-	"kmip_sealed_info_free":             "called by shim.c through a reference that may be null",
-	// The bytes of a reused data key and clearing them with 1.3.0.
-	"kmip_envelope_set_reuse_data_key_bytes": "called by shim.c through a reference that may be null",
-	"kmip_envelope_clear_data_keys":          "called by shim.c through a reference that may be null",
-	// And the blind index.
-	"kmip_blind_index_new_key":     "called by shim.c through a reference that may be null",
-	"kmip_blind_index_open":        "called by shim.c through a reference that may be null",
-	"kmip_blind_index_fingerprint": "called by shim.c through a reference that may be null",
-	"kmip_blind_index_free":        "called by shim.c through a reference that may be null",
-	// And the signing of tokens.
-	"kmip_jws_key_read":      "called by shim.c through a reference that may be null",
-	"kmip_jws_key_algorithm": "called by shim.c through a reference that may be null",
-	"kmip_jws_key_kid":       "called by shim.c through a reference that may be null",
-	"kmip_jws_key_jwk":       "called by shim.c through a reference that may be null",
-	"kmip_jws_key_sign":      "called by shim.c through a reference that may be null",
-	"kmip_jws_jwk_set":       "called by shim.c through a reference that may be null",
-	"kmip_jws_key_free":      "called by shim.c through a reference that may be null",
-	"kmip_byok_wrap":         "called by shim.c through a reference that may be null",
-	// And the objects of a server moved to another.
-	"kmip_transfer":                     "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_complete":     "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_dry_run":      "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_source":       "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_stopped":      "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_note_count":   "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_note":         "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_object_count": "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_object":       "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_text":         "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_json":         "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_csv":          "called by shim.c through a reference that may be null",
-	"kmip_transfer_report_free":         "called by shim.c through a reference that may be null",
-	// And the keys that sign for other packages.
-	"kmip_signing_key_read":        "called by shim.c through a reference that may be null",
-	"kmip_signing_key_public_key":  "called by shim.c through a reference that may be null",
-	"kmip_signing_key_sign":        "called by shim.c through a reference that may be null",
-	"kmip_signing_key_free":        "called by shim.c through a reference that may be null",
-	"kmip_signing_key_decrypt":     "the Decrypter of a SigningKey sends its Decrypt itself",
-	"kmip_signing_key_private_key": "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
-	"kmip_envelope_key":            "Envelope.Key gives what NewEnvelope was given",
-	// And these with 1.2.0.
-	// And the structures of KMIP, with 1.4.0.
-	"kmip_type_to_item":                      "called by shim.c through a reference that may be null",
-	"kmip_from_poll":                         "called by shim.c through a reference that may be null",
-	"kmip_type_from_item":                    "called by shim.c through a reference that may be null",
-	"kmip_type_free":                         "called by shim.c through a reference that may be null",
-	"kmip_connection_close":                  "called by shim.c through a reference that may be null",
-	"kmip_listener_address":                  "called by shim.c through a reference that may be null",
-	"kmip_item_decode_with":                  "called by shim.c through a reference that may be null",
-	"kmip_item_describe_naming":              "called by shim.c through a reference that may be null",
-	"kmip_item_text_of":                      "called by shim.c through a reference that may be null",
+	"kmip_signing_key_decrypt":               "the Decrypter of a SigningKey sends its Decrypt itself",
+	"kmip_signing_key_private_key":           "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
+	"kmip_envelope_key":                      "Envelope.Key gives what NewEnvelope was given",
 	"kmip_listener_is_closed":                "Listener.Closed says whether Close was called",
 	"kmip_listener_options_verifies_clients": "ListenerOptions.VerifiesClients reads its field",
-	"kmip_listener_incoming":                 "called by shim.c through a reference that may be null",
-	"kmip_incoming_peer":                     "called by shim.c through a reference that may be null",
-	"kmip_incoming_handshake":                "called by shim.c through a reference that may be null",
-	"kmip_incoming_free":                     "called by shim.c through a reference that may be null",
-	"kmip_error_get_values":                  "called by shim.c through a reference that may be null",
-	"kmip_vendor_tag_count":                  "called by shim.c through a reference that may be null",
-	"kmip_vendor_tag_at":                     "called by shim.c through a reference that may be null",
-	"kmip_vendor_value_count":                "called by shim.c through a reference that may be null",
-	"kmip_vendor_value_at":                   "called by shim.c through a reference that may be null",
-	"kmip_pool_in_use":                       "called by shim.c through a reference that may be null",
-	"kmip_pool_request_validate":             "Pool.ValidateRequest asks a client of the pool, as in 1.3.0",
-	"kmip_pool_request_preview":              "Pool.PreviewRequest asks a client of the pool, as in 1.3.0",
-	"kmip_async_pool_in_use":                 "called by shim.c through a reference that may be null",
-	"kmip_async_pool_copy_tls_details":       "called by shim.c through a reference that may be null",
-	"kmip_async_pool_cancel":                 "called by shim.c through a reference that may be null",
-	"kmip_envelope_rewrap_files":             "called by shim.c through a reference that may be null",
-	"kmip_rewrap_report_rewrapped":           "called by shim.c through a reference that may be null",
-	"kmip_rewrap_report_already":             "called by shim.c through a reference that may be null",
-	"kmip_rewrap_report_failed_count":        "called by shim.c through a reference that may be null",
-	"kmip_rewrap_report_failed_path":         "called by shim.c through a reference that may be null",
-	"kmip_rewrap_report_failed_error":        "called by shim.c through a reference that may be null",
-	"kmip_rewrap_report_free":                "called by shim.c through a reference that may be null",
-	"kmip_send_operation":                    "called by shim.c through a reference that may be null",
-	"kmip_batch_add_operation":               "called by shim.c through a reference that may be null",
-	"kmip_batch_get_payload":                 "called by shim.c through a reference that may be null",
-	"kmip_batch_set_any_order":               "called by shim.c through a reference that may be null",
-	"kmip_batch_set_extensions":              "called by shim.c through a reference that may be null",
-	"kmip_async_send_operation":              "called by shim.c through a reference that may be null",
-	"kmip_message_length":                    "called by shim.c through a reference that may be null",
+	"kmip_pool_close":                        "Pool.Close closes the clients that Go lent",
 
 	// An Item is a Go value, read from the library's tree whole: there is
 	// no tree of the library to change in place.
@@ -128,8 +32,9 @@ var noWrapper = map[string]string{
 
 	// One function behind all: the binding sends with the _with forms, and
 	// a nil CallOptions is what the plain ones do.
-	"kmip_send":       "kmip_send_with with a null call is the same",
-	"kmip_async_send": "kmip_async_send_with with a null call is the same",
+	"kmip_pool_send_with": "Pool.SendWith takes a client and sends with it",
+	"kmip_send":           "kmip_send_with with a null call is the same",
+	"kmip_async_send":     "kmip_async_send_with with a null call is the same",
 
 	// Attributes are Go values until a request is sent, then given to C
 	// whole, item by item: the typed adders are kmip_attributes_add_item

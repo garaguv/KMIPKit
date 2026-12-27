@@ -21,12 +21,8 @@ using Mask = spec::CryptographicUsageMask;
 /// What happened to one request of a batch, in a few words.
 template <typename Response>
 std::string outcome(const BatchResults& results, Receipt<Response> receipt) {
-    try {
-        (void)results.get(receipt);
-        return "done";
-    } catch (const Error& error) {
-        return "refused (" + error.message() + ")";
-    }
+    const auto error = results.error(receipt);
+    return error ? "refused (" + error->message() + ")" : "done";
 }
 
 void destroy(Client& client, examples::Made& key) {

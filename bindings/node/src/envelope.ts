@@ -7,15 +7,27 @@ import { Readable, Writable } from 'node:stream';
 
 import { Client } from './client.ts';
 import type { Keep } from './convert.ts';
-import { keeping, keepingNow } from './convert.ts';
+import { identifier, idPointer, keeping, keepingNow } from './convert.ts';
+import type { Id } from './core.ts';
 import type { KmipError } from './errors.ts';
-import { attempt, attemptOff, errorFrom, withArena } from './errors.ts';
+import { attempt, attemptOff, errorFrom } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { takeBuffer } from './item.ts';
 import { Life } from './life.ts';
 import type { Pointer } from './native.ts';
 import { callbacks, lib, off, readBytes, readStruct, readText, writeBytes } from './native.ts';
-import { bytes, fields, flag, kindOf, list, long, number, present, text } from './values.ts';
+import {
+  bytes,
+  fields,
+  flag,
+  kindOf,
+  list,
+  long,
+  milliseconds,
+  number,
+  present,
+  text,
+} from './values.ts';
 
 /** What sealed data says of itself, read without the KMS. Nothing of it is authenticated until the
  * data is opened. */
@@ -38,7 +50,8 @@ export interface RewrapReport {
   readonly rewrapped: number;
   /** How many were already under the envelope's key. */
   readonly already: number;
-  /** Each file that failed, in order, with its error; it was left as it was. */
+  /** Each file that failed, in order, with its error (one given twice is here once, with its last);
+   * it was left as it was, unless the error says that it was replaced. */
   readonly failed: ReadonlyMap<string, KmipError>;
 }
 
@@ -53,17 +66,19 @@ export type ByteTarget = Writable | WritableStream<Uint8Array>;
 /** What an envelope does besides sealing with its key and opening what it sealed. */
 export interface EnvelopeOptions {
   /** Other KMS keys it opens (and rewraps) data of: older ones, after a rotation. */
-  accept?: readonly string[] | undefined;
+  accept?: readonly (string | Id)[] | undefined;
   /** Whether it opens data sealed with any KMS key the client may use. Off by default: whoever can
    * write sealed data then chooses the key it is opened with. */
   acceptAnyKey?: boolean | undefined;
+  /** The suite of what it seals: 1, the default, or 2, for a program that must use approved
+   * cryptography (docs/fips.md). From 1.5.0 on. */
+  suite?: number | undefined;
   /** The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default. */
   segmentSize?: number | undefined;
   /** Seals up to `messages` messages with one data key, within `ms` milliseconds and up to the bytes
    * of `reuseDataKeyBytes`. Off by default; zero for either turns it off. */
   reuseDataKey?: { messages: number | bigint; ms: number } | undefined;
-  /** How many bytes of data one data key of `reuseDataKey` seals: 1 GiB by default. It needs
-   * kmipkit_c 1.3.0. */
+  /** How many bytes of data one data key of `reuseDataKey` seals: 1 GiB by default. */
   reuseDataKeyBytes?: number | bigint | undefined;
   /** Keeps up to `entries` data keys the KMS opened, each for at most `ms` milliseconds. Off by
    * default; zero for either turns it off. */
@@ -72,6 +87,7 @@ export interface EnvelopeOptions {
 const OPTIONS: ReadonlySet<string> = new Set([
   'accept',
   'acceptAnyKey',
+  'suite',
   'segmentSize',
   'reuseDataKey',
   'reuseDataKeyBytes',
@@ -81,19 +97,24 @@ const OPTIONS: ReadonlySet<string> = new Set([
 /** Sets something of an envelope that no call is using. */
 type Setting = (envelope: Pointer, keep: Keep, error: Pointer) => number;
 
-const accept = (key: string): Setting => {
-  const given = text(key, 'key');
-  return (envelope, keep, error) => lib().kmip_envelope_accept(envelope, keep.text(given), error);
+const accept = (key: string | Id): Setting => {
+  const given = identifier(key, 'key');
+  return (envelope, keep, error) =>
+    lib().kmip_envelope_accept(envelope, idPointer(given, keep, 'key'), error);
 };
 const acceptAnyKey = (): Setting => (envelope, _, error) =>
   lib().kmip_envelope_accept_any_key(envelope, error);
+const suite = (which: number): Setting => {
+  const given = number(which, 'uint32_t', 'suite');
+  return (envelope, _, error) => lib().kmip_envelope_set_suite(envelope, given, error);
+};
 const segmentSize = (size: number): Setting => {
   const given = number(size, 'uint32_t', 'segmentSize');
   return (envelope, _, error) => lib().kmip_envelope_set_segment_size(envelope, given, error);
 };
 const reuseDataKey = (messages: number | bigint, ms: number): Setting => {
   const count = long(messages, 'uint64_t', 'messages');
-  const time = long(ms, 'uint64_t', 'ms');
+  const time = milliseconds(ms, 'uint64_t', 'ms');
   return (envelope, _, error) =>
     lib().kmip_envelope_set_reuse_data_key(envelope, count, time, error);
 };
@@ -104,7 +125,7 @@ const reuseDataKeyBytes = (size: number | bigint): Setting => {
 };
 const cacheDataKeys = (entries: number, ms: number): Setting => {
   const count = number(entries, 'size_t', 'entries');
-  const time = long(ms, 'uint64_t', 'ms');
+  const time = milliseconds(ms, 'uint64_t', 'ms');
   return (envelope, _, error) =>
     lib().kmip_envelope_set_cache_data_keys(envelope, count, time, error);
 };
@@ -120,7 +141,7 @@ const cacheDataKeys = (entries: number, ms: number): Setting => {
  * The context is bytes of the caller's, not stored, that must be the same to open. Data that was
  * changed, or a context or KMS key that is another, is an `Integrity`. It opens only with its own key
  * and those given to `accept`: the identifier in the data is not trusted. One envelope serves any
- * number of calls at once, each with its own client (a `Pool` gives them). It needs kmipkit_c 1.1.0.
+ * number of calls at once, each with its own client (a `Pool` gives them).
  */
 export class Envelope {
   /** The size of the segments unless `segmentSize` says another: 64 KiB. */
@@ -138,22 +159,23 @@ export class Envelope {
 
   /** The *Unique Identifier* of the KMS key it seals with, as the constructor was given it. From
    * 1.4.0 on. */
-  readonly key: string;
+  readonly key: string | Id;
   readonly #life: Life;
   readonly #running = new Set<Promise<unknown>>();
   #setting: Promise<unknown> = Promise.resolve();
 
   /** An envelope that seals with the KMS key `key` (its *Unique Identifier*: an AES key, *Active*,
    * that may *Encrypt* and *Decrypt*) and opens only what it sealed, unless `options` say more. */
-  constructor(key: string, options: EnvelopeOptions = {}) {
+  constructor(key: string | Id, options: EnvelopeOptions = {}) {
     const given = fields(options, OPTIONS, 'EnvelopeOptions');
     const settings: Setting[] = [];
     if (present(given.accept)) {
-      for (const each of list(given.accept, 'accept')) settings.push(accept(each as string));
+      for (const each of list(given.accept, 'accept')) settings.push(accept(each as string | Id));
     }
     if (given.acceptAnyKey !== undefined && flag(given.acceptAnyKey, 'acceptAnyKey')) {
       settings.push(acceptAnyKey());
     }
+    if (given.suite !== undefined) settings.push(suite(given.suite));
     if (given.segmentSize !== undefined) settings.push(segmentSize(given.segmentSize));
     if (present(given.reuseDataKey)) {
       settings.push(reuseDataKey(given.reuseDataKey.messages, given.reuseDataKey.ms));
@@ -164,11 +186,11 @@ export class Envelope {
     if (present(given.cacheDataKeys)) {
       settings.push(cacheDataKeys(given.cacheDataKeys.entries, given.cacheDataKeys.ms));
     }
-    const of = text(key, 'key');
+    const of = identifier(key, 'key');
     this.key = of;
-    const handle = withArena((arena) => {
-      const out = arena.cell('p');
-      attempt(arena, (error) => lib().kmip_envelope_new(arena.text(of), out.address, error));
+    const handle = keepingNow((keep) => {
+      const [named, out] = [idPointer(of, keep, 'key'), keep.cell('p')];
+      attempt(keep, (error) => lib().kmip_envelope_new(named, out.address, error));
       return out.get('value')!;
     });
     this.#life = new Life(this, handle, (freed) => off().kmip_envelope_free(freed), 'envelope');
@@ -187,7 +209,7 @@ export class Envelope {
   }
 
   /** Also opens (and rewraps) data sealed with the KMS key `key`: an older one, after a rotation. */
-  async accept(key: string): Promise<void> {
+  async accept(key: string | Id): Promise<void> {
     await this.#set(accept(key));
   }
 
@@ -195,6 +217,14 @@ export class Envelope {
    * data then chooses the key it is opened with. */
   async acceptAnyKey(): Promise<void> {
     await this.#set(acceptAnyKey());
+  }
+
+  /** The suite of what it seals: 1, the default, or 2, for a program that must use approved
+   * cryptography (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes
+   * sealing fail. Opening reads the suite from the data, and rewrapping keeps it (docs/envelope.md).
+   * From 1.5.0 on. */
+  async suite(which: number): Promise<void> {
+    await this.#set(suite(which));
   }
 
   /** The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default. */
@@ -211,7 +241,7 @@ export class Envelope {
 
   /** How many bytes of data a data key reused by `reuseDataKey` seals: 1 GiB by default, and more than
    * 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the size of a stream
-   * counts at its end. Zero turns the reuse off. It needs kmipkit_c 1.3.0. */
+   * counts at its end. Zero turns the reuse off. */
   async reuseDataKeyBytes(size: number | bigint): Promise<void> {
     await this.#set(reuseDataKeyBytes(size));
   }
@@ -226,7 +256,7 @@ export class Envelope {
 
   /** Erases the data keys kept to seal and to open with, at once, without waiting for the calls
    * running: the next message of each kind asks the KMS. For when the KMS key was revoked or a
-   * permission withdrawn. It needs kmipkit_c 1.3.0. */
+   * permission withdrawn. */
   clearDataKeys(): void {
     const envelope = this.#life.handle;
     keepingNow((keep) => {
@@ -333,10 +363,10 @@ export class Envelope {
 
   /** The same sealed data for the KMS key `newKey`: only its key part changes, the data is copied, and
    * the context is not needed. Its key must be one this envelope accepts. */
-  async rewrap(client: Client, sealed: Uint8Array, newKey: string): Promise<Buffer> {
-    const [given, key] = [bytes(sealed, 'sealed'), text(newKey, 'newKey')];
+  async rewrap(client: Client, sealed: Uint8Array, newKey: string | Id): Promise<Buffer> {
+    const [given, key] = [bytes(sealed, 'sealed'), identifier(newKey, 'newKey')];
     return await this.#bytes(client, (keep, out) => {
-      const [s, k, sl] = [keep.bytes(given), keep.text(key), given.length];
+      const [s, k, sl] = [keep.bytes(given), idPointer(key, keep, 'newKey'), given.length];
       return (envelope, of, error) =>
         off().kmip_envelope_rewrap(envelope, of, s, sl, k, out, error);
     });
@@ -426,7 +456,8 @@ export class Envelope {
   }
 
   /** Seals the file `source` into the file `target`, written beside it and renamed at the end: whole or
-   * not at all. */
+   * not at all. If all that fails is to write that rename to the disk (Unix), the error says that
+   * `target` was replaced. */
   async sealFile(
     client: Client,
     source: string,
@@ -438,7 +469,8 @@ export class Envelope {
 
   /** Opens the file `source` into the file `target`, written to a new file beside it that only its
    * owner may read (on Unix) and renamed only once the last segment is verified: a failure leaves
-   * `target` as it was and removes what was written. */
+   * `target` as it was and removes what was written, but for the one after the rename, whose error
+   * says that `target` was replaced. */
   async openFile(
     client: Client,
     source: string,
@@ -467,15 +499,20 @@ export class Envelope {
   }
 
   /** `rewrap` of the file `source` into the file `target`, which may be `source`: whole or not at
-   * all. */
-  async rewrapFile(client: Client, source: string, target: string, newKey: string): Promise<void> {
+   * all. An error after the rename says that `target` was replaced. */
+  async rewrapFile(
+    client: Client,
+    source: string,
+    target: string,
+    newKey: string | Id,
+  ): Promise<void> {
     const [from, to, key] = [
       text(source, 'source'),
       text(target, 'target'),
-      text(newKey, 'newKey'),
+      identifier(newKey, 'newKey'),
     ];
     await this.#nothing(client, (keep) => {
-      const [s, t, k] = [keep.text(from), keep.text(to), keep.text(key)];
+      const [s, t, k] = [keep.text(from), keep.text(to), idPointer(key, keep, 'newKey')];
       return (envelope, of, error) => off().kmip_envelope_rewrap_file(envelope, of, s, t, k, error);
     });
   }
@@ -484,7 +521,7 @@ export class Envelope {
    * file already under it is left alone; any other is rewrapped, so its key must be one the envelope
    * accepts. The header of each file is read, every time, so a run that was stopped goes on where it
    * was when it is run again. A file that fails is in the report with its error, and the others go on.
-   * A path given twice is done, and counted, once (with kmipkit_c 1.4.0). It needs kmipkit_c 1.2.0. */
+   * A path given twice is done, and counted, once. */
   async rewrapFiles(client: Client, files: readonly string[]): Promise<RewrapReport> {
     const paths = list(files, 'files').map((file) => text(file, 'a path of files'));
     return await this.#call(client, (keep) => {

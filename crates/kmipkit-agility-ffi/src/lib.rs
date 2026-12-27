@@ -39,6 +39,7 @@ use std::cell::RefCell;
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Once, PoisonError, RwLock};
 
 use kmipkit::Version;
@@ -69,7 +70,7 @@ const SIGNATURE: kmip_status = 122;
 
 /// The header's, which says when it changes (`cargo xtask ffi` writes the
 /// interface in `abi.txt`; `tests/c/agility.c` holds the two numbers equal).
-pub const KMIP_AGILITY_ABI_VERSION: u32 = 1;
+pub const KMIP_AGILITY_ABI_VERSION: u32 = 2;
 
 /// What [`KMIP_AGILITY_ABI_VERSION`] was when the library was built.
 #[unsafe(no_mangle)]
@@ -747,11 +748,14 @@ impl Drop for kmip_agility_guard {
 /// again on the same thread without the lock taken twice (which could wait
 /// forever behind a change waiting). No listener may change a slot: its own
 /// would wait for itself, and two that change each other's for each other.
-pub(crate) struct Slot<F>(Arc<RwLock<Option<(F, User)>>>);
+pub(crate) struct Slot<F>(Arc<Listened<F>>);
+
+/// The listener, and whether it is emptied for ever, maybe with a call in progress.
+type Listened<F> = (RwLock<Option<(F, User)>>, AtomicBool);
 
 impl<F> Default for Slot<F> {
     fn default() -> Self {
-        Slot(Arc::new(RwLock::new(None)))
+        Slot(Arc::new((RwLock::new(None), AtomicBool::new(false))))
     }
 }
 
@@ -783,6 +787,17 @@ impl Drop for Calling {
     }
 }
 
+/// Refused on a thread that is in a function of the program: what changes one
+/// waits for its calls to end, which could be this one.
+pub(crate) fn may_wait() -> Result<(), Failure> {
+    if CALLING.with_borrow(|calling| !calling.is_empty()) {
+        return Err(Failure::argument(
+            "a listener cannot change a listener, its own or another",
+        ));
+    }
+    Ok(())
+}
+
 impl<F: Copy> Slot<Option<F>> {
     fn id(&self) -> usize {
         Arc::as_ptr(&self.0) as usize
@@ -801,21 +816,34 @@ impl<F: Copy> Slot<Option<F>> {
     /// Puts `listener` (null: none) with `user`, once no call is in progress.
     /// Refused on a thread that is in any listener.
     pub(crate) fn set(&self, listener: Option<F>, user: *mut c_void) -> Result<(), Failure> {
-        if CALLING.with_borrow(|calling| !calling.is_empty()) {
-            return Err(Failure::argument(
-                "a listener cannot change a listener, its own or another",
-            ));
-        }
-        *self.0.write().unwrap_or_else(PoisonError::into_inner) =
-            listener.map(|listener| (Some(listener), User(user)));
+        may_wait()?;
+        self.fill(listener, user);
         Ok(())
+    }
+
+    /// The same of a slot nobody else has yet: nothing can be waited for.
+    pub(crate) fn fill(&self, listener: Option<F>, user: *mut c_void) {
+        *self.0.0.write().unwrap_or_else(PoisonError::into_inner) =
+            listener.map(|listener| (Some(listener), User(user)));
+    }
+
+    /// Whether this thread is in a call of what the slot holds.
+    pub(crate) fn is_calling(&self) -> bool {
+        self.calling().is_some()
     }
 
     /// Takes the listener away once no call is in progress, for a free: it
     /// cannot fail, so from inside another listener it waits all the same.
     pub(crate) fn clear(&self) {
-        if self.calling().is_none() {
-            *self.0.write().unwrap_or_else(PoisonError::into_inner) = None;
+        self.empty(true);
+    }
+
+    /// The same, waiting for no call in progress unless it `waits`: none begins
+    /// after this.
+    pub(crate) fn empty(&self, waits: bool) {
+        self.0.1.store(true, Ordering::SeqCst);
+        if waits && self.calling().is_none() {
+            *self.0.0.write().unwrap_or_else(PoisonError::into_inner) = None;
         }
     }
 
@@ -824,7 +852,11 @@ impl<F: Copy> Slot<Option<F>> {
         let outer = self.calling();
         let lock = outer
             .is_none()
-            .then(|| self.0.read().unwrap_or_else(PoisonError::into_inner));
+            .then(|| self.0.0.read().unwrap_or_else(PoisonError::into_inner));
+        // Looked at with the lock taken: who empties it waits for the lock.
+        if self.0.1.load(Ordering::SeqCst) {
+            return;
+        }
         let held: &Option<(Option<F>, User)> = match (&lock, outer) {
             (Some(lock), _) => lock,
             // SAFETY: what the slot holds, read-locked by the call of its
@@ -1500,7 +1532,7 @@ pub unsafe extern "C" fn kmip_agility_key_request_free(request: *mut kmip_agilit
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::atomic::AtomicU32;
 
     use kmipkit::protocol::message::RequestBatchItem;
     use kmipkit::spec::{CryptographicAlgorithm, ObjectType, Operation};
@@ -1789,6 +1821,8 @@ mod tests {
                 data: ptr::null(),
                 len: 0,
             },
+            connect: None,
+            connect_user: ptr::null_mut(),
         };
         edit(&mut connection);
         let (mut source, mut error) = (ptr::null_mut(), ptr::null_mut());

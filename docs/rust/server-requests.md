@@ -134,7 +134,7 @@ of that authority gets in**: what arrives here is key material to trust.
 | `.key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `.ca_file(..)`, `.ca_pem(..)` | none: required | The authorities whose servers are accepted. May be called several times. |
 | `.encoding(Encoding::..)` | TTLV | The encoding of the messages, straight over TLS. |
-| `.https()`, `.https_path(path)` | straight over TLS | Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. |
+| `.https()`, `.https_path(path)` | straight over TLS | Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. One that asks to be told before it sends its body (`Expect: 100-continue`) is told `100 Continue`, or the status that refuses it. |
 | `.timeout(Some(d))` / `None` | 30 seconds | How long to wait for each read and write, and so for a server's next request. `None` waits forever. |
 | `.handshake_timeout(Some(d))` / `None` | the `timeout` | How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write. |
 | `.message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), or the `timeout` if that is longer; none if that is `None` | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` fails with a timeout and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. `None` bounds only each read and write. From 1.2.0 on. |
@@ -143,6 +143,7 @@ of that authority gets in**: what arrives here is key material to trust.
 | `.cipher_list(list)`, `.cipher_suites(suites)` | Mozilla's "intermediate" list; the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`. |
 | `.limits(limits)` | 16 MiB, 64 levels | The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128). |
 | `.naming(Naming)` | the forms of the standard, KMIP's names only | How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](../profiles.md)). Nothing changes in TTLV. |
+| `.hand_over_unreadable(true)` | `false` | Over HTTPS, what becomes of a request whose JSON or XML cannot be read. By default it is answered `400 Bad Request` and the program does not hear of it. With `true`, `connection.receive()` gives `Error::DecodeText`, as it does without HTTPS, and the program answers it with `connection.reply()`, in the encoding `connection.encoding()` says; `s2c::serve` ends with that error. From 1.5.0 on. |
 | `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called. |
 
 A `timeout`, `handshake_timeout` or `message_timeout` of zero is refused by
@@ -189,6 +190,7 @@ loop {
     let mut connection = match listener.accept() {
         Ok(connection) => connection,
         Err(error) if is_accept_timeout(&error) => continue,
+        Err(Error::Handshake(_)) => continue, // not accepted: go on with the others
         Err(Error::ListenerClosed) => break,
         Err(error) => return Err(error.into()),
     };
@@ -205,6 +207,51 @@ meanwhile, take the connection before its handshake with
 `listener.incoming()`, which also tells where it came from
 (`incoming.peer_addr()`), and make the handshake on the connection's
 thread with `incoming.handshake()`.
+
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```rust
+use kmipkit::transport::Error;
+use kmipkit::transport::listener::{Connection, Listener};
+
+/// The next server, and the header that the balancer sent.
+fn balanced(listener: &Listener) -> Result<Option<(Connection, Vec<u8>)>, Error> {
+    let mut incoming = listener.incoming()?;
+    let mut start = [0; 16];
+    incoming.read_exact(&mut start)?;
+    let length = usize::from(u16::from_be_bytes([start[14], start[15]]));
+    if start[..12] != *b"\r\n\r\n\0\r\nQUIT\n" || length > 512 {
+        return Ok(None); // not the balancer: the connection is closed
+    }
+    let mut rest = vec![0; length];
+    incoming.read_exact(&mut rest)?;
+    Ok(Some((incoming.handshake()?, rest)))
+}
+```
+
+The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`),
+which is for all of them and the handshake together. Past it, the read fails
+with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with
+one of kind
+`UnexpectedEof`. After either the connection is of no use: drop it.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
+`incoming.stream()` is the connection itself, a `TcpStream`, for a program that
+needs more than that. What it reads there has the same rule, and not the time of
+the handshake.
 
 ### Stopping
 
@@ -239,7 +286,9 @@ let serving = {
                 Err(Error::ListenerClosed) => return Ok(()),         // closed: stop
                 Err(error) => return Err(error),
             };
-            s2c::serve(&mut connection, &mut handler)?;
+            if let Err(error) = s2c::serve(&mut connection, &mut handler) {
+                eprintln!("the connection failed: {error}"); // it ends only itself
+            }
         }
     })
 };
@@ -261,7 +310,8 @@ Closing the listener leaves the connections it accepted. To end one that
 another thread serves, from 1.2.0 on, take its `Closer` before serving it.
 What the connection is doing, reading or writing, fails at once with an
 error that `is_closed_here` tells from the others; a handler that is
-running finishes first:
+running finishes first. A handler closes its own connection the same way, with a
+`Closer` it was given: what it answers is not sent.
 
 ```rust
 use kmipkit::s2c;

@@ -1,6 +1,6 @@
 {
   "name": "kmipkit-agility",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Crypto-agility for KMIPKit: policies kept outside the program and applied to every KMIP request, keys by recipe, their rotation and migration.",
   "license": "Apache-2.0",
   "author": "The KMIPKit contributors",
@@ -41,15 +41,15 @@
     "test": "npm run build && node --test --test-timeout=300000 \"tests/*.test.ts\""
   },
   "peerDependencies": {
-    "kmipkit": "~1.4.0"
+    "kmipkit": "~1.5.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/node": "22.20.7",
-    "eslint": "10.15.0",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
     "kmipkit": "file:../node",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.76.0"
   }
 }

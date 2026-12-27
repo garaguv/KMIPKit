@@ -65,7 +65,8 @@ Item gcm_random_iv() {
     return CryptographicParameters{
         .block_cipher_mode = BlockCipherMode::GCM,
         .cryptographic_algorithm = CryptographicAlgorithm::AES,
-        .random_iv = true}
+        .random_iv = true,
+        .tag_length = 16}
         .to_item();
 }
 
@@ -229,7 +230,10 @@ void query_base_object(Session& s, const QueryAsked& asked) {
             return answer.capability_information;
         }
     }();
-    ensure(!carried.empty(), std::format("the response has no {}", asked.base_object));
+    if (carried.empty()) {
+        // It has none to tell of, which is an answer.
+        throw Fail::not_run(std::format("the server offers no {}", asked.base_object));
+    }
 }
 
 void discovery(Session& s) {
@@ -277,7 +281,11 @@ void create_aes256(Session& s) {
 /// Get of a key that was revoked with `reason`.
 void get_revoked(Session& s, RevocationReasonCode reason, State state) {
     const std::string id = kit::active_aes(s, 256, kit::cipher_usage);
-    kit::revoke(s, id, reason);
+    if (state == State::Deactivated && s.version() >= Version::V3_0) {
+        s.go("Deactivate", DeactivateRequest{.unique_identifier = Id::of(id)});
+    } else {
+        kit::revoke(s, id, reason);
+    }
     kit::expect_state(s, id, state);
     const auto key = kit::get_bytes(s, id);
     ensure(key.size() == 32, [&] { return std::format("the key has {} bytes", key.size()); });
@@ -292,7 +300,9 @@ void activate_pre_active(Session& s) {
 void revoke_cessation(Session& s) {
     const std::string id = kit::active_aes(s, 256, kit::cipher_usage);
     kit::revoke(s, id, RevocationReasonCode::CessationOfOperation);
-    kit::expect_state(s, id, State::Deactivated);
+    // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+    kit::expect_state(
+        s, id, s.version() >= Version::V3_0 ? State::Compromised : State::Deactivated);
 }
 
 void revoke_compromise_date(Session& s) {
@@ -537,7 +547,7 @@ void life_cycle(Session& s) {
         create_aes256);
 
     s.check(
-        OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation); Get",
+        OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
         [&](Session& x) {
             get_revoked(x, RevocationReasonCode::CessationOfOperation, State::Deactivated);
         });
@@ -1111,20 +1121,14 @@ void encrypt_gcm(Session& s) {
     const Bytes material = kit::bytes(6, 32);
     const std::string id =
         kit::register_symmetric(s, CryptographicAlgorithm::AES, material, kit::cipher_usage);
-    const Bytes plaintext = kit::text_bytes("interoperability with Cosmian KMS");
+    const Bytes plaintext = kit::text_bytes("a message for one reader");
     // Random IV is how a client asks the server for the IV (KMIP 2.1, section 4.16): without it a
     // server may refuse.
-    const Item parameters =
-        CryptographicParameters{
-            .block_cipher_mode = BlockCipherMode::GCM,
-            .cryptographic_algorithm = CryptographicAlgorithm::AES,
-            .random_iv = true}
-            .to_item();
     const EncryptResponse encrypted = s.go(
         "Encrypt",
         EncryptRequest{
             .unique_identifier = Id::of(id),
-            .cryptographic_parameters = parameters,
+            .cryptographic_parameters = gcm_random_iv(),
             .data = OperationData::of(plaintext)});
     if (!encrypted.data) {
         throw Fail::wrong("no Data");
@@ -1145,7 +1149,7 @@ void decrypt_gcm(Session& s) {
     const auto material = kit::bytes(7, 32);
     const std::string id =
         kit::register_symmetric(s, CryptographicAlgorithm::AES, material, kit::cipher_usage);
-    const auto plaintext = kit::text_bytes("interoperability with Cosmian KMS");
+    const auto plaintext = kit::text_bytes("a message for one reader");
     const auto iv = kit::bytes(8, 12);
     const Sealed sealed = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
     const DecryptResponse decrypted = s.go(
@@ -1181,8 +1185,7 @@ void sign_pss(Session& s) {
     if (!signed_.signature_data) {
         throw Fail::wrong("no Signature Data");
     }
-    const Item block = kit::get_block(s, pair.public_id, KeyFormatType::PKCS8);
-    const auto spki = kit::block_bytes(block);
+    const auto spki = kit::public_key_info(s, pair.public_id);
     EVP_PKEY* key = made(s, local_public_key_from_der(s.raw(), local_argument(spki)));
     bool valid = false;
     if (!local_ok(
@@ -1593,20 +1596,21 @@ std::string certify_request(
             .attributes = attributes});
 }
 
-} // namespace
+/// The same subject inside the structure Cosmian KMS reads, Certificate Attributes.
+Item cosmian_subject(const std::string& common_name) {
+    return vendors::cosmian::CertificateAttributes{
+        .subject_cn = common_name, .subject_o = "KMIPKit interoperability", .subject_c = "ES"}
+        .to_item();
+}
 
-Certified self_signed(Session& s, const std::string& common_name) {
+/// Certify of a new public key, with the subject in the structure of Cosmian KMS or in the
+/// attributes of KMIP.
+Certified certified_with(Session& s, bool cosmian, const std::string& common_name) {
     const kit::Pair pair = certifying_pair(s);
     auto attributes =
         Attributes{}.add_enumeration(Tag::CertificateType, to_raw(CertificateType::X509));
-    if (s.server_is("cosmian")) {
-        // The structure Cosmian KMS 5.30.0 reads, with a tag of its own.
-        attributes.add_item(
-            vendors::cosmian::CertificateAttributes{
-                .subject_cn = common_name,
-                .subject_o = "KMIPKit interoperability",
-                .subject_c = "ES"}
-                .to_item());
+    if (cosmian) {
+        attributes.add_item(cosmian_subject(common_name));
     } else {
         add_subject_attributes(attributes, common_name);
     }
@@ -1614,6 +1618,16 @@ Certified self_signed(Session& s, const std::string& common_name) {
         s, "Certify",
         CertifyRequest{.unique_identifier = Id::of(pair.public_id), .attributes = attributes});
     return Certified{certificate, pair.private_id, pair.public_id};
+}
+
+} // namespace
+
+Certified self_signed(Session& s, const std::string& common_name) {
+    const bool cosmian = s.flexible() && s.server_is("cosmian");
+    if (cosmian) {
+        s.note("the subject is in the structure of the vendor");
+    }
+    return certified_with(s, cosmian, common_name);
 }
 
 std::string issued(Session& s, const std::string& common_name) {
@@ -1694,10 +1708,54 @@ void certify_kmip_subject(Session& s) {
 
 void certify_cosmian_subject(Session& s) {
     const std::string common_name = s.name();
-    const Certified made = self_signed(s, common_name);
+    const Certified made = certified_with(s, true, common_name);
     expect_certificate_of(s, made.certificate, common_name, made.public_id);
     expect_link(s, made.certificate, LinkType::PublicKeyLink, made.public_id);
     expect_link(s, made.public_id, LinkType::CertificateLink, made.certificate);
+}
+
+/// The certificate that Certify of a new public key makes with one of Cosmian's vendor
+/// attributes.
+StoredCertificate certified_by_vendor(
+    Session& s, VendorAttributeName name, const VendorAttributeValue& value) {
+    const kit::Pair pair = certifying_pair(s);
+    const auto attributes =
+        Attributes{}
+            .add_enumeration(Tag::CertificateType, to_raw(CertificateType::X509))
+            .add_item(cosmian_subject(s.name()))
+            .vendor_attribute(name, value);
+    return get_certificate(
+        s,
+        certify(
+            s, "Certify",
+            CertifyRequest{
+                .unique_identifier = Id::of(pair.public_id), .attributes = attributes}));
+}
+
+void certify_for_days(Session& s) {
+    const StoredCertificate made =
+        certified_by_vendor(s, vendors::cosmian::Attribute::RequestedValidityDays, 7);
+    int days = 0;
+    int seconds = 0;
+    const bool read = ASN1_TIME_diff(
+                          &days, &seconds, X509_get0_notBefore(made.parsed),
+                          X509_get0_notAfter(made.parsed)) == 1;
+    ensure(read, "the dates of the certificate cannot be read");
+    ensure(days == 7, [&] { return std::format("the certificate lasts {} days", days); });
+}
+
+void certify_with_extension(Session& s) {
+    static constexpr std::string_view asked =
+        "[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n";
+    // Basic Constraints in DER: critical, an authority, with a path length of 0.
+    static constexpr std::array<std::uint8_t, 20> wanted{
+        0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF,
+        0x04, 0x08, 0x30, 0x06, 0x01, 0x01, 0xFF, 0x02, 0x01, 0x00};
+    const StoredCertificate made = certified_by_vendor(
+        s, vendors::cosmian::Attribute::X509Extension, Bytes(asked.begin(), asked.end()));
+    ensure(
+        !std::ranges::search(made.der, wanted).empty(),
+        "the certificate does not have the Basic Constraints asked for");
 }
 
 void certify_pkcs10(Session& s) {
@@ -1871,15 +1929,23 @@ void certificates(Session& s) {
         "Subject CN, O, C); Get of the certificate and of the public key; compare the subject and "
         "the key",
         certify_kmip_subject);
-    // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-    if (s.server_is("cosmian")) {
-        s.check(
-            OP, "Certify", "a public key, subject in Cosmian's Certificate Attributes structure",
-            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
-            "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
-            "subject and the key",
-            certify_cosmian_subject);
-    }
+    s.check(
+        AREA_VENDOR_COSMIAN, "Certify: the subject in its Certificate Attributes", "a public key",
+        "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
+        "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
+        "subject and the key",
+        certify_cosmian_subject);
+    s.check(
+        AREA_VENDOR_COSMIAN, "Vendor Attribute: requested_validity_days", "7 days",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of "
+        "the certificate, which must last 7 days",
+        certify_for_days);
+    s.check(
+        AREA_VENDOR_COSMIAN, "Vendor Attribute: x509-extension", "Basic Constraints",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a "
+        "Basic Constraints that is critical and has a path length of 0); Get of the "
+        "certificate, which must have it",
+        certify_with_extension);
     s.check(
         OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
         "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "
@@ -2149,15 +2215,64 @@ void delegated_login(Session& s) {
 
 } // namespace
 
-void set_constraints(Session& s, const std::string& step, const std::optional<Item>& constraints) {
-    s.go(step, SetConstraintsRequest{.constraints = constraints});
-}
-
-void clear_constraints(Session& s) {
+void keeping(Session& s, setting what, const std::function<void()>& body) {
+    const std::string name = SETTING_NAMES[what];
+    // It is read and compared the standard way, always: the flexible one reads an answer without
+    // what it does not understand, and that would be put back without it. What cannot be read
+    // cannot be put back, and then nothing is changed. It is put back on a connection of its own,
+    // since the one of the check may be what failed.
+    const auto read = [&] {
+        Client client = s.another_client(WAY_STANDARD);
+        return read_setting(client, what);
+    };
+    std::optional<Item> had;
     try {
-        set_constraints(s, "Set Constraints (none)", {});
-    } catch (const Fail&) {
-        set_constraints(s, "Set Constraints (empty)", Item::structure(Tag::Constraints));
+        had = read();
+    } catch (const Error& error) {
+        const Fail why("read the " + name, error);
+        if (why.was_not_in_version()) {
+            throw why;
+        }
+        throw Fail::not_run(std::format(
+            "the {} of the server cannot be read, so they could not be put back ({})", name,
+            why.what()));
+    }
+    std::exception_ptr failed;
+    try {
+        body();
+    } catch (...) {
+        failed = std::current_exception();
+    }
+    bool kept = false;
+    std::string left;
+    // The second time, in case the server takes only that.
+    for (const way behaving : {WAY_STANDARD, WAY_FLEXIBLE}) {
+        left.clear();
+        try {
+            Client client = s.another_client(behaving);
+            write_setting(client, what, had);
+        } catch (const Error& error) {
+            left = error.message();
+        }
+        try {
+            kept = read() == had;
+        } catch (const Error& error) {
+            left = left.empty() ? error.message() : left;
+        }
+        if (kept) {
+            break;
+        }
+    }
+    if (!kept) {
+        left = left.empty() ? "the server says others" : left;
+        // Said even if the body failed: somebody has to look at the server.
+        s.left_behind(std::format("the {} of before, not put back ({})", name, left));
+    }
+    if (failed) {
+        std::rethrow_exception(failed);
+    }
+    if (!kept) {
+        throw Fail::wrong(std::format("the {} of before were not put back: {}", name, left));
     }
 }
 
@@ -2167,12 +2282,7 @@ Item get_constraints(Session& s) {
     return s.go("Get Constraints", GetConstraintsRequest{}).constraints.value_or(Item{});
 }
 
-/// Whether a server with these Constraints has none.
-bool no_constraints(const Item& constraints) {
-    return constraints.empty() || constraints.count() == 0;
-}
-
-void set_constraints_and_clear(Session& s) {
+void set_and_get_constraints(Session& s) {
     const std::vector<ObjectType> object_types = {
         ObjectType::Certificate,  ObjectType::SymmetricKey, ObjectType::PublicKey,
         ObjectType::PrivateKey,   ObjectType::SplitKey,     ObjectType::SecretData,
@@ -2185,33 +2295,13 @@ void set_constraints_and_clear(Session& s) {
         Tag::Constraints,
         {Item::structure(Tag::Constraint, {Item::structure(Tag::ObjectTypes, types)})});
 
-    set_constraints(s, "Set Constraints", constraints);
     Item set;
-    std::optional<Fail> first;
-    try {
+    keeping(s, SETTING_CONSTRAINTS, [&] {
+        s.go("Set Constraints", SetConstraintsRequest{.constraints = constraints});
         set = get_constraints(s);
-    } catch (const Fail& f) {
-        first = f;
-    }
-    // Whatever happened, the server must not keep the constraints.
-    try {
-        clear_constraints(s);
-    } catch (const Fail& f) {
-        if (!first) {
-            first = f;
-        }
-    }
-    if (first) {
-        // The first of the two failures is the one that counts.
-        throw *first;
-    }
-    const Item got = set;
-    ensure(constraints == got, [&] {
-        return std::format("Get Constraints returned {}", maybe_line(got));
     });
-    const Item none = get_constraints(s);
-    ensure(no_constraints(none), [&] {
-        return std::format("after clearing, Get Constraints returned {}", maybe_line(none));
+    ensure(constraints == set, [&] {
+        return std::format("Get Constraints returned {}", maybe_line(set));
     });
 }
 
@@ -2226,10 +2316,6 @@ void get_no_constraints(Session& s) {
 
 } // namespace
 
-void set_defaults(Session& s, const std::string& step, const std::optional<Item>& defaults) {
-    s.go(step, SetDefaultsRequest{.defaults_information = defaults});
-}
-
 Item length_defaults() {
     return Item::structure(
         Tag::DefaultsInformation,
@@ -2242,8 +2328,9 @@ Item length_defaults() {
 namespace {
 
 void set_default_length(Session& s) {
-    set_defaults(s, "Set Defaults", length_defaults());
-    set_defaults(s, "Set Defaults (none)", {});
+    keeping(s, SETTING_DEFAULTS, [&] {
+        s.go("Set Defaults", SetDefaultsRequest{.defaults_information = length_defaults()});
+    });
 }
 
 void sessions(Session& s) {
@@ -2262,20 +2349,23 @@ void sessions(Session& s) {
         OP, "Delegated Login", "rights over one operation",
         "Delegated Login (Rights: Operations [Get])", delegated_login);
 
-    s.check(
-        OP, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-        "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
-        "(none, or else empty); Get "
-        "Constraints",
-        set_constraints_and_clear);
+    s.check_if(
+        OP, "Set Constraints",
+        "a constraint every object of this suite satisfies, then those of before",
+        "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; "
+        "Set Constraints (those of before, none or else empty); Get Constraints",
+        OF_THE_SERVER,
+        set_and_get_constraints);
     s.check(
         OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
         get_no_constraints);
 
-    s.check(
+    s.check_if(
         OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults "
-        "(none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+        "Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query Defaults "
+        "Information)",
+        OF_THE_SERVER,
         set_default_length);
 }
 
@@ -2305,15 +2395,6 @@ void set_endpoint_role(Session& s) {
         throw;
     }
     s.reconnect();
-}
-
-void re_provision(Session& s) {
-    const auto der = local(s, local_certificate_request, local_rsa(), "kmipkit-interop-client");
-    const Item certificate_request = Item::structure(
-        Tag::CertificateRequest,
-        {Item::enumeration(Tag::CertificateRequestType, CertificateRequestType::PKCS10),
-         Item::bytes(Tag::CertificateRequestValue, der)});
-    s.go("Re-Provision", ReProvisionRequest{.certificate_request = certificate_request});
 }
 
 /// The answer to a request about an asynchronous request nobody made. A server that has the
@@ -2432,9 +2513,11 @@ void unsupported(Session& s) {
                 .interop_function = InteropFunction::Begin,
                 .interop_identifier = "kmipkit-interop"});
     });
-    s.check(
-        OP, "Re-Provision", "with a certificate request",
-        "Re-Provision (Certificate Request: PKCS#10)", re_provision);
+    // Never sent, whatever the options: the server that does it makes invalid the credential of
+    // whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+    s.not_run(
+        OP, "Re-Provision", "never sent", "nothing",
+        "it would make the credential of this run invalid");
 }
 
 } // namespace

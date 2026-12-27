@@ -134,7 +134,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Build the libraries
-        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi --locked
+        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
       - name: Build the bindings and the battery
         run: |
           mvn -B -ntp -f bindings/java/pom.xml install -DskipTests
@@ -157,6 +157,16 @@ jobs:
             exit 1
           fi
           verifications/check-options.sh java --enable-native-access=ALL-UNNAMED \
+            -Dkmipkit.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so" \
+            -Dkmipkit.agility.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so" \
+            -jar verifications/java/target/kmipkit-verify.jar
+          verifications/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            java --enable-native-access=ALL-UNNAMED \
+            -Dkmipkit.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so" \
+            -Dkmipkit.agility.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so" \
+            -jar verifications/java/target/kmipkit-verify.jar
+          verifications/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            java --enable-native-access=ALL-UNNAMED \
             -Dkmipkit.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so" \
             -Dkmipkit.agility.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so" \
             -jar verifications/java/target/kmipkit-verify.jar

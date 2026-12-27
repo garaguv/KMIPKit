@@ -121,6 +121,7 @@ public final class PostQuantumExample {
         Item gcm = new CryptographicParameters()
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16) // in bytes: GCM needs it
             .randomIv(true) // the server makes the IV
             .item();
         EncryptResponse encrypted = client.encrypt(senderKey, utf8("hello, receiver")).parameters(gcm).send();

@@ -1,7 +1,7 @@
 # Installing and building
 
 Part of the [C++ guide](../cpp.md). `kmipkit::cpp` is a C++20 static library
-(`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) that links against `kmipkit_c` of ABI 1:
+(`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) that links against `kmipkit_c` of ABI 2:
 the one whose headers it is built with, or a newer one.
 
 ## Prerequisites
@@ -12,7 +12,7 @@ the one whose headers it is built with, or a newer one.
   `windows-latest` ([below](#where-it-is-tested)); no older compiler is
   tested.
 - **CMake 3.21** or later.
-- **`kmipkit_c` (ABI 1)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`).
+- **`kmipkit_c` (ABI 2)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`).
 
 No other C++ libraries are required at compile time or runtime.
 
@@ -28,9 +28,9 @@ the archive's directory, and unpacks it under the build directory
 rpath to it. With the C++ source archive:
 
 ```bash
-tar -xzf kmipkit-cpp-1.4.0.tar.gz
-cmake -S kmipkit-cpp-1.4.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
-cmake --build build --parallel
+tar -xzf kmipkit-cpp-1.5.0.tar.gz
+cmake -S kmipkit-cpp-1.5.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
+cmake --build build --parallel 4
 ```
 
 or in a project that adds the binding with `add_subdirectory` or
@@ -39,28 +39,31 @@ found (`KMIPKIT_C_LIBRARY`, the repository's `target/`, the system's) is
 used instead. On Linux the archive's library uses the system's OpenSSL 3
 (`libssl.so.3`), which must be installed; on Windows its `bin/` must be in
 `PATH` when the program runs. `cmake --install` does not install the C
-library: for an installed binding, install the C library too (below).
+library: for an installed binding, copy it to the `lib` folder of the same
+prefix (from `build/_kmipkit/`, or from the archive below), or name it with
+`-DKMIPKIT_C_LIBRARY` when the program is configured.
 `kmipkit::openssl_version()` says which OpenSSL the program runs with; [FIPS
 140](../fips.md) says how to run it with a FIPS provider.
 `KMIPKIT_AGILITY_CPP_FETCH_C` does the same for
-[crypto-agility](agility.md), and for the core's library.
+[crypto-agility](agility.md), and in a clone for the core's library too.
 
 ## From a release archive
 
 Download the C library archive for your platform from the GitHub release
-[`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0) and the C++ source archive `kmipkit-cpp-1.4.0.tar.gz` from
+[`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0) and the C++ source archive `kmipkit-cpp-1.5.0.tar.gz` from
 the same one:
 
 ```bash
-tar -xzf kmipkit_c-1.4.0-linux-x86_64.tar.gz
-tar -xzf kmipkit-cpp-1.4.0.tar.gz
+tar -xzf kmipkit_c-1.5.0-linux-x86_64.tar.gz
+tar -xzf kmipkit-cpp-1.5.0.tar.gz
 
-cmake -S kmipkit-cpp-1.4.0 -B build \
+cmake -S kmipkit-cpp-1.5.0 -B build \
     -DCMAKE_BUILD_TYPE=Release \
-    -DKMIPKIT_C_INCLUDE_DIR="$PWD/kmipkit_c-1.4.0-linux-x86_64/include" \
-    -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.4.0-linux-x86_64/lib/libkmipkit_c.so"
-cmake --build build --parallel
+    -DKMIPKIT_C_INCLUDE_DIR="$PWD/kmipkit_c-1.5.0-linux-x86_64/include" \
+    -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.5.0-linux-x86_64/lib/libkmipkit_c.so"
+cmake --build build --parallel 4
 cmake --install build --prefix /usr/local
+cp kmipkit_c-1.5.0-linux-x86_64/lib/libkmipkit_c.so* /usr/local/lib/   # not installed by the line above
 ```
 
 Verify downloads against their checksums as described in
@@ -74,7 +77,7 @@ Inside the repository, CMake automatically discovers
 ```bash
 cargo build -p kmipkit-ffi -p kmipkit-test-server --release --locked
 cmake -S bindings/cpp -B bindings/cpp/build -DCMAKE_BUILD_TYPE=Release
-cmake --build bindings/cpp/build --parallel
+cmake --build bindings/cpp/build --parallel 4
 ctest --test-dir bindings/cpp/build --output-on-failure
 cmake --install bindings/cpp/build --prefix /usr/local
 ```

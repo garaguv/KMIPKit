@@ -74,6 +74,7 @@ auto res = client.sign(req);
 
 - **The key is not Active**, or its *Cryptographic Usage Mask* does not have *Sign*.
 - **Data and digest are different fields**: a digest given as data is hashed again, and the signature is valid for something else.
+- **PSS with only its padding and its hash**: KMIP then has SHA-1 for the mask and a salt of 64 bytes, and most programs expect the hash of the data and a salt as long as its digest. Say the *Mask Generator*, the *Mask Generator Hashing Algorithm* and the *Salt Length* too.
 - **The verifier uses other parameters**: PSS and PKCS#1 v1.5 do not verify each other. Say which one in the request.
 
 ## Related

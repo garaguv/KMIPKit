@@ -33,7 +33,7 @@ static int example(
     options.request_hook = guard.hook();
     auto client = Client::connect(options);
     const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-    std::cout << "made " << examples::escaped(key.unique_identifier)
+    std::cout << "made " << examples::escaped(key.unique_identifier.text)
               << " as the signed recipe says\n";
     examples::retire(client, key.unique_identifier);
 
@@ -51,7 +51,7 @@ static int example(
         const auto made =
             client.send(examples::symmetric_key(spec::CryptographicAlgorithm::AES, 128));
         std::cerr << "an unsigned change was put in force\n";
-        examples::retire(client, made.unique_identifier.text);
+        examples::retire(client, made.unique_identifier);
         return 1;
     } catch (const RefusedError&) {
         std::cout << "AES-128 is still refused\n";

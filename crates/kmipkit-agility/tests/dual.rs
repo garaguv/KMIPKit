@@ -136,8 +136,10 @@ fn both() -> [SignWith; 2] {
 
 #[test]
 fn both_signatures_are_made_and_verified() {
-    for version in Version::ALL {
-        let (mut client, _, guard, signatures) = signed(version);
+    for (version, refers) in keys::servers() {
+        let (mut client, shared, guard, _) = signed(version);
+        shared.0.lock().unwrap().refers = refers;
+        let signatures = guard.sign_dual(&mut client, &both(), DATA).unwrap();
         assert_eq!(
             names(&mut client, &signatures[0].public_key),
             ["one-public"]

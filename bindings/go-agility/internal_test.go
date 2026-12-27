@@ -17,7 +17,7 @@ import (
 )
 
 func TestALibraryOfAnotherABIIsRefused(t *testing.T) {
-	if abiProblem(abi) != "" || !strings.Contains(abiProblem(99), "has ABI 99, and this program was built for ABI 1:") {
+	if abiProblem(abi) != "" || !strings.Contains(abiProblem(99), "has ABI 99, and this program was built for ABI 2:") {
 		t.Fatalf("got %q and %q", abiProblem(abi), abiProblem(99))
 	}
 }
@@ -59,19 +59,18 @@ func TestAnAnswerThisPackageDoesNotKnowIsNotLost(t *testing.T) {
 	}
 }
 
-func TestOnlyTheFieldsThatFitAreRead(t *testing.T) {
-	if !fits(16, 8, 8) || fits(15, 8, 8) {
-		t.Fatal("fits")
-	}
-}
-
 func TestAKeyMadeHasAnIdentifier(t *testing.T) {
-	if text, err := made(kmipkit.TextID("k1")); text != "k1" || err != nil {
-		t.Fatalf("a text: %q, %v", text, err)
+	for _, id := range []kmipkit.ID{kmipkit.TextID("k1"), kmipkit.ReferenceID("k1")} {
+		if given, err := made(id); given != id || err != nil {
+			t.Fatalf("%#v: %#v, %v", id, given, err)
+		}
+		if kept, err := EncryptedOf(&kmipkit.EncryptResponse{UniqueIdentifier: id, Data: []byte("data")}); kept.ID() != id || err != nil {
+			t.Fatalf("%#v: kept %+v, %v", id, kept, err)
+		}
 	}
 	for _, id := range []kmipkit.ID{
 		kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder), kmipkit.IndexID(1), kmipkit.TextID(""),
-		{Kind: kmipkit.IDReference, Text: "r"}, {Kind: kmipkit.IDName, Text: "n"},
+		kmipkit.ReferenceID(""),
 	} {
 		var failed *Error
 		if _, err := made(id); !errors.As(err, &failed) || failed.Kind != StatusInternal {
@@ -121,7 +120,7 @@ func TestARotationOfANewerLibraryIsRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if *rotated.Created.State != 99 || rotated.Created.PublicState != nil || rotated.Created.PublicKey != "" ||
+	if *rotated.Created.State != 99 || rotated.Created.PublicState != nil || !rotated.Created.PublicKey.IsZero() ||
 		rotated.Replaced.State != nil || *rotated.Replaced.PublicState != kmipkit.StateActive ||
 		rotated.Problems[0] != (RotationProblem{Kind: ProblemOther, Message: "m"}) {
 		t.Fatalf("%+v", rotated)

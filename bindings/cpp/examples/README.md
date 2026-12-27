@@ -26,6 +26,7 @@ same. The full guide is [`docs/cpp.md`](../../../docs/cpp.md).
 | `signing_key.cpp` | The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool ([the guide](../../../docs/cpp/platform-keys.md)). From 1.3.0 on |
 | `tls_key.cpp` | A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC ([the guide](../../../docs/cpp/platform-keys.md)). From 1.4.0 on. Built only with `KMIPKIT_CPP_BORINGSSL`, as below |
 | `byok.cpp` | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/cpp/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
+| `config_secret.cpp` | A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](config_secret.hpp) has the function to copy ([the guide](../../../docs/cpp/keys.md#a-secret-for-the-programs-settings)). From 1.5.0 on |
 | `transfer.cpp` | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/cpp/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 | `profiles.cpp` | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints |
 | `diagnostics.cpp` | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, take the library's logs (`ScopedLogger`) |
@@ -51,7 +52,7 @@ bindings/cpp/build/examples/example_connect
 `tls_key.cpp` needs BoringSSL, whose CMake package is called `OpenSSL`: add
 `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`, and the
 build has it and a test that runs it. On Linux, if `libkmipkit_c.so` uses the OpenSSL of the
-system (as one built here does, and those of the releases do not), add also
+system (as one built here does, and those of the releases for Linux too), add also
 `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`: without it the BoringSSL in the program
 answers the calls that the library makes to OpenSSL.
 
@@ -66,7 +67,7 @@ answers the calls that the library makes to OpenSSL.
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server: every example connects with it. For `profiles.cpp`, the profile of the second server | none (`profiles.cpp`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.cpp`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON) | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.cpp`: a profile to load first, from its file | none |
-| `KMIP_HTTPS_PORT` | For `probe.cpp`: the HTTPS port of the server | `9998` |
+| `KMIP_HTTPS_PORT` | For `probe.cpp`: the HTTPS port of the server | `5696` (Cosmian KMS: `9998`) |
 | `KMIP_PROBE_VENDOR` | For `probe.cpp`: the table of vendor extensions to try (`cosmian`) | none |
 | `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` | For `probe.cpp`: what the server is, for the profile it writes | what the server says |
 | `KMIP_PROBE_READ_ONLY` | For `probe.cpp`: set to anything to send only requests that change nothing | off |

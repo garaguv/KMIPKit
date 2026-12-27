@@ -110,8 +110,10 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
     let certificates = Certificates::new();
     let server = match source {
         "certificates" => servers::serve_certificates(&certificates),
+        "references" => servers::serve_references(&certificates),
         _ => servers::serve(&certificates, 0),
     };
+    let references = servers::serve_references(&certificates);
     {
         let mut state = server.state.lock().unwrap();
         state.certifies = true; // answers Create Key Pair
@@ -119,6 +121,8 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         state.signs = true;
         // Cosmian KMS is the second kind: no output named, no tag asked for.
         state.encrypts_names = name == "migration-forgets";
+        state.makes_ivs = name == "migration-forgets";
+        state.repeats_names = name == "rotation"; // two keys are "twice"
         state.authenticates = name == "migration";
     }
     let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("agility-{name}"));
@@ -149,6 +153,11 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         )
         .env("KMIP_TEST_SIGNING_KEY", write("signing.pem", signing))
         .env("KMIP_TEST_TRUSTED_KEY", write("trusted.pem", trusted))
+        .env("KMIP_TEST_REFERENCES_PORT", references.port.to_string())
+        .env(
+            "KMIP_TEST_CASES",
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/common/cases.txt"),
+        )
         .env(
             "ASAN_OPTIONS",
             if cfg!(target_os = "linux") {
@@ -210,6 +219,13 @@ fn the_two_shared_libraries_in_one_program() {
     check(&creates);
 }
 
+/// The common tests of the agility functions (`tests/c/common_cases.c`).
+#[test]
+fn the_common_tests_pass_from_c() {
+    let (printed, _) = run("common_cases", "common", &shared(&library_dir()));
+    assert_eq!(printed, "ok\n");
+}
+
 /// `tests/c/<source>.c`, whose hook counted its requests: the server
 /// received as many, so each passed the hook once. Gives those with several
 /// items.
@@ -250,6 +266,13 @@ fn a_migration_with_the_client_of_the_other_library() {
         assert!(message.chunks(2).all(|items| items == pair), "{message:?}");
     }
     counted("migration", "migration-forgets");
+}
+
+/// `tests/c/references.c`: what a server of KMIP 3.0 names by a reference.
+#[test]
+fn a_reference_is_given_as_one() {
+    let (printed, _) = run("references", "references", &shared(&library_dir()));
+    assert_eq!(printed, "references: ok\n");
 }
 
 /// `tests/c/certificates.c`: those that expire, and their renewal, without a

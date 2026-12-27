@@ -14,11 +14,16 @@ spring:
 | The program | How | Where |
 |---|---|---|
 | Spring Boot | `${kmip@name=...}` in any setting | [Spring Boot](java/spring-boot.md#secrets-from-the-kms) |
+| Java, without Spring Boot | A function of a few lines, to copy | [Java](java/keys.md#a-secret-for-the-programs-settings) |
 | ASP.NET Core, or any .NET host | `builder.Configuration.AddKmipSecrets(...)` | [ASP.NET Core](csharp/aspnetcore.md#secrets-from-the-kms) |
+| Any other program in C# | A function of a few lines, to copy | [C#](csharp/keys.md#a-secret-for-the-programs-settings) |
 | Python | A function of a few lines, to copy | [Python](python/keys.md#a-secret-for-the-programs-settings) |
 | Go | A function of a few lines, to copy | [Go](go/keys.md#a-secret-for-the-programs-settings) |
 | Node.js | A function of a few lines, to copy | [Node.js](node/keys.md#a-secret-for-the-programs-settings) |
-| Any other, C, C++ and Rust too, without code | `kmipkit run -- PROGRAM`, which gives it in an environment variable | [The command line](cli.md#kmipkit-run) |
+| Rust | A function of a few lines, to copy | [Rust](rust/keys.md#a-secret-for-the-programs-settings) |
+| C | A function of a few lines, to copy | [C](c/keys.md#a-secret-for-the-programs-settings) |
+| C++ | A function of a few lines, to copy | [C++](cpp/keys.md#a-secret-for-the-programs-settings) |
+| Any program, without code | `kmipkit run -- PROGRAM`, which gives it in an environment variable | [The command line](cli.md#kmipkit-run) |
 | In Kubernetes | The operator or the CSI provider of KMIPKit give it as a Secret or as a file | [decision 0057](decisions/0057-secrets-in-configuration.md#kubernetes) |
 
 Why it is so: [decision 0057](decisions/0057-secrets-in-configuration.md).

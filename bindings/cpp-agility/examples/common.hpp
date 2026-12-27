@@ -113,14 +113,15 @@ inline kmipkit::CreateRequest symmetric_key(
 }
 
 /// Removes an object from the server whatever state it is in.
-inline void retire(kmipkit::Client& client, const std::string& identifier) {
+inline void retire(kmipkit::Client& client, const kmipkit::Id& identifier) {
     try {
         client.retire(
             identifier,
             kmipkit::Structures::revocation_reason(
                 kmipkit::spec::RevocationReasonCode::CessationOfOperation));
     } catch (const kmipkit::Error& error) {
-        std::cerr << "could not destroy " << escaped(identifier) << ": " << escaped(error.what()) << '\n';
+        std::cerr << "could not destroy " << escaped(identifier.text) << ": "
+                  << escaped(error.what()) << '\n';
     }
 }
 

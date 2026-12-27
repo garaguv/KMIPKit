@@ -28,6 +28,8 @@ what the other pages start with. The request form is the one to use:
 | `CreateRequest`, `CreateResponse`... | The request (a class with fluent setters) and the response (a record) of each operation. | `kmip_create_request`... |
 | `client.send(request)`, `client.send(request, call)` | Sends any request; the response has the type the request says. | `kmip_send_with` |
 | `client.sendRaw(request)`, `client.sendRaw(request, call)` | Sends any request and gives the payload of the response unread, as an `Item` ([below](#payloads-the-library-does-not-read)). | `kmip_send_raw` |
+| `client.sendOperation(number, fields)` | Sends an operation with a payload you write ([below](#a-payload-you-write-yourself)). | `kmip_send_operation` |
+| `client.exchange(message)` | Sends a message you encoded ([below](#a-message-already-encoded)). | `kmip_client_exchange` |
 | `Id` | A *Unique Identifier*: a text, or one of the special forms. | `kmip_id` |
 | `Attributes` | The attributes of an object: a list of items. | `kmip_attributes` |
 | `Item` | Any structure of KMIP that is not a field of a request. | `kmip_item` |
@@ -59,6 +61,8 @@ of each request and response says what each one is.
 ```java
 Item parameters = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
+    .tagLength(16) // in bytes: GCM needs it
+    .randomIv(true) // the server makes the IV
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
 EncryptResponse encrypted = client.encrypt(new EncryptRequest()
@@ -89,7 +93,7 @@ An identifier is a text the server chose. Where KMIP allows other forms, an
 |---|---|---|
 | `"7c2e..."` or `Id.of("7c2e...")` | The object with that identifier. | all |
 | `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)` | The object of the previous request of the batch ([batches](batches.md)). Other values of `UniqueIdentifier` name other objects the server remembers. | all |
-| `Id.index(n)` | The nth identifier of the batch. | all |
+| `Id.index(n)` | The nth identifier of the batch, counting from 0; a negative number counts back. | all |
 | `Id.reference(text)` | An object by a reference. | 3.0 |
 | `Id.name(text)` | An object by its *Name*. | 3.0 |
 
@@ -184,7 +188,10 @@ returns null if the item is not of that type.
 ```java
 Item pss = Item.structure(Tag.CRYPTOGRAPHIC_PARAMETERS,
     Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
-    Item.integer(Tag.SALT_LENGTH, 32));
+    Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
+    Item.integer(Tag.SALT_LENGTH, 32),
+    Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+    Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256));
 Item salt = pss.child(Tag.SALT_LENGTH);
 System.out.println(salt.integerValue() + " " + (salt.type() == ItemType.INTEGER));
 for (Item child : pss.children()) {
@@ -245,10 +252,11 @@ to write:
 | *Cryptographic Parameters* | `new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection). |
 | *Revocation Reason* | `Structures.revocationReason(code)`, `Structures.revocationReason(code, message)` |
 | *Name* | `Structures.name(value)`, for `newAttribute` (in a list of attributes, `Attributes.addName`) |
+| *Attribute Reference*, of *Adjust Attribute* and *Delete Attribute* | `Structures.attributeReference(tag)`; for a vendor attribute, `Structures.attributeReference(new VendorAttributeName(vendor, name))`. From 1.5.0 on. |
 | *Cryptographic Domain Parameters* | `Structures.cryptographicDomainParameters(recommendedCurve, qlength)`, 0 for one left out |
 | *Key Block* in the clear, and the objects of *Register* around it | `Structures.keyBlock(format, material, algorithm, length)`; `Structures.symmetricKey(block)`, `privateKey`, `publicKey`, `secretData(type, block)`; `Structures.certificate(type, der)` ([keys](keys.md#importing-and-exporting-keys)) |
 | *Protocol Version* | `ProtocolVersion.all(response.protocolVersions())` reads those of *Discover Versions*; `toString()` is `"2.1"`; `new ProtocolVersion(2, 1).item()` writes one |
-| Cosmian KMS's *Certificate Attributes* | `io.github.kmipkit.vendors.CosmianCertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
+| Cosmian KMS's *Certificate Attributes* | `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
 
 ```java
 Item gcm = new CryptographicParameters()
@@ -415,6 +423,52 @@ static CompletableFuture<Void> describeLater(AsyncPool pool, String key) {
         .thenAccept(item -> System.out.println(item.describe()));
 }
 ```
+
+## A payload you write yourself
+
+`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and
+the fields of its *Request Payload* as you write them: for a field that its own
+request does not have. The payload of the answer comes back as an `Item`, unread:
+
+```java
+static Item fetch(Client client, String key) {
+    Item answer = client.sendOperation(Operation.GET, List.of(Item.text(Tag.UNIQUE_IDENTIFIER, key)));
+    return answer.child(Tag.SYMMETRIC_KEY);
+}
+```
+
+The fields are sent as given: the library checks none of them, and the server says
+what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the connection
+does not have, and a number that is of no operation, are an
+`ErrorKind.INVALID_REQUEST`, and nothing is sent. `AsyncPool.sendOperation` does it
+without waiting, and `Batch.addOperation` in a batch, whose answer
+`BatchResults.payload` gives.
+
+## A message already encoded
+
+`client.exchange` sends a whole request message that the program encoded, in TTLV,
+through the connection of the client, and gives the answer in TTLV: to send again a
+message that was kept, or to see what a server does with one that is not valid. From
+1.5.0 on.
+
+```java
+static Item sendKept(Client client, byte[] message) {
+    byte[] answer = client.exchange(message, new Call().exchangeTimeout(Duration.ofSeconds(10)));
+    return Item.decode(Encoding.TTLV, answer);
+}
+```
+
+**The credentials of the client are not added**: the message has to have its own, or
+the server has to know the client by its certificate. The message is sent as it is,
+and the answer is not judged: a refusal of the server is an answer as any other, not
+an exception. What is of the connection holds: its limits of size, its time limits
+(`Call.exchangeTimeout` for this message), its encoding (a connection in JSON or XML
+translates the two), opening it again when it was lost, and the trace. A message that
+may have reached the server is never sent again. The [request
+hook](request-hook.md) is shown it, and lets it go or refuses it.
+`AsyncPool.exchange` does it without waiting.
 
 ## Names
 

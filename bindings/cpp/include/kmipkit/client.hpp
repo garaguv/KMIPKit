@@ -6,6 +6,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "kmipkit/batch.hpp"
 #include "kmipkit/enums.hpp"
@@ -44,11 +45,11 @@ public:
     /// Connects to a KMIP server using `options`.
     [[nodiscard]] static Client connect(const ClientOptions& options);
 
-    /// Opens a client speaking `version` over a user-supplied `CustomTransport`; with
-    /// `std::nullopt` it asks the server which.
+    /// Opens a client over a user-supplied `CustomTransport`. It asks the server which version of
+    /// KMIP to speak, or speaks `version` without asking.
     [[nodiscard]] static Client over(
         std::unique_ptr<CustomTransport> transport,
-        std::optional<Version> version = Version::V2_1);
+        std::optional<Version> version = std::nullopt);
 
     /// Closes the connection, or gives it back to its pool, once the call another thread is
     /// making with it ends. Closing twice does nothing. Throws `LibraryError` if this thread
@@ -58,7 +59,7 @@ public:
     /// Returns true if the client still holds an open native handle.
     [[nodiscard]] bool is_open() const noexcept;
 
-    /// Negotiated KMIP protocol version of this connection.
+    /// Negotiated KMIP protocol version of this connection, also after it is closed.
     [[nodiscard]] Version version() const;
 
     /// The key or secret inside an object this client got (`Structures::key_bytes`).
@@ -112,12 +113,20 @@ public:
     /// server's requests on this connection.
     ServeEnd serve(const Handler& handler);
 
-    /// Retires an object (revokes if active, then destroys) in one helper call. Without a
-    /// `revocation_reason` it says *Cessation of Operation*: a key that was exposed needs its own.
+    /// Retires an object (revokes if active, then destroys) in one helper call. The
+    /// `revocation_reason` is one of `Structures::revocation_reason`.
+    /// The `Id` is any: in KMIP 3.0, also a *Reference* or a *Name*. A place in a batch (`Id::placeholder`,
+    /// `Id::at_index`) names nothing here: it fails with `ErrorKind::InvalidRequest`.
+    DestroyResponse retire(
+        const Id& unique_identifier,
+        const Item& revocation_reason,
+        std::optional<spec::State> known_state = std::nullopt);
     DestroyResponse retire(
         std::string_view unique_identifier,
-        std::optional<Item> revocation_reason = std::nullopt,
-        std::optional<spec::State> known_state = std::nullopt);
+        const Item& revocation_reason,
+        std::optional<spec::State> known_state = std::nullopt) {
+        return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state);
+    }
 
     // ---- Generic operation entry points ----
 
@@ -128,17 +137,37 @@ public:
     template <typename Request>
     [[nodiscard]] Item send_raw(const Request& request, const CallOptions& call = {});
 
-    /// Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
-    /// 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order.
-    /// Returns the payload of the response as the server sent it, a *Response Payload* item.
+    /// Asks for an operation by its number, with a payload the program writes itself: `operation`
+    /// is one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP does not define, or, from 1.5.0 on,
+    /// one of KMIP (`spec::to_raw(spec::Operation::Get)`), for a field that its own request does not
+    /// have; `payload` has the fields of its *Request Payload*, in order. Returns the payload of
+    /// the response as the server sent it, a *Response Payload* item.
     ///
     /// It is a call as any other: the version, the credentials and the header of the connection,
-    /// with what `call` says, its errors, its trace. The library cannot know what the operation
-    /// does, so the request is only sent again (`ClientOptions::retry`) if nothing of it had been
-    /// sent. An operation of KMIP is not asked for here but with its own request or `send_raw`:
-    /// another number is an `ErrorKind::InvalidRequest`, and nothing is sent. From 1.4.0 on.
+    /// with what `call` says, its errors, its trace. The fields are sent as given: the library
+    /// checks none of them. An operation of KMIP is sent again (`ClientOptions::retry`), and its
+    /// answer compared with the object it named (`IdentifierCheck`), as its own request is. The
+    /// library cannot know what one of a vendor does, so that is only sent again if nothing of it
+    /// had been sent. A number of neither, or an operation the version of the connection does not
+    /// have, is an `ErrorKind::InvalidRequest`, and nothing is sent. From 1.4.0 on.
     [[nodiscard]] Item send_operation(
         std::uint32_t operation, const std::vector<Item>& payload, const CallOptions& call = {});
+
+    /// Sends a whole request message that the program encoded itself, in TTLV, through the
+    /// connection of the client, and gives the answer in TTLV, whatever it says: to send again a
+    /// message that was kept, or to see what a server does with one that is not valid. From 1.5.0
+    /// on.
+    ///
+    /// **The credentials of the client are not added**, nor anything of its header: the message is
+    /// sent as it is, and the library does not check it. A refusal of the server is an answer as
+    /// any other. A connection in JSON or XML translates both. The limits of time and size of the
+    /// connection hold, a lost one is opened again, and the trace is told. The message is never sent
+    /// again once it may have reached the server. The request hook is shown it, and lets it go or
+    /// refuses it: with one that would add fields it is not sent (`ErrorKind::Refused`). Of `call`,
+    /// only the time limit and the settings of JSON and XML are for it: anything else is an
+    /// `ErrorKind::InvalidRequest`, and nothing is sent.
+    [[nodiscard]] Secret exchange(
+        std::span<const std::uint8_t> message, const CallOptions& call = {});
 
     template <typename Request>
     void validate_request(const Request& request, const CallOptions& call = {});
@@ -191,6 +220,10 @@ public:
         std::string_view id, Item attribute_reference);
     [[nodiscard]] OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> delete_attribute(
         Id id, Item attribute_reference);
+    [[nodiscard]] OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> delete_attribute(
+        std::string_view id, VendorAttributeName name);
+    [[nodiscard]] OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> delete_attribute(
+        Id id, VendorAttributeName name);
     [[nodiscard]] ReKeyCall<ReKeyResponse> re_key(std::string_view id);
     [[nodiscard]] ReKeyCall<ReKeyResponse> re_key(Id id);
     [[nodiscard]] OperationCall<ReKeyKeyPairRequest, ReKeyKeyPairResponse> re_key_key_pair(

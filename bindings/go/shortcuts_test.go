@@ -25,6 +25,7 @@ import (
 	"testing"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 const (
@@ -80,11 +81,12 @@ func shortcutCases() []shortcutCase {
 		HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	}.Item()
 	group := kmipkit.Text(kmipkit.TagObjectGroup, "group")
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}}.Item()
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise, Message: "lost"}.Item()
 	contact := kmipkit.Text(kmipkit.TagContactInformation, "security@example.com")
@@ -115,13 +117,13 @@ func shortcutCases() []shortcutCase {
 		{"create_key_pair", kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048),
 			&kmipkit.CreateKeyPairRequest{CommonAttributes: algorithmAndLength(kmipkit.CryptographicAlgorithmRSA, 2048)}},
 		{"create_key_pair with everything", kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-			kmipkit.WithName("pair"), kmipkit.WithAttribute(group), kmipkit.WithKeyPairUsage(signOnly, verifyOnly),
+			kmipkit.WithKeyPairName("signing", "verifying"), kmipkit.WithAttribute(group), kmipkit.WithKeyPairUsage(signOnly, verifyOnly),
 			kmipkit.WithPrivateKeyAttribute(kmipkit.Boolean(kmipkit.TagSensitive, true)),
 			kmipkit.WithPublicKeyAttribute(contact)),
 			&kmipkit.CreateKeyPairRequest{
-				CommonAttributes:     named(algorithmAndLength(kmipkit.CryptographicAlgorithmRSA, 2048), "pair").Add(group),
-				PrivateKeyAttributes: kmipkit.NewAttributes().Add(usage(signOnly), kmipkit.Boolean(kmipkit.TagSensitive, true)),
-				PublicKeyAttributes:  kmipkit.NewAttributes().Add(usage(verifyOnly), contact),
+				CommonAttributes:     algorithmAndLength(kmipkit.CryptographicAlgorithmRSA, 2048).Add(group),
+				PrivateKeyAttributes: named(kmipkit.NewAttributes(), "signing").Add(usage(signOnly), kmipkit.Boolean(kmipkit.TagSensitive, true)),
+				PublicKeyAttributes:  named(kmipkit.NewAttributes(), "verifying").Add(usage(verifyOnly), contact),
 			}},
 		{"register", kmipkit.NewRegisterRequest(key, kmipkit.WithName("imported"), kmipkit.WithUsage(encryptDecrypt), kmipkit.WithAttribute(group)),
 			&kmipkit.RegisterRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey, Object: key,
@@ -145,9 +147,9 @@ func shortcutCases() []shortcutCase {
 			&kmipkit.GetAttributesRequest{UniqueIdentifier: id,
 				AttributeReferences: []*kmipkit.Item{reference(kmipkit.TagState), reference(kmipkit.TagCryptographicLength)}}},
 		{"get_attributes of a vendor's attributes", kmipkit.NewGetAttributesRequest(id,
-			kmipkit.WithAttributeReference(kmipkit.CosmianTagCertificateAttributes), kmipkit.WithAttributeReference(tierReference())),
+			kmipkit.WithAttributeReference(cosmian.TagCertificateAttributes), kmipkit.WithAttributeReference(tierReference())),
 			&kmipkit.GetAttributesRequest{UniqueIdentifier: id,
-				AttributeReferences: []*kmipkit.Item{reference(kmipkit.CosmianTagCertificateAttributes), tierReference()}}},
+				AttributeReferences: []*kmipkit.Item{reference(cosmian.TagCertificateAttributes), tierReference()}}},
 		{"activate", kmipkit.NewActivateRequest(id), &kmipkit.ActivateRequest{UniqueIdentifier: id}},
 		{"revoke", kmipkit.NewRevokeRequest(id, reason), &kmipkit.RevokeRequest{UniqueIdentifier: id, RevocationReason: reason}},
 		{"revoke compromised_at", kmipkit.NewRevokeRequest(id, reason, kmipkit.WithCompromisedAt(1700000000)),
@@ -358,9 +360,10 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	contact := func(text string) *kmipkit.Item { return kmipkit.Text(kmipkit.TagContactInformation, text) }
 
 	// register(object).name(...), then locate().name(...).
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw,
 		KeyMaterial: bytes.Repeat([]byte{0x5A}, 32), CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength: 256}}.Item()
+		CryptographicLength: &bits}}.Item()
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key, kmipkit.WithName("go-registered"),
 		kmipkit.WithUsage(encryptDecrypt)))
 	if err != nil {
@@ -377,11 +380,10 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 
 	// encrypt(id, data), decrypt(id, what it gave), with the key
 	// registered, once active: a new key is Pre-Active, and KMIP refuses to
-	// encrypt with it. The test server's cipher (a XOR with the key)
-	// ignores the parameters, which are sent all the same.
+	// encrypt with it. The test server's cipher is a XOR with the key.
 	_, err = client.Activate(ctx, kmipkit.NewActivateRequest(registered.UniqueIdentifier))
 	expect(t, err == nil, fmt.Sprint("activate the registered key: ", err))
-	gcm := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeGCM}.Item()
+	gcm := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeGCM, TagLength: ptr[int32](16)}.Item()
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(registered.UniqueIdentifier, []byte("pay 100"), kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(make([]byte, 12)), kmipkit.WithAdditionalData([]byte("aad"))))
 	expect(t, err == nil && len(encrypted.Data) == 7 && !bytes.Equal(encrypted.Data, []byte("pay 100")), fmt.Sprint("encrypt: ", err))
@@ -431,8 +433,8 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
 	_, err = client.Revoke(ctx, kmipkit.NewRevokeRequest(id, reason))
 	expect(t, err == nil && stateOf(id) == kmipkit.StateDeactivated, fmt.Sprint("revoke: ", err))
-	_, err = client.Destroy(ctx, kmipkit.NewDestroyRequest(registered.UniqueIdentifier))
-	expect(t, err == nil, fmt.Sprint("destroy the registered key: ", err))
+	_, err = client.Retire(ctx, registered.UniqueIdentifier, reason)
+	expect(t, err == nil, fmt.Sprint("retire the registered key: ", err))
 
 	// re_key(id) and re_key_key_pair(id), which is of no pair here.
 	var rekeyed kmipkit.ReKeyResponse
@@ -448,7 +450,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	// The operations the test server does not carry out: it read each
 	// message, and says so.
 	for _, request := range []kmipkit.Request{
-		kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.WithName("go-pair"),
+		kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.WithKeyPairName("go-signing", "go-verifying"),
 			kmipkit.WithKeyPairUsage(signOnly, verifyOnly)),
 		kmipkit.NewCertifyRequest(id, kmipkit.WithName("go-certificate")),
 		kmipkit.NewSignRequest(id, []byte("data"), kmipkit.WithFirstPart()),
@@ -463,19 +465,21 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	}
 
 	// A batch of requests the shortcuts built.
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var made kmipkit.CreateResponse
 	var gone, goneToo kmipkit.DestroyResponse
-	batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("go-shortcut-batch")), &made)
-	batch.Add(kmipkit.NewDestroyRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &gone)
-	batch.Add(kmipkit.NewDestroyRequest(id), &goneToo)
+	first := added(batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("go-shortcut-batch")), &made))
+	second := added(batch.Add(kmipkit.NewDestroyRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &gone))
+	third := added(batch.Add(kmipkit.NewDestroyRequest(id), &goneToo))
 	results, err := client.SendBatch(ctx, batch)
-	expect(t, err == nil && results.Err(0) == nil && results.Err(1) == nil && results.Err(2) == nil, fmt.Sprint("batch: ", err))
+	expect(t, err == nil && results.Err(first) == nil && results.Err(second) == nil && results.Err(third) == nil, fmt.Sprint("batch: ", err))
 	expect(t, made.UniqueIdentifier.Text != "" && made.UniqueIdentifier == gone.UniqueIdentifier && goneToo.UniqueIdentifier == id,
 		"the batch's objects")
 
 	// Through a pool, whose methods lend a connection for the call.
-	pool, err := kmipkit.NewPool(s.options(), 1)
+	ofPool := s.options()
+	ofPool.Version = kmipkit.Version21
+	pool, err := kmipkit.NewPool(ofPool, 1)
 	if err != nil {
 		t.Fatalf("pool: %v", err)
 	}
@@ -490,7 +494,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	expect(t, errors.As(err, &failure) && failure.NothingWasSent, fmt.Sprint("a name is KMIP 3.0: ", err))
 	_, err = pool.PreviewRequest(nil, nil)
 	expect(t, err != nil, "no request")
-	expect(t, pool.Idle() == 1, "the connection is given back")
+	expect(t, pool.Idle() == 0, "no connection was opened")
 	pooled, err := pool.CreateAESKey(ctx, 192, kmipkit.WithName("go-shortcut-pool"))
 	expect(t, err == nil, fmt.Sprint("pool.CreateAESKey: ", err))
 	if err == nil {
@@ -634,6 +638,7 @@ func TestShortcutsOptionsAreTyped(t *testing.T) {
 		`kmipkit.NewSignRequest(id, nil, kmipkit.WithAdditionalData(nil))`,
 		`kmipkit.NewCreateRequest(kmipkit.ObjectTypeSymmetricKey, kmipkit.WithKeyPairUsage(0, 0))`,
 		`kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.WithUsage(0))`,
+		`kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048, kmipkit.WithName("x"))`,
 		`kmipkit.NewRevokeRequest(id, nil, kmipkit.WithName("x"))`,
 		`kmipkit.NewDeleteAttributeRequest(id, "Name")`,
 	}

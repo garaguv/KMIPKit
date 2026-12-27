@@ -111,7 +111,7 @@ kinds:
 |---|---|---|---|
 | `KMIP_ID_TEXT` (0) | The text a server gave. | `.text` | all |
 | `KMIP_ID_PLACEHOLDER` | The object of an earlier operation of the same batch: a value of the *Unique Identifier* enumeration, almost always `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER`. | `.number` | all |
-| `KMIP_ID_INDEX` | The nth identifier of the batch. | `.number` | all |
+| `KMIP_ID_INDEX` | The nth identifier of the batch, counting from 0; a negative number counts back. | `.number` | all |
 | `KMIP_ID_REFERENCE` | A *Reference*. | `.text` | 3.0 |
 | `KMIP_ID_NAME` | A *Name Reference*: the *Name* of the object. | `.text` | 3.0 |
 
@@ -145,7 +145,7 @@ earlier operation of the batch produced:
 |---|---|---|
 | `KMIP_DATA_BYTES` (0) | The bytes. | `.data`, `.len` |
 | `KMIP_DATA_OUTPUT_OF` | The output of an earlier operation of the batch: a value of the *Data* enumeration (`KMIP_DATA_ENCRYPT`, `KMIP_DATA_HASH`...). | `.number` |
-| `KMIP_DATA_INDEX` | The nth data of the batch. | `.number` |
+| `KMIP_DATA_INDEX` | The nth data of the batch, counting from 0; a negative number counts back. | `.number` |
 
 The three kinds and the values of the *Data* enumeration all start with
 `KMIP_DATA_`. The kinds go in `.kind`; the values of the enumeration go in
@@ -232,12 +232,13 @@ kmip_attributes_free(attributes);
 Each returns `false`, and adds nothing, if the list is null, the tag is not
 a tag, or the value is not one (a null item; a text that is null or not
 UTF-8; an item nested more than 128 levels deep, the most that is read).
-**Look at it**: the list stays as it was, and a request sent with it goes
-without that attribute. (A message has 64 levels at most: a request with an item
+The list stays as it was, and the call that uses it fails with
+`KMIP_STATUS_INVALID_ARGUMENT`, before anything is sent, with what was not added and why:
+make another list. (A message has 64 levels at most: a request with an item
 that takes it further fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is
 sent.) The calls can be chained and checked once, as above.
 `kmip_item_add` does the same with a structure. From 1.4.0 on, the
-[logs](diagnostics.md#the-librarys-logs) say, as a warning, what was not added and why:
+[logs](diagnostics.md#the-librarys-logs) say it too, as a warning:
 
 ```text
 Object Group was not added to a list of attributes: the text is not UTF-8
@@ -382,7 +383,7 @@ value that is 0).
 | `kmip_item_cryptographic_parameters(&parameters)` | *Cryptographic Parameters* from a `kmip_cryptographic_parameters` (`KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT`): an enumeration left out with 0, a number or Boolean with a null pointer, bytes with null `data`. The fields of KMIP 3.0 make a request of an older version fail when it is sent. | `cryptographic_parameters` of *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *Hash*...; an attribute |
 | `kmip_item_cryptographic_domain_parameters(curve, qlength)` | *Cryptographic Domain Parameters*; 0 leaves either out | An attribute of *Create Key Pair* (`kmip_attributes_add_item`) |
 | `kmip_item_revocation_reason(code, message)` | *Revocation Reason*; `message` may be null | `revocation_reason` of *Revoke* |
-| `kmip_item_attribute_reference(tag)` | *Attribute Reference* to the attribute of a tag (a standard one, or one with a tag of a vendor): an Enumeration whose value is the tag; a vendor's attribute named by its vendor and name has a structure instead ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)) | `attribute_reference` of *Delete Attribute*, `attribute_references` of *Get Attributes* |
+| `kmip_item_attribute_reference(tag)` | *Attribute Reference* to the attribute of a tag (a standard one, or one with a tag of a vendor): an Enumeration whose value is the tag; a vendor attribute, named by its vendor and its name, has `kmip_item_vendor_attribute_reference` ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)) | `attribute_reference` of *Delete Attribute*, `attribute_references` of *Get Attributes* |
 | `kmip_item_name(value)` | *Name* of type *Uninterpreted Text String*, sent as the connection's version writes it (a structure in 2.x, text in 3.0) | `new_attribute` of *Add Attribute*, *Modify Attribute*; a list of attributes |
 | `kmip_item_key_block(format, material, len, algorithm, length)` | *Key Block* in the clear; 0 leaves the algorithm or the length out | What the objects below hold |
 | `kmip_item_symmetric_key(block)`, `kmip_item_private_key(block)`, `kmip_item_public_key(block)` | The object around a key block, which they take ([memory](memory.md#the-functions-that-take-what-they-are-given)) | `object` of *Register* |
@@ -690,3 +691,65 @@ function when there is no `kmip_call` to give. `kmip_request_validate`,
 `kmip_async_send_raw`, `kmip_async_request_validate` and
 `kmip_async_request_preview` take a `kmip_call` too; null is the same as
 `KMIP_CALL_INIT`.
+
+## A payload you write yourself
+
+`kmip_send_operation` takes the number of an operation of KMIP, from 1.5.0 on,
+and its *Request Payload* as an item with the fields you write: for a field that
+its own structure does not have. The payload of the answer comes back as an item,
+unread:
+
+```c
+kmip_item *payload = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
+kmip_item_add(payload, kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, id));
+kmip_item *answer = NULL;
+if (kmip_send_operation(client, KMIP_OPERATION_GET, payload, NULL, &answer, &error) ==
+    KMIP_STATUS_OK) {
+    const kmip_item *key = kmip_item_child(answer, KMIP_TAG_SYMMETRIC_KEY);
+    printf("%s\n", key != NULL ? "a symmetric key" : "another object");
+}
+kmip_item_free(answer);
+kmip_item_free(payload);
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own function: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are a
+`KMIP_STATUS_INVALID_REQUEST`, and nothing is sent. `kmip_async_send_operation`
+does it without waiting, and `kmip_batch_add_operation` in a batch, whose answer
+`kmip_batch_get_payload` gives.
+
+## A message already encoded
+
+`kmip_client_exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to send
+again a message that was kept, or to see what a server does with one that is not
+valid. From 1.5.0 on.
+
+```c
+static kmip_status send_kept(kmip_client *client, const kmip_buffer *message,
+                             kmip_error **error)
+{
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    kmip_status status =
+        kmip_client_exchange(client, message->data, message->len, NULL, &answer, error);
+    if (status == KMIP_STATUS_OK) {
+        printf("%zu bytes\n", answer.len);
+    }
+    kmip_buffer_free(&answer);
+    return status;
+}
+```
+
+**The credentials of the client are not added**: the message has to have its own,
+or the server has to know the client by its certificate. The message is sent as
+it is, and the answer is not judged: a refusal of the server is an answer as any
+other, not an error. What is of the connection holds: its limits of size, its
+time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a
+connection in JSON or XML translates the two), opening it again when it was lost,
+and the trace. A message that may have reached the server is never sent again. The
+[request hook](request-hook.md) is shown it, and lets it go or refuses it.
+`kmip_async_exchange` does it without waiting: the `response` of its completion
+function is a `const kmip_bytes *`, lent for the call.

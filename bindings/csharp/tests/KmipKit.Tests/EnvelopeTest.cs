@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -304,7 +305,7 @@ public sealed class EnvelopeTest
     }
 
     [Fact]
-    public void TheVectorsSayWhatTheyAre()
+    public void CommonEnvelopeVectors()
     {
         string vectors = Path.Combine(TestServer.RepositoryRoot(), "docs", "envelope", "vectors");
         int checkedLines = 0;
@@ -333,6 +334,63 @@ public sealed class EnvelopeTest
         Assert.True(checkedLines >= 17);
     }
 
+    [Fact]
+    public void ASuiteIsWrittenWhenSetAndReadWithoutSaying()
+    {
+        using var client = Client.Connect(Options());
+        string key = KmsKey(client), other = KmsKey(client);
+        using var plain = new Envelope(key);
+        using var second = new Envelope(key).WithSuite(2).WithSegmentSize(16);
+        using var ofOther = new Envelope(other);
+        Assert.Equal(1, plain.Seal(client, Bytes(40), Context)[5]);
+        byte[] sealedData = second.Seal(client, Bytes(40), Context);
+        Assert.Equal(2, sealedData[5]);
+        SealedInfo info = Envelope.Info(sealedData);
+        Assert.Equal(40ul, info.PlaintextSize);
+        Assert.Equal(40ul + 3 * 28, info.SealedSize - info.HeaderSize);
+        Assert.Equal(Bytes(40), plain.Open(client, sealedData, Context));
+        byte[] moved = plain.Rewrap(client, sealedData, other);
+        Assert.Equal(2, moved[5]);
+        Assert.Equal(Bytes(40), ofOther.Open(client, moved, Context));
+        second.WithSuite(3);
+        Assert.Equal(ErrorKind.Configuration,
+            Assert.ThrowsAny<KmipException>(() => second.Seal(client, Bytes(1), Context)).Kind);
+    }
+
+    [Fact]
+    public void TheVectorsOfSuite2OpenThroughAKms()
+    {
+        static byte[] FromHex(string digits) => digits == "-" ? [] : Convert.FromHexString(digits);
+        var server = TestServer.Get();
+        ushort port = ushort.Parse(server.Ask("envelope").Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture);
+        string vectors = Path.Combine(TestServer.RepositoryRoot(), "docs", "envelope", "vectors", "suite-2");
+        using var client = Client.Connect(server.Options().WithPort(port));
+        using var envelope = new Envelope("vector-kms-key");
+        int opened = 0, refused = 0;
+        foreach (string line in File.ReadAllLines(Path.Combine(vectors, "vectors.txt")))
+        {
+            string[] fields = line.Split(' ');
+            if (fields[0] is "#" or "kms-key" or "")
+            {
+                continue;
+            }
+            byte[] sealedData = File.ReadAllBytes(Path.Combine(vectors, fields[1]));
+            if (fields[0] == "valid")
+            {
+                Assert.Equal(FromHex(fields[6]), envelope.Open(client, sealedData, FromHex(fields[5])));
+                opened++;
+            }
+            else
+            {
+                byte[] context = FromHex(fields[2]);
+                Assert.Equal(ErrorKind.Integrity,
+                    Assert.ThrowsAny<KmipException>(() => envelope.Open(client, sealedData, context)).Kind);
+                refused++;
+            }
+        }
+        Assert.Equal((11, 19), (opened, refused));
+    }
+
     /// <summary>The same bytes in two sealed values when they share a data key.</summary>
     private static byte[] KeyPart(byte[] sealedData) => sealedData[76..(int)Envelope.Info(sealedData).HeaderSize];
 
@@ -348,12 +406,25 @@ public sealed class EnvelopeTest
         Assert.Equal(KeyPart(first), KeyPart(second));
         Assert.NotEqual(KeyPart(first), KeyPart(third));
         envelope.Open(client, first, Context);
-        client.Destroy(key).Send();
+        client.Retire(key, Structures.RevocationReason(RevocationReasonCode.CessationOfOperation)).Send();
         // The window docs/envelope.md warns of: until it is cleared.
         Assert.Equal(Bytes(10), envelope.Open(client, second, Context));
         envelope.ClearDataKeys();
         var refused = Assert.ThrowsAny<KmipException>(() => envelope.Open(client, second, Context));
         Assert.Equal(ErrorKind.Server, refused.Kind);
+    }
+
+    [Fact]
+    public void CommonEnvelopeTimeUnderAMillisecond()
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(200, TimeSpan.FromMilliseconds(0.9));
+        var keys = new HashSet<string>();
+        var time = Stopwatch.StartNew();
+        while (keys.Add(Convert.ToHexString(KeyPart(envelope.Seal(client, [], [])))))
+        {
+            Assert.True(time.Elapsed < TimeSpan.FromSeconds(10), "no data key was used twice");
+        }
     }
 
     [Fact]

@@ -8,12 +8,18 @@ import "C"
 
 import (
 	"context"
+	"math"
 	"runtime/cgo"
 	"strconv"
 	"strings"
 	"time"
 	"unsafe"
 )
+
+// NoWait is not to wait at all, for a wait where 0 is one not given and any
+// other negative duration is for as long as it takes. Only the fields whose
+// documentation names it take it so. From 1.5.0 on.
+const NoWait time.Duration = math.MinInt64
 
 // Version is a version of KMIP.
 type Version uint32
@@ -126,7 +132,7 @@ const (
 // The library writes none by itself, but the Time Stamp of a Put or a
 // Notify. The rest of the header is not the program's: the version, the
 // credentials and the number of requests are the library's to write. From
-// 1.4.0 on; an older kmipkit_c refuses the call.
+// 1.4.0 on.
 type HeaderFields struct {
 	// MaximumResponseSize is the most bytes of TTLV the program is able to
 	// receive in the response. A server that would answer with more refuses
@@ -257,8 +263,9 @@ type TextReading uint32
 // decides, and the default is TextReadingLenient.
 const (
 	// TextReadingLenient also reads a name that differs from KMIP's only in
-	// underscores (SHA256 for SHA_256) and a hexadecimal number shorter
-	// than its width: neither can mean something else.
+	// underscores or in upper and lower case (SHA256 for SHA_256) and a
+	// hexadecimal number shorter than its width: neither can mean something
+	// else.
 	TextReadingLenient TextReading = C.KMIP_TEXT_READING_LENIENT
 	// TextReadingStrict reads only the forms the Profiles define.
 	TextReadingStrict TextReading = C.KMIP_TEXT_READING_STRICT
@@ -293,8 +300,8 @@ const (
 // Retry says when a request is sent again after the connection failed
 // (Options.Retry), or when connecting is tried again (Options.ConnectRetry).
 type Retry struct {
-	// Attempts is how many times more, at most. 0: never, whatever the other
-	// fields say: if one is given, the library's logs warn of it.
+	// Attempts is how many times more, at most. 0: never, and then another
+	// field given is refused.
 	Attempts uint32
 	// Delay is how long to wait before the first. Under a millisecond
 	// counts as one; negative is refused.
@@ -367,7 +374,7 @@ type Event struct {
 	// Hint says what may fix it (EventFailed).
 	Hint string
 	// Operation is the operation of the call as KMIP names it, "Batch" for
-	// a batch (EventCall). From 1.2.0 on.
+	// a batch, "Message" for one already encoded (EventCall). From 1.2.0 on.
 	Operation string
 	// Duration is how long the whole call took (EventCall), or how long it
 	// waited for a connection (EventPoolWaited). From 1.2.0 on.
@@ -379,8 +386,7 @@ type Event struct {
 	// Not Found"), or empty (EventCall). From 1.2.0 on.
 	ResultReason string
 	// Context is the context of the call the event is of: the one the call
-	// was given, or that of WithContext; nil if it was given none. For a
-	// request of an AsyncPool it needs a kmipkit_c 1.4.0. From 1.4.0 on.
+	// was given, or that of WithContext; nil if it was given none. From 1.4.0 on.
 	Context context.Context
 }
 
@@ -395,7 +401,9 @@ type Options struct {
 	Port uint16
 	// CAFile is a file with the CA certificates to trust, in PEM.
 	CAFile string
-	// CAPEM is the same, in memory.
+	// CAFiles are more files like it: those of all of them are trusted. From 1.5.0 on.
+	CAFiles []string
+	// CAPEM is the same as CAFile, in memory.
 	CAPEM []byte
 	// CertificateFile is the client's certificate (and its chain), a PEM file.
 	CertificateFile string
@@ -432,6 +440,30 @@ type Options struct {
 	// does not have fails with StatusConfiguration when connecting.
 	// Client.TLSDetails says which one TLS agreed on.
 	Groups string
+	// SignatureAlgorithms are the signature algorithms of the TLS handshake,
+	// in order of preference, by the names OpenSSL gives them:
+	// "ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256". They are those the server
+	// may sign with, and those this client signs with if it has a
+	// certificate; TLS announces them for the signatures of the certificates
+	// too. "": OpenSSL's list. mldsa87 and its like need OpenSSL 3.5 or
+	// later; a name this OpenSSL does not have fails with
+	// StatusConfiguration when connecting, and the message says which. From
+	// 1.5.0 on.
+	SignatureAlgorithms string
+	// CRLFile is a PEM file with the certificate revocation lists (CRL) that
+	// say whether the server's certificate, or one of its chain, was revoked:
+	// one of each authority of the chain, the root's included, one after
+	// another. "": nothing is checked. With a file, a certificate that was
+	// revoked does not connect, and neither does one whose authority has no list
+	// in it, or one out of date or signed by somebody else. The file is read
+	// again for each connection that is opened; the library never downloads a
+	// list. With InsecureSkipVerification nothing is checked. From 1.5.0 on.
+	CRLFile string
+	// CRLPEM is the same as CRLFile, in memory: one list or several, one after
+	// another. With both, the lists of both count. nil: none; an empty one is
+	// refused. They are those of the client, or of the pool, for as long as it
+	// lives: with new ones the program makes another. From 1.5.0 on.
+	CRLPEM []byte
 	// MinimumTLSVersion is the oldest TLS accepted. 0: TLS 1.2.
 	MinimumTLSVersion TLSVersion
 	// MaximumTLSVersion is the newest TLS offered, to see whether a server
@@ -440,13 +472,19 @@ type Options struct {
 	MaximumTLSVersion TLSVersion
 	// HTTPS sends the messages in HTTPS POST requests instead of over TLS.
 	HTTPS bool
-	// HTTPSPath is the path of those requests, used only with HTTPS. "": /kmip.
+	// HTTPSPath is the path of those requests: it turns HTTPS on by itself.
+	// "": /kmip.
 	HTTPSPath string
 	// Encoding is TTLV, JSON or XML. 0: TTLV.
 	Encoding Encoding
-	// Versions are the versions of KMIP to accept. One: that one, without
-	// asking the server. None: the one the server prefers.
+	// Versions are the versions of KMIP to agree on with the server, which is
+	// asked which of them it has, also if there is one. None: every one of the
+	// library. Version asks nothing.
 	Versions []Version
+	// Version is the version of KMIP to speak, without asking the server
+	// whether it has it: one that does not refuses the first request. Versions
+	// does nothing then. 0: one is agreed on. From 1.5.0 on.
+	Version Version
 	// Timeout is how long to wait for each read and each write on the
 	// connection, and for the TLS handshake as a whole: not for a request
 	// as a whole, which has ExchangeTimeout.
@@ -472,7 +510,7 @@ type Options struct {
 	// message can overflow the stack of the thread that reads it.
 	MaxDepth int
 	// PoolWait is how long a pool makes a caller wait for a connection. 0:
-	// the default; negative: for ever.
+	// for ever, as a negative one. NoWait: it does not wait.
 	PoolWait time.Duration
 	// Username is the Username of a credential sent with every request.
 	Username string
@@ -544,8 +582,7 @@ type Options struct {
 	ConnectRetry *Retry
 	// HeaderFields are fields of the header of every request, such as the
 	// Maximum Response Size, but of those that agree on the version. A call
-	// or a batch may say others. Nil, the default: none. From 1.4.0 on; an
-	// older kmipkit_c refuses them.
+	// or a batch may say others. Nil, the default: none. From 1.4.0 on.
 	HeaderFields *HeaderFields
 	// Connection says whether a connection is kept between requests.
 	Connection ConnectionMode
@@ -575,9 +612,12 @@ func (h optionHandles) delete() {
 }
 
 // milliseconds is a duration as the library takes it: 0 the default,
-// negative for ever, and anything else at least one millisecond.
+// NoWait not to wait, another negative for ever, and anything else at least one
+// millisecond.
 func milliseconds(d time.Duration) C.int64_t {
 	switch {
+	case d == NoWait:
+		return C.KMIP_NO_WAIT
 	case d < 0:
 		return -1
 	case d == 0:
@@ -633,6 +673,28 @@ func (a *arena) vendor(vendor Vendor) C.kmip_vendor {
 	}
 }
 
+// CheckTLS checks the settings of TLS without connecting: it reads the files
+// and gives everything to OpenSSL, as Connect would, and keeps nothing. Nothing
+// is sent and no name is looked up: Host is not needed. nil, or an error of
+// kind StatusConfiguration whose Values.Setting says which cannot be used.
+// Whether the server accepts them only connecting says. A private key that
+// OpenSSL reads from a device, with a provider of its own, is asked for: its module
+// is loaded, and may log in. From 1.5.0 on.
+func (o *Options) CheckTLS() error {
+	a := newArena()
+	defer a.free()
+	c, handles := a.options(o)
+	defer handles.delete()
+	if a.err != nil {
+		return a.err
+	}
+	var failure *C.kmip_error
+	if status := C.kmip_options_check_tls(c, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	return nil
+}
+
 // WithC calls use with the options as the library takes them, a
 // *C.kmip_options that is erased and freed when use returns: the other
 // modules of KMIPKit make a connection of their own of them. It is not for
@@ -664,6 +726,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.host = a.cTextOrNil(options.Host)
 	c.port = C.uint16_t(options.Port)
 	c.ca_file = a.cTextOrNil(options.CAFile)
+	c.ca_files = a.texts(options.CAFiles)
 	c.ca_pem = a.bytes(options.CAPEM)
 	c.certificate_file = a.cTextOrNil(options.CertificateFile)
 	c.key_file = a.cTextOrNil(options.KeyFile)
@@ -677,11 +740,15 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.cipher_list = a.cTextOrNil(options.CipherList)
 	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.groups = a.cTextOrNil(options.Groups)
+	c.signature_algorithms = a.cTextOrNil(options.SignatureAlgorithms)
+	c.crl_file = a.cTextOrNil(options.CRLFile)
+	c.crl_pem = a.bytes(options.CRLPEM)
 	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)
 	c.maximum_tls_version = C.uint32_t(options.MaximumTLSVersion)
 	c.https = C.bool(options.HTTPS)
 	c.https_path = a.cTextOrNil(options.HTTPSPath)
 	c.encoding = C.uint32_t(options.Encoding)
+	c.version = C.uint32_t(options.Version)
 	c.versions = u32List(a, options.Versions)
 	c.timeout_ms = milliseconds(options.Timeout)
 	c.connect_timeout_ms = milliseconds(options.ConnectTimeout)
@@ -693,14 +760,6 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.password = a.cTextOrNil(string(options.Password))
 	if len(options.Credentials) > 0 {
 		// It passes over what it does not know, and says nothing.
-		if C.kmipkit_go_connection_close_present() == 0 {
-			a.fail(&Error{
-				Kind: StatusConfiguration,
-				Message: libraryPrefix + "the C library is older than Options.Credentials, and would send " +
-					"every request without them: use kmipkit_c 1.4.0 or later",
-				NothingWasSent: true,
-			})
-		}
 		c.credentials = a.items(options.Credentials)
 	}
 	if options.Vendors != nil {
@@ -780,14 +839,10 @@ func getEvent(event *C.kmip_event) Event {
 		Error:    goText(event.error),
 		Hint:     hintInGo,
 	}
-	// A library older than 1.2.0 made a smaller event: what it lacks is not
-	// read.
-	if event.size >= C.size_t(unsafe.Offsetof(event.result_reason)+unsafe.Sizeof(event.result_reason)) {
-		e.Operation = goText(event.operation)
-		e.Duration = time.Duration(event.duration_us) * time.Microsecond
-		e.ErrorKind = Status(event.error_kind)
-		e.ResultReason = goText(event.result_reason)
-	}
+	e.Operation = goText(event.operation)
+	e.Duration = time.Duration(event.duration_us) * time.Microsecond
+	e.ErrorKind = Status(event.error_kind)
+	e.ResultReason = goText(event.result_reason)
 	return e
 }
 

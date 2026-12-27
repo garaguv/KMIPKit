@@ -12,8 +12,12 @@ import java.lang.invoke.MethodType;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -54,14 +58,35 @@ public final class Store extends Owned {
 
     private final Listening<Change> listening;
 
-    private Store(MemorySegment pointer) {
-        this(pointer, new Listening<>());
+    /** The function that gives the connections of its source, kept alive here; or null. */
+    @SuppressWarnings("unused")
+    private final Asking asking;
+    /** Set on a thread while it is in a function that gives a connection of this. */
+    private final ThreadLocal<Boolean> inAsking;
+    /** Those of the checks, by the name of each, kept alive here; its lock is that of a change. */
+    private final Map<String, Asking> checks = new HashMap<>();
+    /** Their numbers. */
+    private final Map<String, Long> numbers;
+
+    private Store(MemorySegment pointer, Asking asking) {
+        this(pointer, asking, new Listening<>(), new ConcurrentHashMap<>());
     }
 
-    // Collected without close(), it forgets its listener too.
-    private Store(MemorySegment pointer, Listening<Change> listening) {
-        super(pointer, Native.STORE_FREE, listening.forget());
+    private Store(MemorySegment pointer, Asking asking, Listening<Change> listening, Map<String, Long> numbers) {
+        super(pointer, Native.STORE_FREE, forget(listening.forget(), asking == null ? 0 : asking.number, numbers));
         this.listening = listening;
+        this.asking = asking;
+        this.inAsking = asking == null ? new ThreadLocal<>() : asking.inside;
+        this.numbers = numbers;
+    }
+
+    /** Collected without close(), it forgets its listener and its functions too. */
+    private static Runnable forget(Runnable listener, long source, Map<String, Long> checks) {
+        return () -> {
+            listener.run();
+            Asking.forget(source);
+            checks.values().forEach(Asking::forget);
+        };
     }
 
     /**
@@ -203,10 +228,21 @@ public final class Store extends Owned {
                 MemorySegment out = arena.allocate(ADDRESS);
                 List<Owned> used = new ArrayList<>(signedBy);
                 used.add(floor);
-                Native.check(arena, error -> (int) Native.STORE_NEW.invokeExact(
-                    source.giveAway(), options, out, error),
-                    used.toArray(Owned[]::new));
-                return new Store(out.get(ADDRESS, 0));
+                boolean[] given = {false};
+                try {
+                    Native.check(arena, error -> {
+                        // Not before the policies and the keys are held: until then it is of the caller.
+                        MemorySegment taken = source.giveAway();
+                        given[0] = true;
+                        return (int) Native.STORE_NEW.invokeExact(taken, options, out, error);
+                    }, used.toArray(Owned[]::new));
+                } catch (RuntimeException | Error failed) {
+                    if (given[0] && source.asking != null) {
+                        Asking.forget(source.asking.number);
+                    }
+                    throw failed;
+                }
+                return new Store(out.get(ADDRESS, 0), source.asking);
             }
         }
     }
@@ -280,14 +316,10 @@ public final class Store extends Owned {
 
     private static Change change(MemorySegment pointer) {
         MemorySegment change = pointer.reinterpret(Native.CHANGE.byteSize());
-        // Only the fields that fit in the library's structure are there.
         return new Change(
-            Native.fits(change, Native.CHANGE, "policy")
-                ? Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "policy"))) : null,
-            Change.Kind.of(Native.fits(change, Native.CHANGE, "kind")
-                ? change.get(JAVA_INT, Native.offset(Native.CHANGE, "kind")) : 0),
-            Native.fits(change, Native.CHANGE, "message")
-                ? Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "message"))) : null);
+            Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "policy"))),
+            Change.Kind.of(change.get(JAVA_INT, Native.offset(Native.CHANGE, "kind"))),
+            Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "message"))));
     }
 
     /**
@@ -301,11 +333,51 @@ public final class Store extends Owned {
      * @param connection how to connect to the KMS (copied now)
      */
     public void checkWith(String name, Connection connection) {
-        Objects.requireNonNull(name, "name");
         try (Arena arena = Arena.ofConfined()) {
-            connection.with(arena, kms -> Native.check(arena, error -> (int) Native.STORE_CHECK_WITH.invokeExact(
-                pointer(), Native.c(arena, name), kms, error), this));
+            connection.with(arena, kms -> checkWith(arena, name, kms, null));
         }
+    }
+
+    /**
+     * The same, connecting each time as {@code connection} says then, as in
+     * {@link Source#kmip(Callable, List)}. To replace one waits for a call of
+     * it in progress, so it cannot be done inside one.
+     *
+     * @param name the name the server is told; the same one again replaces it
+     * @param connection what gives how to connect to the KMS
+     * @since 1.5.0
+     */
+    public void checkWith(String name, Callable<Connection> connection) {
+        Asking asked = new Asking(connection, inAsking);
+        try (Arena arena = Arena.ofConfined()) {
+            checkWith(arena, name, asked.toNative(arena), asked);
+        } catch (RuntimeException | Error failed) {
+            Asking.forget(asked.number);
+            throw failed;
+        }
+    }
+
+    private void checkWith(Arena arena, String name, MemorySegment kms, Asking asked) {
+        Objects.requireNonNull(name, "name");
+        Asking.refuseInside();
+        // Held to the end: closed meanwhile, it forgets the function after this.
+        holding(() -> {
+            // One change at a time: the function kept is the one the library has.
+            synchronized (checks) {
+                Native.check(arena, error -> (int) Native.STORE_CHECK_WITH.invokeExact(
+                    pointer(), Native.c(arena, name), kms, error));
+                Long before = asked == null ? numbers.remove(name) : numbers.put(name, asked.number);
+                if (before != null) {
+                    Asking.forget(before);
+                }
+                if (asked == null) {
+                    checks.remove(name);
+                } else {
+                    checks.put(name, asked);
+                }
+            }
+            return null;
+        });
     }
 
     /**
@@ -314,9 +386,9 @@ public final class Store extends Owned {
      * the first {@link #guard}), or the connection to a central server,
      * maybe two at once. Null stops it; once this returns, or once the store
      * is freed, the old listener is called no more. It may use its store
-     * (a refresh tells its changes on the same thread), but not change any
-     * listener, its own or another's ({@link AgilityException#INVALID_ARGUMENT}) nor close
-     * the store; what it throws is logged, and the store goes on.
+     * (a refresh tells its changes on the same thread) and close it, but not
+     * change any listener, its own or another's
+     * ({@link AgilityException#INVALID_ARGUMENT}); what it throws is logged, and the store goes on.
      *
      * @param listener the listener, or null
      */
@@ -338,13 +410,17 @@ public final class Store extends Owned {
     /**
      * Stops its thread (once a refresh in progress ends); its guards keep the
      * policies they have. A call with it that runs in another thread ends
-     * first. Closing it again does nothing.
+     * first. Its own listener may close it, from 1.5.0 on: nothing is waited
+     * for there. Closing it again does nothing.
      *
-     * @throws IllegalStateException if its own listener calls it
+     * @throws IllegalStateException if the function that gives its connection
+     *     calls it
      */
     @Override
     public void close() {
-        listening.refuseClose("store");
+        if (inAsking.get() != null) {
+            throw new IllegalStateException("the store cannot be closed by the function that gives its connection");
+        }
         super.close();
     }
 }

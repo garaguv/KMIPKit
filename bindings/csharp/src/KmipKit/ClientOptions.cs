@@ -17,6 +17,7 @@ public sealed class ClientOptions
     private readonly List<Item> _credentials = new();
     private readonly List<Vendor> _vendors = new();
     private byte[]? _caPem;
+    private byte[]? _crlPem;
     private byte[]? _certificatePem;
     private byte[]? _keyPem;
     private byte[]? _pkcs12;
@@ -35,11 +36,16 @@ public sealed class ClientOptions
     /// <summary>Server hostname, IPv4 address, or bare IPv6 address (without brackets or port).</summary>
     public string? Host { get; set; }
 
-    /// <summary>Server TCP port (0 uses the default, 5696).</summary>
-    public ushort Port { get; set; }
+    /// <summary>Server TCP port. Null uses the default, 5696; zero is refused.</summary>
+    public ushort? Port { get; set; }
 
     /// <summary>Path to a PEM file with trusted CA certificates.</summary>
     public string? CaFile { get; set; }
+
+    /// <summary>
+    /// More files like <see cref="CaFile"/>: those of all of them are trusted. From 1.5.0 on.
+    /// </summary>
+    public IReadOnlyList<string> CaFiles { get; private set; } = [];
 
     /// <summary>Trusted CA certificates in PEM format, in memory.</summary>
     public byte[]? CaPem
@@ -101,6 +107,36 @@ public sealed class ClientOptions
     /// </summary>
     public string? Groups { get; set; }
 
+    /// <summary>
+    /// Signature algorithms of the TLS handshake, in order of preference, by the names OpenSSL gives them:
+    /// <c>"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"</c> (default: OpenSSL's list). They are those the server may
+    /// sign with, and those this client signs with if it has a certificate; TLS announces them for the signatures of
+    /// the certificates too. <c>mldsa87</c> and its like need OpenSSL 3.5 or later; a name this OpenSSL does not have
+    /// fails with <see cref="ErrorKind.Configuration"/> when connecting, and the message says which. From 1.5.0 on.
+    /// </summary>
+    public string? SignatureAlgorithms { get; set; }
+
+    /// <summary>
+    /// PEM file with the certificate revocation lists (CRL) that say whether the server's certificate, or one of its
+    /// chain, was revoked: one of each authority of the chain, the root's included, one after another (default:
+    /// nothing is checked). With a file, a certificate that was revoked does not connect, and neither does one whose
+    /// authority has no list in it, or one out of date or signed by somebody else. The file is read again for each
+    /// connection that is opened; the library never downloads a list. With <see cref="InsecureSkipVerification"/>
+    /// nothing is checked. From 1.5.0 on.
+    /// </summary>
+    public string? CrlFile { get; set; }
+
+    /// <summary>
+    /// The same as <see cref="CrlFile"/>, in memory: one list or several, one after another. With both, the lists of
+    /// both count. They are those of the client, or of the pool, for as long as it lives: with new ones the program
+    /// makes another. From 1.5.0 on.
+    /// </summary>
+    public byte[]? CrlPem
+    {
+        get => _crlPem is null ? null : (byte[])_crlPem.Clone();
+        set => _crlPem = value is null ? null : (byte[])value.Clone();
+    }
+
     /// <summary>Minimum TLS version accepted (default: TLS 1.2).</summary>
     public TlsVersion? MinimumTlsVersion { get; set; }
 
@@ -110,14 +146,23 @@ public sealed class ClientOptions
     /// <summary>Sends KMIP messages in HTTPS POST requests instead of raw TLS.</summary>
     public bool Https { get; set; }
 
-    /// <summary>HTTPS request path when <see cref="Https"/> is true (default: <c>/kmip</c>).</summary>
+    /// <summary>HTTPS request path (default: <c>/kmip</c>). It turns HTTPS on by itself.</summary>
     public string? HttpsPath { get; set; }
 
     /// <summary>Message wire encoding (default: <see cref="Encoding.Ttlv"/>).</summary>
     public Encoding? Encoding { get; set; }
 
-    /// <summary>KMIP versions to accept (empty negotiates the one the server prefers).</summary>
+    /// <summary>
+    /// The versions of KMIP to agree on with the server, which is asked which of them it has, also if there is one.
+    /// Empty: every one of the library. <see cref="Version"/> asks nothing.
+    /// </summary>
     public IReadOnlyList<KmipVersion> Versions => _versions;
+
+    /// <summary>
+    /// The version of KMIP to speak, without asking the server whether it has it: one that does not refuses the first
+    /// request. <see cref="Versions"/> does nothing then. Null, the default: one is agreed on. From 1.5.0 on.
+    /// </summary>
+    public KmipVersion? Version { get; set; }
 
     /// <summary>Per-read/write timeout. Null uses default (30 s); negative waits forever; zero is refused.</summary>
     public TimeSpan? Timeout { get; set; }
@@ -134,7 +179,7 @@ public sealed class ClientOptions
     /// <summary>Maximum accepted structure nesting depth (0 uses default, 64; capped at 128).</summary>
     public nuint MaxDepth { get; set; }
 
-    /// <summary>How long a pool waits for an idle connection. Null or negative waits forever.</summary>
+    /// <summary>How long a pool waits for an idle connection. Null or negative waits forever; zero does not wait.</summary>
     public TimeSpan? PoolWait { get; set; }
 
     /// <summary>Username for the KMIP Username and Password credential sent with every request.</summary>
@@ -203,8 +248,7 @@ public sealed class ClientOptions
 
     /// <summary>
     /// Fields of the header of every request, such as the <em>Maximum Response Size</em>, but of those that agree on
-    /// the version. A call or a batch may say others. Null, the default: none. From 1.4.0 on; an older kmipkit_c
-    /// refuses them.
+    /// the version. A call or a batch may say others. Null, the default: none. From 1.4.0 on.
     /// </summary>
     public HeaderFields? HeaderFields { get; set; }
 
@@ -228,18 +272,22 @@ public sealed class ClientOptions
     public ClientOptions WithHost(string host) { Host = host; return this; }
 
     /// <summary>Sets <see cref="Port"/>.</summary>
-    public ClientOptions WithPort(int port)
+    /// <exception cref="ArgumentOutOfRangeException">It is 0, or no port.</exception>
+    public ClientOptions WithPort(int? port)
     {
-        if (port < 0 || port > 65535)
+        if (port is <= 0 or > 65535)
         {
             throw new ArgumentOutOfRangeException(nameof(port), $"not a port: {port}");
         }
-        Port = (ushort)port;
+        Port = (ushort?)port;
         return this;
     }
 
     /// <summary>Sets <see cref="CaFile"/>.</summary>
     public ClientOptions WithCaFile(string? path) { CaFile = path; return this; }
+
+    /// <summary>Sets <see cref="CaFiles"/>.</summary>
+    public ClientOptions WithCaFiles(params string[] paths) { CaFiles = [.. paths ?? []]; return this; }
 
     /// <summary>Sets <see cref="CaPem"/>.</summary>
     public ClientOptions WithCaPem(byte[]? pem) { CaPem = pem; return this; }
@@ -282,6 +330,15 @@ public sealed class ClientOptions
     /// <summary>Sets <see cref="Groups"/>.</summary>
     public ClientOptions WithGroups(string? groups) { Groups = groups; return this; }
 
+    /// <summary>Sets <see cref="SignatureAlgorithms"/>.</summary>
+    public ClientOptions WithSignatureAlgorithms(string? algorithms) { SignatureAlgorithms = algorithms; return this; }
+
+    /// <summary>Sets <see cref="CrlFile"/>.</summary>
+    public ClientOptions WithCrlFile(string? path) { CrlFile = path; return this; }
+
+    /// <summary>Sets <see cref="CrlPem"/>.</summary>
+    public ClientOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
+
     /// <summary>Sets <see cref="MinimumTlsVersion"/>.</summary>
     public ClientOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
 
@@ -307,6 +364,9 @@ public sealed class ClientOptions
         }
         return this;
     }
+
+    /// <summary>Sets <see cref="Version"/>.</summary>
+    public ClientOptions WithVersion(KmipVersion? version) { Version = version; return this; }
 
     /// <summary>Sets <see cref="Timeout"/>.</summary>
     public ClientOptions WithTimeout(TimeSpan? timeout)
@@ -503,6 +563,29 @@ public sealed class ClientOptions
         {
             throw KmipException.OfBinding(ErrorKind.InvalidArgument, "the options do not name the host");
         }
+        return Fill(arena, traceUser, hookUser);
+    }
+
+    /// <summary>
+    /// Checks the settings of TLS without connecting: it reads the files and gives everything to OpenSSL, as
+    /// <see cref="Client.Connect(ClientOptions)"/> would, and keeps nothing. Nothing is sent and no name is looked up:
+    /// the host is not needed. Whether the server accepts them only connecting says. A private key that OpenSSL reads from a
+    /// device, with a provider of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="KmipLibraryException">
+    /// Of kind <see cref="ErrorKind.Configuration"/> if one cannot be used: <see cref="ErrorValues.Setting"/> of its
+    /// <see cref="KmipException.Values"/> says which.
+    /// </exception>
+    public void CheckTls()
+    {
+        using var arena = new MarshalArena();
+        nint error = arena.AllocPointer();
+        KmipException.Check(Native.kmip_options_check_tls(Fill(arena, 0, 0), error), error);
+    }
+
+    private unsafe nint Fill(MarshalArena arena, nint traceUser, nint hookUser)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(Port ?? 1, 0, nameof(Port));
         NotZero(Timeout, nameof(Timeout));
         NotZero(ConnectTimeout, nameof(ConnectTimeout));
         NotZero(ExchangeTimeout, nameof(ExchangeTimeout));
@@ -510,8 +593,9 @@ public sealed class ClientOptions
         var o = (KmipOptions*)arena.Alloc((nuint)sizeof(KmipOptions));
         o->Size = (nuint)sizeof(KmipOptions);
         o->Host = arena.WriteText(Host, "ClientOptions.Host");
-        o->Port = Port;
+        o->Port = Port ?? 0;
         o->CaFile = arena.WriteText(CaFile, "ClientOptions.CaFile");
+        o->CaFiles = arena.WriteTexts(CaFiles, "ClientOptions.CaFiles");
         o->CaPem = arena.WriteBytes(_caPem);
         o->CertificateFile = arena.WriteText(CertificateFile, "ClientOptions.CertificateFile");
         o->KeyFile = arena.WriteText(KeyFile, "ClientOptions.KeyFile");
@@ -524,20 +608,19 @@ public sealed class ClientOptions
         o->InsecureSkipVerification = InsecureSkipVerification ? (byte)1 : (byte)0;
         o->CipherList = arena.WriteText(CipherList, "ClientOptions.CipherList");
         o->CipherSuites = arena.WriteText(CipherSuites, "ClientOptions.CipherSuites");
-        if (Groups is not null || RequestHook is not null)
-        {
-            Library.RequireRequestHook();
-        }
-        if (_credentials.Count != 0)
-        {
-            Library.RequireCredentials();
-        }
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
+        o->SignatureAlgorithms = arena.WriteText(SignatureAlgorithms, "ClientOptions.SignatureAlgorithms");
+        o->CrlFile = arena.WriteText(CrlFile, "ClientOptions.CrlFile");
+        o->CrlPem = arena.WriteBytes(_crlPem);
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->MaximumTlsVersion = (uint)(MaximumTlsVersion ?? 0);
         o->Https = Https ? (byte)1 : (byte)0;
         o->HttpsPath = arena.WriteText(HttpsPath, "ClientOptions.HttpsPath");
         o->Encoding = (uint)(Encoding ?? 0);
+        if (Version is { } version)
+        {
+            o->Version = (uint)version;
+        }
         if (_versions.Count > 0)
         {
             uint[] nums = new uint[_versions.Count];
@@ -552,7 +635,8 @@ public sealed class ClientOptions
         o->ExchangeTimeoutMs = ToMillis(ExchangeTimeout);
         o->MaxMessageSize = MaxMessageSize;
         o->MaxDepth = MaxDepth;
-        o->PoolWaitMs = ToMillis(PoolWait);
+        // KMIP_NO_WAIT
+        o->PoolWaitMs = PoolWait == TimeSpan.Zero ? long.MinValue : ToMillis(PoolWait);
         o->Username = arena.WriteText(Username, "ClientOptions.Username");
         o->Password = arena.WriteText(Password, "ClientOptions.Password");
         o->Credentials = arena.WriteItems(_credentials.Count == 0 ? null : _credentials);
@@ -596,8 +680,9 @@ public sealed class ClientOptions
     public override string ToString() => Show.Structure(
         "ClientOptions",
         "Host", Host,
-        "Port", Port == 0 ? null : Port,
+        "Port", Port,
         "CaFile", CaFile,
+        "CaFiles", CaFiles.Count == 0 ? null : CaFiles,
         "CaPem", _caPem,
         "CertificateFile", CertificateFile,
         "KeyFile", KeyFile,
@@ -610,12 +695,16 @@ public sealed class ClientOptions
         "CipherList", CipherList,
         "CipherSuites", CipherSuites,
         "Groups", Groups,
+        "SignatureAlgorithms", SignatureAlgorithms,
+        "CrlFile", CrlFile,
+        "CrlPem", _crlPem,
         "MinimumTlsVersion", MinimumTlsVersion,
         "MaximumTlsVersion", MaximumTlsVersion,
         "Https", Https ? true : null,
         "HttpsPath", HttpsPath,
         "Encoding", Encoding,
         "Versions", _versions.Count == 0 ? null : _versions,
+        "Version", Version,
         "Timeout", Timeout,
         "ConnectTimeout", ConnectTimeout,
         "ExchangeTimeout", ExchangeTimeout,

@@ -1,9 +1,11 @@
 # Every setting
 
 Part of the [Node.js guide](../node.md). Every setting of the package, with
-its default. What is not given, or is `0`, `null` or empty, takes the
-default, which is the same in every language: why it is that, and when to
-change it, is in [configuration.md](../configuration.md).
+its default. What is not given, or is `null`, takes the
+default (an empty text is a value: leave the field out instead), which is the same in every
+language: why it is that, and when to
+change it, is in [configuration.md](../configuration.md). What a `0` does is in
+[its table](../configuration.md#timeouts): many fields refuse it.
 
 | Type | What it says | Given to |
 |---|---|---|
@@ -12,7 +14,7 @@ change it, is in [configuration.md](../configuration.md).
 | [`Vendor`](#vendor) | A product the server is | `vendors`, `client.addVendor` |
 | [`Profile`](#profile) | What a server product needs, at a version | `profile` |
 | [`Call`](#call) | What one request is sent with, and its own settings | `call`, in any operation |
-| [`BatchOptions`](#batch) | The same for a batch | `new Batch(options)` |
+| [`BatchOptions`](#batch) | The same for a batch | `client.batch(options)` |
 | [`Settings`](#settings-as-one-value) | The settings of server compatibility, as one value | `client.setSettings`, `withSettings` |
 | [`ListenerOptions`](server-requests.md#what-the-listener-accepts) | Where servers connect to | `Listener.bind` |
 | [`Naming`](#naming) | How names and numbers are written in JSON and XML | `item.encode`, `Item.decode` |
@@ -30,8 +32,9 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | Field | Default | Meaning |
 |---|---|---|
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port. |
-| `port` | 5696 | Its port |
+| `port` | 5696 | Its port. 0 is refused. |
 | `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. |
+| `caFiles` | none | A list of more files of authorities: those of all of them are trusted. From 1.5.0 on |
 | `certificateFile`, `keyFile` | none | The client's certificate (with its chain) and private key, as PEM files |
 | `certificatePem`, `keyPem` | none | The same, in memory |
 | `pkcs12`, `pkcs12Password` | none | The same, as the bytes of a PKCS #12 archive, and its password |
@@ -42,29 +45,33 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `maximumTlsVersion` | the newest | The newest TLS offered |
 | `cipherList`, `cipherSuites` | OpenSSL's | The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax |
 | `groups` | OpenSSL's | The key exchange groups to offer ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)) |
+| `signatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
+| `crlFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `crlPem` | nothing is checked | The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 
 ### The protocol
 
 | Field | Default | Meaning |
 |---|---|---|
 | `https` | `false` | Send the messages in HTTPS POST requests, not straight over TLS |
-| `httpsPath` | `/kmip` | The path of those requests |
+| `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML` |
-| `versions` | the one the server prefers | The KMIP versions to accept. One: that one, without asking. |
+| `versions` | the one the server prefers | The KMIP versions to accept. The server is asked also if there is one. |
+| `version` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `username`, `password` | none | A credential sent with every request |
 | `credentials` | none | More credentials, of any type: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`) |
 
 ### Timeouts
 
-In milliseconds. A negative number is no limit.
+In milliseconds; a fraction of one is rounded up. A negative number is no limit.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `timeoutMs` | 30 seconds | How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. |
+| `timeoutMs` | 30 seconds | How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. 0 is refused, as in the two below. |
 | `connectTimeoutMs` | `timeoutMs` | How long to wait for the connection to open, for each address the host has |
 | `exchangeTimeoutMs` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer |
-| `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout`. A `Pool` waits 24 days at most: for longer, give no limit. |
+| `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout`. 0: it does not wait. |
 | `retry` | once more, at once, what only reads | When to send again after the connection failed ([`Retry`](#retry)) |
 | `connectRetry` | one attempt | How to try again to open the first connection; its `also` means nothing |
 | `headerFields` | none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -110,9 +117,8 @@ options before the profile. Every point, and its name in the other languages:
 An answer that arrives whole but is not KMIP is an `InvalidResponse`, whose
 message says why and where. `keepUnreadAnswer` keeps the start of the answer
 in the error, as `error.unreadAnswer`: a positive number is how many bytes at
-most (never more than `UnreadAnswer.MAX`, 1 MiB); a negative one, in a call,
-turns off what the connection keeps; and 0 in a call is as not given: the
-connection decides. It is off by default because the answer
+most (never more than `UnreadAnswer.MAX`, 1 MiB); a 0, in a call,
+turns off what the connection keeps. It is off by default because the answer
 may hold a key or a password. The bytes are in no message, hint, trace or
 log. Use it to diagnose a server, not in production
 ([errors](errors.md#an-answer-that-cannot-be-read)).
@@ -152,10 +158,10 @@ version) belong to a connection that is open already.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | 0: never | How many times more, at most. At 0 the other fields do nothing: the [logs](diagnostics.md#the-librarys-logs) warn if one is given |
+| `attempts` | 0: never | How many times more, at most. At 0 the other fields mean nothing: one that is given is refused |
 | `delayMs` | at once | How long to wait before the first |
-| `backoff` | 2 | By how much the wait is multiplied each time |
-| `maxDelayMs` | 30 seconds | The longest wait |
+| `backoff` | 2 | By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused. |
+| `maxDelayMs` | 30 seconds | The longest wait. 0: no wait. |
 | `also` | none | Operations sent again besides those that only read |
 
 What is sent again, and why the rest is not:
@@ -210,6 +216,7 @@ What one request is sent with, in the field `call` of any operation:
 | `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | A text of the program that a server may write in its logs |
 | `headerFields` | the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `messageExtensions` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on. |
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 
 ```ts
@@ -223,11 +230,14 @@ await client.createAesKey(256, {
 
 ## Batch
 
-`new Batch({ ... })` takes the fields of a `Call` but `extensions` and
-`valuesAsGiven`, for its whole message, and `errorContinuation`: what the
+`client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and
+`signal` (which `asyncPool.sendBatch` takes), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
-`CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
-items)` gives fields of a vendor to one request. [Batches](batches.md).
+`CONTINUE` or `UNDO`; KMIP's default is to stop); `anyOrder`, which lets it
+perform the requests in any order; and `keepPayloads` (`false`), which makes
+`BatchResults.payload` give the payload of every answer (from 1.5.0 on).
+`batch.extensions(receipt, items)` gives fields of a vendor to one request.
+[Batches](batches.md).
 
 ## The fields of the request header
 
@@ -235,8 +245,7 @@ The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. The fields of `HeaderFields`
 only the program can say, for a connection (`Options.headerFields`), for a call
 (`Call.headerFields`) or for a batch (`BatchOptions.headerFields`); the nearest
-that says one is heard, field by field. From 1.4.0 on. An older kmipkit_c
-refuses them.
+that says one is heard, field by field. From 1.4.0 on.
 
 | Field | Not said | What it is |
 |---|---|---|

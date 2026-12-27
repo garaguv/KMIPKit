@@ -127,7 +127,7 @@ static void pair(kmip_client *client, uint32_t algorithm, int32_t length, char *
 static void token(kmip_client *client, char *ids[2], const char *asked, const char *expected)
 {
     kmip_jws_key *key = NULL;
-    OK(kmip_jws_key_read(client, ids[1], asked, &key, &error));
+    OK(kmip_jws_key_read(client, &(kmip_id){.text = ids[1]}, asked, &key, &error));
     CHECK(strcmp(kmip_jws_key_algorithm(key), expected) == 0);
     CHECK(strlen(kmip_jws_key_kid(key)) == 43);
     char header[160];
@@ -137,8 +137,8 @@ static void token(kmip_client *client, char *ids[2], const char *asked, const ch
     strcat(input, ".");
     base64url(input + strlen(input), (const uint8_t *)"{\"sub\":\"ana\"}", 13);
     kmip_buffer signature = KMIP_BUFFER_INIT;
-    OK(kmip_jws_key_sign(key, client, ids[0], (const uint8_t *)input, strlen(input), &signature,
-                         &error));
+    OK(kmip_jws_key_sign(key, client, &(kmip_id){.text = ids[0]}, (const uint8_t *)input,
+                         strlen(input), &signature, &error));
     char *jwks = NULL;
     /* The same key twice is there once. */
     OK(kmip_jws_jwk_set((const kmip_jws_key *const[]){key, key}, 2, &jwks, &error));
@@ -196,32 +196,33 @@ static void refusals(kmip_client *client)
     pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 1024, weak);
 
     /* A private key never gets into a key to publish, nor a short one. */
-    CHECK(kmip_jws_key_read(client, ids[0], NULL, &key, &error) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_jws_key_read(client, &(kmip_id){.text = ids[0]}, NULL, &key, &error) ==
+          KMIP_STATUS_CONFIGURATION);
     CHECK(strstr(kmip_error_message(error), "Private Key") != NULL);
     kmip_error_free(error);
     error = NULL;
     CHECK(key == NULL);
-    CHECK(STATUS(kmip_jws_key_read(client, weak[1], NULL, &key, &error)) ==
+    CHECK(STATUS(kmip_jws_key_read(client, &(kmip_id){.text = weak[1]}, NULL, &key, &error)) ==
           KMIP_STATUS_CONFIGURATION);
-    CHECK(STATUS(kmip_jws_key_read(client, ids[1], "HS256", &key, &error)) ==
+    CHECK(STATUS(kmip_jws_key_read(client, &(kmip_id){.text = ids[1]}, "HS256", &key, &error)) ==
           KMIP_STATUS_CONFIGURATION);
     CHECK(STATUS(kmip_jws_key_read(client, NULL, NULL, &key, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
 
     /* The private key of another pair: its signature is not given. */
-    OK(kmip_jws_key_read(client, ids[1], NULL, &key, &error));
+    OK(kmip_jws_key_read(client, &(kmip_id){.text = ids[1]}, NULL, &key, &error));
     kmip_buffer signature = KMIP_BUFFER_INIT;
     const uint8_t *input = (const uint8_t *)"a.b";
-    CHECK(STATUS(kmip_jws_key_sign(key, client, others[0], input, 3, &signature, &error)) ==
-          KMIP_STATUS_INVALID_RESPONSE);
+    CHECK(STATUS(kmip_jws_key_sign(key, client, &(kmip_id){.text = others[0]}, input, 3, &signature,
+                                   &error)) == KMIP_STATUS_INVALID_RESPONSE);
     CHECK(signature.data == NULL);
-    CHECK(STATUS(kmip_jws_key_sign(NULL, client, ids[0], input, 3, &signature, &error)) ==
-          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_jws_key_sign(NULL, client, &(kmip_id){.text = ids[0]}, input, 3, &signature,
+                                   &error)) == KMIP_STATUS_INVALID_ARGUMENT);
     /* Nowhere to write it: the server, which has no such key, is not asked. */
-    CHECK(STATUS(kmip_jws_key_sign(key, client, "none", input, 3, NULL, &error)) ==
-          KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(STATUS(kmip_jws_key_sign(key, client, ids[0], NULL, 3, &signature, &error)) ==
-          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_jws_key_sign(key, client, &(kmip_id){.text = "none"}, input, 3, NULL,
+                                   &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_jws_key_sign(key, client, &(kmip_id){.text = ids[0]}, NULL, 3, &signature,
+                                   &error)) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_jws_key_free(key);
 
     char *jwks = NULL;

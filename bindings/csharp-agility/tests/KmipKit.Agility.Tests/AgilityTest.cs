@@ -273,7 +273,7 @@ public sealed class AgilityTest
     }
 
     /// <summary>Whether the object <paramref name="id"/> has the mark of the policies.</summary>
-    private static bool Marked(Client client, string id)
+    private static bool Marked(Client client, Id id)
     {
         // The fake server writes one attribute against KMIP: kept apart.
         Attributes? attributes = client.Send(
@@ -651,7 +651,7 @@ public sealed class AgilityTest
             });
         using var relay = new TricklingRelay(central.Port);
         using Client client = Client.Connect(server.Options().WithPort(relay.Port)
-            .WithRetry(Retry.Of(0, TimeSpan.FromMilliseconds(1))));
+            .WithRetry(Retry.Never()));
         relay.Trickle(honest ? 1 : 200);
         if (honest)
         {
@@ -756,11 +756,6 @@ public sealed class AgilityTest
         Assert.IsType<KeyRequest.Key>(Guard.Read(new KmipAgilityKeyRequest { Kind = 1 }));
         Assert.IsType<KeyRequest.Pair>(Guard.Read(new KmipAgilityKeyRequest { Kind = 2 }));
         Fails(AgilityStatus.Internal, () => Guard.Read(new KmipAgilityKeyRequest { Kind = 3 }));
-        // Only the fields within the size the library gave are read.
-        var older = new KmipAgilityFinding { Operation = 5, Enforced = 1 };
-        older.Size = (nuint)((byte*)&older.Kind - (byte*)&older);
-        Finding read = Finding.Read((nint)(&older));
-        Assert.Equal(new Finding("", "", FindingKind.Other, 0, "", false), read);
         // A kind it does not know is Other, not an exception.
         Assert.Equal(FindingKind.NotMarked, Finding.Known((FindingKind)5));
         Assert.Equal(FindingKind.Other, Finding.Known((FindingKind)6));
@@ -877,11 +872,31 @@ public sealed class AgilityTest
             {
                 said.Enqueue(store.Refresh().Count);
                 said.Enqueue(Assert.Throws<AgilityException>(() => store.OnChange(null)).Status);
-                said.Enqueue(Assert.Throws<InvalidOperationException>(store.Dispose).Message);
+                store.Dispose();
+                said.Enqueue(Assert.Throws<ObjectDisposedException>(() => store.Refresh()).Message);
             });
             store.Guard(Mode.Enforce).Dispose();
         }
-        Assert.Equal([0, AgilityStatus.InvalidArgument, "the store cannot be closed by its own listener"], said);
+        Assert.Equal([0, AgilityStatus.InvalidArgument, "the Store is closed"], said);
+    }
+
+    /// <summary>On the thread of the store too, where no call of the program is under way.</summary>
+    [Fact]
+    public void AStoreIsClosedByItsOwnListener()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("payments.yaml"), Yaml);
+        using var closed = new ManualResetEventSlim();
+        var store = new Store(Source.Folder(folder.Path), new StoreOptions { Every = TimeSpan.FromMilliseconds(20) });
+        using Guard guard = store.Guard(Mode.Enforce);
+        store.OnChange(change =>
+        {
+            store.Dispose();
+            closed.Set();
+        });
+        File.WriteAllText(folder.At("payments.yaml"), Yaml + "# changed\n");
+        Assert.True(closed.Wait(10_000));
+        Assert.Single(guard.Policies());
     }
 
     /// <summary>Another thread that changes the listener, or disposes the guard, while it runs: neither waits for ever.</summary>
@@ -976,15 +991,15 @@ public sealed class AgilityTest
         inside.Wait(10_000);
     }
 
-    /// <summary>A name or a reference, as KMIP 3.0 has, is not an identifier the server gave, though it is a text.</summary>
+    /// <summary>A name, as KMIP 3.0 has, will lead to another key: data is not kept with it.</summary>
     [Fact]
-    public void ANameOrAReferenceIsNotAnIdentifier()
+    public void DataIsKeptWithAnIdentifierOrAReference()
     {
-        Assert.Equal("k", Guard.Assigned(Id.Of("k")));
-        foreach (Id? id in new[] { null, Id.Of(""), Id.Name("k"), Id.Reference("k"), Id.Placeholder(), Id.Index(0) })
+        static Encrypted Kept(Id? id) => Encrypted.Of(new EncryptResponse(id, new byte[1], null, null, null));
+        Assert.All([Id.Of("k"), Id.Reference("k")], id => Assert.Equal(id, Kept(id).Id));
+        foreach (Id? id in new[] { null, Id.Of(""), Id.Reference(""), Id.Name("k"), Id.Placeholder(), Id.Index(0) })
         {
-            Assert.Null(Guard.Assigned(id));
-            Assert.Throws<ArgumentException>(() => Encrypted.Of(new EncryptResponse(id, new byte[1], null, null, null)));
+            Assert.Throws<ArgumentException>(() => Kept(id));
         }
     }
 
@@ -1115,7 +1130,7 @@ public sealed class AgilityTest
             KeyPem = File.ReadAllBytes(server.File("client.key")),
             Username = "alice",
             Password = "secret",
-        }.WithVersions(KmipVersion.V2_1).WithCredential(credential ?? Item.Structure(
+        }.WithVersion(KmipVersion.V2_1).WithCredential(credential ?? Item.Structure(
             Tag.Credential,
             Item.Enumeration(Tag.CredentialType, (uint)CredentialType.Device),
             Item.Structure(Tag.CredentialValue, Item.Text(Tag.DeviceSerialNumber, "SN-0042"))));
@@ -1128,6 +1143,112 @@ public sealed class AgilityTest
         Assert.Contains(
             "connection.credentials",
             Assert.Throws<AgilityException>(() => Source.Central(new ServerConnection(wrong))).Message);
+    }
+
+    [Fact]
+    public void AFunctionGivesEachConnection()
+    {
+        const string Name = "asked-each-time";
+        TestServer server = TestServer.Get();
+        using (Client client = Client.Connect(server.Options()))
+        {
+            client.Send(new RegisterRequest
+            {
+                ObjectType = ObjectType.OpaqueObject,
+                Attributes = new Attributes().AddName(Name),
+                Object = Item.Structure(
+                    Tag.OpaqueObject,
+                    Item.Enumeration(Tag.OpaqueDataType, 0x80000001),
+                    Item.Bytes(
+                        Tag.OpaqueDataValue,
+                        System.Text.Encoding.UTF8.GetBytes(Version(5, "DES").Replace("name: payments", $"name: {Name}")))),
+            });
+        }
+        ServerConnection Of(string passphrase, string? crl = null) => new(new ClientOptions
+        {
+            Host = "localhost",
+            Port = (ushort)server.Port,
+            CaFile = server.File("ca.pem"),
+            CertificatePem = File.ReadAllBytes(server.File("client.pem")),
+            KeyPem = File.ReadAllBytes(server.File("client-encrypted.key")),
+            KeyPassphrase = passphrase,
+            CrlFile = crl,
+        });
+        Store? itself = null;
+        // What the program has each time: the password, the host and the certificate change.
+        (Func<ServerConnection> Turn, string? Why)[] turns =
+        [
+            (() => throw new IOException("the vault\0is closed"),
+                "the function that gives the connection failed: the vault is closed"),
+            (() => null!, "it returned null, not a ServerConnection"),
+            (() => Of("of yesterday"), "cannot connect"),
+            (() => Of("kmipkit test passphrase", "no-such.crl"), "no-such.crl"),
+            (() => server.Connection(1), "cannot connect"),
+            (() => new ServerConnection("localhost"), "every connection is mutual TLS"),
+            (() =>
+            {
+                // It would wait for itself.
+                Store store = itself!;
+                Fails(AgilityStatus.InvalidArgument, () => store.Refresh());
+                Fails(AgilityStatus.InvalidArgument, () => store.Guard(Mode.Enforce));
+                Fails(AgilityStatus.InvalidArgument, () => store.CheckWith("x", server.Connection(1)));
+                Fails(AgilityStatus.InvalidArgument, () => store.OnChange(null));
+                Assert.Throws<InvalidOperationException>(store.Dispose);
+                return Of("kmipkit test passphrase");
+            }, null),
+        ];
+        int calls = 0;
+        ServerConnection OfNow() => turns[calls++].Turn();
+        using (var store = new Store(Source.Kmip(OfNow, [Name])))
+        {
+            itself = store;
+            Assert.Equal(0, calls);
+            for (int turn = 0; turn < turns.Length; turn++)
+            {
+                if (turns[turn].Why is string why)
+                {
+                    Assert.Contains(why, Fails(AgilityStatus.Unavailable, () => store.Guard(Mode.Enforce)).Message);
+                }
+                else
+                {
+                    using Guard guard = store.Guard(Mode.Enforce);
+                    Assert.Equal(5ul, Serial(guard));
+                }
+                Assert.Equal(turn + 1, calls);
+            }
+        }
+        // A source no store took asks nothing.
+        Source.Central(OfNow).Dispose();
+        Assert.Equal(turns.Length, calls);
+    }
+
+    [Fact]
+    public void AStoreClosedWhileItAsksForAConnection()
+    {
+        TestServer server = TestServer.Get();
+        using var folder = new Folder();
+        using CentralServer central = server.Central(folder.Path);
+        using var second = new ManualResetEventSlim();
+        int began = 0;
+        int ended = 0;
+        var store = new Store(Source.Central(() =>
+        {
+            if (Interlocked.Increment(ref began) == 2)
+            {
+                // The one on which it listens, on a thread of the library.
+                second.Set();
+                Thread.Sleep(300);
+            }
+            Interlocked.Increment(ref ended);
+            return server.Connection(central.Port);
+        }));
+        store.Guard(Mode.Enforce).Dispose();
+        Assert.True(second.Wait(TimeSpan.FromSeconds(10)));
+        Assert.Equal(1, Volatile.Read(ref ended));
+        store.Dispose();
+        Assert.Equal(2, Volatile.Read(ref ended));
+        Thread.Sleep(100);
+        Assert.Equal(2, Volatile.Read(ref began));
     }
 
     private static void KeptIn(ClientOptions admin, ServerConnection kms)

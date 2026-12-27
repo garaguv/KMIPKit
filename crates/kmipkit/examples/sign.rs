@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, PaddingMethod,
+    CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, MaskGenerator, PaddingMethod,
     ValidityIndicator,
 };
 use kmipkit::{Client, Error};
@@ -47,6 +47,9 @@ fn example(client: &mut Client, private: &Identifier, public: &Identifier) -> Re
         cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
         padding_method: Some(PaddingMethod::Pss.into()),
         hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+        salt_length: Some(32), // that of the digest
+        mask_generator: Some(MaskGenerator::Mgf1.into()),
+        mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
         ..CryptographicParameters::default()
     };
     let document = b"pay 100 to Ana";

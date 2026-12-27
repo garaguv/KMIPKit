@@ -29,6 +29,7 @@ public sealed class SignatureVerifyResponse : Response, IEquatable<SignatureVeri
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -68,8 +69,9 @@ public sealed class SignatureVerifyResponse : Response, IEquatable<SignatureVeri
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         UniqueIdentifier = uniqueIdentifier;
         ValidityIndicator = validityIndicator;
@@ -81,10 +83,11 @@ public sealed class SignatureVerifyResponse : Response, IEquatable<SignatureVeri
     /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
     /// </summary>
     /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <param name="version">That of the connection, <c>Client.Version</c>.</param>
     /// <returns>The response the server would have given at once.</returns>
-    /// <exception cref="KmipException">It is the answer of another operation.</exception>
-    public static unsafe SignatureVerifyResponse FromPoll(PollResponse polled) =>
-        FromPoll(polled, Spec.Operation.SignatureVerify, (nuint)sizeof(NativeStruct), Read);
+    /// <exception cref="KmipException">It is of another operation, or not as that version writes it.</exception>
+    public static unsafe SignatureVerifyResponse FromPoll(PollResponse polled, KmipVersion version) =>
+        FromPoll(polled, Spec.Operation.SignatureVerify, version, (nuint)sizeof(NativeStruct), Read);
 
     internal static unsafe SignatureVerifyResponse Read(nint pointer)
     {
@@ -98,7 +101,8 @@ public sealed class SignatureVerifyResponse : Response, IEquatable<SignatureVeri
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -112,16 +116,16 @@ public sealed class SignatureVerifyResponse : Response, IEquatable<SignatureVeri
     }
 
     /// <summary>Returns a copy of this response with <see cref="UniqueIdentifier"/> replaced.</summary>
-    public SignatureVerifyResponse WithUniqueIdentifier(Id? value) => new(value, ValidityIndicator, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public SignatureVerifyResponse WithUniqueIdentifier(Id? value) => new(value, ValidityIndicator, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="ValidityIndicator"/> replaced.</summary>
-    public SignatureVerifyResponse WithValidityIndicator(uint value) => new(UniqueIdentifier, value, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public SignatureVerifyResponse WithValidityIndicator(uint value) => new(UniqueIdentifier, value, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="Data"/> replaced.</summary>
-    public SignatureVerifyResponse WithData(byte[]? value) => new(UniqueIdentifier, ValidityIndicator, value, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public SignatureVerifyResponse WithData(byte[]? value) => new(UniqueIdentifier, ValidityIndicator, value, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="CorrelationValue"/> replaced.</summary>
-    public SignatureVerifyResponse WithCorrelationValue(byte[]? value) => new(UniqueIdentifier, ValidityIndicator, Data, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public SignatureVerifyResponse WithCorrelationValue(byte[]? value) => new(UniqueIdentifier, ValidityIndicator, Data, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(SignatureVerifyResponse? other) => other is not null
@@ -133,13 +137,14 @@ public sealed class SignatureVerifyResponse : Response, IEquatable<SignatureVeri
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is SignatureVerifyResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(UniqueIdentifier, ValidityIndicator, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(UniqueIdentifier, ValidityIndicator, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("SignatureVerifyResponse", "UniqueIdentifier", UniqueIdentifier, "ValidityIndicator", ValidityIndicator, "Data", Data, "CorrelationValue", CorrelationValue);

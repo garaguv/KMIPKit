@@ -18,11 +18,236 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- `NewAttributeReference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
+  attribute, by its name, that *Adjust Attribute* and *Delete Attribute* take
+  ([docs/go/requests.md](../../docs/go/requests.md)).
+- *Message Extensions*: `CallOptions.MessageExtensions`
+  send them with a request, `Batch.MessageExtensions` with one request of a batch, and
+  `MessageExtensions` of the response has those of the answer that are not critical
+  ([docs/go/vendors.md](../../docs/go/vendors.md#message-extensions)).
+- `LoadVendor` and `ParseVendor`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/go/vendors.md](../../docs/go/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `VendorAttributeItem`,
+  `Attributes.AddVendorAttribute` and the option `WithVendorAttribute` set one,
+  a `VendorAttributeName`
+  in `WithAttributeReference` and `NewDeleteAttributeRequest` serves to
+  ask for it and delete it, and
+  `Attributes.VendorAttribute` reads its value. The value is a Go
+  value
+  ([docs/go/vendors.md](../../docs/go/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `cosmian.AttributeRequestedValidityDays`.
+- `Batch.ValuesAsGiven`: that of `CallOptions`, for every request of a batch.
+- `EmptyText`: an empty text that is given, where "" means "not given".
+- `Options.Version`: the KMIP version to speak, without asking the server.
+- `NoWait`: with it `Options.PoolWait` does not wait for a connection.
+- `Options.CAFiles` and `ListenerOptions.CAFiles`: more files of authorities, beside
+  `CAFile` ([settings](../../docs/go/settings.md)). They need `kmipkit_c` 1.5.0.
+- `ListenerOptions.AcceptTimeout` of `NoWait`: `Accept` does not wait.
+- `Connection.Receive` and `Connection.Reply`: answering the requests of a server one by
+  one. `RespondWith`: the time of the response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `ClosedHere` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`MaxMessageSize` and
+  `MaxDepth`), and an asynchronous one is told the limit of a call
+  (`LimitNextExchange`).
+- The probe takes `MaxMessageSize` and `MaxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.Encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
+  Both need `kmipkit_c` 1.5.0.
+- `Incoming.ReadExactly`: reads what comes before the TLS handshake of a server that
+  connected, the header of a balancer that says who it is, within the time of the handshake
+  ([docs/go/server-requests.md](../../docs/go/server-requests.md#behind-a-balancer)).
+- `Options.CRLPEM`: the revocation lists in memory, beside `CRLFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `Options.CheckTLS`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
+- `AsyncPool.Acquire` and `AsyncClient`: one connection of an `AsyncPool`, for several
+  requests that go over the same one. It is a pool of one connection, with every method of
+  one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/go/concurrency.md#keeping-one-connection)).
+- `Client.Exchange` and `AsyncPool.Exchange` (and `GoExchange`): send a message that the
+  program encoded itself, in TTLV, through the connection of the library, and give the
+  answer as it is. The credentials of the client are not added
+  ([requests](../../docs/go/requests.md#a-message-already-encoded)).
+- `SendOperation` and `Batch.AddOperation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/go/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch.KeepPayloads`: `BatchResults.Payload` gives the payload of every answer of the
+  batch, those that were read too. Off by default ([batches](../../docs/go/batches.md)).
+- `FIPSState()`: whether OpenSSL's FIPS module is in use by the native library, and which: the
+  version of OpenSSL, whether `fips=yes` is asked for by default, and the name and version that the
+  provider gives itself. It needs `kmipkit_c` 1.5.0 ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `Envelope.SetSuite(2)`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  It needs the C library 1.5.0.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
+- `Options.SignatureAlgorithms`: the signature algorithms of the TLS handshake, of the server and of the
+  client, by OpenSSL's names. The default is OpenSSL's list, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#the-signature)). It needs `kmipkit_c` 1.5.0.
+- `Options.CRLFile`: a file with revocation lists (CRL). A server whose certificate, or one of its
+  chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- Breaking: a batch of an `AsyncPool` is sent only through that pool, or a client taken from
+  it: through another it is a `StatusInvalidArgument`, and nothing is sent. Another pool of the same
+  KMIP version took it, and its server may be another. Make the batch with the pool that
+  sends it.
+- Breaking: the names of a product are in a package of its own,
+  `github.com/garaguv/KMIPKit/bindings/go/cosmian`: `cosmian.TagCertificateAttributes`,
+  `cosmian.CryptographicAlgorithmCovercrypt` and `cosmian.CertificateAttributes`, where they were
+  `kmipkit.CosmianTagCertificateAttributes`, `kmipkit.CosmianCryptographicAlgorithmCovercrypt` and
+  `kmipkit.CosmianCertificateAttributes`. `cosmian.Product` is the name of the product
+  ([vendors](../../docs/go/vendors.md)).
+- Breaking: `NewCreateKeyPairRequest` takes `WithKeyPairName(private, public)`, a name for
+  each key, and no longer `WithName`, which returns a `NameOption`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `HTTPSPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: a batch is made by what sends it, `client.NewBatch()` or
+  `asyncPool.NewBatch()`, and sent once. Sending it again, or adding to it then, is a
+  `StatusInvalidRequest`; it was sent again, and repeated every request. If nothing was
+  sent, it stays as it was. `kmipkit.NewBatch()` and a `&kmipkit.Batch{}` written by the
+  program are gone: a program writes `batch := client.NewBatch()`, and makes another for
+  more requests.
+- Breaking: `Batch.Add` reads the request at once and returns `(Receipt, error)`: what
+  the version of the connection does not have, or cannot be written, is an error there,
+  and no longer of `SendBatch`. A program writes `receipt, err := batch.Add(request,
+  response)`, and adds a request again after changing it. A `batch.Add(...)` alone still
+  compiles, and loses that error: the batch is sent without the request.
+  `ValuesAsGiven` of a batch is for the requests added after it is set.
+- Breaking: a `Receipt` says which batch it is of, and is no longer the place of the
+  request: another batch and its results refuse it with `StatusInvalidArgument`. A
+  program that wrote `results.Err(0)`, which still compiles, keeps the receipt that `Add`
+  returned.
+- Breaking: a batch with no request is a `StatusInvalidRequest`, and no longer a
+  `StatusInvalidArgument`; `GoBatch` returns it at once.
+- Breaking: a call whose context ends fails with an `*Error` of kind `StatusCancelled`
+  that says whether the request was sent (`NothingWasSent`), and not with the error of
+  the context. `errors.Is(err, context.Canceled)` is true as before; `err ==
+  context.Canceled` is not.
+- Breaking: `KeyBlock.CryptographicLength` and `CryptographicDomainParameters.QLength`
+  are `*int32`: nil is absent, and a 0 is sent and read as a 0. Write a pointer to the
+  number.
+- Breaking: a list of one version in `Options.Versions` asks the server whether it has
+  it, as a longer one does. To speak a version without asking, write `Version:
+  kmipkit.Version21`.
+- Breaking: a `Retry` with `Attempts` at 0 that says anything else is refused
+  (`StatusInvalidArgument`).
+- Breaking: `Pool.Close` closes the clients the pool lent, waiting for the call each is
+  in. They went on working. Close the pool when their work is done.
+- `Pool.ValidateRequest` and `PreviewRequest` need no connection: they neither open one
+  nor wait for one.
+- `Listener.Port` and `Address` are given after closing too.
+- Breaking: no identifier (`ID{}`) in a request that a constructor makes
+  (`NewDestroyRequest(ID{})`) is a `StatusInvalidArgument` when it is sent or added to a
+  batch: it was sent without it, with a warning in the log, and in a batch the server
+  took the object of the request before. Write
+  `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
+- Breaking: `Transfer` moves nothing without `TransferOptions.Only`: a `nil` list, as
+  one nothing was appended to, moved all that the client can see. Set `Everything` for
+  that. `OnlyThese` is gone.
+- Breaking: `PollResponse.Into` takes the version of the connection too, and reads the
+  answer of a *Poll* in that version and in no other: write `answer.Into(&created,
+  client.Version())`. It needs `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. Take the library of the same release, or a newer one.
+- Breaking: `TransferOptions.WrappingKeyInSource` and `WrappingKeyInTarget` are an `ID`:
+  write `kmipkit.TextID("kek")`. Two empty texts, as two settings that nobody filled
+  in, were taken as "no wrapping key", and with `AllowClearMaterial` the keys went in
+  clear: now they are refused, as in the other languages. The zero `ID` is no key.
+- Breaking: `HTTPSPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `HTTPS` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `OnMessageExtension` of the handler is `OnMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a slice of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReasonUnknownMessageExtension` only if one it does not understand is critical.
+  It needs `kmipkit_c` 1.5.0.
+- Breaking: an `*Error` of kind `StatusConfiguration` that a transport of the program
+  returns says that nothing was sent: the call fails with that kind and
+  `NothingWasSent`, and the transport stays open for the next one. For a transport whose
+  connection is lost, return any other error.
+- Breaking: `TLSDetails` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.Waited` is negative when the failure is not of a pool, and 0
+  when the wait was less than a millisecond. Both were 0. Compare it with `>= 0`.
+- Breaking: `NewEnvelope`, `Envelope.Accept`, `Rewrap` and `RewrapFile`, `ReadJWSKey`,
+  `JWSKey.Sign`, `ReadSigningKey` and `BYOKWrap` take an `ID`, and `Envelope.Key` and
+  `SigningKey.PrivateKeyID` give one: a server of KMIP 3.0 may name its objects by a
+  *Reference* and take nothing else back. Give the one of the response; for a text, write
+  `kmipkit.TextID(id)`.
+- `Retire` takes a *Reference* too. With a place in a batch it fails with
+  `StatusInvalidRequest`, and no longer with `StatusInvalidArgument`.
 - `kmipkit-library` accepts a link in an archive only to a file beside it, as those of the
   releases are (`libkmipkit_c.so` to `libkmipkit_c.so.1`). A link to a file in a directory below
   was accepted too.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the module needs ABI 2, which no earlier
+  library has. `OpenSSLVersion()` and `FIPSState()` give one value, without an error: write
+  `state := kmipkit.FIPSState()`. `InUse` of a pool is no longer -1. Every function is linked, so
+  all work with a library linked statically too.
+
+### Fixed
+
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
+- In JSON and XML, `TextReadingLenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
+- If OpenSSL fails to make the SHA-256 of the context of an envelope, or of a key for the `kid` of a
+  JWS key, the call fails. The failure was ignored, and the hash was whatever was in memory.
+- Streams sealed at the same moment could pass the limit of `ReuseDataKeyBytes` together. Nothing
+  shares the data key of a stream until it ends now: of several at once, each asks the KMS for its
+  own (one *Encrypt*).
+- Opening an envelope with an OpenSSL that cannot decrypt (one configured without AES-256-GCM, for
+  example) is an error of kind `StatusConfiguration`. It was `StatusIntegrity`, as if the data had
+  been changed.
+- What was decrypted of a segment whose tag is wrong is erased from memory. It was only freed; it
+  was never handed out.
+- When `SealFile`, `OpenFile` or `RewrapFile` replaced the target and only writing the rename to the
+  disk fails (Unix), the error says that the target was replaced. It said that it cannot be written.
+  `RewrapReport.Failed` can have one.
 
 ## [1.4.0] - 2026-12-27
 
@@ -124,7 +349,7 @@ its shared library: the notes of each release say which release of
 
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
-  was refused before.
+  was refused before. With the shared library 1.4.0.
 - What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
   on`. It was dropped.
 - A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same
@@ -898,7 +1123,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   Cosmian's subject structure when it names Cosmian KMS. `common.Retire`
   and `key_lifecycle` use `client.Retire`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.2.0

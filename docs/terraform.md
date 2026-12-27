@@ -7,6 +7,7 @@ OpenTofu, 1.11.1 or later. It is a program of its own
 the [Go package](go.md), with the C library and OpenSSL inside. Why it is as it
 is: [decision 0050](decisions/0050-terraform-provider.md).
 
+> [!WARNING]
 > **`terraform destroy` destroys the keys on the server, for ever**, and so does
 > a change that replaces one: what they encrypted can never be opened again.
 > Put `prevent_destroy` on every key that protects data
@@ -47,13 +48,13 @@ terraform {
 ### Without the registry
 
 Until it is there, or on a machine with no Internet, put the zip of your
-platform, from the [GitHub release `v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0),
+platform, from the [GitHub release `v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0),
 in one of the directories Terraform looks in, with this path and without
 unpacking it:
 
 ```sh
 mkdir -p ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip
-cp terraform-provider-kmip_1.3.1_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
+cp terraform-provider-kmip_1.5.0_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
 ```
 
 (On Windows, `%APPDATA%\terraform.d\plugins`; for OpenTofu,
@@ -93,9 +94,8 @@ resource "kmip_symmetric_key" "payments" {
 ```
 
 The settings have the environment variables of the
-[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...), and `KMIP_KEY_PASSPHRASE` for
-`key_passphrase`, so a pipeline can give them without writing them; only `insecure`,
-`timeout` and `vendors` have none. The certificates can be the PEM text itself, which is how
+[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without
+writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how
 another provider gives them. A server with habits of its own is told as in the
 rest of KMIPKit: `profile = "Cosmian KMS 5.30.0"` ([profiles](profiles.md)), or
 only its names, `vendors = ["Cosmian KMS 5.30.0"]`.
@@ -113,6 +113,14 @@ object: changing one **replaces** the object, with a warning.
 > the second on, the object has the new name and the one before
 > ([E30](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). Terraform says nothing: the name wanted is there. The old one
 > still finds the object, and no other object can have it.
+
+From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](tls-recipes.md): `minimum_tls_version`,
+`maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the
+[revocation lists](tls-recipes.md#revoked-certificates) of the server's certificate, read for each connection. Also from
+1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`,
+`connection = "per-request"` for a server that closes the connection after its answer, and the *Device* credential
+(`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the
+certificate or the key, when it connects. [All of them](../bindings/go-terraform/docs/index.md#arguments).
 
 A custom attribute `team` is the attribute `team` of the vendor `x`, the one
 KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`.

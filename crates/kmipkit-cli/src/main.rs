@@ -172,7 +172,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "encrypt",
         "FILE",
-        &["key-id", "out", "context"],
+        &["key-id", "out", "context", "suite"],
         "Seals a file with envelope encryption: a data key from the KMS key --key-id encrypts it locally.",
         "kmipkit encrypt report.pdf --key-id 1f0c2a --out report.pdf.sealed --context report-2026",
     ),
@@ -258,6 +258,13 @@ pub const COMMANDS: &[Command] = &[
         "DB_PASSWORD=kmip@name=database-password kmipkit run -- ./server --port 80",
     ),
     command(
+        "fips-state",
+        "",
+        &[],
+        "Whether OpenSSL's FIPS module is in use by this program, with this configuration of OpenSSL, and which version. It is a fact, not a certificate. Needs no server.",
+        "kmipkit fips-state --json",
+    ),
+    command(
         "completions",
         "SHELL",
         &[],
@@ -283,7 +290,7 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
     (
         "port",
         "PORT",
-        "Its port. Default: 5696, or 9998 over HTTPS. Variable KMIP_PORT.",
+        "Its port. Default: 5696, also over HTTPS. Variable KMIP_PORT.",
     ),
     (
         "ca",
@@ -301,9 +308,59 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "The client private key (PEM), with --cert. Variable KMIP_KEY.",
     ),
     (
+        "key-passphrase-file",
+        "FILE",
+        "The file of the passphrase of --key, readable by its owner only. Variables KMIP_KEY_PASSPHRASE (the passphrase itself), KMIP_KEY_PASSPHRASE_FILE.",
+    ),
+    (
+        "pkcs12",
+        "FILE",
+        "The client certificate and its key in one PKCS#12 archive, instead of --cert and --key. Variable KMIP_PKCS12.",
+    ),
+    (
+        "pkcs12-password-file",
+        "FILE",
+        "The file of its password, readable by its owner only. Variables KMIP_PKCS12_PASSWORD (the password itself), KMIP_PKCS12_PASSWORD_FILE.",
+    ),
+    (
         "server-name",
         "NAME",
         "The name the server certificate is checked against. Variable KMIP_SERVER_NAME.",
+    ),
+    (
+        "minimum-tls-version",
+        "1.2|1.3",
+        "The oldest TLS accepted. Default: 1.2. Variable KMIP_MINIMUM_TLS_VERSION.",
+    ),
+    (
+        "maximum-tls-version",
+        "1.2|1.3",
+        "The newest TLS offered. Default: the newest of OpenSSL. Variable KMIP_MAXIMUM_TLS_VERSION.",
+    ),
+    (
+        "cipher-list",
+        "LIST",
+        "The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. Variable KMIP_CIPHER_LIST.",
+    ),
+    (
+        "cipher-suites",
+        "LIST",
+        "Those of TLS 1.3. Variable KMIP_CIPHER_SUITES.",
+    ),
+    (
+        "groups",
+        "LIST",
+        "The key exchange groups of TLS, the first preferred. Variable KMIP_GROUPS.",
+    ),
+    (
+        "signature-algorithms",
+        "LIST",
+        "The signature algorithms of the TLS handshake. Variable KMIP_SIGNATURE_ALGORITHMS.",
+    ),
+    (
+        "crl-file",
+        "FILE",
+        "The revocation lists (PEM) the server's certificate and its chain are looked for in. Variable KMIP_CRL_FILE.",
     ),
     (
         "kmip-version",
@@ -326,6 +383,31 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "ttlv-tls (default), ttlv-https, json-https or xml-https. Variable KMIP_TRANSPORT.",
     ),
     (
+        "https-path",
+        "PATH",
+        "The path of the requests over HTTPS. Default: /kmip. Variable KMIP_HTTPS_PATH.",
+    ),
+    (
+        "timeout",
+        "SECONDS",
+        "The longest that connecting, a read or a write may take. Default: 30. Variable KMIP_TIMEOUT.",
+    ),
+    (
+        "connect-timeout",
+        "SECONDS",
+        "The longest that connecting may take, when it is not --timeout. Variable KMIP_CONNECT_TIMEOUT.",
+    ),
+    (
+        "exchange-timeout",
+        "SECONDS",
+        "The longest that a request and its whole answer may take. Default: 120. Variable KMIP_EXCHANGE_TIMEOUT.",
+    ),
+    (
+        "connection",
+        "persistent|per-request",
+        "per-request closes the connection after each answer, for a server that does. Default: persistent. Variable KMIP_CONNECTION.",
+    ),
+    (
         "username",
         "NAME",
         "A user name for every request. Its password: KMIP_PASSWORD, --password-file, or asked on a terminal. Variable KMIP_USERNAME.",
@@ -334,6 +416,36 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "password-file",
         "FILE",
         "A file with the password, that only its owner can read. Variable KMIP_PASSWORD_FILE.",
+    ),
+    (
+        "device-serial-number",
+        "TEXT",
+        "The serial number of the Device credential, sent with every request. Variable KMIP_DEVICE_SERIAL_NUMBER.",
+    ),
+    (
+        "device-password-file",
+        "FILE",
+        "The file of its password, readable by its owner only. Variables KMIP_DEVICE_PASSWORD (the password itself), KMIP_DEVICE_PASSWORD_FILE.",
+    ),
+    (
+        "device-identifier",
+        "TEXT",
+        "Its device identifier. Variable KMIP_DEVICE_IDENTIFIER.",
+    ),
+    (
+        "network-identifier",
+        "TEXT",
+        "Its network identifier. Variable KMIP_NETWORK_IDENTIFIER.",
+    ),
+    (
+        "machine-identifier",
+        "TEXT",
+        "Its machine identifier. Variable KMIP_MACHINE_IDENTIFIER.",
+    ),
+    (
+        "media-identifier",
+        "TEXT",
+        "Its media identifier. Variable KMIP_MEDIA_IDENTIFIER.",
     ),
     (
         "insecure",
@@ -423,6 +535,11 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "TEXT",
         "The context the data is bound to: the same to open it. Default: none.",
     ),
+    (
+        "suite",
+        "1|2",
+        "The suite of the sealed file. 2 is for approved cryptography (docs/fips.md) and needs 1.5.0 or later to open. Default: 1.",
+    ),
     ("to", "ID", "The KMS key to encrypt the data key for."),
     (
         "from",
@@ -508,7 +625,7 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
 ];
 
 /// The global flags: every command takes them.
-pub const GLOBAL: usize = 19;
+pub const GLOBAL: usize = 40;
 
 /// The flags that take no value.
 const SWITCHES: &[&str] = &[

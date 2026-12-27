@@ -132,6 +132,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -170,7 +171,7 @@ impl FakeServer {
             });
         let mut attributes = request.attributes;
         attributes.retain(|attribute| !matches!(attribute, Attribute::State(_)));
-        self.free(&attributes)?;
+        self.free(&attributes, "")?;
         let mut id = self.keep_moved(object, attributes);
         if self.keeps_identifiers {
             self.renumber(&id, &given);
@@ -186,6 +187,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -232,7 +234,7 @@ impl FakeServer {
             let reason = ResultReason::ReadOnlyAttribute;
             return Err((reason, format!("{tag:?} is the server's")));
         }
-        self.free(&attributes)?;
+        self.free(&attributes, "")?;
         let now = today();
         let mut state = State::PreActive;
         for attribute in &attributes {
@@ -356,6 +358,23 @@ impl FakeServer {
         self.objects.get_mut(id).expect("the object").state = state;
     }
 
+    /// Has the KMS key of docs/envelope/vectors/suite-2 (`kms-key` of its list).
+    pub fn holds_vector_key(&mut self) {
+        let key = KeyBlock::raw(
+            (0x80..0xa0).collect::<Vec<u8>>(),
+            CryptographicAlgorithm::Aes,
+            256,
+        );
+        let usage = Usage::ENCRYPT | Usage::DECRYPT;
+        let its = key_attributes("vectors", CryptographicAlgorithm::Aes, 256, usage);
+        self.place(
+            "vector-kms-key",
+            ManagedObject::SymmetricKey(key),
+            State::Active,
+            its,
+        );
+    }
+
     /// The attributes, the state and the bytes of the object `id`.
     pub fn look(&self, id: &str) -> Option<(Vec<Attribute>, State, Option<Vec<u8>>)> {
         let stored = self.objects.get(id)?;
@@ -374,7 +393,7 @@ impl FakeServer {
 
 /// A P-256 private key that is kept as a structure, in PKCS#8; of one with its
 /// seed, its key, taken as if it was; any other object, as it is.
-fn in_pkcs8(object: ManagedObject) -> ManagedObject {
+pub(super) fn in_pkcs8(object: ManagedObject) -> ManagedObject {
     let d = match object.key_block().and_then(KeyBlock::key_material) {
         Some(KeyMaterial::TransparentEcPrivateKey { d, .. }) => BigNum::from_slice(d).unwrap(),
         Some(KeyMaterial::SeedPrivateKey { key: Some(key), .. }) => {

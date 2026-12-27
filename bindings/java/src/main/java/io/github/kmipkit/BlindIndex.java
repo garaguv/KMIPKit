@@ -27,7 +27,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * have one. docs/blind-index.md says what else it reveals.
  *
  * <p>One index is of one column, and used by many threads at once. The KMS is
- * asked only to make it. Since kmipkit_c 1.3.0.
+ * asked only to make it.
  */
 @SuppressWarnings("restricted")
 public final class BlindIndex implements AutoCloseable {

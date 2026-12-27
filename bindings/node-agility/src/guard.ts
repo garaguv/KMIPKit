@@ -38,8 +38,8 @@ import { expect, Held, made, readItem } from './held.ts';
 import { lib } from './library.ts';
 import type { Encrypted, EncryptedFields, KeySignature, SignWith } from './migration.ts';
 import {
+  bare,
   encryptedToC,
-  identifierText,
   lendBytes,
   lendParameters,
   signatureToC,
@@ -158,7 +158,6 @@ const VERIFY: ReadonlySet<string> = new Set([
 ]);
 
 function findingOf(at: Pointer): Finding {
-  // What an older library lacks is zero.
   const c = readSized(ffi.kmip_agility_finding, at);
   return {
     policy: readText(c.get('policy')) ?? '',
@@ -253,7 +252,7 @@ const stores = new WeakMap<Guard, object>();
  * Policies applied to every request of the clients it is the request hook of (`hook`), and keys made
  * by recipe (`createKey`). Disposed of, it refuses every request.
  *
- *     const guard = new Guard(Policy.fromFile('payments.yaml'));
+ *     const guard = new Guard(Policy.fromFile('payments.yaml'), Mode.ENFORCE);
  *     const client = await Client.connect({ ...options, requestHook: guard.hook });
  *     const key = await guard.createKey(client, 'payments-dek', 'orders-2026');
  */
@@ -264,7 +263,7 @@ export class Guard extends Held {
   readonly hook: RequestHook;
 
   /** A guard with `policy` (copied: dispose of yours when you like) in `mode`. */
-  constructor(policy: Policy, mode: Mode = Mode.ENFORCE) {
+  constructor(policy: Policy, mode: Mode) {
     const given: unknown = policy;
     const last: { release?: () => void } = {};
     super(
@@ -428,14 +427,15 @@ export class Guard extends Held {
   /** The *Unique Identifier* of the *Active* key named `name`; of a pair, the private key's, and
    * `name` + `PUBLIC_SUFFIX` leads to the public one. `AgilityError` with `NOT_FOUND` or `SEVERAL` if
    * it is not one key, and `NOT_KNOWN` if the server did not look at the name. It asks the server
-   * each time, so it follows a rotation. `client`, a client or a pool, sends each request, and its
+   * each time, so it follows a rotation. It is as the server wrote it: an `Id.reference` if as a
+   * *Reference* of KMIP 3.0. `client`, a client or a pool, sends each request, and its
    * hook sees it, as in the methods that follow; `signal` stops it, as in them (docs/node/agility.md,
    * "With an AsyncPool, and stopping a task"). */
   async key(
     client: Client | AsyncPool,
     name: string,
     { signal }: Pick<Call, 'signal'> = {},
-  ): Promise<string> {
+  ): Promise<Identifier> {
     const task = ffi.KMIP_AGILITY_TASK_KEY;
     const { key } = await run(this.life, client, task, signal, (task, arena) => {
       task.set('name', arena.text(text(name, 'the name')));
@@ -666,11 +666,10 @@ export function verdictOf(
   };
 }
 
-/** The text of the *Unique Identifier* of a key made; anything else is refused. */
-export function identifierOf(identifier: Identifier | null | undefined): string {
-  const said = identifierText(identifier);
-  if (said === null) {
+/** The *Unique Identifier* of a key made, as the server wrote it; one that has no text is refused. */
+export function identifierOf(identifier: Identifier | null | undefined): Identifier {
+  if (!identifier || !bare(identifier)) {
     throw unknown('the server named the key it made with what is no identifier');
   }
-  return said;
+  return identifier;
 }

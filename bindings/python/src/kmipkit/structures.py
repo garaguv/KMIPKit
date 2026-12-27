@@ -155,12 +155,12 @@ class CryptographicDomainParameters(Structure):
     _TYPE: ClassVar[int] = 6
     _C: ClassVar[Any] = _ffi.kmip_cryptographic_domain_parameters
     _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("qlength", "positive:int32_t"),
+        ("qlength", "optional:int32_t"),
         ("recommended_curve", "optional_enumeration"),
     )
 
     _: KW_ONLY
-    qlength: int = 0
+    qlength: int | None = None
     recommended_curve: int = 0
 
 
@@ -943,7 +943,7 @@ class KeyBlock(Structure):
         ("key_format_type", "enumeration"),
         ("key_material", "optional_secret"),
         ("cryptographic_algorithm", "optional_enumeration"),
-        ("cryptographic_length", "positive:int32_t"),
+        ("cryptographic_length", "optional:int32_t"),
         ("key_compression_type", "optional_enumeration"),
         ("key_material_structure", "optional_item"),
         ("attributes", "optional_attributes"),
@@ -954,7 +954,7 @@ class KeyBlock(Structure):
     key_format_type: int
     key_material: Bytes | None = field(default=None, repr=False)
     cryptographic_algorithm: int = 0
-    cryptographic_length: int = 0
+    cryptographic_length: int | None = None
     _: KW_ONLY
     key_compression_type: int = 0
     key_material_structure: Item | None = None
@@ -2109,7 +2109,7 @@ class MessageExtension(Structure):
     Attributes:
         vendor_identification: *Vendor Identification*.
         criticality_indicator: *Criticality Indicator*: if true, a receiver that does not understand
-            the extension must reject the batch item.
+            the extension must reject the whole message.
         vendor_extension: The fields of the *Vendor Extension* structure.
     """
 

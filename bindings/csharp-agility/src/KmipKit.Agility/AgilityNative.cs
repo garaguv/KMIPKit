@@ -21,7 +21,7 @@ internal static unsafe partial class AgilityNative
     internal const string EnvironmentVariable = "KMIPKIT_AGILITY_LIBRARY";
 
     /// <summary>The binary interface this package is written for: <c>KMIP_AGILITY_ABI_VERSION</c>.</summary>
-    internal const uint Abi = 1;
+    internal const uint Abi = 2;
 
     // PublicationOnly: a failure is not kept, and the next call looks again.
     private static readonly Lazy<nint> Loaded = new(Load, LazyThreadSafetyMode.PublicationOnly);
@@ -31,74 +31,6 @@ internal static unsafe partial class AgilityNative
         NativeLibrary.SetDllImportResolver(
             typeof(AgilityNative).Assembly,
             (name, _, _) => name == LibraryName ? Loaded.Value : 0);
-    }
-
-    /// <summary>
-    /// Fails if the library is from before 1.1.0: a central server would accept the TLS its options forbid, without a
-    /// word.
-    /// </summary>
-    internal static void RequireCentralSettings()
-    {
-        // It came with those options.
-        if (!NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_inventory_export", out _))
-        {
-            throw new NotSupportedException(
-                "the kmipkit_agility_c library is older than the options MessageTimeout, MinimumTlsVersion, CipherList "
-                + "and CipherSuites of a central server, and would ignore them: use kmipkit_agility_c 1.1.0 or later");
-        }
-    }
-
-    /// <summary>
-    /// Fails if the library is from before 1.1.0, which passes over what it does not know: a central server would
-    /// start without the authorities, or the passphrase, it was given. A later one refuses them itself.
-    /// </summary>
-    internal static void RequireCentralInMemory()
-    {
-        if (!NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_inventory_export", out _))
-        {
-            throw new NotSupportedException(
-                "the kmipkit_agility_c library is older than the options CertificatePem, KeyPem, Pkcs12, "
-                + "Pkcs12Password, KeyPassphrase and CaPem of a central server, and would ignore them: use "
-                + "kmipkit_agility_c 1.3.0 or later");
-        }
-    }
-
-    /// <summary>Fails if the library is from before 1.2.0: it has no certificates.</summary>
-    internal static void RequireCertificates() => RequireCertificates(Loaded.Value);
-
-    internal static void RequireCertificates(nint library)
-    {
-        if (!NativeLibrary.TryGetExport(library, "kmip_agility_certificates_start", out _))
-        {
-            throw new NotSupportedException(
-                "the certificates need kmipkit_agility_c 1.2.0 or later, and the library loaded is older");
-        }
-    }
-
-    /// <summary>Fails if the library does not have <paramref name="function"/>, which came with 1.3.0.</summary>
-    internal static void RequireFrom130(string function) => RequireFrom130(Loaded.Value, function);
-
-    internal static void RequireFrom130(nint library, string function)
-    {
-        if (!NativeLibrary.TryGetExport(library, function, out _))
-        {
-            throw new NotSupportedException(
-                $"the kmipkit_agility_c library is older than 1.3.0 and has no function {function}: use 1.3.0 or later");
-        }
-    }
-
-    /// <summary>
-    /// The kind of an identifier for the library: 1, KMIP_ID_REFERENCE, if it is a <paramref name="reference"/>, which a
-    /// library from before 1.3.0 would take for an identifier.
-    /// </summary>
-    internal static uint Kind(bool reference)
-    {
-        if (reference)
-        {
-            // It came with them.
-            RequireFrom130("kmip_agility_status_has_trouble");
-        }
-        return reference ? 1u : 0;
     }
 
     /// <summary>
@@ -113,20 +45,6 @@ internal static unsafe partial class AgilityNative
             IdKind.Text => false,
             _ => throw new ArgumentException($"it is an identifier or a reference, not {id}", name),
         };
-    }
-
-    /// <summary>Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with
-    /// certificates.</summary>
-    internal static void RequireInventory() => RequireInventory(Loaded.Value);
-
-    internal static void RequireInventory(nint library)
-    {
-        if (!NativeLibrary.TryGetExport(library, "kmip_agility_inventory_start", out _))
-        {
-            throw new NotSupportedException(
-                "an inventory without policies, and a CBOM with certificates, need kmipkit_agility_c 1.3.0 or later, and "
-                + "the library loaded is older");
-        }
     }
 
     private static nint Load()
@@ -205,17 +123,6 @@ internal static unsafe partial class AgilityNative
 
     // ---- what it lends
 
-    /// <summary>
-    /// The structure the library lent at <paramref name="pointer"/>, whose size says how much of it there is: the
-    /// fields an older library does not have are 0.
-    /// </summary>
-    internal static T Lent<T>(nint pointer) where T : unmanaged
-    {
-        T copy = default;
-        Buffer.MemoryCopy((void*)pointer, &copy, sizeof(T), Math.Min((long)*(nuint*)pointer, sizeof(T)));
-        return copy;
-    }
-
     /// <summary>The text the library gave at <paramref name="text"/>, which is then freed.</summary>
     internal static string Owned(nint text)
     {
@@ -263,6 +170,14 @@ internal static unsafe partial class AgilityNative
         Tell("a listener of changes failed; the store goes on",
             () => (Upcalls.Get(user) as Action<Change>)?.Invoke(Change.Read(change)));
 
+    internal static nint ConnectPtr => (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnConnect;
+
+    /// <summary>The library is about to connect. With no answer it does not.</summary>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnConnect(nint user, nint connecting) =>
+        Tell("a function that gives a connection failed, and so did saying why",
+            () => (Upcalls.Get(user) as Action<nint>)?.Invoke(connecting));
+
     /// <summary>Runs a listener. What it throws does not cross into the library: it is traced, as <paramref
     /// name="failed"/>.</summary>
     private static void Tell(string failed, Action listener) => Upcalls.Guarded(() =>
@@ -305,6 +220,16 @@ internal static unsafe partial class AgilityNative
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_agility_error_waiting(nint error, nuint index);
+
+    /// <summary>
+    /// The identifier <paramref name="text"/>, of the kind of number <paramref name="kind"/> (KMIP_ID_*); null for null.
+    /// </summary>
+    internal static Id? Named(string? text, uint kind) => text is null ? null : (IdKind)kind switch
+    {
+        IdKind.Reference => Id.Reference(text),
+        IdKind.Name => Id.Name(text),
+        _ => Id.Of(text),
+    };
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_error_check(nint error, nuint index);
@@ -458,6 +383,12 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_source_kmip(nint connection, nint names, nuint count, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_connecting_use(nint connecting, nint connection, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_connecting_fail(nint connecting, nint reason, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_source_central(nint connection, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
@@ -546,24 +477,6 @@ internal static unsafe partial class AgilityNative
         SafeHandle central, out nint names, out nint identifiers, out nint error);
 
     [LibraryImport(LibraryName)]
-    private static partial uint kmip_agility_step_identifier_kind(nint step);
-
-    private static readonly Lazy<bool> SaysReferences =
-        new(() => NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_step_identifier_kind", out _));
-
-    /// <summary>
-    /// Whether the identifier of <paramref name="step"/> is a reference (KMIP_ID_REFERENCE); no with a library from before
-    /// 1.3.0, which does not say it.
-    /// </summary>
-    internal static unsafe bool IsReference(in KmipAgilityStep step)
-    {
-        fixed (KmipAgilityStep* at = &step)
-        {
-            return SaysReferences.Value && kmip_agility_step_identifier_kind((nint)at) == 1;
-        }
-    }
-
-    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_status_has_trouble(nint json, out byte trouble, out nint error);
 
     [LibraryImport(LibraryName)]
@@ -621,13 +534,12 @@ internal struct KmipAgilityKeyRequest
 internal struct KmipAgilityEncrypted
 {
     public nuint Size;
-    public nint UniqueIdentifier;
+    public KmipId UniqueIdentifier;
     public KmipBytes Data;
     public KmipBytes IvCounterNonce;
     public KmipBytes AuthenticatedEncryptionTag;
     public KmipBytes AuthenticatedEncryptionAdditionalData;
     public KmipBytes CryptographicParameters;
-    public uint IdentifierKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -643,10 +555,9 @@ internal struct KmipAgilitySignWith
 internal struct KmipAgilitySignature
 {
     public nuint Size;
-    public nint PublicKey;
+    public KmipId PublicKey;
     public KmipBytes Signature;
     public KmipBytes CryptographicParameters;
-    public uint PublicKeyKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -672,13 +583,11 @@ internal struct KmipAgilityTask
 internal struct KmipAgilityRenewal
 {
     public nuint Size;
-    public nint Certificate;
+    public KmipId Certificate;
     public nint Offset;
-    public nint PublicKey;
+    public KmipId PublicKey;
     public KmipBytes CertificateRequest;
     public KmipBytes Attributes;
-    public uint CertificateKind;
-    public uint PublicKeyKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -691,8 +600,8 @@ internal struct KmipAgilityStep
     public uint Offset;
     public byte HasOffset;
     public uint Problems;
-    public nint UniqueIdentifier;
-    public nint PublicKey;
+    public KmipId UniqueIdentifier;
+    public KmipId PublicKey;
     public nint Items;
     public nuint ItemsLen;
     public nint Json;
@@ -725,6 +634,8 @@ internal struct KmipAgilityConnection
     public ulong TimeoutMs;
     public nint Options;
     public KmipBytes Credentials;
+    public nint Connect;
+    public nint ConnectUser;
 }
 
 [StructLayout(LayoutKind.Sequential)]

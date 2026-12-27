@@ -14,6 +14,8 @@ from ctypes import byref, c_void_p
 from typing import Any
 
 from . import _library
+from ._convert import id_pointer
+from ._core import Id
 from ._life import Uncopied, received, taken
 from ._values import buffer, text
 from .client import Client, _expect_client
@@ -24,10 +26,6 @@ __all__ = ["JwsKey", "jwk_set"]
 
 
 def _lib() -> Any:
-    if not _library.has_release("1.3.0"):
-        raise NotImplementedError(
-            "the kmipkit_c library does not sign tokens: it needs kmipkit_c 1.3.0 or later"
-        )
     return _library.lib()
 
 
@@ -38,8 +36,7 @@ class JwsKey(Uncopied):
     Set.
 
     It does not change and is used by many threads at once; it has nothing
-    secret and nothing to close. With a `kmipkit_c` older than 1.3.0, making
-    one raises `NotImplementedError`.
+    secret and nothing to close.
 
         key = JwsKey(client, public_key)  # once, when the program starts
         signature = key.sign(client, private_key, header + b"." + claims)
@@ -55,7 +52,7 @@ class JwsKey(Uncopied):
     #: The public key as a JSON Web Key, with `kid`, `alg` and `"use":"sig"`.
     jwk: str
 
-    def __init__(self, client: Client, public_key: str, algorithm: str | None = None) -> None:
+    def __init__(self, client: Client, public_key: str | Id, algorithm: str | None = None) -> None:
         """Reads the public key `public_key` (its *Unique Identifier*) with
         one *Get* of `client`.
 
@@ -69,7 +66,7 @@ class JwsKey(Uncopied):
         `kmipkit.ConfigurationError`."""
         lib = _lib()
         _expect_client(client)
-        named = text(public_key, "public_key")
+        named = id_pointer(public_key, "public_key")
         wanted = None if algorithm is None else text(algorithm, "algorithm")
         error = c_void_p()
         with received(lib.kmip_jws_key_free) as out:
@@ -84,7 +81,10 @@ class JwsKey(Uncopied):
         self.jwk = lib.kmip_jws_key_jwk(self._handle).decode()
 
     def sign(
-        self, client: Client, private_key: str, signing_input: bytes | bytearray | memoryview
+        self,
+        client: Client,
+        private_key: str | Id,
+        signing_input: bytes | bytearray | memoryview,
     ) -> bytes:
         """The signature of a token, with one *Sign* of the private key
         `private_key` (its *Unique Identifier*), as JWS writes it before
@@ -98,7 +98,7 @@ class JwsKey(Uncopied):
         lib = _lib()
         _expect_client(client)
         data, length = buffer(signing_input, "signing_input")
-        named = text(private_key, "private_key")
+        named = id_pointer(private_key, "private_key")
         error = c_void_p()
         with _received_buffer() as out:
             with client._life.call() as c:

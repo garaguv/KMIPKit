@@ -61,10 +61,10 @@ then the library is looked for by its name where the system's loader looks.
 | `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta` (one that does not fit in it is `INVALID_POLICY`). `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or None for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both from PEM (`bytes`, or a `bytearray` the program wipes after), of any algorithm. |
 | `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, and `decide(message)`, which says what the policies do with a message (an `Item`) and is what `hook` gives the client. Its methods may be called from any thread. |
-| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. `Guard(policy)` and `store.guard()` without a mode enforce, as they always did; every other language but Node.js asks for the mode, so give it, as the examples here do. |
+| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. A guard always asks for it: there is no mode by default. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (a `FindingKind`: `REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; a plain number for a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created` | The key `create_key` made; `key_request` gives the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
+| `Created` | The key `create_key` made; `key_request` gives the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. Each identifier that these results have (also those below) is the text or, if a server of KMIP 3.0 names its keys with a *Reference*, an `Id.reference` (from 1.5.0 on). A request takes it as it is; `str(identifier)` is for a person to read. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its `ChangeKind`), `Stored`, `Unavailable` | Policies kept outside the program, kept up to date. |
@@ -77,8 +77,8 @@ Each object that holds something of the library (`Policy`, `Guard`,
 `Store`...) is a context manager: close it when done (`close()` or the end
 of a `with`), or it is freed once it is no longer reachable. `close()` may
 be called from any thread, also by several at once, and waits for the calls
-in progress on the same object; from inside its own listener it is an `AgilityError` of status
-`INVALID_ARGUMENT`, and closes nothing. A closed guard refuses every
+in progress on the same object; from inside the own listener of a guard it is an
+`AgilityError` of status `INVALID_ARGUMENT`, and closes nothing. A closed guard refuses every
 request. A guard of a store keeps the store alive, so that it keeps
 following it; a store whose listener refers to it, not closed, lasts until
 Python's garbage collector finds them.
@@ -165,7 +165,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.rotate_if_due(client, recipe, name, offset=None)` | The same if the key is older than the `rotate_every` of its recipe; if not, None. |
 | `guard.inventory(client, page_size=500)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (None if one could not be read, or there is no public key); and `problems`. |
-| `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
+| `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD`, `NOT_AS_RECIPE` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `keys` there are when they are called, so `dataclasses.replace(inventory, keys=[...])` writes only some, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; None if it is not known; from 1.2.0 on), `made_under`, `policies` and `recipe` (those its mark names), `today`, `due` (None if it is not known) and `error`, why it could not be read. |
 | `MadeUnder` | `IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies). |
 | `RulesToday`, `Rules` | Whether the rules would allow the key today: `rules` (`ALLOWED`, `REFUSED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
@@ -208,11 +208,14 @@ client.activate(mine[0])
 key = guard.key(client, name)
 order = b"order 1: 3 pens"
 gcm = CryptographicParameters(
-    block_cipher_mode=BlockCipherMode.GCM, cryptographic_algorithm=CryptographicAlgorithm.AES
+    block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
+    cryptographic_algorithm=CryptographicAlgorithm.AES,
 ).to_item()
 # To encrypt, the server makes the IV, and returns it.
 gcm_random_iv = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,
 ).to_item()
@@ -303,8 +306,11 @@ raises the same. The hook of the pool sees each request.
 | [`certificates`, `renew_certificate`](#certificates-that-expire-and-their-renewal) | `certificates_async`, `renew_certificate_async` |
 | [`policy.check`](#whether-a-kms-can-make-the-keys) | `policy.check_async` |
 
-A task of asyncio that is cancelled meanwhile ends once the request under way
-is answered or fails, and sends nothing after it. If the server had made the
+A task of asyncio that is cancelled meanwhile sends nothing more. What only
+reads, encrypts, signs or verifies ends at once. `create_key_async`,
+`rotate_async`, `rotate_if_due_async`, `migrate_async` and
+`renew_certificate_async` end once the request under way is answered or fails,
+because its answer may name a new key. If the server had made the
 new key, or the new certificate, the `asyncio.CancelledError` has it in its
 attribute `rotated`, or `renewed`; of `create_key_async`, in `created`. With `asyncio.timeout` that error is the
 `__cause__` of the `TimeoutError`. Do not use `asyncio.wait_for` before Python
@@ -343,9 +349,8 @@ What a renewal fails with, before there is a new certificate, is
 an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate or its *State* cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
 or what the request raised, as it is. What Ctrl+C raises once the certificate was made has
-the `Renewed` in its attribute `renewed`, as a rotation does. With a
-`kmipkit_agility_c` older than 1.2.0, both raise `NotImplementedError`.
-Once there is one it does not fail: look at the problems before you install it.
+the `Renewed` in its attribute `renewed`, as a rotation does. Once there is one
+it does not fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
 example does with `!r` ([`certificate_expiry.py`](../../bindings/python-agility/examples/certificate_expiry.py)). Without an argument it lists, and
@@ -380,21 +385,21 @@ def renew(client: Client, identifier: str) -> None:
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `inventory(client, page_size=500)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder.NOT_ASKED`, `today.rules` is `Rules.NOT_ASKED`, `policies` is empty, and `recipe` and `due` are None. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `ValueError` if your program made one of the two without its `json`. |
 
-With an older library both raise `NotImplementedError`.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`kms_cbom.py`](../../bindings/python-agility/examples/kms_cbom.py) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.py`](../../bindings/python-agility/examples/kms_cbom.py) prints the
+CBOM of a KMS and changes nothing:
 
 <!-- python-example: bindings/python-agility/examples/kms_cbom.py#cbom -->
 ```python
@@ -410,6 +415,10 @@ def cbom(client: Client) -> str:
 
 ## Migration, re-encryption and two signatures
 
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
+
 What each does, and what to be careful with, in every language:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
 
@@ -419,7 +428,7 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data, *, cryptographic_parameters=None, through_the_client=False)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or None if that key had encrypted it already. The parameters are for the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); None for the key's own. |
 | `guard.sign_dual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). |
 | `guard.verify_dual(client, data, signatures, *, one_is_enough=False, accept_denied=False, without_private_key=False)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
-| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data`, `cryptographic_parameters` (an `Item`) and `reference` (as in `KeySignature`). `Encrypted.of(answer)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data`, `cryptographic_parameters` (an `Item`) and `reference` (as in `KeySignature`). `Encrypted.of(answer)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographic_parameters` if needed. |
 | `KeySignature` | `public_key`, `signature`, `cryptographic_parameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `sign_dual` gives from a server that names its keys so; `False` by default (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(public_key)`. |
 | `SignatureCheck`, `SignatureState` | The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`. What a later library says and this package does not know is `UNKNOWN`. |
@@ -770,8 +779,7 @@ XML, with a certificate from memory or in PKCS#12, credentials, a profile.
 The store reads the policies with it, and `store.check_with` checks a KMS
 with it. A trace and a request hook are of a client, and are refused here. A
 profile is one that the crypto-agility library knows. A central server
-speaks TTLV over TLS only. From 1.4.0 on; it needs `kmipkit_agility_c`
-1.3.0.
+speaks TTLV over TLS only. From 1.4.0 on.
 
 ```python
 kms = Options(
@@ -785,6 +793,40 @@ kms = Options(
 )
 store = Store(Source.kmip(kms, ["payments"]))
 ```
+
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function that returns the `Connection` or the
+`Options`. `Source.kmip`, `Source.central` and `store.check_with` take it. The
+store calls it for each connection it opens. From 1.5.0 on.
+
+```python
+def of_now() -> Options:
+    return dataclasses.replace(kms, username="payments", password=vault.read("kms-password"))
+
+
+store = Store(Source.kmip(of_now, ["payments"]))
+```
+
+- **It is not called when the source is made**, but by the first `guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it raises**, or gives something else, it is as if the server could not
+  be reached: the first `guard()` raises `AgilityError` with `UNAVAILABLE`, and
+  later `when_unavailable` says what happens. The text of the exception is in
+  that error and in the logs, so it must have no password. A central server is
+  never told it.
+- **It has to return.** The store waits for it, and so do `refresh()`,
+  `close()` and the `check_with` that replaces it. The `timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `refresh()`, `guard()`, `check_with()`
+  and `close()` raise `AgilityError` with `INVALID_ARGUMENT`.
+- The copies the library makes of a password are wiped. The text of Python is
+  not: it cannot be ([secrets](../secrets.md)).
 
 A folder, changed while the program runs
 ([`store.py`](../../bindings/python-agility/examples/store.py)):
@@ -821,9 +863,9 @@ it was read from.
 The listener of `on_change` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the
 connection to a central server, maybe two at once. It may use its store
-(a refresh tells its changes on the same thread), but not change any
-listener nor close the store (`INVALID_ARGUMENT`). Closing the store stops
-its thread; its guards keep the policies they have.
+(a refresh tells its changes on the same thread) and, from 1.5.0 on, close it,
+which waits for nothing there, but not change any listener (`INVALID_ARGUMENT`).
+Closing the store stops its thread; its guards keep the policies they have.
 
 ### From a KMIP server, and replacing it
 
@@ -1000,10 +1042,12 @@ most at once in all and from one address, `(64, 8)` by default; and
 `max_connections` is 2048 by default. Zero is the default of each. It has `address`
 and `port`, which a closed one still says, `refresh()` (the names of the policies with a new version),
 `policies()` (a `PublishedPolicy` for each it gives, its `name` and the
-`unique_identifier` of its version; from 1.4.0 on) and `status()` (its `status.json`, as a `dict`);
-`status_has_trouble(status)` says whether something in it, or in the text of a
-`status.json`, needs a person: a problem, a program that no line of
-`clients.yaml` names, or a policy that a program refused (from 1.4.0 on). `validate`, `deprecate` and
+`unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`).
+`CentralStatus.of(text)` reads it, or the text of a `status.json`: its `policies`
+(a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding`
+and its `StandingState` for each policy), the `problems`, and `has_trouble`, whether something needs a
+person: a problem, a program that no line of `clients.yaml` names (its `line` is
+`None`), or a policy that a program refused (from 1.5.0 on). `validate`, `deprecate` and
 `restore` are its commands, and need no server: `validate(folder,
 clients=None, keys=(), state=None)` gives a line for each mistake of the
 folder, none if it can be published; `deprecate(folder, name, signing=None)`
@@ -1016,7 +1060,7 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1024,7 +1068,7 @@ the clients, in one of two or in both:
 | Arguments | What they are |
 |---|---|
 | `certificate_file`, `key_file` | The certificate, and the chain after it, and its key: PEM files. |
-| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (None: an empty one). |
 | `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1035,13 +1079,13 @@ and how long a whole message may take:
 
 | Keyword | Default | What it does |
 |---|---|---|
-| `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.constants.TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
-| `cipher_list`, `cipher_suites` | unset: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving either raises `NotImplementedError`. |
-| `timeout` | unset: 30 seconds | A `timedelta`: how long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.constants.TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. |
+| `cipher_list`, `cipher_suites` | unset: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
+| `timeout` | unset: 30 seconds | A `timedelta`: how long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | unset: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
 | `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
-| `message_timeout` | unset: 120 seconds, or `timeout` if that is longer or for ever | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
+| `message_timeout` | unset: 120 seconds, or `timeout` if that is longer or for ever | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it
 ([`central.py`](../../bindings/python-agility/examples/central.py)):
@@ -1167,6 +1211,10 @@ of its own, removed at the end.
 
 ### Deprecating a policy, and restoring it
 
+> [!WARNING]
+> **It is for every program that has the policy**: each one that listens stops applying it, and
+> then nothing it refused is refused.
+
 `deprecate` writes a new version of the policy's file, with `deprecated: true`
 and its serial raised by one; its rules and recipes stay in it, and `restore`
 takes it back. The command `kmipkit-agility-server deprecate` [does the
@@ -1191,7 +1239,7 @@ except AgilityError as refused:
 # Where the program stands, once its answer is there.
 time.sleep(0.5)
 print("what the server knows:")
-print(json.dumps(central.status(), indent=2))
+print(central.status(), end="")
 
 # Restored: the next version, as it was.
 restore(folder, "payments")
@@ -1258,7 +1306,7 @@ and the server:
 # for one KMS.
 for name in ("main", "backup"):
     store.check_with(name, kms)
-with store.guard():
+with store.guard(Mode.ENFORCE):
     # The server asks every program, for 30 seconds at most. Just
     # started, the program may not listen yet: asked again, for 10
     # seconds.

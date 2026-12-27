@@ -3,13 +3,20 @@
 // (docs/agility.md): the library says each request and what the answers mean,
 // and the program's client, or its pool, sends it (decisions 0039 and 0040).
 
-import type { Call, Client, CryptographicAlgorithm, ObjectType, Response, State } from 'kmipkit';
+import type {
+  Call,
+  Client,
+  CryptographicAlgorithm,
+  Identifier,
+  ObjectType,
+  Response,
+  State,
+} from 'kmipkit';
 import {
   ActivateRequest,
   AddAttributeRequest,
   AsyncPool,
   Attributes,
-  Batch,
   CertifyRequest,
   CreateKeyPairRequest,
   CreateRequest,
@@ -19,7 +26,6 @@ import {
   EncryptRequest,
   GetAttributesRequest,
   GetRequest,
-  Id,
   Item,
   ItemType,
   KmipError,
@@ -53,16 +59,24 @@ import type { SignatureCheck } from './errors.ts';
 import { AgilityError, attempt, checksOf, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { made, ownedText, readItem } from './held.ts';
-import { lib, library } from './library.ts';
+import { lib } from './library.ts';
 import type { Encrypted, KeySignature } from './migration.ts';
-import { encryptedFromC, signatureFromC } from './migration.ts';
+import {
+  bare,
+  encryptedFromC,
+  identifierFromC,
+  identifierIn,
+  namedFromC,
+  signatureFromC,
+} from './migration.ts';
 
 /** A key that was made, or replaced. */
 export interface Created {
-  /** Its *Unique Identifier*; of a pair, the private key's. */
-  readonly uniqueIdentifier: string;
+  /** Its *Unique Identifier*, as the server wrote it (an `Id.reference` if as a *Reference* of KMIP 3.0);
+   * of a pair, the private key's. */
+  readonly uniqueIdentifier: Identifier;
   /** Of a pair, the public key's; null otherwise. */
-  readonly publicKey: string | null;
+  readonly publicKey: Identifier | null;
 }
 
 /**
@@ -149,7 +163,8 @@ export interface MarkedPolicy {
  * escape them before a terminal sees them. In an `inventory` without policies nothing is said of them:
  * `madeUnder` and `today` are `'not asked'`, `policies` is empty, `recipe` and `due` are null. */
 export interface InventoryKey {
-  readonly uniqueIdentifier: string;
+  /** As the server wrote it: an `Id.reference` if as a *Reference* of KMIP 3.0. */
+  readonly uniqueIdentifier: Identifier;
   readonly objectType: ObjectType;
   readonly names: readonly string[];
   readonly state: State | null;
@@ -165,8 +180,7 @@ export interface InventoryKey {
   /** Why the key could not be read; in an `inventory` without policies, also which attribute the
    * server gave and cannot be read. */
   readonly error: string | null;
-  /** Whether it resists a quantum computer, from its algorithm and length; null: not known, or a
-   * library older than 1.1.0. */
+  /** Whether it resists a quantum computer, from its algorithm and length; null: not known. */
   readonly quantumSafe: boolean | null;
 }
 
@@ -191,7 +205,7 @@ export class Inventory {
   }
 
   /** The `keys` there are now as a CycloneDX 1.6 CBOM in JSON, with the `certificates` of the same
-   * server if they are given (from 1.4.0 on, with kmipkit_agility_c 1.3.0). No request is sent. */
+   * server if they are given (from 1.4.0 on). No request is sent. */
   cbom(certificates?: CertificateInventory | null): string {
     if (certificates === undefined || certificates === null) {
       return this.#export(ffi.KMIP_AGILITY_EXPORT_CBOM);
@@ -220,7 +234,7 @@ export class Inventory {
 
 function keyJson(key: InventoryKey): KeyJson {
   const its: KeyJson = {
-    unique_identifier: key.uniqueIdentifier,
+    unique_identifier: bare(key.uniqueIdentifier),
     object_type: key.objectType,
     names: [...key.names],
     state: key.state,
@@ -242,7 +256,7 @@ function keyJson(key: InventoryKey): KeyJson {
 
 /** What a task gave: each field, of the tasks that have it. */
 export interface Done {
-  readonly key: string | null;
+  readonly key: Identifier | null;
   readonly json: string | null;
   readonly encrypted: Encrypted | null;
   readonly signatures: readonly [KeySignature, KeySignature] | null;
@@ -346,7 +360,7 @@ function doneOf(step: Step): Done {
     signatureFromC(step.get('signatures_1')),
   ] as const;
   return {
-    key: readText(step.get('unique_identifier')),
+    key: namedFromC(step.get('unique_identifier')),
     json: readText(step.get('json')),
     encrypted: encryptedFromC(step.get('encrypted')),
     signatures: signatures.includes(null)
@@ -380,7 +394,7 @@ export async function exchange(
       secrets.push(answer);
       answers = [{ payload: answer.encode(), failure: undefined }];
     } else {
-      const batch = new Batch();
+      const batch = client.batch();
       const receipts = [];
       for (let part: Step | null = step; part !== null;) {
         const operation = part.get('operation');
@@ -469,11 +483,7 @@ function notKnown(operation: number): AgilityError {
  * `secrets`. A field this package does not know is an error, and not lost. */
 export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
   const operation = step.get('operation');
-  const named = readText(step.get('unique_identifier'));
-  // An older library does not say it. 1 is KMIP_ID_REFERENCE.
-  const reference =
-    library().has('1.3.0') && lib().kmip_agility_step_identifier_kind(step.address) === 1;
-  const key = named !== null && reference ? Id.reference(named) : named;
+  const key = namedFromC(step.get('unique_identifier'));
   const childrenOf = (value: ByValue): Item[] => {
     const whole = readItem(value);
     if (whole === null) return [];
@@ -614,7 +624,9 @@ export function problemsOf(problems: { kind: string; message: string }[]): Rotat
 
 interface HalfJson {
   unique_identifier: string;
+  unique_identifier_kind?: number;
   public_key: string | null;
+  public_key_kind?: number | null;
   state: number | null;
   public_state: number | null;
 }
@@ -627,8 +639,8 @@ export function rotatedOf(json: string): Rotated {
     problems: { kind: string; message: string }[];
   };
   const key = (half: HalfJson): Created => ({
-    uniqueIdentifier: half.unique_identifier,
-    publicKey: half.public_key,
+    uniqueIdentifier: identifierFromC(half.unique_identifier, half.unique_identifier_kind),
+    publicKey: identifierIn(half.public_key, half.public_key_kind),
   });
   return {
     created: key(created),
@@ -643,6 +655,7 @@ export function rotatedOf(json: string): Rotated {
 
 interface KeyJson {
   unique_identifier: string;
+  unique_identifier_kind?: number;
   object_type: number;
   names: string[];
   state: number | null;
@@ -661,7 +674,7 @@ interface KeyJson {
  * The keys `client` sees, compared with nothing: for a program without policies that wants to know what
  * is in the server. It needs no `Guard`. It only reads: `pageSize` keys in each *Locate*, then a request
  * for each key. It fails only if the keys cannot be listed: one that cannot be read has its `error`.
- * From 1.4.0 on, with kmipkit_agility_c 1.3.0.
+ * From 1.4.0 on.
  */
 export async function inventory(
   client: Client | AsyncPool,
@@ -682,7 +695,7 @@ export function inventoryOf(json: string): Inventory {
   const { keys, complete } = JSON.parse(json, serials) as { keys: KeyJson[]; complete: boolean };
   return new Inventory(
     keys.map((key) => ({
-      uniqueIdentifier: key.unique_identifier,
+      uniqueIdentifier: identifierFromC(key.unique_identifier, key.unique_identifier_kind),
       objectType: key.object_type,
       names: key.names,
       state: key.state,

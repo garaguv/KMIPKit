@@ -61,18 +61,28 @@ static TAGS: [TagEntry; 1] = [TagEntry {
     item_type: ItemType::TextString,
     life: life(ProductVersion::new(2, 0, 0), Since::Introduced, None),
 }];
-static VALUES: [ValueEntry; 1] = [ValueEntry {
-    enumeration: "Recommended Curve",
-    tags: &[Tag::RecommendedCurve],
-    value: 0x8000_0001,
-    name: "Example Curve",
-    wire_name: "ExampleCurve",
-    life: life(
-        ProductVersion::new(1, 0, 0),
-        Since::Introduced,
-        Some(ProductVersion::new(1, 5, 0)),
-    ),
-}];
+static VALUES: [ValueEntry; 2] = [
+    ValueEntry {
+        enumeration: "Recommended Curve",
+        tags: &[Tag::RecommendedCurve],
+        value: 0x8000_0001,
+        name: "Example Curve",
+        wire_name: "ExampleCurve",
+        life: life(
+            ProductVersion::new(1, 0, 0),
+            Since::Introduced,
+            Some(ProductVersion::new(1, 5, 0)),
+        ),
+    },
+    ValueEntry {
+        enumeration: "Cryptographic Usage Mask",
+        tags: &[Tag::CryptographicUsageMask],
+        value: 0x0100_0000,
+        name: "Tokenize",
+        wire_name: "Tokenize",
+        life: life(ProductVersion::new(2, 0, 0), Since::Introduced, None),
+    },
+];
 pub(crate) static EXAMPLE: Vendor = Vendor {
     product: "Example KMS",
     tags: &TAGS,
@@ -189,7 +199,37 @@ fn vendor_values_go_where_the_standard_ones_do() {
             Attribute::OpaqueDataType(0x8012_3456)
         ]
     );
-    assert_eq!(generated::ALL[0].product, "Cosmian KMS");
+    assert!(generated::ALL.contains(&&cosmian::VENDOR));
+}
+
+/// A bit of a vendor in a mask: written and read by name, and judged like
+/// its values.
+#[test]
+fn a_mask_has_the_bits_of_a_vendor() {
+    use crate::spec::{CryptographicUsageMask, Mask};
+
+    let bits = CryptographicUsageMask::ENCRYPT.bits() | VALUES[1].value;
+    let mask = |bits: u32| Ttlv::new(Tag::CryptographicUsageMask, Value::Integer(bits as i32));
+    let mut names = Naming {
+        vendors: vec![&EXAMPLE],
+        vendor_names: true,
+        ..Naming::default()
+    };
+    let limits = Limits::default();
+    let text = xml::encode_naming(&mask(bits), &names).unwrap();
+    assert!(text.contains("\"Encrypt Tokenize\""), "{text}");
+    assert_eq!(
+        xml::decode_naming(&text, &limits, &names).unwrap(),
+        mask(bits)
+    );
+    names.vendor_names = false;
+    let text = xml::encode_naming(&mask(bits), &names).unwrap();
+    assert!(text.contains("\"Encrypt 0x01000000\""), "{text}");
+
+    let at = |major| Product::at(&EXAMPLE, ProductVersion::new(major, 0, 0));
+    assert_eq!(at(1).missing_in(&mask(bits)), Some("Tokenize"));
+    assert_eq!(at(2).missing_in(&mask(bits)), None);
+    assert_eq!(at(1).missing_in(&mask(4)), None);
 }
 
 /// A name of seven characters that starts with `x` is not a tag in
@@ -215,4 +255,21 @@ fn a_name_that_starts_with_x_is_read() {
     let text = r#"<X509Key type="TextString" value="k"/>"#;
     let read = xml::decode_naming(text, &Limits::default(), &names).unwrap();
     assert_eq!(read.tag, TAGS[0].id());
+}
+
+/// What the tables are generated from is read at run time too, as the same.
+#[cfg(feature = "profile-files")]
+#[test]
+fn the_file_of_a_vendor_the_library_has_is_that_vendor() {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../vendors");
+    let mut read = 0;
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path().join("vendor.yaml");
+        if path.is_file() {
+            let vendor = super::load_file(&path).unwrap();
+            assert!(ALL.iter().any(|known| std::ptr::eq(*known, vendor)));
+            read += 1;
+        }
+    }
+    assert_eq!(read, ALL.len());
 }

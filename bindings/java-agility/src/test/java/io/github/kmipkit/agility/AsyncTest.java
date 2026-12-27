@@ -13,6 +13,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Event;
 import io.github.kmipkit.EventKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.TraceContext;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -46,7 +47,7 @@ class AsyncTest {
         assertEquals(status, assertInstanceOf(AgilityException.class, why).status(), why.getMessage());
     }
 
-    private static List<String> ids(Inventory inventory) {
+    private static List<Id> ids(Inventory inventory) {
         return inventory.keys().stream().map(InventoryKey::uniqueIdentifier).toList();
     }
 
@@ -56,7 +57,7 @@ class AsyncTest {
             Guard guard = on.guard;
             AsyncPool pool = pool(guard, TestServer.get().port);
             try (pool) {
-                String old = given(guard.createKeyAsync(pool, "dek", "java-async")).uniqueIdentifier();
+                Id old = given(guard.createKeyAsync(pool, "dek", "java-async")).uniqueIdentifier();
                 on.client.activate(old).send();
                 assertEquals(old, given(guard.keyAsync(pool, "java-async")));
                 assertNull(given(guard.rotateIfDueAsync(pool, "dek", "java-async", null)));
@@ -109,7 +110,7 @@ class AsyncTest {
         try (MigrationTest.Connected on = MigrationTest.connected()) {
             Guard guard = on.guard;
             Encrypted kept = on.encrypted("java-async-data");
-            String old = on.old("dek", "java-async-old");
+            Id old = on.old("dek", "java-async-old");
             on.make("signing", "java-async-one");
             on.make("classic", "java-async-two");
             try (AsyncPool pool = pool(guard, TestServer.get().pairs)) {
@@ -121,8 +122,9 @@ class AsyncTest {
 
                 // Several requests in one message.
                 Encrypted moved = given(
-                    guard.reencryptAsync(pool, "dek", "java-async-data", kept, new ReencryptOptions()));
-                assertEquals(guard.key(on.client, "java-async-data"), moved.uniqueIdentifier());
+                    guard.reencryptAsync(pool, "dek", "java-async-data", kept,
+                        new ReencryptOptions().cryptographicParameters(MigrationTest.gcm())));
+                assertEquals(guard.key(on.client, "java-async-data"), moved.id());
                 on.reads(moved);
 
                 byte[] text = "contract".getBytes(StandardCharsets.UTF_8);
@@ -145,7 +147,7 @@ class AsyncTest {
             CertificateInventory found = given(Certificates.listAsync(pool, MONTH, 0));
             assertEquals(3, found.certificates().size());
             assertEquals(Certificates.list(client, MONTH).certificates(), found.certificates());
-            String old = found.certificates().stream().filter(one -> one.names().contains("web"))
+            Id old = found.certificates().stream().filter(one -> one.names().contains("web"))
                 .findFirst().orElseThrow().uniqueIdentifier();
             Renewed renewed = given(Certificates.renewAsync(pool, old, new RenewOptions()));
             assertEquals(List.of(), renewed.problems());

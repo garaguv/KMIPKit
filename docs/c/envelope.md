@@ -32,7 +32,7 @@ static const char context[] = "table=users;column=iban";
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed = KMIP_BUFFER_INIT;
 kmip_buffer opened = KMIP_BUFFER_INIT;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_envelope_seal(envelope, client, (const uint8_t *)iban, sizeof iban - 1,
                        (const uint8_t *)context, sizeof context - 1, &sealed,
                        &error) == KMIP_STATUS_OK &&
@@ -53,7 +53,7 @@ shared: its settings must not change while another thread uses it.
 
 | Status | When |
 |---|---|
-| `KMIP_STATUS_INTEGRITY` | The data was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. |
+| `KMIP_STATUS_INTEGRITY` | The data was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. |
 | `KMIP_STATUS_CONFIGURATION` | The data was sealed with a KMS key the envelope does not accept: it fails before anything is sent. Also a segment size out of its bounds, and a file or a stream that cannot be read or written. |
 | Any other | From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook ([every status](errors.md#every-status)). |
 
@@ -73,7 +73,7 @@ static const char value[] = "ES91 2100 0418 4502 0005 1332";
 kmip_envelope *envelope = NULL;
 kmip_buffer stored = KMIP_BUFFER_INIT;
 kmip_buffer opened = KMIP_BUFFER_INIT;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_envelope_seal(envelope, client, (const uint8_t *)value, sizeof value - 1,
                        (const uint8_t *)column, sizeof column - 1, &stored,
                        &error) == KMIP_STATUS_OK) {
@@ -106,7 +106,7 @@ written are not found any more.
 ```c
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed_key = KMIP_BUFFER_INIT;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_blind_index_new_key(envelope, client, &sealed_key, &error) == KMIP_STATUS_OK) {
     FILE *file = fopen("iban-index.key", "wbx"); /* x: fail if there is one already */
     bool stored = file != NULL && fwrite(sealed_key.data, 1, sealed_key.len, file) == sealed_key.len;
@@ -133,7 +133,7 @@ if (file != NULL) {
 kmip_envelope *envelope = NULL;
 kmip_blind_index *ibans = NULL;
 char *fingerprint = NULL;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_blind_index_open(envelope, client, sealed_key, sealed_len,
                           (const uint8_t *)column, sizeof column - 1, &ibans,
                           &error) == KMIP_STATUS_OK &&
@@ -165,6 +165,7 @@ is shared between threads.
 | `kmip_envelope_accept` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `kmip_envelope_accept_any_key` | Opens data sealed with any key the client may use. | Off. |
 | `kmip_envelope_set_segment_size` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
+| `kmip_envelope_set_suite` | How it encrypts what it seals, 1 or 2 ([the two suites](../envelope.md#the-two-suites)). It reads both. From 1.5.0 on. | 1. |
 | `kmip_envelope_set_reuse_data_key` | One data key for up to `messages` messages (2^32 at most) and `time_ms` milliseconds. Zero for either turns it off. | Off. |
 | `kmip_envelope_set_reuse_data_key_bytes` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `kmip_envelope_set_cache_data_keys` | Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. Zero for either turns it off. | Off. |
@@ -174,7 +175,7 @@ A `time_ms` of a program that counts in something smaller has to be rounded up:
 `KMIP_ENVELOPE_MIN_SEGMENT_SIZE`, `KMIP_ENVELOPE_MAX_SEGMENT_SIZE`,
 `KMIP_ENVELOPE_REUSE_BYTES`, `KMIP_ENVELOPE_MAX_REUSE_MESSAGES` and
 `KMIP_ENVELOPE_MAX_REUSE_BYTES`. `kmip_envelope_key(envelope)` is the identifier of the
-KMS key it seals with, lent by the envelope. All are from 1.4.0 on.
+KMS key it seals with, a `kmip_id` lent by the envelope. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `kmip_envelope_clear_data_keys`
@@ -189,7 +190,9 @@ cost, and how to choose the numbers, is in
 at a time. They read through a function of yours, a `kmip_read_function`,
 and write through another, a `kmip_write_function`. Each is given a context
 pointer of yours. It returns 0, or any other number to fail the call
-(`KMIP_STATUS_CONFIGURATION`).
+(`KMIP_STATUS_CONFIGURATION`). The one that writes takes all the bytes it is
+given or fails: it cannot say that it took a part, so one that writes to a
+socket or a pipe goes round until it has written them all.
 
 ```c
 static int32_t read_file(void *context, uint8_t *buffer, size_t capacity, size_t *read)
@@ -225,7 +228,9 @@ the last of them: check that `fclose(out)` returns 0 before you trust the file.
 source and the target. The target is written whole or not at all: the bytes
 go to a new file beside it, renamed only at the end. When opening, only its
 owner can read that new file (on Unix), and a failure removes it and leaves
-the target as it was.
+the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ```c
 kmip_envelope *envelope = NULL; /* made as above */
@@ -249,10 +254,11 @@ source.
 kmip_buffer sealed = KMIP_BUFFER_INIT; /* sealed with old-key-id */
 kmip_envelope *rotated = NULL;
 kmip_buffer rewrapped = KMIP_BUFFER_INIT;
-if (kmip_envelope_new("new-key-id", &rotated, &error) == KMIP_STATUS_OK &&
-    kmip_envelope_accept(rotated, "old-key-id", &error) == KMIP_STATUS_OK) {
-    if (kmip_envelope_rewrap(rotated, client, sealed.data, sealed.len, "new-key-id", &rewrapped,
-                             &error) == KMIP_STATUS_OK) {
+if (kmip_envelope_new(&(kmip_id){.text = "new-key-id"}, &rotated, &error) == KMIP_STATUS_OK &&
+    kmip_envelope_accept(rotated, &(kmip_id){.text = "old-key-id"}, &error) == KMIP_STATUS_OK) {
+    if (kmip_envelope_rewrap(rotated, client, sealed.data, sealed.len,
+                             &(kmip_id){.text = "new-key-id"}, &rewrapped, &error) ==
+        KMIP_STATUS_OK) {
         printf("%zu bytes to store in place of the old ones\n", rewrapped.len);
     } else { /* keep the old ones: there is nothing to replace them with */
         fprintf(stderr, "%s\n", kmip_error_message(error));
@@ -281,8 +287,8 @@ What the file keeps, and what to check before you destroy the old key:
 const char *files[] = {"invoices/march.sealed", "invoices/april.sealed"};
 kmip_envelope *rotated = NULL;
 kmip_rewrap_report *report = NULL;
-if (kmip_envelope_new("new-key-id", &rotated, &error) == KMIP_STATUS_OK &&
-    kmip_envelope_accept(rotated, "old-key-id", &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = "new-key-id"}, &rotated, &error) == KMIP_STATUS_OK &&
+    kmip_envelope_accept(rotated, &(kmip_id){.text = "old-key-id"}, &error) == KMIP_STATUS_OK &&
     kmip_envelope_rewrap_files(rotated, client, files, 2, &report, &error) == KMIP_STATUS_OK) {
     printf("%zu rewrapped, %zu already done\n", kmip_rewrap_report_rewrapped(report),
            kmip_rewrap_report_already(report));

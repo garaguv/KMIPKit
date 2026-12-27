@@ -189,6 +189,37 @@ public static class Objects
         SameKey(KeyOf(s, block, isPrivate), key);
     }
 
+    /// <summary>The public key <paramref name="id"/> of the server.</summary>
+    private static Local.LocalPublicKey PublicKey(Session s, string id)
+    {
+        byte[] der = Kit.PublicKeyInfo(s, id);
+        try
+        {
+            return Local.PublicKeyFromDer(der);
+        }
+        catch (Fail f)
+        {
+            throw Fail.Wrong($"OpenSSL cannot read the public key: {f.Message}");
+        }
+    }
+
+    /// <summary>
+    /// KMIP says of PKCS#8 that it is an encoded private key: a server that refuses to have a
+    /// public key so does nothing wrong. The first time, the standard way, it may be refused
+    /// for something else.
+    /// </summary>
+    private static void OfPrivateKeys(Session s, Action body)
+    {
+        try
+        {
+            body();
+        }
+        catch (Fail f) when (f.WasRefused && s.Way == Way.Flexible)
+        {
+            throw new Fail(Outcome.NotInVersion($"KMIP has PKCS#8 for private keys only ({f.Outcome})"));
+        }
+    }
+
     private static Kit.Pair RegisterPair(Session s, Local.LocalKeyPair key, uint algorithm, int bits)
     {
         Item privateObject = Kit.MakeKey(Tag.PrivateKey,
@@ -228,7 +259,7 @@ public static class Objects
         Session.Ensure(Kit.GetBytes(s, id).AsSpan().SequenceEqual(material), "Get returned other key material");
     }
 
-    private static Item PasswordObject(uint format, byte[] secret) =>
+    internal static Item PasswordObject(uint format, byte[] secret) =>
         Item.Structure(Tag.SecretData, Item.Enumeration(Tag.SecretDataType, SecretDataType.Password),
             Kit.MakeKeyBlock(format, secret, 0, 0));
 
@@ -321,10 +352,10 @@ public static class Objects
 
     private const uint VendorOpaqueDataType = 0x80000001u;
 
-    private static void OpaqueRegisterAndGet(Session s)
+    internal static void OpaqueRegisterAndGet(Session s, uint opaqueDataType)
     {
         byte[] value = Kit.Bytes(21, 100);
-        Item obj = Item.Structure(Tag.OpaqueObject, Item.Enumeration(Tag.OpaqueDataType, VendorOpaqueDataType),
+        Item obj = Item.Structure(Tag.OpaqueObject, Item.Enumeration(Tag.OpaqueDataType, opaqueDataType),
             Item.Bytes(Tag.OpaqueDataValue, value));
         string id = Kit.Register(s, obj, null);
         Item? got = Kit.Get(s, id);
@@ -332,7 +363,7 @@ public static class Objects
         byte[]? gotBytes = Kit.ChildBytes(got, Tag.OpaqueDataValue);
         Session.Ensure(gotBytes is not null && gotBytes.AsSpan().SequenceEqual(value), "Get returned other data");
         uint type = Kit.ChildEnumeration(got, Tag.OpaqueDataType);
-        Session.Ensure(type == VendorOpaqueDataType,
+        Session.Ensure(type == opaqueDataType,
             () => string.Format(CultureInfo.InvariantCulture, "the Opaque Data Type is 0x{0:X8}", type));
     }
 
@@ -431,7 +462,7 @@ public static class Objects
         s.Also(Area.KeyFormat, "Certificate Request: PKCS#10");
 
         s.Check(area, "Opaque Object", "Register and Get", "Register (Opaque Object, a vendor Opaque Data Type); Get",
-            OpaqueRegisterAndGet);
+            x => OpaqueRegisterAndGet(x, VendorOpaqueDataType));
 
         s.Check(area, "Split Key", "Register and Get",
             "Register (Split Key: part 1 of 3, threshold 3, XOR, Raw key block); Get", SplitRegisterAndGet);
@@ -469,7 +500,7 @@ public static class Objects
     {
         Item credential = Item.Structure(Tag.Credential,
             Item.Enumeration(Tag.CredentialType, CredentialType.UsernameAndPassword),
-            Item.Structure(Tag.CredentialValue, Item.Text(Tag.Username, "kmipkit"),
+            Item.Structure(Tag.CredentialValue, Item.Text(Tag.Username, "kmipkit-interop-user"),
                 Item.Text(Tag.Password, "not checked by a server that trusts the certificate")));
         try
         {
@@ -538,7 +569,7 @@ public static class Objects
         byte[] plaintext = Kit.Text("bound to its header");
         byte[] aad = Kit.Text("header");
         EncryptResponse encrypted = s.Go("Encrypt", new EncryptRequest().WithUniqueIdentifier(id).WithData(plaintext)
-            .WithCryptographicParameters(Kit.Mode(CryptographicAlgorithm.Aes, BlockCipherMode.Gcm, 0))
+            .WithCryptographicParameters(Kit.Gcm())
             .WithAuthenticatedEncryptionAdditionalData(aad));
         byte[]? ciphertext = encrypted.Data;
         byte[]? iv = encrypted.IvCounterNonce;
@@ -671,7 +702,7 @@ public static class Objects
             NonceFromClient);
 
         s.Check(area, "Authenticated Encryption Additional Data", "AES-GCM with additional data",
-            "Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; Decrypt with the same"
+            "Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; Decrypt with the same"
                 + " Additional Data, then with other (must fail)",
             AdditionalData);
 
@@ -758,7 +789,7 @@ public static class Objects
             BigInt(Tag.PublicExponent, key.PublicExponent));
         string id = RegisterTransparent(s, Tag.PublicKey, KeyFormatType.TransparentRsaPublicKey, material,
             CryptographicAlgorithm.Rsa, 2048, VerifyUsage);
-        GetIsKey(s, id, KeyFormatType.Pkcs8, 0, false, key);
+        SameKey(PublicKey(s, id), key);
         GetIsKey(s, id, KeyFormatType.TransparentRsaPublicKey, KeyFormatType.TransparentRsaPublicKey, false, key);
     }
 
@@ -892,7 +923,7 @@ public static class Objects
         s.Also(area, "RSA Public Key");
 
         s.Check(area, "RSA Public Key", "Register in this structure and Get",
-            "Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get (Transparent RSA Public Key)",
+            "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA Public Key)",
             TransparentRsaPublic);
         s.Also(Area.KeyFormat, "RSA Public Key: Transparent RSA Public Key");
 
@@ -1026,6 +1057,16 @@ public static class Objects
     private static Session.Body FetchInFormat(FormatCase c) => s =>
     {
         string id = c.Register(s);
+        if (!c.IsPrivate && c.Format == KeyFormatType.Pkcs8)
+        {
+            OfPrivateKeys(s, () => Fetch(s, id, c));
+            return;
+        }
+        Fetch(s, id, c);
+    };
+
+    private static void Fetch(Session s, string id, FormatCase c)
+    {
         GetIsKey(s, id, c.Format, c.Format, c.IsPrivate, c.Key());
         Kit.Exported exported = Kit.Export(s, new ExportRequest().WithUniqueIdentifier(id).WithKeyFormatType(c.Format));
         Item? block = Kit.KeyBlock(exported.Object);
@@ -1035,7 +1076,7 @@ public static class Objects
         }
         ExpectFormat(block, c.Format);
         SameKey(KeyOf(s, block, c.IsPrivate), c.Key());
-    };
+    }
 
     private enum DerKind
     {
@@ -1046,6 +1087,20 @@ public static class Objects
     }
 
     private static Session.Body RegisterInFormat(FormatCase c, DerKind kind) => s =>
+    {
+        if (!c.IsPrivate && c.Format == KeyFormatType.Pkcs8)
+        {
+            OfPrivateKeys(s, () => RegisterAndGet(s, c, kind));
+            return;
+        }
+        RegisterAndGet(s, c, kind);
+    };
+
+    /// <summary>
+    /// Register a key in the format of the case and Get it: a private key in PKCS#8, a public
+    /// one in X.509.
+    /// </summary>
+    private static void RegisterAndGet(Session s, FormatCase c, DerKind kind)
     {
         Local.LocalKeyPair pair = c.Pair();
         byte[] der = kind switch
@@ -1061,10 +1116,13 @@ public static class Objects
         Item obj = Kit.MakeKey(c.IsPrivate ? Tag.PrivateKey : Tag.PublicKey,
             Kit.MakeKeyBlock(c.Format, der, algorithm, bits));
         string id = Kit.Register(s, obj, Kit.KeyAttributes(algorithm, bits, c.IsPrivate ? SignUsage : VerifyUsage));
-        bool inDefault = !c.IsPrivate && c.Ec && c.Format != KeyFormatType.Pkcs8;
-        uint returned = inDefault ? KeyFormatType.TransparentEcPublicKey : KeyFormatType.Pkcs8;
-        GetIsKey(s, id, returned, returned, c.IsPrivate, c.Key());
-    };
+        if (!c.IsPrivate)
+        {
+            SameKey(PublicKey(s, id), c.Key());
+            return;
+        }
+        GetIsKey(s, id, KeyFormatType.Pkcs8, KeyFormatType.Pkcs8, true, c.Key());
+    }
 
     private static void FetchChecks(Session s, IReadOnlyList<FormatCase> cases, string registered)
     {
@@ -1112,11 +1170,11 @@ public static class Objects
         RegisterCheck(s, new FormatCase("RSA Private Key: PKCS#8", false, true, KeyFormatType.Pkcs8),
             "Register (RSA private key, PKCS#8 PrivateKeyInfo); Get (PKCS#8)", DerKind.Pkcs8);
         RegisterCheck(s, new FormatCase("RSA Public Key: PKCS#1", false, false, KeyFormatType.Pkcs1),
-            "Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)", DerKind.Pkcs1Public);
+            "Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)", DerKind.Pkcs1Public);
         RegisterCheck(s, new FormatCase("RSA Public Key: PKCS#8", false, false, KeyFormatType.Pkcs8),
-            "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)", DerKind.Spki);
+            "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)", DerKind.Spki);
         RegisterCheck(s, new FormatCase("RSA Public Key: X.509", false, false, KeyFormatType.X509),
-            "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)", DerKind.Spki);
+            "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)", DerKind.Spki);
     }
 
     private static Session.Body CompressedPoint(uint compression, int length, byte firstA, byte firstB, string wrong) => s =>
@@ -1173,9 +1231,9 @@ public static class Objects
         RegisterCheck(s, new FormatCase("EC Private Key: ECPrivateKey", true, true, KeyFormatType.ECPrivateKey),
             "Register (EC P-256 private key, SEC 1 ECPrivateKey); Get (PKCS#8)", DerKind.Traditional);
         RegisterCheck(s, new FormatCase("EC Public Key: PKCS#8", true, false, KeyFormatType.Pkcs8),
-            "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)", DerKind.Spki);
+            "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)", DerKind.Spki);
         RegisterCheck(s, new FormatCase("EC Public Key: X.509", true, false, KeyFormatType.X509),
-            "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (Transparent EC Public Key)", DerKind.Spki);
+            "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)", DerKind.Spki);
 
         s.Check(area, "Key Compression Type: EC Public Key Type Uncompressed", "Get asking for it",
             "Register (EC P-256 public key); Get (Key Format Type Transparent EC Public Key, Key Compression Type"
@@ -1305,13 +1363,10 @@ public static class Objects
                 + " to the secret); Get; Get Attributes (Link); Get of the certificate it links to, which must be the"
                 + " one of the archive",
             Pkcs12Import);
-        if (s.ServerIs("cosmian"))
-        {
-            s.Check(area, "Private Key: PKCS#12", "Import with the password in the link, as Cosmian documents",
-                "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is"
-                    + " the password itself); Get",
-                Pkcs12ImportCosmian);
-        }
+        s.Check(Area.VendorCosmian, "Import: a PKCS#12 with its password in the link", "an EC P-256 key",
+            "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is"
+                + " the password itself); Get",
+            Pkcs12ImportCosmian);
 
         s.Check(area, "Certificate: X.509", "Signature Verify with a registered certificate",
             "Register (Certificate, X.509, RSA, Cryptographic Usage Mask Verify); Activate; Signature Verify (PKCS#1 "

@@ -19,6 +19,226 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- `Structures.attributeReference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
+  attribute, by its name, that *Adjust Attribute* and *Delete Attribute* take
+  ([docs/java/requests.md](../../docs/java/requests.md)).
+- *Message Extensions*: `Call.messageExtension`
+  send them with a request, `Batch.messageExtensions` with one request of a batch, and
+  `Response.messageExtensions()` has those of the answer that are not critical
+  ([docs/java/vendors.md](../../docs/java/vendors.md#message-extensions)).
+- `Kmip.loadVendor` and `Kmip.loadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/java/vendors.md](../../docs/java/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute`,
+  `Attributes.addVendorAttribute` and `.vendorAttribute(name, value)` of a call set one,
+  a
+  `VendorAttributeName` in `getAttributes(id).attribute(..)` and `deleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendorAttribute` reads its value. The value is a Java
+  value
+  ([docs/java/vendors.md](../../docs/java/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
+- `BatchResults.error(receipt)`: the error of one request, or null, without
+  throwing it.
+- `Batch.valuesAsGiven()`: that of a `Call`, for the requests added after.
+- `ClientOptions.version(KmipVersion)`: the KMIP version to speak, without asking the
+  server.
+- `ClientOptions.caFiles` and `ListenerOptions.caFiles`: more files of authorities,
+  beside `caFile` ([settings](../../docs/java/settings.md)). They need `kmipkit_c`
+  1.5.0.
+- The example `ConfigSecret`: a method to copy that reads a password of the program's
+  settings from the KMS when it starts, for a program without Spring Boot
+  ([docs/java/keys.md](../../docs/java/keys.md#a-secret-for-the-programs-settings)).
+- `ListenerOptions.acceptTimeout(Duration.ZERO)`: `accept()` does not wait. It was
+  refused.
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `Kmip.respond` with a time and limits: the time of the response and the limits
+  of the request.
+- A function of a handler can close its own `Connection`, and `closedHere()` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`maxMessageSize()` and
+  `maxDepth()`), and an asynchronous one is told the limit of a call
+  (`limitNextExchange`).
+- The probe takes `maxMessageSize` and `maxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.encoding()`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `reply`.
+  Both need `kmipkit_c` 1.5.0.
+- `Incoming.readExactly(length)`: reads what comes before the TLS handshake of a server that
+  connected, the header of a balancer that says who it is, within the time of the handshake
+  ([docs/java/server-requests.md](../../docs/java/server-requests.md#behind-a-balancer)).
+- `ClientOptions.crlPem`: the revocation lists in memory, beside `crlFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `ClientOptions.checkTls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
+- `AsyncPool.get()` and `AsyncClient`: one connection of an `AsyncPool`, for several
+  requests that go over the same one. It is a pool of one connection, with every method of
+  one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/java/concurrency.md#keeping-one-connection)).
+- `Client.exchange` and `AsyncPool.exchange`: send a message that the program encoded
+  itself, in TTLV, through the connection of the library, and give the answer as it is.
+  The credentials of the client are not added
+  ([requests](../../docs/java/requests.md#a-message-already-encoded)).
+- `sendOperation` and `Batch.addOperation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/java/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch.keepPayloads(true)`: `BatchResults.payload` gives the payload of every answer of
+  the batch, those that were read too. Off by default
+  ([batches](../../docs/java/batches.md)).
+- `Kmip.fipsState()`: whether OpenSSL's FIPS module is in use by the native library, and which: the
+  version of OpenSSL, whether `fips=yes` is asked for by default, and the name and version that the
+  provider gives itself. It needs `kmipkit_c` 1.5.0 ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `Envelope.suite(2)`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  It needs the C library 1.5.0.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
+- `ClientOptions.signatureAlgorithms`: the signature algorithms of the TLS handshake, of the server and of the
+  client, by OpenSSL's names. The default is OpenSSL's list, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#the-signature)). It needs `kmipkit_c` 1.5.0.
+- `ClientOptions.crlFile`: a file with revocation lists (CRL). A server whose certificate, or one of its
+  chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool.send(request)` and `send(request, call)`: one request without taking a client. The
+  pool takes one for it and has it back at the end.
+- `AsyncPool.wasSent(future)`: whether a request that was cancelled had been sent.
+
+### Changed
+
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- Breaking: `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` of `ErrorValues` are an
+  `Integer`: null is what the failure does not say. It was 0.
+- Breaking: the record of each response (`CreateResponse`...), `PollResponse` too, has one
+  more component, the last, `messageExtensions`. A program that makes one itself, in a
+  test or to answer a *Query* of the server, gives it too: `List.of()`.
+- Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
+  `Cosmian.Tag.CERTIFICATE_ATTRIBUTES` and `Cosmian.CryptographicAlgorithm.COVERCRYPT`, where they were
+  `Cosmian.TAG_CERTIFICATE_ATTRIBUTES` and `Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT`. The class
+  `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
+  ([vendors](../../docs/java/vendors.md)).
+- Breaking: `name` of `CreateKeyPairCall` takes a name for each key:
+  `.name("signing", "verifying")`. `name(String)` of the other shortcuts is now in `NamedCall`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `httpsPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: a batch is sent once. After it was sent, adding to it, changing it and
+  sending it again throw a `KmipException` of the kind of an invalid request: make
+  another with `client.batch()`, and set its options again. It was left empty, to be
+  filled again. If the exception says that nothing was sent
+  (`KmipException.nothingWasSent()`), the batch keeps its requests and can be sent
+  again: do not add them again.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch.add` and `Batch.addOperation`, and the batch
+  keeps the others. It was refused when the batch was sent, and the others were lost.
+  Catch it where the request is added.
+- Breaking: a port of 0 is refused, and `ClientOptions.port` takes an `Integer`: null,
+  or not calling it, is 5696. A program that gave the probe its connection with `port(0)`
+  writes `port(null)`.
+- Breaking for a program that was compiled with 1.4.0: compile it again, and every library of
+  yours that uses this one. `port` and `name` have another signature, and without that they
+  fail with a `NoSuchMethodError` when they are called.
+- Breaking: a list of one version in `ClientOptions.versions` asks the server whether it
+  has it, as a longer one does. To speak a version without asking, write
+  `version(KmipVersion.V2_1)`.
+- Breaking: a `Retry` with a `backoff` of 0 is refused: write 2, which it meant, or
+  `Retry.of`. So is one without `attempts` that says anything else.
+- `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
+  given after closing too.
+- Breaking: `fromPoll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.fromPoll(client.poll(request), client.version())`. It needs
+  `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The jar brings its own; a library of your own has to be of the
+  same release or newer.
+- `Id` is `Serializable`, as an exception that has one must be.
+- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust.
+  A path without `https(true)` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `onMessageExtension` of the handler is `onMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `KmipException` of the kind `CONFIGURATION` that a transport of the
+  program throws says that nothing was sent: the call fails with that kind and
+  `nothingWasSent()`, and the transport stays open for the next one. For a transport
+  whose connection is lost, throw any other exception.
+- Breaking: `tlsDetails()` of a transport of the program is asked each time the client
+  or the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.ttlvProblem()` is `TtlvProblem.UNKNOWN` for a problem that only
+  a newer library knows. It was null, which now is only no problem. A `switch` over
+  `TtlvProblem` needs a case for it.
+- Breaking: `Envelope.key()` and `KmipKey.privateKeyId()` give an `Id`: write
+  `envelope.key().text()` where a text is needed. Look for comparisons with a text:
+  `envelope.key().equals("...")` still compiles, and is always false.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `Byok.wrap` take the `Id` the server gave,
+  a *Reference* of KMIP 3.0 too. `retire` with a place in a batch fails when it is sent, with
+  `INVALID_REQUEST`, and no longer with an `IllegalArgumentException` before.
+- A `Retry` whose `maxDelay` is `Duration.ZERO` does not wait, whatever its `delay`. It waited 1 ms.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the jar needs ABI 2, which no earlier
+  library has. `UnsupportedOperationException` is only for a library built without the asynchronous
+  pool or the probe. A program that caught it to do without a newer function takes that out.
+
+### Fixed
+
+- `ClientOptions.poolWait(Duration.ZERO)` does not wait for a connection. It waited one
+  millisecond.
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
+- If OpenSSL fails to make the SHA-256 of the context of an envelope, or of a key for the `kid` of a
+  JWS key, the call fails. The failure was ignored, and the hash was whatever was in memory.
+- Streams sealed at the same moment could pass the limit of `reuseDataKeyBytes` together. Nothing
+  shares the data key of a stream until it ends now: of several at once, each asks the KMS for its
+  own (one *Encrypt*).
+- Opening an envelope with an OpenSSL that cannot decrypt (one configured without AES-256-GCM, for
+  example) is an error of kind `ErrorKind.CONFIGURATION`. It was `ErrorKind.INTEGRITY`, as if the
+  data had been changed.
+- What was decrypted of a segment whose tag is wrong is erased from memory. It was only freed; it
+  was never handed out.
+- When `sealFile`, `openFile` or `rewrapFile` replaced the target and only writing the rename to the
+  disk fails (Unix), the error says that the target was replaced. It said that it cannot be written.
+  `RewrapReport.failed` can have one.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -886,7 +1106,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   one, and otherwise build it with cargo; they delete the directories they
   make in the system's temporary directory.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.2.0

@@ -69,10 +69,13 @@ export type { ErrorValues, KmipErrorFields } from './errors.ts';
 export {
   abiVersion,
   enumName,
+  fipsState,
   Item,
   LibraryError,
   libraryPath,
   libraryVersion,
+  loadVendor,
+  loadVendorText,
   maskDescribe,
   opensslVersion,
   statusName,
@@ -87,19 +90,34 @@ export {
   vendorValue,
   versionName,
 } from './item.ts';
-export type { DecodeLimits, ItemValue, Naming, VendorEntry } from './item.ts';
+export type {
+  DecodeLimits,
+  FipsState,
+  ItemValue,
+  Naming,
+  VendorAttributeName,
+  VendorAttributeValue,
+  VendorEntry,
+} from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';
 export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
 export type { Level, LogLine } from './logs.ts';
+export { checkTls } from './options.ts';
 export type { Event, Options, RequestHook, Retry, Trace, Vendor, Verdict } from './options.ts';
-export { AsyncPool, Pool } from './pool.ts';
+export { AsyncClient, AsyncPool, Pool } from './pool.ts';
 export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
 export { Listener, messageLength, Refusal, respond, verifiesClients } from './serve.ts';
-export type { AcceptedConnection, Handler, Incoming, ListenerOptions } from './serve.ts';
+export type {
+  AcceptedConnection,
+  Handler,
+  Incoming,
+  ListenerOptions,
+  RespondOptions,
+} from './serve.ts';
 export { KmipKey } from './signing.ts';
 export type { OaepOptions, SignOptions } from './signing.ts';
 export * from './structures.ts';

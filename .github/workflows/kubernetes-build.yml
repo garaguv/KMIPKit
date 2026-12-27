@@ -182,6 +182,18 @@ jobs:
           helm install csi secrets-store-csi-driver --version 1.6.2 --namespace kube-system --wait \
             --repo https://kubernetes-sigs.github.io/secrets-store-csi-driver/charts \
             --set syncSecret.enabled=true --set enableSecretRotation=true --set rotationPollInterval=10s
+      # The operator, out of the cluster, as the verification of a server runs it.
+      # Before the next step, which leaves another in the cluster.
+      - name: Run the check of Kubernetes of the verification
+        run: |
+          set -euo pipefail
+          kubectl apply -f crates/kmipkit-kubernetes/manifests/crds.yaml
+          kubectl wait --for=condition=Established --timeout=60s -f crates/kmipkit-kubernetes/manifests/crds.yaml
+          cargo build --locked --manifest-path crates/kmipkit-kubernetes/Cargo.toml
+          cargo build --locked -p kmipkit-verify -p kmipkit-test-server
+          SUITES=tools:kubernetes verifications/check-suites.sh \
+            target/debug/kmipkit-test-server target/debug/kmipkit-verify \
+            --operator crates/kmipkit-kubernetes/target/debug/kmipkit-kubernetes --kube-context kind-kind
       - name: Try it
         run: |
           set -euo pipefail

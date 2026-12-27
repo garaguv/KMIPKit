@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use std::io;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
+use std::time::Duration;
 
 use kube::Client;
 use serde::Deserialize;
@@ -174,6 +175,23 @@ impl Provider {
     }
 }
 
+/// How long the driver waits for the answer, as gRPC says it: `120S`, `4500m`.
+fn patience(request: &Request<MountRequest>) -> Option<Duration> {
+    let text = request.metadata().get("grpc-timeout")?.to_str().ok()?;
+    let (number, unit) = text.split_at_checked(text.len().checked_sub(1)?)?;
+    let nanoseconds = match unit {
+        "H" => 3_600_000_000_000,
+        "M" => 60_000_000_000,
+        "S" => 1_000_000_000,
+        "m" => 1_000_000,
+        "u" => 1_000,
+        "n" => 1,
+        _ => return None,
+    };
+    let number: u32 = number.parse().ok()?; // At most eight digits.
+    Some(Duration::from_nanos(u64::from(number) * nanoseconds))
+}
+
 #[tonic::async_trait]
 impl CsiDriverProvider for Provider {
     async fn version(
@@ -191,14 +209,27 @@ impl CsiDriverProvider for Provider {
         &self,
         request: Request<MountRequest>,
     ) -> Result<Response<MountResponse>, Status> {
-        self.files(request.into_inner())
-            .await
-            .map(Response::new)
-            .map_err(|failure| {
-                log::warn!("a volume was not mounted: {failure}");
-                // The driver puts it in the events of the pod.
-                Status::failed_precondition(failure.to_string())
-            })
+        let patience = patience(&request);
+        let files = self.files(request.into_inner());
+        // Before the driver gives up: then the events of the pod would say only
+        // that a deadline passed.
+        let files = match patience.map(|all| all * 9 / 10) {
+            None => files.await,
+            Some(most) => tokio::time::timeout(most, files).await.unwrap_or_else(|_| {
+                Err(Failure::new(
+                    "KmipTimeout",
+                    format!(
+                        "the KMS did not give the objects in {} seconds; timeoutSeconds and exchangeTimeoutSeconds of the connection, if they are less, say which request it does not answer",
+                        most.as_secs()
+                    ),
+                ))
+            }),
+        };
+        files.map(Response::new).map_err(|failure| {
+            log::warn!("a volume was not mounted: {failure}");
+            // The driver puts it in the events of the pod.
+            Status::failed_precondition(failure.to_string())
+        })
     }
 }
 
@@ -223,4 +254,56 @@ pub async fn serve(client: Client, socket: &Path) -> io::Result<()> {
         .map_err(io::Error::other)?;
     let _ = tokio::fs::remove_file(socket).await;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// How the YAML of `objects` is read, which a new version of its parser
+    /// must not change.
+    #[test]
+    fn objects_are_read_as_they_are_written() {
+        let read = |name: &str| {
+            let read = entries(&format!("- path: a\n  name: {name}\n")).map_err(|e| e.message);
+            read.unwrap().remove(0).name
+        };
+        // A name is a text, also when it looks like something else.
+        for name in [
+            "007",
+            "1_000",
+            "0x10",
+            "1e5",
+            "1.0",
+            "yes",
+            "off",
+            "true",
+            ".inf",
+            "12:30",
+            "2024-01-01",
+        ] {
+            assert_eq!(read(name).as_deref(), Some(name));
+        }
+        assert_eq!(read("'null'").as_deref(), Some("null"));
+        assert_eq!(read("!!str 1").as_deref(), Some("1"));
+        for nothing in ["", "~", "null"] {
+            assert_eq!(read(nothing), None);
+        }
+        // A tag of one `!` is of an application, and changes nothing.
+        assert_eq!(read("!binary aGk=").as_deref(), Some("aGk="));
+
+        // Anchors and merge keys: what the element says wins.
+        let merged = entries("- &x {path: a, name: n}\n- {<<: *x, path: b}\n");
+        let merged = merged.map_err(|e| e.message).unwrap();
+        assert_eq!(merged[1].path, "b");
+        assert_eq!(merged[1].name.as_deref(), Some("n"));
+
+        // A key given twice is an error, and so is a second document.
+        for refused in [
+            "- path: a\n  name: b\n  name: b\n",
+            "- path: a\n---\n- path: b\n",
+        ] {
+            assert!(entries(refused).is_err(), "{refused}");
+        }
+    }
 }

@@ -104,7 +104,7 @@ int main() {
             KMIP_CHECK(
                 client.key_bytes(client.get(reg.unique_identifier.text).send().object) ==
                 Secret(raw_key));
-            client.retire(reg.unique_identifier.text);
+            client.retire(reg.unique_identifier.text, no_longer_used());
 
             (void)error_of([&] {
                 (void)client.register_object(Structures::name("not a managed object"));
@@ -114,7 +114,7 @@ int main() {
             int here = 0;
             int there = 0;
             // The client is gone before the call is sent.
-            auto late = Client::over(std::make_unique<Counted>(here)).destroy("k");
+            auto late = Client::over(std::make_unique<Counted>(here), Version::V2_1).destroy("k");
             (void)error_of([&] { (void)late.send(); });
             (void)error_of([&] { (void)late.preview(); });
             (void)error_of([&] { late.validate(); });
@@ -122,11 +122,11 @@ int main() {
             (void)error_of([&] { (void)later.send().get(); });
 
             // Moved, it is the same client; another in its place is not.
-            auto client = Client::over(std::make_unique<Counted>(here));
+            auto client = Client::over(std::make_unique<Counted>(here), Version::V2_1);
             auto call = client.destroy("k");
             {
                 const Client moved = std::move(client);
-                client = Client::over(std::make_unique<Counted>(there));
+                client = Client::over(std::make_unique<Counted>(there), Version::V2_1);
                 const int before = here;
                 (void)error_of<ServerError>([&] { (void)call.send(); }, ErrorKind::Server);
                 KMIP_CHECK_EQ(here, before + 1);
@@ -138,13 +138,13 @@ int main() {
             // Cancelled, nothing is sent.
             std::stop_source stopped;
             stopped.request_stop();
-            const auto cancelled = error_of<TimeoutError>(
+            const auto cancelled = error_of<CancelledError>(
                 [&] { (void)client.destroy("k").send(stopped.get_token()); }, ErrorKind::Cancelled);
             KMIP_CHECK(cancelled.nothing_was_sent());
             KMIP_CHECK_EQ(there, 0);
         }},
         {"the_data_may_be_the_output_of_an_earlier_request", [&] {
-            auto client = Client::over(std::make_unique<LoopBack>());
+            auto client = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
             auto pool = AsyncPool::open(server.tls_options(), 1);
             const std::vector<std::uint8_t> other = {1, 2, 3};
             const auto output = [] { return OperationData::output_of(spec::Data::Decrypt); };
@@ -186,7 +186,7 @@ int main() {
             KMIP_CHECK_EQ(pool.sign("k", literal).preview(), pool.sign("k", other).preview());
         }},
         {"calls_carry_what_they_are_given", [&] {
-            auto client = Client::over(std::make_unique<LoopBack>());
+            auto client = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
             const auto attributes =
                 Attributes{}.add_raw(Item::text(Tag::ObjectGroup, "a")).object_group("b");
             const auto create = client.create(spec::ObjectType::SymmetricKey).attributes(attributes);
@@ -196,7 +196,11 @@ int main() {
             KMIP_CHECK(client.re_key("k").name("n").request().attributes->name() == "n");
             KMIP_CHECK(client.certify("k").name("n").request().attributes->name() == "n");
             const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
-                                  .attribute(Item::text(Tag::ObjectGroup, "g"));
+                                  .attribute(Item::text(Tag::ObjectGroup, "g"))
+                                  .name("signing", "verifying");
+            KMIP_CHECK(pair.request().private_key_attributes->name() == "signing");
+            KMIP_CHECK(pair.request().public_key_attributes->name() == "verifying");
+            KMIP_CHECK(pair.request().common_attributes->get(Tag::Name) == nullptr);
             KMIP_CHECK(pair.request().common_attributes->get(Tag::ObjectGroup) != nullptr);
             const auto revoke =
                 client

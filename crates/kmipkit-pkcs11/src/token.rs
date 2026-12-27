@@ -115,7 +115,7 @@ impl Token {
     }
 
     /// Closes the connections, erases the credentials and forgets the objects:
-    /// the token itself is never freed (`process.rs`).
+    /// a call that is running may have the token itself still (`process.rs`).
     pub fn close(&self) {
         let mut access = lock(&self.access);
         (access.builder, access.pool) = (None, None);
@@ -142,7 +142,8 @@ impl Token {
             if access.pool.is_none() {
                 let builder = access.builder.clone();
                 let builder = builder.ok_or(CKR_CRYPTOKI_NOT_INITIALIZED)?;
-                access.pool = Some(builder.pool(self.pool));
+                let pool = builder.pool(self.pool);
+                access.pool = Some(pool.map_err(|why| failed("Connect", &self.name, &why))?);
             }
             access.pool.clone().ok_or(CKR_FUNCTION_FAILED)?
         };
@@ -177,6 +178,7 @@ impl Token {
         };
         // The server says whether it is right, to the least that can be asked.
         let pool = builder.credential(config::user(&user, pin)).pool(self.pool);
+        let pool = pool.map_err(|why| failed("Login", &self.name, &why))?;
         let tried = pool
             .get()
             .and_then(|mut client| client.locate().maximum_items(1).send());

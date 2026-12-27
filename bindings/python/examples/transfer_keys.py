@@ -24,7 +24,8 @@ from kmipkit.constants import CryptographicUsageMask
 def new_server() -> Client:
     settings = options()
     settings.host = variable("KMIP_TARGET_HOST") or settings.host
-    settings.port = int(variable("KMIP_TARGET_PORT") or settings.port)
+    port = variable("KMIP_TARGET_PORT")
+    settings.port = int(port) if port else settings.port
     settings.ca_file = variable("KMIP_TARGET_CA") or settings.ca_file
     if variable("KMIP_TARGET_CERT") is not None:
         settings.certificate_file = variable("KMIP_TARGET_CERT")

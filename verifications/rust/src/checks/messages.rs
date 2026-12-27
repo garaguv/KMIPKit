@@ -4,10 +4,12 @@
 
 use kmipkit::client::HeaderFields;
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::message::MessageExtension;
 use kmipkit::spec::{
     AsynchronousIndicator, BatchErrorContinuationOption, QueryFunction, ResultReason, ResultStatus,
     State,
 };
+use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, Version, codec};
 
 use super::versions::finish;
@@ -20,6 +22,8 @@ pub fn run(s: &mut Session) {
     batches(s);
     asynchronous(s);
     maximum_response_size(s);
+    client_correlation_value(s);
+    message_extension(s);
 }
 
 /// Whether the object exists, by asking for its attributes.
@@ -325,6 +329,55 @@ fn asynchronous(s: &mut Session) {
     }
 }
 
+/// A *Message Extension* of a vendor that no server knows. If it is critical
+/// the server has to reject the whole message; if it is not, KMIP says that it
+/// may go on as if it were not there, and does not oblige it (2.1, 9.13).
+fn message_extension(s: &mut Session) {
+    for (variant, critical, sent) in [
+        (
+            "not critical",
+            false,
+            "Query (Query Operations) with a Message Extension of an unknown vendor, which is not critical: the server may pass over it",
+        ),
+        (
+            "critical",
+            true,
+            "Query (Query Operations) with a Message Extension of an unknown vendor, which is critical: the server must refuse the message",
+        ),
+    ] {
+        s.check(AREA, "Message Extension", variant, sent, |s| {
+            let extension = MessageExtension {
+                vendor_identification: "kmipkit.interop".into(),
+                criticality_indicator: critical,
+                vendor_extension: vec![Ttlv::new(
+                    TagId::new(0x54_F001).expect("an extension tag"),
+                    Value::TextString("kmipkit-interop".into()),
+                )],
+            };
+            let answer = s
+                .client()?
+                .query([QueryFunction::QueryOperations])
+                .message_extension(extension)
+                .send();
+            match s.keep(answer) {
+                Ok(_) if critical => Err(Fail::wrong(
+                    "the server did what was asked, and did not refuse a critical extension that it does not know",
+                )),
+                Ok(_) => {
+                    s.note("the server passed over the extension");
+                    Ok(())
+                }
+                Err(Error::Server { reason, .. }) => {
+                    let reason = reason.map_or("no Result Reason".into(), |reason| reason.to_string());
+                    s.note(format!("the server refused the message: {reason}"));
+                    Ok(())
+                }
+                Err(error) => Err(s_fail("Query", error)),
+            }
+        });
+    }
+}
+
 /// Whether the server minds the most bytes the client says it can receive.
 fn maximum_response_size(s: &mut Session) {
     s.check(
@@ -348,6 +401,28 @@ fn maximum_response_size(s: &mut Session) {
                 }) if reason == ResultReason::ResponseTooLarge => Ok(()),
                 Err(error) => Err(s_fail("Query", error)),
             }
+        },
+    );
+}
+
+/// The server logs it, which nobody sees from here: what is tried is that it
+/// is no obstacle.
+fn client_correlation_value(s: &mut Session) {
+    s.check(
+        AREA,
+        "Client Correlation Value",
+        "on a Query",
+        "Query (Query Operations) with a Client Correlation Value",
+        |s| {
+            let answer = s
+                .client()?
+                .query([QueryFunction::QueryOperations])
+                .client_correlation_value("kmipkit-interop")
+                .send();
+            let answer = s.keep(answer).map_err(|error| s_fail("Query", error))?;
+            ensure(!answer.operations.is_empty(), || {
+                "the answer has no operations".into()
+            })
         },
     );
 }

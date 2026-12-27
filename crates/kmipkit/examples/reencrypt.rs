@@ -17,8 +17,9 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::Data;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
@@ -54,7 +55,14 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
     // 1. Data encrypted some time ago with the old key: what a program has
     //    stored.
     let plaintext = b"the payroll of December";
-    let stored = client.encrypt(old, &plaintext[..]).send()?;
+    let gcm = CryptographicParameters::new()
+        .block_cipher_mode(BlockCipherMode::Gcm)
+        .tag_length(16) // in bytes: GCM needs it
+        .random_iv(true); // the server makes the IV
+    let stored = client
+        .encrypt(old, &plaintext[..])
+        .parameters(gcm.clone())
+        .send()?;
     let ciphertext = stored
         .data
         .ok_or_else(|| common::missing("the ciphertext"))?;
@@ -65,6 +73,7 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
     //    the server chose (AES-GCM has both) go back with the ciphertext.
     let decrypt = client
         .decrypt(old, ciphertext.to_vec())
+        .parameters(gcm.clone())
         .with(|request| {
             request.iv_counter_nonce = stored.iv_counter_nonce.clone();
             request.authenticated_encryption_tag = stored.authenticated_encryption_tag.clone();
@@ -72,6 +81,7 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
         .into_request();
     let encrypt = client
         .encrypt(new, Data::OutputOf(kmipkit::spec::Data::Decrypt.into()))
+        .parameters(gcm.clone())
         .into_request();
     let mut batch = client.batch();
     let decrypted = batch.add(&decrypt)?;
@@ -97,6 +107,7 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
     //    retired.
     let opened = client
         .decrypt(new, new_ciphertext.to_vec())
+        .parameters(gcm)
         .with(|request| {
             request.iv_counter_nonce = rewrapped.iv_counter_nonce;
             request.authenticated_encryption_tag = rewrapped.authenticated_encryption_tag;

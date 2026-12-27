@@ -9,6 +9,7 @@ the complete program it comes from.
 - [Attributes](#attributes)
 - [Finding objects: Locate](#finding-objects-locate)
 - [Importing and exporting keys](#importing-and-exporting-keys)
+- [A secret for the program's settings](#a-secret-for-the-programs-settings)
 - [Certificates](#certificates)
 
 ## The life of a key
@@ -48,7 +49,7 @@ Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the
 old key after every Re-key: *Permission Denied*, `DENIED`. It is the
 server's policy, not the client's identity, and the error's hint says
 both; `client.export(&key)` gives the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```mermaid
 stateDiagram-v2
@@ -270,10 +271,11 @@ What may be changed, and when, is the server's to decide: most attributes
 that describe the key itself (algorithm, length) are read-only, and a
 server answers *Attribute Read Only* or *Permission Denied*.
 
-**An attribute the library cannot read.** An attribute of a newer KMIP
-version or a vendor's own is kept whole, as `Attribute::Other`; a vendor's
-is read with its trait ([vendors](vendors.md#receiving)). One that is not
-encoded as KMIP says makes the response fail, unless the client was built
+**An attribute the library cannot read.** An attribute with a tag the library
+does not know is kept whole, as `Attribute::Other`; a vendor's *Attribute*
+structure is `Attribute::Vendor`, read with its trait
+([vendors](vendors.md#receiving)). One that KMIP does not have in the version
+of the response, or that is not encoded as KMIP says, makes the response fail, unless the client was built
 with `.unreadable_attributes(UnreadableAttributes::Keep)`
 ([interop.md](../interop.md#standard-first-flexible-on-request)).
 
@@ -424,6 +426,83 @@ other
     .with(|request| request.attributes = exported.attributes)
     .send()?;
 ```
+
+## A secret for the program's settings
+
+A password or a token that lives in the KMS, read when the program starts:
+the configuration has its name (`name=database-password`) or its Unique
+Identifier. The rules it follows, and how to change a secret, are in
+[secrets in a program's configuration](../config-secrets.md). It takes a
+*Secret Data*, and no other object of that page, and it accepts one whose
+*State* the KMS does not give. Copy this function, from
+[`config_secret.rs`](../../crates/kmipkit/examples/config_secret.rs):
+
+```rust
+use kmipkit::Client;
+use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::Attribute;
+use kmipkit::protocol::objects::ManagedObject;
+use kmipkit::spec::{State, Tag};
+
+/// The text of the secret that `reference` names: `name=NAME`, or a Unique
+/// Identifier. It fails if there is not exactly one, if it was revoked, if its
+/// state cannot be read, if it is empty or if it is not text; no error has the
+/// value.
+pub fn secret(client: &mut Client, reference: &str) -> Result<String, Box<dyn std::error::Error>> {
+    let failed = |why: &dyn std::fmt::Display| format!("{reference}: {why}");
+    let id = match reference.strip_prefix("name=") {
+        Some(name) => {
+            let found = client.locate().name(name).send();
+            let found = found.map_err(|error| failed(&error))?;
+            // A server may give the first alone, and say how many there are.
+            let more = found.located_items.filter(|&count| count > 1);
+            let ([id], None) = (&found.unique_identifiers[..], more) else {
+                let count = found.unique_identifiers.len();
+                let count = more.map_or(count, |all| count.max(all as usize));
+                return Err(failed(&format!("the KMS has {count} objects with that name")).into());
+            };
+            id.clone()
+        }
+        None => Identifier::from(reference),
+    };
+    let read = client.get_attributes(&id).attribute(Tag::State).send();
+    let read = read.map_err(|error| failed(&error))?;
+    // Set apart, and not an error, with UnreadableAttributes::Keep or a profile that has it.
+    if read
+        .unread_attributes
+        .iter()
+        .any(|item| item.tag == Tag::State)
+    {
+        return Err(failed(&"its state cannot be read").into());
+    }
+    let revoked = |attribute: &Attribute| {
+        matches!(attribute, Attribute::State(state)
+            if *state != State::PreActive && *state != State::Active)
+    };
+    if read.attributes.iter().any(revoked) {
+        return Err(failed(&"it was revoked or destroyed").into());
+    }
+    let got = client.get(&id).send().map_err(|error| failed(&error))?;
+    let ManagedObject::SecretData(_) = &got.object else {
+        return Err(failed(&"it is not a Secret Data").into());
+    };
+    match got.object.key_bytes().map(std::str::from_utf8) {
+        None => Err(failed(&"the KMS did not give its bytes").into()),
+        Some(Err(_)) => Err(failed(&"it is not text in UTF-8").into()),
+        Some(Ok("")) => Err(failed(&"it is empty").into()),
+        Some(Ok(text)) => Ok(text.to_string()),
+    }
+}
+```
+
+It gives a `String`, which any library of settings takes: `set_override` of
+`config`, a `Serialized` provider of `figment`, or a field of your own structure.
+Do not derive `Debug` for a structure that has it: it would print the value. If the
+secret cannot be read it is an error, and the program should end there: do not go on
+with an empty password. For a new value, restart the program.
+
+To do it without code, [`kmipkit run`](../cli.md#kmipkit-run) gives the secret to the program
+in an environment variable.
 
 ## Certificates
 

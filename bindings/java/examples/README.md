@@ -23,6 +23,7 @@ field has, and says when to use it.
 | [`Encrypt.java`](Encrypt.java) | Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server. |
 | [`Sign.java`](Sign.java) | Create a key pair; sign (RSASSA-PSS) on the server and verify. |
 | [`WrapExport.java`](WrapExport.java) | Take a key out of the server wrapped with another key (AES Key Wrap). |
+| [`ConfigSecret.java`](ConfigSecret.java) | A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](../../../docs/config-secrets.md)). |
 | [`Certificate.java`](Certificate.java) | Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used. |
 | [`PoolExample.java`](PoolExample.java) | Share a pool of connections between threads; retries. |
 | [`AsyncPoolExample.java`](AsyncPoolExample.java) | The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each. |
@@ -31,14 +32,14 @@ field has, and says when to use it.
 | [`ReencryptExample.java`](ReencryptExample.java) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one. |
 | [`Profiles.java`](Profiles.java) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it. |
 | [`Diagnostics.java`](Diagnostics.java) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_JAVA` set for `Kmip.enableLogging`). Written in the request form. |
-| [`ProbeExample.java`](ProbeExample.java) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/java/probe.md)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. The jar with `java -jar` is the same as a command. |
+| [`ProbeExample.java`](ProbeExample.java) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/java/probe.md)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables, and `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION` and `KMIP_PROBE_PRODUCT_VENDOR`, for a server that does not say what it is. The jar with `java -jar` is the same as a command. |
 | [`RequestHookExample.java`](RequestHookExample.java) | A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.requestHook`, [the guide](../../../docs/java/request-hook.md)). |
 | [`TelemetryExample.java`](TelemetryExample.java) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`io.github.kmipkit.telemetry.Telemetry`, [the guide](../../../docs/java/telemetry.md)). It needs `opentelemetry-sdk` and `opentelemetry-sdk-testing` on the class path. From 1.2.0 on. |
 | [`PostQuantumExample.java`](PostQuantumExample.java) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/java/post-quantum.md)). It needs a KMIP 3.0 server. From 1.2.0 on. |
 | [`JwtExample.java`](JwtExample.java) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](../../../docs/java/jwt.md)). From 1.3.0 on. |
 | [`TlsKeyExample.java`](TlsKeyExample.java) | A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](../../../docs/java/platform-keys.md)). From 1.3.0 on. |
 | [`ByokExample.java`](ByokExample.java) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/java/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on. |
-| [`TransferExample.java`](TransferExample.java) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/java/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on. |
+| [`TransferExample.java`](TransferExample.java) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/java/transfer.md)). It needs the identifier of the wrapping key on each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`; the second server is in `KMIP_TARGET_HOST`. From 1.3.0 on. |
 | [`ListenerExample.java`](ListenerExample.java) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
 (Many names end with `Example` so that they do not hide a class of the
@@ -51,7 +52,7 @@ The C library and the binding, from the root of the repository (Rust, Java
 
 ```bash
 cargo build -p kmipkit-ffi                                   # leaves target/debug/libkmipkit_c.so
-mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.4.0.jar
+mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.5.0.jar
 cd bindings/java
 ```
 
@@ -61,7 +62,7 @@ memory, and `Common.java` next to it when it uses it.
 ```bash
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.4.0.jar examples/Connect.java
+     -cp target/kmipkit-1.5.0.jar examples/Connect.java
 ```
 
 `-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on
@@ -85,11 +86,13 @@ Rust and C examples:
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/java/connecting.md#a-servers-profile)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none. | none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `Profiles.java`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `Profiles.java`: a profile to load first, from its file ([loading a profile](../../../docs/java/connecting.md#loading-a-profile-from-a-file)), which `KMIP_PROFILE` can then name. | none |
+| `KMIP_WRAPPING_KEY`, `KMIP_TARGET_WRAPPING_KEY` | For `TransferExample.java`, which needs both: the identifier of the wrapping key on the first server and on the second. | none |
+| `KMIP_TARGET_HOST`, `KMIP_TARGET_PORT`, `KMIP_TARGET_CA`, `KMIP_TARGET_CERT`, `KMIP_TARGET_KEY` | For `TransferExample.java`: the second server. | those of the first |
 
 ```bash
 export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.4.0.jar examples/KeyLifecycle.java
+     -cp target/kmipkit-1.5.0.jar examples/KeyLifecycle.java
 ```
 
 Every example removes what it creates. When one fails it prints the kind of
@@ -126,7 +129,7 @@ export KMIP_PORT=38797
 export KMIP_CA=/tmp/kmipkit-certs/ca.pem
 export KMIP_CERT=/tmp/kmipkit-certs/client.pem KMIP_KEY=/tmp/kmipkit-certs/client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.4.0.jar examples/Quickstart.java
+     -cp target/kmipkit-1.5.0.jar examples/Quickstart.java
 ```
 
 What `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`
@@ -141,7 +144,7 @@ For `Profiles`, the second server is the HTTPS port of the same test server:
 ```bash
 KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1 \
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.4.0.jar examples/Profiles.java
+     -cp target/kmipkit-1.5.0.jar examples/Profiles.java
 ```
 
 ### The listener
@@ -158,7 +161,7 @@ send to a client, so it reads other variables:
 ```bash
 export KMIP_LISTEN=0.0.0.0:5696 KMIP_CERT=listener.pem KMIP_KEY=listener.key KMIP_CA=ca.pem
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.4.0.jar examples/ListenerExample.java
+     -cp target/kmipkit-1.5.0.jar examples/ListenerExample.java
 ```
 
 It runs until it is stopped: five minutes with no server is an accept
@@ -199,8 +202,8 @@ warning an error, check that the table above lists each, and run
 `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if
 OpenSSL has ML-DSA) against the test server, each in a JVM of its own,
 comparing what they print with what the guide shows. They run
-`EnvelopeExample`, `ByokExample`, `TransferExample` and `ProbeExample` too, and
-look for what each must say. The others need a real server: the table below is
+`EnvelopeExample`, `ByokExample`, `TransferExample`, `ProbeExample` and
+`ConfigSecret` too, and look for what each must say. The others need a real server: the table below is
 when they last ran against one.
 
 ## Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS
@@ -216,7 +219,7 @@ Operation Failed (Invalid Field): Invalid Request: Certify from Subject: the sub
 ```
 
 With `KMIP_PROFILE="Cosmian KMS 5.30.0"` the example sends that structure instead, which
-`io.github.kmipkit.vendors.CosmianCertificateAttributes` builds with every
+`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` builds with every
 field ([vendors](../../../docs/java/vendors.md#cosmian-kms-certificate-attributes)). A server that follows the standard needs no profile. The error's hint says the same, and names the profile when the connection has none. The fake
 server of the tests (`crates/kmipkit-test-server`) cannot stand in: it does
 not carry out Create Key Pair or Certify

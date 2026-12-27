@@ -8,7 +8,8 @@ What is measured, and the names, are on the
 Every client gives its trace function ([diagnostics](diagnostics.md)) an
 event of kind `EventKind.CALL` when a call ends, and a pool one of kind
 `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has
-`operation()` (`Create`, `Get`, `Batch`), `durationMicros()`, `errorKind()`
+`operation()` (`Create`, `Get`; `Batch`; `Message` for one
+already encoded), `durationMicros()`, `errorKind()`
 (null when it succeeded) and `resultReason()` (the server's *Result
 Reason*, or null); a `POOL_WAITED` has `durationMicros()`. `Pool.inUse()`
 and `AsyncPool.inUse()` say how many connections are lent, next to
@@ -25,11 +26,16 @@ OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`,
 <dependency>
   <groupId>io.opentelemetry</groupId>
   <artifactId>opentelemetry-api</artifactId>
+  <version>1.69.1</version>
 </dependency>
 ```
 
+With the BOM of OpenTelemetry or of Spring Boot, which gives the version, leave
+`<version>` out.
+
 - `new Telemetry(openTelemetry)`, or `Telemetry.global()` for
-  `GlobalOpenTelemetry` (what the Java agent installs).
+  `GlobalOpenTelemetry` (what the Java agent installs). Its meter and its
+  tracer are named `kmipkit`, with the version of the library.
 - It is a `Consumer<Event>`: give it as the trace,
   `options.trace(telemetry)`. To log the trace as well, call
   `telemetry.accept(event)` from your own function.
@@ -43,8 +49,8 @@ The span of a call has as its parent the span that was current where the call
 was made. A `Client`, also one of a `Pool`, calls its trace in the thread of
 the call, where that span still is current.
 
-An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on, and
-with `kmipkit_c` 1.4.0 or later, `Telemetry` gives it the OpenTelemetry
+An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on,
+`Telemetry` gives it the OpenTelemetry
 `Context` that was current when the request was made: it is taken in the
 thread that calls `pool.get(...)` or `batch.sendAsync()`, kept until the
 request is answered, and current while its trace runs and while its future

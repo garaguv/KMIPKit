@@ -18,7 +18,6 @@ import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.vendors.Cosmian;
-import io.github.kmipkit.vendors.CosmianCertificateAttributes;
 import java.lang.foreign.MemorySegment;
 import java.util.List;
 import java.util.Optional;
@@ -115,18 +114,18 @@ class StructuresTest {
 
     @Test
     void cosmianCertificateAttributesAreThoseOfC() {
-        Item subject = new CosmianCertificateAttributes()
+        Item subject = new Cosmian.CertificateAttributes()
             .subjectCn("backup-signer")
             .subjectO("Example")
             .subjectC("ES")
             .issuerDnQualifier("z")
             .item();
-        assertEquals(Cosmian.TAG_CERTIFICATE_ATTRIBUTES, subject.tag());
+        assertEquals(Cosmian.Tag.CERTIFICATE_ATTRIBUTES, subject.tag());
         assertEquals(24, subject.count());
         assertEquals("backup-signer", subject.at(0).textValue());
         assertEquals("", subject.at(2).textValue());
         assertEquals("z", subject.at(23).textValue());
-        assertEquals(24, CosmianCertificateAttributes.subject("a").item().count());
+        assertEquals(24, Cosmian.CertificateAttributes.subject("a").item().count());
 
         // The same item as C's kmip_item_cosmian_certificate_attributes.
         try (Marshal marshal = new Marshal()) {

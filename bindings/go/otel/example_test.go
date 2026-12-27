@@ -38,7 +38,7 @@ func ExampleTelemetry_Record() {
 	if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID("a-key")}); err != nil {
 		return
 	}
-	envelope, err := kmipkit.NewEnvelope("a-key")
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID("a-key"))
 	if err != nil {
 		return
 	}

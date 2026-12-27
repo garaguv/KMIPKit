@@ -27,6 +27,63 @@ public static class Messages
             "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
                 + "it must be refused with Response Too Large",
             MaximumResponseSize);
+        s.Check(TableArea, "Client Correlation Value", "on a Query",
+            "Query (Query Operations) with a Client Correlation Value", ClientCorrelationValue);
+        s.Check(TableArea, "Message Extension", "not critical",
+            "Query (Query Operations) with a Message Extension of an unknown vendor, which is not "
+                + "critical: the server may pass over it",
+            x => MessageExtension(x, false));
+        s.Check(TableArea, "Message Extension", "critical",
+            "Query (Query Operations) with a Message Extension of an unknown vendor, which is "
+                + "critical: the server must refuse the message",
+            x => MessageExtension(x, true));
+    }
+
+    /// <summary>
+    /// A Message Extension of a vendor that no server knows. If it is critical the server has to
+    /// reject the whole message; if it is not, KMIP says that it may go on as if it were not
+    /// there, and does not oblige it (2.1, 9.13).
+    /// </summary>
+    private static void MessageExtension(Session s, bool critical)
+    {
+        var extension = new Types.MessageExtension
+        {
+            VendorIdentification = "kmipkit.interop",
+            CriticalityIndicator = critical,
+            VendorExtension = [Item.Text(0x54F001, "kmipkit-interop")],
+        };
+        QueryRequest request = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
+        try
+        {
+            s.Client().Send(request, new Call().WithMessageExtension(extension));
+        }
+        catch (KmipServerException e)
+        {
+            string reason = e.ResultReason == 0
+                ? "no Result Reason" : Kit.EnumName(Tag.ResultReason, e.ResultReason);
+            s.Note($"the server refused the message: {reason}");
+            return;
+        }
+        catch (KmipException e)
+        {
+            if (e.IsConnectionFailure)
+            {
+                s.Reconnect();
+            }
+            throw FailAnswer("Query", new Answer(null, e));
+        }
+        Session.Ensure(!critical,
+            "the server did what was asked, and did not refuse a critical extension that it does not know");
+        s.Note("the server passed over the extension");
+    }
+
+    /// <summary>The server logs it, which nobody sees from here: what is tried is that it is no obstacle.</summary>
+    private static void ClientCorrelationValue(Session s)
+    {
+        QueryResponse answer = Envelopes.Step(s, "Query", c => c.Send(
+            new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]),
+            new Call().WithClientCorrelationValue("kmipkit-interop")));
+        Session.Ensure(answer.Operations is { Count: > 0 }, "the answer has no operations");
     }
 
     // ---- The answer to one request of a batch

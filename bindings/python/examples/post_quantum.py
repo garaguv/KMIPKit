@@ -118,6 +118,7 @@ def key_agreement(client: Client, made: list[str]) -> None:
     gcm = CryptographicParameters(
         cryptographic_algorithm=CryptographicAlgorithm.AES,
         block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
         random_iv=True,  # the server makes the IV
     ).to_item()
     encrypted = client.encrypt(sender_key, b"hello, receiver", cryptographic_parameters=gcm)

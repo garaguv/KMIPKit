@@ -2,7 +2,8 @@
 
 **Status:** Accepted · 2026-12-17. Adds to
 [0018](0018-errors-have-a-kind-with-a-number.md) (a fifteenth kind) and
-[0019](0019-the-c-abi.md)
+[0019](0019-the-c-abi.md). Makes the envelope that
+[0036](0036-crypto-agility-a-package-of-its-own.md) left out
 
 ## Context
 
@@ -26,7 +27,8 @@ place and the rotation of the KMS key wrong in different ways.
 2. **The payload is STREAM** (Hoang, Reyhanitabar, Rogaway, Vizár, 2015):
    AES-256-GCM segments of 64 KiB, a nonce of a derived prefix, the
    segment's number and a flag for the last. Truncation, reordering, a lost
-   or added segment and an empty message are refused. Memory stays at two
+   or added segment and a message without any are refused (no data is one
+   empty segment). Memory stays at two
    segments whatever the size.
 3. **Keys by HKDF-SHA-256** from a 32-byte data key and a fresh salt, with
    texts that name the format, version, suite and segment size: the payload

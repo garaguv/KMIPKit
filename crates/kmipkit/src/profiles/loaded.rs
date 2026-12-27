@@ -73,14 +73,23 @@ fn vendor(name: &str) -> Option<&'static Vendor> {
         .map(|(_, vendor)| *vendor)
 }
 
+/// What the messages call the file.
+const WHAT: &str = "the profile";
+
 fn refused(file: Option<&Path>, problem: Problem) -> Error {
-    Error::Load(LoadError {
+    Error::Load(refusal(WHAT, file, problem))
+}
+
+/// The error of a file that was refused; `what` is what it is.
+pub(crate) fn refusal(what: &'static str, file: Option<&Path>, problem: Problem) -> LoadError {
+    LoadError {
+        what,
         file: file.map(|file| file.display().to_string()),
         line: problem.line,
         column: problem.column,
         key: problem.key,
         message: problem.message,
-    })
+    }
 }
 
 /// Checks the profile in `text` as [`load_str`] does, without loading it:
@@ -150,25 +159,15 @@ pub fn load_str(text: &str) -> Result<&'static Table, Error> {
 /// Loads the profile in the file at `path`, as [`load_str`] does.
 pub fn load_file(path: impl AsRef<Path>) -> Result<&'static Table, Error> {
     let path = path.as_ref();
-    let text = read(path)?;
+    let text = read(WHAT, path).map_err(Error::Load)?;
     load(&text, Some(path))
 }
 
 /// The text of the file at `path`, read up to one byte beyond the largest
-/// a profile may be.
-fn read(path: &Path) -> Result<String, Error> {
+/// a file may be; `what` is what it is.
+pub(crate) fn read(what: &'static str, path: &Path) -> Result<String, LoadError> {
     use std::io::Read as _;
-    let failed = |message: String| {
-        refused(
-            Some(path),
-            Problem {
-                line: 0,
-                column: 0,
-                key: String::new(),
-                message,
-            },
-        )
-    };
+    let failed = |message: String| refusal(what, Some(path), Problem::whole("", message));
     let file = fs::File::open(path).map_err(|error| failed(format!("cannot open it: {error}")))?;
     let mut bytes = Vec::new();
     file.take(format::MAX_BYTES as u64 + 1)
@@ -176,7 +175,7 @@ fn read(path: &Path) -> Result<String, Error> {
         .map_err(|error| failed(format!("cannot read it: {error}")))?;
     if bytes.len() > format::MAX_BYTES {
         return Err(failed(format!(
-            "the file is larger than {} bytes, the most a profile has",
+            "the file is larger than {} bytes, the most it may have",
             format::MAX_BYTES
         )));
     }
@@ -218,32 +217,28 @@ fn load(text: &str, path: Option<&Path>) -> Result<&'static Table, Error> {
             let origin = if table.built_in { "built in" } else { "loaded" };
             return Err(refused(
                 path,
-                Problem {
-                    line: 0,
-                    column: 0,
-                    key: "versions".to_string(),
-                    message: format!(
+                Problem::whole(
+                    "versions",
+                    format!(
                         "the library already has a profile of {} {both} ({origin}) that says \
                          something else; a server has one profile, and a loaded one never \
                          replaces another",
                         table.product
                     ),
-                },
+                ),
             ));
         }
     }
     if registry.tables.len() >= MAX_LOADED {
         return Err(refused(
             path,
-            Problem {
-                line: 0,
-                column: 0,
-                key: String::new(),
-                message: format!(
+            Problem::whole(
+                "",
+                format!(
                     "{MAX_LOADED} profiles are loaded already, the most a program may load: \
                      what is loaded is never freed"
                 ),
-            },
+            ),
         ));
     }
     let table: &'static Table = Box::leak(Box::new(table(file, name)));
@@ -282,7 +277,7 @@ fn version([major, minor, patch]: format::Version) -> ProductVersion {
     ProductVersion::new(major, minor, patch)
 }
 
-fn leak(text: String) -> &'static str {
+pub(crate) fn leak(text: String) -> &'static str {
     Box::leak(text.into_boxed_str())
 }
 

@@ -88,6 +88,9 @@ requires that was not given. What it checks, and what it does not (what a
 particular server supports), is in
 [diagnostics.md](../diagnostics.md#checking-and-previewing-a-request).
 
+A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first
+one, the request is checked for the newest version the options allow.
+
 Both take a `Call` as a second argument, and `AsyncPool` has both too; the
 preview is then written in the forms the call says
 ([settings](settings.md#a-call)). The preview is the whole message as text,
@@ -323,14 +326,14 @@ done ([secrets](safety.md#secrets)).
 Three things need no connection at all:
 
 ```java
-System.out.println(Kmip.libraryVersion());                        // the native library loaded, "1.4.0"
+System.out.println(Kmip.libraryVersion());                        // the native library loaded, "1.5.0"
 System.out.println(Kmip.tagName(Tag.CRYPTOGRAPHIC_LENGTH));        // "Cryptographic Length"
 System.out.println(Kmip.valueName(Tag.STATE, State.PRE_ACTIVE));  // "Pre-Active"
 ```
 
 `Kmip.libraryVersion()` is the first thing to print in a start-up log line
 or a bug report: it says which native library the JVM loaded, and
-`Kmip.abiVersion()` its binary interface (`1`)
+`Kmip.abiVersion()` its binary interface (`2`)
 ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
 `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy
 of the jar's own, or the one the program names. For a library that Java or the
@@ -338,3 +341,21 @@ system found it is only the name, since they do not say where it was.
 `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library
 runs with, the system's or its own, to know whether an advisory of OpenSSL
 concerns the program ([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```java
+FipsState state = Kmip.fipsState();
+System.out.println("FIPS module in use: " + state.inUse() + ", " + state.openSslVersion());
+if (state.providerLoaded()) {
+    System.out.println(state.providerName().orElse("?") + " "
+        + state.providerVersion().orElse("?")); // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

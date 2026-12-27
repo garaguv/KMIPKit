@@ -91,8 +91,8 @@ export interface Naming {
   /** XML only: whether the root element is in KMIP's namespace. */
   xmlNamespace?: boolean | undefined;
   /** Whether reading accepts only the forms the KMIP Profiles define, instead of also a name that
-   * differs from KMIP's only in underscores and a hexadecimal number with fewer digits than its
-   * width. */
+   * differs from KMIP's only in underscores or in upper and lower case and a hexadecimal number
+   * with fewer digits than its width. */
   strictReading?: boolean | undefined;
 }
 
@@ -130,6 +130,49 @@ export function namingToC(naming: Naming, arena: Arena): Pointer {
 
 /** What `Item.value` gives, by the type of the item. */
 export type ItemValue = number | bigint | boolean | string | Buffer | Item[] | null;
+
+/**
+ * The name of a vendor attribute: its *Vendor Identification* and its *Attribute Name*,
+ * `['example', 'tier']`. The names of a product are constants of it
+ * (`Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`).
+ */
+export type VendorAttributeName = readonly [vendorIdentification: string, attributeName: string];
+
+/**
+ * The value of a vendor attribute: a text, a number (an Integer: a whole one of 32 bits), a
+ * boolean, a `Date` (a Date Time, of whole seconds), bytes, or, for any other type, an item with
+ * the tag `Tag.ATTRIBUTE_VALUE`: `Item.longInteger(Tag.ATTRIBUTE_VALUE, 2n ** 40n)`.
+ */
+export type VendorAttributeValue = string | number | boolean | Date | Uint8Array | Item;
+
+/** The two texts of the name of a vendor attribute. @internal */
+export function vendorNameOf(name: VendorAttributeName): [string, string] {
+  if (!Array.isArray(name) || name.length !== 2) {
+    throw new TypeError(
+      'the name of a vendor attribute is a pair, the Vendor Identification and the Attribute Name',
+    );
+  }
+  return [text(name[0], 'a Vendor Identification'), text(name[1], 'an Attribute Name')];
+}
+
+function vendorValueOf(value: VendorAttributeValue): Item {
+  const tag = Tag.ATTRIBUTE_VALUE;
+  if (value instanceof Item) {
+    if (value.tag === tag) return value;
+    throw new RangeError(
+      'an item that is the value of a vendor attribute has the tag Tag.ATTRIBUTE_VALUE',
+    );
+  }
+  if (typeof value === 'string') return Item.text(tag, value);
+  if (typeof value === 'boolean') return Item.boolean(tag, value);
+  if (typeof value === 'number') return Item.integer(tag, value);
+  if (value instanceof Date) return Item.dateTime(tag, Math.floor(value.getTime() / 1000));
+  if (value instanceof Uint8Array) return Item.bytes(tag, value);
+  throw new TypeError(
+    'the value of a vendor attribute is a string, a number, a boolean, a Date, a Uint8Array or ' +
+      `an Item, not ${kindOf(value)}`,
+  );
+}
 
 /**
  * An item of a KMIP message: a value with its tag, or a structure of items.
@@ -325,6 +368,40 @@ export class Item {
     );
   }
 
+  /** An *Attribute Reference* to an attribute, by its tag (`Tag.STATE`...), of KMIP or of a vendor,
+   * or, for a vendor attribute, by its name (`['example', 'tier']`): what *Adjust Attribute* and
+   * *Delete Attribute* take. From 1.5.0 on. */
+  static attributeReference(attribute: number | VendorAttributeName): Item {
+    if (typeof attribute === 'object') {
+      const [vendor, name] = vendorNameOf(attribute);
+      return Item.structure(
+        Tag.ATTRIBUTE_REFERENCE,
+        Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+        Item.text(Tag.ATTRIBUTE_NAME, name),
+      );
+    }
+    const tag = tagOf(attribute);
+    const made = lib().kmip_item_attribute_reference(tag);
+    if (made === null) throw new RangeError(`0x${tag.toString(16)} is not a tag`);
+    return Item.own(made);
+  }
+
+  /** A vendor attribute, by its name and its value: the item that *Add Attribute*, *Set Attribute*
+   * and *Modify Attribute* take.
+   *
+   *     Item.vendorAttribute(['example', 'tier'], 'gold')
+   *
+   * What the value may be: `VendorAttributeValue`. */
+  static vendorAttribute(name: VendorAttributeName, value: VendorAttributeValue): Item {
+    const [vendor, attribute] = vendorNameOf(name);
+    return Item.structure(
+      Tag.ATTRIBUTE,
+      Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+      Item.text(Tag.ATTRIBUTE_NAME, attribute),
+      vendorValueOf(value),
+    );
+  }
+
   /** A link to the object `linkedObject` as an attribute of KMIP `version`: a *Link* of type
    * `linkType` in 2.0 and 2.1, and in 3.0, which has an attribute for each kind of link, the one
    * of that kind (*Replacement Object Link*...). A `RangeError` for a type 3.0 does not have. */
@@ -358,7 +435,7 @@ export class Item {
    * For data the program does not trust, `limits` says the most bytes read, in the three encodings,
    * and the deepest nesting (at most 128): what is beyond either fails with `InvalidArgument`, as
    * anything else that cannot be read. One of the two left out, or 0, is its default: 16 MiB, 64
-   * levels. It needs kmipkit_c 1.4.0. */
+   * levels. */
   static decode(
     data: Uint8Array,
     encoding: Encoding = Encoding.TTLV,
@@ -372,8 +449,9 @@ export class Item {
     const depth = number(within.maxDepth ?? 0, 'size_t', 'maxDepth');
     return withArena((arena) => {
       const out = arena.cell('p');
-      const at = arena.bytes(given);
+      // First: what the program's object does may change the data.
       const names = naming === undefined ? null : namingToC(naming, arena);
+      const at = arena.bytes(given);
       attempt(arena, (error) => {
         if (limits) {
           return lib().kmip_item_decode_with(
@@ -549,7 +627,7 @@ export class Item {
    * goes.
    *
    * With `naming`, what is of the products in its `vendors` is written by its name instead of its
-   * number; nothing else of it is looked at. That needs kmipkit_c 1.4.0, and a product the library
+   * number; nothing else of it is looked at. A product the library
    * does not know is a `TypeError`. */
   describe(naming?: Naming): string {
     if (naming === undefined) return takeText(lib().kmip_item_describe(this.handle)) ?? '';
@@ -717,7 +795,7 @@ export function statusName(status: number): string | null {
   return readText(lib().kmip_status_name(number(status, 'uint32_t', 'the status')));
 }
 
-/** The version of the C library (`'1.4.0'`), for information: which release of `kmipkit_c` was
+/** The version of the C library (`'1.5.0'`), for information: which release of `kmipkit_c` was
  * loaded. Whether the package can use it is `abiVersion()`. */
 export function libraryVersion(): string {
   return readText(lib().kmip_library_version())!;
@@ -725,10 +803,58 @@ export function libraryVersion(): string {
 
 /** The OpenSSL the C library runs with, as OpenSSL names itself (`'OpenSSL 3.5.4 30 Sep 2025'`):
  * whether a vulnerability of OpenSSL reaches the program is a question of this version, and not of
- * `process.versions.openssl`, which is the one Node.js has for itself. A `LibraryError` with a
- * library older than kmipkit_c 1.1.0, which does not say. */
+ * `process.versions.openssl`, which is the one Node.js has for itself. */
 export function opensslVersion(): string {
   return readText(lib().kmip_openssl_version())!;
+}
+
+/**
+ * Whether OpenSSL's FIPS module is in use by the library, and which (`fipsState()`): facts that
+ * OpenSSL gives. It does not say that the program complies with FIPS 140, which no program can know
+ * of itself: a certificate is of one version of a module, on the platforms it was tested on
+ * (docs/fips.md).
+ */
+export interface FipsState {
+  /** Whether what the library asks of OpenSSL goes to the FIPS module: both `fipsByDefault` and
+   * `providerLoaded`. */
+  inUse: boolean;
+  /** The OpenSSL that this is about (`opensslVersion()`). Its version is not that of the module. */
+  opensslVersion: string;
+  /** Whether the default properties of OpenSSL ask for `fips=yes`. */
+  fipsByDefault: boolean;
+  /** Whether a provider with the name `fips` is loaded and active. */
+  providerLoaded: boolean;
+  /** The name that provider gives itself (`'OpenSSL FIPS Provider'`). Null if it is not loaded, or
+   * does not say. */
+  providerName: string | null;
+  /** The version that provider gives itself (`'3.5.9'`), the one to look for in a certificate. Null
+   * if it is not loaded, or does not say. */
+  providerVersion: string | null;
+}
+
+/** Whether OpenSSL's FIPS module is in use by the C library, and which: to write it in a log when a
+ * program starts, to refuse to start without it, or to show it to an auditor. It is about the
+ * OpenSSL of the library, not the one Node.js has for itself (`crypto.getFips()`), and it is read
+ * each time. From 1.5.0 on. */
+export function fipsState(): FipsState {
+  return withArena((arena) => {
+    const [byDefault, loaded] = [arena.cell('b'), arena.cell('b')];
+    const [name, version] = [arena.cell('p'), arena.cell('p')];
+    const inUse = lib().kmip_copy_fips_state(
+      byDefault.address,
+      loaded.address,
+      name.address,
+      version.address,
+    );
+    return {
+      inUse,
+      opensslVersion: opensslVersion(),
+      fipsByDefault: byDefault.get('value'),
+      providerLoaded: loaded.get('value'),
+      providerName: takeText(name.get('value')),
+      providerVersion: takeText(version.get('value')),
+    };
+  });
 }
 
 /** The binary interface of the C library that was loaded: the one the package was generated for, or
@@ -747,6 +873,40 @@ export function libraryPath(): string {
 export function vendorProduct(name: string): string | null {
   const given = text(name, 'the name of a product');
   return withArena((arena) => readText(lib().kmip_vendor_product(arena.text(given))));
+}
+
+/** Loads what a vendor's product adds to KMIP from the file at `path`, a `vendor.yaml`
+ * (vendors/README.md in the repository), for the rest of the process: for a product the library does
+ * not have. Gives the name of the product, which from then on goes wherever the library takes one
+ * (`Vendor`, `Naming.vendors`, `vendorTag`).
+ *
+ * The same table loaded again is the one loaded first. The file is refused with `InvalidArgument`,
+ * whose message says the line and the key, if it is not in the format, if it uses a number or a name
+ * KMIP does not leave to vendors, if it says something else than the table the library has of that
+ * product, or once the process has loaded 256. Its `attributes` are checked and not kept: a vendor
+ * attribute is asked for with its two texts. From 1.5.0 on. */
+export function loadVendor(path: string): string {
+  const given = text(path, 'path');
+  return loadedVendor((arena, out, error) =>
+    lib().kmip_vendor_load_file(arena.text(given), out, error),
+  );
+}
+
+/** Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`, as `loadVendor` does
+ * from a file. From 1.5.0 on. */
+export function loadVendorText(source: string): string {
+  const given = text(source, 'text');
+  return loadedVendor((arena, out, error) =>
+    lib().kmip_vendor_load_text(arena.text(given), out, error),
+  );
+}
+
+function loadedVendor(load: (arena: Arena, out: Pointer, error: Pointer) => number): string {
+  return withArena((arena) => {
+    const product = arena.cell('p');
+    attempt(arena, (error) => load(arena, product.address, error));
+    return readText(product.get('value'))!;
+  });
 }
 
 /** The products the library has the extensions of. */
@@ -796,8 +956,7 @@ function vendorEntry(at: Pointer): VendorEntry {
   };
 }
 
-/** Every tag a vendor's product adds to KMIP; empty if the product is not known. It needs kmipkit_c
- * 1.4.0. */
+/** Every tag a vendor's product adds to KMIP; empty if the product is not known. */
 export function vendorTags(product: string): VendorEntry[] {
   const given = text(product, 'the name of a product');
   return withArena((arena) => {
@@ -809,7 +968,7 @@ export function vendorTags(product: string): VendorEntry[] {
 }
 
 /** Every value a vendor's product adds to the enumerations of KMIP; empty if the product is not
- * known. It needs kmipkit_c 1.4.0. */
+ * known. */
 export function vendorValues(product: string): VendorEntry[] {
   const given = text(product, 'the name of a product');
   return withArena((arena) => {

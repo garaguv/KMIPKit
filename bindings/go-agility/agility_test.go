@@ -25,6 +25,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -257,10 +258,10 @@ func TestSignatures(t *testing.T) {
 }
 
 // marked is whether the object id has the mark of the policies.
-func marked(t *testing.T, client *kmipkit.Client, id string) bool {
+func marked(t *testing.T, client *kmipkit.Client, id kmipkit.ID) bool {
 	t.Helper()
 	payload := must(client.SendRaw(context.Background(), &kmipkit.GetAttributesRequest{
-		UniqueIdentifier: kmipkit.TextID(id),
+		UniqueIdentifier: id,
 		AttributeReferences: []*kmipkit.Item{
 			kmipkit.Enumeration(kmipkit.TagAttributeReference, uint32(kmipkit.TagApplicationSpecificInformation)),
 		},
@@ -301,7 +302,7 @@ func TestTheGuard(t *testing.T) {
 		defer mu.Unlock()
 		return len(findings)
 	}
-	if guard.Mode() != agility.ModeEnforce || guard.Tag() != agility.TagApplicationSpecificInformation {
+	if must(guard.Mode()) != agility.ModeEnforce || must(guard.Tag()) != agility.TagApplicationSpecificInformation {
 		t.Fatal("mode or tag")
 	}
 
@@ -310,7 +311,7 @@ func TestTheGuard(t *testing.T) {
 	if err := client.Send(ctx, aes(256), &created); err != nil {
 		t.Fatal(err)
 	}
-	if !marked(t, client, created.UniqueIdentifier.Text) {
+	if !marked(t, client, created.UniqueIdentifier) {
 		t.Fatal("not marked")
 	}
 
@@ -350,7 +351,7 @@ func TestTheGuard(t *testing.T) {
 
 	// A key by recipe, with the recipe in its mark.
 	key := must(guard.CreateKey(ctx, client, "payments-dek", "orders"))
-	if key.PublicKey != "" || !marked(t, client, key.UniqueIdentifier) {
+	if !key.PublicKey.IsZero() || !marked(t, client, key.UniqueIdentifier) {
 		t.Fatalf("key %+v", key)
 	}
 
@@ -383,7 +384,7 @@ func TestTheGuard(t *testing.T) {
 	if err := client.Send(ctx, aes(256), &unmarked); err != nil {
 		t.Fatal(err)
 	}
-	if guard.Tag() != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier.Text) {
+	if must(guard.Tag()) != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier) {
 		t.Fatal("marked with the mark off")
 	}
 }
@@ -1078,13 +1079,34 @@ func TestAListenerUsesItsOwnGuardOrStoreButDoesNotChangeItself(t *testing.T) {
 		if err := store.OnChange(nil); kindOf(err) != agility.StatusInvalidArgument {
 			t.Errorf("its own listener: %v", err)
 		}
-		if err := store.Close(); kindOf(err) != agility.StatusInvalidArgument {
+		check(t, store.Close())
+		if _, err := store.Refresh(); !errors.Is(err, agility.ErrClosed) {
 			t.Errorf("closed by its own listener: %v", err)
 		}
 	}))
 	check(t, must(store.Guard(agility.ModeEnforce)).Close())
 	if called != 1 {
 		t.Fatalf("called %d times", called)
+	}
+}
+
+// On the thread of the store too, where no call of the program is under way.
+func TestAStoreIsClosedByItsOwnListener(t *testing.T) {
+	folder, closed := t.TempDir(), make(chan error, 1)
+	write(t, folder, version(1, "DES"))
+	store := must(agility.NewStore(must(agility.SourceFolder(folder)), &agility.StoreOptions{Every: 20 * time.Millisecond}))
+	guard := must(store.Guard(agility.ModeEnforce))
+	defer guard.Close()
+	check(t, store.OnChange(func(agility.Change) { closed <- store.Close() }))
+	write(t, folder, version(2, "DES"))
+	select {
+	case err := <-closed:
+		check(t, err)
+	case <-time.After(10 * time.Second):
+		t.Fatal("it was not closed")
+	}
+	if policies := must(guard.Policies()); len(policies) != 1 {
+		t.Fatalf("%v", policies)
 	}
 }
 
@@ -1145,7 +1167,7 @@ func TestEachPlaceOfTheMarkAndEachFinding(t *testing.T) {
 	} {
 		check(t, guard.SetTag(place.tag))
 		written := create()
-		if guard.Tag() != place.tag || !strings.Contains(written, `"name":"each"`) || !strings.Contains(written, "payments") ||
+		if must(guard.Tag()) != place.tag || !strings.Contains(written, `"name":"each"`) || !strings.Contains(written, "payments") ||
 			strings.Contains(written, agility.TagNamespace) != place.namespace ||
 			strings.Contains(written, agility.TagAttribute) != place.vendor {
 			t.Fatalf("the mark in %v: %q", place.tag, written)
@@ -1170,7 +1192,7 @@ func TestEachPlaceOfTheMarkAndEachFinding(t *testing.T) {
 	// Off: sent as written, and nothing is told.
 	check(t, guard.SetMode(agility.ModeOff))
 	findings = nil
-	if written := create(); guard.Mode() != agility.ModeOff || strings.Contains(written, "each") || strings.Contains(written, "payments") || findings != nil {
+	if written := create(); must(guard.Mode()) != agility.ModeOff || strings.Contains(written, "each") || strings.Contains(written, "payments") || findings != nil {
 		t.Fatalf("off: %q, %v", written, findings)
 	}
 }
@@ -1231,7 +1253,7 @@ func TestAPolicyKeptInAKMS(t *testing.T) {
 		CertificatePEM: must(os.ReadFile(s.file("client.pem"))),
 		KeyPEM:         must(os.ReadFile(s.file("client.key"))),
 		Username:       "alice", Password: "secret",
-		Versions: []kmipkit.Version{kmipkit.Version21},
+		Version: kmipkit.Version21,
 		Credentials: []*kmipkit.Item{kmipkit.Structure(kmipkit.TagCredential,
 			kmipkit.Enumeration(kmipkit.TagCredentialType, uint32(kmipkit.CredentialTypeDevice)),
 			kmipkit.Structure(kmipkit.TagCredentialValue,
@@ -1272,6 +1294,132 @@ func TestAPolicyKeptInAKMS(t *testing.T) {
 	if _, err := agility.SourceCentral(agility.Connection{Options: &wrong}); err == nil ||
 		!strings.Contains(err.Error(), "connection.credentials") {
 		t.Fatalf("not a credential: %v", err)
+	}
+}
+
+func TestAFunctionGivesEachConnection(t *testing.T) {
+	s := needServer(t)
+	const name = "asked-each-time"
+	client := must(kmipkit.Connect(s.options(nil)))
+	check(t, client.Send(context.Background(), &kmipkit.RegisterRequest{
+		ObjectType: kmipkit.ObjectTypeOpaqueObject,
+		Attributes: kmipkit.NewAttributes().AddName(name, 0),
+		Object: kmipkit.Structure(kmipkit.TagOpaqueObject,
+			kmipkit.Enumeration(kmipkit.TagOpaqueDataType, uint32(0x80000001)),
+			kmipkit.Bytes(kmipkit.TagOpaqueDataValue,
+				[]byte(strings.Replace(version(5, "DES"), "payments", name, 1)))),
+	}, &kmipkit.RegisterResponse{}))
+	client.Close()
+	of := func(passphrase kmipkit.SecretText) agility.Connection {
+		return agility.Connection{Options: &kmipkit.Options{
+			Host: "localhost", Port: s.port, CAFile: s.file("ca.pem"),
+			CertificatePEM: must(os.ReadFile(s.file("client.pem"))),
+			KeyPEM:         must(os.ReadFile(s.file("client-encrypted.key"))),
+			KeyPassphrase:  passphrase,
+		}}
+	}
+	var store *agility.Store
+	// What the program has each time: the password, the host and the certificate change.
+	turns := []struct {
+		connect func() (agility.Connection, error)
+		why     string
+	}{
+		{func() (agility.Connection, error) {
+			return agility.Connection{}, errors.New("the vault\x00is closed")
+		}, "the function that gives the connection failed: the vault is closed"},
+		{func() (agility.Connection, error) { panic("no vault") },
+			"the function that gives the connection panicked: no vault"},
+		{func() (agility.Connection, error) { return of("of yesterday"), nil }, "cannot connect"},
+		{func() (agility.Connection, error) {
+			listed := of("kmipkit test passphrase")
+			listed.Options.CRLFile = "no-such.crl"
+			return listed, nil
+		}, "no-such.crl"},
+		{func() (agility.Connection, error) { return s.connection(1), nil }, "cannot connect"},
+		{func() (agility.Connection, error) { return agility.Connection{Host: "localhost"}, nil },
+			"every connection is mutual TLS"},
+		{func() (agility.Connection, error) {
+			// It would wait for itself.
+			for what, use := range map[string]func() error{
+				"Refresh":   func() error { _, err := store.Refresh(); return err },
+				"Guard":     func() error { _, err := store.Guard(agility.ModeEnforce); return err },
+				"CheckWith": func() error { return store.CheckWith("x", s.connection(1)) },
+				"OnChange":  func() error { return store.OnChange(nil) },
+				"Close":     store.Close,
+			} {
+				if err := use(); kindOf(err) != agility.StatusInvalidArgument {
+					t.Errorf("%s inside: %v", what, err)
+				}
+			}
+			return of("kmipkit test passphrase"), nil
+		}, ""},
+	}
+	calls := 0
+	ofNow := func() (agility.Connection, error) {
+		calls++
+		return turns[calls-1].connect()
+	}
+	store = must(agility.NewStore(must(agility.SourceKMIPFunc(ofNow, []string{name})), nil))
+	defer store.Close()
+	if calls != 0 {
+		t.Fatal("asked before the first guard")
+	}
+	for index, turn := range turns {
+		guard, err := store.Guard(agility.ModeEnforce)
+		if turn.why != "" {
+			if kindOf(err) != agility.StatusUnavailable || !strings.Contains(err.Error(), turn.why) {
+				t.Fatalf("turn %d: %v", index, err)
+			}
+		} else if check(t, err); serial(t, guard) != 5 {
+			t.Fatalf("turn %d: serial %d", index, serial(t, guard))
+		} else {
+			guard.Close()
+		}
+		if calls != index+1 {
+			t.Fatalf("turn %d: %d calls", index, calls)
+		}
+	}
+	// A source no store took asks nothing.
+	check(t, must(agility.SourceCentralFunc(ofNow)).Close())
+	if calls != len(turns) {
+		t.Fatalf("%d calls", calls)
+	}
+	if _, err := agility.SourceCentralFunc(nil); kindOf(err) != agility.StatusInvalidArgument {
+		t.Fatalf("no function: %v", err)
+	}
+}
+
+func TestAStoreClosedWhileItAsksForAConnection(t *testing.T) {
+	s := needServer(t)
+	central, first := centralAndStore(t, t.TempDir())
+	check(t, first.Close())
+	var began, ended atomic.Int32
+	second := make(chan struct{})
+	store := must(agility.NewStore(must(agility.SourceCentralFunc(func() (agility.Connection, error) {
+		// The one on which it listens, on a thread of the library.
+		if began.Add(1) == 2 {
+			close(second)
+			time.Sleep(300 * time.Millisecond)
+		}
+		ended.Add(1)
+		return s.connection(central.Port()), nil
+	})), nil))
+	must(store.Guard(agility.ModeEnforce)).Close()
+	select {
+	case <-second:
+	case <-time.After(10 * time.Second):
+		t.Fatal("not asked again")
+	}
+	if ended.Load() != 1 {
+		t.Fatal("it did not wait")
+	}
+	check(t, store.Close())
+	if ended.Load() != 2 {
+		t.Fatal("closed while it runs")
+	}
+	time.Sleep(100 * time.Millisecond)
+	if began.Load() != 2 {
+		t.Fatal("asked once closed")
 	}
 }
 
@@ -1405,7 +1553,7 @@ func TestSignedPoliciesOfACentralServer(t *testing.T) {
 }
 
 // What a listener panics with is logged, and the request goes on.
-func TestAListenerThatPanicsIsLogged(t *testing.T) {
+func TestCommonAgilityListenerThatThrows(t *testing.T) {
 	s := needServer(t)
 	policy := must(agility.PolicyFromYAML(policyText))
 	defer policy.Close()

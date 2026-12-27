@@ -6,16 +6,16 @@ mod fake;
 use std::collections::BTreeSet;
 
 use fake::Shared;
-use kmipkit::client::{MaskNames, Sent, Settings, UnreadableAttributes};
+use kmipkit::client::{MaskNames, Sent, Settings, UnreadableAttributes, WithAttributes};
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicParameters, RevocationReason, VendorAttribute,
+    Attribute, CryptographicParameters, Name, RevocationReason, VendorAttribute,
 };
 use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, PasswordCredential};
 use kmipkit::protocol::operations::{
-    AdjustmentValue, AttributeReference, CreateResponse, DerivationParameters,
-    GetAttributesRequest, LeaseTime, Payload, Response, Rights,
+    AdjustmentValue, CreateResponse, DerivationParameters, GetAttributesRequest, LeaseTime,
+    Payload, Response, Rights,
 };
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
@@ -27,7 +27,7 @@ use kmipkit::spec::{
 use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Error, Version, ttlv};
+use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
 /// Sends one call of every kind, ignoring the answers.
 fn call_everything(client: &mut Client) {
@@ -308,6 +308,7 @@ fn poll_returns_the_response_of_the_operation_polled() {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     // The server answers a Poll with the batch item of the Create.
     let item = ResponseBatchItem::success(Operation::Create, created.encode(version).unwrap());
@@ -315,6 +316,12 @@ fn poll_returns_the_response_of_the_operation_polled() {
 
     let polled = client.poll([0xAB]).send().unwrap();
     assert_eq!(polled.payload::<CreateResponse>(version).unwrap(), created);
+    let whole: CreateResponse = polled.response(version).unwrap();
+    assert_eq!(whole.raw_ttlv.bytes(), polled.raw_ttlv.bytes());
+    assert!(!whole.raw_ttlv.is_empty());
+    assert_eq!(whole, created);
+    // KMIP 3.0 writes an identifier in another way.
+    assert!(polled.response::<CreateResponse>(Version::V3_0).is_err());
 }
 
 #[test]
@@ -432,6 +439,32 @@ fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
         client.send_raw(&request, &none),
         Err(Error::Server { .. })
     ));
+}
+
+#[test]
+fn a_value_of_a_later_version_is_sent_as_given_when_asked() {
+    let shared = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(shared.clone(), Version::V2_1);
+    let later = CryptographicAlgorithm::MlKem768;
+    let call = client.locate().cryptographic_algorithm(later);
+    assert_eq!(
+        call.validate().unwrap_err().kind(),
+        ErrorKind::InvalidRequest
+    );
+    let call = call.values_as_given();
+    call.validate().unwrap();
+    call.preview().unwrap();
+    call.send().unwrap();
+
+    let request = client
+        .locate()
+        .cryptographic_algorithm(later)
+        .into_request();
+    assert!(client.batch().add(&request).is_err());
+    let mut batch = client.batch().values_as_given();
+    let receipt = batch.add(&request).unwrap();
+    batch.send().unwrap().get(&receipt).unwrap();
+    assert_eq!(shared.0.lock().unwrap().received.len(), 2);
 }
 
 #[test]
@@ -782,6 +815,15 @@ fn attributes_are_given_by_variant_or_by_method_alike() {
         pair.common_attributes.unwrap().last(),
         Some(&Attribute::Extractable(false))
     );
+    // Each key of a pair has a name of its own, also with the trait in scope.
+    let pair = client
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+        .name("signing", "verifying")
+        .into_request();
+    let named = |name: &str| Some(vec![Attribute::Name(Name::new(name))]);
+    assert_eq!(pair.private_key_attributes, named("signing"));
+    assert_eq!(pair.public_key_attributes, named("verifying"));
+    assert_eq!(pair.common_attributes.unwrap().len(), 2);
     let found = client.locate().object_type(ObjectType::SymmetricKey);
     let found = found.name("backups").into_request();
     assert_eq!(found.attributes.len(), 2);
@@ -900,37 +942,26 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
                 .is_err()
         );
 
-        // A vendor's attribute, asked for and deleted by its vendor and name.
-        let tier = Attribute::Vendor(VendorAttribute {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-            attribute_value: Some(Value::TextString("gold".into())),
-        });
-        let tier_reference = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-        };
-        let tiers = |client: &mut Client| {
+        // A vendor's attribute, set, asked for, read and deleted by its name.
+        let name = ("example", "tier");
+        let tier = |client: &mut Client| {
             let read = client
                 .get_attributes(created.clone())
-                .attribute(tier_reference.clone())
+                .attribute(name)
                 .send()
                 .unwrap();
-            read.attributes
-                .into_iter()
-                .filter(|a| matches!(a, Attribute::Vendor(_)))
-                .collect::<Vec<_>>()
+            VendorAttribute::find(&read.attributes, name).cloned()
         };
         client
-            .add_attribute(created.clone(), tier.clone())
+            .add_attribute(created.clone(), VendorAttribute::new(name, "gold"))
             .send()
             .unwrap();
-        assert_eq!(tiers(&mut client), vec![tier]);
+        assert_eq!(tier(&mut client), Some("gold".into()));
         client
-            .delete_attribute(created.clone(), tier_reference.clone())
+            .delete_attribute(created.clone(), name)
             .send()
             .unwrap();
-        assert!(tiers(&mut client).is_empty());
+        assert_eq!(tier(&mut client), None);
 
         let reason = RevocationReason {
             code: RevocationReasonCode::CessationOfOperation.into(),
@@ -1119,4 +1150,50 @@ fn retire_names_the_object_by_the_identifier_it_read() {
         .send()
         .unwrap();
     assert_eq!(server.0.lock().unwrap().stored(), 0);
+}
+
+/// A server of KMIP 3.0 may name its objects by references and take nothing
+/// else back; and the answer to a name may be one.
+#[test]
+fn retire_takes_back_the_reference_the_server_gave() {
+    let reason = || RevocationReason::new(RevocationReasonCode::Superseded);
+    let server = Shared::new(&[Version::V3_0]);
+    server.0.lock().unwrap().refers = true;
+    let mut client = Client::over(server.clone(), Version::V3_0);
+    for state in [None, Some(kmipkit::spec::State::Active)] {
+        let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+        assert!(matches!(key, Identifier::Reference(_)));
+        client.activate(&key).send().unwrap();
+        let mut call = client.retire(&key, reason());
+        if let Some(state) = state {
+            call = call.state(state);
+        }
+        assert_eq!(call.send().unwrap().unique_identifier, key);
+    }
+    assert_eq!(server.0.lock().unwrap().stored(), 0);
+}
+
+/// Each request goes in a message of its own: there is no earlier one that a
+/// placeholder could name.
+#[test]
+fn retire_refuses_a_place_in_a_batch_before_it_sends() {
+    let server = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(server.clone(), Version::V2_1);
+    let sent = server.0.lock().unwrap().received.len();
+    for place in [Identifier::placeholder(), Identifier::Index(0)] {
+        let error = client
+            .retire(
+                place,
+                RevocationReason::new(RevocationReasonCode::Superseded),
+            )
+            .state(kmipkit::spec::State::Active)
+            .send()
+            .unwrap_err();
+        assert!(matches!(error, Error::InvalidRequest(_)), "{error:?}");
+        assert!(
+            error.to_string().contains("a message of its own"),
+            "{error}"
+        );
+    }
+    assert_eq!(server.0.lock().unwrap().received.len(), sent);
 }

@@ -125,7 +125,7 @@ class SafetyTest {
     void theExtensionsOfAQueryAnswerAreSent() {
         Handler handler = new Handler().onQuery((query, version, answer) -> new QueryResponse(
             answer.operations(), null, null, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, null, null, List.of(Item.text(0x540001, "ours")), null));
+            null, null, null, null, null, List.of(Item.text(0x540001, "ours")), null, null));
         try (Client client = loopBack(handler)) {
             List<Item> extensions = client.query(QUERY).extensions();
             assertEquals(1, extensions.size());
@@ -276,21 +276,27 @@ class SafetyTest {
         assertEquals(1, ClientOptions.millis(Duration.ZERO), "a pool wait of zero does not wait");
         assertEquals(Long.MAX_VALUE, ClientOptions.millis(Duration.ofSeconds(Long.MAX_VALUE)));
 
-        assertThrows(IllegalArgumentException.class, () -> new Retry(-1, Duration.ZERO, 0, null, null));
-        assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ofMillis(-1), 0, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new Retry(-1, Duration.ZERO, 2, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ofMillis(-1), 2, null, null));
         assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ZERO, -2, null, null));
         assertThrows(IllegalArgumentException.class,
-            () -> new Retry(1, Duration.ZERO, 0, Duration.ofSeconds(-1), null));
+            () -> new Retry(1, Duration.ZERO, 2, Duration.ofSeconds(-1), null));
+        assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ZERO, 0, null, null));
+        assertThrows(IllegalArgumentException.class, () -> Retry.of(0, Duration.ofMillis(1)), "no attempts");
+        assertEquals(0, Retry.of(0, Duration.ZERO).attempts(), "never");
+        assertThrows(IllegalArgumentException.class, () -> new ClientOptions().port(0));
 
         assertEquals(1, delay(Duration.ofNanos(1)), "less than a millisecond is one, not none");
         assertEquals(0, delay(Duration.ZERO));
         assertEquals(5, delay(Duration.ofMillis(5)));
+        assertEquals(0, delay(new Retry(1, Duration.ofMillis(5), 2, Duration.ZERO, null)), "a longest wait of zero is none");
+        assertEquals(5, delay(new Retry(1, Duration.ofMillis(5), 2, Duration.ofNanos(1), null)));
 
         // As long as Java can say: no ArithmeticException, and it connects.
         ClientOptions longest = TestServer.get().options()
             .timeout(Duration.ofSeconds(Long.MAX_VALUE))
             .connectTimeout(Duration.ofSeconds(Long.MAX_VALUE))
-            .retry(new Retry(1, Duration.ofSeconds(Long.MAX_VALUE), 0, Duration.ofSeconds(Long.MAX_VALUE), null));
+            .retry(new Retry(1, Duration.ofSeconds(Long.MAX_VALUE), 2, Duration.ofSeconds(Long.MAX_VALUE), null));
         try (Client client = Client.connect(longest)) {
             assertEquals(KmipVersion.V2_1, client.version());
         }
@@ -298,8 +304,12 @@ class SafetyTest {
 
     /** The delay of a retry, in milliseconds, as C is given it. */
     private static long delay(Duration delay) {
+        return delay(Retry.of(1, delay));
+    }
+
+    private static long delay(Retry retry) {
         try (Marshal marshal = new Marshal()) {
-            return Retry.of(1, delay).write(marshal)
+            return retry.write(marshal)
                 .get(java.lang.foreign.ValueLayout.JAVA_LONG, Layouts.offset(Structs.KMIP_RETRY, "delay_ms"));
         }
     }
@@ -324,18 +334,50 @@ class SafetyTest {
         assertEquals(2, retries.get());
     }
 
+    /** A list of one version is a question; the version given alone is not. */
+    @Test
+    void oneVersionInTheListIsAskedFor() {
+        TestServer test = TestServer.get();
+        Client.connect(test.options().versions(KmipVersion.V2_1)).close();
+        // The echo server refuses Discover Versions.
+        ClientOptions echo = test.options().port(test.echoPort).encoding(Encoding.JSON).versions(KmipVersion.V2_1);
+        assertThrows(KmipException.class, () -> Client.connect(echo));
+        Client.connect(echo.version(KmipVersion.V2_1)).close();
+    }
+
+    @Test
+    void theVersionAndTheAddressAreKnownAfterClosing() {
+        TestServer test = TestServer.get();
+        Client client = Client.connect(test.options());
+        client.close();
+        assertEquals(KmipVersion.V2_1, client.version());
+        AsyncPool pool = AsyncPool.open(test.options(), 1);
+        pool.close();
+        assertEquals(KmipVersion.V2_1, pool.version());
+        Listener listener = Listener.bind(new ListenerOptions("127.0.0.1:0")
+            .certificateFile(test.file("server.pem")).keyFile(test.file("server.key")).caFile(test.file("ca.pem")));
+        int port = listener.port();
+        String address = listener.address();
+        listener.close();
+        assertTrue(port > 0 && address.endsWith(":" + port), address);
+        assertEquals(port, listener.port());
+        assertEquals(address, listener.address());
+    }
+
     @Test
     void optionsWithRetryAndVendors() {
         ClientOptions options = TestServer.get().options()
             .retry(new Retry(2, Duration.ofMillis(50), 2, Duration.ofSeconds(1), List.of(Operation.CREATE)))
+            .signatureAlgorithms("ecdsa_secp256r1_sha256")
             .vendor(Vendor.of(Cosmian.PRODUCT, 5, 30, 0))
             .vendor(Vendor.of("cosmian"));
         assertTrue(options.toString().contains("retry=Retry[attempts=2"), options.toString());
+        assertTrue(options.toString().contains("signatureAlgorithms=ecdsa_secp256r1_sha256"), options.toString());
         try (Client client = Client.connect(options)) {
             assertEquals(KmipVersion.V2_1, client.version());
             // The vendor's tag is known to the client: a field of it can be sent.
             client.validateRequest(new GetRequest().uniqueIdentifier("x"),
-                new Call().extension(Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES)));
+                new Call().extension(Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES)));
         }
     }
 
@@ -423,6 +465,12 @@ class SafetyTest {
                 assertEquals(KmipVersion.V2_1, one.version());
             }
             pool.get().close();
+        }
+        // Zero does not wait, not even a millisecond.
+        try (Pool pool = Pool.open(TestServer.get().options().poolWait(Duration.ZERO), 1); Client one = pool.get()) {
+            KmipException none = assertThrows(KmipException.class, pool::get);
+            assertTrue(none.getMessage().contains("after 0"), none.getMessage());
+            assertEquals(KmipVersion.V2_1, one.version());
         }
     }
 

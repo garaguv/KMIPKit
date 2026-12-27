@@ -86,7 +86,7 @@ What each kind of field of KMIP is in Go:
 
 | In the specification | In Go | Absent |
 |---|---|---|
-| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, deprecated](#identifiers)) |
+| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, an error](#identifiers)) |
 | Data of a cryptographic operation | `kmipkit.OperationData`: `DataBytes(b)`; in a batch `DataIndex(n)`, `DataOutputOf(...)` | the zero value |
 | Byte String | `[]byte`; `kmipkit.Secret` if it may be secret | `nil` |
 | Text String | `string`; `*string` if optional | `""` / `nil` |
@@ -147,7 +147,7 @@ The other forms:
 |---|---|---|
 | `kmipkit.TextID("7c2e...")` | The object with that identifier. | all |
 | `kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` | The object of the previous request of the batch ([batches](batches.md)). Other values of `UniqueIdentifier` name other objects the server remembers. | all |
-| `kmipkit.IndexID(n)` | The nth identifier of the batch. | all |
+| `kmipkit.IndexID(n)` | The nth identifier of the batch, counting from 0; a negative number counts back. | all |
 | `kmipkit.ReferenceID(text)` | An object by a *Reference*. | 3.0 |
 | `kmipkit.NameID(text)` | An object by its *Name*. | 3.0 |
 
@@ -159,9 +159,8 @@ all.
 
 A request left without its identifier is about the ID Placeholder: in a batch,
 the object an earlier request made, and a *Destroy* destroys it. A
-[shortcut](shortcuts.md) that is given none, `ID{}`, is sent so, and the log (`slog.Default()`) has a warning each
-time the request is written, to send it, validate it or preview it. The next
-MAJOR version refuses it: write
+[shortcut](shortcuts.md) that is given none, `ID{}`, is a `StatusInvalidArgument` when the
+request is sent, validated, previewed or added to a batch: write
 `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is what you mean.
 An empty text, `TextID("")`, is an identifier: it is sent as it is, and the
 server says that there is no such object (from 1.4.0 on; before, it was none,
@@ -320,7 +319,7 @@ ones used most there is a shorter way, an `Item` that gives no error (it is
 (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`,
 `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`,
 `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and
-Cosmian KMS's `CosmianCertificateAttributes`
+Cosmian KMS's `cosmian.CertificateAttributes`
 ([vendors](vendors.md#sending)). `Item.AsProtocolVersion` reads a *Protocol
 Version*:
 
@@ -361,11 +360,11 @@ again as it was, but in XML, which has no such character.
 `ItemTypeDateTime`, `ItemTypeInterval`, `ItemTypeDateTimeExtended`,
 `ItemTypeIdentifier`, `ItemTypeReference`, `ItemTypeNameReference`. An
 *Attribute Reference* is an Enumeration whose value is the tag of the
-attribute: `Enumeration(kmipkit.TagAttributeReference, kmipkit.TagState)`,
-which `kmipkit.WithAttributeReference(kmipkit.TagState)` and
+attribute: `kmipkit.NewAttributeReference(kmipkit.TagState)` makes it (from 1.5.0 on),
+and `kmipkit.WithAttributeReference(kmipkit.TagState)` and
 `kmipkit.NewDeleteAttributeRequest(id, tag)` write for an attribute given
 by its tag. A vendor's attribute named by its vendor and name has a
-structure instead, which they take as an item
+structure instead, which the three make of a `VendorAttributeName`
 ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
 
 A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link
@@ -528,14 +527,7 @@ What to know of them
   `<redacted>`. `Wipe` overwrites the bytes and lets the texts go, which Go
   cannot overwrite.
 - An optional field is a pointer, with a method that gives its value or zero
-  (`GetCount`...), except those of the structures the package had before 1.4.0
-  whose zero is absent (`KeyBlock.CryptographicLength`,
-  `CryptographicDomainParameters.QLength`): a 0 is left out, and one that was
-  read cannot be told from none. A structure that has to have that 0 is made, or
-  read, as an item.
-- They need `kmipkit_c` 1.4.0 or later: with an older one, `ToItem` and
-  `FromItem` return an error, and the `Item` of those the package had before
-  works as it did.
+  (`GetCount`...). A 0 behind the pointer is sent, and nil is not.
 
 ## Sending any request: Send
 
@@ -599,6 +591,61 @@ setting of its own, written whole or built by a shortcut, goes through
 `PreviewRequest(request, options)` take the same options
 ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
 
+## A payload you write yourself
+
+`client.SendOperation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```go
+func getUnread(ctx context.Context, client *kmipkit.Client, key string) error {
+	answer, err := client.SendOperation(ctx, kmipkit.OperationGet,
+		[]*kmipkit.Item{kmipkit.Text(kmipkit.TagUniqueIdentifier, key)}, nil)
+	if err != nil {
+		return err
+	}
+	fmt.Println(answer.Child(kmipkit.TagSymmetricKey))
+	return nil
+}
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are a
+`StatusInvalidRequest`, and nothing is sent. `AsyncPool.GoOperation` does it
+without waiting, and `Batch.AddOperation` in a batch, whose answer
+`BatchResults.Payload` gives.
+
+## A message already encoded
+
+`client.Exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```go
+func sendKept(ctx context.Context, client *kmipkit.Client, message []byte) (*kmipkit.Item, error) {
+	answer, err := client.Exchange(ctx, message, &kmipkit.CallOptions{ExchangeTimeout: 10 * time.Second})
+	if err != nil {
+		return nil, err
+	}
+	return kmipkit.Decode(kmipkit.EncodingTTLV, answer)
+}
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an error. What is of the connection holds: its limits
+of size, its time limits (`CallOptions.ExchangeTimeout` for this message), its
+encoding (a connection in JSON or XML translates the two), opening it again when
+it was lost, and the trace. A message that may have reached the server is never
+sent again. The [request hook](request-hook.md) is shown it, and lets it go or
+refuses it. `AsyncPool.GoExchange` does it without waiting.
+
 ## Payloads the library does not read
 
 A server that does not follow KMIP may answer something the response struct
@@ -652,5 +699,5 @@ KMIP is written by hand in the package:
 At run time, `ValueName(tag, value)` names a value of the enumeration (or a
 bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit,
 both from a number. `LibraryVersion()` is the version of the native library
-(`1.4.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
-interface (`1`, which must be `ABI`), and `ModuleVersion` the version of this module.
+(`1.5.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
+interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module.

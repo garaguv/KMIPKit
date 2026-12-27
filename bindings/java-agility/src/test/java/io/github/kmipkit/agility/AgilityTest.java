@@ -52,17 +52,23 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 /** The package against the fake server, as the C tests of kmipkit-agility-ffi do. */
@@ -185,7 +191,7 @@ class AgilityTest {
     void aLibraryOfAnotherAbiIsRefused() {
         assertEquals(null, Native.abiProblem(Native.ABI));
         assertTrue(Native.abiProblem(99).startsWith(
-            "the library kmipkit_agility_c has ABI 99, and this jar needs ABI 1: "));
+            "the library kmipkit_agility_c has ABI 99, and this jar needs ABI 2: "));
     }
 
     @Test
@@ -229,15 +235,16 @@ class AgilityTest {
         }
     }
 
-    /** A name or a reference, as KMIP 3.0 has, is not an identifier the server gave, though it is a text. */
+    /** A name, as KMIP 3.0 has, will lead to another key: data is not kept with it. */
     @Test
-    void aNameOrAReferenceIsNotAnIdentifier() {
-        assertEquals("k", Guard.assigned(Id.of("k")));
-        for (Id id : new Id[] {null, Id.of(""), Id.name("k"), Id.reference("k"), Id.placeholder(1), Id.index(0)}) {
-            assertNull(Guard.assigned(id));
-            EncryptResponse answer = new EncryptResponse(id, new byte[1], null, null, null, null, null, null,
-                List.of(), List.of());
-            assertThrows(NullPointerException.class, () -> Encrypted.of(answer, null, null));
+    void dataIsKeptWithAnIdentifierOrAReference() {
+        Function<Id, Encrypted> of = id -> Encrypted.of(new EncryptResponse(id, new byte[1], null, null, null, null,
+            null, null, List.of(), List.of(), List.of()), null, null);
+        for (Id id : List.of(Id.of("k"), Id.reference("k"))) {
+            assertEquals(id, of.apply(id).id());
+        }
+        for (Id id : new Id[] {null, Id.of(""), Id.reference(""), Id.name("k"), Id.placeholder(1), Id.index(0)}) {
+            assertThrows(IllegalArgumentException.class, () -> of.apply(id));
         }
     }
 
@@ -336,7 +343,7 @@ class AgilityTest {
             assertEquals(PolicyTag.APPLICATION_SPECIFIC_INFORMATION, guard.tag());
 
             // Allowed, and marked.
-            String allowed = client.send(aes(256)).uniqueIdentifier().text();
+            Id allowed = client.send(aes(256)).uniqueIdentifier();
             assertTrue(marked(client, allowed));
 
             // Refused by the rule: nothing is sent.
@@ -388,13 +395,13 @@ class AgilityTest {
 
             // The mark elsewhere, or nowhere.
             guard.setTag(PolicyTag.OFF);
-            assertFalse(marked(client, client.send(aes(256)).uniqueIdentifier().text()));
+            assertFalse(marked(client, client.send(aes(256)).uniqueIdentifier()));
             assertEquals(PolicyTag.OFF, guard.tag());
         }
     }
 
     /** Whether the object {@code id} has the mark of the policies. */
-    static boolean marked(Client client, String id) {
+    static boolean marked(Client client, Id id) {
         // The fake server writes one attribute against KMIP: kept apart.
         Attributes attributes = client.send(new GetAttributesRequest().uniqueIdentifier(id)
                 .attributeReferences(List.of(
@@ -470,6 +477,97 @@ class AgilityTest {
         assertEquals(AgilityException.CONFIGURATION, assertThrows(AgilityException.class,
             () -> Source.central(new Connection("localhost").profile("Nothing", "1")
                 .identityFiles(TestServer.get().file("client.pem"), TestServer.get().file("client.key")))).status());
+    }
+
+    @Test
+    void aFunctionGivesEachConnection() throws Exception {
+        TestServer server = TestServer.get();
+        String name = "asked-each-time";
+        String text = version(5, "DES").replace("name: payments", "name: " + name);
+        try (Client client = Client.connect(server.options())) {
+            client.send(new RegisterRequest()
+                .objectType(ObjectType.OPAQUE_OBJECT)
+                .attributes(new Attributes().addName(name))
+                .object(Item.structure(Tag.OPAQUE_OBJECT,
+                    Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+                    Item.bytes(Tag.OPAQUE_DATA_VALUE, text.getBytes(StandardCharsets.UTF_8)))));
+        }
+        byte[] certificate = Files.readAllBytes(server.file("client.pem"));
+        byte[] key = Files.readAllBytes(server.file("client-encrypted.key"));
+        Function<String, Connection> of = passphrase -> new Connection(new ClientOptions().host("localhost")
+            .port(server.port).caFile(server.file("ca.pem")).certificatePem(certificate).keyPem(key)
+            .keyPassphrase(passphrase));
+        AtomicReference<Store> itself = new AtomicReference<>();
+        // What the program has each time: the password, the host and the certificate change.
+        Map<Callable<Connection>, String> turns = new LinkedHashMap<>();
+        turns.put(() -> {
+            throw new IOException("the vault\0is closed");
+        }, "the function that gives the connection failed: the vault is closed");
+        turns.put(() -> null, "it returned null, not a Connection");
+        turns.put(() -> of.apply("of yesterday"), "cannot connect");
+        turns.put(() -> new Connection(new ClientOptions().host("localhost").port(server.port)
+            .crlFile(Path.of("no-such.crl")).certificatePem(certificate).keyPem(key)
+            .keyPassphrase("kmipkit test passphrase")), "no-such.crl");
+        turns.put(() -> server.connection(1), "cannot connect");
+        turns.put(() -> new Connection(new ClientOptions().host("localhost")).port(1), "takes everything from them");
+        turns.put(() -> {
+            // It would wait for itself.
+            Store store = itself.get();
+            for (Executable use : List.<Executable>of(store::refresh, () -> store.guard(Mode.ENFORCE),
+                    () -> store.checkWith("x", server.connection(1)), () -> store.onChange(null))) {
+                assertEquals(AgilityException.INVALID_ARGUMENT,
+                    assertThrows(AgilityException.class, use).status());
+            }
+            assertThrows(IllegalStateException.class, store::close);
+            return of.apply("kmipkit test passphrase");
+        }, null);
+        AtomicInteger calls = new AtomicInteger();
+        List<Callable<Connection>> each = List.copyOf(turns.keySet());
+        Callable<Connection> ofNow = () -> each.get(calls.getAndIncrement()).call();
+        try (Store store = Store.of(Source.kmip(ofNow, List.of(name)))) {
+            itself.set(store);
+            assertEquals(0, calls.get());
+            for (int turn = 0; turn < each.size(); turn++) {
+                String why = turns.get(each.get(turn));
+                if (why == null) {
+                    try (Guard guard = store.guard(Mode.ENFORCE)) {
+                        assertEquals(5, serial(guard));
+                    }
+                } else {
+                    AgilityException failed = assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE));
+                    assertEquals(AgilityException.UNAVAILABLE, failed.status());
+                    assertTrue(failed.getMessage().contains(why), failed.getMessage());
+                }
+                assertEquals(turn + 1, calls.get());
+            }
+        }
+        // A source no store took asks nothing.
+        Source.central(ofNow).close();
+        assertEquals(each.size(), calls.get());
+    }
+
+    @Test
+    void aStoreClosedWhileItAsksForAConnection(@TempDir Path folder) throws Exception {
+        TestServer server = TestServer.get();
+        CountDownLatch asked = new CountDownLatch(2);
+        AtomicInteger ended = new AtomicInteger();
+        try (CentralServer central = server.central(folder)) {
+            Store store = Store.of(Source.central(() -> {
+                asked.countDown();
+                if (asked.getCount() == 0) { // The one on which it listens, on a thread of the library.
+                    Thread.sleep(300);
+                }
+                ended.incrementAndGet();
+                return server.connection(central.port());
+            }));
+            store.guard(Mode.ENFORCE).close();
+            assertTrue(asked.await(10, TimeUnit.SECONDS));
+            assertEquals(1, ended.get());
+            store.close();
+            assertEquals(2, ended.get());
+            Thread.sleep(100);
+            assertEquals(2, ended.get());
+        }
     }
 
     static long serial(Guard guard) {
@@ -766,7 +864,7 @@ class AgilityTest {
                      .messageTimeout(honest ? null : Duration.ofSeconds(1)).start();
                  TricklingRelay relay = new TricklingRelay(central.port());
                  Client client = Client.connect(server.options().port(relay.port())
-                     .retry(Retry.of(0, Duration.ofMillis(1))))) {
+                     .retry(Retry.of(0, Duration.ZERO)))) {
                 relay.trickle(honest ? 1 : 200);
                 if (honest) {
                     assertNotNull(client.discoverVersions(new DiscoverVersionsRequest()));
@@ -835,13 +933,6 @@ class AgilityTest {
         assertFalse(Guard.isKey(2));
         assertEquals(AgilityException.INTERNAL,
             assertThrows(AgilityException.class, () -> Guard.isKey(3)).status());
-        // Only the fields within the size the library gave are read.
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment older = arena.allocate(Native.FINDING);
-            older.set(ValueLayout.JAVA_LONG, 0, Native.offset(Native.FINDING, "kind"));
-            assertTrue(Native.fits(older, Native.FINDING, "rule"));
-            assertFalse(Native.fits(older, Native.FINDING, "kind"));
-        }
         // A kind it does not know is OTHER, not an exception.
         assertEquals(Finding.Kind.OTHER, Finding.Kind.of(0));
         assertEquals(Finding.Kind.NOT_MARKED, Finding.Kind.of(5));
@@ -949,7 +1040,8 @@ class AgilityTest {
     }
 
     @Test
-    void aListenerUsesItsOwnGuardOrStoreButDoesNotChangeNorCloseItself(@TempDir Path folder) throws Exception {
+    @SuppressWarnings("try") // The store is closed inside its own block on purpose.
+    void aListenerUsesItsOwnGuardOrStoreAndOnlyTheStoreIsClosedByIt(@TempDir Path folder) throws Exception {
         TestServer server = TestServer.get();
         List<Object> said = Collections.synchronizedList(new ArrayList<>());
         try (Policy policy = Policy.fromYaml(POLICY);
@@ -973,12 +1065,29 @@ class AgilityTest {
             store.onChange(change -> {
                 said.add(store.refresh().size());
                 said.add(assertThrows(AgilityException.class, () -> store.onChange(null)).status());
-                said.add(assertThrows(IllegalStateException.class, store::close).getMessage());
+                store.close();
+                said.add(assertThrows(IllegalStateException.class, store::refresh).getMessage());
             });
             store.guard(Mode.ENFORCE).close();
         }
-        assertEquals(List.of(0, AgilityException.INVALID_ARGUMENT,
-            "the store cannot be closed by its own listener"), said);
+        assertEquals(List.of(0, AgilityException.INVALID_ARGUMENT, "Store is closed"), said);
+    }
+
+    /** On the thread of the store too, where no call of the program is under way. */
+    @Test
+    void aStoreIsClosedByItsOwnListener(@TempDir Path folder) throws Exception {
+        Files.writeString(folder.resolve("payments.yaml"), POLICY);
+        CompletableFuture<Boolean> closed = new CompletableFuture<>();
+        Store store = Store.builder(Source.folder(folder)).every(Duration.ofMillis(20)).build();
+        try (Guard guard = store.guard(Mode.ENFORCE)) {
+            store.onChange(change -> {
+                store.close();
+                closed.complete(true);
+            });
+            Files.writeString(folder.resolve("payments.yaml"), POLICY + "# changed\n");
+            assertTrue(closed.get(10, TimeUnit.SECONDS));
+            assertEquals(1, guard.policies().size());
+        }
     }
 
     /** Closed by another thread while a call with it runs, it is freed when that one ends, and takes no new one. */
@@ -1064,12 +1173,6 @@ class AgilityTest {
             () -> Native.get(missing, MemorySegment.NULL));
         assertEquals("it is not there", first.getMessage());
         assertFalse(first == second);
-        // An older library that is there is no error of the JVM.
-        java.lang.invoke.MethodHandle older = Native.failing(
-            java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS),
-            UnsupportedOperationException.class, "it is older");
-        assertEquals("it is older", assertThrows(UnsupportedOperationException.class,
-            () -> Native.get(older, MemorySegment.NULL)).getMessage());
     }
 
     @Test
@@ -1187,7 +1290,7 @@ class AgilityTest {
         byte[] text = version(5, "DES").replace("payments", name).getBytes(StandardCharsets.UTF_8);
         // Any other connection: here JSON over HTTPS, with the certificate from memory.
         Supplier<ClientOptions> https = () -> new ClientOptions().host("localhost").port(server.https).https(true)
-            .encoding(Encoding.JSON).versions(KmipVersion.V2_1).caFile(server.file("ca.pem"))
+            .encoding(Encoding.JSON).version(KmipVersion.V2_1).caFile(server.file("ca.pem"))
             .certificatePem(read(server.file("client.pem"))).keyPem(read(server.file("client.key")))
             .credential("alice", "secret").credential(Item.structure(Tag.CREDENTIAL,
                 Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
@@ -1337,26 +1440,6 @@ class AgilityTest {
     }
 
     /** What holds bytes is compared by them, and hashed alike. */
-    @Test
-    void aLibraryOlderThanTheTlsOfACentralServerIsRefused() {
-        Native.requireCentralSettings();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Native.requireCentralSettings(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
-        Native.requireCentralInMemory();
-        refused = assertThrows(UnsupportedOperationException.class,
-            () -> Native.requireCentralInMemory(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("caPem"), refused.getMessage());
-    }
-
-    @Test
-    void aLibraryOlderThanTheCertificatesSaysWhichIsNeeded() {
-        Native.requireCertificates();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Native.requireCertificates(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("kmipkit_agility_c 1.2.0 or later"), refused.getMessage());
-    }
-
     @Test
     void whatHoldsBytesIsComparedByThem() {
         KeySignature one = new KeySignature("k", new byte[] {1}, null);

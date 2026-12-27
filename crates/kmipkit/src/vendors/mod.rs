@@ -47,20 +47,30 @@
 //! to send what that version does not have, and reads the vendor's names in
 //! JSON and XML.
 //!
-//! An application can describe a vendor this library does not include by
-//! declaring a `static` [`Vendor`] of its own.
+//! An application can describe a vendor this library does not include: by
+//! declaring a `static` [`Vendor`] of its own, or, with the feature
+//! `profile-files`, by loading its `vendor.yaml` (`load_file`, `load_str`),
+//! the file that would be in `vendors/`.
 
 use std::fmt;
 
 use crate::protocol::attributes::Attribute;
 use crate::protocol::operations::Response;
 use crate::protocol::{self, fields};
-use crate::spec::{ItemType, Tag};
+use crate::spec::{ItemType, Tag, holds_mask};
 use crate::ttlv::{TagId, Ttlv, Value};
 
+#[cfg(feature = "profile-files")]
+mod format;
 mod generated;
+#[cfg(feature = "profile-files")]
+mod loaded;
 
+#[cfg(feature = "profile-files")]
+pub use crate::profiles::LoadError;
 pub use generated::*;
+#[cfg(feature = "profile-files")]
+pub use loaded::{MAX_LOADED, load_file, load_str};
 
 #[cfg(test)]
 mod tests;
@@ -126,7 +136,7 @@ impl Life {
     }
 }
 
-/// A tag of a vendor: one row of its `tags.csv`.
+/// A tag of a vendor: one row of `tags` of its `vendor.yaml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TagEntry {
     /// The tag's number, in the range KMIP reserves for extensions.
@@ -155,13 +165,14 @@ impl TagEntry {
     }
 }
 
-/// A value a vendor adds to an enumeration of KMIP: one row of its
-/// `enumerations.csv`.
+/// A value a vendor adds to an enumeration of KMIP, or a bit it adds to a
+/// mask: one row of the `enumerations` or the `masks` of its `vendor.yaml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ValueEntry {
-    /// The enumeration's name in the specification: `"Recommended Curve"`.
+    /// The name of the enumeration or the mask in the specification:
+    /// `"Recommended Curve"`.
     pub enumeration: &'static str,
-    /// The tags whose values are of that enumeration.
+    /// The tags whose values are of that enumeration or mask.
     pub tags: &'static [Tag],
     /// The value's number.
     pub value: u32,
@@ -182,7 +193,7 @@ pub struct Vendor {
     pub product: &'static str,
     /// Its tags.
     pub tags: &'static [TagEntry],
-    /// Its enumeration values.
+    /// Its enumeration values and its bits of masks.
     pub values: &'static [ValueEntry],
 }
 
@@ -223,6 +234,37 @@ impl fmt::Debug for Vendor {
     }
 }
 
+/// Every product the library has the tables of: those built into it ([`ALL`]),
+/// then those loaded, in the order they were.
+pub fn all() -> Vec<&'static Vendor> {
+    #[cfg(feature = "profile-files")]
+    return ALL.iter().copied().chain(loaded::loaded()).collect();
+    #[cfg(not(feature = "profile-files"))]
+    ALL.to_vec()
+}
+
+/// The product called `name`, in any case: its whole name (`"Cosmian KMS"`)
+/// or the first word of it. The whole name wins; a first word that two
+/// products share is that of the first of [`all`].
+///
+/// ```
+/// use kmipkit::vendors::{self, cosmian};
+/// assert_eq!(vendors::find("cosmian"), Some(&cosmian::VENDOR));
+/// assert_eq!(vendors::find("nobody"), None);
+/// ```
+pub fn find(name: &str) -> Option<&'static Vendor> {
+    let all = all();
+    let named = |vendor: &&&Vendor| vendor.product.eq_ignore_ascii_case(name);
+    let first = |vendor: &&&Vendor| {
+        let word = vendor.product.split(' ').next();
+        word.is_some_and(|word| word.eq_ignore_ascii_case(name))
+    };
+    all.iter()
+        .find(named)
+        .or_else(|| all.iter().find(first))
+        .copied()
+}
+
 /// A vendor's product, at a known version or not: what a client is told it
 /// talks to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -258,6 +300,14 @@ impl Product {
             Value::Enumeration(value) => {
                 let entry = self.vendor.value(message.tag.known()?, *value)?;
                 absent(&entry.life).then_some(entry.name)
+            }
+            Value::Integer(bits) => {
+                let tag = message.tag.known().filter(|tag| holds_mask(*tag))?;
+                (0..32)
+                    .map(|place| *bits as u32 & (1 << place))
+                    .filter_map(|bit| self.vendor.value(tag, bit))
+                    .find(|entry| absent(&entry.life))
+                    .map(|entry| entry.name)
             }
             _ => None,
         }

@@ -19,7 +19,7 @@ internal static class KmsCbomExample
         {
             if (key.Error is not null)
             {
-                Console.Error.WriteLine($"not read: {Common.Escaped(key.UniqueIdentifier)}: {Common.Escaped(key.Error)}");
+                Console.Error.WriteLine($"not read: {Common.Escaped(key.UniqueIdentifier.ToString())}: {Common.Escaped(key.Error)}");
             }
         }
         // The time is for Expiring, which a CBOM does not say.

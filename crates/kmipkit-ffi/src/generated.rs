@@ -65,6 +65,7 @@ pub mod activate {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -80,6 +81,11 @@ pub mod activate {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -95,6 +101,12 @@ pub mod activate {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -161,6 +173,7 @@ pub mod add_attribute {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -176,6 +189,11 @@ pub mod add_attribute {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -191,6 +209,12 @@ pub mod add_attribute {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -285,6 +309,7 @@ pub mod adjust_attribute {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -300,6 +325,11 @@ pub mod adjust_attribute {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -315,6 +345,12 @@ pub mod adjust_attribute {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -376,6 +412,7 @@ pub mod archive {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -391,6 +428,11 @@ pub mod archive {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -406,6 +448,12 @@ pub mod archive {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -473,6 +521,7 @@ pub mod cancel {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -493,6 +542,11 @@ pub mod cancel {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -510,6 +564,12 @@ pub mod cancel {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -601,6 +661,7 @@ pub mod certify {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -616,6 +677,11 @@ pub mod certify {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -631,6 +697,12 @@ pub mod certify {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -712,6 +784,7 @@ pub mod check {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -736,6 +809,11 @@ pub mod check {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -755,6 +833,12 @@ pub mod check {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -831,6 +915,7 @@ pub mod create {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -848,6 +933,11 @@ pub mod create {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -864,6 +954,12 @@ pub mod create {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -939,6 +1035,7 @@ pub mod create_credential {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -954,6 +1051,11 @@ pub mod create_credential {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -969,6 +1071,12 @@ pub mod create_credential {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1031,6 +1139,7 @@ pub mod create_group {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1046,6 +1155,11 @@ pub mod create_group {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1061,6 +1175,12 @@ pub mod create_group {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1171,6 +1291,7 @@ pub mod create_key_pair {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1191,6 +1312,11 @@ pub mod create_key_pair {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1209,6 +1335,12 @@ pub mod create_key_pair {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1304,6 +1436,7 @@ pub mod create_split_key {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1319,6 +1452,11 @@ pub mod create_split_key {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1334,6 +1472,12 @@ pub mod create_split_key {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1396,6 +1540,7 @@ pub mod create_user {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1411,6 +1556,11 @@ pub mod create_user {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1426,6 +1576,12 @@ pub mod create_user {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1505,6 +1661,7 @@ pub mod deactivate {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1520,6 +1677,11 @@ pub mod deactivate {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1535,6 +1697,12 @@ pub mod deactivate {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1618,6 +1786,7 @@ pub mod decapsulate {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1633,6 +1802,11 @@ pub mod decapsulate {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1648,6 +1822,12 @@ pub mod decapsulate {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1766,6 +1946,7 @@ pub mod decrypt {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1785,6 +1966,11 @@ pub mod decrypt {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1802,6 +1988,12 @@ pub mod decrypt {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -1896,6 +2088,7 @@ pub mod delegated_login {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -1911,6 +2104,11 @@ pub mod delegated_login {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -1926,6 +2124,12 @@ pub mod delegated_login {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2007,6 +2211,7 @@ pub mod delete_attribute {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2022,6 +2227,11 @@ pub mod delete_attribute {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2037,6 +2247,12 @@ pub mod delete_attribute {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2126,6 +2342,7 @@ pub mod derive_key {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2141,6 +2358,11 @@ pub mod derive_key {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2156,6 +2378,12 @@ pub mod derive_key {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2217,6 +2445,7 @@ pub mod destroy {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2232,6 +2461,11 @@ pub mod destroy {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2247,6 +2481,12 @@ pub mod destroy {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2317,6 +2557,7 @@ pub mod discover_versions {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2336,6 +2577,11 @@ pub mod discover_versions {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2356,6 +2602,12 @@ pub mod discover_versions {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2437,6 +2689,7 @@ pub mod encapsulate {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2453,6 +2706,11 @@ pub mod encapsulate {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2469,6 +2727,12 @@ pub mod encapsulate {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2581,6 +2845,7 @@ pub mod encrypt {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2607,6 +2872,11 @@ pub mod encrypt {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2627,6 +2897,12 @@ pub mod encrypt {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2638,6 +2914,7 @@ pub mod export {
 
     use kmipkit::Version;
     use kmipkit::protocol::attributes::Attribute;
+    use kmipkit::protocol::message::MessageExtension;
     use kmipkit::protocol::objects::ManagedObject;
     use kmipkit::protocol::operations::{
         KeyWrappingSpecification, Payload, Raw, RawMessages, Response,
@@ -2729,6 +3006,7 @@ pub mod export {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2750,6 +3028,11 @@ pub mod export {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2768,6 +3051,12 @@ pub mod export {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2778,6 +3067,7 @@ pub mod get {
     use std::ffi::c_char;
 
     use kmipkit::Version;
+    use kmipkit::protocol::message::MessageExtension;
     use kmipkit::protocol::objects::ManagedObject;
     use kmipkit::protocol::operations::{
         KeyWrappingSpecification, Payload, Raw, RawMessages, Response,
@@ -2868,6 +3158,7 @@ pub mod get {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2887,6 +3178,11 @@ pub mod get {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -2904,6 +3200,12 @@ pub mod get {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -2967,6 +3269,7 @@ pub mod get_attribute_list {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -2988,6 +3291,11 @@ pub mod get_attribute_list {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3009,6 +3317,12 @@ pub mod get_attribute_list {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3086,6 +3400,7 @@ pub mod get_attributes {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3103,6 +3418,11 @@ pub mod get_attributes {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3119,6 +3439,12 @@ pub mod get_attributes {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3175,6 +3501,7 @@ pub mod get_constraints {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3194,6 +3521,11 @@ pub mod get_constraints {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3214,6 +3546,12 @@ pub mod get_constraints {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3279,6 +3617,7 @@ pub mod get_usage_allocation {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3294,6 +3633,11 @@ pub mod get_usage_allocation {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3309,6 +3653,12 @@ pub mod get_usage_allocation {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3398,6 +3748,7 @@ pub mod hash {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3415,6 +3766,11 @@ pub mod hash {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3431,6 +3787,12 @@ pub mod hash {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3518,6 +3880,7 @@ pub mod import {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3533,6 +3896,11 @@ pub mod import {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3548,6 +3916,12 @@ pub mod import {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3613,6 +3987,7 @@ pub mod interop {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3626,6 +4001,11 @@ pub mod interop {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3640,6 +4020,12 @@ pub mod interop {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3724,6 +4110,7 @@ pub mod join_split_key {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3739,6 +4126,11 @@ pub mod join_split_key {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3754,6 +4146,12 @@ pub mod join_split_key {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3840,6 +4238,7 @@ pub mod locate {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3857,6 +4256,11 @@ pub mod locate {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3873,6 +4277,12 @@ pub mod locate {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -3931,6 +4341,7 @@ pub mod log {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -3944,6 +4355,11 @@ pub mod log {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -3958,6 +4374,12 @@ pub mod log {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4047,6 +4469,7 @@ pub mod login {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4062,6 +4485,11 @@ pub mod login {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4077,6 +4505,12 @@ pub mod login {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4137,6 +4571,7 @@ pub mod logout {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4150,6 +4585,11 @@ pub mod logout {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4164,6 +4604,12 @@ pub mod logout {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4258,6 +4704,7 @@ pub mod mac {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4277,6 +4724,11 @@ pub mod mac {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4294,6 +4746,12 @@ pub mod mac {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4393,6 +4851,7 @@ pub mod mac_verify {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4412,6 +4871,11 @@ pub mod mac_verify {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4430,6 +4894,12 @@ pub mod mac_verify {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4501,6 +4971,7 @@ pub mod modify_attribute {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4516,6 +4987,11 @@ pub mod modify_attribute {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4531,6 +5007,12 @@ pub mod modify_attribute {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4610,6 +5092,7 @@ pub mod notify {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4623,6 +5106,11 @@ pub mod notify {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4637,6 +5125,12 @@ pub mod notify {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4697,6 +5191,7 @@ pub mod obliterate {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4710,6 +5205,11 @@ pub mod obliterate {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4724,6 +5224,12 @@ pub mod obliterate {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4787,6 +5293,7 @@ pub mod obtain_lease {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4806,6 +5313,11 @@ pub mod obtain_lease {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4823,6 +5335,12 @@ pub mod obtain_lease {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4876,6 +5394,7 @@ pub mod ping {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -4889,6 +5408,11 @@ pub mod ping {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -4903,6 +5427,12 @@ pub mod ping {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -4980,6 +5510,7 @@ pub mod pkcs11 {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5003,6 +5534,11 @@ pub mod pkcs11 {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -5022,6 +5558,12 @@ pub mod pkcs11 {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -5032,6 +5574,7 @@ pub mod poll {
     use std::ffi::c_char;
 
     use kmipkit::Version;
+    use kmipkit::protocol::message::MessageExtension;
     use kmipkit::protocol::operations::{Payload, Raw, RawMessages, Response};
     use kmipkit::ttlv::Ttlv;
 
@@ -5090,6 +5633,7 @@ pub mod poll {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5105,6 +5649,11 @@ pub mod poll {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -5120,6 +5669,12 @@ pub mod poll {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -5183,6 +5738,7 @@ pub mod process {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5201,6 +5757,11 @@ pub mod process {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -5217,6 +5778,12 @@ pub mod process {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -5303,6 +5870,7 @@ pub mod put {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5316,6 +5884,11 @@ pub mod put {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -5330,6 +5903,12 @@ pub mod put {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -5428,6 +6007,7 @@ pub mod query {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5509,6 +6089,11 @@ pub mod query {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -5581,6 +6166,12 @@ pub mod query {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -5668,6 +6259,7 @@ pub mod query_asynchronous_requests {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5688,6 +6280,11 @@ pub mod query_asynchronous_requests {
                     raw_xml: Default::default(),
                     extensions: get::items(&self.extensions, context)?,
                     unread_attributes: get::items(&self.unread_attributes, context)?,
+                    message_extensions: get::structures(
+                        &self.message_extensions,
+                        kmipkit::spec::Tag::MessageExtension,
+                        context,
+                    )?,
                 },
             )
         }
@@ -5709,6 +6306,12 @@ pub mod query_asynchronous_requests {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -5812,6 +6415,7 @@ pub mod re_certify {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5827,6 +6431,11 @@ pub mod re_certify {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -5842,6 +6451,12 @@ pub mod re_certify {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -5921,6 +6536,7 @@ pub mod re_key {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -5936,6 +6552,11 @@ pub mod re_key {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -5951,6 +6572,12 @@ pub mod re_key {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6069,6 +6696,7 @@ pub mod re_key_key_pair {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6089,6 +6717,11 @@ pub mod re_key_key_pair {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6107,6 +6740,12 @@ pub mod re_key_key_pair {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6191,6 +6830,7 @@ pub mod re_provision {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6206,6 +6846,11 @@ pub mod re_provision {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6221,6 +6866,12 @@ pub mod re_provision {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6282,6 +6933,7 @@ pub mod recover {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6297,6 +6949,11 @@ pub mod recover {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6312,6 +6969,12 @@ pub mod recover {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6395,6 +7058,7 @@ pub mod register {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6410,6 +7074,11 @@ pub mod register {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6425,6 +7094,12 @@ pub mod register {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6510,6 +7185,7 @@ pub mod revoke {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6525,6 +7201,11 @@ pub mod revoke {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6540,6 +7221,12 @@ pub mod revoke {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6601,6 +7288,7 @@ pub mod rng_retrieve {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6615,6 +7303,11 @@ pub mod rng_retrieve {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6630,6 +7323,12 @@ pub mod rng_retrieve {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6690,6 +7389,7 @@ pub mod rng_seed {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6705,6 +7405,11 @@ pub mod rng_seed {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6720,6 +7425,12 @@ pub mod rng_seed {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6786,6 +7497,7 @@ pub mod set_attribute {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6801,6 +7513,11 @@ pub mod set_attribute {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6816,6 +7533,12 @@ pub mod set_attribute {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6885,6 +7608,7 @@ pub mod set_constraints {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6898,6 +7622,11 @@ pub mod set_constraints {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -6912,6 +7641,12 @@ pub mod set_constraints {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -6981,6 +7716,7 @@ pub mod set_defaults {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -6994,6 +7730,11 @@ pub mod set_defaults {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -7008,6 +7749,12 @@ pub mod set_defaults {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -7070,6 +7817,7 @@ pub mod set_endpoint_role {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -7085,6 +7833,11 @@ pub mod set_endpoint_role {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -7100,6 +7853,12 @@ pub mod set_endpoint_role {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -7198,6 +7957,7 @@ pub mod sign {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -7217,6 +7977,11 @@ pub mod sign {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -7234,6 +7999,12 @@ pub mod sign {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -7339,6 +8110,7 @@ pub mod signature_verify {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -7360,6 +8132,11 @@ pub mod signature_verify {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -7379,6 +8156,12 @@ pub mod signature_verify {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }
@@ -7459,6 +8242,7 @@ pub mod validate {
         pub raw_xml: kmip_bytes,
         pub extensions: kmip_list<*const kmip_item>,
         pub unread_attributes: kmip_list<*const kmip_item>,
+        pub message_extensions: kmip_list<*const kmip_item>,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -7474,6 +8258,11 @@ pub mod validate {
                 raw_xml: Default::default(),
                 extensions: get::items(&self.extensions, context)?,
                 unread_attributes: get::items(&self.unread_attributes, context)?,
+                message_extensions: get::structures(
+                    &self.message_extensions,
+                    kmipkit::spec::Tag::MessageExtension,
+                    context,
+                )?,
             })
         }
 
@@ -7489,6 +8278,12 @@ pub mod validate {
             self.raw_xml = put::raw(&rust.raw_xml, owner);
             self.extensions = put::items(&rust.extensions, owner, context)?;
             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;
+            self.message_extensions = put::structures(
+                &rust.message_extensions,
+                kmipkit::spec::Tag::MessageExtension,
+                owner,
+                context,
+            )?;
             self.size = size_of::<Self>();
             Ok(())
         }

@@ -657,12 +657,13 @@ fn field(declaration: &str, docs: Vec<String>) -> Option<Field> {
         None => (rest, None),
     };
     // What every response has besides its fields is written once, by hand.
-    const COMMON: [&str; 5] = [
+    const COMMON: [&str; 6] = [
         "raw_ttlv",
         "raw_json",
         "raw_xml",
         "extensions",
         "unread_attributes",
+        "message_extensions",
     ];
     (!COMMON.contains(&name)).then(|| Field {
         docs,
@@ -1066,7 +1067,8 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
              raw_json: Default::default(),\n\
              raw_xml: Default::default(),\n\
              extensions: get::items(&self.extensions, context)?,\n\
-             unread_attributes: get::items(&self.unread_attributes, context)?,\n",
+             unread_attributes: get::items(&self.unread_attributes, context)?,\n\
+             message_extensions: get::structures(&self.message_extensions, kmipkit::spec::Tag::MessageExtension, context)?,\n",
         );
     }
     out.push_str(
@@ -1102,7 +1104,8 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
              self.raw_json = put::raw(&rust.raw_json, owner);\n\
              self.raw_xml = put::raw(&rust.raw_xml, owner);\n\
              self.extensions = put::items(&rust.extensions, owner, context)?;\n\
-             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;\n",
+             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;\n\
+             self.message_extensions = put::structures(&rust.message_extensions, kmipkit::spec::Tag::MessageExtension, owner, context)?;\n",
         );
     }
     // A structure the library fills says how much of it there is, whether
@@ -1138,7 +1141,8 @@ fn rust_declaration(
              pub raw_json: kmip_bytes,\n\
              pub raw_xml: kmip_bytes,\n\
              pub extensions: kmip_list<*const kmip_item>,\n\
-             pub unread_attributes: kmip_list<*const kmip_item>,\n",
+             pub unread_attributes: kmip_list<*const kmip_item>,\n\
+             pub message_extensions: kmip_list<*const kmip_item>,\n",
         );
     }
     out.push_str("}\n\n");
@@ -1201,6 +1205,7 @@ fn operations_header(
          */\n\n\
          #ifndef KMIPKIT_OPERATIONS_H\n#define KMIPKIT_OPERATIONS_H\n\n\
          #ifndef KMIPKIT_H\n#error \"include kmipkit.h, not this file\"\n#endif\n\n\
+         #include <string.h>\n\n\
          /* <windows.h> defines `interface`, the name of a field here. To use that field\n\
          \x20* after it, undefine the macro too. */\n\
          #pragma push_macro(\"interface\")\n#undef interface\n\n\
@@ -1270,10 +1275,10 @@ fn operations_header(
         let _ = write!(
             from_poll,
             "\n/** The answer of a *Poll*, read as the response of the *{v}* polled\n \
-             * (`kmip_from_poll`). */\n\
+             * (`kmip_from_poll`); `version` is that of the connection. */\n\
              static inline kmip_status kmip_{snake}_from_poll(const kmip_poll_response *polled,\n    \
-             kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
-             return kmip_from_poll(polled, {constant}, response, error);\n}}\n",
+             uint32_t version, kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
+             return kmip_from_poll(polled, {constant}, version, response, error);\n}}\n",
             v = operation.variant,
         );
     }
@@ -1395,7 +1400,10 @@ fn c_structure(
              /** The fields with a vendor's tag. */\n    \
              kmip_item_list extensions;\n    \
              /** The attributes the library could not read (see `unreadable_attributes`). */\n    \
-             kmip_item_list unread_attributes;\n",
+             kmip_item_list unread_attributes;\n    \
+             /** The *Message Extensions* of the answer that are not critical\n     \
+             * (`kmip_message_extension_from_item` reads one). */\n    \
+             kmip_item_list message_extensions;\n",
         );
     }
     let _ = writeln!(out, "}} {name};\n");
@@ -1473,6 +1481,8 @@ fn constants_header(root: &Path, spec: &Spec) -> Result<String, String> {
             product,
             tags,
             values,
+            vendor_identification,
+            attributes,
         } = vendor;
         let vendor = screaming(&module);
         let _ = writeln!(
@@ -1493,6 +1503,26 @@ fn constants_header(root: &Path, spec: &Spec) -> Result<String, String> {
         for (enumeration, name, value) in values {
             let name = format!("{}_{}", screaming(&enumeration), screaming(&name));
             define(format!("KMIP_{vendor}_{name}"), value, 8)?;
+        }
+        if !attributes.is_empty() {
+            let _ = writeln!(
+                out,
+                "\n/* The vendor attributes of {product}, by name: the Vendor Identification\n \
+                 * (its server can be given another) and the Attribute Name of each, for\n \
+                 * kmip_attributes_add_vendor_attribute and the functions beside it. */\n\
+                 #define KMIP_{vendor}_VENDOR_IDENTIFICATION \"{vendor_identification}\""
+            );
+        }
+        for one in attributes {
+            let name = format!("KMIP_{vendor}_ATTRIBUTE_{}", screaming(&one.name));
+            if !names.insert(name.clone()) {
+                return Err(format!("the C constant {name} is defined twice"));
+            }
+            let _ = writeln!(
+                out,
+                "/* {} */\n#define {name} \"{}\"",
+                one.doc, one.attribute_name
+            );
         }
         out.push('\n');
     }

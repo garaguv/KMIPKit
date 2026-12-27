@@ -46,7 +46,7 @@ Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
 after every Re-key: *Permission Denied*, `DENIED`. It is the server's
 policy, not the client's identity, and the error's hint says both;
 `client.export(unique_identifier=key_id)` gives the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```python
 from kmipkit import RevocationReason
@@ -105,24 +105,21 @@ client.destroy(key_id)
 ### Other key types
 
 A key pair is two objects, made by one *Create Key Pair*. The algorithm and
-the length go in the common attributes; `usage=` is the private key's mask,
-then the public key's. Give each key a name in its own attributes: a name is
-of one object only, Utimaco ESKM 8.54.9 holds to it (`NOT_UNIQUE`), and
-`name=` gives the same to both. An elliptic-curve pair names its
-curve with *Cryptographic Domain Parameters* in the common attributes:
+the length go in the common attributes; `name=` and `usage=` are the private
+key's, then the public key's: in KMIP a name is of one object only. An
+elliptic-curve pair names its curve with *Cryptographic Domain Parameters* in the common attributes:
 
 ```python
 from kmipkit import Attributes, CryptographicDomainParameters
 from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
 
-# Rust: client.create_key_pair(Ec, 256).attribute(domain).usage(SIGN, VERIFY)
+# Rust: client.create_key_pair(Ec, 256).attribute(domain).name(...).usage(SIGN, VERIFY)
 curve = CryptographicDomainParameters(recommended_curve=RecommendedCurve.P_256)
 ec = client.create_key_pair(
     CryptographicAlgorithm.EC,
     256,
     common_attributes=Attributes(curve.to_item()),
-    private_key_attributes=Attributes().add_name("signing-2026"),
-    public_key_attributes=Attributes().add_name("signing-2026-public"),
+    name=("signing-2026", "signing-2026-public"),
     usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
 )
 print("private key", ec.private_key_unique_identifier)
@@ -348,21 +345,23 @@ def secret(client: Client, reference: str) -> str:
     Identifier. Raises if there is not exactly one, if it was revoked, if its
     state cannot be read, if it is empty or if it is not text; no message has
     the value."""
+    identifier: Id | str = reference
     if reference.startswith("name="):
-        found = client.locate(name=reference.removeprefix("name=")).unique_identifiers
-        ids = [str(each) for each in found or ()]
-    else:
-        ids = [reference]
-    if len(ids) != 1:
-        raise LookupError(f"{reference}: the KMS has {len(ids)} objects with that name")
-    read = client.get_attributes(ids[0], attribute_references=[Tag.STATE])
+        located = client.locate(name=reference.removeprefix("name="))
+        found = located.unique_identifiers or ()
+        # A server may give the first alone, and say how many there are.
+        count = max(1, located.located_items or 1) if len(found) == 1 else len(found)
+        if count != 1:
+            raise LookupError(f"{reference}: the KMS has {count} objects with that name")
+        identifier = found[0]
+    read = client.get_attributes(identifier, attribute_references=[Tag.STATE])
     # Set apart, and not an error, with UnreadableAttributes.KEEP or a profile that has it.
     if any(item.tag == Tag.STATE for item in read.unread_attributes):
         raise LookupError(f"{reference}: its state cannot be read")
     state = read.attributes.get(Tag.STATE)
     if state is not None and state.get_enumeration() not in (State.PRE_ACTIVE, State.ACTIVE):
         raise LookupError(f"{reference}: it was revoked or destroyed")
-    value = client.get(ids[0]).object
+    value = client.get(identifier).object
     if value.tag != Tag.SECRET_DATA:
         raise LookupError(f"{reference}: it is not a Secret Data")
     try:

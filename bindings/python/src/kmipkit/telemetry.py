@@ -23,6 +23,7 @@ from opentelemetry.metrics import CallbackOptions, Observation
 
 from .client import Event
 from .constants import EventKind
+from .item import library_version
 
 __all__ = ["Telemetry"]
 
@@ -63,9 +64,11 @@ class Telemetry:
         meter_provider: metrics.MeterProvider | None = None,
         tracer_provider: trace.TracerProvider | None = None,
     ) -> None:
-        """The instruments, made with the given providers or the global ones."""
-        self._meter = metrics.get_meter(_SCOPE, meter_provider=meter_provider)
-        self._tracer = trace.get_tracer(_SCOPE, tracer_provider=tracer_provider)
+        """The instruments, made with the given providers or the global ones. The
+        version of the meter and of the tracer is that of the library."""
+        version = library_version()
+        self._meter = metrics.get_meter(_SCOPE, version, meter_provider=meter_provider)
+        self._tracer = trace.get_tracer(_SCOPE, version, tracer_provider=tracer_provider)
         self._calls = self._meter.create_histogram(
             "rpc.client.call.duration",
             unit="s",
@@ -116,10 +119,9 @@ class Telemetry:
         """Reports the connections of `pool` (a `Pool` or an `aio.AsyncPool`)
         while it is alive and open, as `kmip.client.connection.count` (`used`
         and `idle`) and `kmip.client.connection.max`, with `kmip.pool.name`.
-        The gauges do not keep the pool alive. A kmipkit_c older than 1.2.0
-        does not say how many are used: the others are reported. A pool is
-        reported once: observed again, under its last name. Returns the
-        function that stops the reports."""
+        The gauges do not keep the pool alive. A pool is reported once:
+        observed again, under its last name. Returns the function that stops
+        the reports."""
         # The instruments are made once; each reads every pool observed. Not
         # under the lock their callbacks take.
         with self._making:
@@ -176,13 +178,7 @@ class Telemetry:
                 if pool is None:
                     continue
                 try:
-                    used = pool.in_use
-                except NotImplementedError:  # a kmipkit_c older than 1.2.0
-                    used = None
-                except ValueError:  # closed
-                    continue
-                try:
-                    now = (used, pool.idle, pool.size)
+                    now = (pool.in_use, pool.idle, pool.size)
                 except ValueError:  # closed
                     continue
                 observations.extend(read(name, now))

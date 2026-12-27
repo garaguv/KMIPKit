@@ -21,6 +21,7 @@
 
 use crate::client::HeaderFields;
 use crate::codec::Naming;
+use crate::protocol::message::MessageExtension;
 use crate::spec::AsynchronousIndicator;
 use crate::ttlv::Ttlv;
 use crate::vendors::Product;
@@ -143,12 +144,14 @@ pub enum XmlNamespace {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
 #[non_exhaustive]
 pub enum TextReading {
-    /// Two forms the Profiles do not define are read too: an enumeration
-    /// value or mask bit whose name differs from KMIP's only in underscores
-    /// (`SHA256` for `SHA_256`, `Invalid_Message` for `InvalidMessage`), and
-    /// a hexadecimal number with fewer digits than its width (`0x0000008`,
-    /// as in the Profiles' own example of a mask). Neither can be read as
-    /// something else, so no server is harmed by it.
+    /// Two forms the Profiles do not define are read too: the name of a tag,
+    /// an enumeration value or a mask bit that differs from KMIP's only in
+    /// underscores or in upper and lower case (`SHA256` for `SHA_256`,
+    /// `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal
+    /// number with fewer digits than its width (`0x0000008`, as in the
+    /// Profiles' own example of a mask). Neither can be read as something
+    /// else, so no server is harmed by it. Until 1.4.0, only the names of
+    /// values, and only in underscores.
     #[default]
     Lenient,
     /// Only what the Profiles define: a response with those forms is an
@@ -579,6 +582,9 @@ pub struct CallOptions {
     /// Fields of a vendor sent after those of the request
     /// ([`Call::extension_field`](super::Call::extension_field)).
     pub extensions: Vec<Ttlv>,
+    /// The *Message Extensions* of the request
+    /// ([`Call::message_extension`](super::Call::message_extension)).
+    pub message_extensions: Vec<MessageExtension>,
     /// The settings of this call, before those of the connection.
     pub settings: Settings,
     /// How long the exchange of this call may take, instead of the
@@ -592,6 +598,10 @@ pub struct CallOptions {
     /// Fields of the request's header, before those of the connection
     /// ([`Call::header_fields`](super::Call::header_fields)).
     pub header_fields: HeaderFields,
+    /// Whether the values of enumerations are sent as the numbers given
+    /// ([`Call::values_as_given`](super::Call::values_as_given)). From 1.5.0
+    /// on.
+    pub values_as_given: bool,
 }
 
 impl CallOptions {
@@ -612,6 +622,12 @@ impl CallOptions {
         self
     }
 
+    /// Adds one to [`message_extensions`](CallOptions::message_extensions).
+    pub fn message_extension(mut self, extension: MessageExtension) -> CallOptions {
+        self.message_extensions.push(extension);
+        self
+    }
+
     /// Sets [`timeout`](CallOptions::timeout): `None` is no limit.
     pub fn timeout(mut self, timeout: Option<Duration>) -> CallOptions {
         self.timeout = Some(timeout);
@@ -627,6 +643,12 @@ impl CallOptions {
     /// Sets [`header_fields`](CallOptions::header_fields).
     pub fn header_fields(mut self, fields: HeaderFields) -> CallOptions {
         self.header_fields = fields;
+        self
+    }
+
+    /// Sets [`values_as_given`](CallOptions::values_as_given). From 1.5.0 on.
+    pub fn values_as_given(mut self) -> CallOptions {
+        self.values_as_given = true;
         self
     }
 }

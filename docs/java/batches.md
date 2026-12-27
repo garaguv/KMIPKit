@@ -33,19 +33,20 @@ Against the test server of the repository, the program prints:
 ```text
 one message created fake-1 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1 is destroyed")
 ```
 
-- **`client.batch()`** makes an empty batch. It is `AutoCloseable`; after
-  `send()`, also if it fails, it is empty and can be filled again. It keeps its options (what to
-  do after an error, the settings...) for the next one: for others, make
-  another batch.
+- **`client.batch()`** makes an empty batch, which is `AutoCloseable`. It is sent
+  once: after that `add`, `send` and its settings throw, and another batch has to
+  be made. If the exception says that nothing was sent (`nothingWasSent()`: a
+  batch with no request, a request hook that refused, a server that cannot be
+  reached), the batch stays as it was, and can be sent again.
 - **`batch.add(request)`** returns a `Receipt<R>`, typed by the response of
   the operation. The request is one of the request form
   (`new CreateRequest()...`) or the one a [shortcut](shortcuts.md#in-a-batch)
-  built, `.request()`. A request the connection's KMIP version does not have is
-  refused when the batch is sent: `batch.send()` throws, and nothing was
-  sent.
+  built, `.request()`. A request that the connection's KMIP version does not
+  have, or that cannot be written, is refused: `add` throws, and the batch keeps
+  the others.
 - **`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID
   Placeholder*: the object of the last request of the batch that had one.
   The server keeps it; the client never sees the identifier in between.
@@ -53,7 +54,7 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from
   1.3.0 on), is the output of an earlier *Encrypt* of the batch
   (`io.github.kmipkit.spec.Data` has the others), and
-  `OperationData.index(n)` is the nth data of the batch.
+  `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back.
 - **A batch is for one thread at a time.**
 
 ### Each request has its own outcome
@@ -71,13 +72,15 @@ throw: its error is what `results.get(receipt)` throws for that request.
 | throws one of the kind `PENDING` | The server will perform it later ([below](#asynchronous-operations)). |
 
 **`results.payload(receipt)`** is the payload of an answer that could not be
-read, as an item with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). The error of a request the server refused
-is thrown; for a response that was read it is an `IllegalArgumentException`: to
-see the payload of that request, send it alone with `client.sendRaw` (from 1.4.0
-on).
+read, as an item with every field the server sent, and of the answer to a request
+of `addOperation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). The error of a request the
+server refused is thrown. For a response that was read it is an
+`IllegalArgumentException`, unless the batch was told `keepPayloads(true)` before
+it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 
-`results.succeeded(receipt)` says which without throwing. What the server
+`results.succeeded(receipt)` says which without throwing, and
+`results.error(receipt)`, from 1.5.0 on, gives the error, or `null`. What the server
 does with the rest of a batch when a request fails is said on the batch:
 
 ```java
@@ -107,8 +110,8 @@ where the server can.
   alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)`
   gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the
   server may answer later, and the batch's own setters say how its message
-  is written ([below](#the-settings-of-a-batch)). A batch has
-  no `valuesAsGiven`: a request that needs it is sent alone.
+  is written ([below](#the-settings-of-a-batch)). `batch.valuesAsGiven()`, from
+  1.5.0 on, sends the enumeration values of every request in it as given.
 - **Vendor fields** are given to one request: `batch.extensions(receipt,
   List.of(item))` sends them after the fields of that request, and of no
   other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md#sending)).
@@ -140,8 +143,9 @@ object its request named (by default it must: a request by an ID
 placeholder, or by the identifier of an earlier item, must be answered with
 an identifier an earlier item of the batch returned, but for one that goes
 on with a multi-part operation, by its *Correlation Value*; `OFF` compares
-nothing); and `exchangeTimeout(Duration)` and
-`clientCorrelationValue(String)`, as in a [`Call`](settings.md#a-call). None of
+nothing); `keepPayloads(boolean)`, whether the payload of every answer is kept
+([above](#each-request-has-its-own-outcome)); and `exchangeTimeout(Duration)`,
+`clientCorrelationValue(String)` and `headerFields`, as in a [`Call`](settings.md#a-call). None of
 them takes null (`NullPointerException`). They come before
 the connection's settings and its profile, for this batch only
 ([profiles.md](../profiles.md#in-each-language)):
@@ -159,10 +163,9 @@ static BatchResults createTwoWithNumbers(Client client, CreateRequest first, Cre
 }
 ```
 
-Each setter adds to what was said before, and what a batch was told stays
-when it is filled and sent again. Over TTLV only `unreadableAttributes`,
-`keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout` and
-`clientCorrelationValue` change anything.
+Each setter adds to what was said before. Over TTLV only `unreadableAttributes`,
+`keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout`,
+`clientCorrelationValue` and `headerFields` change anything.
 
 ### Keeping an output on the server (Ephemeral)
 
@@ -181,14 +184,17 @@ it with `OperationData.outputOf(...)`. So data moves to a new key, or to a
 new algorithm, without the plaintext ever reaching the program:
 
 ```java
-static EncryptResponse reencrypt(Client client, String oldKey, String newKey, EncryptResponse stored) {
+static EncryptResponse reencrypt(
+        Client client, Item gcm, String oldKey, String newKey, EncryptResponse stored) {
     try (Batch batch = client.batch()) {
         Receipt<DecryptResponse> decrypted = batch.add(
             new DecryptRequest().uniqueIdentifier(oldKey).data(stored.data())
+                .cryptographicParameters(gcm)
                 .ivCounterNonce(stored.ivCounterNonce())
                 .authenticatedEncryptionTag(stored.authenticatedEncryptionTag()));
         Receipt<EncryptResponse> encrypted = batch.add(
-            new EncryptRequest().uniqueIdentifier(newKey).data(OperationData.outputOf(Data.DECRYPT)));
+            new EncryptRequest().uniqueIdentifier(newKey).data(OperationData.outputOf(Data.DECRYPT))
+                .cryptographicParameters(gcm));
         batch.ephemeral(decrypted);              // its output stays on the server
         BatchResults results = batch.send();
         results.get(decrypted);                  // throws if it was refused
@@ -199,7 +205,9 @@ static EncryptResponse reencrypt(Client client, String oldKey, String newKey, En
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is kept with its own:
-without them neither opens.
+without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added and returns
   the batch; a receipt of another batch, or of one already sent, is an
@@ -211,7 +219,7 @@ without them neither opens.
   *Ephemeral* returns the plaintext anyway, one that does not keep outputs
   may refuse the *Encrypt*, and one may encrypt something else, as Cosmian
   KMS 5.30.0 does
-  ([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
+  ([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
   Try it once against each server with a test key before relying on it. The
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
@@ -254,7 +262,8 @@ static CreateResponse createLater(Client client, CreateRequest request) throws I
         try {
             // The answer to Poll is that of the operation polled.
             return CreateResponse.fromPoll(
-                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)));
+                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)),
+                client.version());
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {
                 throw still;
@@ -271,7 +280,7 @@ static CreateResponse createLater(Client client, CreateRequest request) throws I
 | `MANDATORY` | must perform it asynchronously. |
 
 With the correlation value: `client.poll(...)` asks for the result, which
-`fromPoll` of the response of the operation reads (from 1.4.0 on),
+`fromPoll` of the response of the operation reads,
 `client.cancel(...)` asks the server to stop, and, from KMIP 2.1,
 `client.process(...)` asks it to start without waiting and
 `client.queryAsynchronousRequests(...)` lists what is pending.

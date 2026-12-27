@@ -2,6 +2,7 @@ package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
@@ -42,10 +43,13 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     private Upcalls.Given hook;
     private final Pool pool;
 
+    private final KmipVersion version;
+
     private Client(MemorySegment pointer, Upcalls.Given trace, Upcalls.Given hook, Pool pool) {
         this.trace = trace;
         this.hook = hook;
         this.pool = pool;
+        this.version = KmipVersion.of(Native.kmip_client_version(pointer));
         // What the cleaner runs must not refer to this client; it keeps the
         // pool, which must outlive the clients it lent.
         Holder holder = new Holder(trace.user(), hook.user());
@@ -126,11 +130,16 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
                 Upcalls.Transports.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "close"), Upcalls.Transports.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_TRANSPORT, "encoding"),
-                Library.encodingOfTransport(transport.encoding()));
-            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_TRANSPORT);
+                transport.encoding().number());
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "tls_details"),
+                Upcalls.Transports.TLS_DETAILS);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "limit_next_exchange"),
                 Upcalls.Transports.LIMIT);
-            if (transport instanceof Responder) {
+            if (transport instanceof Responder responder) {
+                long size = Marshal.size(responder.maxMessageSize(), "maxMessageSize");
+                long depth = Marshal.size(responder.maxDepth(), "maxDepth");
+                structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_message_size"), size);
+                structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_depth"), depth);
                 structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "receive"),
                     Upcalls.Transports.RECEIVE);
                 structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "reply"),
@@ -254,7 +263,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     /**
      * {@link #sendOperation(int, List, Call)} without a call.
      *
-     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param operation its number, of a vendor or of KMIP
      * @param payload the fields of its <em>Request Payload</em>, in order
      * @return the payload
      * @throws KmipException if it could not be sent, or the server refused it
@@ -264,24 +273,29 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * Asks for an operation of a vendor, one KMIP does not define, and gives
-     * the payload of the response as the server sent it: a <em>Response
-     * Payload</em> item with its fields.
+     * Asks for an operation by its number, with a payload the program writes
+     * itself, and gives the payload of the response as the server sent it: a
+     * <em>Response Payload</em> item with its fields. The operation is one of a
+     * vendor, which KMIP does not define, or, from 1.5.0 on, one of KMIP: for a
+     * field that its own request does not have.
      *
      * <p>It is a call as any other: the version, the credentials and the
      * header of the connection, with what {@code call} says, its errors, its
-     * trace. The library cannot know what the operation does, so the request
-     * is only sent again ({@link ClientOptions#retry}) if nothing of it had
-     * been sent. An operation of KMIP is not asked for here but with its own
-     * request or {@link #sendRaw}: another number fails with
-     * {@link ErrorKind#INVALID_REQUEST}, and nothing is sent. From 1.4.0 on.
+     * trace. The fields are sent as given: the library checks none of them. An
+     * operation of KMIP is sent again ({@link ClientOptions#retry}), and its
+     * answer compared with the object it named ({@link IdentifierCheck}), as
+     * its own request is. The library cannot know what one of a vendor does,
+     * so that is only sent again if nothing of it had been sent. A number of
+     * neither, or an operation the version of the connection does not have,
+     * fails with {@link ErrorKind#INVALID_REQUEST}, and nothing is sent. From
+     * 1.4.0 on.
      *
-     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param operation its number: of a vendor, 0x80000000 to 0x8FFFFFFF, or of
+     *     KMIP ({@link io.github.kmipkit.spec.Operation})
      * @param payload the fields of its <em>Request Payload</em>, in order
      * @param call what it is sent with, or null
      * @return the payload
      * @throws KmipException if it could not be sent, or the server refused it
-     * @throws UnsupportedOperationException if the native library is older
      */
     public Item sendOperation(int operation, List<Item> payload, Call call) {
         return with(() -> {
@@ -292,6 +306,56 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
                     VendorRequest.payload(marshal, payload), Call.write(marshal, call), out, error);
                 KmipException.check(status, error);
                 return Item.owned(out.get(ADDRESS, 0), "the payload");
+            }
+        });
+    }
+
+    /**
+     * {@link #exchange(byte[], Call)} without a call.
+     *
+     * @param message the request message, in TTLV
+     * @return the answer, in TTLV
+     * @throws KmipException if it could not be sent, or nothing came back
+     */
+    public byte[] exchange(byte[] message) {
+        return exchange(message, null);
+    }
+
+    /**
+     * Sends a whole request message that the program encoded itself, through the
+     * connection of the client, and gives the answer, whatever it says: to send
+     * again a message that was kept, or to see what a server does with one that
+     * is not valid. From 1.5.0 on.
+     *
+     * <p><strong>The credentials of the client are not added</strong>, nor
+     * anything of its header: the message is sent as it is, and the library does
+     * not check it. A refusal of the server is an answer as any other. A
+     * connection in JSON or XML translates both. The limits of time and size of
+     * the connection hold, a lost one is opened again, and the trace is told. The
+     * message is never sent again once it may have reached the server. The request
+     * hook is shown it, and lets it go or refuses it: with one that would add
+     * fields it is not sent ({@link ErrorKind#REFUSED}).
+     *
+     * @param message the request message, in TTLV
+     * @param call its time limit ({@link Call#exchangeTimeout}) and the settings
+     *     of JSON and XML, or null; anything else it says is refused
+     *     ({@link ErrorKind#INVALID_REQUEST}), and nothing is sent
+     * @return the answer, in TTLV
+     * @throws KmipException if it could not be sent, or nothing came back
+     */
+    public byte[] exchange(byte[] message, Call call) {
+        Objects.requireNonNull(message, "message");
+        return with(() -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment answer = marshal.sized(Structs.KMIP_BUFFER);
+                MemorySegment error = marshal.pointer();
+                KmipException.check(Native.kmip_client_exchange(pointer(), marshal.cBytes(message),
+                    message.length, Call.write(marshal, call), answer, error), error);
+                try {
+                    return Read.buffer(answer);
+                } finally {
+                    Native.kmip_buffer_free(answer);
+                }
             }
         });
     }
@@ -352,12 +416,12 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * The version of KMIP the client speaks.
+     * The version of KMIP the client speaks, also after it is closed.
      *
      * @return the version
      */
     public KmipVersion version() {
-        return with(() -> KmipVersion.of(Native.kmip_client_version(pointer())));
+        return version;
     }
 
     /**
@@ -594,30 +658,31 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      * @return the call, sent by {@link RetireCall#send()}
      */
     public RetireCall<DestroyResponse> retire(String id, Item reason) {
-        return new RetireCall<>(this::sendRetire, id, reason);
+        return retire(Id.of(id), reason);
     }
 
     /**
-     * {@link #retire(String, Item)} with an {@link Id}, which must be the text
-     * a server returned. Rust: {@code client.retire(id, reason)}.
+     * {@link #retire(String, Item)} with an {@link Id}: in KMIP 3.0, also a
+     * <em>Reference</em> or a <em>Name</em>. Rust: {@code client.retire(id, reason)}.
      *
-     * @param id the object
+     * @param id the object; a place in a batch ({@link Id#placeholder(int)},
+     *     {@link Id#index(int)}) names nothing here, and the call fails with
+     *     {@link ErrorKind#INVALID_REQUEST}
      * @param reason a <em>Revocation Reason</em>
      * @return the call
-     * @throws IllegalArgumentException if {@code id} is not a text
      */
     public RetireCall<DestroyResponse> retire(Id id, Item reason) {
-        return retire(Id.serverText(id, "retire"), reason);
+        return new RetireCall<>(this::sendRetire, id, reason);
     }
 
     /** What {@link RetireCall#send()} does on this client. */
-    private DestroyResponse sendRetire(String id, Item reason, int state) {
+    private DestroyResponse sendRetire(Id id, Item reason, int state) {
         DestroyRequest destroy = new DestroyRequest();
         return with(() -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment response = marshal.sized(destroy.responseLayout());
                 MemorySegment error = marshal.pointer();
-                int status = Native.kmip_retire(pointer(), marshal.cText(id, "id"),
+                int status = Native.kmip_retire(pointer(), marshal.cId(id, "id"),
                     marshal.cItem(reason), state, response, error);
                 try {
                     KmipException.check(status, error);
@@ -717,10 +782,6 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
         if (handle.isClosed()) {
             return "Client[closed]";
         }
-        try {
-            return inCall() ? "Client[in a call]" : "Client[" + version() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return "Client[closed]";
-        }
+        return inCall() ? "Client[in a call]" : "Client[" + version + "]";
     }
 }

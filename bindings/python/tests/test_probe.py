@@ -6,6 +6,7 @@ was, however the run ended.
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import re
 import signal
@@ -111,7 +112,7 @@ def test_there_are_scenarios() -> None:
 
 
 @pytest.mark.parametrize("path", SCENARIOS, ids=[path.stem for path in SCENARIOS])
-def test_a_scenario_gives_what_its_file_says(servers: Servers, path: Path) -> None:
+def test_common_probe_scenarios(servers: Servers, path: Path) -> None:
     asked, expected = path.read_text(encoding="utf-8").split("\nexpect\n", 1)
     server, *lines = asked.split("\n")
     tls, https = servers.probe(server.removeprefix("server "))
@@ -170,6 +171,18 @@ def test_the_numbers_are_names(servers: Servers) -> None:
     assert result.profile is not None
     Profile.validate(result.profile)
     assert "PRIVATE KEY" not in result.transcript
+
+
+def test_the_limits_of_the_connection_count(servers: Servers) -> None:
+    there = dataclasses.replace(connection(servers), max_message_size=40, max_depth=8)
+    tls, _https = servers.probe("cosmian")
+    result = probe.run(
+        ProbeOptions(
+            connection=there, tls_port=tls, transports=[ProbeTransport.TTLV_TLS], read_only=True
+        )
+    )
+    # No answer fits.
+    assert result.exit is ProbeExit.FAILED
 
 
 def test_what_cannot_be_is_refused(servers: Servers, tmp_path: Path) -> None:
@@ -275,7 +288,7 @@ def test_a_stop_at_any_moment(servers: Servers, moment: str) -> None:
     state = servers.state(tls)
     if moment == "creating":
         assert len(result.objects) == 1 and told[-1].startswith("Create")
-        assert state.startswith("untouched 0 0 Create,Destroy")
+        assert state.startswith("untouched 0 1 Create,Destroy")
     else:
         assert result.objects == () and told == []
         assert state.strip() == "untouched 0 0"
@@ -352,6 +365,8 @@ def progress(number, what):
             threading.Timer(0.1 + 0.03 * n, interrupt, [signum]).start()
 
 signal.signal(signal.SIGTERM, told)
+# What a shell starts in the background ignores Ctrl-C, and so do its children.
+signal.signal(signal.SIGINT, signal.default_int_handler)
 options = ProbeOptions(
     connection=Options(
         host="127.0.0.1", server_name="localhost", ca_file=f"{directory}/ca.pem",
@@ -385,10 +400,10 @@ except Told:
     ("moment", "said", "state"),
     [
         ("connecting", "interrupted 1 True 0 []", "untouched 0 0"),
-        ("creating", "interrupted 1 True 1 [1]", "untouched 0 0 Create,Destroy"),
-        ("twice", "interrupted 1 True 1 [1]", "untouched 0 0 Create,Destroy"),
-        ("many", "interrupted 1 True 1 [1]", "untouched 0 0 Create,Destroy"),
-        ("other", "told", "untouched 0 0 Create,Destroy"),
+        ("creating", "interrupted 1 True 1 [2]", "untouched 0 1 Create,Destroy"),
+        ("twice", "interrupted 1 True 1 [2]", "untouched 0 1 Create,Destroy"),
+        ("many", "interrupted 1 True 1 [2]", "untouched 0 1 Create,Destroy"),
+        ("other", "told", "untouched 0 1 Create,Destroy"),
         ("end", "", "untouched 0 0"),
     ],
 )

@@ -17,15 +17,17 @@ product, Cosmian KMS. This page is how Go spells it.
 | `Options.Vendors`, `client.AddVendor(vendor)` | Tells a client. |
 | `Attributes.Add(item)` | A vendor's attribute, sent among the others. |
 | `kmipkit.WithAttributeReference(reference)`, `kmipkit.NewDeleteAttributeRequest(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
-| `kmipkit.CosmianCertificateAttributes{...}.Item()` | Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it. |
+| `cosmian.CertificateAttributes{...}.Item()` | Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it. |
 | `CallOptions.Extensions` | A vendor's fields of a request, sent after the request's own. |
 | `Batch.Extensions(receipt, items)` | The same, for one request of a batch. |
 | `response.Extensions` | The vendor's fields of a response, as items. |
 | `kmipkit.Naming`, `EncodeNaming`, `DecodeNaming` | Reading and writing an item in JSON or XML with a vendor's names. |
 
-The package has a constant for each tag and value of the products the
-library has tables for (`kmipkit.CosmianTagCertificateAttributes`,
-`kmipkit.CosmianCryptographicAlgorithmCovercrypt`...), generated from the
+Each product the library has tables for has a package of its own
+(`github.com/garaguv/KMIPKit/bindings/go/cosmian`) with its name
+(`cosmian.Product`) and a constant for each of its tags and values
+(`cosmian.TagCertificateAttributes`,
+`cosmian.CryptographicAlgorithmCovercrypt`...), generated from the
 same tables the library uses; `VendorTag` and `VendorValue` find the same
 numbers by name at run time, and return `false` for a name the product
 does not have. A vendor's structure that is more
@@ -39,7 +41,7 @@ Attributes*.
 func cosmianSubject(publicKey kmipkit.ID, commonName string) *kmipkit.CertifyRequest {
 	// Cosmian KMS reads the subject of Certify from a structure of its own,
 	// with all of its 24 fields, the empty ones too.
-	subject := kmipkit.CosmianCertificateAttributes{
+	subject := cosmian.CertificateAttributes{
 		SubjectCN: commonName,
 		SubjectO:  "Example",
 		SubjectC:  "ES",
@@ -77,7 +79,7 @@ a whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30
 The standard way, one attribute per field
 (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says;
 Cosmian KMS 5.30.0 refuses it
-([discrepancy D13](../interop/cosmian-kms-5.30.0.md#the-differences)).
+([discrepancy D13](../interop/cosmian-kms-5.31.0.md#the-differences)).
 
 A vendor's field of a request (not an attribute) goes in
 `CallOptions.Extensions`, and is sent after the request's own fields:
@@ -86,44 +88,61 @@ A vendor's field of a request (not an attribute) goes in
 
 ## Vendor attributes by vendor and name
 
-KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`kmipkit.CosmianTagCertificateAttributes`): it is asked for and deleted by
-that tag, as a standard attribute is,
-`kmipkit.WithAttributeReference(kmipkit.CosmianTagCertificateAttributes)`.
-The other is a *Vendor Attribute*, an *Attribute* structure that names
-itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
-Reference* is a structure with those two, which `WithAttributeReference`
-and `NewDeleteAttributeRequest` take as an `*Item` and send as it is
-([shortcuts](shortcuts.md#what-they-fill)):
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). Its name
+is a `VendorAttributeName`:
 
 ```go
 func tierByVendorAndName(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
-	// The attribute: its vendor, its name and its value.
-	tier := kmipkit.Structure(kmipkit.TagAttribute,
-		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-		kmipkit.Text(kmipkit.TagAttributeName, "tier"),
-		kmipkit.Text(kmipkit.TagAttributeValue, "gold"))
-	if _, err := client.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(id, tier)); err != nil {
-		return err
-	}
-	// Its Attribute Reference: the vendor and the name.
-	reference := kmipkit.Structure(kmipkit.TagAttributeReference,
-		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-		kmipkit.Text(kmipkit.TagAttributeName, "tier"))
-	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id, kmipkit.WithAttributeReference(reference)))
+	tier := kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
+	gold, err := kmipkit.VendorAttributeItem(tier, "gold")
 	if err != nil {
 		return err
 	}
-	value, _ := read.Attributes.Get(kmipkit.TagAttribute).Child(kmipkit.TagAttributeValue).AsText()
-	fmt.Println("tier:", value)
-	_, err = client.DeleteAttribute(ctx, kmipkit.NewDeleteAttributeRequest(id, reference))
+	if _, err := client.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(id, gold)); err != nil {
+		return err
+	}
+	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id, kmipkit.WithAttributeReference(tier)))
+	if err != nil {
+		return err
+	}
+	value, there := read.Attributes.VendorAttribute(tier).AsText()
+	fmt.Println("tier:", value, there)
+	_, err = client.DeleteAttribute(ctx, kmipkit.NewDeleteAttributeRequest(id, tier))
 	return err
 }
 ```
 
-It is Rust's `AttributeReference::Vendor { vendor_identification, attribute_name }`.
-The request form takes the same item (`GetAttributesRequest.AttributeReferences`,
-`DeleteAttributeRequest.AttributeReference`).
+A request with a list of attributes takes one with the option
+`WithVendorAttribute(name, value)`, and `Attributes` with
+`AddVendorAttribute(name, value)`: what is wrong with the value is then the
+error of the request. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
+
+```go
+func certifyForAYear(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID) error {
+	_, err := client.Certify(ctx, kmipkit.NewCertifyRequest(publicKey,
+		kmipkit.WithVendorAttribute(cosmian.AttributeRequestedValidityDays, 365)))
+	return err
+}
+```
+
+The value is one of these; anything else is an error of kind
+`StatusInvalidArgument`:
+
+| Value | Type of KMIP |
+|---|---|
+| `string` | Text String |
+| `int` of 32 bits, `int32` | Integer |
+| `int64` | Long Integer |
+| `bool` | Boolean |
+| `time.Time` | Date Time, to the second |
+| `[]byte` | Byte String |
+| `*Item` with the tag `TagAttributeValue` | that of the item |
+
+For a server that was given another vendor, write the pair, with
+`cosmian.AttributeTag.AttributeName` as its name.
 
 ## Declaring the server's product
 
@@ -145,9 +164,9 @@ its first word. A product the library has no tables for is an error of the
 kind `StatusInvalidArgument` when the client is made.
 
 `client.AddVendor(vendor)` tells a client that is already connected. From
-then on it checks requests against that product's version and writes and
-reads the product's names in JSON and XML, as a vendor of
-`Options.Vendors` does from the start.
+then on it checks requests against that product's version, reads the
+product's names in JSON and XML, and writes them with `ExtensionNamesByName`, as
+with a vendor of `Options.Vendors` from the start.
 
 ## Receiving
 
@@ -200,6 +219,37 @@ func vendorJSON(commonName string) (*kmipkit.Item, error) {
 }
 ```
 
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `LoadVendor`
+reads for the rest of the program (`ParseVendor`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```go
+func toAcme(options kmipkit.Options) (*kmipkit.Client, error) {
+	acme, err := kmipkit.LoadVendor("vendor.yaml") // "Acme KMS"
+	if err != nil {
+		return nil, err
+	}
+	rack, _ := kmipkit.VendorTag(acme, "RackPosition")
+	tokenize, _ := kmipkit.VendorValue(acme, kmipkit.TagOperation, "Tokenize")
+	fmt.Printf("%06X %08X\n", uint32(rack), tokenize)
+	options.Vendors = append(options.Vendors,
+		kmipkit.Vendor{Product: acme, Versioned: true, Major: 2, Minor: 1})
+	return kmipkit.Connect(&options)
+}
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the reason, and the line of what is not in the format:
+an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to
@@ -225,9 +275,38 @@ func greet(ctx context.Context, client *kmipkit.Client) error {
 It is a call as any other: the version, the credentials and the header of the
 connection, its errors and its trace. The library cannot know what the
 operation does, so the request is sent again only if nothing of it had been
-sent. Any other number is a `StatusInvalidRequest` and nothing is sent: an
-operation of KMIP has its own request. In a batch it is `Batch.AddOperation`,
-which returns that error at once, and whose answer `BatchResults.Payload` gives. From 1.4.0 on.
+sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload`
+gives. From 1.4.0 on. All of them take the number of an operation of KMIP too,
+for a payload of the program's own
+([requests](requests.md#a-payload-you-write-yourself)).
+
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the whole message, and may go
+on without one that is not critical.
+
+```go
+// 0x540001 stands for a tag the vendor documents.
+func askWithATier(ctx context.Context, client *kmipkit.Client) ([]kmipkit.MessageExtension, error) {
+	tier := kmipkit.MessageExtension{
+		VendorIdentification: "example",
+		VendorExtension:      []*kmipkit.Item{kmipkit.Text(0x540001, "gold")},
+	}
+	var got kmipkit.GetResponse
+	err := client.SendWith(ctx, kmipkit.NewGetRequest(kmipkit.TextID("an-id")), &got,
+		&kmipkit.CallOptions{MessageExtensions: []kmipkit.MessageExtension{tier}})
+	return got.MessageExtensions, err
+}
+```
+
+The extensions of the answer that are not critical come in `MessageExtensions`
+of the response, for the program to look at. The library knows none, so an
+answer with a critical one is an error, as KMIP says. In a batch,
+`Batch.MessageExtensions` gives them to one request. `SendRaw` and
+`SendOperation` send them and give only the payload of the answer. From 1.5.0
+on.
 
 ## Limits
 

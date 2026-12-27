@@ -50,7 +50,7 @@ internal static class PolicySignedExample
         {
             CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.Aes, 128));
             Console.Error.WriteLine("an unsigned change was put in force");
-            Common.Retire(client, made.UniqueIdentifier!.Text!);
+            Common.Retire(client, made.UniqueIdentifier!);
             return 1;
         }
         catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)

@@ -6,7 +6,9 @@
 //! server that sends requests is a client for as long as it does.
 
 mod certificates;
+mod fake;
 mod fips;
+mod servers;
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -163,6 +165,7 @@ fn role_accepted(request: &[u8], expected: EndpointRole) -> Vec<u8> {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     let payload = accepted.encode(version).unwrap();
     let response = ResponseMessage {
@@ -409,7 +412,9 @@ fn the_listener_accepts_only_servers_it_can_authenticate() {
 fn a_listener_needs_a_certificate_and_an_authority() {
     let certificates = Certificates::new();
     let bind = |config: ListenerConfig| match Listener::bind("127.0.0.1:0", &config) {
-        Err(transport::Error::Configuration(reason)) => reason,
+        Err(transport::Error::Configuration(reason) | transport::Error::Setting { reason, .. }) => {
+            reason
+        }
         other => panic!("{other:?}"),
     };
     assert_eq!(
@@ -425,7 +430,9 @@ fn a_listener_needs_a_certificate_and_an_authority() {
     assert!(bind(identity()).contains("certificate authority"));
     assert!(bind(identity().ca_pem("not PEM")).starts_with("the CA "));
     // Accepting anyone has to be asked for.
-    let open = Listener::bind("127.0.0.1:0", &identity().insecure_accept_anyone()).unwrap();
+    let anyone = identity().insecure_accept_anyone();
+    assert!(identity().verifies_clients() && !anyone.verifies_clients());
+    let open = Listener::bind("127.0.0.1:0", &anyone).unwrap();
     assert!(format!("{open:?}").contains("127.0.0.1"));
     assert!(!format!("{:?}", identity()).contains("PRIVATE"));
 }
@@ -469,7 +476,8 @@ fn a_listener_key_can_be_encrypted() {
             .ca_pem(certificates.authority.certificate_pem())
     };
     match Listener::bind("127.0.0.1:0", &encrypted()) {
-        Err(transport::Error::Configuration(reason)) => {
+        Err(transport::Error::Setting { setting, reason }) => {
+            assert_eq!(setting, "key_passphrase");
             assert!(reason.contains("encrypted"), "{reason}");
         }
         other => panic!("{other:?}"),
@@ -554,7 +562,10 @@ fn what_is_not_http_1_is_refused() {
         )
         .insecure_accept_anyone()
         .https();
+    let large = format!("Content-Length: {}", usize::MAX);
+    let large = format!("POST /kmip HTTP/1.1\r\n{large}\r\n\r\n");
     for request in [
+        &*large,
         "POST /kmip GARBAGE\r\nContent-Length: 0\r\n\r\n",
         "POST /kmip HTTP/1.1\r\nContent-Length : 4\r\n\r\nbody",
         "POST /kmip HTTP/1.1\r\nContent-Length: 4\r\nTransfer-Encoding : chunked\r\n\r\nbody",
@@ -568,11 +579,149 @@ fn what_is_not_http_1_is_refused() {
         let tcp = TcpStream::connect(address).unwrap();
         let mut stream = tls.build().connect("localhost", tcp).unwrap();
         stream.write_all(request.as_bytes()).unwrap();
+        // The other end is told, with nothing else, and it is the last.
+        let mut answer = String::new();
+        let _ = stream.read_to_string(&mut answer);
+        let status = match request == large {
+            true => "413 Content Too Large",
+            false => "400 Bad Request",
+        };
+        let head =
+            format!("HTTP/1.1 {status}\r\nContent-Type: text/plain\r\nContent-Length: 0\r\n");
+        assert!(answer.starts_with(&head), "{request:?}: {answer:?}");
+        assert!(answer.ends_with("Connection: close\r\n\r\n"), "{answer:?}");
         let received = receiving.join().unwrap();
         assert!(
             matches!(&received, Err(transport::Error::Http(_))),
             "{request:?}: {received:?}"
         );
+    }
+}
+
+/// Who waits to be told before it sends the body (RFC 9110 §10.1.1) is told
+/// to go on, or why not, with nothing of the body read.
+#[test]
+fn a_client_that_expects_100_continue_is_told() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates).https();
+    let head = |target: &str, media: &str, length: usize| {
+        format!(
+            "POST {target} HTTP/1.1\r\nContent-Type: {media}\r\nContent-Length: {length}\r\n\
+             Expect: 100-Continue\r\n\r\n"
+        )
+    };
+    let item = RequestBatchItem::new(Operation::Query, Vec::new());
+    let whole = RequestMessage::new(Version::V2_1, vec![item]).encode();
+    let whole = ttlv::encode(&whole.unwrap()).unwrap();
+    let ttlv = "application/octet-stream";
+
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    let body = whole.clone();
+    let sending = thread::spawn(move || {
+        for _ in 0..2 {
+            peer.write_all(head("/kmip", ttlv, body.len()).as_bytes())
+                .unwrap();
+            // The body goes only once this has come.
+            let mut told = [0; 25];
+            peer.read_exact(&mut told).unwrap();
+            assert_eq!(&told, b"HTTP/1.1 100 Continue\r\n\r\n");
+            peer.write_all(&body).unwrap();
+        }
+        peer
+    });
+    for _ in 0..2 {
+        assert_eq!(connection.receive().unwrap().unwrap(), whole);
+    }
+    let _peer = sending.join().unwrap();
+
+    for (target, media, length, status) in [
+        ("/other", ttlv, 8, "404 Not Found"),
+        ("/kmip", "text/plain", 8, "415 Unsupported Media Type"),
+        ("/kmip", ttlv, usize::MAX, "413 Content Too Large"),
+    ] {
+        let (mut connection, mut peer) = connected(&certificates, &config);
+        peer.write_all(head(target, media, length).as_bytes())
+            .unwrap();
+        let receiving = thread::spawn(move || connection.receive());
+        let mut answer = String::new();
+        let _ = peer.read_to_string(&mut answer);
+        assert!(
+            answer.starts_with(&format!("HTTP/1.1 {status}\r\n")),
+            "{answer:?}"
+        );
+        assert!(answer.ends_with("Connection: close\r\n\r\n"), "{answer:?}");
+        assert_eq!(receiving.join().unwrap().is_err(), length > 8);
+    }
+}
+
+/// A text that cannot be read is a 400 the program does not hear of, or, if it
+/// asks to, an error it answers in the encoding of the request. The connection
+/// goes on after both.
+#[test]
+fn common_listener_that_reads_what_it_cannot() {
+    let certificates = Certificates::new();
+    let post = |media: &str, body: &[u8]| {
+        let length = body.len();
+        let head = format!(
+            "POST /kmip HTTP/1.1\r\nContent-Type: {media}\r\nContent-Length: {length}\r\n\r\n"
+        );
+        [head.as_bytes(), body].concat()
+    };
+    let item = RequestBatchItem::new(Operation::Query, Vec::new());
+    let whole = RequestMessage::new(Version::V2_1, vec![item]).encode();
+    let whole = ttlv::encode(&whole.unwrap()).unwrap();
+    for hand_over in [false, true] {
+        let config = listener_config(&certificates)
+            .https()
+            .hand_over_unreadable(hand_over);
+        let (mut connection, mut peer) = connected(&certificates, &config);
+        assert_eq!(connection.encoding(), Encoding::Ttlv);
+        peer.write_all(&post("application/json", b"{\"secret\": 1"))
+            .unwrap();
+        peer.write_all(&post("text/xml", b"<A")).unwrap();
+        peer.write_all(&post("application/octet-stream", &whole))
+            .unwrap();
+        let mut answers = Vec::new();
+        if hand_over {
+            for encoding in [Encoding::Json, Encoding::Xml] {
+                let error = connection.receive().unwrap_err();
+                assert!(
+                    matches!(&error, transport::Error::DecodeText { encoding: of, answer: None, .. } if *of == encoding),
+                    "{error:?}"
+                );
+                assert!(
+                    !format!("{error:?} {error}").contains("secret"),
+                    "{error:?}"
+                );
+                assert_eq!(connection.encoding(), encoding);
+                if encoding == Encoding::Xml {
+                    // What XML cannot write is not sent, and another can be.
+                    let text = ttlv::Value::TextString("\u{1}".into());
+                    let text = ttlv::encode(&ttlv::Ttlv::new(Tag::ResultMessage, text)).unwrap();
+                    let error = connection.reply(&text).unwrap_err();
+                    assert!(matches!(error, transport::Error::Encoding(_)), "{error:?}");
+                }
+                connection.reply(&whole).unwrap();
+                answers.push(format!(
+                    "200 OK\r\nContent-Type: {}",
+                    encoding.content_type()
+                ));
+            }
+        } else {
+            answers = vec!["400 Bad Request\r\nContent-Type: text/plain".to_string(); 2];
+        }
+        assert_eq!(connection.receive().unwrap().unwrap(), whole);
+        assert_eq!(connection.encoding(), Encoding::Ttlv);
+        drop(connection);
+        let mut read = Vec::new();
+        let _ = peer.read_to_end(&mut read);
+        let read = String::from_utf8(read).unwrap();
+        let read = read.strip_prefix("HTTP/1.1 ").expect("an answer");
+        let heads: Vec<_> = read.split("HTTP/1.1 ").collect();
+        assert_eq!(heads.len(), 2, "{read}");
+        for (head, answer) in heads.iter().zip(&answers) {
+            assert!(head.starts_with(answer.as_str()), "{head}");
+        }
     }
 }
 
@@ -825,7 +974,8 @@ fn a_listener_with_a_cipher_list_refuses_a_client_that_shares_none() {
     )
     .unwrap_err();
     assert!(
-        matches!(&error, transport::Error::Configuration(why) if why.contains("cipher list")),
+        matches!(&error, transport::Error::Setting { setting: "cipher_list", reason }
+            if reason.contains("cipher list")),
         "{error:?}"
     );
 }
@@ -840,7 +990,7 @@ fn a_listener_with_tls_1_3_cipher_suites_refuses_a_client_that_shares_none() {
             .cipher_suites(suites)
     };
     let config = listener_config(&certificates)
-        .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+        .cipher_suites("TLS_AES_128_CCM_SHA256:TLS_AES_256_GCM_SHA384");
     refused(&config, &client("TLS_AES_128_GCM_SHA256"));
     agreed(
         &config,
@@ -918,6 +1068,106 @@ impl Write for Trickling {
     fn flush(&mut self) -> std::io::Result<()> {
         self.tcp.flush()
     }
+}
+
+/// The header of a balancer is read before the handshake, which goes on from the
+/// next byte; one that does not come whole, or in time, is an error.
+#[test]
+fn common_listener_behind_a_balancer() {
+    let certificates = Certificates::new();
+    for (what, answers) in [
+        ("balanced", "200:application/octet-stream"),
+        ("cut", "closed"),
+        ("slow", "closed"),
+    ] {
+        let mut config = listener_config(&certificates).https();
+        if what == "slow" {
+            config = config.handshake_timeout(Some(Duration::from_millis(300)));
+        }
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let its = certificates.clone();
+        let posting = thread::spawn(move || servers::post_to(&its, port, what));
+        let mut incoming = listener.incoming().unwrap();
+        incoming.read_exact(&mut []).unwrap();
+        let mut start = [0; 16];
+        let read = incoming.read_exact(&mut start);
+        if what == "balanced" {
+            read.unwrap();
+            assert_eq!(start, servers::PROXY_HEADER[..16]);
+            let mut rest = vec![0; usize::from(u16::from_be_bytes([start[14], start[15]]))];
+            incoming.read_exact(&mut rest).unwrap();
+            assert_eq!(rest, servers::PROXY_HEADER[16..]);
+            let mut connection = incoming.handshake().unwrap();
+            let end = s2c::serve(&mut connection, &mut Recorder::default()).unwrap();
+            assert_eq!(end, End::Closed);
+        } else {
+            let error = read.unwrap_err();
+            let kind = match what {
+                "cut" => std::io::ErrorKind::UnexpectedEof,
+                _ => std::io::ErrorKind::TimedOut,
+            };
+            assert!(
+                matches!(&error, transport::Error::Io(error) if error.kind() == kind),
+                "{error:?}"
+            );
+            assert!(!listener::is_accept_timeout(&error));
+            drop(incoming);
+        }
+        assert_eq!(posting.join().unwrap(), answers);
+    }
+}
+
+/// The time of the handshake is one for what is read before it and for itself.
+#[test]
+fn what_is_read_before_the_tls_takes_the_time_of_the_handshake() {
+    let certificates = Certificates::new();
+    let limit = Duration::from_millis(600);
+    let config = listener_config(&certificates).handshake_timeout(Some(limit));
+    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let mut silent = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let mut incoming = listener.incoming().unwrap();
+    let started = Instant::now();
+    let sending = thread::spawn(move || {
+        thread::sleep(limit / 2);
+        silent.write_all(b"b").unwrap();
+        silent
+    });
+    incoming.read_exact(&mut [0]).unwrap();
+    let error = incoming.handshake().unwrap_err();
+    assert!(matches!(error, transport::Error::Handshake(_)), "{error:?}");
+    assert!(started.elapsed() < limit * 3 / 2, "{:?}", started.elapsed());
+    drop(sending.join().unwrap());
+}
+
+/// What a balancer sends before the TLS is read from the connection, and the
+/// handshake goes on from the next byte.
+#[test]
+fn what_comes_before_the_tls_can_be_read() {
+    let certificates = Certificates::new();
+    let listener = Listener::bind("127.0.0.1:0", &listener_config(&certificates)).unwrap();
+    let mut tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let from = tcp.local_addr().unwrap();
+    let accepting = thread::spawn(move || {
+        let incoming = listener.incoming().unwrap();
+        let mut before = [0; 6];
+        incoming.stream().read_exact(&mut before).unwrap();
+        (before, incoming.handshake().unwrap())
+    });
+    tcp.write_all(b"before").unwrap();
+    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+    tls.set_verify(SslVerifyMode::NONE);
+    let certificate = X509::from_pem(&certificates.client.certificate_pem()).unwrap();
+    tls.set_certificate(&certificate).unwrap();
+    let key = PKey::private_key_from_pem(&certificates.client.key_pem()).unwrap();
+    tls.set_private_key(&key).unwrap();
+    let mut peer = tls.build().connect("localhost", tcp).unwrap();
+    let (before, mut connection) = accepting.join().unwrap();
+    assert_eq!(&before, b"before");
+    assert_eq!(connection.peer_addr().unwrap(), from);
+    let sent = notify_message(false);
+    peer.write_all(&sent).unwrap();
+    assert_eq!(connection.receive().unwrap(), Some(sent));
 }
 
 /// A connection to a listener with `config`, from both ends.
@@ -1130,6 +1380,29 @@ fn a_connection_is_closed_from_another_thread() {
         // The other end sees it too.
         assert!(!matches!(peer.read(&mut [0; 16]), Ok(read) if read > 0));
     }
+}
+
+/// Its own handler too: the answer is not sent, and the error says who closed it.
+#[test]
+fn a_connection_is_closed_from_its_own_handler() {
+    struct Closing(listener::Closer);
+    impl Handler for Closing {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            self.0.close();
+            Ok(())
+        }
+    }
+    let certificates = Certificates::new();
+    let (mut connection, mut peer) = connected(&certificates, &listener_config(&certificates));
+    peer.write_all(&notify_message(false)).unwrap();
+    let mut handler = Closing(connection.closer());
+    let error = s2c::serve(&mut connection, &mut handler).unwrap_err();
+    assert!(listener::is_closed_here(&error), "{error:?}");
+    assert!(!matches!(peer.read(&mut [0; 16]), Ok(read) if read > 0));
 }
 
 /// Nor does an answer that nobody takes keep it from being closed.

@@ -17,7 +17,6 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 use common::certificates::certified;
-use common::register::register;
 use common::{Kms, certificates, fake};
 use openssl::ec::{EcGroup, EcKey};
 use openssl::nid::Nid;
@@ -77,7 +76,7 @@ fn kms() -> &'static Kms {
         for (name, key) in NAMES.iter().zip(keys) {
             let own = certified(key, name, authority, Some("localhost"), false);
             let certificate = own.certificate_pem();
-            register(&mut kms.client(), name, &own.key_pem(), Some(&certificate)).unwrap();
+            kms.register(name, &own.key_pem(), Some(&certificate));
             write(&format!("{name}.pem"), &certificate);
             write(
                 &format!("{name}.key"),

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import pytest
 
-import kmipkit._library
 from kmipkit import (
     Client,
     ConfigurationError,
@@ -70,13 +69,6 @@ def test_a_kms_that_does_not_wrap_says_what_it_lacks(
     assert hint in (raised.value.hint or "")
     if kind is ServerError:
         assert raised.value.result_reason == ResultReason.CRYPTOGRAPHIC_FAILURE
-
-
-def test_an_older_library_says_so(servers: Servers, monkeypatch: pytest.MonkeyPatch) -> None:
-    with Client(options(servers)) as client:
-        monkeypatch.setattr(kmipkit._library, "_missing", {"1.3.0"})
-        with pytest.raises(NotImplementedError, match=r"1\.3\.0"):
-            byok.wrap(client, "id", Cloud.AWS, b"")
 
 
 def test_the_example(servers: Servers) -> None:

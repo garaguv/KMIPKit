@@ -18,11 +18,11 @@ from ._ffi import lib
 from ._owned import (
     Listening,
     Owned,
+    bare,
     c_bytes,
     c_text,
     expect,
     flag,
-    identifier_text,
     known,
     made,
     read_item,
@@ -122,13 +122,6 @@ class FindingKind(IntEnum):
     NOT_MARKED = 5
 
 
-def fits(structure: Any, name: str) -> bool:
-    """Whether the field `name` is in the structure the library lent, whose
-    `size` says how much of it there is: an older library's is smaller."""
-    field = getattr(type(structure), name)
-    return bool(field.offset + field.size <= structure.size)
-
-
 @dataclass(frozen=True)
 class Finding:
     """What a rule of a policy did or found in a request: the policy's
@@ -150,14 +143,13 @@ def _text(value: bytes | None) -> str:
 
 
 def _finding(finding: Any) -> Finding:
-    # Only the fields that fit in the library's structure are there.
     return Finding(
-        _text(finding.policy if fits(finding, "policy") else None),
-        _text(finding.rule if fits(finding, "rule") else None),
-        known(FindingKind, finding.kind if fits(finding, "kind") else 0),
-        int(finding.operation) if fits(finding, "operation") else 0,
-        _text(finding.message if fits(finding, "message") else None),
-        bool(finding.enforced) if fits(finding, "enforced") else False,
+        _text(finding.policy),
+        _text(finding.rule),
+        known(FindingKind, finding.kind),
+        int(finding.operation),
+        _text(finding.message),
+        bool(finding.enforced),
     )
 
 
@@ -178,13 +170,13 @@ class Guard(Owned):
     hook of (`hook`), and keys made by recipe (`create_key`). Its methods may
     be called from any thread; closed, it refuses every request.
 
-        with Policy.from_file("payments.yaml") as policy, Guard(policy) as guard:
+        with Policy.from_file("payments.yaml") as policy, Guard(policy, Mode.ENFORCE) as guard:
             options.request_hook = guard.hook
             with Client(options) as client:
                 key = guard.create_key(client, "payments-dek", "orders-2026")
     """
 
-    def __init__(self, policy: Policy, mode: Mode = Mode.ENFORCE) -> None:
+    def __init__(self, policy: Policy, mode: Mode) -> None:
         """A guard with `policy` (copied: close yours when you like) in `mode`."""
         expect(Policy, policy, "policy")
         number = whole(mode, "mode")
@@ -345,26 +337,28 @@ class Guard(Owned):
         request = self.key_request(recipe, name, client.version)
         response = await answered(client, "", request, stops)
         if isinstance(request, CreateRequest):
-            return Created(_id_text(response.unique_identifier))
+            return Created(_made(response.unique_identifier))
         return Created(
-            _id_text(response.private_key_unique_identifier),
-            _id_text(response.public_key_unique_identifier),
+            _made(response.private_key_unique_identifier),
+            _made(response.public_key_unique_identifier),
         )
 
-    def key(self, client: Client, name: str) -> str:
+    def key(self, client: Client, name: str) -> str | Id:
         """The *Unique Identifier* of the *Active* key named `name`; of a
         pair, the private key's, and `name` + `PUBLIC_SUFFIX` leads to the
         public one. `AgilityError` with `NOT_FOUND` or `SEVERAL` if it is not
         one key, and `NOT_KNOWN` if the server did not look at the name. It
-        asks the server each time, so it follows a rotation. `client` sends
-        each request, and its hook sees it, as in the methods that follow."""
+        asks the server each time, so it follows a rotation. It is as the server
+        wrote it: an `Id.reference` if as a *Reference* of KMIP 3.0. `client`
+        sends each request, and its hook sees it, as in the methods that
+        follow."""
         return now(self._key(Now(client), name))
 
-    async def key_async(self, pool: AsyncPool, name: str) -> str:
+    async def key_async(self, pool: AsyncPool, name: str) -> str | Id:
         """`key` over the connections of `pool`, without blocking the event loop."""
         return await self._key(pool, name)
 
-    async def _key(self, client: Sender, name: str) -> str:
+    async def _key(self, client: Sender, name: str) -> str | Id:
         return (await run(self, client, KEY, name=name)).key or ""
 
     def rotate(self, client: Client, recipe: str, name: str, offset: int | None = None) -> Rotated:
@@ -685,14 +679,13 @@ def _verdict(verdict: int, reason: bytes | None, message: Callable[[], Item]) ->
     return Refuse(f"kmipkit-agility: a verdict this package does not know ({verdict})")
 
 
-def _id_text(identifier: str | Id | None) -> str:
-    """The text of the *Unique Identifier* of a key made; anything else is
-    refused."""
-    text = identifier_text(identifier)
-    if text is None:
+def _made(identifier: str | Id | None) -> str | Id:
+    """The *Unique Identifier* of a key made, as the server wrote it; one that
+    has no text is refused."""
+    if identifier is None or not bare(identifier):
         raise AgilityError(
             INTERNAL,
             f"kmipkit-agility: the server named the key it made with {identifier}, "
             "which is no identifier",
         )
-    return text
+    return identifier

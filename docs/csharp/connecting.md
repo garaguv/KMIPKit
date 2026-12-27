@@ -133,6 +133,7 @@ connection, and builds OpenSSL's context from them; subsequent connections
 pool) reuse that context without re-reading disk
 ([performance](../performance.md#connections)). A certificate renewed on disk is
 picked up by clients and pools connected afterwards.
+With [`CrlFile`](#revoked-certificates) they are read for each connection.
 
 ## TLS versions and cipher suites
 
@@ -195,10 +196,68 @@ static string? AgreedGroup(Client client) =>
 An `AsyncPool` has it too (`pool.TlsDetails()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.
 
+### Signature algorithms
+
+`SignatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```csharp
+options.SignatureAlgorithms = "ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256";
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is `ErrorKind.Configuration` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `CrlFile` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```csharp
+options.CrlFile = "ca.crl";
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`ErrorKind.Tls`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `InsecureSkipVerification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
+
+`CrlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```csharp
+try
+{
+    options.CheckTls();
+}
+catch (KmipException error)
+{
+    // key_file: KMIPKit: a setting cannot be used: cannot read the file ...
+    Console.Error.WriteLine($"{error.Values?.Setting}: {error.Message}");
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
-TTLV. Each is one line, and nothing else in the program changes:
+TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
+Cosmian KMS has HTTPS on 9998, as here:
 
 ```csharp
 var overHttps = new ClientOptions("kms.example.com")
@@ -433,7 +492,7 @@ var narrowed = new ClientOptions("kms.example.com")
 
 // Pin 2.1 without sending Discover Versions.
 var fixedVersion = new ClientOptions("kms.example.com")
-    .WithVersions(KmipVersion.V2_1);
+    .WithVersion(KmipVersion.V2_1);
 ```
 
 `client.Version` reports the negotiated `KmipVersion` (`client.Version.Label()`
@@ -528,6 +587,12 @@ marks the client closed for further calls (`ErrorKind.Connection`). The request
 as soon as `Exchange` returns or throws, because it may contain key material:
 copy anything that must outlive the call ([secrets](safety.md#secrets)).
 
+A transport that finds, before it writes anything, that it cannot send (a
+message too large for the tunnel, a tunnel that is not up yet) says so with
+`new KmipException(ErrorKind.Configuration, why)`. The call fails with that
+kind and `NothingWasSent` is true. The transport is not closed: the next call
+uses it. From 1.5.0 on.
+
 A client created with `Client.Over` cannot reconnect or retry on its own.
 `Exchange` runs synchronously on the calling thread inside the native call
 ([what such a callback may do](safety.md#functions-the-library-calls)).
@@ -536,10 +601,11 @@ The rest is optional: members of `ITransport` with a default. From 1.4.0 on.
 
 | Member | What it says | Without it |
 |---|---|---|
-| `Encoding` | `Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotSupportedException`. | TTLV |
-| `TlsDetails` | What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked once, by `Over`. | Null |
+| `Encoding` | `Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
+| `TlsDetails` | What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked each time that is. | Null |
 | `LimitNextExchange(timeout)` | Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `Configuration`, nothing sent |
 | `Receive()` and `Reply(response)`, of the interface `IResponder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md): the class implements `ITransport` and `IResponder`. | `Serve` fails with `Configuration`, nothing sent |
+| `MaxMessageSize` and `MaxDepth`, of `IResponder` | The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `Over`. From 1.5.0 on. | 16 MiB and 64 levels |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is
@@ -547,6 +613,7 @@ not the start of a KMIP message, or if the message is larger than the limit it i
 given (16 MiB without one). From 1.4.0 on.
 
 For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the
-answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`; the pool
-keeps the time of each call itself:
+answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool
+keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`,
+which returns nothing here:
 [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

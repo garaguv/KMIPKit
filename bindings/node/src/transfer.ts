@@ -118,7 +118,7 @@ export interface TransferReport {
  * connection that is lost once it has begun (`TransferReport.stopped`). It fails if none can be
  * moved: an `InvalidArgument` if both clients are the same one; a `ConfigurationError` if the name,
  * the journal or the wrapping key cannot be used, or the target makes no objects; or what listing the
- * source failed with. It needs kmipkit_c 1.3.0.
+ * source failed with.
  */
 export async function run(
   source: Client,

@@ -21,7 +21,7 @@ func (g *Guard) CreateKeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, rec
 
 // KeyAsync is Key over the connections of pool: the goroutine waits, and no
 // thread does. ctx may be nil.
-func (g *Guard) KeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, name string) (string, error) {
+func (g *Guard) KeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, name string) (kmipkit.ID, error) {
 	return g.keyWith(ctx, byPool(pool), name)
 }
 
@@ -70,7 +70,16 @@ func byPool(pool *kmipkit.AsyncPool) sender {
 // onPool is a pool that, as a Client, looks at the context, given or of the
 // view, before a request and not while it waits for the answer: it may name a
 // new key, and what waits in the pool drops the answer when its context ends.
+// A task that makes none is given the pool as it is (runSteps).
 type onPool struct{ *kmipkit.AsyncPool }
+
+// asItIs is the pool of client, if it is one.
+func asItIs(client sender) sender {
+	if pool, is := client.(onPool); is {
+		return pool.AsyncPool
+	}
+	return client
+}
 
 // of is the pool for ctx, or as it is without one.
 func (p onPool) of(ctx context.Context) *kmipkit.AsyncPool {
@@ -142,6 +151,6 @@ func CertificatesAsync(ctx context.Context, pool *kmipkit.AsyncPool, within time
 
 // RenewCertificateAsync is RenewCertificate over the connections of pool:
 // the goroutine waits, and no thread does. ctx may be nil.
-func RenewCertificateAsync(ctx context.Context, pool *kmipkit.AsyncPool, certificate string, options *RenewOptions) (*Renewed, error) {
+func RenewCertificateAsync(ctx context.Context, pool *kmipkit.AsyncPool, certificate kmipkit.ID, options *RenewOptions) (*Renewed, error) {
 	return renewCertificateWith(ctx, byPool(pool), certificate, options)
 }

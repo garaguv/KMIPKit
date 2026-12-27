@@ -119,6 +119,7 @@ again ([performance](../performance.md#connections)). A certificate renewed
 on disk is used by the clients of a builder given `.tls(...)` again. A
 `TlsConfig` given straight to `TlsTransport::connect` is read for each
 connection.
+With [`crl_file`](#revoked-certificates) they are read for each connection.
 
 ## TLS versions and cipher suites
 
@@ -185,11 +186,67 @@ if let Some(details) = client.tls_details() {               // None: no connecti
   With a connection for each request, they are those of the last one
   closed after its request.
 
+### Signature algorithms
+
+`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```rust
+let tls = TlsConfig::new().signature_algorithms("ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256");
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is an error of the kind `Configuration` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```rust
+let tls = TlsConfig::new().ca_file("ca.pem").crl_file("ca.crl");
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `insecure_skip_verification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
+
+`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```rust
+use kmipkit::transport::Error;
+use kmipkit::transport::tls::TlsConfig;
+
+let tls = TlsConfig::new().ca_file("ca.pem").identity_files("client.pem", "client.key");
+if let Err(Error::Setting { setting, reason }) = tls.check() {
+    eprintln!("{setting}: {reason}"); // key_file: cannot read the file client.key (...)
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one line on the builder, and nothing else in the program
-changes:
+changes. The port is 5696 if it is not said, as over TLS;
+Cosmian KMS has HTTPS on 9998, as here:
 
 ```rust
 use kmipkit::transport::Encoding;
@@ -433,8 +490,7 @@ let builder = Client::builder("kms.example.com").version(Version::V2_1);
 ```
 
 `versions` with only one asks the server all the same, and connecting fails if
-the server does not have it. In the other languages a list with one version is
-that version, without asking: here, `version`.
+the server does not have it.
 
 The calls are the same in every version. What a version does not have is
 refused before it is sent, with an error that says so
@@ -481,7 +537,8 @@ When it passes the call fails with kind `Timeout` and the connection is
 closed; the server may still do what was asked. A transport of the program's
 own limits one exchange only if it implements
 `Transport::limit_next_exchange`; if it does not, the call fails before it is
-sent.
+sent. For an asynchronous one the client keeps the time itself
+([concurrency](concurrency.md#a-pool-over-a-transport-of-your-own)).
 
 From 1.2.0 on, a call, or a batch (`Batch::client_correlation_value`), can
 carry a text of the program's own in its header, KMIP's *Client Correlation
@@ -580,7 +637,9 @@ drops the transport, and every later call fails at once with kind
 `Connection` and nothing sent: make a new client. A refusal of the server,
 a request that could not be written, or a JSON or XML answer that arrived
 whole but is not KMIP leaves the connection as it was, and the client keeps
-it. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to
+it. So does an `Error::Configuration` of the transport itself, which says that it sent
+nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous
+counterpart is `kmipkit::aio::AsyncTransport`, given to
 `aio::Client::over` or, for several tasks, to
 [`aio::Pool::over`](concurrency.md#a-pool-over-a-transport-of-your-own).
 

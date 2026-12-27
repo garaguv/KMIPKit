@@ -75,7 +75,20 @@ under the table says so.
 | [0065](0065-a-type-for-every-structure.md) | A type for every structure of KMIP, generated, in every language | Accepted |
 | [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 | [0070](0070-the-same-failure-in-every-language.md) | The same failure in every language | Accepted |
+| [0071](0071-envelope-suite-2.md) | Envelope suite 2: nonces made inside the cryptographic module | Accepted |
+| [0072](0072-the-state-of-the-fips-module.md) | Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate | Accepted |
+| [0074](0074-pkcs11-module-with-the-systems-openssl.md) | A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL | Accepted |
+| [0076](0076-signature-algorithms-of-tls.md) | The signature algorithms of TLS are a setting | Accepted |
+| [0077](0077-revocation-of-the-servers-certificate.md) | Whether the KMS's certificate was revoked: a list the program gives | Accepted |
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
+| [0079](0079-the-connection-of-a-store-is-asked-for.md) | The connection of a policy store is asked for, each time: a function of the program describes it | Accepted |
+| [0080](0080-the-safe-way-beside-the-old-one.md) | The safe way beside the old one, until the next major version | Superseded by [0084](0084-one-way-in-the-eight-languages.md) |
+| [0081](0081-one-list-of-tests-for-every-language.md) | One list of tests for every language | Accepted |
+| [0082](0082-the-verification-in-suites.md) | The verification in suites: every function of KMIPKit against a server, a result for each, and nothing of the server changed | Accepted |
+| [0083](0083-the-verification-with-the-published-packages.md) | The verification with the published packages: the program of the same tag, out of the repository, and a job after each release | Accepted |
+| [0084](0084-one-way-in-the-eight-languages.md) | One way in the eight languages, and 1.5.0 is the minor version that breaks | Accepted |
+| [0085](0085-revocation-lists-from-memory.md) | Revocation lists from memory, and the settings of TLS checked before connecting | Accepted |
+| [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -134,8 +147,8 @@ first publish of a crate is made by hand.
 [0036](0036-crypto-agility-a-package-of-its-own.md) adds to
 [0021](0021-versions-and-releases.md) (the packages `kmipkit-agility`, in
 every language) and to [0026](0026-branches-and-contributions.md) (the
-work on crypto-agility comes by pull request, while the rest is still
-committed to `main`).
+work on crypto-agility comes by pull request, as everything does since
+2026-12-26).
 [0037](0037-the-central-server-who-gets-what.md) amends points 4 and 5 of
 [0036](0036-crypto-agility-a-package-of-its-own.md): the central server
 sends each client only its own policies, and policies are deprecated, not
@@ -190,6 +203,13 @@ and not one.
 [0019](0019-the-c-abi.md) and [0021](0021-versions-and-releases.md).
 [0068](0068-the-context-of-a-request.md) changes
 [0047](0047-metrics-and-traces.md).
+[0074](0074-pkcs11-module-with-the-systems-openssl.md) adds to
+[0055](0055-pkcs11-module.md) a file of the module that links the system's OpenSSL.
+[0076](0076-signature-algorithms-of-tls.md) and
+[0077](0077-revocation-of-the-servers-certificate.md) add to
+[0008](0008-tls-with-openssl.md) two settings of TLS.
+[0085](0085-revocation-lists-from-memory.md) replaces the point "No list from
+memory" of [0077](0077-revocation-of-the-servers-certificate.md).
 
 ## By question
 
@@ -206,10 +226,20 @@ and not one.
 | Which span is the parent of the span of a call, and how does it get there? | [0068](0068-the-context-of-a-request.md) |
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
+| How is it known that the eight languages do the same? | [0081](0081-one-list-of-tests-for-every-language.md) |
+| Which suite of the verification tries each function, why has a function none, and what is never sent to a server? | [0082](0082-the-verification-in-suites.md) |
+| How is it known that what the registries serve works, and which program goes with which package? | [0083](0083-the-verification-with-the-published-packages.md) |
+| Why does 1.5.0 break programs, and what does a zero mean in each language? | [0084](0084-one-way-in-the-eight-languages.md) |
+| What do the packages of crypto-agility do in the same way in every language: names of keys, cancelled tasks, stores, modes? | [0086](0086-one-behaviour-of-crypto-agility.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
+| How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
+| Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |
+| How does a program know which setting of TLS is wrong before it connects? | [0085](0085-revocation-lists-from-memory.md) |
+| Why does the library not download a revocation list, nor ask an OCSP server? | [0077](0077-revocation-of-the-servers-certificate.md) |
 | How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
+| Which suite does an envelope write, and what is suite 2 for? | [0071](0071-envelope-suite-2.md) |
 | How much may one data key seal, and what happens to it when the KMS key is revoked? | [0054](0054-limits-of-a-reused-data-key.md) |
 | How is an encrypted column searched, and what does that reveal? | [0056](0056-blind-index.md) |
 | How does a program get its passwords from the KMS, and what if the KMS is down? | [0057](0057-secrets-in-configuration.md) |

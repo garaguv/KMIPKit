@@ -61,10 +61,10 @@ func report(finding agility.Finding) {
 // [/report]
 
 // shortKey makes an AES key of 128 bits: what the stricter policy retires.
-func shortKey(ctx context.Context, client *kmipkit.Client) (string, error) {
+func shortKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
 	var made kmipkit.CreateResponse
 	err := client.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmAES, 128), &made)
-	return made.UniqueIdentifier.Text, err
+	return made.UniqueIdentifier, err
 }
 
 func example(ctx context.Context, client *kmipkit.Client, guard *agility.Guard) error {

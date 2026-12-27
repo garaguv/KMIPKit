@@ -202,11 +202,12 @@ func TestEveryStructureIsWrittenAsRustDoesAndReadBack(t *testing.T) {
 // The ones there were before 1.4.0 give the same item by both ways.
 func TestItemIsWhatToItemGives(t *testing.T) {
 	length := int32(12)
+	bits := int32(128)
 	key := kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            make([]byte, 16),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    128,
+		CryptographicLength:    &bits,
 	}
 	for _, each := range []interface {
 		Item() *kmipkit.Item

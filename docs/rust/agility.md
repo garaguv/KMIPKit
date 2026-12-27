@@ -45,7 +45,8 @@ functions `inventory_async`, `certificates_async` and `renew_certificate_async`.
 | `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.2.0 on). |
 | `inventory(&mut client, options)`, `inventory.cbom_with(&certificates)` | [What is in the KMS, without policies](#what-is-in-the-kms-without-policies), and its CBOM with the certificates (from 1.3.0 on). |
 | `guard.key_request(recipe, name, version)` | The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything. |
-| `guard.on_finding(function)` | Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. A function that panics is logged at `error`, `a listener of findings failed; the request goes on`. |
+| `guard.on_new_key(function)` | Calls `function` with the name and the new key of each rotation and migration, as soon as the server has made it: for [a future that is dropped](#with-a-pool-and-with-the-asynchronous-client). It takes the place of the one before. If it panics, that is logged at `error` and the task goes on. From 1.5.0 on. |
+| `guard.on_finding(function)` | Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. A function that panics is logged at `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` takes it away. |
 | `guard.set_policy(policy)`, `guard.set_mode(mode)` | Change the policy (one, alone) or the mode for the requests sent from now on. |
 | `guard.set_tag(tag)`, `guard.tag()` | Where the guard writes which policies each object was made under ([the mark](../agility.md#which-policies-each-object-was-made-under)): `PolicyTag::ApplicationSpecificInformation` (the default; namespace `TAG_NAMESPACE`, `kmipkit-agility`), `PolicyTag::VendorAttribute` (`TAG_VENDOR`: `kmipkit`, `agility-policy`), `PolicyTag::Description` (only if the request has none) or `PolicyTag::Off`. The hook writes it in Enforce mode, but not in a request where the program wrote that attribute itself (`FindingKind::NotMarked` then); `create_key` in any mode, with the recipe. |
 | `policy.version()`, `policy.serial()`, `policy.deprecated()` | The policy's version, the first 16 hexadecimal digits of the SHA-256 of the text it was read from (signature included), as the central server and the mark name it; its `serial`; whether it says `deprecated: true`. |
@@ -552,6 +553,7 @@ fn example(
     let gcm = CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+        tag_length: Some(16), // in bytes: GCM needs it
         ..CryptographicParameters::default()
     };
     // To encrypt, the server makes the IV, and returns it.
@@ -788,6 +790,10 @@ fn main() -> ExitCode {
 
 ## Migration, re-encryption and two signatures
 
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
+
 What each does, and what to be careful with:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
 
@@ -956,6 +962,7 @@ fn data(
     let gcm = CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+        tag_length: Some(16), // in bytes: GCM needs it
         ..CryptographicParameters::default()
     };
     // To encrypt, the server makes the IV, and returns it.
@@ -1093,14 +1100,18 @@ async fn main() -> ExitCode {
     };
     let guard = Guard::new(policy, Mode::Enforce);
     // Every client the pool opens asks this guard.
-    let pool: Pool = common::builder().request_hook(guard.hook()).pool_async(2);
-    match example(&guard, &pool).await {
+    let builder = common::builder().request_hook(guard.hook());
+    match example(&guard, builder.pool_async(2)).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => common::report(&error),
     }
 }
 
-async fn example(guard: &Guard, pool: &Pool) -> Result<(), Error> {
+async fn example(
+    guard: &Guard,
+    pool: impl Future<Output = Result<Pool, Error>>,
+) -> Result<(), Error> {
+    let pool = pool.await?;
     let mut client = pool.get().await?;
     let name = format!("payments-{}", common::unique_name("async-dek"));
     let key = guard
@@ -1130,9 +1141,38 @@ async fn example(guard: &Guard, pool: &Pool) -> Result<(), Error> {
 ```
 
 **A future that is dropped** (`tokio::time::timeout`, `select!`) stops where it
-was, as any of Rust: nothing says whether the server had made the key, nor its
-identifier. In the other languages a task that is cancelled waits for the
-request under way and tells it. For the same here, do the task in one of its
+was, as any of Rust, and gives nothing. `guard.on_new_key(function)` (from 1.5.0 on)
+tells which key a rotation or a migration had made: the function is called with the
+name and the new key as soon as the answer of the server is read, before the rest of
+the task.
+
+<!-- Not compiled here, for want of the types of kmipkit-agility: the documentation of `Guard::on_new_key` has it, compiled. -->
+```rust,ignore
+let made = Arc::new(Mutex::new(None));
+let place = Arc::clone(&made);
+guard.on_new_key(move |_name, key| *place.lock().unwrap() = Some(key.clone()));
+
+let rotation = guard.rotate_async(&mut client, "payments-dek", "payments", RotateOptions::default());
+if tokio::time::timeout(Duration::from_secs(5), rotation).await.is_err() {
+    match made.lock().unwrap().take() {
+        Some(key) => println!("the server made {}; the rest is to be done", key.unique_identifier),
+        None => println!("no answer: look for the key by its name"),
+    }
+}
+```
+
+**If it was dropped before that answer was read, nobody can know**: the server may
+have made the key. Look for it by its name:
+
+- After a rotation, `guard.key_async` gives the key with the name if it is *Active*. If the
+  server left it *Pre-Active*, the error has its identifier.
+- After a migration, call `migrate_async` again: it finds the key and goes on with it.
+- After `create_key_async`, *Locate* the name. It gives the key as soon as it has the
+  answer, so it needs no function.
+- After `renew_certificate_async`, call it again: it finds the new certificate.
+
+In the other languages a task that makes a key or a certificate, if it
+is cancelled, waits for the request under way and tells it. For the same here, do the task in one of its
 own, `tokio::spawn`, and give the limit of time to the wait for its
 `JoinHandle`, by reference: the task goes on to its end, and its handle still
 has the answer. The timeouts of the client limit each request.
@@ -1157,10 +1197,12 @@ each new version in force in the guards it gives
 | `store.guard(mode)` | A `Guard` that applies every policy of the store at once. The first one reads them all, and fails with `StoreError::Unavailable(why)` or `StoreError::Invalid(error)` if one cannot be had or put in force: a program does not start with part of its policies; the next ones get the policies in force. Each guard has its own mode, and is kept up to date while the program holds it or a clone of it: ask once, then clone. `set_policy` on a store's guard holds until the store's next change. |
 | `store.policies()` | Every policy the store holds, deprecated ones too: `StoredPolicy`, with `policy` (`name()`, `serial()`, `deprecated()`) and `fingerprint`. |
 | `store.refresh()` | Reads the source again, and returns the `Change`s: what changed, not what did not. |
-| `store.on_change(function)` | Calls `function` with every `Change`: `policy`, `kind` and `message`. The kinds: `Applied` (a new version in force), `Invalid` (a version not put in force; the previous one stays; or, with `policy` empty, a file of the folder whose policy cannot be known), `Deprecated` (a new version says `deprecated: true`, and the policy is no longer applied), `Withdrawn` (a central server no longer gives the policy; from a folder, a file removed is `Invalid` and the policy stays), `Kept` (the server no longer gives it, and it stays in force: with signatures, or because the others do not go together without it), `Unavailable` and `Available` (the source cannot be read, and can again). On the thread that read the policy (the store's, or the program's in `refresh` and in the first `guard` of a policy), with no lock of the store held; when the program refreshes while the thread does, the two may tell in either order. A function that panics is logged at `error`, `a listener of changes failed; the store goes on`. |
+| `store.on_change(function)` | Calls `function` with every `Change`: `policy`, `kind` and `message`. The kinds: `Applied` (a new version in force), `Invalid` (a version not put in force; the previous one stays; or, with `policy` empty, a file of the folder whose policy cannot be known), `Deprecated` (a new version says `deprecated: true`, and the policy is no longer applied), `Withdrawn` (a central server no longer gives the policy; from a folder, a file removed is `Invalid` and the policy stays), `Kept` (the server no longer gives it, and it stays in force: with signatures, or because the others do not go together without it), `Unavailable` and `Available` (the source cannot be read, and can again). On the thread that read the policy (the store's, or the program's in `refresh` and in the first `guard` of a policy), with no lock of the store held; when the program refreshes while the thread does, the two may tell in either order. A function that panics is logged at `error`, `a listener of changes failed; the store goes on`. `store.clear_listener()` takes it away. |
 
-Dropping the store stops its thread, once a refresh in progress ends; its
-guards keep the policy they have. The client `Source::kmip` makes must not
+`store.close()` stops its thread, once a refresh in progress ends; its guards keep
+the policy they have. A listener of the store may close it: nothing is waited for
+there. A store that is dropped goes on while one of its guards, a clone of it or
+its hook is in use, and ends with the last of them. The client `Source::kmip` makes must not
 have the store's guards as its hook.
 What the store does is logged under `kmipkit::agility` too: versions
 applied and policies available again at `info`, invalid versions,
@@ -2068,8 +2110,8 @@ the store: "orders" Withdrawn: no longer given; no longer applied
 given: ["payments"]
 ```
 
-The store's connection to the server is not waited for when the store is
-dropped: from then on it refuses what the server sends, and the server
+The store's connection to the server is not waited for when the store is closed,
+or dropped with no guard of it in use: from then on it refuses what the server sends, and the server
 closes it at its next question.
 
 ## Whether a KMS can make the keys
@@ -2175,20 +2217,20 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-What it prints against Cosmian KMS 5.30.0:
+What it prints against Cosmian KMS 5.31.0:
 
 ```text
-next-dek: yes, verified on Cosmian KMS 5.30.0 over KMIP 2.1
-next-legacy: no, Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+next-dek: yes, verified on Cosmian KMS 5.31.0 over KMIP 2.1
+next-legacy: no, Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
 next-signing: no, KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
 kmipkit  connection 2
-  main: Cosmian KMS 5.30.0, KMIP 2.1, compared with Cosmian KMS 5.30.0
-    next-dek      yes      verified on Cosmian KMS 5.30.0 over KMIP 2.1
-    next-legacy   no       Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+  main: Cosmian KMS 5.31.0, KMIP 2.1, compared with Cosmian KMS 5.31.0
+    next-dek      yes      verified on Cosmian KMS 5.31.0 over KMIP 2.1
+    next-legacy   no       Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
     next-signing  no       KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
-  backup: Cosmian KMS 5.30.0, KMIP 2.1, compared with Cosmian KMS 5.30.0
-    next-dek      yes      verified on Cosmian KMS 5.30.0 over KMIP 2.1
-    next-legacy   no       Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+  backup: Cosmian KMS 5.31.0, KMIP 2.1, compared with Cosmian KMS 5.31.0
+    next-dek      yes      verified on Cosmian KMS 5.31.0 over KMIP 2.1
+    next-legacy   no       Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
     next-signing  no       KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
 trouble: true
 in force: ["payments"]

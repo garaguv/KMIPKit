@@ -27,6 +27,8 @@ the item, and changing the item does not change the copy.
 from __future__ import annotations
 
 import builtins
+import math
+import os
 import threading
 import weakref
 from collections.abc import Callable, Iterator, Sequence
@@ -46,7 +48,8 @@ from ctypes import (
     string_at,
 )
 from dataclasses import dataclass, field
-from typing import Any, NoReturn
+from datetime import datetime
+from typing import Any, NamedTuple, NoReturn
 
 from . import _ffi, _library
 from ._life import received, taken
@@ -65,7 +68,7 @@ def _whole(kind: int, tag: int, value: str) -> Any:
     if not isinstance(value, str) or "\0" not in value:
         return None
     text = value.encode("utf-8")
-    return _library.lib_since("1.4.0").kmip_item_text_of(_tag(tag), kind, text, len(text))
+    return _library.lib().kmip_item_text_of(_tag(tag), kind, text, len(text))
 
 
 def _text(value: str, what: str = "a text of KMIP") -> bytes:
@@ -149,8 +152,8 @@ class Naming:
             namespace.
         strict_reading: Whether reading accepts only the forms the KMIP
             Profiles define, instead of also a name that differs from KMIP's
-            only in underscores and a hexadecimal number with fewer digits
-            than its width.
+            only in underscores or in upper and lower case and a hexadecimal
+            number with fewer digits than its width.
     """
 
     vendors: Sequence[str] = field(default_factory=tuple)
@@ -200,6 +203,29 @@ def _sizeof(structure: Any) -> int:
     from ctypes import sizeof
 
     return sizeof(structure)
+
+
+class VendorAttributeName(NamedTuple):
+    """The name of a vendor attribute: its *Vendor Identification* and its
+    *Attribute Name*. A pair of texts is one too, `("example", "tier")`; the
+    names of a product are constants of it
+    (`Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`)."""
+
+    vendor_identification: str
+    attribute_name: str
+
+
+def _vendor_name(name: tuple[str, str]) -> tuple[str, str]:
+    if (
+        not isinstance(name, tuple)
+        or len(name) != 2
+        or not all(isinstance(each, str) for each in name)
+    ):
+        raise TypeError(
+            "the name of a vendor attribute is a pair of texts, the Vendor Identification and "
+            "the Attribute Name"
+        )
+    return name
 
 
 class Item:
@@ -380,6 +406,71 @@ class Item:
         )
 
     @classmethod
+    def attribute_reference(cls, attribute: int | tuple[str, str]) -> Item:
+        """An *Attribute Reference* to an attribute, by its tag (`Tag.STATE`), of
+        KMIP or of a vendor, or, for a vendor attribute, by its name, the pair
+        `("example", "tier")`: what *Adjust Attribute* and *Delete Attribute*
+        take. From 1.5.0 on."""
+        if isinstance(attribute, tuple):
+            vendor, name = _vendor_name(attribute)
+            return cls.structure(
+                Tag.ATTRIBUTE_REFERENCE,
+                cls.text(Tag.VENDOR_IDENTIFICATION, vendor),
+                cls.text(Tag.ATTRIBUTE_NAME, name),
+            )
+        made = _lib().kmip_item_attribute_reference(_tag(attribute))
+        if not made:
+            raise ValueError(f"{attribute:#08x} is not a tag")
+        return cls._own(made, "Attribute Reference")
+
+    @classmethod
+    def vendor_attribute(
+        cls,
+        name: tuple[str, str],
+        value: str | int | bool | datetime | builtins.bytes | bytearray | memoryview | Item,
+    ) -> Item:
+        """A vendor attribute, by its name and its value: the item that
+        *Add Attribute*, *Set Attribute* and *Modify Attribute* take.
+
+            Item.vendor_attribute(("example", "tier"), "gold")
+
+        The value is a text, an `int` (an Integer: 32 bits), a `bool`, a
+        `datetime` with its time zone (a Date Time, of whole seconds), bytes,
+        or, for any other type, an item with the tag `Tag.ATTRIBUTE_VALUE`:
+        `Item.long_integer(Tag.ATTRIBUTE_VALUE, 2**40)`."""
+        tag = Tag.ATTRIBUTE_VALUE
+        vendor, attribute = _vendor_name(name)
+        if isinstance(value, Item):
+            if value.tag != tag:
+                raise ValueError(
+                    "an item that is the value of a vendor attribute has the tag "
+                    "Tag.ATTRIBUTE_VALUE"
+                )
+        elif isinstance(value, str):
+            value = cls.text(tag, value)
+        elif isinstance(value, bool):
+            value = cls.boolean(tag, value)
+        elif isinstance(value, int):
+            value = cls.integer(tag, value)
+        elif isinstance(value, datetime):
+            if value.tzinfo is None:
+                raise ValueError("a datetime needs a time zone: datetime.now(timezone.utc)")
+            value = cls.date_time(tag, math.floor(value.timestamp()))
+        elif isinstance(value, (builtins.bytes, bytearray, memoryview)):
+            value = cls.bytes(tag, value)
+        else:
+            raise TypeError(
+                "the value of a vendor attribute is a str, an int, a bool, a datetime, bytes "
+                f"or an Item, not {type(value).__name__}"
+            )
+        return cls.structure(
+            Tag.ATTRIBUTE,
+            cls.text(Tag.VENDOR_IDENTIFICATION, vendor),
+            cls.text(Tag.ATTRIBUTE_NAME, attribute),
+            value,
+        )
+
+    @classmethod
     def link(cls, link_type: int, linked_object: str, version: int) -> Item:
         """A link to the object `linked_object` as an attribute of KMIP
         `version`: a *Link* of type `link_type` (`LinkType`) in 2.0 and 2.1,
@@ -445,8 +536,7 @@ class Item:
         nesting (at most 128): what is beyond either raises `KmipError`, as
         anything else that cannot be read. With one of them set, the other,
         or 0, is 16 MiB or 64 levels. With none: TTLV of any size and JSON
-        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on:
-        with an older kmipkit_c, setting one raises `NotImplementedError`."""
+        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on."""
         encoding = number(encoding, c_uint32, "the encoding")
         limits = None
         if max_message_size is not None or max_depth is not None:
@@ -638,9 +728,8 @@ class Item:
 
         With `naming`, the items and values of the products in its `vendors`
         are written by their names instead of their numbers; nothing else of
-        it is looked at. From 1.4.0 on: with an older kmipkit_c it raises
-        `NotImplementedError`. A product the library does not know raises
-        `ValueError`."""
+        it is looked at. From 1.4.0 on. A product the library does not know
+        raises `ValueError`."""
         if naming is None:
             with self._lock:
                 return _take_string(_lib().kmip_item_describe(self._handle)) or ""
@@ -648,7 +737,7 @@ class Item:
         names = naming._c(keep)
         with self._lock:
             described = _take_string(
-                _library.lib_since("1.4.0").kmip_item_describe_naming(self._handle, byref(names))
+                _library.lib().kmip_item_describe_naming(self._handle, byref(names))
             )
         if described is None:
             raise ValueError("Naming.vendors: the library knows no product called so")
@@ -819,7 +908,7 @@ def status_name(status: int) -> str | None:
 
 
 def library_version() -> str:
-    """The version of the C library (`"1.4.0"`), for information: which release
+    """The version of the C library (`"1.5.0"`), for information: which release
     of `kmipkit_c` was loaded. Whether the package can use it is
     `abi_version()`."""
     return bytes(_lib().kmip_library_version()).decode("utf-8")
@@ -835,15 +924,61 @@ def library_path() -> str:
 def openssl_version() -> str:
     """The OpenSSL the C library runs with, as OpenSSL names itself
     (`"OpenSSL 3.5.4 30 Sep 2025"`): whether a vulnerability of OpenSSL
-    reaches the program is a question of this version. Raises
-    `NotImplementedError` with a library older than kmipkit_c 1.1.0, which
-    does not say."""
-    if not _library.has_openssl_version():
-        raise NotImplementedError(
-            "the KMIPKit library is older than kmipkit_c 1.1.0 and does not say which "
-            "OpenSSL it runs with"
-        )
+    reaches the program is a question of this version."""
     return bytes(_lib().kmip_openssl_version()).decode("utf-8")
+
+
+@dataclass(frozen=True)
+class FipsState:
+    """Whether OpenSSL's FIPS module is in use by the library, and which
+    (`fips_state()`): facts that OpenSSL gives. It does not say that the
+    program complies with FIPS 140, which no program can know of itself: a
+    certificate is of one version of a module, on the platforms it was tested
+    on (docs/fips.md).
+
+    Attributes:
+        in_use: Whether what the library asks of OpenSSL goes to the FIPS
+            module: both `fips_by_default` and `provider_loaded`.
+        openssl_version: The OpenSSL that this is about (`openssl_version()`).
+            Its version is not that of the module.
+        fips_by_default: Whether the default properties of OpenSSL ask for
+            `fips=yes`.
+        provider_loaded: Whether a provider with the name `fips` is loaded
+            and active.
+        provider_name: The name that provider gives itself (`"OpenSSL FIPS
+            Provider"`). None if it is not loaded, or does not say.
+        provider_version: The version that provider gives itself (`"3.5.9"`),
+            the one to look for in a certificate. None if it is not loaded,
+            or does not say.
+    """
+
+    in_use: bool
+    openssl_version: str
+    fips_by_default: bool
+    provider_loaded: bool
+    provider_name: str | None
+    provider_version: str | None
+
+
+def fips_state() -> FipsState:
+    """Whether OpenSSL's FIPS module is in use by the C library, and which: to
+    write it in a log when a program starts, to refuse to start without it, or
+    to show it to an auditor. It is about the OpenSSL of the library, not that
+    of the `ssl` module of Python, and it is read each time. From 1.5.0 on."""
+    library = _library.lib()
+    by_default, loaded = c_bool(), c_bool()
+    name, version = c_void_p(), c_void_p()
+    in_use = library.kmip_copy_fips_state(
+        byref(by_default), byref(loaded), byref(name), byref(version)
+    )
+    return FipsState(
+        in_use=bool(in_use),
+        openssl_version=openssl_version(),
+        fips_by_default=by_default.value,
+        provider_loaded=loaded.value,
+        provider_name=_take_string(name.value),
+        provider_version=_take_string(version.value),
+    )
 
 
 def abi_version() -> int:
@@ -859,6 +994,40 @@ def vendor_product(name: str) -> str | None:
     (`"Cosmian KMS"` for `"cosmian"`), or None."""
     found = _lib().kmip_vendor_product(_text(name))
     return None if found is None else bytes(found).decode("utf-8")
+
+
+def load_vendor(path: str | os.PathLike[str]) -> str:
+    """Loads what a vendor's product adds to KMIP from the file at `path`, a
+    `vendor.yaml` (vendors/README.md in the repository), for the rest of the
+    program: for a product the library does not have. Gives the name of the
+    product, which from then on goes wherever the library takes one
+    (`Vendor`, `Naming.vendors`, `vendor_tag`).
+
+    The same table loaded again is the one loaded first. The file is refused
+    with `InvalidArgument`, whose message says the line and the key, if it is
+    not in the format, if it uses a number or a name KMIP does not leave to
+    vendors, if it says something else than the table the library has of that
+    product, or once the program has loaded 256. Its `attributes` are checked
+    and not kept: a vendor attribute is asked for with its two texts. Safe
+    from any thread. From 1.5.0 on."""
+    if not isinstance(path, (str, os.PathLike)):
+        raise TypeError(f"path is a str or a path, not {type(path).__name__}")
+    return _loaded_vendor("kmip_vendor_load_file", _text(os.fspath(path)))
+
+
+def load_vendor_text(text: str) -> str:
+    """Loads what a vendor's product adds to KMIP from the text of a
+    `vendor.yaml`, as `load_vendor` does from a file. From 1.5.0 on."""
+    return _loaded_vendor("kmip_vendor_load_text", _text(text))
+
+
+def _loaded_vendor(function: str, given: bytes) -> str:
+    product = c_void_p()
+    error = c_void_p()
+    load = getattr(_lib(), function)
+    check(load(given, byref(product), byref(error)), error)
+    assert product.value is not None
+    return string_at(product.value).decode("utf-8")
 
 
 def vendor_products() -> list[str]:
@@ -936,8 +1105,8 @@ def _vendor_entries(found: list[Any]) -> list[VendorEntry]:
 
 def vendor_tags(product: str) -> list[VendorEntry]:
     """Every tag a vendor's product adds to KMIP; empty if the product is not
-    known. From 1.4.0 on: `NotImplementedError` with an older kmipkit_c."""
-    c = _library.lib_since("1.4.0")
+    known. From 1.4.0 on."""
+    c = _library.lib()
     of = _text(product)
     return _vendor_entries(
         [c.kmip_vendor_tag_at(of, index) for index in range(c.kmip_vendor_tag_count(of))]
@@ -946,9 +1115,8 @@ def vendor_tags(product: str) -> list[VendorEntry]:
 
 def vendor_values(product: str) -> list[VendorEntry]:
     """Every value a vendor's product adds to the enumerations of KMIP; empty
-    if the product is not known. From 1.4.0 on: `NotImplementedError` with an
-    older kmipkit_c."""
-    c = _library.lib_since("1.4.0")
+    if the product is not known. From 1.4.0 on."""
+    c = _library.lib()
     of = _text(product)
     return _vendor_entries(
         [c.kmip_vendor_value_at(of, index) for index in range(c.kmip_vendor_value_count(of))]
@@ -972,9 +1140,12 @@ def vendor_value(product: str, tag: int, name: str) -> int:
 __all__ = [
     "Item",
     "Naming",
+    "VendorAttributeName",
     "VendorEntry",
     "abi_version",
     "library_version",
+    "load_vendor",
+    "load_vendor_text",
     "mask_describe",
     "status_name",
     "tag_in_version",
@@ -1002,7 +1173,7 @@ def decode_memory(
     error = c_void_p()
     with received(_lib().kmip_item_free) as out:
         if limits is not None:
-            status = _library.lib_since("1.4.0").kmip_item_decode_with(
+            status = _library.lib().kmip_item_decode_with(
                 encoding,
                 given,
                 length,

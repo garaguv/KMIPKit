@@ -71,14 +71,20 @@ void checks_connection(session* raw) {
             "Query (Server Information), offering TLS 1.3 and the key exchange group "
             "X25519MLKEM768 only",
             tls_1_3_x25519mlkem768);
+    } else {
+        s.not_run(
+            AREA, "TLS 1.3 with X25519MLKEM768", "the hybrid post-quantum group alone",
+            "Query (Server Information), offering TLS 1.3 and the key exchange group "
+            "X25519MLKEM768 only",
+            "the OpenSSL of this program is older than 3.5");
     }
     const char* address = ipv6_address();
+    const std::string row = "IPv6", variant = "an IPv6 address of the server",
+                      sent = "Query (Server Information) at an IPv6 address of the server "
+                             "(--ipv6-host, or one --host has)";
     if (address == nullptr) {
+        s.not_run(AREA, row, variant, sent, "needs --ipv6-host");
         return;
     }
-    s.check(
-        AREA, "IPv6", "an IPv6 address of the server",
-        "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host "
-        "has)",
-        [&](Session& x) { ipv6(x, address); });
+    s.check(AREA, row, variant, sent, [&](Session& x) { ipv6(x, address); });
 }

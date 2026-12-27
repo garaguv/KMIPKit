@@ -13,6 +13,7 @@ import {
   CryptographicAlgorithm,
   cryptographicParameters,
   CryptographicUsageMask,
+  EncryptRequest,
   Pool,
 } from 'kmipkit';
 
@@ -25,14 +26,19 @@ const MESSAGES = 10;
 async function work(pool: Pool, key: string, number: number): Promise<void> {
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
   });
   for (let message = 0; message < MESSAGES; message += 1) {
-    // Waits here if the three connections are in use, without blocking the
-    // event loop. `use` gives the connection back when its function ends.
-    await pool.use((client) =>
-      client.encrypt(key, Buffer.from(`message ${String(message)} of ${String(number)}`), {
+    // The pool takes a connection for one request and has it back at the end:
+    // `use` is for several in a row. Waits here if the three connections are in
+    // use, without blocking the event loop.
+    await pool.send(
+      new EncryptRequest({
+        uniqueIdentifier: key,
         cryptographicParameters: gcm,
+        data: Buffer.from(`message ${String(message)} of ${String(number)}`),
       }),
     );
   }

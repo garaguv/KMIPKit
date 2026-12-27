@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.RequestHook;
@@ -102,21 +103,18 @@ class CertificatesTest {
             assertEquals(cbom, keys.cbom(made));
             assertEquals(keys.cbom(), keys.cbom(new CertificateInventory(List.of(), true)));
         }
-        assertThrows(UnsupportedOperationException.class, () -> Native.require130(name -> Optional.empty(), "this"));
-        assertThrows(UnsupportedOperationException.class, () -> Native.requireInventory(name -> Optional.empty()));
-        assertThrows(UnsupportedOperationException.class, () -> Native.requireRecipe(name -> Optional.empty()));
     }
 
     @Test
     void theSameKeyAndANewOne() throws Exception {
         try (Client client = connect(TestServer.get().certificates(), null)) {
-            String old = named(client, "web").uniqueIdentifier();
+            Id old = named(client, "web").uniqueIdentifier();
             Renewed renewed = Certificates.renew(client, old);
             assertEquals(List.of(), renewed.problems());
             assertEquals(List.of("web"), renewed.created().names());
             assertEquals(old, renewed.replaced().uniqueIdentifier());
             assertEquals(State.ACTIVE, renewed.replaced().state());
-            String id = renewed.created().uniqueIdentifier();
+            Id id = renewed.created().uniqueIdentifier();
             assertEquals(id, renewed.replaced().replacedBy());
             assertEquals(id, Certificates.renew(client, old).created().uniqueIdentifier());
 
@@ -127,7 +125,7 @@ class CertificatesTest {
                 .attributes(List.of(Item.text(Tag.CERTIFICATE_SUBJECT_CN, "web.example.com")));
             Renewed wrong = Certificates.renew(client, id, other);
             assertEquals(RotationProblem.Kind.NOT_AS_REPLACED, wrong.problems().get(0).kind());
-            assertEquals(key, wrong.created().publicKey());
+            assertEquals(Id.of(key), wrong.created().publicKey());
             assertEquals(List.of("web" + Certificates.RENEWING_SUFFIX), wrong.created().names());
             assertEquals(List.of("web"), wrong.replaced().names());
 
@@ -144,10 +142,10 @@ class CertificatesTest {
     @Test
     void whatCannotBeRenewed() throws Exception {
         try (Client client = connect(TestServer.get().certificates(), null)) {
-            String broken = named(client, "broken").uniqueIdentifier();
+            Id broken = named(client, "broken").uniqueIdentifier();
             AgilityException why = assertThrows(AgilityException.class, () -> Certificates.renew(client, broken));
             assertEquals(AgilityException.NOT_KNOWN, why.status());
-            String web = named(client, "web").uniqueIdentifier();
+            Id web = named(client, "web").uniqueIdentifier();
             byte[] request = "not one".getBytes(StandardCharsets.US_ASCII);
             why = assertThrows(AgilityException.class,
                 () -> Certificates.renew(client, web, new RenewOptions().certificateRequest(request)));
@@ -170,7 +168,7 @@ class CertificatesTest {
             made[0] = message.find(Tag.OPERATION).enumerationValue() == Operation.RE_CERTIFY;
             return Verdict.send();
         })) {
-            String old = named(client, "web").uniqueIdentifier();
+            Id old = named(client, "web").uniqueIdentifier();
             Renewed renewed = Certificates.renew(client, old);
             assertTrue(renewed.problems().stream().anyMatch(it -> it.kind() == RotationProblem.Kind.UNREAD));
             made[0] = false;

@@ -19,8 +19,7 @@ namespace KmipKit;
 /// <para>What needs the key itself fails with <see cref="CryptographicException"/>: exporting it, and
 /// <c>CopyWithPrivateKey</c>, so <c>SslStream</c> cannot use it. docs/csharp/platform-keys.md says what works and what
 /// to use then. What the KMS or the connection refuses is a <see cref="KmipException"/>.</para>
-/// <para>Many threads use one at once. Disposing of it leaves the pool open. It throws
-/// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.</para>
+/// <para>Many threads use one at once. Disposing of it leaves the pool open.</para>
 /// </remarks>
 public sealed class KmipECDsa : ECDsa
 {
@@ -45,7 +44,7 @@ public sealed class KmipECDsa : ECDsa
     /// <param name="pool">Where each signature takes a client.</param>
     /// <param name="privateKey">The <em>Unique Identifier</em> of the private key.</param>
     /// <param name="publicKey">The <em>Unique Identifier</em> of its public key.</param>
-    public static KmipECDsa Read(Pool pool, string privateKey, string publicKey)
+    public static KmipECDsa Read(Pool pool, Id privateKey, Id publicKey)
     {
         SigningKey key = SigningKey.Read(pool, privateKey, publicKey);
         ECDsa read = ECDsa.Create();
@@ -62,7 +61,7 @@ public sealed class KmipECDsa : ECDsa
     }
 
     /// <summary>The <em>Unique Identifier</em> of the private key, as <see cref="Read"/> was given it.</summary>
-    public string PrivateKeyId => _key.PrivateKey;
+    public Id PrivateKeyId => _key.PrivateKey;
 
     /// <summary>The pair, for what asks the KMS: not once it is disposed of.</summary>
     private SigningKey Key

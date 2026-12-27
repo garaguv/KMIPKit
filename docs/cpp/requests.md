@@ -44,8 +44,8 @@ auto by_index = kmipkit::Id::at_index(0);
 
 An identifier that is missing cannot be written in a shortcut, and is never
 taken for the placeholder, which is said with `Id::placeholder()`; an empty text
-is sent as it is, and the server says that there is no such object. In a request
-written with its fields, a field that needs an `Id` and has an empty one
+(`Id::of("")`) is sent as it is, and the server says that there is no such object. In
+a request written with its fields, a field that needs an `Id` and has none
 (`Id{}`) is refused before it is sent.
 
 `Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the
@@ -53,7 +53,7 @@ object that has that *Name*, and a reference.
 
 In the same way, the data of a cryptographic operation in a batch can be what
 an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or
-`OperationData::output_of(index)` for the nth data of the batch. The shortcuts
+`OperationData::output_of(index)` for the nth data of the batch, counting from 0; a negative number counts back. The shortcuts
 `encrypt` and `decrypt` take one in place of the bytes, and from 1.3.0 on
 `sign`, `signature_verify`, `mac` and `mac_verify` too. To keep that
 output on the server too, mark the earlier request ephemeral
@@ -82,7 +82,7 @@ Typed fluent builders (`name`, `object_group`, `object_type`, `state`,
 `cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`,
 `sensitive`, `always_sensitive`, `extractable`, `never_extractable`,
 `activation_date`, `deactivation_date`, `process_start_date`,
-`protect_stop_date`, `lease_time`, `link`, `custom`) and low-level TTLV helpers
+`protect_stop_date`, `lease_time`, `link`, `vendor_attribute`) and low-level TTLV helpers
 (`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`,
 `add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`,
 `add_item`) cover every KMIP attribute.
@@ -141,7 +141,7 @@ auto item = kmipkit::Item::structure(
 Use `kmipkit::Structures` helpers for common KMIP objects (`key_block`,
 `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`,
 `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`,
-`custom_attribute_reference`, `unique_identifier`, `username_password_credential`,
+`vendor_attribute`, `unique_identifier`, `username_password_credential`,
 `key_wrapping_specification`, `cryptographic_domain_parameters`) and `kmipkit::CryptographicParameters` for
 cipher/hash/padding parameters. Those with an identifier inside (`link`,
 `unique_identifier`, `key_wrapping_specification`) take the KMIP version to
@@ -240,9 +240,6 @@ What to know of them
   does not know is its number. A field the structure has no place for, a
   required one that is absent or one repeated where it cannot be is an
   `InvalidArgumentError` that names it, and the item can still be read by tag.
-  One exception: an empty byte string of a `CryptographicParameters` (`p_source`,
-  `context_string`, `input_key_material`, `random`) is one that is absent, read
-  and written. The item has it.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read
@@ -265,8 +262,6 @@ What to know of them
 - **Keys and passwords are a `Secret`**, erased when it is destroyed;
   `wipe()` erases those of a structure before
   ([secrets](safety.md#secrets)).
-- They need `kmipkit_c` 1.4.0 or later: with an older one, `to_item` and
-  `from_item` throw `LibraryError`.
 
 ### The key inside an object
 
@@ -281,7 +276,8 @@ has no key in bytes (a wrapped key, a certificate).
 (`kmipkit/version.hpp`) say how the specification calls a number,
 `tag_in_version(tag, version)` whether a version of KMIP has a tag, and
 `library_version()` and `abi_version()` which `kmipkit_c` is running, and
-`openssl_version()` (from 1.1.0 on) which OpenSSL it runs with.
+`openssl_version()` (from 1.1.0 on) which OpenSSL it runs with, and `fips_state()`
+(from 1.5.0 on) whether [its FIPS module is in use](diagnostics.md#whether-the-fips-module-is-in-use).
 
 ## More than the fields: a call
 
@@ -297,6 +293,57 @@ call.extensions.push_back(kmipkit::Item::text(kmipkit::Tag{0x54A001}, "ticket-47
 
 auto res = client.send(req, call);
 ```
+
+## A payload you write yourself
+
+`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```cpp
+kmipkit::Item answer = client.send_operation(
+    kmipkit::spec::to_raw(kmipkit::spec::Operation::Get),
+    {kmipkit::Item::text(kmipkit::Tag::UniqueIdentifier, key)});
+if (const kmipkit::Item* found = answer.child(kmipkit::Tag::SymmetricKey)) {
+    std::cout << found->describe() << '\n';
+}
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are an
+`ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation`
+does it without waiting, and `Batch::add_operation` in a batch, whose answer
+`BatchResults::get` gives.
+
+## A message already encoded
+
+`client.exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```cpp
+kmipkit::Item send_kept(kmipkit::Client& client, std::span<const std::uint8_t> kept) {
+    kmipkit::CallOptions call{};
+    call.exchange_timeout = std::chrono::seconds(10);
+    const kmipkit::Secret answer = client.exchange(kept, call);
+    return kmipkit::Item::decode(kmipkit::Encoding::Ttlv, answer.span());
+}
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an exception. What is of the connection holds: its
+limits of size, its time limits (`CallOptions::exchange_timeout` for this
+message), its encoding (a connection in JSON or XML translates the two), opening
+it again when it was lost, and the trace. A message that may have reached the
+server is never sent again. The [request hook](request-hook.md) is shown it, and
+lets it go or refuses it. `AsyncPool::exchange` does it without waiting.
 
 ## Payloads the library does not read
 

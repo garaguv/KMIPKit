@@ -63,7 +63,7 @@ interface Addon {
 export class LibraryError extends Error {
   override readonly name = 'LibraryError';
   /** Which of the two. */
-  readonly code: 'ERR_KMIP_LIBRARY' | 'ERR_KMIP_LIBRARY_TOO_OLD';
+  readonly code: 'ERR_KMIP_LIBRARY' | 'ERR_KMIP_LIBRARY_FEATURE';
 
   constructor(message: string, code: LibraryError['code'] = 'ERR_KMIP_LIBRARY') {
     super(message);
@@ -119,8 +119,8 @@ export interface Library<F> {
   readonly later: Waiting<F>;
   /** The file it was loaded from. */
   readonly path: string;
-  /** Whether it has what `needs` names: a feature, or a release. */
-  has(needs: string): boolean;
+  /** Whether it was built with a feature: `async`, `probe`. */
+  has(feature: string): boolean;
   /** The address of one of its functions, to give to C. */
   address(name: string): Pointer | null;
 }
@@ -138,8 +138,8 @@ export interface Wanted {
   readonly abi: number;
   /** Which functions of the addon are its own. */
   readonly owns: (name: string) => boolean;
-  /** Those it may lack, and what each needs. */
-  readonly optional: Readonly<Record<string, string>>;
+  /** Those of a feature it may be built without, and the feature. */
+  readonly optional?: Readonly<Record<string, string>>;
   /** How it is built, for the message of one that is not there. */
   readonly build: string;
 }
@@ -287,29 +287,24 @@ function bind<F>(wanted: Wanted, handle: Pointer, path: string): Library<F> {
   const now: Record<string, unknown> = {};
   const later: Record<string, unknown> = {};
   const missing = new Set<string>();
-  const old = (name: string, needs: string) => () => {
-    const lacks = needs.split(' ').find((each) => missing.has(each)) ?? needs;
+  const absent = (name: string, feature: string) => () => {
     throw new LibraryError(
-      /^\d/.test(lacks)
-        ? `the library ${wanted.name} is older than this: it needs ${lacks} or later (${name})`
-        : `the library ${wanted.name} was built without its feature ${lacks} (${name})`,
-      'ERR_KMIP_LIBRARY_TOO_OLD',
+      `the library ${wanted.name} was built without its feature ${feature} (${name})`,
+      'ERR_KMIP_LIBRARY_FEATURE',
     );
   };
   for (const [index, name] of bridge.functions().entries()) {
     if (!wanted.owns(name)) continue;
     const address = bridge.symbol(handle, name);
     if (address === null) {
-      const needs = wanted.optional[name];
-      if (needs === undefined) {
+      const feature = wanted.optional?.[name];
+      if (feature === undefined) {
         throw new LibraryError(
           `${path} has no function ${name}: it is not the library this package was generated for`,
         );
       }
-      // One that needs a feature and a release (`async 1.2.0`) does not say which of them is
-      // missing: those that need only one do.
-      if (!needs.includes(' ')) missing.add(needs);
-      now[name] = later[name] = old(name, needs);
+      missing.add(feature);
+      now[name] = later[name] = absent(name, feature);
       continue;
     }
     now[name] = (...given: unknown[]) => bridge.call(index, address, given);
@@ -319,7 +314,7 @@ function bind<F>(wanted: Wanted, handle: Pointer, path: string): Library<F> {
     now: now as F,
     later: later as Waiting<F>,
     path,
-    has: (needs) => !missing.has(needs),
+    has: (feature) => !missing.has(feature),
     address: (name) => bridge.symbol(handle, name),
   };
 }

@@ -8,7 +8,8 @@ What is measured, and the names, are on the
 Every client gives its trace function ([diagnostics](diagnostics.md)) an
 `Event` of kind `EventKind.CALL` when a call ends, and a pool one of kind
 `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has
-`operation` (`Create`, `Get`, `Batch`), `duration_us`, `error_kind` (a
+`operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded),
+`duration_us`, `error_kind` (a
 `Status`, None when it succeeded) and `result_reason` (the server's
 *Result Reason* as a text, `Item Not Found`, or None; that of a `KmipError` is
 a number, a `ResultReason`); a `POOL_WAITED` has `duration_us`. `Pool.in_use`
@@ -26,7 +27,8 @@ pip install "kmipkit[otel]"
 ```
 
 - `Telemetry()` uses the global meter and tracer providers;
-  `Telemetry(meter_provider, tracer_provider)` the ones given.
+  `Telemetry(meter_provider, tracer_provider)` the ones given. Its meter and
+  its tracer are named `kmipkit`, with the version of the library.
 - It is the trace function: `Options(trace=telemetry)`. To log the trace
   as well, call `telemetry(event)` from your own function.
 - `observe_pool(name, pool)` reports the connections of a `Pool` or an
@@ -36,7 +38,7 @@ pip install "kmipkit[otel]"
 The span of a call has as its parent the span that was current where the call
 was made. A `Client`, also one of a `Pool`, calls its trace in the thread of
 the call. An `AsyncPool` calls it in a thread of the library; from 1.4.0 on,
-and with `kmipkit_c` 1.4.0 or later, it runs there in a copy of the context
+it runs there in a copy of the context
 (`contextvars`) of the task that made the request. So the current span, and
 every other context variable, are those of the request, also in a trace of
 your own that calls `telemetry(event)`. The context is copied only if the pool

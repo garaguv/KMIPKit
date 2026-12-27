@@ -56,7 +56,7 @@ export const kmip_buffer = {
 } as const;
 
 export const kmip_error_values = {
-  size: 216,
+  size: 224,
   fields: {
     size: [0, 'z'],
     requested_identifier: [8, 'p'],
@@ -86,6 +86,7 @@ export const kmip_error_values = {
     profile_key: [200, 'p'],
     missing: [208, 'b'],
     unexpected: [209, 'b'],
+    setting: [216, 'p'],
   },
 } as const;
 
@@ -265,7 +266,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 448,
+  size: 504,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -323,6 +324,11 @@ export const kmip_options = {
     groups: [416, 'p'],
     credentials: [424, kmip_item_list],
     header_fields: [440, 'p'],
+    signature_algorithms: [448, 'p'],
+    crl_file: [456, 'p'],
+    version: [464, 'u'],
+    ca_files: [472, kmip_text_list],
+    crl_pem: [488, kmip_bytes],
   },
 } as const;
 
@@ -374,7 +380,7 @@ export const kmip_profile_identity = {
 } as const;
 
 export const kmip_transport = {
-  size: 88,
+  size: 112,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -387,6 +393,9 @@ export const kmip_transport = {
     limit_next_exchange: [64, 'p'],
     receive: [72, 'p'],
     reply: [80, 'p'],
+    tls_details: [88, 'p'],
+    max_message_size: [96, 'z'],
+    max_depth: [104, 'z'],
   },
 } as const;
 
@@ -407,7 +416,7 @@ export const kmip_vendor_entry = {
 } as const;
 
 export const kmip_call = {
-  size: 120,
+  size: 136,
   fields: {
     size: [0, 'z'],
     asynchronous: [8, 'u'],
@@ -428,11 +437,12 @@ export const kmip_call = {
     exchange_timeout_ms: [96, 'l'],
     client_correlation_value: [104, 'p'],
     header_fields: [112, 'p'],
+    message_extensions: [120, kmip_item_list],
   },
 } as const;
 
 export const kmip_async_transport = {
-  size: 64,
+  size: 80,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -442,6 +452,8 @@ export const kmip_async_transport = {
     tls_version: [40, 'p'],
     tls_cipher_suite: [48, 'p'],
     tls_group: [56, 'p'],
+    tls_details: [64, 'p'],
+    limit_next_exchange: [72, 'p'],
   },
 } as const;
 
@@ -1326,7 +1338,7 @@ export const kmip_activate_request = {
 } as const;
 
 export const kmip_activate_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1336,6 +1348,7 @@ export const kmip_activate_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1349,7 +1362,7 @@ export const kmip_add_attribute_request = {
 } as const;
 
 export const kmip_add_attribute_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1359,6 +1372,7 @@ export const kmip_add_attribute_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1374,7 +1388,7 @@ export const kmip_adjust_attribute_request = {
 } as const;
 
 export const kmip_adjust_attribute_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1384,6 +1398,7 @@ export const kmip_adjust_attribute_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1396,7 +1411,7 @@ export const kmip_archive_request = {
 } as const;
 
 export const kmip_archive_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1406,6 +1421,7 @@ export const kmip_archive_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1418,7 +1434,7 @@ export const kmip_cancel_request = {
 } as const;
 
 export const kmip_cancel_response = {
-  size: 120,
+  size: 136,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1429,6 +1445,7 @@ export const kmip_cancel_response = {
     raw_xml: [72, kmip_bytes],
     extensions: [88, kmip_item_list],
     unread_attributes: [104, kmip_item_list],
+    message_extensions: [120, kmip_item_list],
   },
 } as const;
 
@@ -1445,7 +1462,7 @@ export const kmip_certify_request = {
 } as const;
 
 export const kmip_certify_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1455,6 +1472,7 @@ export const kmip_certify_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1470,7 +1488,7 @@ export const kmip_check_request = {
 } as const;
 
 export const kmip_check_response = {
-  size: 136,
+  size: 152,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1483,6 +1501,7 @@ export const kmip_check_response = {
     raw_xml: [88, kmip_bytes],
     extensions: [104, kmip_item_list],
     unread_attributes: [120, kmip_item_list],
+    message_extensions: [136, kmip_item_list],
   },
 } as const;
 
@@ -1497,7 +1516,7 @@ export const kmip_create_request = {
 } as const;
 
 export const kmip_create_response = {
-  size: 120,
+  size: 136,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1508,6 +1527,7 @@ export const kmip_create_response = {
     raw_xml: [72, kmip_bytes],
     extensions: [88, kmip_item_list],
     unread_attributes: [104, kmip_item_list],
+    message_extensions: [120, kmip_item_list],
   },
 } as const;
 
@@ -1522,7 +1542,7 @@ export const kmip_create_credential_request = {
 } as const;
 
 export const kmip_create_credential_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1532,6 +1552,7 @@ export const kmip_create_credential_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1544,7 +1565,7 @@ export const kmip_create_group_request = {
 } as const;
 
 export const kmip_create_group_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1554,6 +1575,7 @@ export const kmip_create_group_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1572,7 +1594,7 @@ export const kmip_create_key_pair_request = {
 } as const;
 
 export const kmip_create_key_pair_response = {
-  size: 128,
+  size: 144,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1583,6 +1605,7 @@ export const kmip_create_key_pair_response = {
     raw_xml: [80, kmip_bytes],
     extensions: [96, kmip_item_list],
     unread_attributes: [112, kmip_item_list],
+    message_extensions: [128, kmip_item_list],
   },
 } as const;
 
@@ -1602,7 +1625,7 @@ export const kmip_create_split_key_request = {
 } as const;
 
 export const kmip_create_split_key_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1612,6 +1635,7 @@ export const kmip_create_split_key_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1624,7 +1648,7 @@ export const kmip_create_user_request = {
 } as const;
 
 export const kmip_create_user_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1634,6 +1658,7 @@ export const kmip_create_user_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1648,7 +1673,7 @@ export const kmip_deactivate_request = {
 } as const;
 
 export const kmip_deactivate_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1658,6 +1683,7 @@ export const kmip_deactivate_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1673,7 +1699,7 @@ export const kmip_decapsulate_request = {
 } as const;
 
 export const kmip_decapsulate_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1683,6 +1709,7 @@ export const kmip_decapsulate_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1703,7 +1730,7 @@ export const kmip_decrypt_request = {
 } as const;
 
 export const kmip_decrypt_response = {
-  size: 144,
+  size: 160,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1715,6 +1742,7 @@ export const kmip_decrypt_response = {
     raw_xml: [96, kmip_bytes],
     extensions: [112, kmip_item_list],
     unread_attributes: [128, kmip_item_list],
+    message_extensions: [144, kmip_item_list],
   },
 } as const;
 
@@ -1730,7 +1758,7 @@ export const kmip_delegated_login_request = {
 } as const;
 
 export const kmip_delegated_login_response = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1740,6 +1768,7 @@ export const kmip_delegated_login_response = {
     raw_xml: [56, kmip_bytes],
     extensions: [72, kmip_item_list],
     unread_attributes: [88, kmip_item_list],
+    message_extensions: [104, kmip_item_list],
   },
 } as const;
 
@@ -1754,7 +1783,7 @@ export const kmip_delete_attribute_request = {
 } as const;
 
 export const kmip_delete_attribute_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1764,6 +1793,7 @@ export const kmip_delete_attribute_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1780,7 +1810,7 @@ export const kmip_derive_key_request = {
 } as const;
 
 export const kmip_derive_key_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1790,6 +1820,7 @@ export const kmip_derive_key_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1802,7 +1833,7 @@ export const kmip_destroy_request = {
 } as const;
 
 export const kmip_destroy_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1812,6 +1843,7 @@ export const kmip_destroy_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1824,7 +1856,7 @@ export const kmip_discover_versions_request = {
 } as const;
 
 export const kmip_discover_versions_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1834,6 +1866,7 @@ export const kmip_discover_versions_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -1848,7 +1881,7 @@ export const kmip_encapsulate_request = {
 } as const;
 
 export const kmip_encapsulate_response = {
-  size: 128,
+  size: 144,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1859,6 +1892,7 @@ export const kmip_encapsulate_response = {
     raw_xml: [80, kmip_bytes],
     extensions: [96, kmip_item_list],
     unread_attributes: [112, kmip_item_list],
+    message_extensions: [128, kmip_item_list],
   },
 } as const;
 
@@ -1878,7 +1912,7 @@ export const kmip_encrypt_request = {
 } as const;
 
 export const kmip_encrypt_response = {
-  size: 176,
+  size: 192,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1892,6 +1926,7 @@ export const kmip_encrypt_response = {
     raw_xml: [128, kmip_bytes],
     extensions: [144, kmip_item_list],
     unread_attributes: [160, kmip_item_list],
+    message_extensions: [176, kmip_item_list],
   },
 } as const;
 
@@ -1908,7 +1943,7 @@ export const kmip_export_request = {
 } as const;
 
 export const kmip_export_response = {
-  size: 136,
+  size: 152,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1921,6 +1956,7 @@ export const kmip_export_response = {
     raw_xml: [88, kmip_bytes],
     extensions: [104, kmip_item_list],
     unread_attributes: [120, kmip_item_list],
+    message_extensions: [136, kmip_item_list],
   },
 } as const;
 
@@ -1937,7 +1973,7 @@ export const kmip_get_request = {
 } as const;
 
 export const kmip_get_response = {
-  size: 128,
+  size: 144,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1949,6 +1985,7 @@ export const kmip_get_response = {
     raw_xml: [80, kmip_bytes],
     extensions: [96, kmip_item_list],
     unread_attributes: [112, kmip_item_list],
+    message_extensions: [128, kmip_item_list],
   },
 } as const;
 
@@ -1961,7 +1998,7 @@ export const kmip_get_attribute_list_request = {
 } as const;
 
 export const kmip_get_attribute_list_response = {
-  size: 128,
+  size: 144,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1972,6 +2009,7 @@ export const kmip_get_attribute_list_response = {
     raw_xml: [80, kmip_bytes],
     extensions: [96, kmip_item_list],
     unread_attributes: [112, kmip_item_list],
+    message_extensions: [128, kmip_item_list],
   },
 } as const;
 
@@ -1985,7 +2023,7 @@ export const kmip_get_attributes_request = {
 } as const;
 
 export const kmip_get_attributes_response = {
-  size: 120,
+  size: 136,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -1996,6 +2034,7 @@ export const kmip_get_attributes_response = {
     raw_xml: [72, kmip_bytes],
     extensions: [88, kmip_item_list],
     unread_attributes: [104, kmip_item_list],
+    message_extensions: [120, kmip_item_list],
   },
 } as const;
 
@@ -2007,7 +2046,7 @@ export const kmip_get_constraints_request = {
 } as const;
 
 export const kmip_get_constraints_response = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2017,6 +2056,7 @@ export const kmip_get_constraints_response = {
     raw_xml: [56, kmip_bytes],
     extensions: [72, kmip_item_list],
     unread_attributes: [88, kmip_item_list],
+    message_extensions: [104, kmip_item_list],
   },
 } as const;
 
@@ -2030,7 +2070,7 @@ export const kmip_get_usage_allocation_request = {
 } as const;
 
 export const kmip_get_usage_allocation_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2040,6 +2080,7 @@ export const kmip_get_usage_allocation_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2056,7 +2097,7 @@ export const kmip_hash_request = {
 } as const;
 
 export const kmip_hash_response = {
-  size: 128,
+  size: 144,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2067,6 +2108,7 @@ export const kmip_hash_response = {
     raw_xml: [80, kmip_bytes],
     extensions: [96, kmip_item_list],
     unread_attributes: [112, kmip_item_list],
+    message_extensions: [128, kmip_item_list],
   },
 } as const;
 
@@ -2084,7 +2126,7 @@ export const kmip_import_request = {
 } as const;
 
 export const kmip_import_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2094,6 +2136,7 @@ export const kmip_import_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2107,7 +2150,7 @@ export const kmip_interop_request = {
 } as const;
 
 export const kmip_interop_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2116,6 +2159,7 @@ export const kmip_interop_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2132,7 +2176,7 @@ export const kmip_join_split_key_request = {
 } as const;
 
 export const kmip_join_split_key_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2142,6 +2186,7 @@ export const kmip_join_split_key_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2159,7 +2204,7 @@ export const kmip_locate_request = {
 } as const;
 
 export const kmip_locate_response = {
-  size: 120,
+  size: 136,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2170,6 +2215,7 @@ export const kmip_locate_response = {
     raw_xml: [72, kmip_bytes],
     extensions: [88, kmip_item_list],
     unread_attributes: [104, kmip_item_list],
+    message_extensions: [120, kmip_item_list],
   },
 } as const;
 
@@ -2182,7 +2228,7 @@ export const kmip_log_request = {
 } as const;
 
 export const kmip_log_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2191,6 +2237,7 @@ export const kmip_log_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2205,7 +2252,7 @@ export const kmip_login_request = {
 } as const;
 
 export const kmip_login_response = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2215,6 +2262,7 @@ export const kmip_login_response = {
     raw_xml: [56, kmip_bytes],
     extensions: [72, kmip_item_list],
     unread_attributes: [88, kmip_item_list],
+    message_extensions: [104, kmip_item_list],
   },
 } as const;
 
@@ -2227,7 +2275,7 @@ export const kmip_logout_request = {
 } as const;
 
 export const kmip_logout_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2236,6 +2284,7 @@ export const kmip_logout_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2253,7 +2302,7 @@ export const kmip_mac_request = {
 } as const;
 
 export const kmip_mac_response = {
-  size: 144,
+  size: 160,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2265,6 +2314,7 @@ export const kmip_mac_response = {
     raw_xml: [96, kmip_bytes],
     extensions: [112, kmip_item_list],
     unread_attributes: [128, kmip_item_list],
+    message_extensions: [144, kmip_item_list],
   },
 } as const;
 
@@ -2283,7 +2333,7 @@ export const kmip_mac_verify_request = {
 } as const;
 
 export const kmip_mac_verify_response = {
-  size: 136,
+  size: 152,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2295,6 +2345,7 @@ export const kmip_mac_verify_response = {
     raw_xml: [88, kmip_bytes],
     extensions: [104, kmip_item_list],
     unread_attributes: [120, kmip_item_list],
+    message_extensions: [136, kmip_item_list],
   },
 } as const;
 
@@ -2309,7 +2360,7 @@ export const kmip_modify_attribute_request = {
 } as const;
 
 export const kmip_modify_attribute_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2319,6 +2370,7 @@ export const kmip_modify_attribute_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2333,7 +2385,7 @@ export const kmip_notify_request = {
 } as const;
 
 export const kmip_notify_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2342,6 +2394,7 @@ export const kmip_notify_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2354,7 +2407,7 @@ export const kmip_obliterate_request = {
 } as const;
 
 export const kmip_obliterate_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2363,6 +2416,7 @@ export const kmip_obliterate_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2375,7 +2429,7 @@ export const kmip_obtain_lease_request = {
 } as const;
 
 export const kmip_obtain_lease_response = {
-  size: 128,
+  size: 144,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2387,6 +2441,7 @@ export const kmip_obtain_lease_response = {
     raw_xml: [80, kmip_bytes],
     extensions: [96, kmip_item_list],
     unread_attributes: [112, kmip_item_list],
+    message_extensions: [128, kmip_item_list],
   },
 } as const;
 
@@ -2398,7 +2453,7 @@ export const kmip_ping_request = {
 } as const;
 
 export const kmip_ping_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2407,6 +2462,7 @@ export const kmip_ping_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2422,7 +2478,7 @@ export const kmip_pkcs11_request = {
 } as const;
 
 export const kmip_pkcs11_response = {
-  size: 152,
+  size: 168,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2436,6 +2492,7 @@ export const kmip_pkcs11_response = {
     raw_xml: [104, kmip_bytes],
     extensions: [120, kmip_item_list],
     unread_attributes: [136, kmip_item_list],
+    message_extensions: [152, kmip_item_list],
   },
 } as const;
 
@@ -2448,7 +2505,7 @@ export const kmip_poll_request = {
 } as const;
 
 export const kmip_poll_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2458,6 +2515,7 @@ export const kmip_poll_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2470,7 +2528,7 @@ export const kmip_process_request = {
 } as const;
 
 export const kmip_process_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2480,6 +2538,7 @@ export const kmip_process_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2496,7 +2555,7 @@ export const kmip_put_request = {
 } as const;
 
 export const kmip_put_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2505,6 +2564,7 @@ export const kmip_put_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2518,7 +2578,7 @@ export const kmip_query_request = {
 } as const;
 
 export const kmip_query_response = {
-  size: 304,
+  size: 320,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2542,6 +2602,7 @@ export const kmip_query_response = {
     raw_xml: [256, kmip_bytes],
     extensions: [272, kmip_item_list],
     unread_attributes: [288, kmip_item_list],
+    message_extensions: [304, kmip_item_list],
   },
 } as const;
 
@@ -2555,7 +2616,7 @@ export const kmip_query_asynchronous_requests_request = {
 } as const;
 
 export const kmip_query_asynchronous_requests_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2565,6 +2626,7 @@ export const kmip_query_asynchronous_requests_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2583,7 +2645,7 @@ export const kmip_re_certify_request = {
 } as const;
 
 export const kmip_re_certify_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2593,6 +2655,7 @@ export const kmip_re_certify_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2608,7 +2671,7 @@ export const kmip_re_key_request = {
 } as const;
 
 export const kmip_re_key_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2618,6 +2681,7 @@ export const kmip_re_key_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2637,7 +2701,7 @@ export const kmip_re_key_key_pair_request = {
 } as const;
 
 export const kmip_re_key_key_pair_response = {
-  size: 128,
+  size: 144,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2648,6 +2712,7 @@ export const kmip_re_key_key_pair_response = {
     raw_xml: [80, kmip_bytes],
     extensions: [96, kmip_item_list],
     unread_attributes: [112, kmip_item_list],
+    message_extensions: [128, kmip_item_list],
   },
 } as const;
 
@@ -2661,7 +2726,7 @@ export const kmip_re_provision_request = {
 } as const;
 
 export const kmip_re_provision_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2671,6 +2736,7 @@ export const kmip_re_provision_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2683,7 +2749,7 @@ export const kmip_recover_request = {
 } as const;
 
 export const kmip_recover_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2693,6 +2759,7 @@ export const kmip_recover_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2708,7 +2775,7 @@ export const kmip_register_request = {
 } as const;
 
 export const kmip_register_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2718,6 +2785,7 @@ export const kmip_register_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2732,7 +2800,7 @@ export const kmip_revoke_request = {
 } as const;
 
 export const kmip_revoke_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2742,6 +2810,7 @@ export const kmip_revoke_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2754,7 +2823,7 @@ export const kmip_rng_retrieve_request = {
 } as const;
 
 export const kmip_rng_retrieve_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2764,6 +2833,7 @@ export const kmip_rng_retrieve_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2776,7 +2846,7 @@ export const kmip_rng_seed_request = {
 } as const;
 
 export const kmip_rng_seed_response = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2786,6 +2856,7 @@ export const kmip_rng_seed_response = {
     raw_xml: [56, kmip_bytes],
     extensions: [72, kmip_item_list],
     unread_attributes: [88, kmip_item_list],
+    message_extensions: [104, kmip_item_list],
   },
 } as const;
 
@@ -2799,7 +2870,7 @@ export const kmip_set_attribute_request = {
 } as const;
 
 export const kmip_set_attribute_response = {
-  size: 112,
+  size: 128,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2809,6 +2880,7 @@ export const kmip_set_attribute_response = {
     raw_xml: [64, kmip_bytes],
     extensions: [80, kmip_item_list],
     unread_attributes: [96, kmip_item_list],
+    message_extensions: [112, kmip_item_list],
   },
 } as const;
 
@@ -2821,7 +2893,7 @@ export const kmip_set_constraints_request = {
 } as const;
 
 export const kmip_set_constraints_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2830,6 +2902,7 @@ export const kmip_set_constraints_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2842,7 +2915,7 @@ export const kmip_set_defaults_request = {
 } as const;
 
 export const kmip_set_defaults_response = {
-  size: 96,
+  size: 112,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2851,6 +2924,7 @@ export const kmip_set_defaults_response = {
     raw_xml: [48, kmip_bytes],
     extensions: [64, kmip_item_list],
     unread_attributes: [80, kmip_item_list],
+    message_extensions: [96, kmip_item_list],
   },
 } as const;
 
@@ -2863,7 +2937,7 @@ export const kmip_set_endpoint_role_request = {
 } as const;
 
 export const kmip_set_endpoint_role_response = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2873,6 +2947,7 @@ export const kmip_set_endpoint_role_response = {
     raw_xml: [56, kmip_bytes],
     extensions: [72, kmip_item_list],
     unread_attributes: [88, kmip_item_list],
+    message_extensions: [104, kmip_item_list],
   },
 } as const;
 
@@ -2891,7 +2966,7 @@ export const kmip_sign_request = {
 } as const;
 
 export const kmip_sign_response = {
-  size: 144,
+  size: 160,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2903,6 +2978,7 @@ export const kmip_sign_response = {
     raw_xml: [96, kmip_bytes],
     extensions: [112, kmip_item_list],
     unread_attributes: [128, kmip_item_list],
+    message_extensions: [144, kmip_item_list],
   },
 } as const;
 
@@ -2922,7 +2998,7 @@ export const kmip_signature_verify_request = {
 } as const;
 
 export const kmip_signature_verify_response = {
-  size: 152,
+  size: 168,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2935,6 +3011,7 @@ export const kmip_signature_verify_response = {
     raw_xml: [104, kmip_bytes],
     extensions: [120, kmip_item_list],
     unread_attributes: [136, kmip_item_list],
+    message_extensions: [152, kmip_item_list],
   },
 } as const;
 
@@ -2949,7 +3026,7 @@ export const kmip_validate_request = {
 } as const;
 
 export const kmip_validate_response = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -2959,6 +3036,7 @@ export const kmip_validate_response = {
     raw_xml: [56, kmip_bytes],
     extensions: [72, kmip_item_list],
     unread_attributes: [88, kmip_item_list],
+    message_extensions: [104, kmip_item_list],
   },
 } as const;
 
@@ -2971,12 +3049,12 @@ export const kmip_handler = {
     on_notify: [24, 'p'],
     on_query: [32, 'p'],
     on_message: [40, 'p'],
-    on_message_extension: [48, 'p'],
+    on_message_extensions: [48, 'p'],
   },
 } as const;
 
 export const kmip_listener_options = {
-  size: 224,
+  size: 248,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3003,6 +3081,8 @@ export const kmip_listener_options = {
     cipher_suites: [200, 'p'],
     minimum_tls_version: [208, 'u'],
     message_timeout_ms: [216, 'l'],
+    ca_files: [224, kmip_text_list],
+    hand_over_unreadable: [240, 'b'],
   },
 } as const;
 
@@ -3138,6 +3218,7 @@ export interface Functions {
   kmip_error_correlation_value(error: Memory): ByValue;
   kmip_error_nothing_was_sent(error: Memory): boolean;
   kmip_error_is_connection_failure(error: Memory): boolean;
+  kmip_error_closed_here(error: Memory): boolean;
   kmip_error_is_not_in_version(error: Memory): boolean;
   kmip_error_unread_answer(error: Memory): ByValue;
   kmip_error_unread_answer_length(error: Memory): number;
@@ -3152,11 +3233,11 @@ export interface Functions {
   kmip_item_structure(tag: number): Pointer | null;
   kmip_item_integer(tag: number, value: number): Pointer | null;
   kmip_item_long_integer(tag: number, value: bigint): Pointer | null;
-  kmip_item_big_integer(tag: number, data: Memory, len: number): Pointer | null;
+  kmip_item_big_integer(tag: number, data: Memory, len: number | bigint): Pointer | null;
   kmip_item_enumeration(tag: number, value: number): Pointer | null;
   kmip_item_boolean(tag: number, value: boolean): Pointer | null;
   kmip_item_text(tag: number, text: Memory): Pointer | null;
-  kmip_item_bytes(tag: number, data: Memory, len: number): Pointer | null;
+  kmip_item_bytes(tag: number, data: Memory, len: number | bigint): Pointer | null;
   kmip_item_date_time(tag: number, seconds: bigint): Pointer | null;
   kmip_item_interval(tag: number, seconds: number): Pointer | null;
   kmip_item_date_time_extended(tag: number, microseconds: bigint): Pointer | null;
@@ -3165,17 +3246,17 @@ export interface Functions {
   kmip_item_mask(tag: number, bits: number): Pointer | null;
   kmip_item_reference(tag: number, text: Memory): Pointer | null;
   kmip_item_name_reference(tag: number, text: Memory): Pointer | null;
-  kmip_item_text_of(tag: number, itemType: number, text: Memory, len: number): Pointer | null;
+  kmip_item_text_of(tag: number, itemType: number, text: Memory, len: number | bigint): Pointer | null;
   kmip_item_add(parent: Memory, child: Memory): boolean;
   kmip_item_clone(item: Memory): Pointer | null;
   kmip_item_free(item: Memory): undefined;
   kmip_item_tag(item: Memory): number;
   kmip_item_type(item: Memory): number;
   kmip_item_count(item: Memory): number;
-  kmip_item_at(item: Memory, index: number): Pointer | null;
+  kmip_item_at(item: Memory, index: number | bigint): Pointer | null;
   kmip_item_child(item: Memory, tag: number): Pointer | null;
   kmip_item_find(item: Memory, tag: number): Pointer | null;
-  kmip_item_at_mut(item: Memory, index: number): Pointer | null;
+  kmip_item_at_mut(item: Memory, index: number | bigint): Pointer | null;
   kmip_item_find_mut(item: Memory, tag: number): Pointer | null;
   kmip_item_get_integer(item: Memory, out: Memory): boolean;
   kmip_item_get_long_integer(item: Memory, out: Memory): boolean;
@@ -3188,11 +3269,11 @@ export interface Functions {
   kmip_item_get_bytes(item: Memory): ByValue;
   kmip_item_describe(item: Memory): Pointer | null;
   kmip_item_encode(item: Memory, encodingNumber: number, out: Memory, error: Memory): number;
-  kmip_item_decode(encodingNumber: number, data: Memory, len: number, out: Memory, error: Memory): number;
+  kmip_item_decode(encodingNumber: number, data: Memory, len: number | bigint, out: Memory, error: Memory): number;
   kmip_item_encode_naming(item: Memory, encodingNumber: number, names: Memory, out: Memory, error: Memory): number;
-  kmip_message_length(header: Memory, len: number, maxMessageSize: number, out: Memory, error: Memory): number;
-  kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number, names: Memory, out: Memory, error: Memory): number;
-  kmip_item_decode_with(encodingNumber: number, data: Memory, len: number, names: Memory, maxMessageSize: number, maxDepth: number, out: Memory, error: Memory): number;
+  kmip_message_length(header: Memory, len: number | bigint, maxMessageSize: number | bigint, out: Memory, error: Memory): number;
+  kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, out: Memory, error: Memory): number;
+  kmip_item_decode_with(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, out: Memory, error: Memory): number;
   kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
   kmip_mask_describe(tag: number, bits: number): Pointer | null;
   kmip_tag_name(tag: number): Pointer | null;
@@ -3200,6 +3281,7 @@ export interface Functions {
   kmip_abi_version(): number;
   kmip_library_version(): Pointer | null;
   kmip_openssl_version(): Pointer | null;
+  kmip_copy_fips_state(fipsByDefault: Memory, providerLoaded: Memory, providerName: Memory, providerVersion: Memory): boolean;
   kmip_value_name(tag: number, value: number): Pointer | null;
   kmip_object_key_bytes(object: Memory, version: number, out: Memory, error: Memory): number;
   kmip_item_name(value: Memory): Pointer | null;
@@ -3212,12 +3294,12 @@ export interface Functions {
   kmip_item_object_type(object: Memory): number;
   kmip_item_cryptographic_domain_parameters(recommendedCurve: number, qlength: number): Pointer | null;
   kmip_item_cryptographic_parameters(parameters: Memory): Pointer | null;
-  kmip_item_key_block(keyFormatType: number, keyMaterial: Memory, len: number, cryptographicAlgorithm: number, cryptographicLength: number): Pointer | null;
+  kmip_item_key_block(keyFormatType: number, keyMaterial: Memory, len: number | bigint, cryptographicAlgorithm: number, cryptographicLength: number): Pointer | null;
   kmip_item_symmetric_key(keyBlock: Memory): Pointer | null;
   kmip_item_private_key(keyBlock: Memory): Pointer | null;
   kmip_item_public_key(keyBlock: Memory): Pointer | null;
   kmip_item_secret_data(secretDataType: number, keyBlock: Memory): Pointer | null;
-  kmip_item_certificate(certificateType: number, value: Memory, len: number): Pointer | null;
+  kmip_item_certificate(certificateType: number, value: Memory, len: number | bigint): Pointer | null;
   kmip_item_get_protocol_version(item: Memory, version: Memory): boolean;
   kmip_version_name(version: number): Pointer | null;
   kmip_item_cosmian_certificate_attributes(attributes: Memory): Pointer | null;
@@ -3233,28 +3315,28 @@ export interface Functions {
   kmip_attributes_add_enumeration(attributes: Memory, tag: number, value: number): boolean;
   kmip_attributes_add_boolean(attributes: Memory, tag: number, value: boolean): boolean;
   kmip_attributes_add_text(attributes: Memory, tag: number, text: Memory): boolean;
-  kmip_attributes_add_bytes(attributes: Memory, tag: number, data: Memory, len: number): boolean;
+  kmip_attributes_add_bytes(attributes: Memory, tag: number, data: Memory, len: number | bigint): boolean;
   kmip_attributes_add_date_time(attributes: Memory, tag: number, seconds: bigint): boolean;
   kmip_attributes_add_interval(attributes: Memory, tag: number, seconds: number): boolean;
   kmip_attributes_add_name(attributes: Memory, name: Memory, nameType: number): boolean;
   kmip_attributes_add_item(attributes: Memory, item: Memory): boolean;
   kmip_attributes_add_raw(attributes: Memory, item: Memory): boolean;
   kmip_attributes_count(attributes: Memory): number;
-  kmip_attributes_at(attributes: Memory, index: number): Pointer | null;
+  kmip_attributes_at(attributes: Memory, index: number | bigint): Pointer | null;
   kmip_attributes_get(attributes: Memory, tag: number): Pointer | null;
   kmip_attributes_copy_name(attributes: Memory): Pointer | null;
   kmip_verdict_refuse(verdict: Memory, reason: Memory, error: Memory): number;
-  kmip_verdict_fill(verdict: Memory, message: Memory, len: number, error: Memory): number;
+  kmip_verdict_fill(verdict: Memory, message: Memory, len: number | bigint, error: Memory): number;
   kmip_profile_check(product: Memory, version: Memory, error: Memory): number;
   kmip_profile_count(): number;
-  kmip_profile_at(index: number): Pointer | null;
+  kmip_profile_at(index: number | bigint): Pointer | null;
   kmip_profile_find(product: Memory, version: Memory, profileOut: Memory, error: Memory): number;
   kmip_profile_product(profile: Memory): Pointer | null;
   kmip_profile_name(profile: Memory): Pointer | null;
   kmip_profile_version(profile: Memory): Pointer | null;
   kmip_profile_vendor(profile: Memory): Pointer | null;
   kmip_profile_entry_count(profile: Memory): number;
-  kmip_profile_entry_at(profile: Memory, index: number): Pointer | null;
+  kmip_profile_entry_at(profile: Memory, index: number | bigint): Pointer | null;
   kmip_profile_source(profile: Memory): Pointer | null;
   kmip_profile_built_in(profile: Memory): boolean;
   kmip_profile_identifies(profile: Memory, identity: Memory): boolean;
@@ -3263,6 +3345,7 @@ export interface Functions {
   kmip_profile_validate(text: Memory, error: Memory): number;
   kmip_profile_settings(profile: Memory, settings: Memory, error: Memory): number;
   kmip_profile_negotiation(profile: Memory): number;
+  kmip_options_check_tls(options: Memory, error: Memory): number;
   kmip_connect(options: Memory, client: Memory, error: Memory): number;
   kmip_client_free(client: Memory): undefined;
   kmip_client_version(client: Memory): number;
@@ -3275,30 +3358,37 @@ export interface Functions {
   kmip_client_settings(client: Memory, settings: Memory, error: Memory): number;
   kmip_client_set_trace(client: Memory, trace: Memory, user: Memory, error: Memory): number;
   kmip_client_set_request_hook(client: Memory, hook: Memory, user: Memory, error: Memory): number;
-  kmip_pool_new(options: Memory, size: number, pool: Memory, error: Memory): number;
+  kmip_pool_new(options: Memory, size: number | bigint, pool: Memory, error: Memory): number;
   kmip_pool_get(poolPointer: Memory, client: Memory, error: Memory): number;
   kmip_pool_try_get(poolPointer: Memory, client: Memory, error: Memory): number;
   kmip_pool_size(poolPointer: Memory): number;
   kmip_pool_idle(poolPointer: Memory): number;
   kmip_pool_in_use(poolPointer: Memory): number;
+  kmip_pool_close(poolPointer: Memory): undefined;
   kmip_pool_free(pool: Memory): undefined;
-  kmip_reply_set(reply: Memory, data: Memory, len: number): undefined;
+  kmip_reply_set(reply: Memory, data: Memory, len: number | bigint): undefined;
   kmip_reply_fail(reply: Memory, message: Memory): undefined;
+  kmip_reply_fail_unsent(reply: Memory, message: Memory): undefined;
+  kmip_tls_details_set(details: Memory, version: Memory, cipherSuite: Memory, group: Memory): undefined;
   kmip_client_over(transport: Memory, versionNumber: number, client: Memory, error: Memory): number;
   kmip_vendor_product(name: Memory): Pointer | null;
+  kmip_vendor_load_file(path: Memory, product: Memory, error: Memory): number;
+  kmip_vendor_load_text(text: Memory, product: Memory, error: Memory): number;
   kmip_vendor_product_count(): number;
-  kmip_vendor_product_at(index: number): Pointer | null;
+  kmip_vendor_product_at(index: number | bigint): Pointer | null;
   kmip_vendor_tag_count(product: Memory): number;
-  kmip_vendor_tag_at(product: Memory, index: number): Pointer | null;
+  kmip_vendor_tag_at(product: Memory, index: number | bigint): Pointer | null;
   kmip_vendor_value_count(product: Memory): number;
-  kmip_vendor_value_at(product: Memory, index: number): Pointer | null;
+  kmip_vendor_value_at(product: Memory, index: number | bigint): Pointer | null;
   kmip_vendor_tag(product: Memory, name: Memory): number;
   kmip_vendor_value(product: Memory, tag: number, name: Memory): number;
   kmip_send(client: Memory, operation: number, request: Memory, response: Memory, error: Memory): number;
   kmip_send_with(client: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
+  kmip_pool_send_with(poolPointer: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
   kmip_send_raw(client: Memory, operation: number, request: Memory, call: Memory, payload: Memory, error: Memory): number;
-  kmip_from_poll(polled: Memory, operation: number, response: Memory, error: Memory): number;
+  kmip_from_poll(polled: Memory, operation: number, version: number, response: Memory, error: Memory): number;
   kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;
+  kmip_client_exchange(client: Memory, message: Memory, messageLen: number | bigint, call: Memory, answer: Memory, error: Memory): number;
   kmip_request_validate(client: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_request_preview(client: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_pool_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
@@ -3312,15 +3402,16 @@ export interface Functions {
   kmip_batch_set_call(batchPointer: Memory, call: Memory, error: Memory): number;
   kmip_batch_add(batchPointer: Memory, operation: number, request: Memory, receipt: Memory, error: Memory): number;
   kmip_batch_add_operation(batchPointer: Memory, operation: number, payload: Memory, receipt: Memory, error: Memory): number;
-  kmip_batch_set_ephemeral(batchPointer: Memory, receipt: number, error: Memory): number;
-  kmip_batch_set_extensions(batchPointer: Memory, receipt: number, extensions: Memory, count: number, error: Memory): number;
+  kmip_batch_set_ephemeral(batchPointer: Memory, receipt: number | bigint, error: Memory): number;
+  kmip_batch_set_extensions(batchPointer: Memory, receipt: number | bigint, extensions: Memory, count: number | bigint, error: Memory): number;
+  kmip_batch_set_message_extensions(batchPointer: Memory, receipt: number | bigint, messageExtensions: Memory, count: number | bigint, error: Memory): number;
   kmip_batch_send(batchPointer: Memory, results: Memory, error: Memory): number;
-  kmip_batch_get(resultsPointer: Memory, receipt: number, operation: number, response: Memory, error: Memory): number;
-  kmip_batch_get_payload(resultsPointer: Memory, receipt: number, payload: Memory, error: Memory): number;
+  kmip_batch_get(resultsPointer: Memory, receipt: number | bigint, operation: number, response: Memory, error: Memory): number;
+  kmip_batch_get_payload(resultsPointer: Memory, receipt: number | bigint, payload: Memory, error: Memory): number;
   kmip_batch_results_count(resultsPointer: Memory): number;
   kmip_batch_results_raw(resultsPointer: Memory, encoding: number): ByValue;
   kmip_batch_results_free(results: Memory): undefined;
-  kmip_async_pool_new(options: Memory, size: number, poolOut: Memory, error: Memory): number;
+  kmip_async_pool_new(options: Memory, size: number | bigint, poolOut: Memory, error: Memory): number;
   kmip_async_pool_version(poolPointer: Memory): number;
   kmip_async_pool_in_flight(poolPointer: Memory): number;
   kmip_async_pool_cancel(poolPointer: Memory, user: Memory): number;
@@ -3337,13 +3428,18 @@ export interface Functions {
   kmip_async_pool_set_trace(poolPointer: Memory, trace: Memory, user: Memory, error: Memory): number;
   kmip_async_pool_set_request_hook(poolPointer: Memory, hook: Memory, user: Memory, error: Memory): number;
   kmip_async_pool_free(pool: Memory): undefined;
-  kmip_async_reply_set(reply: Memory, data: Memory, len: number): undefined;
+  kmip_async_pool_get(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_client_pool(client: Memory): Pointer | null;
+  kmip_async_client_free(client: Memory): undefined;
+  kmip_async_reply_set(reply: Memory, data: Memory, len: number | bigint): undefined;
   kmip_async_reply_fail(reply: Memory, message: Memory): undefined;
+  kmip_async_reply_fail_unsent(reply: Memory, message: Memory): undefined;
   kmip_async_pool_over(transport: Memory, versionNumber: number, pool: Memory, error: Memory): number;
   kmip_async_send(poolPointer: Memory, operation: number, request: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_send_with(poolPointer: Memory, operation: number, request: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_send_raw(poolPointer: Memory, operation: number, request: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_send_operation(poolPointer: Memory, operation: number, payload: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_exchange(poolPointer: Memory, message: Memory, messageLen: number | bigint, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_async_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_async_retire(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, completion: Memory, user: Memory, error: Memory): number;
@@ -3353,6 +3449,7 @@ export interface Functions {
   kmip_refusal_set_message(refusal: Memory, message: Memory): undefined;
   kmip_client_serve(client: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
   kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;
+  kmip_respond_with(handlerPointer: Memory, request: Memory, timeStamp: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, reply: Memory, role: Memory, error: Memory): number;
   kmip_listener_bind(options: Memory, listener: Memory, error: Memory): number;
   kmip_listener_port(listenerPointer: Memory): number;
   kmip_listener_address(listenerPointer: Memory): Pointer | null;
@@ -3360,6 +3457,7 @@ export interface Functions {
   kmip_listener_options_verifies_clients(options: Memory): boolean;
   kmip_listener_incoming(listenerPointer: Memory, incoming: Memory, error: Memory): number;
   kmip_incoming_peer(incoming: Memory): Pointer | null;
+  kmip_incoming_read_exactly(incoming: Memory, data: Memory, length: number | bigint, error: Memory): number;
   kmip_incoming_handshake(incoming: Memory, connection: Memory, error: Memory): number;
   kmip_incoming_free(incoming: Memory): undefined;
   kmip_listener_accept(listenerPointer: Memory, connection: Memory, error: Memory): number;
@@ -3368,7 +3466,10 @@ export interface Functions {
   kmip_connection_close(connection: Memory): undefined;
   kmip_connection_peer(connectionPointer: Memory): Pointer | null;
   kmip_connection_peer_certificate(connectionPointer: Memory, out: Memory): undefined;
+  kmip_connection_encoding(connectionPointer: Memory): number;
   kmip_connection_serve(connectionPointer: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
+  kmip_connection_receive(connectionPointer: Memory, request: Memory, error: Memory): number;
+  kmip_connection_reply(connectionPointer: Memory, response: Memory, error: Memory): number;
   kmip_connection_free(connection: Memory): undefined;
   kmip_create_request_set_symmetric_key(request: Memory, attributes: Memory, algorithm: number, length: number, error: Memory): number;
   kmip_create_request_set_aes_key(request: Memory, attributes: Memory, length: number, error: Memory): number;
@@ -3384,7 +3485,7 @@ export interface Functions {
   kmip_detected_version(detected: Memory): Pointer | null;
   kmip_detected_product(detected: Memory): Pointer | null;
   kmip_detected_profile_count(detected: Memory): number;
-  kmip_detected_profile_at(detected: Memory, index: number): Pointer | null;
+  kmip_detected_profile_at(detected: Memory, index: number | bigint): Pointer | null;
   kmip_detected_nearest(detected: Memory): Pointer | null;
   kmip_detected_text(detected: Memory): Pointer | null;
   kmip_detected_free(detected: Memory): undefined;
@@ -3393,56 +3494,57 @@ export interface Functions {
   kmip_envelope_key(envelope: Memory): Pointer | null;
   kmip_envelope_accept(envelope: Memory, key: Memory, error: Memory): number;
   kmip_envelope_accept_any_key(envelope: Memory, error: Memory): number;
+  kmip_envelope_set_suite(envelope: Memory, suite: number, error: Memory): number;
   kmip_envelope_set_segment_size(envelope: Memory, size: number, error: Memory): number;
   kmip_envelope_set_reuse_data_key(envelope: Memory, messages: bigint, timeMs: bigint, error: Memory): number;
   kmip_envelope_set_reuse_data_key_bytes(envelope: Memory, bytes: bigint, error: Memory): number;
-  kmip_envelope_set_cache_data_keys(envelope: Memory, entries: number, timeMs: bigint, error: Memory): number;
+  kmip_envelope_set_cache_data_keys(envelope: Memory, entries: number | bigint, timeMs: bigint, error: Memory): number;
   kmip_envelope_clear_data_keys(envelopePointer: Memory, error: Memory): number;
-  kmip_envelope_seal(envelopePointer: Memory, client: Memory, data: Memory, dataLen: number, context: Memory, contextLen: number, sealed: Memory, error: Memory): number;
-  kmip_envelope_open(envelopePointer: Memory, client: Memory, sealed: Memory, sealedLen: number, context: Memory, contextLen: number, opened: Memory, error: Memory): number;
-  kmip_envelope_rewrap(envelopePointer: Memory, client: Memory, sealed: Memory, sealedLen: number, newKey: Memory, rewrapped: Memory, error: Memory): number;
-  kmip_envelope_seal_stream(envelopePointer: Memory, client: Memory, read: Memory, reader: Memory, write: Memory, writer: Memory, context: Memory, contextLen: number, error: Memory): number;
-  kmip_envelope_open_stream(envelopePointer: Memory, client: Memory, read: Memory, reader: Memory, write: Memory, writer: Memory, context: Memory, contextLen: number, error: Memory): number;
-  kmip_envelope_seal_file(envelopePointer: Memory, client: Memory, source: Memory, target: Memory, context: Memory, contextLen: number, error: Memory): number;
-  kmip_envelope_open_file(envelopePointer: Memory, client: Memory, source: Memory, target: Memory, context: Memory, contextLen: number, error: Memory): number;
+  kmip_envelope_seal(envelopePointer: Memory, client: Memory, data: Memory, dataLen: number | bigint, context: Memory, contextLen: number | bigint, sealed: Memory, error: Memory): number;
+  kmip_envelope_open(envelopePointer: Memory, client: Memory, sealed: Memory, sealedLen: number | bigint, context: Memory, contextLen: number | bigint, opened: Memory, error: Memory): number;
+  kmip_envelope_rewrap(envelopePointer: Memory, client: Memory, sealed: Memory, sealedLen: number | bigint, newKey: Memory, rewrapped: Memory, error: Memory): number;
+  kmip_envelope_seal_stream(envelopePointer: Memory, client: Memory, read: Memory, reader: Memory, write: Memory, writer: Memory, context: Memory, contextLen: number | bigint, error: Memory): number;
+  kmip_envelope_open_stream(envelopePointer: Memory, client: Memory, read: Memory, reader: Memory, write: Memory, writer: Memory, context: Memory, contextLen: number | bigint, error: Memory): number;
+  kmip_envelope_seal_file(envelopePointer: Memory, client: Memory, source: Memory, target: Memory, context: Memory, contextLen: number | bigint, error: Memory): number;
+  kmip_envelope_open_file(envelopePointer: Memory, client: Memory, source: Memory, target: Memory, context: Memory, contextLen: number | bigint, error: Memory): number;
   kmip_envelope_rewrap_file(envelopePointer: Memory, client: Memory, source: Memory, target: Memory, newKey: Memory, error: Memory): number;
-  kmip_envelope_rewrap_files(envelopePointer: Memory, client: Memory, files: Memory, count: number, report: Memory, error: Memory): number;
+  kmip_envelope_rewrap_files(envelopePointer: Memory, client: Memory, files: Memory, count: number | bigint, report: Memory, error: Memory): number;
   kmip_rewrap_report_rewrapped(report: Memory): number;
   kmip_rewrap_report_already(report: Memory): number;
   kmip_rewrap_report_failed_count(report: Memory): number;
-  kmip_rewrap_report_failed_path(report: Memory, index: number): Pointer | null;
-  kmip_rewrap_report_failed_error(report: Memory, index: number): Pointer | null;
+  kmip_rewrap_report_failed_path(report: Memory, index: number | bigint): Pointer | null;
+  kmip_rewrap_report_failed_error(report: Memory, index: number | bigint): Pointer | null;
   kmip_rewrap_report_free(report: Memory): undefined;
-  kmip_envelope_info(sealed: Memory, sealedLen: number, info: Memory, error: Memory): number;
+  kmip_envelope_info(sealed: Memory, sealedLen: number | bigint, info: Memory, error: Memory): number;
   kmip_envelope_info_file(path: Memory, info: Memory, error: Memory): number;
   kmip_sealed_info_free(info: Memory): undefined;
   kmip_blind_index_new_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, error: Memory): number;
-  kmip_blind_index_open(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number, context: Memory, contextLen: number, index: Memory, error: Memory): number;
-  kmip_blind_index_fingerprint(index: Memory, value: Memory, valueLen: number, fingerprint: Memory, error: Memory): number;
+  kmip_blind_index_open(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, index: Memory, error: Memory): number;
+  kmip_blind_index_fingerprint(index: Memory, value: Memory, valueLen: number | bigint, fingerprint: Memory, error: Memory): number;
   kmip_blind_index_free(index: Memory): undefined;
   kmip_jws_key_read(client: Memory, publicKey: Memory, algorithm: Memory, key: Memory, error: Memory): number;
   kmip_jws_key_algorithm(key: Memory): Pointer | null;
   kmip_jws_key_kid(key: Memory): Pointer | null;
   kmip_jws_key_jwk(key: Memory): Pointer | null;
-  kmip_jws_key_sign(key: Memory, client: Memory, privateKey: Memory, signingInput: Memory, signingInputLen: number, signature: Memory, error: Memory): number;
-  kmip_jws_jwk_set(keys: Memory, count: number, jwkSet: Memory, error: Memory): number;
+  kmip_jws_key_sign(key: Memory, client: Memory, privateKey: Memory, signingInput: Memory, signingInputLen: number | bigint, signature: Memory, error: Memory): number;
+  kmip_jws_jwk_set(keys: Memory, count: number | bigint, jwkSet: Memory, error: Memory): number;
   kmip_jws_key_free(key: Memory): undefined;
   kmip_signing_key_read(client: Memory, privateKey: Memory, publicKey: Memory, key: Memory, error: Memory): number;
   kmip_signing_key_private_key(key: Memory): Pointer | null;
   kmip_signing_key_public_key(key: Memory, length: Memory): Pointer | null;
-  kmip_signing_key_sign(key: Memory, client: Memory, hashingAlgorithm: number, paddingMethod: number, digested: boolean, data: Memory, dataLen: number, signature: Memory, error: Memory): number;
-  kmip_signing_key_decrypt(key: Memory, client: Memory, hashingAlgorithm: number, maskHashingAlgorithm: number, ciphertext: Memory, ciphertextLen: number, plaintext: Memory, error: Memory): number;
+  kmip_signing_key_sign(key: Memory, client: Memory, hashingAlgorithm: number, paddingMethod: number, digested: boolean, data: Memory, dataLen: number | bigint, signature: Memory, error: Memory): number;
+  kmip_signing_key_decrypt(key: Memory, client: Memory, hashingAlgorithm: number, maskHashingAlgorithm: number, ciphertext: Memory, ciphertextLen: number | bigint, plaintext: Memory, error: Memory): number;
   kmip_signing_key_free(key: Memory): undefined;
-  kmip_byok_wrap(client: Memory, key: Memory, cloud: number, wrappingKey: Memory, wrappingKeyLen: number, kekId: Memory, wrapped: Memory, error: Memory): number;
+  kmip_byok_wrap(client: Memory, key: Memory, cloud: number, wrappingKey: Memory, wrappingKeyLen: number | bigint, kekId: Memory, wrapped: Memory, error: Memory): number;
   kmip_transfer(source: Memory, target: Memory, sourceName: Memory, journal: Memory, options: Memory, report: Memory, error: Memory): number;
   kmip_transfer_report_complete(report: Memory): boolean;
   kmip_transfer_report_dry_run(report: Memory): boolean;
   kmip_transfer_report_source(report: Memory): Pointer | null;
   kmip_transfer_report_stopped(report: Memory): Pointer | null;
   kmip_transfer_report_note_count(report: Memory): number;
-  kmip_transfer_report_note(report: Memory, index: number): Pointer | null;
+  kmip_transfer_report_note(report: Memory, index: number | bigint): Pointer | null;
   kmip_transfer_report_object_count(report: Memory): number;
-  kmip_transfer_report_object(report: Memory, index: number): Pointer | null;
+  kmip_transfer_report_object(report: Memory, index: number | bigint): Pointer | null;
   kmip_transfer_report_text(report: Memory): Pointer | null;
   kmip_transfer_report_json(report: Memory): Pointer | null;
   kmip_transfer_report_csv(report: Memory): Pointer | null;
@@ -3452,24 +3554,24 @@ export interface Functions {
   kmip_probe_stop_free(stop: Memory): undefined;
   kmip_probe_run(options: Memory, result: Memory, error: Memory): number;
   kmip_probe_cleanup(options: Memory, result: Memory, error: Memory): number;
-  kmip_probe_command(arguments_: Memory, count: number, stop: Memory, exitCode: Memory, error: Memory): number;
+  kmip_probe_command(arguments_: Memory, count: number | bigint, stop: Memory, exitCode: Memory, error: Memory): number;
   kmip_probe_result_exit(result: Memory): number;
   kmip_probe_result_stopped(result: Memory): boolean;
   kmip_probe_result_run(result: Memory): Pointer | null;
   kmip_probe_result_problem_count(result: Memory): number;
-  kmip_probe_result_problem_at(result: Memory, index: number): Pointer | null;
+  kmip_probe_result_problem_at(result: Memory, index: number | bigint): Pointer | null;
   kmip_probe_result_vendor_identification(result: Memory): Pointer | null;
   kmip_probe_result_server_name(result: Memory): Pointer | null;
   kmip_probe_result_product_name(result: Memory): Pointer | null;
   kmip_probe_result_server_version(result: Memory): Pointer | null;
   kmip_probe_result_finding_count(result: Memory): number;
-  kmip_probe_result_finding_at(result: Memory, index: number): Pointer | null;
+  kmip_probe_result_finding_at(result: Memory, index: number | bigint): Pointer | null;
   kmip_probe_result_observation_count(result: Memory): number;
-  kmip_probe_result_observation_at(result: Memory, index: number): Pointer | null;
+  kmip_probe_result_observation_at(result: Memory, index: number | bigint): Pointer | null;
   kmip_probe_result_object_count(result: Memory): number;
-  kmip_probe_result_object_at(result: Memory, index: number): Pointer | null;
+  kmip_probe_result_object_at(result: Memory, index: number | bigint): Pointer | null;
   kmip_probe_result_lost_count(result: Memory): number;
-  kmip_probe_result_lost_at(result: Memory, index: number): Pointer | null;
+  kmip_probe_result_lost_at(result: Memory, index: number | bigint): Pointer | null;
   kmip_probe_result_profile(result: Memory): Pointer | null;
   kmip_probe_result_report(result: Memory): Pointer | null;
   kmip_probe_result_transcript(result: Memory): Pointer | null;
@@ -3477,39 +3579,17 @@ export interface Functions {
   kmip_probe_result_free(result: Memory): undefined;
 }
 
-/** The functions a library may lack: the feature it was built without, or the
- * release that added it. */
+/** The functions a library built without one of its features lacks, and the
+ * feature. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
-  kmip_error_get_values: '1.4.0',
-  kmip_item_text_of: '1.4.0',
-  kmip_message_length: '1.4.0',
-  kmip_item_decode_with: '1.4.0',
-  kmip_item_describe_naming: '1.4.0',
-  kmip_openssl_version: '1.1.0',
-  kmip_type_to_item: '1.4.0',
-  kmip_type_from_item: '1.4.0',
-  kmip_type_free: '1.4.0',
-  kmip_pool_in_use: '1.2.0',
-  kmip_vendor_tag_count: '1.4.0',
-  kmip_vendor_tag_at: '1.4.0',
-  kmip_vendor_value_count: '1.4.0',
-  kmip_vendor_value_at: '1.4.0',
-  kmip_from_poll: '1.4.0',
-  kmip_send_operation: '1.4.0',
-  kmip_pool_request_validate: '1.4.0',
-  kmip_pool_request_preview: '1.4.0',
-  kmip_batch_set_any_order: '1.4.0',
-  kmip_batch_add_operation: '1.4.0',
-  kmip_batch_set_extensions: '1.4.0',
-  kmip_batch_get_payload: '1.4.0',
   kmip_async_pool_new: 'async',
   kmip_async_pool_version: 'async',
   kmip_async_pool_in_flight: 'async',
-  kmip_async_pool_cancel: 'async 1.4.0',
+  kmip_async_pool_cancel: 'async',
   kmip_async_pool_size: 'async',
   kmip_async_pool_idle: 'async',
-  kmip_async_pool_copy_tls_details: 'async 1.4.0',
-  kmip_async_pool_in_use: 'async 1.2.0',
+  kmip_async_pool_copy_tls_details: 'async',
+  kmip_async_pool_in_use: 'async',
   kmip_async_pool_add_credential: 'async',
   kmip_async_pool_remove_credential: 'async',
   kmip_async_pool_add_vendor: 'async',
@@ -3519,86 +3599,24 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_set_trace: 'async',
   kmip_async_pool_set_request_hook: 'async',
   kmip_async_pool_free: 'async',
+  kmip_async_pool_get: 'async',
+  kmip_async_client_pool: 'async',
+  kmip_async_client_free: 'async',
   kmip_async_reply_set: 'async',
   kmip_async_reply_fail: 'async',
+  kmip_async_reply_fail_unsent: 'async',
   kmip_async_pool_over: 'async',
   kmip_async_send: 'async',
   kmip_async_send_with: 'async',
   kmip_async_send_raw: 'async',
-  kmip_async_send_operation: 'async 1.4.0',
+  kmip_async_send_operation: 'async',
+  kmip_async_exchange: 'async',
   kmip_async_request_validate: 'async',
   kmip_async_request_preview: 'async',
   kmip_async_retire: 'async',
   kmip_async_detect_profile: 'async',
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',
-  kmip_listener_address: '1.4.0',
-  kmip_listener_is_closed: '1.4.0',
-  kmip_listener_options_verifies_clients: '1.4.0',
-  kmip_listener_incoming: '1.4.0',
-  kmip_incoming_peer: '1.4.0',
-  kmip_incoming_handshake: '1.4.0',
-  kmip_incoming_free: '1.4.0',
-  kmip_connection_close: '1.2.0',
-  kmip_envelope_new: '1.1.0',
-  kmip_envelope_free: '1.1.0',
-  kmip_envelope_key: '1.4.0',
-  kmip_envelope_accept: '1.1.0',
-  kmip_envelope_accept_any_key: '1.1.0',
-  kmip_envelope_set_segment_size: '1.1.0',
-  kmip_envelope_set_reuse_data_key: '1.1.0',
-  kmip_envelope_set_reuse_data_key_bytes: '1.3.0',
-  kmip_envelope_set_cache_data_keys: '1.1.0',
-  kmip_envelope_clear_data_keys: '1.3.0',
-  kmip_envelope_seal: '1.1.0',
-  kmip_envelope_open: '1.1.0',
-  kmip_envelope_rewrap: '1.1.0',
-  kmip_envelope_seal_stream: '1.1.0',
-  kmip_envelope_open_stream: '1.1.0',
-  kmip_envelope_seal_file: '1.1.0',
-  kmip_envelope_open_file: '1.1.0',
-  kmip_envelope_rewrap_file: '1.1.0',
-  kmip_envelope_rewrap_files: '1.2.0',
-  kmip_rewrap_report_rewrapped: '1.2.0',
-  kmip_rewrap_report_already: '1.2.0',
-  kmip_rewrap_report_failed_count: '1.2.0',
-  kmip_rewrap_report_failed_path: '1.2.0',
-  kmip_rewrap_report_failed_error: '1.2.0',
-  kmip_rewrap_report_free: '1.2.0',
-  kmip_envelope_info: '1.1.0',
-  kmip_envelope_info_file: '1.1.0',
-  kmip_sealed_info_free: '1.1.0',
-  kmip_blind_index_new_key: '1.3.0',
-  kmip_blind_index_open: '1.3.0',
-  kmip_blind_index_fingerprint: '1.3.0',
-  kmip_blind_index_free: '1.3.0',
-  kmip_jws_key_read: '1.3.0',
-  kmip_jws_key_algorithm: '1.3.0',
-  kmip_jws_key_kid: '1.3.0',
-  kmip_jws_key_jwk: '1.3.0',
-  kmip_jws_key_sign: '1.3.0',
-  kmip_jws_jwk_set: '1.3.0',
-  kmip_jws_key_free: '1.3.0',
-  kmip_signing_key_read: '1.3.0',
-  kmip_signing_key_private_key: '1.3.0',
-  kmip_signing_key_public_key: '1.3.0',
-  kmip_signing_key_sign: '1.3.0',
-  kmip_signing_key_decrypt: '1.4.0',
-  kmip_signing_key_free: '1.3.0',
-  kmip_byok_wrap: '1.3.0',
-  kmip_transfer: '1.3.0',
-  kmip_transfer_report_complete: '1.3.0',
-  kmip_transfer_report_dry_run: '1.3.0',
-  kmip_transfer_report_source: '1.3.0',
-  kmip_transfer_report_stopped: '1.3.0',
-  kmip_transfer_report_note_count: '1.3.0',
-  kmip_transfer_report_note: '1.3.0',
-  kmip_transfer_report_object_count: '1.3.0',
-  kmip_transfer_report_object: '1.3.0',
-  kmip_transfer_report_text: '1.3.0',
-  kmip_transfer_report_json: '1.3.0',
-  kmip_transfer_report_csv: '1.3.0',
-  kmip_transfer_report_free: '1.3.0',
   kmip_probe_stop_new: 'probe',
   kmip_probe_stop_now: 'probe',
   kmip_probe_stop_free: 'probe',
@@ -3629,7 +3647,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_probe_result_free: 'probe',
 };
 
-export const KMIP_ABI_VERSION = 1;
+export const KMIP_ABI_VERSION = 2;
 export const KMIP_UNREAD_ANSWER_MAX = 1048576;
 export const KMIP_ENVELOPE_SEGMENT_SIZE = 65536;
 export const KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 16;

@@ -34,7 +34,7 @@ public sealed class ItemsStructuresSafetyTest
         Assert.Equal("Block Cipher Mode", value.Enumeration);
         Assert.Equal([KmipKit.Spec.Tag.BlockCipherMode], value.Tags);
         Assert.Empty(Kmip.VendorTags("no such product"));
-        Assert.Equal(Cosmian.TagCertificateAttributes, Kmip.VendorTag("Cosmian KMS", "CertificateAttributes"));
+        Assert.Equal(Cosmian.Tag.CertificateAttributes, Kmip.VendorTag("Cosmian KMS", "CertificateAttributes"));
         Assert.NotNull(Kmip.StatusName((uint)ErrorKind.Server));
 
         Item structure = Item.Structure(
@@ -151,7 +151,7 @@ public sealed class ItemsStructuresSafetyTest
     public void AnItemIsDescribedWithTheNamesOfAVendor()
     {
         TestServer.EnsureLibraryLoaded();
-        Item theirs = Item.Structure(Cosmian.TagCertificateAttributes);
+        Item theirs = Item.Structure(Cosmian.Tag.CertificateAttributes);
         Assert.DoesNotContain("Certificate Attributes", theirs.Describe());
         Assert.Equal("Certificate Attributes\n", theirs.Describe(new Naming().WithVendor(Cosmian.Product)));
         Assert.Throws<ArgumentException>(() => theirs.Describe(new Naming().WithVendor("no such product")));
@@ -170,7 +170,10 @@ public sealed class ItemsStructuresSafetyTest
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Retry.Of(1, TimeSpan.FromSeconds(-5)));
         Assert.Throws<ArgumentOutOfRangeException>(() => Retry.Times(1).MaxDelay(TimeSpan.FromMilliseconds(-0.5)));
-        Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.Zero).MaxDelayMs);
+        Assert.Equal(0ul, Retry.Times(1).MaxDelay(TimeSpan.Zero).MaxDelayMs);
+        Assert.Null(Retry.Times(1).MaxDelayMs);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Retry.Times(1).WithBackoff(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ClientOptions().WithPort(0));
         Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.FromMicroseconds(500)).MaxDelayMs);
         Assert.Equal(1500ul, Retry.Of(1, TimeSpan.FromSeconds(1.5)).DelayMs);
         Assert.Equal(1ul, Retry.Of(1, TimeSpan.FromMicroseconds(1)).DelayMs);
@@ -249,12 +252,12 @@ public sealed class ItemsStructuresSafetyTest
             .ToItem();
         Assert.Equal(Tag.CryptographicParameters, cp.Tag);
 
-        Item cosmianCert = new CosmianCertificateAttributes()
+        Item cosmianCert = new Cosmian.CertificateAttributes()
             .WithSubjectCn("app.example.com")
             .WithSubjectO("Example Corp")
             .WithIssuerCn("Example CA")
             .ToItem();
-        Assert.Equal(Cosmian.TagCertificateAttributes, cosmianCert.Tag);
+        Assert.Equal(Cosmian.Tag.CertificateAttributes, cosmianCert.Tag);
     }
 
     [Fact]

@@ -25,21 +25,44 @@ final class TestServer {
     private static String unavailable;
 
     final int port;
+    /** The port of the server that takes a name that another object has. */
+    final int repeats;
     final Path directory;
 
     private final Process process;
     private final BufferedReader out;
 
-    private TestServer(int port, Path directory, Process process, BufferedReader out) {
+    private TestServer(int port, int repeats, Path directory, Process process, BufferedReader out) {
         this.port = port;
+        this.repeats = repeats;
         this.directory = directory;
         this.process = process;
         this.out = out;
     }
 
+    /** A file the server wrote: a certificate, a key or a revocation list. */
+    Path file(String name) {
+        return directory.resolve(name);
+    }
+
     /** The port of the server whose key pairs and signatures are real. */
     int signingPort() throws IOException {
         return Integer.parseInt(say("signing").split(" ")[1]);
+    }
+
+    /** The port of a new server that asks for that user, and refuses those operations if any. */
+    int asking(String userAndPassword, String refused) throws IOException {
+        return Integer.parseInt(say(("asks " + userAndPassword + " " + refused).trim()).split(" ")[1]);
+    }
+
+    /** The port of a new server of KMIP 3.0 that names every object by a Reference. */
+    int references() throws IOException {
+        return Integer.parseInt(say("references").split(" ")[1]);
+    }
+
+    /** The port of a new server whose Locate gives one object at most, and says how many there are. */
+    int firstAlone() throws IOException {
+        return Integer.parseInt(say("first-alone").split(" ")[1]);
     }
 
     /** Has it write those attributes with a value of another type; none for as they were. */
@@ -87,7 +110,8 @@ final class TestServer {
                 "kmipkit-test-server" + (System.getProperty("os.name").startsWith("Windows") ? ".exe" : ""));
         }
         Path directory = Files.createTempDirectory("kmipkit-spring-test");
-        Process process = new ProcessBuilder(program.toString(), directory.toString(), "--identity", "a vendor||")
+        Process process = new ProcessBuilder(program.toString(), directory.toString(), "--identity", "a vendor||",
+                "--forgets-output")
             .redirectError(ProcessBuilder.Redirect.INHERIT).start();
         BufferedReader out = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
         String ready = out.readLine();
@@ -104,7 +128,8 @@ final class TestServer {
             }
         }));
         int identity = Integer.parseInt(out.readLine().substring("identity ".length()));
-        return new TestServer(identity, directory, process, out);
+        int repeats = Integer.parseInt(out.readLine().substring("forgets-output ".length()));
+        return new TestServer(identity, repeats, directory, process, out);
     }
 
     /** The properties of this server, as application.yml would give them. */

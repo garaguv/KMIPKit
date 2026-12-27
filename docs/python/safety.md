@@ -15,8 +15,8 @@ go. The same questions for the library itself are answered in
 
 ## Closing
 
-`Client`, `Pool`, `AsyncPool`, `Listener`, `Incoming` and `Connection` hold a native
-object: a connection, its TLS state, a thread. So do an `Envelope` and a
+`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` and `Connection`
+hold a native object: a connection, its TLS state, a thread. So do an `Envelope` and a
 `BlindIndex`: the keys they keep, which `close()` erases. Each is a context
 manager and has `close()`:
 
@@ -45,8 +45,9 @@ finally:
   `Connection` ends the `serve` in progress the same way: it raises
   `ConnectionFailure`, once the handler's method that is running returns.
 - A `Pool` closes the clients it lent (each after the call it is in) before
-  itself. An `AsyncPool` waits for every request in flight
-  ([concurrency](concurrency.md#asyncio-the-asynchronous-pool)).
+  itself. An `AsyncPool` closes those it lent, and waits for every request in flight
+  ([concurrency](concurrency.md#asyncio-the-asynchronous-pool)). An `AsyncClient`
+  waits for nothing: its requests in flight end, and then its connection goes back.
 - An object nobody closed is closed when the garbage collector takes it,
   by a `weakref.finalize`, and at the exit of the interpreter. That
   finalizer waits at most a second for a call in progress (a daemon thread
@@ -61,7 +62,8 @@ finally:
   no longer keeps the trace, the hook or the transport it was given.
 - A function the library is calling (a trace, a request hook, a
   transport, a handler) cannot close the object that is calling it, nor the
-  `Pool` that lent it: `RuntimeError`. The `close` of a transport may call
+  `Pool` that lent it: `RuntimeError`. A handler can close its `Connection`,
+  which ends when the handler's method returns. The `close` of a transport may call
   its client's: it does nothing more.
 - Items, `Attributes` and responses hold no connection: they are freed by
   the garbage collector like any object, with nothing to close.
@@ -215,7 +217,7 @@ print(settings)
 
 <!-- python-output: guide#repr -->
 ```text
-Options(host='kms.example.com', port=0, ca_file=None, ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=0, connect_timeout_ms=0, exchange_timeout_ms=0, max_message_size=0, max_depth=0, pool_wait_ms=0, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=0, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None)
+Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=None, connect_timeout_ms=None, exchange_timeout_ms=None, max_message_size=0, max_depth=0, pool_wait_ms=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, crl_pem=None, version=None)
 ```
 
 <!-- python-example: bindings/python/tests/guide.py#repr-response -->

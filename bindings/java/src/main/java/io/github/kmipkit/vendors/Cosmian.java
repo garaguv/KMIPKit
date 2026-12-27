@@ -8,87 +8,556 @@ package io.github.kmipkit.vendors;
 public final class Cosmian {
     private Cosmian() {}
 
-    /** The tag Certificate Attributes. */
-    public static final int TAG_CERTIFICATE_ATTRIBUTES = 0x540001;
-
-    /** GCM-SIV, a value of Block Cipher Mode. */
-    public static final int BLOCK_CIPHER_MODE_GCM_SIV = 0x80000002;
-
-    /** Legacy NIST Key Wrap, a value of Block Cipher Mode. */
-    public static final int BLOCK_CIPHER_MODE_LEGACY_NIST_KEY_WRAP = 0x8000000D;
-
-    /** PKCS#7, a value of Certificate Type. */
-    public static final int CERTIFICATE_TYPE_PKCS_7 = 0x80000001;
-
-    /** FPE-FF1, a value of Cryptographic Algorithm. */
-    public static final int CRYPTOGRAPHIC_ALGORITHM_FPE_FF1 = 0x88800001;
-
-    /** Configurable KEM, a value of Cryptographic Algorithm. */
-    public static final int CRYPTOGRAPHIC_ALGORITHM_CONFIGURABLE_KEM = 0x88800003;
-
-    /** Covercrypt, a value of Cryptographic Algorithm. */
-    public static final int CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT = 0x88800004;
-
-    /** Covercrypt Bulk, a value of Cryptographic Algorithm. */
-    public static final int CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT_BULK = 0x88800005;
-
-    /** X25519 ML-KEM-768, a value of Cryptographic Algorithm. */
-    public static final int CRYPTOGRAPHIC_ALGORITHM_X25519_ML_KEM_768 = 0x88800006;
-
-    /** X448 ML-KEM-1024, a value of Cryptographic Algorithm. */
-    public static final int CRYPTOGRAPHIC_ALGORITHM_X448_ML_KEM_1024 = 0x88800007;
-
-    /** PKCS#12 Legacy, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_PKCS_12_LEGACY = 0x88800001;
-
-    /** PKCS#7, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_PKCS_7 = 0x88800002;
-
-    /** Configurable KEM Secret Key, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_CONFIGURABLE_KEM_SECRET_KEY = 0x88800003;
-
-    /** Configurable KEM Public Key, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_CONFIGURABLE_KEM_PUBLIC_KEY = 0x88800004;
-
-    /** Enclave EC Key Pair, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_ENCLAVE_EC_KEY_PAIR = 0x88800005;
-
-    /** Enclave EC Shared Key, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_ENCLAVE_EC_SHARED_KEY = 0x88800006;
-
-    /** OpenPGP Secret Key, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_OPENPGP_SECRET_KEY = 0x88800007;
-
-    /** OpenPGP Public Key, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_OPENPGP_PUBLIC_KEY = 0x88800008;
-
-    /** Covercrypt Secret Key, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_COVERCRYPT_SECRET_KEY = 0x8880000C;
-
-    /** Covercrypt Public Key, a value of Key Format Type. */
-    public static final int KEY_FORMAT_TYPE_COVERCRYPT_PUBLIC_KEY = 0x8880000D;
-
-    /** Unknown, a value of Opaque Data Type. */
-    public static final int OPAQUE_DATA_TYPE_UNKNOWN = 0x80000001;
-
-    /** Vendor, a value of Opaque Data Type. */
-    public static final int OPAQUE_DATA_TYPE_VENDOR = 0x80123456;
-
-    /** Curve Ed25519, a value of Recommended Curve. */
-    public static final int RECOMMENDED_CURVE_CURVE_ED25519 = 0x80000001;
-
-    /** Curve Ed448, a value of Recommended Curve. */
-    public static final int RECOMMENDED_CURVE_CURVE_ED448 = 0x80000002;
-
-    /** Certificate Hold, a value of Revocation Reason Code. */
-    public static final int REVOCATION_REASON_CODE_CERTIFICATE_HOLD = 0x80000001;
-
-    /** Remove From CRL, a value of Revocation Reason Code. */
-    public static final int REVOCATION_REASON_CODE_REMOVE_FROM_CRL = 0x80000002;
-
-    /** AA Compromise, a value of Revocation Reason Code. */
-    public static final int REVOCATION_REASON_CODE_AA_COMPROMISE = 0x80000003;
-
     /** The name of the product, as {@code ClientOptions.vendor} takes it. */
     public static final String PRODUCT = "Cosmian KMS";
+
+    /**
+     * The names of the <em>Vendor Attributes</em> of Cosmian KMS, each with its
+     * <em>Vendor Identification</em>.
+     */
+    public static final class Attribute {
+        private Attribute() {}
+
+        /**
+         * The <em>Vendor Identification</em> of these attributes. For a server that
+         * was given another: {@code new VendorAttributeName("other", name.attributeName())}.
+         */
+        public static final String VENDOR_IDENTIFICATION = "cosmian";
+
+        /** {@code tag}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for. */
+        public static final io.github.kmipkit.VendorAttributeName TAG =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "tag");
+
+        /** {@code x509-extension}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca. */
+        public static final io.github.kmipkit.VendorAttributeName X509_EXTENSION =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x509-extension");
+
+        /** {@code requested_validity_days}, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify. */
+        public static final io.github.kmipkit.VendorAttributeName REQUESTED_VALIDITY_DAYS =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "requested_validity_days");
+
+        /** {@code wrapping_key_id}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object. */
+        public static final io.github.kmipkit.VendorAttributeName WRAPPING_KEY_ID =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "wrapping_key_id");
+
+        /** {@code pgp-user-id}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName PGP_USER_ID =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "pgp-user-id");
+
+        /** {@code cover_crypt_access_structure}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_ACCESS_STRUCTURE =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_access_structure");
+
+        /** {@code cover_crypt_access_policy}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_ACCESS_POLICY =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_access_policy");
+
+        /** {@code cover_crypt_attributes}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_ATTRIBUTES =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_attributes");
+
+        /** {@code cover_crypt_rekey_action}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_REKEY_ACTION =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_rekey_action");
+
+        /** {@code x-cosmian-crypto-officer-ceremony}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian. */
+        public static final io.github.kmipkit.VendorAttributeName CRYPTO_OFFICER_CEREMONY =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x-cosmian-crypto-officer-ceremony");
+
+        /** {@code x-cosmian-split-key-source}, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+        public static final io.github.kmipkit.VendorAttributeName SPLIT_KEY_SOURCE =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x-cosmian-split-key-source");
+
+        /** {@code x-cosmian-share-wrapping-key}, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+        public static final io.github.kmipkit.VendorAttributeName SHARE_WRAPPING_KEY =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x-cosmian-share-wrapping-key");
+
+        /** {@code hsm-label}, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM. */
+        public static final io.github.kmipkit.VendorAttributeName HSM_LABEL =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "hsm-label");
+    }
+
+    /**
+     * Cosmian KMS's <em>Certificate Attributes</em> ({@link
+     * Tag#CERTIFICATE_ATTRIBUTES}): the subject and the issuer of the
+     * certificate <em>Certify</em> makes, as that server reads them. Every field is
+     * a Text String of KMIP's <em>Certificate Attributes</em> (KMIP 2.1 §4.6),
+     * named as there: {@link #subjectCn} is <em>Certificate Subject CN</em>. A
+     * field left empty is sent empty, as the server wants all of them.
+     *
+     * <pre>{@code
+     * Item subject = new Cosmian.CertificateAttributes()
+     *     .subjectCn("backup-signer")
+     *     .subjectO("Example")
+     *     .subjectC("ES")
+     *     .item();
+     * client.certify(new CertifyRequest()
+     *     .uniqueIdentifier(publicKey)
+     *     .attributes(new Attributes().addItem(subject)));
+     * }</pre>
+     *
+     * <p>The standard way, one attribute per field ({@code
+     * addText(Tag.CERTIFICATE_SUBJECT_CN, ...)}), is what KMIP says and what other
+     * servers read; Cosmian KMS 5.30.0 refuses it ({@code docs/interop.md}). The
+     * same structure as Rust's {@code vendors::cosmian::CertificateAttributes} and
+     * C's {@code kmip_item_cosmian_certificate_attributes}. Not safe to change from
+     * several threads at once.
+     */
+    public static final class CertificateAttributes {
+        // INTEROP
+        // Date:     2026-12-08
+        // Server:   Cosmian KMS 5.30.0
+        // Change:   the subject and issuer of Certify as the server's own
+        //           structure (tag 0x540001), every field present, for a program
+        //           to send instead of the standard attributes. Nothing sends it
+        //           unless the program does; the standard attributes stay what
+        //           the rest of the API writes.
+        // Reason:   Certify with Certificate Subject CN and the other attributes
+        //           of KMIP is refused: "Invalid Request: Certify from Subject:
+        //           the subject name is not found in the attributes". With this
+        //           structure it succeeds.
+        // Standard: KMIP 2.1 §4.6 Certificate Attributes (one attribute per
+        //           field) and §6.1.6 Certify.
+        // Tested:   StructuresTest (the same item as C's); examples/Certificate.java
+        //           with KMIP_VENDOR=cosmian; docs/interop.md.
+
+        /** The tags of the fields, in the order the server's structure has them. */
+        private static final int[] TAGS = {
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_CN,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_O,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_OU,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_EMAIL,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_C,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_ST,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_L,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_UID,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_SERIAL_NUMBER,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_TITLE,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_DC,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_SUBJECT_DN_QUALIFIER,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_CN,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_O,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_OU,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_EMAIL,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_C,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_ST,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_L,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_UID,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_SERIAL_NUMBER,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_TITLE,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_DC,
+            io.github.kmipkit.spec.Tag.CERTIFICATE_ISSUER_DN_QUALIFIER,
+        };
+
+        private static final int SUBJECT_CN = 0;
+        private static final int SUBJECT_O = 1;
+        private static final int SUBJECT_OU = 2;
+        private static final int SUBJECT_EMAIL = 3;
+        private static final int SUBJECT_C = 4;
+        private static final int SUBJECT_ST = 5;
+        private static final int SUBJECT_L = 6;
+        private static final int SUBJECT_UID = 7;
+        private static final int SUBJECT_SERIAL_NUMBER = 8;
+        private static final int SUBJECT_TITLE = 9;
+        private static final int SUBJECT_DC = 10;
+        private static final int SUBJECT_DN_QUALIFIER = 11;
+        private static final int ISSUER = 12;
+
+        private final String[] values = new String[TAGS.length];
+
+        /** Every field empty. */
+        public CertificateAttributes() {
+            java.util.Arrays.fill(values, "");
+        }
+
+        /**
+         * A subject with only its common name; every other field empty.
+         *
+         * @param commonName the <em>Certificate Subject CN</em>
+         * @return the attributes
+         */
+        public static CertificateAttributes subject(String commonName) {
+            return new CertificateAttributes().subjectCn(commonName);
+        }
+
+        private CertificateAttributes set(int index, String value) {
+            values[index] = java.util.Objects.requireNonNull(value, "a field of the certificate attributes");
+            return this;
+        }
+
+        /**
+         * <em>Certificate Subject CN</em>: the common name.
+         *
+         * @param value the field; empty leaves it empty
+         * @return these attributes
+         */
+        public CertificateAttributes subjectCn(String value) {
+            return set(SUBJECT_CN, value);
+        }
+
+        /**
+         * <em>Certificate Subject O</em>: the organization.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectO(String value) {
+            return set(SUBJECT_O, value);
+        }
+
+        /**
+         * <em>Certificate Subject OU</em>: the organizational unit.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectOu(String value) {
+            return set(SUBJECT_OU, value);
+        }
+
+        /**
+         * <em>Certificate Subject Email</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectEmail(String value) {
+            return set(SUBJECT_EMAIL, value);
+        }
+
+        /**
+         * <em>Certificate Subject C</em>: the country.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectC(String value) {
+            return set(SUBJECT_C, value);
+        }
+
+        /**
+         * <em>Certificate Subject ST</em>: the state or province.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectSt(String value) {
+            return set(SUBJECT_ST, value);
+        }
+
+        /**
+         * <em>Certificate Subject L</em>: the locality.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectL(String value) {
+            return set(SUBJECT_L, value);
+        }
+
+        /**
+         * <em>Certificate Subject UID</em>: the user identifier.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectUid(String value) {
+            return set(SUBJECT_UID, value);
+        }
+
+        /**
+         * <em>Certificate Subject Serial Number</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectSerialNumber(String value) {
+            return set(SUBJECT_SERIAL_NUMBER, value);
+        }
+
+        /**
+         * <em>Certificate Subject Title</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectTitle(String value) {
+            return set(SUBJECT_TITLE, value);
+        }
+
+        /**
+         * <em>Certificate Subject DC</em>: the domain component.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectDc(String value) {
+            return set(SUBJECT_DC, value);
+        }
+
+        /**
+         * <em>Certificate Subject DN Qualifier</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes subjectDnQualifier(String value) {
+            return set(SUBJECT_DN_QUALIFIER, value);
+        }
+
+        /**
+         * <em>Certificate Issuer CN</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerCn(String value) {
+            return set(ISSUER + SUBJECT_CN, value);
+        }
+
+        /**
+         * <em>Certificate Issuer O</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerO(String value) {
+            return set(ISSUER + SUBJECT_O, value);
+        }
+
+        /**
+         * <em>Certificate Issuer OU</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerOu(String value) {
+            return set(ISSUER + SUBJECT_OU, value);
+        }
+
+        /**
+         * <em>Certificate Issuer Email</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerEmail(String value) {
+            return set(ISSUER + SUBJECT_EMAIL, value);
+        }
+
+        /**
+         * <em>Certificate Issuer C</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerC(String value) {
+            return set(ISSUER + SUBJECT_C, value);
+        }
+
+        /**
+         * <em>Certificate Issuer ST</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerSt(String value) {
+            return set(ISSUER + SUBJECT_ST, value);
+        }
+
+        /**
+         * <em>Certificate Issuer L</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerL(String value) {
+            return set(ISSUER + SUBJECT_L, value);
+        }
+
+        /**
+         * <em>Certificate Issuer UID</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerUid(String value) {
+            return set(ISSUER + SUBJECT_UID, value);
+        }
+
+        /**
+         * <em>Certificate Issuer Serial Number</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerSerialNumber(String value) {
+            return set(ISSUER + SUBJECT_SERIAL_NUMBER, value);
+        }
+
+        /**
+         * <em>Certificate Issuer Title</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerTitle(String value) {
+            return set(ISSUER + SUBJECT_TITLE, value);
+        }
+
+        /**
+         * <em>Certificate Issuer DC</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerDc(String value) {
+            return set(ISSUER + SUBJECT_DC, value);
+        }
+
+        /**
+         * <em>Certificate Issuer DN Qualifier</em>.
+         *
+         * @param value the field
+         * @return these attributes
+         */
+        public CertificateAttributes issuerDnQualifier(String value) {
+            return set(ISSUER + SUBJECT_DN_QUALIFIER, value);
+        }
+
+        /**
+         * The structure, with every field, the empty ones too: what goes in the
+         * attributes of a <em>Certify</em> request ({@code Attributes.addItem}).
+         *
+         * @return the item
+         */
+        public io.github.kmipkit.Item item() {
+            java.util.List<io.github.kmipkit.Item> fields = new java.util.ArrayList<>(TAGS.length);
+            for (int index = 0; index < TAGS.length; index++) {
+                fields.add(io.github.kmipkit.Item.text(TAGS[index], values[index]));
+            }
+            return io.github.kmipkit.Item.structure(Tag.CERTIFICATE_ATTRIBUTES, fields);
+        }
+    }
+
+    /** The tags Cosmian KMS adds. */
+    public static final class Tag {
+        private Tag() {}
+
+        /** The tag Certificate Attributes. */
+        public static final int CERTIFICATE_ATTRIBUTES = 0x540001;
+    }
+
+    /** The values Cosmian KMS adds to Block Cipher Mode. */
+    public static final class BlockCipherMode {
+        private BlockCipherMode() {}
+
+        /** GCM-SIV, a value of Block Cipher Mode. */
+        public static final int GCM_SIV = 0x80000002;
+
+        /** Legacy NIST Key Wrap, a value of Block Cipher Mode. */
+        public static final int LEGACY_NIST_KEY_WRAP = 0x8000000D;
+    }
+
+    /** The values Cosmian KMS adds to Certificate Type. */
+    public static final class CertificateType {
+        private CertificateType() {}
+
+        /** PKCS#7, a value of Certificate Type. */
+        public static final int PKCS_7 = 0x80000001;
+    }
+
+    /** The values Cosmian KMS adds to Cryptographic Algorithm. */
+    public static final class CryptographicAlgorithm {
+        private CryptographicAlgorithm() {}
+
+        /** FPE-FF1, a value of Cryptographic Algorithm. */
+        public static final int FPE_FF1 = 0x88800001;
+
+        /** Configurable KEM, a value of Cryptographic Algorithm. */
+        public static final int CONFIGURABLE_KEM = 0x88800003;
+
+        /** Covercrypt, a value of Cryptographic Algorithm. */
+        public static final int COVERCRYPT = 0x88800004;
+
+        /** Covercrypt Bulk, a value of Cryptographic Algorithm. */
+        public static final int COVERCRYPT_BULK = 0x88800005;
+
+        /** X25519 ML-KEM-768, a value of Cryptographic Algorithm. */
+        public static final int X25519_ML_KEM_768 = 0x88800006;
+
+        /** X448 ML-KEM-1024, a value of Cryptographic Algorithm. */
+        public static final int X448_ML_KEM_1024 = 0x88800007;
+    }
+
+    /** The values Cosmian KMS adds to Key Format Type. */
+    public static final class KeyFormatType {
+        private KeyFormatType() {}
+
+        /** PKCS#12 Legacy, a value of Key Format Type. */
+        public static final int PKCS_12_LEGACY = 0x88800001;
+
+        /** PKCS#7, a value of Key Format Type. */
+        public static final int PKCS_7 = 0x88800002;
+
+        /** Configurable KEM Secret Key, a value of Key Format Type. */
+        public static final int CONFIGURABLE_KEM_SECRET_KEY = 0x88800003;
+
+        /** Configurable KEM Public Key, a value of Key Format Type. */
+        public static final int CONFIGURABLE_KEM_PUBLIC_KEY = 0x88800004;
+
+        /** Enclave EC Key Pair, a value of Key Format Type. */
+        public static final int ENCLAVE_EC_KEY_PAIR = 0x88800005;
+
+        /** Enclave EC Shared Key, a value of Key Format Type. */
+        public static final int ENCLAVE_EC_SHARED_KEY = 0x88800006;
+
+        /** OpenPGP Secret Key, a value of Key Format Type. */
+        public static final int OPENPGP_SECRET_KEY = 0x88800007;
+
+        /** OpenPGP Public Key, a value of Key Format Type. */
+        public static final int OPENPGP_PUBLIC_KEY = 0x88800008;
+
+        /** Covercrypt Secret Key, a value of Key Format Type. */
+        public static final int COVERCRYPT_SECRET_KEY = 0x8880000C;
+
+        /** Covercrypt Public Key, a value of Key Format Type. */
+        public static final int COVERCRYPT_PUBLIC_KEY = 0x8880000D;
+    }
+
+    /** The values Cosmian KMS adds to Opaque Data Type. */
+    public static final class OpaqueDataType {
+        private OpaqueDataType() {}
+
+        /** Unknown, a value of Opaque Data Type. */
+        public static final int UNKNOWN = 0x80000001;
+
+        /** Vendor, a value of Opaque Data Type. */
+        public static final int VENDOR = 0x80123456;
+    }
+
+    /** The values Cosmian KMS adds to Recommended Curve. */
+    public static final class RecommendedCurve {
+        private RecommendedCurve() {}
+
+        /** Curve Ed25519, a value of Recommended Curve. */
+        public static final int CURVE_ED25519 = 0x80000001;
+
+        /** Curve Ed448, a value of Recommended Curve. */
+        public static final int CURVE_ED448 = 0x80000002;
+    }
+
+    /** The values Cosmian KMS adds to Revocation Reason Code. */
+    public static final class RevocationReasonCode {
+        private RevocationReasonCode() {}
+
+        /** Certificate Hold, a value of Revocation Reason Code. */
+        public static final int CERTIFICATE_HOLD = 0x80000001;
+
+        /** Remove From CRL, a value of Revocation Reason Code. */
+        public static final int REMOVE_FROM_CRL = 0x80000002;
+
+        /** AA Compromise, a value of Revocation Reason Code. */
+        public static final int AA_COMPROMISE = 0x80000003;
+    }
 }

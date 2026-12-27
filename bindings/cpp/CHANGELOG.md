@@ -5,6 +5,244 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- *Message Extensions*: `.message_extension` of a call and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `info.message_extensions` of the response has those of the answer that are not critical
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#message-extensions)).
+- `load_vendor` and `load_vendor_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Structures::vendor_attribute`,
+  `Attributes::vendor_attribute` and that of a call set one,
+  `{"example", "tier"}` in
+  `get_attributes(id).attribute(..)` and `delete_attribute` serves to
+  ask for it and delete it, and
+  `Attributes::vendor_attribute` reads its value. The value is a C++
+  value of any type of KMIP
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
+- `BatchResults::error(receipt)`: the error of one request as a
+  `std::optional<Error>`, without throwing it.
+- `Batch::call_options` takes `values_as_given`, for the requests added after. It was
+  refused before.
+- `ClientOptions::version`: the KMIP version to speak, without asking the server.
+- `ClientOptions::ca_files` and `ListenerOptions::ca_files`: more files of authorities,
+  beside `ca_file` ([settings](../../docs/cpp/settings.md)). They need `kmipkit_c`
+  1.5.0.
+- `ListenerOptions::accept_timeout` of zero: `accept()` does not wait. It was refused.
+- `Connection::receive()` and `reply(response)`: answering the requests of a server one
+  by one. `RespondOptions`, for `respond`: the time of the response and the limits of
+  the request.
+- A function of a handler can close its own `Connection`, and `closed_here()` of an
+  error says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size()`
+  and `max_depth()` of `Responder`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection::encoding()`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions::hand_over_unreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
+- `Incoming::read_exactly(length)`: reads what comes before the TLS handshake of a server
+  that connected, the header of a balancer that says who it is, within the time of the
+  handshake
+  ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md#behind-a-balancer)).
+- `ClientOptions::crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `ClientOptions::check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues::setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
+- `AsyncPool::get`, `get_then` and `AsyncClient`: one connection of an `AsyncPool`, for
+  several requests that go over the same one. It is a pool of one connection, with every
+  method of one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/cpp/concurrency.md#keeping-one-connection)).
+- `Client::exchange` and `AsyncPool::exchange` (and `exchange_then`): send a message that
+  the program encoded itself, in TTLV, through the connection of the library, and give the
+  answer as it is. The credentials of the client are not added
+  ([requests](../../docs/cpp/requests.md#a-message-already-encoded)).
+- `send_operation` and `Batch::add_operation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/cpp/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch::keep_payloads(true)`: `BatchResults::payload` gives the payload of every answer
+  of the batch, those that were read too. Off by default
+  ([batches](../../docs/cpp/batches.md)).
+- `fips_state()`: whether OpenSSL's FIPS module is in use by the native library, and which: the
+  version of OpenSSL, whether `fips=yes` is asked for by default, and the name and version that the
+  provider gives itself. It needs `kmipkit_c` 1.5.0 ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `Envelope::suite(2)`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  It needs the C library 1.5.0.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
+- `ClientOptions::signature_algorithms`: the signature algorithms of the TLS handshake, of the server and of the
+  client, by OpenSSL's names. The default is OpenSSL's list, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#the-signature)). It needs `kmipkit_c` 1.5.0.
+- `ClientOptions::crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
+  chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool::send(request, call)`: one request without taking a client. The pool takes one for
+  it and has it back at the end.
+
+### Changed
+
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- Breaking: `Attributes::custom(vendor, name, text)` is
+  `Attributes::vendor_attribute({vendor, name}, value)`,
+  `GetAttributesCall::custom_attribute(vendor, name)` is `attribute({vendor, name})`, and
+  `Structures::custom_attribute_reference(vendor, name)` is
+  `Structures::attribute_reference({vendor, name})`.
+- Breaking: the names of a product are in its namespace by kind:
+  `vendors::cosmian::Tag::CertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithm::Covercrypt`, where they were
+  `vendors::cosmian::TagCertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithmCovercrypt`. `vendors::cosmian::Product` is the name of
+  the product ([vendors](../../docs/cpp/vendors.md)).
+- Breaking: `name` of `CreateKeyPairCall` takes a name for each key:
+  `.name("signing", "verifying")`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `https_port` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: a batch of which nothing was sent (`Error::nothing_was_sent`) stays as it
+  was, and can be sent again: do not make it again. It was spent. Adding to one that was
+  sent, or sending it again, is an `InvalidRequestError`, and not a `ClosedError`, which
+  is now of one that was moved.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch::add` and `Batch::add_operation`, and the
+  batch keeps the others. It was refused by `send`. Catch it where the request is added.
+- Breaking: a `Receipt` is made only by adding a request to a batch.
+  `Receipt<Response>(index)` made one of any batch: keep what `Batch::add` returns.
+- Breaking: `LibraryError` is the class of every error of the library, and `ServerError`
+  of every one of the server (`PendingError` and `NotPerformedError` too). A `catch` of
+  either now goes after those of its classes.
+- Breaking: `CancelledError` is not a `TimeoutError`: catch it, or `LibraryError`, where
+  a stop is expected.
+- Breaking: `ClientOptions::port` is a `std::optional`, and a port 0 is refused. A
+  program that reads it writes `options.port.value_or(5696)`, and one that gave the probe
+  its connection with a port 0 writes `connection.port.reset()`. With `/W4`, Visual C++
+  warns of `options.port = 5696`: write `std::uint16_t{5696}`.
+- Breaking: `ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` of `ClientOptions` and
+  `ListenerOptions` are `std::optional`, and empty bytes are an error: they were one not
+  set, and a file that could not be read left the client with the authorities of the
+  system. Giving them is written as before; `options.ca_pem.empty()` is now
+  `!options.ca_pem`. The new `ca_files` is between `ca_file` and `ca_pem`: a program that
+  gives the fields by their place, without `.ca_pem =`, names them.
+- Breaking: `p_source`, `context_string`, `input_key_material` and `random` of
+  `CryptographicParameters` are `std::optional`: an empty one is sent, and read, as KMIP
+  has it, and `std::nullopt` is absent.
+- Breaking: a list of one version in `ClientOptions::versions` asks the server whether
+  it has it, as a longer one does. To speak a version without asking, write
+  `options.version = Version::V2_1`.
+- Breaking: `Client::over` and `AsyncPool::over` without a version ask the server which
+  to speak, as in the other languages: they spoke 2.1. Write `over(transport,
+  Version::V2_1)` for a transport that does not answer *Discover Versions*.
+- Breaking: `retire` needs the reason: write `client.retire(id,
+  Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation))` for
+  what it said without one.
+- Breaking: `RetryPolicy` has the defaults it documents: `backoff` is 2 and `max_delay`
+  30 seconds. A `backoff` of 0 is refused, a `max_delay` of zero is no wait, and a
+  `RetryPolicy` without `attempts` that says anything else is refused
+  (`InvalidArgumentError`).
+- Breaking: `ListenerOptions::address` has no value of its own: write `options.address =
+  "127.0.0.1:0"` for the one it had.
+- Breaking: a negative `keep_unread_answer` is refused; zero keeps nothing.
+- `version` of a client and of an asynchronous pool, and `port` and `address` of a
+  listener, are given after it is closed too.
+- Breaking: `from_poll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse::from_poll(client.poll(request), client.version())`. It needs
+  `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. Take the library of the same release, or a newer one.
+- Breaking: `Id::of("")`, an empty text, is sent in every request, for the server to
+  refuse, and is not equal to `Id{}`, which is no identifier. Before, *Deactivate*,
+  *Decapsulate*, *Encapsulate*, *Import*, *Notify*, *Obliterate*, *Put*, and the lists of
+  *Derive Key*, *Join Split Key* and *Validate*, failed with `InvalidArgumentError`
+  before sending it. A program that counted on that error looks at `id.empty()`.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a vector of those
+  to answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason::UnknownMessageExtension` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: an error of the kind `ErrorKind::Configuration` that a transport of the
+  program throws says that nothing was sent: the call fails with a `ConfigurationError`
+  whose `nothing_was_sent()` is true, and the transport stays open for the next one. For
+  a transport whose connection is lost, throw any other exception.
+- Breaking: `tls_details()` of a transport of the program is asked each time the client
+  or the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: a pool observed twice by `Telemetry` is reported once, under its last name,
+  and one that was closed reports nothing. For two names, use two pools.
+- Breaking: a length of 0 given to `Structures::key_block` is written as a 0. It was one
+  not given: give `std::nullopt`.
+- Breaking: `Envelope::key()` gives an `Id` and `KmipKey::private_key()` a `const Id&`: write
+  `envelope.key().text` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey` and `Byok::wrap` take an `Id` beside a text: the
+  one the server gave, a *Reference* of KMIP 3.0 too.
+- Breaking: no function is looked up when it is called: all are linked, because the binding needs ABI 2, which
+  no `kmipkit_c` older than 1.5.0 has. So every call works with a library linked statically too, and the
+  `LibraryError` of a function that an older library lacks is gone. `Pool::in_use` and `AsyncPool::in_use` no
+  longer throw it. A program that caught it takes that out.
+
+### Fixed
+
+- `ClientOptions::pool_wait` of zero does not wait for a connection. It waited one millisecond.
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
+- In JSON and XML, `TextReading::Lenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- `Error::unread_answer()` has the answer when it is empty, 0 bytes, and was to be kept.
+  It said that there was none.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
+- If OpenSSL fails to make the SHA-256 of the context of an envelope, or of a key for the `kid` of a
+  JWS key, the call fails. The failure was ignored, and the hash was whatever was in memory.
+- Streams sealed at the same moment could pass the limit of `reuse_data_key_bytes` together. Nothing
+  shares the data key of a stream until it ends now: of several at once, each asks the KMS for its
+  own (one *Encrypt*).
+- Opening an envelope with an OpenSSL that cannot decrypt (one configured without AES-256-GCM, for
+  example) is an error of kind `Configuration`. It was `Integrity`, as if the data had been changed.
+- What was decrypted of a segment whose tag is wrong is erased from memory. It was only freed; it
+  was never handed out.
+- When `seal_file`, `open_file` or `rewrap_file` replaced the target and only writing the rename to
+  the disk fails (Unix), the error says that the target was replaced. It said that it cannot be
+  written. `RewrapReport::failed` can have one.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -106,7 +344,7 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
-  was refused before.
+  was refused before. With `kmipkit_c` 1.4.0.
 - An empty `Id::reference("")` or `Id::by_name("")` is sent, for the server to refuse, as
   in the other languages: it was an `InvalidArgumentError`, `has no text`. `Id{}` is
   still no identifier.
@@ -335,7 +573,8 @@ have. It is a source package for CMake, and needs the library `kmipkit_c` 1.0.0
 - `find_package(kmipkit-cpp)`, the target `kmipkit::cpp` and a `pkg-config`
   file.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0

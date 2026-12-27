@@ -15,7 +15,10 @@ import java.util.Map;
  */
 public final class BatchResults {
     private final Map<Receipt<?>, Object> outcomes;
-    /** The payload of each answer that could not be read, or its error; empty with a library older than 1.4.0. */
+    /**
+     * The payload of each answer that could not be read, or its error, and of all with
+     * {@link Batch#keepPayloads}.
+     */
     private final Map<Receipt<?>, Object> payloads;
     private final long count;
     private final byte[] rawTtlv;
@@ -33,15 +36,14 @@ public final class BatchResults {
     }
 
     /** Reads the C results, which the caller frees, for the receipts sent. */
-    static BatchResults read(MemorySegment results, List<Receipt<?>> receipts) {
+    static BatchResults read(MemorySegment results, List<Receipt<?>> receipts, boolean keepPayloads) {
         Map<Receipt<?>, Object> outcomes = new HashMap<>();
         Map<Receipt<?>, Object> payloads = new HashMap<>();
-        boolean given = Library.has("kmip_batch_get_payload");
         for (Receipt<?> receipt : receipts) {
             boolean vendor = receipt.request() instanceof VendorRequest;
             Object outcome = vendor ? payload(results, receipt) : outcome(results, receipt);
             outcomes.put(receipt, outcome);
-            if (given && !vendor && outcome instanceof KmipException) {
+            if (!vendor && (keepPayloads || outcome instanceof KmipException)) {
                 payloads.put(receipt, payload(results, receipt));
             }
         }
@@ -58,7 +60,7 @@ public final class BatchResults {
         try (Marshal marshal = new Marshal()) {
             MemorySegment payload = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_batch_get_payload(results, receipt.number(), payload, error), error);
+            KmipException.check(Native.kmip_batch_get_payload(results, receipt.given(), payload, error), error);
             return Item.owned(payload.get(ADDRESS, 0), "the payload");
         } catch (KmipException failure) {
             return failure;
@@ -70,7 +72,7 @@ public final class BatchResults {
         try (Marshal marshal = new Marshal()) {
             MemorySegment response = marshal.sized(request.responseLayout());
             MemorySegment error = marshal.pointer();
-            int status = Native.kmip_batch_get(results, receipt.number(), request.operation(), response, error);
+            int status = Native.kmip_batch_get(results, receipt.given(), request.operation(), response, error);
             try {
                 KmipException.check(status, error);
                 return request.read(response);
@@ -97,33 +99,29 @@ public final class BatchResults {
     public <R extends Response> R get(Receipt<R> receipt) {
         Object outcome = answered(outcomes, receipt);
         if (outcome instanceof Item) {
-            throw new IllegalArgumentException(receipt + " is of an operation of a vendor: read it with payload");
+            throw new IllegalArgumentException(receipt + " was added with addOperation: read it with payload");
         }
         return (R) outcome;
     }
 
     /**
-     * The payload of the answer to an operation of a vendor, or of a response
-     * that {@link #get} cannot read, as the server sent it: a
-     * <em>Response Payload</em> item with every field it has. From 1.4.0 on.
+     * The payload of the answer to a request of {@link Batch#addOperation}, or
+     * of a response that {@link #get} cannot read, as the server sent it: a
+     * <em>Response Payload</em> item with every field it has. With
+     * {@link Batch#keepPayloads}, of any answer. From 1.4.0 on.
      *
      * @param receipt what {@link Batch#add} or {@link Batch#addOperation} gave
      * @return the payload
      * @throws KmipException if the server refused that request, as {@link #get} does
-     * @throws IllegalArgumentException if the receipt is of another batch, or the response was read:
-     *     {@link Client#sendRaw} gives the payload of one request alone
-     * @throws UnsupportedOperationException with a {@code kmipkit_c} older than 1.4.0
+     * @throws IllegalArgumentException if the receipt is of another batch, or the response was read
+     *     and the batch was not told to {@linkplain Batch#keepPayloads keep the payloads}
      */
     public Item payload(Receipt<?> receipt) {
-        if (!Library.has("kmip_batch_get_payload")) {
-            throw new UnsupportedOperationException(
-                "the KMIPKit library is older than kmip_batch_get_payload: use kmipkit_c 1.4.0 or later");
-        }
         if (answered(payloads.containsKey(receipt) ? payloads : outcomes, receipt) instanceof Item payload) {
             return payload;
         }
         throw new IllegalArgumentException("the response of " + receipt
-            + " was read: get gives it, and Client.sendRaw the payload of a request sent alone");
+            + " was read: get gives it; to have its payload too, Batch.keepPayloads before sending");
     }
 
     private static Object answered(Map<Receipt<?>, Object> all, Receipt<?> receipt) {
@@ -146,6 +144,22 @@ public final class BatchResults {
     public boolean succeeded(Receipt<?> receipt) {
         Object outcome = outcomes.get(receipt);
         return outcome != null && !(outcome instanceof KmipException);
+    }
+
+    /**
+     * The error of one request: what {@link #get} would throw, without throwing it. From 1.5.0 on.
+     *
+     * @param receipt what adding it gave
+     * @return its error, or null if it has a response
+     * @throws IllegalArgumentException if the receipt is not of this batch
+     */
+    public KmipException error(Receipt<?> receipt) {
+        try {
+            answered(outcomes, receipt);
+            return null;
+        } catch (KmipException failure) {
+            return failure;
+        }
     }
 
     /**

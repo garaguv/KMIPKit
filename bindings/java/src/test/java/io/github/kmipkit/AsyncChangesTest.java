@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -88,7 +89,7 @@ class AsyncChangesTest {
 
             // The names of a vendor are written once it is told.
             Call vendors = new Call().extensionNames(ExtensionNames.BY_NAME)
-                .extension(Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES));
+                .extension(Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES));
             assertFalse(written(pool, vendors).contains("CertificateAttributes"));
             pool.addVendor(Vendor.of(Cosmian.PRODUCT));
             assertTrue(written(pool, vendors).contains("CertificateAttributes"));
@@ -320,6 +321,22 @@ class AsyncChangesTest {
         }
     }
 
+    /** A stage of either may wait for the other. */
+    @Test
+    void whatSaysWhetherItWasSentMayWaitForTheRequest() throws Exception {
+        Held transport = new Held();
+        try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
+            CompletableFuture<QueryResponse> request = pool.query(QUERY);
+            CompletableFuture<Boolean> sent = AsyncPool.wasSent(request);
+            CompletableFuture<QueryResponse> after = sent.thenApply(was -> request.join());
+            CompletableFuture<Boolean> before = request.thenApply(answer -> sent.join());
+            assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
+            transport.told.complete(null);
+            assertNotNull(after.get(30, TimeUnit.SECONDS));
+            assertTrue(before.get(30, TimeUnit.SECONDS));
+        }
+    }
+
     @Test
     void cancellingAFutureAbandonsItsRequest() throws Exception {
         Held transport = new Held();
@@ -334,6 +351,11 @@ class AsyncChangesTest {
             // Nobody told the answer, and closing does not wait for it.
             waitFor("none in flight", () -> pool.inFlight() == 0);
             assertThrows(java.util.concurrent.CancellationException.class, underWay::join);
+            // It says which had been sent.
+            assertEquals(false, AsyncPool.wasSent(waiting).get(30, TimeUnit.SECONDS));
+            assertEquals(true, AsyncPool.wasSent(underWay).get(30, TimeUnit.SECONDS));
+            assertEquals(false, AsyncPool.wasSent(pool.send((QueryRequest) null)).get(30, TimeUnit.SECONDS));
+            assertThrows(IllegalArgumentException.class, () -> AsyncPool.wasSent(underWay.copy()));
         }
         assertEquals(1, transport.closed.get());
         assertEquals(1, transport.handed.size());

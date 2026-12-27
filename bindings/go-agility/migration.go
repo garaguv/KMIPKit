@@ -37,7 +37,7 @@ type Encrypted struct {
 	CryptographicParameters *kmipkit.Item
 	// Reference is whether UniqueIdentifier is a Reference of KMIP 3.0, as a
 	// server that names its keys so gives it, and not an Identifier. From 1.3.0
-	// on, with kmipkit_agility_c 1.3.0 or later.
+	// on.
 	Reference bool
 }
 
@@ -51,11 +51,36 @@ func idOf(text string, reference bool) kmipkit.ID {
 	return kmipkit.TextID(text)
 }
 
+// idGiven is the identifier text, of the kind the library says (KMIP_ID_*); the
+// zero ID for "", which is none.
+func idGiven(text string, kind uint32) kmipkit.ID {
+	if text == "" {
+		return kmipkit.ID{}
+	}
+	return kmipkit.ID{Text: text, Kind: kmipkit.IDKind(kind)}
+}
+
+// idFromC is a copy of an identifier of the library; the zero ID if there is none.
+func idFromC(id C.kmip_id) kmipkit.ID {
+	return idGiven(C.GoString(id.text), uint32(id.kind))
+}
+
+// idAt is the same of one that may be nil.
+func idAt(id *C.kmip_id) kmipkit.ID {
+	if id == nil {
+		return kmipkit.ID{}
+	}
+	return idFromC(*id)
+}
+
 // EncryptedOf is what Encrypt answered. It does not have what the request
 // had: set AuthenticatedEncryptionAdditionalData and CryptographicParameters
-// if there were. The data is copied: answer may be wiped.
+// if there were. The data is copied: answer may be wiped. It has to name the
+// key with the identifier the server assigned, or a Reference of KMIP 3.0 to
+// it: a Name will lead to another key, and is an error.
 func EncryptedOf(answer *kmipkit.EncryptResponse) (Encrypted, error) {
-	if answer == nil || answer.Data == nil || answer.UniqueIdentifier.Kind != kmipkit.IDText || answer.UniqueIdentifier.Text == "" {
+	if answer == nil || answer.Data == nil || answer.UniqueIdentifier.Text == "" ||
+		(answer.UniqueIdentifier.Kind != kmipkit.IDText && answer.UniqueIdentifier.Kind != kmipkit.IDReference) {
 		return Encrypted{}, argument("the answer of Encrypt has no data, or does not name the key")
 	}
 	return Encrypted{
@@ -63,6 +88,7 @@ func EncryptedOf(answer *kmipkit.EncryptResponse) (Encrypted, error) {
 		Data:                       bytes.Clone(answer.Data),
 		IVCounterNonce:             bytes.Clone(answer.IVCounterNonce),
 		AuthenticatedEncryptionTag: bytes.Clone(answer.AuthenticatedEncryptionTag),
+		Reference:                  answer.UniqueIdentifier.Kind == kmipkit.IDReference,
 	}, nil
 }
 
@@ -143,32 +169,36 @@ func checkOf(number uint32, why string) SignatureCheck {
 
 // Unfinished is the keys of a migration that Migrate does not go on with.
 type Unfinished struct {
-	// Named is the Active key with the name; "" if none has it.
-	Named string
+	// Named is the Active key with the name; the zero ID if none has it.
+	Named kmipkit.ID
 	// Replaced have the data, and are not to be destroyed; empty if they are
 	// not known.
-	Replaced []string
+	Replaced []kmipkit.ID
 	// Waiting are the new ones, which wait for the name.
-	Waiting []string
+	Waiting []kmipkit.ID
 }
 
 // dataOf reads what an error has besides its text.
 func (e *Error) dataOf(failure *C.kmip_agility_error) {
 	if e.Kind == StatusUnfinished {
-		e.Unfinished = &Unfinished{Named: C.GoString(C.kmip_agility_error_named(failure))}
+		e.Unfinished = &Unfinished{
+			Named: idAt(C.kmip_agility_error_named(failure)),
+		}
 		for index := C.size_t(0); ; index++ {
 			key := C.kmip_agility_error_replaced(failure, index)
 			if key == nil {
 				break
 			}
-			e.Unfinished.Replaced = append(e.Unfinished.Replaced, C.GoString(key))
+			e.Unfinished.Replaced = append(e.Unfinished.Replaced,
+				idFromC(*key))
 		}
 		for index := C.size_t(0); ; index++ {
 			key := C.kmip_agility_error_waiting(failure, index)
 			if key == nil {
 				break
 			}
-			e.Unfinished.Waiting = append(e.Unfinished.Waiting, C.GoString(key))
+			e.Unfinished.Waiting = append(e.Unfinished.Waiting,
+				idFromC(*key))
 		}
 	}
 	var checks [2]SignatureCheck
@@ -253,8 +283,7 @@ func (g *Guard) reencryptWith(ctx context.Context, client sender, recipe, name s
 	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_REENCRYPT, recipe, name, func(task *C.kmip_agility_task, texts *cstrings) {
 		old := lent[C.kmip_agility_encrypted](texts, C.sizeof_kmip_agility_encrypted)
 		old.size = C.sizeof_kmip_agility_encrypted
-		old.unique_identifier = texts.text(data.UniqueIdentifier)
-		old.identifier_kind = texts.kind(data.Reference)
+		old.unique_identifier = texts.id(data.UniqueIdentifier, data.Reference)
 		old.data = texts.bytes(data.Data)
 		old.iv_counter_nonce = texts.bytes(data.IVCounterNonce)
 		old.authenticated_encryption_tag = texts.bytes(data.AuthenticatedEncryptionTag)
@@ -272,12 +301,15 @@ func (g *Guard) reencryptWith(ctx context.Context, client sender, recipe, name s
 // SignDual signs data with the keys in use of two recipes, of different
 // kinds (algorithm or length): two signatures, in the order of keys, for the
 // program to keep both. If either fails it fails, and gives none. A nil data
-// is no bytes, as everywhere in Go, and they are signed.
+// is an error: []byte{} signs no bytes.
 func (g *Guard) SignDual(ctx context.Context, client *kmipkit.Client, keys [2]SignWith, data []byte) ([2]KeySignature, error) {
 	return g.signDualWith(ctx, byClient(client), keys, data)
 }
 
 func (g *Guard) signDualWith(ctx context.Context, client sender, keys [2]SignWith, data []byte) ([2]KeySignature, error) {
+	if data == nil {
+		return [2]KeySignature{}, argument("there is no data to sign: it is nil")
+	}
 	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_SIGN_DUAL, "", "", func(task *C.kmip_agility_task, texts *cstrings) {
 		task.data = texts.given(data)
 		for index, key := range keys {
@@ -291,9 +323,8 @@ func (g *Guard) signDualWith(ctx context.Context, client sender, keys [2]SignWit
 	return done.signatures, err
 }
 
-// VerifyDual verifies the two signatures of data (nil is no bytes, as in
-// SignDual, and a nil Signature an empty one). The error is nil only if
-// they are what was asked for, by default both valid; otherwise it is
+// VerifyDual verifies the two signatures of data; a nil data, or a nil
+// Signature, is an error. The error is nil only if they are what was asked for, by default both valid; otherwise it is
 // StatusNotVerified, and what each is in Error.Checks. What it returns says,
 // with OneIsEnough, which is valid; with an error, both are unknown. options
 // may be nil.
@@ -305,6 +336,9 @@ func (g *Guard) VerifyDual(ctx context.Context, client *kmipkit.Client, data []b
 }
 
 func (g *Guard) verifyDualWith(ctx context.Context, client sender, data []byte, signatures [2]KeySignature, options *VerifyOptions) ([2]SignatureCheck, error) {
+	if data == nil || signatures[0].Signature == nil || signatures[1].Signature == nil {
+		return [2]SignatureCheck{}, argument("there is nothing to verify: the data, or a signature, is nil")
+	}
 	if options == nil {
 		options = &VerifyOptions{}
 	}
@@ -313,8 +347,7 @@ func (g *Guard) verifyDualWith(ctx context.Context, client sender, data []byte, 
 		for index, signature := range signatures {
 			held := lent[C.kmip_agility_signature](texts, C.sizeof_kmip_agility_signature)
 			held.size = C.sizeof_kmip_agility_signature
-			held.public_key = texts.text(signature.PublicKey)
-			held.public_key_kind = texts.kind(signature.Reference)
+			held.public_key = texts.id(signature.PublicKey, signature.Reference)
 			held.signature = texts.given(signature.Signature)
 			held.cryptographic_parameters = texts.item(signature.CryptographicParameters)
 			task.signatures[index] = held
@@ -332,16 +365,21 @@ func (g *Guard) verifyDualWith(ctx context.Context, client sender, data []byte, 
 	return done.checks, err
 }
 
-// kind is that of an identifier for the library, which one older than 1.3.0
-// does not look at.
-func (t *cstrings) kind(reference bool) C.uint32_t {
-	if !reference {
-		return C.KMIP_ID_TEXT
+// id is an identifier for the library.
+func (t *cstrings) id(text string, reference bool) C.kmip_id {
+	id := C.kmip_id{text: t.text(text)}
+	if reference {
+		id.kind = C.KMIP_ID_REFERENCE
 	}
-	if C.kmipkit_agility_go_from_130() == 0 && t.err == nil {
-		t.err = before130()
+	return id
+}
+
+// idOrReference is the same of an ID; one of another kind is refused.
+func (t *cstrings) idOrReference(id kmipkit.ID, what string) C.kmip_id {
+	if id.Kind != kmipkit.IDText && id.Kind != kmipkit.IDReference && t.err == nil {
+		t.err = argument("%s is an identifier or a reference, not %v", what, id)
 	}
-	return C.KMIP_ID_REFERENCE
+	return t.id(id.Text, id.Kind == kmipkit.IDReference)
 }
 
 // lent is a structure in C memory, all zeros, freed with texts.
@@ -423,7 +461,8 @@ func itemOf(bytes C.kmip_bytes) (*kmipkit.Item, error) {
 
 // result is what a task gave: each field, of the tasks that have it.
 type result struct {
-	key, json  string
+	key        kmipkit.ID
+	json       string
 	encrypted  *Encrypted
 	signatures [2]KeySignature
 	checks     [2]SignatureCheck
@@ -431,21 +470,19 @@ type result struct {
 
 // resultOf copies it: the step is freed.
 func resultOf(step *C.kmip_agility_step) (result, error) {
-	done := result{key: C.GoString(step.unique_identifier), json: C.GoString(step.json)}
+	done := result{key: idFromC(step.unique_identifier), json: C.GoString(step.json)}
 	var failed error
 	if data := step.encrypted; data != nil {
 		parameters, err := itemOf(data.cryptographic_parameters)
 		failed = err
 		done.encrypted = &Encrypted{
-			UniqueIdentifier:                      C.GoString(data.unique_identifier),
+			UniqueIdentifier:                      C.GoString(data.unique_identifier.text),
 			Data:                                  bytesOf(data.data),
 			IVCounterNonce:                        bytesOf(data.iv_counter_nonce),
 			AuthenticatedEncryptionTag:            bytesOf(data.authenticated_encryption_tag),
 			AuthenticatedEncryptionAdditionalData: bytesOf(data.authenticated_encryption_additional_data),
 			CryptographicParameters:               parameters,
-			// An older library's has no kind.
-			Reference: uintptr(data.size) >= unsafe.Offsetof(data.identifier_kind)+unsafe.Sizeof(data.identifier_kind) &&
-				data.identifier_kind == C.KMIP_ID_REFERENCE,
+			Reference:                             data.unique_identifier.kind == C.KMIP_ID_REFERENCE,
 		}
 	}
 	for index, signature := range step.signatures {
@@ -453,11 +490,10 @@ func resultOf(step *C.kmip_agility_step) (result, error) {
 			parameters, err := itemOf(signature.cryptographic_parameters)
 			failed = errors.Join(failed, err)
 			done.signatures[index] = KeySignature{
-				PublicKey:               C.GoString(signature.public_key),
+				PublicKey:               C.GoString(signature.public_key.text),
 				Signature:               bytesOf(signature.signature),
 				CryptographicParameters: parameters,
-				Reference: uintptr(signature.size) >= unsafe.Offsetof(signature.public_key_kind)+unsafe.Sizeof(signature.public_key_kind) &&
-					signature.public_key_kind == C.KMIP_ID_REFERENCE,
+				Reference:               signature.public_key.kind == C.KMIP_ID_REFERENCE,
 			}
 		}
 		done.checks[index] = checkOf(uint32(step.checks[index]), C.GoString(step.check_whys[index]))

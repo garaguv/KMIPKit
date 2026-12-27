@@ -55,7 +55,8 @@ type observed struct {
 }
 
 // New makes the instruments with the given providers; nil takes the global
-// one (otel.GetMeterProvider, otel.GetTracerProvider).
+// one (otel.GetMeterProvider, otel.GetTracerProvider). The version of the meter
+// and of the tracer is that of the library (kmipkit.LibraryVersion).
 func New(meters metric.MeterProvider, tracers trace.TracerProvider) *Telemetry {
 	if meters == nil {
 		meters = otel.GetMeterProvider()
@@ -64,8 +65,8 @@ func New(meters metric.MeterProvider, tracers trace.TracerProvider) *Telemetry {
 		tracers = otel.GetTracerProvider()
 	}
 	t := &Telemetry{
-		meter:  meters.Meter(Scope),
-		tracer: tracers.Tracer(Scope),
+		meter:  meters.Meter(Scope, metric.WithInstrumentationVersion(kmipkit.LibraryVersion())),
+		tracer: tracers.Tracer(Scope, trace.WithInstrumentationVersion(kmipkit.LibraryVersion())),
 		pools:  map[*observed]struct{}{},
 	}
 	// An instrument that cannot be made is a no-op one, which the API gives
@@ -147,10 +148,8 @@ func (t *Telemetry) makeGauges() {
 		metric.WithDescription("Connections of a pool, used or idle."),
 		metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
 			t.each(func(name string, inUse, idle, _ int) {
-				if inUse >= 0 { // a kmipkit_c older than 1.2.0 does not say it
-					o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
-						attribute.String("kmip.client.connection.state", "used")))
-				}
+				o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
+					attribute.String("kmip.client.connection.state", "used")))
 				o.Observe(int64(idle), metric.WithAttributes(attribute.String("kmip.pool.name", name),
 					attribute.String("kmip.client.connection.state", "idle")))
 			})

@@ -19,3 +19,8 @@ request_hook
 reencrypt
 post_quantum
 telemetry
+config_secret
+byok
+jwt
+signing_key
+transfer

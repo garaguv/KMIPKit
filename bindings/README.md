@@ -73,16 +73,16 @@ All six are built the same way
 
 Each has its own version, changelog and tag (`java-vX.Y.Z`,
 `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The
-latest release of each is 1.4.0 ([registries](../docs/releases.md#registries)):
+latest release of each is 1.5.0 ([registries](../docs/releases.md#registries)):
 
 | Binding | Published as | The native library |
 |---|---|---|
-| Java | `io.github.kmipkit:kmipkit:1.4.0` on Maven Central | Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0), or built from source |
-| C# | `KmipKit` 1.4.0 on NuGet | Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0), or built from source |
-| C++ | `kmipkit-cpp-1.4.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0) | An archive of the C release [`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0), or built from source |
-| Python | `kmipkit` 1.3.0 on PyPI | Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source |
-| Go | `github.com/garaguv/KMIPKit/bindings/go@v1.4.0` | An archive of the C release, or built from source, found with pkg-config |
-| Node.js | [`kmipkit`](https://www.npmjs.com/package/kmipkit) on npm, from 1.3.0 on ([install](../docs/node/install.md#from-npm)); the same file, `kmipkit-1.4.0.tgz`, is on the GitHub release [`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0) | Inside the package, for the same five platforms; elsewhere, built from source, with the addon |
+| Java | `io.github.kmipkit:kmipkit:1.5.0` on Maven Central | Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0), or built from source |
+| C# | `KmipKit` 1.5.0 on NuGet | Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0), or built from source |
+| C++ | `kmipkit-cpp-1.5.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0) | An archive of the C release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0), or built from source |
+| Python | `kmipkit` 1.5.0 on PyPI | Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source |
+| Go | `github.com/garaguv/KMIPKit/bindings/go@v1.5.0` | An archive of the C release, or built from source, found with pkg-config |
+| Node.js | [`kmipkit`](https://www.npmjs.com/package/kmipkit) on npm, from 1.3.0 on ([install](../docs/node/install.md#from-npm)); the same file, `kmipkit-1.5.0.tgz`, is on the GitHub release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0) | Inside the package, for the same five platforms; elsewhere, built from source, with the addon |
 
 Each guide has the details: [Java](../docs/java/install.md),
 [C#](../docs/csharp/install.md), [C++](../docs/cpp/install.md), [Python](../docs/python/install.md),
@@ -106,11 +106,11 @@ guide.
 ## Changing a binding
 
 - The generated files are never edited: change the generator in
-  `crates/xtask` and run it. `cargo xtask java --check`, `csharp --check`, `cpp --check`,
+  `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`,
   `python --check`, `go --check` and `node --check` fail when a generated file is not what its
   sources generate; CI runs them.
-- After `cargo xtask ffi`, run all six: an operation or a constant
-  reaches every binding without writing a line. A new function of the ABI
+- `cargo xtask generate` takes an operation or a constant
+  to every binding without writing a line. A new function of the ABI
   gets a wrapper in each runtime, with its test.
 - The tests of every binding run against the same program,
   `kmipkit-test-server`

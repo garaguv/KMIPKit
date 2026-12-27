@@ -11,12 +11,14 @@ mod servers;
 use fake::Shared;
 use josekit::jwk::JwkSet;
 use kmipkit::jws::{self, JwsKey};
-use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
 use kmipkit::protocol::operations::CreateKeyPairRequest;
+use kmipkit::protocol::{Enumerated, Identifier};
+use kmipkit::signing::SigningKey;
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, RecommendedCurve,
+    CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, KeyFormatType,
+    RecommendedCurve,
 };
 use kmipkit::{Client, Error, Version};
 use openssl::pkey::PKey;
@@ -179,7 +181,7 @@ fn public(client: &mut Client, block: KeyBlock) -> String {
 /// The keys of the RFCs, registered: RS256 and EdDSA give the signature the
 /// RFC has.
 #[test]
-fn the_examples_of_the_rfcs() {
+fn common_jwt_vectors() {
     let (mut client, _) = connected();
     let mut signed = 0;
     for line in include_str!("../../../docs/jwt/vectors.txt").lines() {
@@ -391,4 +393,28 @@ fn the_example() {
     let (_, shown) = page.split_once("<!-- output: jwt -->\n```text\n").unwrap();
     assert_eq!(output, shown.split_once("```").unwrap().0);
     assert_eq!(server.state.lock().unwrap().stored(), 0);
+}
+
+/// A server of KMIP 3.0 that names its objects by references, and takes
+/// nothing else back.
+#[test]
+fn a_pair_named_by_references_signs() {
+    let (mut client, shared) = connected();
+    shared.0.lock().unwrap().refers = true;
+    let (private, public) = pair(&mut client, ec(RecommendedCurve::P256));
+    let (private, public) = (
+        Identifier::Reference(private),
+        Identifier::Reference(public),
+    );
+    let key = JwsKey::read(&mut client, &public, None).unwrap();
+    key.sign(&mut client, &private, b"a.b").unwrap();
+    let error = key.sign(&mut client, Identifier::placeholder(), b"a.b");
+    assert!(matches!(error, Err(Error::InvalidRequest(_))));
+
+    let key = SigningKey::read(&mut client, &private, &public).unwrap();
+    assert_eq!(*key.private_key(), private);
+    key.sign(&mut client, Some(HashingAlgorithm::Sha256), None, b"a")
+        .unwrap();
+    let error = SigningKey::read(&mut client, Identifier::Index(0), &public);
+    assert!(matches!(error, Err(Error::InvalidRequest(_))));
 }

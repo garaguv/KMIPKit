@@ -5,40 +5,41 @@
 //! the library does the work, and a check that does not pass says what a
 //! program with policies cannot do on this server.
 //!
-//! The central server is not here: it needs a certificate of a server,
-//! which a verification is not given
-//! (`verifications/cosmian/agility-examples.sh` runs it).
+//! Where policies are kept, and the central server, are in `policy_places.rs`.
 
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use kmipkit::Error;
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::{ApplicationSpecificInformation, Attribute};
+use kmipkit::protocol::attributes::{
+    ApplicationSpecificInformation, Attribute, CryptographicParameters,
+};
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
 use kmipkit::spec::{
-    CertificateType, CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, Tag,
+    CertificateRequestType, CertificateType, CryptographicAlgorithm, HashingAlgorithm, LinkType,
+    PaddingMethod, Tag,
 };
+use kmipkit::{Error, Version};
 use kmipkit_agility::{
     Capability, ChangeKind, Created, Encrypted, FindingKind, Guard, InventoryOptions, KeyError,
-    MadeUnder, Mode, Policy, ReencryptOptions, RenewOptions, RotateOptions, Rotated,
+    MadeUnder, Makes, Mode, Policy, Recipe, ReencryptOptions, RenewOptions, RotateOptions, Rotated,
     RotationProblemKind, RulesToday, SignWith, SignatureCheck, Source, Store, TAG_NAMESPACE,
     VerifyOptions, renew_certificate,
 };
 
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
+use crate::options::option;
 use crate::{kit, local};
 
-use super::operations::issued;
-
-const AREA: Area = Area::Agility;
+use super::operations::{issued, link_attribute};
 
 /// The plaintext the checks encrypt and sign.
 const PLAINTEXT: &[u8] = b"kmipkit crypto-agility";
 
 /// The policy of the checks, with the length of its data keys. Its rules
 /// are of *Create* only, so that what a check cleans up is never refused.
-fn policy_text(length: u32) -> String {
+pub(super) fn policy_text(length: u32) -> String {
     format!(
         "format: 1
 name: interop
@@ -74,26 +75,68 @@ rules:
     )
 }
 
-fn policy(length: u32) -> Checked<Policy> {
-    Policy::from_yaml(&policy_text(length))
+pub(super) fn policy(length: u32) -> Checked<Policy> {
+    read(&policy_text(length))
+}
+
+fn read(text: &str) -> Checked<Policy> {
+    Policy::from_yaml(text)
         .map_err(|error| Fail::wrong(format!("the policy cannot be read: {error}")))
 }
 
 pub fn run(s: &mut Session) {
+    if let Some(path) = option("policy") {
+        theirs(s, Path::new(&path));
+    }
     recipes(s);
     rules(s);
     marks(s);
     new_versions(s);
     rotation(s);
+    rotation_over_the_pool(s);
     migration(s);
     encrypting_again(s);
     signatures(s);
+    hybrid_signatures(s);
     certificates(s);
+    inventory_without_policies(s);
+    of_the_issuer(s);
+}
+
+/// The rows that `--policy` runs with its own recipes ([`theirs`]).
+const OF_THEIR_RECIPES: [&str; 5] = [
+    "Policy: a key by recipe",
+    "Policy: a key pair by recipe",
+    "Policy: whether the server can make its keys",
+    "Policy: a key rotated by its name",
+    "Policy: a key pair rotated by its name",
+];
+
+/// A check that needs the rules of this program: with policies of the user it
+/// is not run, since theirs may say anything else.
+pub(super) fn ours(
+    s: &mut Session,
+    area: Area,
+    row: &str,
+    variant: &str,
+    sent: &str,
+    body: impl Fn(&mut Session) -> Checked,
+) {
+    if option("policy").is_none() {
+        s.check(area, row, variant, sent, body);
+    } else if !OF_THEIR_RECIPES.contains(&row) {
+        let why = "needs the policy of this program, and --policy gives another";
+        s.not_run(area, row, variant, sent, why);
+    }
 }
 
 /// Runs `body` with every request of the connection under `guard`. The
 /// connection is dropped afterwards, so that no other check has the guard.
-fn guarded(s: &mut Session, guard: &Guard, body: impl FnOnce(&mut Session) -> Checked) -> Checked {
+pub(super) fn guarded(
+    s: &mut Session,
+    guard: &Guard,
+    body: impl FnOnce(&mut Session) -> Checked,
+) -> Checked {
     s.client()?.set_request_hook(guard.hook());
     let outcome = body(s);
     s.reconnect();
@@ -121,7 +164,7 @@ fn step<T>(s: &mut Session, step: &str, result: Result<T, KeyError>) -> Checked<
 }
 
 /// A key made by a recipe.
-fn make(s: &mut Session, guard: &Guard, recipe: &str, name: &str) -> Checked<Created> {
+pub(super) fn make(s: &mut Session, guard: &Guard, recipe: &str, name: &str) -> Checked<Created> {
     let made = guard.create_key(s.client()?, recipe, name);
     let made = s
         .keep(made)
@@ -190,8 +233,9 @@ fn expect_decrypts(s: &mut Session, encrypted: &Encrypted) -> Checked {
 }
 
 fn recipes(s: &mut Session) {
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Policies,
         "Policy: a key by recipe",
         "AES-256, named by the program",
         "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic Length); Locate (Name)",
@@ -219,8 +263,9 @@ fn recipes(s: &mut Session) {
             })
         },
     );
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Policies,
         "Policy: a key pair by recipe",
         "RSA-2048, each key with its Name",
         "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
@@ -245,49 +290,52 @@ fn recipes(s: &mut Session) {
             })
         },
     );
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Policies,
         "Policy: whether the server can make its keys",
         "what the check says, and what the server does",
         "Query; Create and Create Key Pair (as each recipe says)",
-        |s| {
-            under_policy(s, 256, |s, guard| {
-                let report = policy(256)?.check(s.client()?);
-                let report = s.keep(report).map_err(|e| Session::fail("Query", e))?;
-                for recipe in report.recipes {
-                    s.note(format!(
-                        "{}: {} ({})",
-                        recipe.recipe, recipe.can, recipe.why
-                    ));
-                    let name = s.name();
-                    let made = match make(s, guard, &recipe.recipe, &name) {
-                        Ok(_) => true,
-                        Err(Fail(Outcome::Refused { .. })) => false,
-                        Err(other) => return Err(other),
-                    };
-                    let right = match recipe.can {
-                        Capability::Yes => made,
-                        Capability::No => !made,
-                        _ => true,
-                    };
-                    ensure(right, || {
-                        format!(
-                            "the check says {} of {}, and the server {} it",
-                            recipe.can,
-                            recipe.recipe,
-                            if made { "made" } else { "did not make" }
-                        )
-                    })?;
-                }
-                Ok(())
-            })
-        },
+        |s| under_policy(s, 256, |s, guard| foreseen(s, guard, &policy(256)?)),
     );
 }
 
+/// Whether the server makes the keys of `policy` that its check says.
+fn foreseen(s: &mut Session, guard: &Guard, policy: &Policy) -> Checked {
+    let report = policy.check(s.client()?);
+    let report = s.keep(report).map_err(|e| Session::fail("Query", e))?;
+    for recipe in report.recipes {
+        s.note(format!(
+            "{}: {} ({})",
+            recipe.recipe, recipe.can, recipe.why
+        ));
+        let name = s.name();
+        let made = match make(s, guard, &recipe.recipe, &name) {
+            Ok(_) => true,
+            Err(Fail(Outcome::Refused { .. } | Outcome::NotInVersion(_))) => false,
+            Err(other) => return Err(other),
+        };
+        let right = match recipe.can {
+            Capability::Yes => made,
+            Capability::No => !made,
+            _ => true,
+        };
+        ensure(right, || {
+            format!(
+                "the check says {} of {}, and the server {} it",
+                recipe.can,
+                recipe.recipe,
+                if made { "made" } else { "did not make" }
+            )
+        })?;
+    }
+    Ok(())
+}
+
 fn rules(s: &mut Session) {
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Policies,
         "Policy: what a rule refuses is not sent",
         "an AES-128 key, where the policy asks for 256 bits",
         "Create (AES-128, refused before it is sent); Locate (Name)",
@@ -314,8 +362,9 @@ fn rules(s: &mut Session) {
             })
         },
     );
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Policies,
         "Policy: a field a rule fills in",
         "Contact Information",
         "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
@@ -330,8 +379,9 @@ fn rules(s: &mut Session) {
             })
         },
     );
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Policies,
         "Policy: warn mode sends and reports",
         "a field it would fill in",
         "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
@@ -357,8 +407,9 @@ fn rules(s: &mut Session) {
 }
 
 fn marks(s: &mut Session) {
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Policies,
         "Policy: the mark of the policies in a key",
         "Application Specific Information",
         "Create (as the recipe says, marked); Get Attributes (Application Specific Information); Locate (by it)",
@@ -381,7 +432,13 @@ fn marks(s: &mut Session) {
                     format!("the mark does not name the recipe: {mark}")
                 })?;
                 let found = s.go("Locate", |c| {
-                    c.locate().attribute(Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation { namespace: TAG_NAMESPACE.into(), data: Some(mark) }))
+                    c.locate()
+                        .attribute(Attribute::ApplicationSpecificInformation(
+                            ApplicationSpecificInformation {
+                                namespace: TAG_NAMESPACE.into(),
+                                data: Some(mark),
+                            },
+                        ))
                 })?;
                 ensure(found.unique_identifiers.contains(&key), || {
                     "Locate by the mark does not find the key".into()
@@ -389,15 +446,15 @@ fn marks(s: &mut Session) {
             })
         },
     );
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Inventory,
         "Policy: the inventory",
         "a key made under the policy, and one the policy would refuse today; whether each resists a quantum computer; the inventory as CSV and as a CBOM",
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of every key",
         |s| {
             let old = s.go("Create", |c| {
-                c.create_aes_key(128)
-                    .usage(kit::cipher_usage())
+                c.create_aes_key(128).usage(kit::cipher_usage())
             })?;
             let old = old.unique_identifier;
             s.track(&old);
@@ -408,7 +465,9 @@ fn marks(s: &mut Session) {
                 let inventory = s
                     .keep(inventory)
                     .map_err(|e| Session::fail("the inventory", e))?;
-                ensure(inventory.complete, || "the inventory is not complete".into())?;
+                ensure(inventory.complete, || {
+                    "the inventory is not complete".into()
+                })?;
                 let of = |id: &Identifier| {
                     inventory
                         .keys
@@ -428,7 +487,12 @@ fn marks(s: &mut Session) {
                 )?;
                 ensure(
                     key.quantum_safe == Some(true) && old.quantum_safe == Some(true),
-                    || format!("quantum safe: AES-256 {:?}, AES-128 {:?}", key.quantum_safe, old.quantum_safe),
+                    || {
+                        format!(
+                            "quantum safe: AES-256 {:?}, AES-128 {:?}",
+                            key.quantum_safe, old.quantum_safe
+                        )
+                    },
                 )?;
                 let (csv, cbom) = (inventory.csv(), inventory.cbom());
                 ensure(
@@ -438,7 +502,8 @@ fn marks(s: &mut Session) {
                 )?;
                 ensure(
                     cbom.contains("\"specVersion\": \"1.6\"")
-                        && cbom.contains(&format!("\"bom-ref\": \"key:{}\"", key.unique_identifier)),
+                        && cbom
+                            .contains(&format!("\"bom-ref\": \"key:{}\"", key.unique_identifier)),
                     || "the CBOM has not the key".into(),
                 )
             })
@@ -447,8 +512,9 @@ fn marks(s: &mut Session) {
 }
 
 fn new_versions(s: &mut Session) {
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Store,
         "Policy: a new version while the program runs",
         "from a folder",
         "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: AES-256); Get Attributes (Cryptographic Length)",
@@ -495,8 +561,9 @@ fn from_folder(s: &mut Session, folder: &std::path::Path) -> Checked {
 }
 
 fn rotation(s: &mut Session) {
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Rotate,
         "Policy: a key rotated by its name",
         "AES-256, with what the old key encrypted",
         "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt with the old key; Encrypt and Decrypt with the new one",
@@ -505,8 +572,7 @@ fn rotation(s: &mut Session) {
                 let name = s.name();
                 let old = make_active(s, guard, "dek", &name)?.unique_identifier;
                 let before = encrypt(s, &old)?;
-                let rotated =
-                    guard.rotate(s.client()?, "dek", &name, RotateOptions::default());
+                let rotated = guard.rotate(s.client()?, "dek", &name, RotateOptions::default());
                 let rotated = step(s, "Re-key by policy", rotated)?;
                 let new = replaced(s, guard, &name, &rotated)?;
                 expect_decrypts(s, &before)?;
@@ -515,8 +581,9 @@ fn rotation(s: &mut Session) {
             })
         },
     );
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Rotate,
         "Policy: a key pair rotated by its name",
         "RSA-2048",
         "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
@@ -533,8 +600,9 @@ fn rotation(s: &mut Session) {
             })
         },
     );
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Rotate,
         "Policy: a key that is not due is not rotated",
         "just made, with rotate_every 90 days",
         "Create (as the recipe says); Activate; Get Attributes (its dates)",
@@ -553,9 +621,38 @@ fn rotation(s: &mut Session) {
     );
 }
 
+/// A key rotated by an asynchronous client of a pool.
+fn rotation_over_the_pool(s: &mut Session) {
+    ours(
+        s,
+        Area::Rotate,
+        "Policy: a key rotated over the asynchronous pool",
+        "AES-256",
+        "Create (as the recipe says); Activate; Re-key, by a client of the asynchronous pool; the key by its name",
+        |s| {
+            under_policy(s, 256, |s, guard| {
+                let name = s.name();
+                make_active(s, guard, "dek", &name)?;
+                let builder = s.builder().request_hook(guard.hook());
+                let rotated = super::client::wait_for(async {
+                    Ok(async {
+                        let mut client = builder.pool_async(2).await?.get().await?;
+                        let options = RotateOptions::default();
+                        guard.rotate_async(&mut client, "dek", &name, options).await
+                    }
+                    .await)
+                })?;
+                let rotated = step(s, "Re-key by policy", rotated)?;
+                replaced(s, guard, &name, &rotated).map(drop)
+            })
+        },
+    );
+}
+
 fn migration(s: &mut Session) {
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Migrate,
         "Policy: a key migrated to what the recipe says now",
         "AES-128 to AES-256, with what the old key encrypted",
         "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create (AES-256); the links, the Name and Activate; the key by its name; Decrypt with the old key",
@@ -595,8 +692,9 @@ fn encrypting_again(s: &mut Session) {
             true,
         ),
     ] {
-        s.check(
-            AREA,
+        ours(
+            s,
+            Area::Migrate,
             row,
             variant,
             "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and Encrypt with the new one; Decrypt",
@@ -605,8 +703,7 @@ fn encrypting_again(s: &mut Session) {
                     let name = s.name();
                     let old = make_active(s, guard, "dek", &name)?.unique_identifier;
                     let before = encrypt(s, &old)?;
-                    let rotated =
-                        guard.rotate(s.client()?, "dek", &name, RotateOptions::default());
+                    let rotated = guard.rotate(s.client()?, "dek", &name, RotateOptions::default());
                     let rotated = step(s, "Re-key by policy", rotated)?;
                     let new = rotated.created.unique_identifier;
                     s.track(&new);
@@ -627,8 +724,9 @@ fn encrypting_again(s: &mut Session) {
 }
 
 fn signatures(s: &mut Session) {
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area::Migrate,
         "Policy: two signatures of a document",
         "RSA-2048 and RSA-3072, PSS with SHA-256",
         "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same with one altered",
@@ -642,8 +740,9 @@ fn signatures(s: &mut Session) {
                 let (short, long) = (s.name(), s.name());
                 make_active(s, guard, "signing", &short)?;
                 make_active(s, guard, "signing-long", &long)?;
-                let keys = [("signing", short), ("signing-long", long)]
-                    .map(|(recipe, name)| SignWith::new(recipe, name).parameters(parameters.clone()));
+                let keys = [("signing", short), ("signing-long", long)].map(|(recipe, name)| {
+                    SignWith::new(recipe, name).parameters(parameters.clone())
+                });
                 let signed = guard.sign_dual(s.client()?, &keys, PLAINTEXT);
                 let mut signed = step(s, "two signatures", signed)?;
                 let options = VerifyOptions::default();
@@ -671,11 +770,56 @@ fn signatures(s: &mut Session) {
     );
 }
 
+/// The recipe of a post-quantum key pair, which only KMIP 3.0 has.
+const POST_QUANTUM: &str = "  signing-pq:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: ML-DSA-65}
+    private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+    public_key_attributes: {Cryptographic Usage Mask: [Verify]}
+";
+
+/// The same with a signature that a quantum computer does not forge.
+fn hybrid_signatures(s: &mut Session) {
+    ours(
+        s,
+        Area::Migrate,
+        "Policy: two signatures, one of them post-quantum",
+        "RSA-2048 (PSS with SHA-256) and ML-DSA-65",
+        "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both",
+        |s| {
+            super::versions::since(s, Version::V3_0, "ML-DSA-65")?;
+            under_policy(s, 256, |s, guard| {
+                let text = policy_text(256).replacen("rules:", &format!("{POST_QUANTUM}rules:"), 1);
+                guard.set_policy(read(&text)?);
+                let (today, tomorrow) = (s.name(), s.name());
+                make_active(s, guard, "signing", &today)?;
+                make_active(s, guard, "signing-pq", &tomorrow)?;
+                let keys = [
+                    SignWith::new("signing", today).parameters(kit::padded(
+                        CryptographicAlgorithm::Rsa,
+                        Some(PaddingMethod::Pss),
+                        Some(HashingAlgorithm::Sha256),
+                    )),
+                    SignWith::new("signing-pq", tomorrow).parameters(CryptographicParameters {
+                        cryptographic_algorithm: Some(CryptographicAlgorithm::MlDsa65.into()),
+                        ..CryptographicParameters::default()
+                    }),
+                ];
+                let signed = guard.sign_dual(s.client()?, &keys, PLAINTEXT);
+                let signed = step(s, "two signatures", signed)?;
+                let options = VerifyOptions::default();
+                let checks = guard.verify_dual(s.client()?, PLAINTEXT, &signed, options);
+                step(s, "verifying the two", checks).map(drop)
+            })
+        },
+    );
+}
+
 /// The list of the certificates that end soon, and the renewal of one
 /// (docs/certificates.md). They need no policy.
 fn certificates(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Certificates,
         "Certificates: the one that ends soon",
         "of 30 days, asked for those that end within 60",
         "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
@@ -710,7 +854,7 @@ fn certificates(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Certificates,
         "Certificates: one issued again",
         "a certificate the server issued",
         "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses without one; Get and Get Attributes of both; their links",
@@ -750,4 +894,226 @@ fn certificates(s: &mut Session) {
             })
         },
     );
+}
+
+/// What is in the server, for a program without policies.
+fn inventory_without_policies(s: &mut Session) {
+    s.check_if(
+        Area::Inventory,
+        "Inventory: without policies, with the certificates",
+        "a key and a certificate, in one CBOM",
+        "Create (AES-256); Register (a self-signed certificate made here); Locate, Get Attributes and Get of every key and certificate",
+        &["Create", "Register", "Locate", "Get Attributes", "Get"],
+        |s| {
+            let key = kit::create_aes(s, 256, kit::cipher_usage())?;
+            let common_name = s.name();
+            let certificate_value = local::ok(local::certificate(local::rsa(), &common_name))?;
+            let object = ManagedObject::Certificate(Certificate {
+                certificate_type: CertificateType::X509.into(),
+                certificate_value,
+            });
+            let certificate = kit::register(s, object, Vec::new())?;
+            let options = InventoryOptions::default();
+            let keys = kmipkit_agility::inventory(s.client()?, options);
+            let keys = s
+                .keep(keys)
+                .map_err(|e| Session::fail("the inventory", e))?;
+            let within = Duration::from_secs(60 * 24 * 3600);
+            let certificates = kmipkit_agility::certificates(s.client()?, within, options);
+            let certificates = s
+                .keep(certificates)
+                .map_err(|e| Session::fail("the certificates", e))?;
+            ensure(keys.complete && certificates.complete, || {
+                "the inventory is not complete".into()
+            })?;
+            let one = keys.keys.iter().find(|one| one.unique_identifier == key);
+            let one = one.ok_or_else(|| Fail::wrong(format!("{key} is not in the inventory")))?;
+            ensure(
+                one.quantum_safe == Some(true) && one.length == Some(256),
+                || format!("the key is {one:?}"),
+            )?;
+            let cbom = keys.cbom_with(&certificates);
+            ensure(
+                cbom.contains(&format!("\"bom-ref\": \"key:{key}\""))
+                    && cbom.contains(&format!("\"bom-ref\": \"certificate:{certificate}\"")),
+                || "the CBOM has not the key and the certificate".into(),
+            )
+        },
+    );
+}
+
+/// A certificate of the authority the user says. KMIP has no field to choose
+/// one: it is asked for as the parent of the new certificate, a *Certificate
+/// Link* (KMIP 2.1, *Link*).
+fn of_the_issuer(s: &mut Session) {
+    s.check_if(
+        Area::Certificates,
+        "Certificates: one of the authority of --issuer",
+        "of a PKCS#10 request made here",
+        "Get (the certificate of --issuer); Certify, with a Certificate Link to it; Get (the new certificate)",
+        &["--issuer", "Certify", "Get"],
+        |s| {
+            let issuer = Identifier::from(option("issuer").expect("a check needs it"));
+            let common_name = s.name();
+            let request = local::ok(local::certificate_request(local::rsa(), &common_name))?;
+            let parent = link_attribute(s.version(), LinkType::CertificateLink, &issuer).1;
+            let made = s.go("Certify", |c| {
+                c.certify("")
+                    .attribute(parent)
+                    .with(|r| {
+                        r.unique_identifier = None;
+                        r.certificate_request_type = Some(CertificateRequestType::Pkcs10.into());
+                        r.certificate_request_value = Some(request);
+                    })
+            })?;
+            s.track(&made.unique_identifier);
+            // Read, and nothing else: it is the user's.
+            let authority = certificate_of(s, &issuer)?;
+            let made = certificate_of(s, &made.unique_identifier)?;
+            let signed = local::issued_by(&made, &authority);
+            ensure(local::ok(signed)?, || {
+                "the certificate is not signed by the authority of --issuer".into()
+            })
+        },
+    );
+}
+
+fn certificate_of(s: &mut Session, id: &Identifier) -> Checked<Vec<u8>> {
+    match kit::get(s, id)? {
+        ManagedObject::Certificate(certificate) => Ok(certificate.certificate_value),
+        _ => Err(Fail::wrong(format!("{id} is not a certificate"))),
+    }
+}
+
+// --- The policies of --policy ----------------------------------------------------------
+
+/// The guard of the policies of `path`, and the store that keeps them if they
+/// are a folder.
+fn guard_of(path: &Path) -> Checked<(Guard, Option<Store>)> {
+    let wrong = |error: String| Fail::wrong(format!("the policies of --policy: {error}"));
+    if !path.is_dir() {
+        let policy = Policy::from_file(path).map_err(|error| wrong(error.to_string()))?;
+        return Ok((Guard::new(policy, Mode::Enforce), None));
+    }
+    // Read again when the check says, not by itself.
+    let store = Store::builder(Source::folder(path)).every(Duration::from_secs(3600));
+    let store = store.build();
+    let guard = store.guard(Mode::Enforce);
+    let guard = guard.map_err(|error| wrong(error.to_string()))?;
+    Ok((guard, Some(store)))
+}
+
+/// Keys as the recipes of the user say, under the user's rules.
+fn theirs(s: &mut Session, path: &Path) {
+    const CAN: &str = "Policy: whether the server can make its keys";
+    let guard = match guard_of(path) {
+        Ok((guard, _store)) => guard,
+        Err(Fail(outcome)) => {
+            s.check(Area::Policies, CAN, "of --policy", "nothing", |_| {
+                Err(Fail(outcome.clone()))
+            });
+            for (row, area) in OF_THEIR_RECIPES.into_iter().zip([
+                Area::Policies,
+                Area::Policies,
+                Area::Policies,
+                Area::Rotate,
+                Area::Rotate,
+            ]) {
+                if row != CAN {
+                    let why = "the policies of --policy cannot be read";
+                    s.not_run(area, row, "of --policy", "nothing", why);
+                }
+            }
+            return;
+        }
+    };
+    s.check(
+        Area::Policies,
+        CAN,
+        "of --policy: what the check says, and what the server does",
+        "Query; Create and Create Key Pair (as each recipe says)",
+        |s| {
+            guarded(s, &guard, |s| {
+                guard
+                    .policies()
+                    .iter()
+                    .try_for_each(|policy| foreseen(s, &guard, policy))
+            })
+        },
+    );
+    let policies = guard.policies();
+    let recipes = policies.iter().flat_map(|policy| policy.recipes());
+    let (pairs, objects): (Vec<&Recipe>, Vec<_>) =
+        recipes.partition(|recipe| recipe.makes() == Makes::KeyPair);
+    for (recipes, made, rotated, what) in [
+        (objects, OF_THEIR_RECIPES[0], OF_THEIR_RECIPES[3], "a key"),
+        (
+            pairs,
+            OF_THEIR_RECIPES[1],
+            OF_THEIR_RECIPES[4],
+            "a key pair",
+        ),
+    ] {
+        if recipes.is_empty() {
+            let why = format!("no recipe of --policy makes {what}");
+            s.not_run(Area::Policies, made, "of --policy", "nothing", why.clone());
+            s.not_run(Area::Rotate, rotated, "of --policy", "nothing", why);
+        }
+        for recipe in recipes {
+            let variant = format!("the recipe {} of --policy", recipe.name());
+            s.check(
+                Area::Policies,
+                made,
+                &variant,
+                "Create or Create Key Pair (as the recipe says); Get Attributes",
+                |s| {
+                    guarded(s, &guard, |s| {
+                        let name = s.name();
+                        let key = make(s, &guard, recipe.name(), &name)?;
+                        as_the_recipe_says(s, recipe, &key.unique_identifier)
+                    })
+                },
+            );
+            s.check(
+                Area::Rotate,
+                rotated,
+                &variant,
+                "Create or Create Key Pair (as the recipe says); Activate; Re-key or Re-key Key Pair; the key by its name",
+                |s| {
+                    guarded(s, &guard, |s| {
+                        let name = s.name();
+                        let made = make(s, &guard, recipe.name(), &name)?;
+                        // The recipe may activate it.
+                        for id in [Some(made.unique_identifier), made.public_key] {
+                            let _ = id.map(|id| kit::activate(s, &id));
+                        }
+                        let options = RotateOptions::default();
+                        let done = guard.rotate(s.client()?, recipe.name(), &name, options);
+                        let done = step(s, "Re-key by policy", done)?;
+                        if let Some(public) = &done.created.public_key {
+                            s.track(public);
+                        }
+                        replaced(s, &guard, &name, &done).map(drop)
+                    })
+                },
+            );
+        }
+    }
+}
+
+/// The key has the algorithm and the length its recipe says.
+fn as_the_recipe_says(s: &mut Session, recipe: &Recipe, id: &Identifier) -> Checked {
+    let version = s.version();
+    for item in recipe.attributes() {
+        let tag = match item.tag.known() {
+            Some(tag @ (Tag::CryptographicAlgorithm | Tag::CryptographicLength)) => tag,
+            _ => continue,
+        };
+        let has = kit::attribute(s, id, tag)?;
+        let same = has.as_ref().map(|has| has.encode(version));
+        ensure(matches!(&same, Some(Ok(same)) if same == item), || {
+            format!("the key has {has:?}, and the recipe says {:?}", item.value)
+        })?;
+    }
+    Ok(())
 }

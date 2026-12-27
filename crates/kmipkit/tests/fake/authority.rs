@@ -29,6 +29,9 @@ use super::{Failure, FakeServer, invalid, today};
 
 const DAY: i64 = 86_400;
 
+/// The identifier and the name of what [`FakeServer::stock_authority`] puts.
+const AUTHORITY: &str = "authority";
+
 /// A new key pair, of P-256.
 pub fn key() -> PKey<Private> {
     let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
@@ -79,15 +82,40 @@ pub fn certificate(
     key: &PKeyRef<Public>,
     end: i64,
 ) -> Vec<u8> {
-    let authority = self::key();
+    signed(subject, hosts, key, end, &Authority::unknown())
+}
+
+/// Who signs a certificate.
+pub struct Authority {
+    name: X509Name,
+    key: PKey<Private>,
+}
+
+impl Authority {
+    /// One nobody has the certificate of.
+    fn unknown() -> Authority {
+        Authority {
+            name: named(&[(Nid::COMMONNAME, "Fake authority")]),
+            key: key(),
+        }
+    }
+}
+
+/// [`certificate`], of `authority`.
+fn signed(
+    subject: &X509NameRef,
+    hosts: &[&str],
+    key: &PKeyRef<Public>,
+    end: i64,
+    authority: &Authority,
+) -> Vec<u8> {
     let mut made = X509::builder().unwrap();
     made.set_version(2).unwrap();
     let serial = BigNum::from_u32(0x1234).unwrap();
     made.set_serial_number(&serial.to_asn1_integer().unwrap())
         .unwrap();
     made.set_subject_name(subject).unwrap();
-    made.set_issuer_name(&named(&[(Nid::COMMONNAME, "Fake authority")]))
-        .unwrap();
+    made.set_issuer_name(&authority.name).unwrap();
     made.set_pubkey(key).unwrap();
     let begin = Asn1Time::from_unix(today() - DAY).unwrap();
     made.set_not_before(&begin).unwrap();
@@ -101,7 +129,7 @@ pub fn certificate(
         let names = names.build(&made.x509v3_context(None, None)).unwrap();
         made.append_extension(names).unwrap();
     }
-    made.sign(&authority, MessageDigest::sha256()).unwrap();
+    made.sign(&authority.key, MessageDigest::sha256()).unwrap();
     made.build().to_der().unwrap()
 }
 
@@ -171,6 +199,40 @@ impl FakeServer {
         }
     }
 
+    /// Puts in the server the certificate `authority`, *Active*, of an authority
+    /// that signs what *Certify* asks for with a *Certificate Link* to it.
+    pub fn stock_authority(&mut self) {
+        let authority = Authority {
+            name: subject("KMIPKit test authority"),
+            key: key(),
+        };
+        let (own, end) = (public(&authority.key), today() + 365 * DAY);
+        let der = signed(&authority.name, &[], &own, end, &authority);
+        let id = self.store(object(der), vec![Attribute::Name(Name::new(AUTHORITY))]);
+        self.objects.get_mut(&id).expect("just made").state = State::Active;
+        self.renumber(&id, AUTHORITY);
+        self.authority = Some(authority);
+    }
+
+    /// Who signs a certificate asked for with `attributes`.
+    fn parent(&self, attributes: &[Attribute]) -> Result<Authority, Failure> {
+        let parent = attributes.iter().find_map(|attribute| match attribute {
+            Attribute::Link(link) if link.link_type == LinkType::CertificateLink => {
+                Some(link.linked_object.to_string())
+            }
+            Attribute::CertificateLink(id) => Some(id.to_string()),
+            _ => None,
+        });
+        match (parent, &self.authority) {
+            (None, _) => Ok(Authority::unknown()),
+            (Some(id), Some(own)) if id == AUTHORITY => Ok(Authority {
+                name: named_as(&own.name),
+                key: own.key.clone(),
+            }),
+            (Some(id), _) => Err(super::not_found(&id)),
+        }
+    }
+
     /// The real key of the public key `id`: those of Create Key Pair are not
     /// of any algorithm.
     fn key_of(&mut self, id: &str) -> PKey<Public> {
@@ -190,6 +252,7 @@ impl FakeServer {
         key: Option<PKey<Public>>,
     ) -> Result<(Vec<u8>, Vec<Attribute>), Failure> {
         let end = today() + i64::from(self.issued_days) * DAY;
+        let authority = self.parent(&attributes)?;
         let is_subject = |attribute: &Attribute| {
             matches!(
                 attribute,
@@ -234,7 +297,8 @@ impl FakeServer {
             (named(&entries), Vec::new(), key.expect("a public key"))
         };
         let hosts: Vec<&str> = names.iter().map(String::as_str).collect();
-        Ok((certificate(&name, &hosts, &key, end), others))
+        let der = signed(&name, &hosts, &key, end, &authority);
+        Ok((der, others))
     }
 
     pub(super) fn issue(
@@ -262,7 +326,7 @@ impl FakeServer {
             None,
             public,
         )?;
-        self.free(&attributes)?;
+        self.free(&attributes, "")?;
         let id = self.store(object(der), attributes);
         if !self.names_certificates {
             let stored = self.object_mut(&id)?;
@@ -281,6 +345,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -334,6 +399,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }

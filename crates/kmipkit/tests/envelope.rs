@@ -12,8 +12,12 @@ use std::time::Duration;
 
 use certificates::Certificates;
 use fake::Shared;
+use kmipkit::client::Verdict;
 use kmipkit::envelope::{self, Envelope};
-use kmipkit::spec::{CryptographicUsageMask, Operation};
+use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::RevocationReason;
+use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, Tag};
+use kmipkit::ttlv::Value;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
 const CONTEXT: &[u8] = b"table=users;column=iban";
@@ -48,6 +52,28 @@ fn count(shared: &Shared, operation: Operation) -> usize {
 
 fn is_changed(error: &Error) -> bool {
     error.kind() == ErrorKind::Integrity
+}
+
+/// KMIP 2.1 §4.16 has the *Tag Length* and the *IV Length* go with GCM.
+#[test]
+fn the_server_is_told_the_lengths_of_gcm() {
+    let (mut client, shared) = connected();
+    let envelope = Envelope::new(kms_key(&mut client));
+    let sealed = envelope.seal(&mut client, b"value", CONTEXT).unwrap();
+    envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    let server = shared.0.lock().unwrap();
+    let mut lengths = Vec::new();
+    for item in server.received.iter().flat_map(|sent| &sent.batch_items) {
+        if let Operation::Encrypt | Operation::Decrypt = item.operation.known().unwrap() {
+            let mut fields = item.payload.iter();
+            let parameters = fields.find(|field| field.tag == Tag::CryptographicParameters);
+            let parameters = parameters.unwrap();
+            let length = |tag| parameters.child(tag).map(|length| length.value.clone());
+            lengths.push((length(Tag::TagLength), length(Tag::IvLength)));
+        }
+    }
+    let said = (Some(Value::Integer(16)), Some(Value::Integer(96)));
+    assert_eq!(lengths, [said.clone(), said]);
 }
 
 #[test]
@@ -333,6 +359,10 @@ fn a_data_key_is_reused_within_its_limits_only() {
     let resized = resized.segment_size(1024);
     let sealed = resized.seal(&mut client, b"b", b"").unwrap();
     assert_eq!(&resized.open(&mut client, &sealed, b"").unwrap()[..], b"b");
+    // Nor in the other suite.
+    let resized = resized.suite(2);
+    let sealed = resized.seal(&mut client, b"c", b"").unwrap();
+    assert_eq!(&resized.open(&mut client, &sealed, b"").unwrap()[..], b"c");
     // Off by default: one Encrypt per message.
     let plain = Envelope::new(&key);
     let before = count(&shared, Operation::Encrypt);
@@ -410,6 +440,109 @@ fn a_data_key_is_reused_up_to_its_bytes_only() {
     assert_eq!(encrypts(), before + 2);
 }
 
+/// `data` after what `first` does, once, when it is read.
+struct After<'a, F: FnOnce()>(Option<F>, &'a [u8]);
+
+impl<F: FnOnce()> std::io::Read for After<'_, F> {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        if let Some(first) = self.0.take() {
+            first();
+        }
+        self.1.read(buffer)
+    }
+}
+
+/// The key part: the same bytes when two share a data key.
+fn key_part(sealed: &[u8]) -> &[u8] {
+    &sealed[76..envelope::info(sealed).unwrap().header_size as usize]
+}
+
+/// Streams sealed at once cannot pass the limit of a data key together: they
+/// do not share one.
+#[test]
+fn nothing_shares_the_data_key_of_a_stream_until_it_ends() {
+    let (mut client, shared) = connected();
+    let envelope = Envelope::new(kms_key(&mut client))
+        .reuse_data_key(100, Duration::from_secs(3600))
+        .reuse_data_key_bytes(150);
+    // The data key that the three find.
+    envelope.seal(&mut client, b"1", b"").unwrap();
+    let all_have_a_key = std::sync::Barrier::new(3);
+    let streams: Vec<Vec<u8>> = thread::scope(|scope| {
+        let start = || {
+            scope.spawn(|| {
+                let mut client = Client::over(shared.clone(), Version::V2_1);
+                let first = || {
+                    all_have_a_key.wait();
+                };
+                let mut sealed = Vec::new();
+                let data = After(Some(first), &[1; 100]);
+                envelope
+                    .seal_stream(&mut client, data, &mut sealed, b"")
+                    .unwrap();
+                sealed
+            })
+        };
+        [start(), start(), start()].map(|one| one.join().unwrap())
+    })
+    .into();
+    let parts: std::collections::HashSet<_> = streams.iter().map(|one| key_part(one)).collect();
+    assert_eq!(parts.len(), 3);
+
+    // Nor does a value; when the stream ends without error or with one, its
+    // bytes count and the key is shared again.
+    let envelope = Envelope::new(kms_key(&mut client))
+        .reuse_data_key(100, Duration::from_secs(3600))
+        .reuse_data_key_bytes(150);
+    let mut stream = Vec::new();
+    let mut within = Vec::new();
+    let mut other = Client::over(shared.clone(), Version::V2_1);
+    let value = || within = envelope.seal(&mut other, b"value", b"").unwrap();
+    envelope
+        .seal_stream(&mut client, After(Some(value), &[1; 100]), &mut stream, b"")
+        .unwrap();
+    assert_ne!(key_part(&stream), key_part(&within));
+    // Room for the header and not for the data.
+    let mut full = [0; 200];
+    envelope
+        .seal_stream(&mut client, &[1; 100][..], &mut full[..], b"")
+        .unwrap_err();
+    let next = envelope.seal(&mut client, &[1; 45], b"").unwrap();
+    assert_eq!(key_part(&next), key_part(&within));
+}
+
+/// What a file grew while it was sealed counts too: it is sealed again as a
+/// stream, whole.
+#[test]
+fn a_file_that_grows_is_sealed_whole_and_counts() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    let folder = std::env::temp_dir().join(format!("kmipkit-grows-{}", std::process::id()));
+    fs::create_dir_all(&folder).unwrap();
+    let (source, target) = (folder.join("log"), folder.join("sealed"));
+    fs::write(&source, [1; 30]).unwrap();
+    let grows = source.clone();
+    client.set_request_hook(move |_| {
+        let mut file = fs::OpenOptions::new().append(true).open(&grows).unwrap();
+        std::io::Write::write_all(&mut file, &[2; 90]).unwrap();
+        Verdict::Send
+    });
+    let envelope = Envelope::new(&key)
+        .reuse_data_key(100, Duration::from_secs(3600))
+        .reuse_data_key_bytes(150);
+    envelope
+        .seal_file(&mut client, &source, &target, b"")
+        .unwrap();
+    let mut client = Client::over(shared, Version::V2_1);
+    let sealed = fs::read(&target).unwrap();
+    let opened = envelope.open(&mut client, &sealed, b"").unwrap();
+    assert_eq!(opened[..], [&[1; 30][..], &[2; 90]].concat());
+    // 30 and 120 bytes: nothing more fits.
+    let next = envelope.seal(&mut client, b"1", b"").unwrap();
+    assert_ne!(key_part(&next), key_part(&sealed));
+    fs::remove_dir_all(&folder).unwrap();
+}
+
 #[test]
 fn values_that_share_a_data_key_stay_apart_and_open_anywhere() {
     let (mut client, shared) = connected();
@@ -462,6 +595,8 @@ fn a_key_gone_from_the_kms_works_until_the_data_keys_are_cleared() {
         .cache_data_keys(100, hour);
     let sealed = envelope.seal(&mut client, b"value", CONTEXT).unwrap();
     envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(key.as_str(), ended).send().unwrap();
     client.destroy(key.as_str()).send().unwrap();
     // The window docs/envelope.md warns of.
     envelope.seal(&mut client, b"value", CONTEXT).unwrap();
@@ -501,6 +636,93 @@ fn a_data_key_asked_for_before_a_clear_is_not_kept_after_it() {
 }
 
 #[test]
+fn every_envelope_opens_both_suites_and_writes_the_one_it_is_told() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    let hour = Duration::from_secs(3600);
+    let one = Envelope::new(&key).segment_size(16);
+    let two = Envelope::new(&key)
+        .segment_size(16)
+        .suite(2)
+        .reuse_data_key(10, hour)
+        .cache_data_keys(10, hour);
+    for size in [0, 1, 16, 17, 100] {
+        let data: Vec<u8> = (0..size).map(|byte| byte as u8).collect();
+        let first = one.seal(&mut client, &data, CONTEXT).unwrap();
+        let second = two.seal(&mut client, &data, CONTEXT).unwrap();
+        assert_eq!((first[5], second[5]), (1, 2));
+        let segments = usize::max(1, data.len().div_ceil(16));
+        assert_eq!(second.len(), first.len() + 12 * segments);
+        for envelope in [&one, &two] {
+            for sealed in [&first, &second] {
+                let opened = envelope.open(&mut client, sealed, CONTEXT).unwrap();
+                assert_eq!(opened[..], data);
+                let error = envelope.open(&mut client, sealed, b"other").unwrap_err();
+                assert!(is_changed(&error));
+            }
+        }
+        // The same data key and the same data: nothing is the same.
+        let again = two.seal(&mut client, &data, CONTEXT).unwrap();
+        let header = envelope::info(&second).unwrap().header_size as usize;
+        assert_eq!(again[76..header], second[76..header]);
+        assert_ne!(again[header..header + 12], second[header..header + 12]);
+    }
+    assert!(count(&shared, Operation::Encrypt) <= 6);
+}
+
+/// What sealed data has after its header.
+fn payload(sealed: &[u8]) -> &[u8] {
+    &sealed[envelope::info(sealed).unwrap().header_size as usize..]
+}
+
+/// The suite of the data and the suite of the setting, the four times.
+#[test]
+fn rewrapping_keeps_the_suite_of_the_data() {
+    let (mut client, _) = connected();
+    let (old, new) = (kms_key(&mut client), kms_key(&mut client));
+    let file = std::env::temp_dir().join(format!("kmipkit-rewrap-suite-{}", std::process::id()));
+    for of_data in [1, 2] {
+        for of_setting in [1, 2] {
+            let sealed = Envelope::new(&old)
+                .suite(of_data)
+                .seal(&mut client, b"value", CONTEXT)
+                .unwrap();
+            let envelope = Envelope::new(&new).accept(&old).suite(of_setting);
+            let moved = envelope.rewrap(&mut client, &sealed, &new).unwrap();
+            fs::write(&file, &sealed).unwrap();
+            assert_eq!(envelope::info_file(&file).unwrap().plaintext_size, 5);
+            let report = envelope.rewrap_files(&mut client, [&file]);
+            assert_eq!((report.rewrapped, report.failed.len()), (1, 0));
+            for moved in [moved, fs::read(&file).unwrap()] {
+                // The fixed part and the payload are the ones it had.
+                assert_eq!(moved[..76], sealed[..76]);
+                assert_eq!(payload(&moved), payload(&sealed));
+                assert_eq!(envelope::info(&moved).unwrap().key, new);
+                let only_new = Envelope::new(&new);
+                let opened = only_new.open(&mut client, &moved, CONTEXT).unwrap();
+                assert_eq!(&opened[..], b"value");
+            }
+        }
+    }
+    fs::remove_file(&file).unwrap();
+}
+
+#[test]
+fn a_suite_that_is_not_known_is_refused_before_the_kms() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    for suite in [0, 3, 257, 258, u32::MAX] {
+        let error = Envelope::new(&key)
+            .suite(suite)
+            .seal(&mut client, b"", b"")
+            .unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Configuration);
+        assert!(error.to_string().contains("it is 1 or 2"), "{error}");
+    }
+    assert_eq!(count(&shared, Operation::Encrypt), 0);
+}
+
+#[test]
 fn a_segment_size_out_of_bounds_is_refused() {
     let (mut client, shared) = connected();
     let key = kms_key(&mut client);
@@ -534,7 +756,8 @@ fn threads_share_an_envelope_and_a_pool() {
         .port(server.port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool(4);
+        .pool(4)
+        .unwrap();
     let key = kms_key(&mut pool.get().unwrap());
     let envelope = Arc::new(
         Envelope::new(&key)
@@ -683,4 +906,87 @@ fn a_rewrap_in_place_keeps_the_mode_and_follows_a_link() {
     );
     assert!(fs::symlink_metadata(&nowhere).unwrap().is_symlink());
     fs::remove_dir_all(&directory).unwrap();
+}
+
+/// The vectors of suite 2, whose KMS key a server has: every language does
+/// this same test.
+#[test]
+fn the_vectors_of_suite_2_open_through_a_kms() {
+    let certificates = Certificates::new();
+    let server = servers::serve_envelope_vectors(&certificates);
+    let mut client = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .connect()
+        .unwrap();
+    let vectors = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/envelope/vectors/suite-2");
+    let hex = |text: &str| -> Vec<u8> {
+        let text = text.trim_start_matches('-');
+        (0..text.len())
+            .step_by(2)
+            .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
+            .collect()
+    };
+    let envelope = Envelope::new("vector-kms-key");
+    let mut counts = (0, 0);
+    for line in fs::read_to_string(vectors.join("vectors.txt"))
+        .unwrap()
+        .lines()
+    {
+        let words: Vec<&str> = line.split(' ').collect();
+        if matches!(words[0], "#" | "kms-key") {
+            continue;
+        }
+        let sealed = fs::read(vectors.join(words[1])).unwrap();
+        if words[0] == "valid" {
+            let opened = envelope.open(&mut client, &sealed, &hex(words[5])).unwrap();
+            assert_eq!(opened[..], hex(words[6]), "{line}");
+            counts.0 += 1;
+        } else {
+            let error = envelope
+                .open(&mut client, &sealed, &hex(words[2]))
+                .unwrap_err();
+            assert!(is_changed(&error), "{line}: {error}");
+            counts.1 += 1;
+        }
+    }
+    assert_eq!(counts, (11, 19));
+}
+
+/// A server of KMIP 3.0 that names its objects by references, and takes
+/// nothing else back. The data keeps the text: how the key is named is of the
+/// envelope that opens.
+#[test]
+fn a_kms_key_named_by_a_reference_seals_and_opens() {
+    let shared = Shared::new(&[Version::V3_0]);
+    let mut client = Client::over(shared.clone(), Version::V3_0);
+    let mut server = shared.0.lock().unwrap();
+    (server.authenticates, server.refers) = (true, true);
+    drop(server);
+    let [old, new] = [(); 2].map(|()| Identifier::Reference(kms_key(&mut client)));
+    let first = Envelope::new(&old);
+    assert_eq!(*first.key(), old);
+    let sealed = first.seal(&mut client, b"data", CONTEXT).unwrap();
+    assert_eq!(envelope::info(&sealed).unwrap().key, old.to_string());
+
+    let moved = first.rewrap(&mut client, &sealed, &new).unwrap();
+    for envelope in [
+        Envelope::new(&new).accept(&old),
+        Envelope::new(&new).accept_any_key(),
+    ] {
+        for data in [&sealed, &moved] {
+            let opened = envelope.open(&mut client, data, CONTEXT).unwrap();
+            assert_eq!(*opened, b"data");
+        }
+    }
+
+    // What the data could not say afterwards.
+    let name = Envelope::new(Identifier::Name("k".into()));
+    let error = name.seal(&mut client, b"data", CONTEXT).unwrap_err();
+    assert!(matches!(error, Error::Envelope(_)), "{error}");
+    let place = Envelope::new(Identifier::placeholder());
+    let error = place.seal(&mut client, b"data", CONTEXT).unwrap_err();
+    assert!(matches!(error, Error::InvalidRequest(_)), "{error}");
 }

@@ -10,7 +10,7 @@ A connection starts from `kmipkit::ClientOptions`:
 ```cpp
 kmipkit::ClientOptions opts{};
 opts.host = "kms.example.com";
-opts.port = 5696;
+opts.port = std::uint16_t{5696};
 opts.ca_file = "/etc/kms/ca.pem";
 opts.certificate_file = "/etc/kms/client.pem";
 opts.key_file = "/etc/kms/client.key";
@@ -71,16 +71,71 @@ if (const auto tls = client.tls_details()) { // nothing: no connection open
 An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.
 
+### Signature algorithms
+
+`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```cpp
+opts.signature_algorithms = "ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256";
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is `ConfigurationError` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```cpp
+opts.crl_file = "ca.crl";
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`TlsError`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `insecure_skip_verification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
+
+`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`ClientOptions::check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```cpp
+try {
+    opts.check_tls();
+} catch (const kmipkit::ConfigurationError& error) {
+    // key_file: KMIPKit: a setting cannot be used: cannot read the file ...
+    std::cerr << (error.values() ? error.values()->setting : "") << ": " << error.what() << '\n';
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## Transports and encodings
 
 The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`,
 port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on
-`ClientOptions`:
+`ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on
+9998, as here:
 
 ```cpp
 kmipkit::ClientOptions opts{};
 opts.host = "kms.example.com";
-opts.port = 9998;
+opts.port = std::uint16_t{9998};
 opts.https = true;
 opts.https_path = "/kmip";
 opts.encoding = kmipkit::Encoding::Json;
@@ -135,18 +190,25 @@ which erases it when destroyed.
 ## A transport of your own
 
 `Client::over(transport, version)` speaks KMIP over a
-`kmipkit::CustomTransport` instead of TLS. `version` is 2.1 if not given; with
-`std::nullopt` the client asks the server. The messages are in TTLV unless the
+`kmipkit::CustomTransport` instead of TLS. Without a `version` the client asks
+the server which to speak; with one, it asks nothing. The messages are in TTLV unless the
 transport says another encoding.
+
+A transport that finds, before it writes anything, that it cannot send (a
+message too large for the tunnel, a tunnel that is not up yet) says so with
+`throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`. The call
+fails with a `ConfigurationError` whose `nothing_was_sent()` is true. The
+transport is not closed: the next call uses it. From 1.5.0 on.
 
 Besides `exchange` and `close`, a transport may override these. From 1.4.0 on.
 
 | Function | What it says | Without it |
 |---|---|---|
-| `encoding()` | `Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `LibraryError`. | TTLV |
-| `tls_details()` | What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked once, by `over`. | None |
+| `encoding()` | `Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
+| `tls_details()` | What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked each time that is. | None |
 | `limit_next_exchange(timeout)` | Called before `exchange` for a call with `CallOptions::exchange_timeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. | Such a call throws a `ConfigurationError`, nothing sent |
 | `responder()` | A `kmipkit::Responder` (often the transport itself, which derives from both): `receive()` gives the next request of the server, or none if it closed the connection, and `reply(response)` sends the response to it, for [`client.serve`](server-requests.md). | `serve` throws a `ConfigurationError`, nothing sent |
+| `max_message_size()` and `max_depth()`, of `Responder` | The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Asked once, by `over`. From 1.5.0 on. | 16 MiB and 64 levels |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is
@@ -154,21 +216,25 @@ not the start of a KMIP message, or if the message is larger than the limit it i
 given (16 MiB without one). From 1.4.0 on.
 
 For an `AsyncPool` there is `kmipkit::AsyncTransport`, which does not block a
-thread, with the same `encoding()` and `tls_details()`; the pool keeps the time of
-each call itself: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
+thread, with the same `encoding()` and `tls_details()`. The pool keeps the time of
+each call itself, and tells it to `limit_next_exchange(timeout)`, which returns
+nothing here: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
 
 ## KMIP version negotiation
 
 By default `Client::connect` sends *Discover Versions* and takes the first
 version of the server's answer that the client also speaks (2.0, 2.1 and 3.0),
-which is usually the newest. You can restrict the versions; with only one,
-that one is spoken and the server is not asked:
+which is usually the newest. You can restrict the versions, or speak one
+without asking the server:
 
 ```cpp
 opts.versions = {kmipkit::Version::V2_1, kmipkit::Version::V2_0};
+// or
+opts.version = kmipkit::Version::V2_1;
 ```
 
-Check the negotiated version with `client.version()` and `version_name(client.version())`.
+`client.version()` says which one is spoken, also after the client is closed;
+`version_name(client.version())` is its text.
 
 ## A server's profile
 

@@ -439,14 +439,15 @@ fn a_server_without_valid_assignments_does_not_start() {
     everyone(&folder, &["payments"]);
     let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let address = taken.local_addr().unwrap().to_string();
-    let start = || builder(&certificates, &folder).address(&address).start();
-    start().unwrap_err();
+    builder(&certificates, &folder)
+        .address(&address)
+        .start()
+        .unwrap_err();
     let state = folder.join(".state");
     assert!(!state.join("history").join("payments").exists());
     let journal = std::fs::read_to_string(state.join("journal.jsonl")).unwrap_or_default();
     assert_eq!(journal, "");
-    drop(taken);
-    start().unwrap();
+    builder(&certificates, &folder).start().unwrap();
 }
 
 #[test]
@@ -546,9 +547,9 @@ fn a_store_read_without_listening_is_served_too() {
 }
 
 #[test]
-fn a_dropped_store_closes_its_connection() {
+fn a_closed_store_closes_its_connection() {
     let certificates = Certificates::new();
-    let folder = folder("dropped");
+    let folder = folder("closed-store");
     write(&folder, "payments", &policy("payments", "DES", "AES"));
     let server = server(&certificates, &folder);
     let store = store(&certificates, &server).build();
@@ -560,7 +561,7 @@ fn a_dropped_store_closes_its_connection() {
             .find(|client| client.listening)
             .map(|client| client.number)
     });
-    drop(store);
+    store.close();
     eventually("the connection ends", || {
         server
             .clients()

@@ -6,7 +6,7 @@ or JavaScript uses it to have a server create, store, hand out and use keys,
 certificates and secrets, without knowing how the protocol is written.
 
 ```ts
-import { Client, CryptographicUsageMask } from 'kmipkit';
+import { BlockCipherMode, Client, cryptographicParameters, CryptographicUsageMask } from 'kmipkit';
 
 const client = await Client.connect({
   host: 'kms.example.com',
@@ -20,7 +20,14 @@ try {
     usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
   await client.activate(key); // a new key is Pre-Active: it encrypts nothing yet
-  const encrypted = await client.encrypt(key, Buffer.from('the data'));
+  const gcm = cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
+  });
+  const encrypted = await client.encrypt(key, Buffer.from('the data'), {
+    cryptographicParameters: gcm,
+  });
 } finally {
   await client.close();
 }
@@ -39,7 +46,7 @@ try {
 | **Brings in** | No dependency. `@opentelemetry/api` is an optional peer, only for `kmipkit/telemetry`. |
 | **Modules** | ES modules, with their TypeScript declarations. A CommonJS program loads them with `require` ([how](node/install.md#es-modules-and-commonjs)). |
 | **Is not** | A KMIP server or proxy. A package for the browser. A cryptography library: the server computes, except for the [envelope](node/envelope.md), which encrypts in the program. |
-| **State** | Version 1.4.0 (the first release was 1.3.0): on npm as [`kmipkit`](https://www.npmjs.com/package/kmipkit) ([install](node/install.md#from-npm)), tagged `node-v1.4.0`, with a [changelog](../bindings/node/CHANGELOG.md). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](node/stability.md)). |
+| **State** | Version 1.5.0 (the first release was 1.3.0): on npm as [`kmipkit`](https://www.npmjs.com/package/kmipkit) ([install](node/install.md#from-npm)), tagged `node-v1.5.0`, with a [changelog](../bindings/node/CHANGELOG.md). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](node/stability.md)). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -183,7 +190,7 @@ first is KMIP over TLS, the second HTTPS), and serves until its standard
 input is closed. In another terminal, with the first port:
 
 ```bash
-export KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so
+export KMIPKIT_LIBRARY=$PWD/target/release/libkmipkit_c.so
 export KMIP_PORT=38797                             # the first port it printed
 export KMIP_CA=/tmp/kmipkit-certs/ca.pem
 export KMIP_CERT=/tmp/kmipkit-certs/client.pem KMIP_KEY=/tmp/kmipkit-certs/client.key

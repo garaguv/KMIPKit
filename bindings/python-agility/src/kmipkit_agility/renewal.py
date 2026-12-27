@@ -1,6 +1,5 @@
 """The certificates of a server: which end soon, and their renewal
-(docs/certificates.md). They need no `Guard`. From 1.3.0 on, with
-kmipkit_agility_c 1.2.0 or later."""
+(docs/certificates.md). They need no `Guard`. From 1.3.0 on."""
 
 from __future__ import annotations
 
@@ -15,10 +14,19 @@ from kmipkit.aio import AsyncPool
 from kmipkit.constants import State, Tag
 
 from . import _ffi
-from ._ffi import lib
-from ._owned import made, named, whole
+from ._ffi import identifier, lib
+from ._owned import bare, made, named, whole
 from .migration import keeping, lent
-from .rotation import Now, RotationProblem, Sender, now, problems_of, run_steps, state_of
+from .rotation import (
+    Now,
+    RotationProblem,
+    Sender,
+    identifier_in,
+    now,
+    problems_of,
+    run_steps,
+    state_of,
+)
 
 #: What is added to the name of a certificate while `renew_certificate` has a
 #: *Certify* make the new one.
@@ -37,15 +45,17 @@ class InventoryCertificate:
     *Subject Alternative Names*, `DNS:web.example.com`; `serial_number` is in
     hexadecimal; `not_after` is the date in the certificate, not the
     *Deactivation Date* of the object; `public_key` and `replaced_by` are
-    identifiers. `expiring` says whether it ends within the time asked, or has
-    ended: False if it is not in use, and None if it is not known, which is
-    not a no; `error`, why it, or its *State*, could not be read. `signature_algorithm`
-    is what it was signed with, by its name in OpenSSL
+    identifiers, each, as `unique_identifier`, as the server wrote it: an
+    `Id.reference` if as a *Reference* of KMIP 3.0. `expiring` says whether
+    it ends within the time asked, or has ended: False if it is not in use,
+    and None if it is not known, which is not a no; `error`, why it, or its
+    *State*, could not be read. `signature_algorithm` is what it was signed
+    with, by its name in OpenSSL
     (`sha256WithRSAEncryption`); `key_algorithm`, that of its public key, by
     its name in KMIP (`RSA`, `EC`); `key_length`, the bits of an RSA, a DSA or
-    an EC key (from 1.4.0 on, with kmipkit_agility_c 1.3.0)."""
+    an EC key (from 1.4.0 on)."""
 
-    unique_identifier: str
+    unique_identifier: str | Id
     names: list[str]
     state: State | int | None
     subject: str | None
@@ -54,8 +64,8 @@ class InventoryCertificate:
     serial_number: str | None
     not_before: datetime | None
     not_after: datetime | None
-    public_key: str | None
-    replaced_by: str | None
+    public_key: str | Id | None
+    replaced_by: str | Id | None
     expiring: bool | None
     error: str | None
     #: Not compared, nor the two after it: they follow from the certificate.
@@ -109,7 +119,6 @@ async def certificates_async(
 
 
 async def _certificates(client: Sender, within: timedelta, page_size: int) -> CertificateInventory:
-    _needs("kmip_agility_certificates_start")
     seconds = whole(within // timedelta(seconds=1), "within", 64)
     size = whole(page_size, "page_size")
     done = await run_steps(
@@ -189,21 +198,16 @@ async def _renew_certificate(  # noqa: PLR0917 - those of the two above
     certificate_request: bytes | None,
     attributes: list[Item] | None,
 ) -> Renewed:
-    _needs("kmip_agility_renewal_start")
     after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
     wanted = Item.structure(Tag.ATTRIBUTES, *attributes).encode() if attributes else None
-    of, kind = named(certificate, "certificate")
-    pair, pair_kind = named(public_key, "public_key")
     with keeping() as keep:
         renewal = _ffi.Renewal(
             size=sizeof(_ffi.Renewal),
-            certificate=of,
+            certificate=named(certificate, "certificate"),
             offset=after,
-            public_key=pair,
+            public_key=named(public_key, "public_key"),
             certificate_request=lent(certificate_request, keep),
             attributes=lent(wanted, keep),
-            certificate_kind=kind,
-            public_key_kind=pair_kind,
         )
         done = await run_steps(
             client,
@@ -211,11 +215,6 @@ async def _renew_certificate(  # noqa: PLR0917 - those of the two above
             ("renewed", _renewed),
         )
     return _renewed(done.answer)
-
-
-def _needs(function: str) -> None:
-    if not hasattr(lib(), function):
-        raise NotImplementedError("the kmipkit_agility_c library is older than 1.2.0")
 
 
 def _renewed(value: dict[str, Any]) -> Renewed:
@@ -228,7 +227,7 @@ def _renewed(value: dict[str, Any]) -> Renewed:
 
 def _certificate(value: dict[str, Any]) -> InventoryCertificate:
     return InventoryCertificate(
-        value["unique_identifier"],
+        identifier(value["unique_identifier"], value.get("unique_identifier_kind")),
         value["names"],
         state_of(value["state"]),
         value["subject"],
@@ -237,8 +236,8 @@ def _certificate(value: dict[str, Any]) -> InventoryCertificate:
         value["serial_number"],
         _date(value["not_before"]),
         _date(value["not_after"]),
-        value["public_key"],
-        value["replaced_by"],
+        identifier_in(value, "public_key"),
+        identifier_in(value, "replaced_by"),
         value["expiring"],
         value["error"],
         value.get("signature_algorithm"),
@@ -255,7 +254,9 @@ def certificates_json(found: CertificateInventory) -> str:
 
     def one(its: InventoryCertificate) -> dict[str, Any]:
         dates = {"not_before": seconds(its.not_before), "not_after": seconds(its.not_after)}
-        return {**vars(its), **dates}
+        # No export says the kind of an identifier.
+        names = ("unique_identifier", "public_key", "replaced_by")
+        return {**vars(its), **dates, **{name: bare(getattr(its, name)) for name in names}}
 
     return json.dumps(
         {"complete": found.complete, "certificates": [one(each) for each in found.certificates]}

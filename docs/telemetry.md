@@ -28,14 +28,14 @@ How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
 
 | Event | When | What it says |
 |---|---|---|
-| `Call` | Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call. | The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](diagnostics.md#error-kinds)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why. |
+| `Call` | Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call. | The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch, `Message` for one the program encoded itself); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](diagnostics.md#error-kinds)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why. |
 | `PoolWaited` | When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`. | How long it waited. |
 
 **A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool
 that the program cancels while it is under way ends as a `Call` whose kind of
 error is `CANCELLED`. In Rust, where cancelling is dropping the future of the
 call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the
-operation and the time. Before 1.4.0 such a call left no event, and so no
+operation, the time and, from 1.5.0 on, whether it may have been sent. Before 1.4.0 such a call left no event, and so no
 measure and no span.
 
 **A call that never had a connection has no `Call` event**: one that fails
@@ -95,8 +95,7 @@ made**, in every language, from 1.4.0 on:
   it with the request until its answer is delivered, and runs the trace
   function in it. Nothing is kept after the answer, and nothing is taken when
   no trace is set. In C, `kmip_otel_call` does it, which the program calls for
-  each request ([C](c/telemetry.md#the-parent-of-a-span)). It needs `kmipkit_c`
-  1.4.0: with an older library the span has no parent. In Rust the trace is
+  each request ([C](c/telemetry.md#the-parent-of-a-span)). In Rust the trace is
   called in the task that made the call.
 
 How each language takes the context, and what a program that wraps the adapter
@@ -115,8 +114,9 @@ The pool's gauges are given the name the program gives the pool, so that
 several pools can be told apart: give each its own, since a backend adds up
 those of one name. What `observePool` returns stops them, to put another pool
 under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped
-before the pool goes, and each time a pool is observed it is reported; in the
-others a pool is reported once: observed again, under its last name. They do not
+before the pool goes. A pool is reported once: observed again, under its last
+name. Nothing is reported of a pool that is closed; in C, once its
+observation is freed. They do not
 keep the pool open, except in Go, which holds it until it is closed or the
 function `ObservePool` returned is called.
 

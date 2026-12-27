@@ -50,8 +50,7 @@ With no `.attribute(...)`, the server returns all the attributes. This walks
 them, and then reads one vendor attribute by its name.
 
 ```rust
-use kmipkit::protocol::attributes::Attribute;
-use kmipkit::protocol::operations::AttributeReference;
+use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
 
 let all = client.get_attributes(&key).send()?.attributes;
 for attribute in &all {
@@ -66,14 +65,9 @@ for attribute in &all {
     }
 }
 
-let cost_center = AttributeReference::Vendor {
-    vendor_identification: "example".into(),
-    attribute_name: "Cost Center".into(),
-};
+let cost_center = ("example", "Cost Center");
 let answer = client.get_attributes(&key).attribute(cost_center).send()?;
-if let Some(Attribute::Vendor(vendor)) = answer.attributes.first() {
-    println!("cost center: {:?}", vendor.attribute_value);
-}
+println!("cost center: {:?}", VendorAttribute::find(&answer.attributes, cost_center));
 ```
 
 <!-- generated: reference -->

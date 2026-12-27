@@ -337,7 +337,7 @@ macro_rules! log_line_of {
 /// the logs that have more lines in them, one for each item, whose texts
 /// cannot add another.
 macro_rules! log_message_of {
-    ($target:expr, $ids:expr, $name:literal, $message:expr) => {
+    ($target:expr, $ids:expr, $name:expr, $message:expr) => {
         ::log::trace!(target: $target, "{} {} message:\n{}", $ids, $name, $message)
     };
 }

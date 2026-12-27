@@ -115,7 +115,7 @@ public sealed class ProfilesAndProbeTest
     /// <summary>The probe finds what every language finds, and leaves the server as it was.</summary>
     [Theory]
     [MemberData(nameof(EveryScenario))]
-    public void ScenarioOfEveryLanguage(string file)
+    public void CommonProbeScenarios(string file)
     {
         var server = TestServer.Get();
         string[] parts = File.ReadAllText(Path.Combine(Scenarios, file))
@@ -229,6 +229,17 @@ public sealed class ProfilesAndProbeTest
         Assert.NotNull(result.Report);
         Assert.NotNull(result.Transcript);
         Assert.Empty(result.Objects);
+
+        // The largest message and the deepest nesting of the connection count: no answer fits.
+        var small = Probe.Run(new ProbeOptions()
+            .WithConnection(new ClientOptions("localhost") { MaxMessageSize = 40, MaxDepth = 8 }
+                .WithCaFile(server.FilePath("ca.pem"))
+                .WithCertificateFile(server.FilePath("client.pem"))
+                .WithKeyFile(server.FilePath("client.key")))
+            .WithTlsPort(server.Port)
+            .WithTransports(ProbeTransport.TtlvTls)
+            .WithReadOnly(true));
+        Assert.Equal(ProbeExit.Failed, small.Exit);
 
         // Pre-cancelled token stops immediately without leaving objects.
         using var cts = new CancellationTokenSource();

@@ -39,6 +39,14 @@ public:
     /// Borrows a client immediately if one is idle or capacity remains, else `std::nullopt`.
     [[nodiscard]] std::optional<Client> try_get() const;
 
+    /// Sends a request through a client of the pool, taken for it with `get` and given back at the
+    /// end: `Client::send`. For several requests one after another take a client. From 1.5.0 on.
+    template <typename Request>
+    [[nodiscard]] typename OperationTraits<Request>::response_type send(
+        const Request& request, const CallOptions& call = {}) const {
+        return get().send(request, call);
+    }
+
     /// Whether it is open: not closed, being closed, nor moved from. From 1.3.0 on.
     [[nodiscard]] bool is_open() const noexcept;
 
@@ -47,15 +55,13 @@ public:
 
     /// Number of currently idle connections in the pool.
     [[nodiscard]] std::size_t idle() const noexcept;
-    /// Number of connections lent and not given back yet. From 1.2.0 on:
-    /// `LibraryError` with an older kmipkit_c.
-    [[nodiscard]] std::size_t in_use() const;
+    /// Number of connections lent and not given back yet. From 1.2.0 on.
+    [[nodiscard]] std::size_t in_use() const noexcept;
 
     /// `Client::validate_request` for a request that would go through a client of the pool. It
     /// needs no connection: it neither opens one nor waits for one, and sends nothing. The
     /// request is checked for the version of KMIP the first connection agreed on; before the
-    /// pool has opened one, for the newest of `options.versions`. From 1.4.0 on: `LibraryError`
-    /// with an older kmipkit_c.
+    /// pool has opened one, for the newest of `options.versions`. From 1.4.0 on.
     template <typename Request>
     void validate_request(const Request& request, const CallOptions& call = {}) const;
 

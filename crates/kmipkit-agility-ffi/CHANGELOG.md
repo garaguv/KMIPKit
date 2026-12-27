@@ -10,6 +10,77 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- What each identifier of a result is, a text or a *Reference* of KMIP 3.0, also in the
+  JSON of a rotation, a migration, an inventory, the certificates and a renewal: a number
+  next to each, with its name and `_kind`.
+- `crl_pem`, in the options of a connection: the revocation lists in memory, as in
+  `kmipkit_c`.
+- `kmip_agility_connection.connect`, with its `connect_user`: a function of the program
+  that a store calls for each connection it opens, and that gives the options of that
+  moment with `kmip_agility_connecting_use`, or says with
+  `kmip_agility_connecting_fail` why there is none. A password, a certificate in memory
+  or a host can change while the store lives, and so can those of
+  `kmip_agility_store_check_with`.
+- The connection of a store and of the reading of a server takes `kmip_options.signature_algorithms`
+  and `kmip_options.crl_file` (kmipkit_c 1.5.0): the signature algorithms of TLS, and the lists that say
+  whether the server's certificate was revoked.
+- The check of a policy against a server knows what Cosmian KMS 5.31.0 makes: what it did
+  with 5.30.0, and ML-KEM-512, ML-KEM-1024, ML-DSA-44 and ML-DSA-87. Of the PQCToday KMIP
+  server it knows the pairs of Ed25519, Ed448, X448, ML-KEM, ML-DSA and SLH-DSA too.
+
+### Changed
+
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- Breaking: the ABI is number 2 (`KMIP_AGILITY_ABI_VERSION`), and the library
+  `libkmipkit_agility_c.so.2` (macOS `libkmipkit_agility_c.2.dylib`): compile the program
+  again with the headers of this release and of `kmipkit_c` 1.5.0.
+- Breaking: each identifier is a `kmip_id`, its text and its kind, as in the core: the
+  `unique_identifier` of `kmip_agility_created`, `kmip_agility_encrypted` and
+  `kmip_agility_step`, the `public_key` of `kmip_agility_created`, `kmip_agility_step`,
+  `kmip_agility_signature` and `kmip_agility_renewal`, and the `certificate` of
+  `kmip_agility_renewal`. Pass it whole to the next request
+  (`request.unique_identifier = key.unique_identifier`): a server of KMIP 3.0 may name its
+  objects by a *Reference* and take nothing else back. Its text is `.text`, null for none.
+  Look at each `printf`: to give one to `%s` compiles, with a warning (`-Wformat`), and
+  does not print the text. Write `made.unique_identifier.text`.
+  `identifier_kind`, `public_key_kind` and `certificate_kind` are gone: write
+  `encrypted.unique_identifier.kind`.
+- Breaking: `kmip_agility_step_identifier_kind` is gone: read `step.unique_identifier.kind`.
+- Breaking: `kmip_agility_key` fills a `kmip_agility_step`, as `kmip_agility_rotate` does,
+  and not a `char *`: start it with `KMIP_AGILITY_STEP_INIT`, read its `unique_identifier`,
+  and free it with `kmip_agility_step_free`.
+- Breaking: `kmip_agility_error_named`, `kmip_agility_error_replaced` and
+  `kmip_agility_error_waiting` give a `const kmip_id *`: the text is `->text`.
+- `kmip_agility_store_free` may be called by the own listener of the store: nothing is
+  waited for there. Before, it waited for itself.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust.
+  A path without `https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: the `kmip_options` of a store follow `kmipkit.h` 1.5.0: a `kmip_retry` of no
+  `attempts` with another field given is refused, and one version in `versions` is asked
+  of the server; `version` fixes one without asking.
+- `options.vendors` with a product the library does not know is refused with the name as
+  the program wrote it, and not in lower case.
+
+### Fixed
+
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- A central server is no longer told why a program cannot read its policies, only that it
+  cannot: the reason may be a text of the program's own, or name a file or a host of it.
+  It is still in the program's error and in its logs.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
 ## [1.3.0] - 2026-12-27
 
 ### Added
@@ -194,7 +265,8 @@ program links `kmipkit_c` 1.0.0 (ABI 1), or a newer one of that ABI, too.
   (x86-64), with the header, the shared and the static library and
   `kmipkit_agility.pc`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.1.0

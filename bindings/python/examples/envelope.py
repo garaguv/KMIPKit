@@ -39,6 +39,13 @@ def example(client: Client, key: str) -> None:
         print(f"opened: {opened.decode()}")
         opened[:] = bytes(len(opened))
 
+        # The suite 2: the nonces are made inside the cryptographic module.
+        # Any envelope reads both suites. docs/envelope.md says when to use it.
+        with Envelope(key).suite(2) as second:
+            opened = envelope.open(client, second.seal(client, iban, context), context)
+        print(f"with suite 2: {len(opened)} bytes open too")
+        opened[:] = bytes(len(opened))
+
         # With another context it does not open.
         try:
             envelope.open(client, sealed, b"table=users;column=name")

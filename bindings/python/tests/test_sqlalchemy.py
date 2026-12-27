@@ -6,7 +6,6 @@ from __future__ import annotations
 import base64
 import importlib
 import pickle
-import socket
 import traceback
 from typing import Any
 
@@ -20,7 +19,16 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
 import kmipkit.sqlalchemy
-from kmipkit import BlindIndex, ConnectionFailure, Envelope, Integrity, Pool, ServerError
+from kmipkit import (
+    BlindIndex,
+    ConnectionFailure,
+    Envelope,
+    Integrity,
+    Pool,
+    RevocationReason,
+    ServerError,
+)
+from kmipkit.constants import RevocationReasonCode
 from kmipkit.sqlalchemy import EncryptedBytes, EncryptedString, fingerprint_of
 
 from .conftest import Servers
@@ -89,8 +97,9 @@ def test_a_column_uses_the_data_keys_its_envelope_keeps(servers: Servers) -> Non
                 connection.execute(table.insert(), [{"iban": IBAN}, {"iban": "another"}])
                 assert connection.scalars(select(table.c.iban)).all() == [IBAN, "another"]
                 # The rows share a data key, which is still here when the KMS key is not.
+                reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION)
                 with pool.get() as client:
-                    client.destroy(key)
+                    client.retire(key, reason.to_item())
                 assert connection.scalars(select(table.c.iban)).all() == [IBAN, "another"]
                 envelope.clear_data_keys()
                 with pytest.raises(ServerError):
@@ -113,10 +122,8 @@ def shown(error: BaseException) -> str:
 
 
 def test_a_failure_to_seal_does_not_show_the_values(servers: Servers) -> None:
-    with socket.socket() as unused:
-        unused.bind(("localhost", 0))
-        nowhere = options(servers)
-        nowhere.port = unused.getsockname()[1]
+    nowhere = options(servers)
+    nowhere.port = 1  # Nobody listens there.
     with (
         Pool(nowhere, 1) as down,
         Pool(options(servers), 1) as up,

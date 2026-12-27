@@ -42,9 +42,19 @@ public final class GetAttributesCall<T> extends Shortcut<GetAttributesRequest, T
     }
 
     /**
+     * Asks for a vendor attribute, by its name.
+     * Rust: {@code .attribute(("example", "tier"))}.
+     *
+     * @param name the name ({@code VendorAttributeName.of("example", "tier")}, or a constant of a product)
+     * @return this shortcut
+     */
+    public GetAttributesCall<T> attribute(VendorAttributeName name) {
+        return add(Starts.attributeReference(name));
+    }
+
+    /**
      * Asks for the attribute an <em>Attribute Reference</em> item names,
-     * sent as it is: a vendor's attribute by its vendor and name,
-     * {@code Item.structure(Tag.ATTRIBUTE_REFERENCE, Item.text(Tag.VENDOR_IDENTIFICATION, "example"), Item.text(Tag.ATTRIBUTE_NAME, "tier"))}.
+     * sent as it is.
      * Rust: {@code .attribute(AttributeReference::Vendor {..})}.
      *
      * @param attributeReference the <em>Attribute Reference</em>, an item with the tag {@code Tag.ATTRIBUTE_REFERENCE}

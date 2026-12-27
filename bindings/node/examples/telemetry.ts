@@ -16,10 +16,10 @@ import {
   PeriodicExportingMetricReader,
 } from '@opentelemetry/sdk-metrics';
 import {
-  BasicTracerProvider,
+  TracerProvider,
   InMemorySpanExporter,
   SimpleSpanProcessor,
-} from '@opentelemetry/sdk-trace-base';
+} from '@opentelemetry/sdk-trace';
 import { AsyncPool, CryptographicUsageMask, KmipError, Pool, statusName } from 'kmipkit';
 import { Telemetry } from 'kmipkit/telemetry';
 
@@ -31,8 +31,8 @@ await main(async () => {
   // One Telemetry for the program: the trace of every client of the pool, and
   // the gauges of its connections.
   const spans = new InMemorySpanExporter();
-  const tracerProvider = new BasicTracerProvider({
-    spanProcessors: [new SimpleSpanProcessor(spans)],
+  const tracerProvider = new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter: spans })],
   });
   const meterProvider = new MeterProvider({ readers: [reader] });
   const telemetry = new Telemetry({ meterProvider, tracerProvider });

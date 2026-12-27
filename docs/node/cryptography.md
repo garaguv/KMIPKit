@@ -22,6 +22,7 @@ import { BlockCipherMode, CryptographicAlgorithm, cryptographicParameters } from
 
 const gcm = cryptographicParameters({
   blockCipherMode: BlockCipherMode.GCM,
+  tagLength: 16, // in bytes: GCM needs it
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
   randomIv: true, // the server makes the IV
 });
@@ -61,6 +62,7 @@ import {
   CryptographicAlgorithm,
   cryptographicParameters,
   HashingAlgorithm,
+  MaskGenerator,
   PaddingMethod,
   ValidityIndicator,
 } from 'kmipkit';
@@ -68,6 +70,9 @@ import {
 const pss = cryptographicParameters({
   paddingMethod: PaddingMethod.PSS,
   hashingAlgorithm: HashingAlgorithm.SHA_256,
+  saltLength: 32, // that of the digest
+  maskGenerator: MaskGenerator.MGF1,
+  maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
   cryptographicAlgorithm: CryptographicAlgorithm.RSA,
 });
 const signed = await client.sign(privateKey, data, { cryptographicParameters: pss });
@@ -78,6 +83,11 @@ if (verified.validityIndicator !== ValidityIndicator.VALID) {
   throw new Error('the signature is not of this data');
 }
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+A `KmipKey` says them by itself
+([keys of the platform](platform-keys.md)).
 
 **A signature that does not match is not an error**: the promise resolves,
 and `validityIndicator` says `INVALID`. Always look at it. A digest computed
@@ -135,8 +145,9 @@ for (const [index, part] of parts.entries()) {
 *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and
 *Hash* have the three fields. Not every server offers it: PQCToday KMIP
 0.17.0 does not. A part cannot be
-repeated, so after a lost connection the library never sends one again: the
-program starts over. For large data, the
+repeated, so after a lost connection the library does not send one again, and the
+program starts over. It does if `retry.also` names the operation
+([retries](connecting.md)): do not name one that you send in parts. For large data, the
 [envelope](envelope.md#large-data-and-files) needs one small request.
 
 ## In a batch

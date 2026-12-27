@@ -77,6 +77,10 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it,
   `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it
   waits for as long as it takes.
+- `pool.send(request)` and `pool.send(request, call)` send one request without
+  taking a client: the pool takes one for it and has it back at the end. For
+  several requests one after another, or for the short calls
+  (`client.encrypt(...)`), take a client. From 1.5.0 on.
 - `pool.validateRequest(request)` and `pool.previewRequest(request)`
   check and show a request without a client of the pool: they need no
   connection, and send nothing. The request is checked for the KMIP version the
@@ -241,11 +245,12 @@ static void createMany(ClientOptions options, CreateRequest request) {
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)). The `CancellationException`
-  is Java's own and does not say whether the request had left: take it as sent.
-  Cancel the future that the
+  is Java's own and does not say whether the request had left, because `cancel`
+  answers before the library knows it. `AsyncPool.wasSent(future)` (from 1.5.0 on)
+  gives a future that says it soon after: `false` is that the server received
+  nothing. Cancel the future that the
   pool returned: `thenApply` and its like give another, whose `cancel` does not
-  reach the request, and `orTimeout` stops the waiting, not the request. With a
-  `kmipkit_c` older than 1.4.0 the request goes on and its answer is dropped.
+  reach the request, and `orTimeout` stops the waiting, not the request.
 - **A call's settings.** `pool.send(request, call)` sends one request with
   a `Call`, as `client.send` does; the pool's own settings
   [can be changed](#changing-the-asynchronous-pool) too.
@@ -256,7 +261,8 @@ static void createMany(ClientOptions options, CreateRequest request) {
   `CompletableFuture<BatchResults>` ([batches](batches.md)).
 - **Counters.** `pool.inFlight()` is how many requests have not been
   answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`.
-- **Closing waits** for every answer, then stops the library's thread. From
+- **Closing waits** for every answer, then stops the library's thread. The
+  clients taken with [`pool.get()`](#keeping-one-connection) are closed. From
   the moment closing starts, a request sent through the pool (also from
   what is chained to its futures) fails with `IllegalStateException` instead
   of waiting. Closing it on the library's thread (in a function chained with
@@ -264,6 +270,37 @@ static void createMany(ClientOptions options, CreateRequest request) {
   another `AsyncPool`), or in the request hook its own `validateRequest` or
   `previewRequest` asks, throws `IllegalStateException`, since it would wait
   for itself. Any other function, such as a trace of a `Client`, may close it.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`pool.get()` gives an `AsyncClient`. Close it to give the connection back. From
+1.5.0 on.
+
+```java
+static CompletableFuture<Void> overOneConnection(AsyncPool pool, QueryRequest first, GetRequest second) {
+    return pool.get().thenCompose(client -> client.query(first)
+        .thenCompose(answer -> client.get(second))
+        .thenAccept(answer -> System.out.println(answer.object()))
+        .whenComplete((nothing, failure) -> client.close()));
+}
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `get` waits for one, as long as `poolWait` says.
+- **Cancelling the future of `get`** never loses a connection: a client that was
+  on its way goes back by itself. `orTimeout` does not cancel, but a client that
+  arrives after it goes back too.
+- **What you change on it is its own** (a credential, the settings, the trace, the
+  request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the next
+  one opens another, as in a pool. What the server kept of the first is gone.
+- **Closing it does not wait**, and may be done on the library's thread: its
+  requests in flight end first. A client that is lost without closing goes back
+  when the garbage collector finds it, which may be never.
 
 ### Changing the asynchronous pool
 
@@ -308,9 +345,13 @@ static AsyncPool over(Function<byte[], CompletableFuture<byte[]>> tunnel) {
   completed at once or later, on any thread.
 - What `exchange` throws, or what the stage fails with, fails the request
   with the kind `CONNECTION` and its message; so does an answer of null.
+- If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
+  that nothing was sent: the request fails with that kind,
+  `nothingWasSent()` is true, and the transport stays for the next one.
 - An exchange that is not answered in 120 seconds, or in the
   `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer
-  that comes later is dropped.
+  that comes later is dropped. A transport that passes the limit of a call on
+  implements `limitNextExchange(timeout)`, which is called before `exchange`.
 - The array `exchange` is given is filled with zeros when the stage ends, or
   when the transport is closed.
 - `close()` is called once: when an exchange fails, runs out of time or is cancelled,

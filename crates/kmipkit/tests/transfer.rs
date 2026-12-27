@@ -605,6 +605,8 @@ fn without_its_journal_an_object_is_known_by_its_mark() {
             assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
         }
         // From another source, an object with the same identifier is another.
+        // It has the same name too, which a strict target does not take.
+        pair.target(|target| target.repeats_names = true);
         std::fs::remove_file(&pair.journal).unwrap();
         let mut from = Client::over(pair.from.clone(), Version::V3_0);
         let mut to = Client::over(pair.to.clone(), Version::V2_1);
@@ -669,6 +671,102 @@ fn a_target_that_does_not_look_at_the_mark_is_not_given_an_object_twice() {
     assert!(reason(aes).contains("does not say whether"), "{aes:#?}");
     assert!(report.notes.iter().any(|note| note.contains("the target")));
     assert_eq!(pair.moved("aes").len(), 1);
+}
+
+/// Another object of the target, whose answer cannot be read, does not stop the
+/// others, and is not taken for one that is not the object that is looked for.
+#[test]
+fn an_object_of_the_target_that_cannot_be_read_stops_no_other() {
+    let versions = (Version::V2_1, Version::V2_1);
+    let options = TransferOptions::new()
+        .allow_clear_material(true)
+        .only(["aes", "opaque"]);
+    // Register gives new identifiers: only the mark tells.
+    let new = || {
+        let pair = Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
+        pair.target(|target| {
+            target.ignores_alternative_names = true;
+            for id in ["other", "other-2"] {
+                let key = KeyBlock::raw(vec![7; 32], CryptographicAlgorithm::Aes, 256);
+                let key = ManagedObject::SymmetricKey(key);
+                target.place(id, key, State::Active, Vec::new());
+            }
+        });
+        pair
+    };
+    let count = |pair: &Pair| pair.target(|target| target.live());
+    let noted = |report: &TransferReport| {
+        let about = |note: &&String| note.contains("cannot be read (the first is `other`: ");
+        report.notes.iter().find(about).cloned()
+    };
+
+    // Only what cannot be read is something else than its names. That they are
+    // asked for alone is seen in the second run, where there are some.
+    let pair = new();
+    pair.run(&options);
+    std::fs::remove_file(&pair.journal).unwrap();
+    let before = count(&pair);
+    pair.target(|target| target.unreadable_whole = vec!["other".into()]);
+    let report = pair.run(&options);
+    for id in ["aes", "opaque"] {
+        let outcome = of(&report, id).outcome;
+        assert_eq!(outcome, TransferOutcome::AlreadyThere, "{report:#?}");
+    }
+    assert_eq!(noted(&report), None);
+    assert_eq!(count(&pair), before);
+
+    // A target that gives no names to who asks only for them.
+    std::fs::remove_file(&pair.journal).unwrap();
+    pair.target(|target| {
+        target.unreadable_whole.clear();
+        target.gives_names_alone = false;
+    });
+    let report = pair.run(&options);
+    assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
+    assert_eq!(count(&pair), before);
+
+    // Nothing of them can be read: the others are moved, or known, and it is told.
+    let pair = new();
+    pair.target(|target| target.unreadable = vec!["other".into(), "other-2".into()]);
+    let report = pair.run(&options);
+    assert_eq!(of(&report, "aes").outcome, TransferOutcome::Moved);
+    let note = noted(&report).unwrap_or_else(|| panic!("{report:#?}"));
+    assert!(note.contains("about 2 of its objects"), "{note}");
+    std::fs::remove_file(&pair.journal).unwrap();
+    let report = pair.run(&options);
+    assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
+    assert!(noted(&report).is_some());
+
+    // After a cut, one of them may be the object that was being made.
+    let pair = new();
+    pair.cut(Operation::Register, 0, How::LostAfter);
+    assert!(pair.run(&options).stopped.is_some());
+    let made = pair.moved("aes");
+    pair.target(|target| target.unreadable = made.clone());
+    let report = pair.run(&options);
+    let aes = of(&report, "aes");
+    assert_eq!(aes.outcome, TransferOutcome::NotMoved, "{aes:#?}");
+    assert!(reason(aes).contains("does not say whether"), "{aes:#?}");
+    assert_eq!(pair.moved("aes"), made);
+
+    // One with the identifier that Import would keep may be the object itself.
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new(versions, moves, moves);
+    let options = wrapped().only(["aes", "password"]);
+    pair.run(&options);
+    std::fs::remove_file(&pair.journal).unwrap();
+    let before = count(&pair);
+    pair.target(|target| {
+        target.ignores_alternative_names = true;
+        target.unreadable = vec!["aes".into()];
+    });
+    let report = pair.run(&options);
+    let aes = of(&report, "aes");
+    assert_eq!(aes.outcome, TransferOutcome::NotMoved, "{aes:#?}");
+    assert!(reason(aes).starts_with("target: "), "{aes:#?}");
+    let password = of(&report, "password").outcome;
+    assert_eq!(password, TransferOutcome::AlreadyThere);
+    assert_eq!(count(&pair), before);
 }
 
 /// A run that could not see all of the source is not complete.
@@ -748,7 +846,13 @@ fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
     assert_eq!(pair.target(|target| target.stored()), 2);
     // As the reason says.
     let journal = pair.journal().replace("{\"start\":\"aes\"}\n", "");
+    std::fs::write(&pair.journal, &journal).unwrap();
+    // It is there, and has the name: KMIP lets no other have it.
+    let report = pair.run(&options);
+    let aes = of(&report, "aes");
+    assert!(reason(aes).contains("Non Unique Name"), "{aes:#?}");
     std::fs::write(&pair.journal, journal).unwrap();
+    pair.target(|target| target.repeats_names = true);
     assert_eq!(
         of(&pair.run(&options), "aes").outcome,
         TransferOutcome::Moved
@@ -1271,6 +1375,8 @@ fn an_object_that_is_not_the_same_differs() {
         "State: Pre-Active in the source and Active in the target"
     );
     // Nor is what somebody destroyed made again.
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    to.revoke("password", ended).send().unwrap();
     to.destroy("password").send().unwrap();
     let report = pair.run(&options);
     let password = of(&report, "password");
@@ -1535,7 +1641,8 @@ fn a_key_stored_wrapped_goes_after_the_one_it_is_wrapped_with() {
             encoding_option: Some(EncodingOption::NoEncoding.into()),
         });
         let (mut its, _, bytes) = source.look("aes").unwrap();
-        its.retain(|its| its.as_link().is_none());
+        // Its *Name* is of `aes`.
+        its.retain(|its| its.as_link().is_none() && !matches!(its, Attribute::Name(_)));
         let kek = KeyBlock::raw(bytes.unwrap(), CryptographicAlgorithm::Aes, 256);
         let link = Link::new(LinkType::WrappingKeyLink, "zz-other-kek");
         let mut own = its.clone();

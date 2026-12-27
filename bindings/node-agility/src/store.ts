@@ -2,19 +2,23 @@
 
 import type { Options, Version } from 'kmipkit';
 import { Item, Tag } from 'kmipkit';
-import type { Arena, Pointer } from 'kmipkit/internal';
+import type { Arena, Callback, Pointer } from 'kmipkit/internal';
 import {
+  callback,
   fields,
   Life,
   list,
-  long,
+  milliseconds,
   number,
   optionsToC,
   Owned,
   present,
   readSized,
   readText,
+  reasonOf,
+  StateError,
   text,
+  Turns,
   withArena,
   withArenaOff,
 } from 'kmipkit/internal';
@@ -30,12 +34,12 @@ import { lend, Policy } from './policy.ts';
 
 /** `value`, in milliseconds, for the library; none is 0, its default. */
 export function duration(value: number | null | undefined, what: string): bigint {
-  return value === undefined || value === null ? 0n : long(value, 'uint64_t', what);
+  return value === undefined || value === null ? 0n : milliseconds(value, 'uint64_t', what);
 }
 
 /** The same of one that may have no limit, which is any negative number. */
 export function limit(value: number | null | undefined, what: string): bigint {
-  const given = long(value ?? 0, 'int64_t', what);
+  const given = milliseconds(value ?? 0, 'int64_t', what);
   return given < 0n ? -1n : given;
 }
 
@@ -64,6 +68,62 @@ export interface Connection {
   readonly profile?: readonly [product: string, version?: string | null] | null | undefined;
   /** How long a request may take, in milliseconds; 30 seconds if it is not given. */
   readonly timeoutMs?: number | null | undefined;
+}
+
+/** Gives a connection when one is opened: the store calls it for each, so a password, a certificate
+ * in memory or a host may be others than the last time. It may return a promise. If it throws or
+ * rejects, the store does not connect, and says why with the text of the error, also in its logs: it
+ * must have no password. The store waits for it, and so do `refresh` and `close`: give a limit to
+ * what it waits for. Inside it, every call of its store fails (`ERR_KMIP_REENTRANT`). From 1.5.0 on. */
+export type ConnectionFunction = () =>
+  Connection | OptionsConnection | Promise<Connection | OptionsConnection>;
+
+/** What `Source.kmip`, `Source.central` and `Store.checkWith` connect with. */
+export type AnyConnection = Connection | OptionsConnection | ConnectionFunction;
+
+/** A `ConnectionFunction` as the library calls it. */
+interface Asked {
+  /** Kept by its source or its store, and by nothing else: the function may refer to the store. */
+  readonly callback: Callback;
+  /** The store, once it has one. */
+  readonly of: { life?: Life };
+}
+
+function asked(give: ConnectionFunction, of: Asked['of']): Asked {
+  const answer = async (connecting: Pointer) => {
+    try {
+      // It has not started: whoever closes the store does not wait for it.
+      if (of.life?.closed === true) throw new StateError('the store is closed');
+      const connection = await (of.life === undefined ? give() : of.life.during(give));
+      withArena((arena) => {
+        attempt(arena, (error) =>
+          lib().kmip_agility_connecting_use(connecting, connectionToC(connection, arena), error),
+        );
+      });
+    } catch (error) {
+      const why = `the function that gives the connection failed: ${reasonOf(error)}`;
+      withArena((arena) => {
+        lib().kmip_agility_connecting_fail(connecting, arena.text(why), null);
+      });
+    }
+  };
+  return { callback: callback('kmip_agility_connect_function', answer, true), of };
+}
+
+/** Calls `call` with `connection` for the library; and, if it is a function, how it is asked, which
+ * is whoever made this call's to release, unless it fails. */
+function reach(
+  connection: AnyConnection,
+  arena: Arena,
+  of: Asked['of'],
+): { c: Pointer; asked?: Asked } {
+  if (typeof connection !== 'function') return { c: connectionToC(connection, arena) };
+  const made = asked(connection, of);
+  const c = arena
+    .struct(ffi.kmip_agility_connection)
+    .set('connect', made.callback.function)
+    .set('connect_user', made.callback.user).address;
+  return { c, asked: made };
 }
 
 const CONNECTION: ReadonlySet<string> = new Set([
@@ -95,7 +155,7 @@ function connectionToC(connection: Connection | OptionsConnection, arena: Arena)
         encoded.fill(0);
       }
     }
-    return struct.set('options', optionsToC(rest as Options, arena).address).address;
+    return struct.set('options', optionsToC(rest, arena).address).address;
   }
   const given = fields(connection, CONNECTION, 'a Connection');
   for (const name of ['certificateFile', 'keyFile'] as const) {
@@ -139,13 +199,36 @@ export function loadProfileText(profile: string): void {
 /** Where a store reads its policies. A store takes it: it is used once. */
 export class Source {
   readonly #owned: Owned;
+  /** The function that gives its connections. @internal */
+  readonly asked: Asked | undefined;
 
   /** @internal */
-  constructor(handle: Pointer) {
+  constructor(handle: Pointer, given?: Asked) {
+    const release = given?.callback.release;
     const free = (source: Pointer) => {
       lib().kmip_agility_source_free(source);
+      release?.();
     };
+    this.asked = given;
     this.#owned = new Owned(this, handle, free, 'source');
+  }
+
+  static #reaching(
+    connection: AnyConnection,
+    make: (arena: Arena, connection: Pointer, out: Pointer, error: Pointer) => number,
+  ): Source {
+    let given: Asked | undefined;
+    try {
+      const handle = made((arena, out, error) => {
+        const reached = reach(connection, arena, {});
+        given = reached.asked;
+        return make(arena, reached.c, out, error);
+      });
+      return new Source(handle, given);
+    } catch (error) {
+      given?.callback.release();
+      throw error;
+    }
   }
 
   /** Every `*.yaml` / `*.yml` file of the folder `path`, one policy each. */
@@ -157,25 +240,20 @@ export class Source {
   }
 
   /** The policies `names`, kept as Opaque Objects of that name in a KMS. */
-  static kmip(connection: Connection | OptionsConnection, names: readonly string[]): Source {
+  static kmip(connection: AnyConnection, names: readonly string[]): Source {
     const given = list(names, 'the names of the policies');
-    return new Source(
-      made((arena, out, error) => {
-        const texts = given.map((name) => arena.text(text(name, 'the name of a policy')));
-        const c = connectionToC(connection, arena);
-        const array = arena.array('p', texts);
-        return lib().kmip_agility_source_kmip(c, array, texts.length, out, error);
-      }),
-    );
+    return Source.#reaching(connection, (arena, c, out, error) => {
+      const texts = given.map((name) => arena.text(text(name, 'the name of a policy')));
+      const array = arena.array('p', texts);
+      return lib().kmip_agility_source_kmip(c, array, texts.length, out, error);
+    });
   }
 
   /** The policies a central server gives this program's certificate, pushed to it as they change
    * (docs/agility/central-server.md). */
-  static central(connection: Connection | OptionsConnection): Source {
-    return new Source(
-      made((arena, out, error) =>
-        lib().kmip_agility_source_central(connectionToC(connection, arena), out, error),
-      ),
+  static central(connection: AnyConnection): Source {
+    return Source.#reaching(connection, (_, c, out, error) =>
+      lib().kmip_agility_source_central(c, out, error),
     );
   }
 
@@ -280,16 +358,25 @@ function changeOf(at: Pointer): Change {
  * it, and keep it alive. Close it when done.
  *
  *     const store = new Store(Source.folder('policies'), { everyMs: 60_000 });
- *     const guard = await store.guard();
+ *     const guard = await store.guard(Mode.ENFORCE);
  */
 export class Store {
   readonly #life: Life;
   readonly #listening: Listening<Change>;
+  // The functions that give its connections, kept here and released once the library calls them no
+  // more.
+  readonly #asked: Asked | undefined;
+  readonly #checks = new Map<string, Asked>();
+  readonly #release = new Map<string, () => void>();
+  readonly #registering = new Turns();
 
   /** A store of `source`, which it takes, even if this fails. Nothing is read yet. */
   constructor(source: Source, options: StoreOptions = {}) {
     expect(Source, source, 'source');
     const last: { release?: () => void } = {};
+    const { asked } = source;
+    const release = asked?.callback.release;
+    const releases = this.#release;
     const handle = withArena((arena) => {
       try {
         const c = arena.struct(ffi.kmip_agility_store_options);
@@ -309,9 +396,15 @@ export class Store {
           // The last one read: the getters of the options may dispose of it.
           const { floor } = given;
           if (present(floor)) c.set('floor', expect(Policy, floor, 'floor').life.handle);
-          return made((_, out, error) =>
-            lib().kmip_agility_store_new(source.take(), c.address, out, error),
-          );
+          const from = source.take();
+          try {
+            return made((_, out, error) =>
+              lib().kmip_agility_store_new(from, c.address, out, error),
+            );
+          } catch (error) {
+            release?.(); // The library took the source, and has freed it.
+            throw error;
+          }
         } finally {
           keys.release();
         }
@@ -325,9 +418,13 @@ export class Store {
       async (store) => {
         await off().kmip_agility_store_free(store);
         last.release?.();
+        release?.();
+        for (const each of releases.values()) each();
       },
       'store',
     );
+    this.#asked = asked;
+    if (this.#asked !== undefined) this.#asked.of.life = this.#life;
     this.#listening = new Listening(
       'kmip_agility_change_listener',
       'the listener of a store',
@@ -339,13 +436,13 @@ export class Store {
 
   /** A guard of every policy of the store, in `mode`, which follows it. The first one reads them:
    * `AgilityError` with `UNAVAILABLE` if the source cannot give them. */
-  async guard(mode: Mode = Mode.ENFORCE): Promise<Guard> {
+  async guard(mode: Mode): Promise<Guard> {
     const as = number(mode, 'uint32_t', 'mode');
     return await this.#life.use(async (store) => {
       const handle = await madeOff((_, out, error) =>
         off().kmip_agility_store_guard(store, as, out, error),
       );
-      return new Guard(new OfStore(handle, this) as unknown as Policy);
+      return new Guard(new OfStore(handle, this) as unknown as Policy, mode);
     });
   }
 
@@ -377,16 +474,34 @@ export class Store {
 
   /** Lets a central server ask whether the KMS of `connection` can make the keys of a policy
    * (`CentralServer.check`). The store opens the connection for each check; the server is told
-   * `name`, what the KMS says it is and what it can do. The same name again replaces it. Only a store
-   * of `Source.central` is ever asked. */
-  async checkWith(name: string, connection: Connection | OptionsConnection): Promise<void> {
-    await withArenaOff(async (arena) => {
-      const given = arena.text(text(name, 'the name of a connection'));
-      const c = connectionToC(connection, arena);
-      await this.#life.use((store) =>
-        attemptOff(arena, (error) => off().kmip_agility_store_check_with(store, given, c, error)),
-      );
-    });
+   * `name`, what the KMS says it is and what it can do. The same name again replaces it, once a call
+   * of the function it replaces has ended. Only a store of `Source.central` is ever asked. */
+  async checkWith(name: string, connection: AnyConnection): Promise<void> {
+    // The turn may be of one that waits for the function that calls this.
+    this.#life.outside();
+    await this.#registering.take(() =>
+      withArenaOff(async (arena) => {
+        const given = arena.text(text(name, 'the name of a connection'));
+        const { c, asked: now } = reach(connection, arena, { life: this.#life });
+        try {
+          await this.#life.use((store) =>
+            attemptOff(arena, (error) =>
+              off().kmip_agility_store_check_with(store, given, c, error),
+            ),
+          );
+        } catch (error) {
+          now?.callback.release();
+          throw error;
+        }
+        this.#release.get(name)?.();
+        this.#release.delete(name);
+        this.#checks.delete(name);
+        if (now !== undefined) {
+          this.#checks.set(name, now);
+          this.#release.set(name, now.callback.release);
+        }
+      }),
+    );
   }
 
   /** Calls `listener` with every change from now on; null stops it. Nothing waits for it: it is told a

@@ -10,8 +10,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::Ordering;
 use std::thread;
 
-use common::register::register;
-use common::{Kms, certificates, fake};
+use common::{Kms, certificates, fake, servers as fake_servers};
 use cryptoki::context::{CInitializeArgs, CInitializeFlags, Pkcs11};
 use cryptoki::error::{Error, RvError};
 use cryptoki::mechanism::aead::GcmParams;
@@ -21,6 +20,7 @@ use cryptoki::object::{Attribute, AttributeInfo, AttributeType, ObjectClass, Obj
 use cryptoki::session::{Session, SessionState, UserType};
 use cryptoki::slot::Slot;
 use cryptoki::types::AuthPin;
+use kmipkit::client::WithAttributes;
 use kmipkit::spec::{CryptographicAlgorithm, Operation, Tag};
 use openssl::hash::{MessageDigest, hash};
 use openssl::nid::Nid;
@@ -42,12 +42,16 @@ struct World {
     young: Kms,
     /// `garbled`: one whose *State* cannot be read.
     garbled: Kms,
+    /// `listed`: one with a revocation list, `list.crl`.
+    listed: Kms,
+    /// `known`: one that is shown an encrypted key and a device.
+    known: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody, links, young, garbled) = (
+        let (kms, again, user, moody, links, mut young, garbled, listed, known) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
@@ -55,12 +59,28 @@ fn world() -> &'static World {
             Kms::new("module-links"),
             Kms::new("module-young"),
             Kms::new("module-garbled"),
+            Kms::new("module-listed"),
+            Kms::new("module-known"),
         );
-        young.server.state.lock().unwrap().active_keys = false;
+        young.activates = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
+        revoke_the_server(&listed, true);
+        let key = known.certificates.client.encrypted_key_pem();
+        std::fs::write(known.directory.join("client.key"), key).unwrap();
+        for (file, text) in [("phrase", certificates::KEY_PASSPHRASE), ("device", "hunter2")] {
+            let file = known.directory.join(file);
+            std::fs::write(&file, text).unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o600)).unwrap();
+            }
+        }
+        let pause = std::time::Duration::from_millis(100);
+        let slow = fake_servers::serve_trickling(&kms.certificates, pause);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -69,10 +89,20 @@ fn world() -> &'static World {
             links.settings(links.server.port),
             young.settings(young.server.port),
             garbled.settings(garbled.server.port),
+            listed.settings(listed.server.port),
+            listed.directory.join("list.crl").display(),
+            known.settings(known.server.port),
+            known.directory.join("phrase").display(),
+            known.directory.join("device").display(),
+            kms.settings(slow),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
-        unsafe { std::env::set_var("KMIP_CONFIG", kms.config_file()) };
+        unsafe {
+            std::env::set_var("KMIP_CONFIG", kms.config_file());
+            std::env::set_var("KMIPKIT_LOG", "info");
+            std::env::set_var("KMIPKIT_LOG_FILE", log_file(&kms));
+        }
         let pkcs11 = Pkcs11::new(common::module()).unwrap();
         pkcs11
             .initialize(CInitializeArgs::new(CInitializeFlags::OS_LOCKING_OK))
@@ -86,8 +116,37 @@ fn world() -> &'static World {
             links,
             young,
             garbled,
+            listed,
+            known,
         }
     })
+}
+
+/// Writes `list.crl`, with the certificate of the KMS in it or not.
+fn revoke_the_server(kms: &Kms, revoked: bool) {
+    let revoked: &[_] = if revoked {
+        &[&kms.certificates.server]
+    } else {
+        &[]
+    };
+    let list = kms.certificates.authority.revocation_list(revoked, 30);
+    std::fs::write(kms.directory.join("list.crl"), list).unwrap();
+}
+
+fn log_file(kms: &Kms) -> std::path::PathBuf {
+    kms.config_file().with_extension("log")
+}
+
+/// Who has to show what a system runs with reads it in the log.
+#[test]
+fn the_log_says_which_openssl_it_has() {
+    let log = std::fs::read_to_string(log_file(&world().kms)).unwrap();
+    let line = log.lines().find(|line| line.contains("FIPS module in use"));
+    let line = line.unwrap();
+    assert!(line.contains("OpenSSL "), "{line}");
+    let fips = std::env::var_os("KMIPKIT_TESTS_FIPS").is_some();
+    let said = format!("in use: {fips}; fips=yes by default: {fips}; provider fips: ");
+    assert!(line.contains(&said), "{line}");
 }
 
 impl World {
@@ -160,8 +219,11 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("again", false),
         ("down", false),
         ("garbled", false),
+        ("known", false),
         ("links", false),
+        ("listed", false),
         ("moody", false),
+        ("slow", false),
         ("user", true),
         ("young", false),
     ];
@@ -182,7 +244,7 @@ fn rsa_signs_with_every_mechanism() {
         .pair("rsa-signs", CryptographicAlgorithm::Rsa, 2048);
     let session = world.session("default");
     let private = find(&session, ObjectClass::PRIVATE_KEY, "rsa-signs");
-    let public = find(&session, ObjectClass::PUBLIC_KEY, "rsa-signs");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "rsa-signs-public");
 
     let wanted = [
         AttributeType::Id,
@@ -256,7 +318,7 @@ fn curves_sign_with_every_mechanism() {
         let name = format!("curve-{bits}");
         world.kms.pair(&name, CryptographicAlgorithm::Ec, bits);
         let private = find(&session, ObjectClass::PRIVATE_KEY, &name);
-        let public = find(&session, ObjectClass::PUBLIC_KEY, &name);
+        let public = find(&session, ObjectClass::PUBLIC_KEY, &format!("{name}-public"));
         let oid = openssl::asn1::Asn1Object::from_str(curve.short_name().unwrap()).unwrap();
         let read = session
             .get_attributes(public, &[AttributeType::EcParams, AttributeType::EcPoint])
@@ -363,15 +425,19 @@ fn aes_encrypts_and_decrypts() {
 #[test]
 fn no_secret_is_given_nor_anything_made() {
     let world = world();
-    world.kms.aes("stays", 256);
+    world.kms.aes("stays-aes", 256);
     world.kms.pair("stays", CryptographicAlgorithm::Rsa, 2048);
     let session = world.session("default");
-    for (class, secret) in [
-        (ObjectClass::SECRET_KEY, AttributeType::Value),
-        (ObjectClass::PRIVATE_KEY, AttributeType::PrivateExponent),
-        (ObjectClass::PRIVATE_KEY, AttributeType::Prime1),
+    for (class, name, secret) in [
+        (ObjectClass::SECRET_KEY, "stays-aes", AttributeType::Value),
+        (
+            ObjectClass::PRIVATE_KEY,
+            "stays",
+            AttributeType::PrivateExponent,
+        ),
+        (ObjectClass::PRIVATE_KEY, "stays", AttributeType::Prime1),
     ] {
-        let key = find(&session, class, "stays");
+        let key = find(&session, class, name);
         let read = session.get_attribute_info(key, &[secret]).unwrap();
         assert!(matches!(read[0], AttributeInfo::Sensitive), "{read:?}");
         let flags = [AttributeType::Sensitive, AttributeType::Extractable];
@@ -386,10 +452,27 @@ fn no_secret_is_given_nor_anything_made() {
     }
     let made = session.generate_key(&Mechanism::AesKeyGen, &[Attribute::ValueLen(32.into())]);
     assert_eq!(code(made), RvError::FunctionNotSupported);
+}
+
+#[test]
+fn it_gives_random_bytes() {
+    let world = world();
+    let session = world.session("default");
+    // Whoever has no key asks too: it is not of the KMS.
+    let one = session.generate_random_vec(1000).unwrap();
+    assert_eq!(one.len(), 1000);
+    // None of its parts is left as it was, nor is one as another.
+    let mut parts: Vec<_> = one.chunks(8).collect();
+    parts.push(&[0; 8]);
+    parts.sort_unstable();
+    parts.dedup();
+    assert_eq!(parts.len(), 126);
     assert_eq!(
-        code(session.generate_random_vec(8)),
-        RvError::FunctionNotSupported
+        code(session.seed_random(&[1; 8])),
+        RvError::RandomSeedNotSupported
     );
+    let slot = world.slot("default");
+    assert!(world.pkcs11.get_token_info(slot).unwrap().rng());
 }
 
 #[test]
@@ -398,14 +481,11 @@ fn a_certificate_is_tied_to_its_key() {
     let certificates = &world.kms.certificates;
     let mut client = world.kms.client();
     let identity = &certificates.server;
-    let id = register(
-        &mut client,
-        "tied",
-        &identity.key_pem(),
-        Some(&identity.certificate_pem()),
-    )
-    .unwrap();
-    let id = Attribute::Id(id.to_string().into_bytes());
+    let certificate = identity.certificate_pem();
+    let id = world
+        .kms
+        .register("tied", &identity.key_pem(), Some(&certificate));
+    let id = Attribute::Id(id.clone().into_bytes());
     let session = world.session("default");
     // Names are unique in a server: each of the three has its own.
     find(&session, ObjectClass::PUBLIC_KEY, "tied-public");
@@ -461,7 +541,11 @@ fn links_that_are_wrong_or_missing() {
         .cryptographic_length(key.bits() as i32);
     let wrong = client.register(ManagedObject::PrivateKey(block));
     let wrong = wrong.name("wrong").usage(CryptographicUsageMask::SIGN);
-    wrong.attribute(link.unwrap()).send().unwrap();
+    wrong
+        .activation_date(0)
+        .attribute(link.unwrap())
+        .send()
+        .unwrap();
     let template = [
         Attribute::Class(ObjectClass::PRIVATE_KEY),
         Attribute::Label(b"wrong".to_vec()),
@@ -470,7 +554,7 @@ fn links_that_are_wrong_or_missing() {
     assert_eq!(asked(Operation::Get), 0);
 
     // Certificates without links are known by their public key.
-    let id = register(&mut client, "tied", &identity.key_pem(), None).unwrap();
+    let id = kms.register("tied", &identity.key_pem(), None);
     for name in ["lone-1", "lone-2"] {
         let der = identity.certificate.to_der().unwrap();
         let lone = Certificate::new(CertificateType::X509, der);
@@ -492,7 +576,7 @@ fn links_that_are_wrong_or_missing() {
     assert_eq!(asked(Operation::Locate) - before, 2);
     for one in found {
         let read = session.get_attributes(one, &[AttributeType::Id]).unwrap();
-        assert_eq!(read, [Attribute::Id(id.to_string().into_bytes())]);
+        assert_eq!(read, [Attribute::Id(id.clone().into_bytes())]);
     }
 }
 
@@ -506,7 +590,7 @@ fn a_public_key_verifies_once_it_is_active() {
     client.activate(&*private).send().unwrap();
     let session = world.session("young");
     find(&session, ObjectClass::PRIVATE_KEY, "young");
-    let public = find(&session, ObjectClass::PUBLIC_KEY, "young");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "young-public");
     let read = session.get_attributes(public, &[AttributeType::Verify]);
     assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
     assert_eq!(
@@ -530,7 +614,7 @@ fn a_key_whose_state_cannot_be_read_does_nothing() {
         let found = session.find_objects(&[Attribute::Class(class)]).unwrap();
         assert_eq!(found, [], "{class}");
     }
-    let public = find(&session, ObjectClass::PUBLIC_KEY, "garbled");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "garbled-public");
     let read = session.get_attributes(public, &[AttributeType::Verify]);
     assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
     assert_eq!(
@@ -542,7 +626,7 @@ fn a_key_whose_state_cannot_be_read_does_nothing() {
     // made here, and the KMS would not be asked.
     world.garbled.server.state.lock().unwrap().garbles = vec![Tag::CryptographicUsageMask];
     let session = world.session("garbled");
-    let public = find(&session, ObjectClass::PUBLIC_KEY, "garbled");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "garbled-public");
     let read = session.get_attributes(public, &[AttributeType::Verify]);
     assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
     assert_eq!(
@@ -628,7 +712,7 @@ fn a_signature_of_something_else_is_not_handed_out() {
 #[test]
 fn the_pin_is_the_password() {
     let world = world();
-    world.user.aes("behind", 256);
+    world.user.aes("behind-aes", 256);
     world.user.pair("behind", CryptographicAlgorithm::Rsa, 2048);
     let password = ("web".to_string(), "s3cret".to_string());
     world.user.server.state.lock().unwrap().password = Some(password);
@@ -640,11 +724,11 @@ fn the_pin_is_the_password() {
     assert_eq!(code(login("s3cret")), RvError::UserAlreadyLoggedIn);
     let state = || session.get_session_info().unwrap().session_state();
     assert!(matches!(state(), SessionState::RoUser));
-    let key = find(&session, ObjectClass::SECRET_KEY, "behind");
+    let key = find(&session, ObjectClass::SECRET_KEY, "behind-aes");
     let mechanism = Mechanism::AesCbcPad([0; 16]);
     session.encrypt(&mechanism, key, b"data").unwrap();
     let private = find(&session, ObjectClass::PRIVATE_KEY, "behind");
-    let public = find(&session, ObjectClass::PUBLIC_KEY, "behind");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "behind-public");
     let sha256 = Mechanism::Sha256RsaPkcs;
     let signature = session.sign(&sha256, private, b"data").unwrap();
     // What is begun, in this session and in another, ends with the login.
@@ -692,6 +776,49 @@ fn the_pin_is_the_password() {
 }
 
 #[test]
+fn an_encrypted_key_and_a_connection_for_each_request() {
+    let world = world();
+    world.known.aes("known", 256);
+    let before = world.known.server.connections.load(Ordering::SeqCst);
+    let session = world.session("known");
+    find(&session, ObjectClass::SECRET_KEY, "known");
+    let made = world.known.server.connections.load(Ordering::SeqCst) - before;
+    assert!(made > 1, "{made} connections");
+}
+
+/// The only connection is of a thread that waits for a slow KMS: `pool-wait` is
+/// how long another waits for it, and `exchange-timeout` how long the first does.
+#[test]
+fn nobody_waits_longer_than_it_is_told() {
+    let world = world();
+    let started = std::time::Instant::now();
+    let times: Vec<_> = thread::scope(|scope| {
+        let find = || {
+            let session = world.session("slow");
+            assert_eq!(code(session.find_objects(&[])), RvError::DeviceError);
+            started.elapsed().as_secs_f32()
+        };
+        let both = [scope.spawn(find), scope.spawn(find)];
+        both.map(|one| one.join().unwrap()).into()
+    });
+    let (least, most) = (times[0].min(times[1]), times[0].max(times[1]));
+    assert!((0.9..2.5).contains(&least), "{times:?}");
+    assert!((2.5..20.0).contains(&most), "{times:?}");
+}
+
+/// The settings of TLS reach the connection, and a new list needs no restart.
+#[test]
+fn a_revocation_list_is_read_for_each_connection() {
+    let world = world();
+    world.listed.aes("listed", 256);
+    let session = world.session("listed");
+    let label = [Attribute::Label(b"listed".to_vec())];
+    assert_eq!(code(session.find_objects(&label)), RvError::DeviceError);
+    revoke_the_server(&world.listed, false);
+    assert_eq!(session.find_objects(&label).unwrap().len(), 1);
+}
+
+#[test]
 fn threads_share_a_token() {
     let world = world();
     world.kms.pair("threads", CryptographicAlgorithm::Ec, 256);
@@ -701,7 +828,7 @@ fn threads_share_a_token() {
             scope.spawn(move || {
                 let session = world.session("default");
                 let private = find(&session, ObjectClass::PRIVATE_KEY, "threads");
-                let public = find(&session, ObjectClass::PUBLIC_KEY, "threads");
+                let public = find(&session, ObjectClass::PUBLIC_KEY, "threads-public");
                 for turn in 0..10 {
                     let data = [thread, turn];
                     let signature = session.sign(&Mechanism::EcdsaSha256, private, &data);
@@ -744,10 +871,67 @@ fn a_kms_that_fails() {
     assert_eq!(code(sign()), RvError::KeyFunctionNotPermitted);
 
     // What it encrypts with an IV that is not the one given is of no use.
-    kms.aes("moody", 256);
-    let key = find(&session, ObjectClass::SECRET_KEY, "moody");
+    kms.aes("moody-aes", 256);
+    let key = find(&session, ObjectClass::SECRET_KEY, "moody-aes");
     kms.server.state.lock().unwrap().own_iv = Some(vec![9; 16]);
     let encrypt = |iv| session.encrypt(&Mechanism::AesCbcPad(iv), key, b"data");
     encrypt([9; 16]).unwrap();
     assert_eq!(code(encrypt([7; 16])), RvError::FunctionFailed);
+}
+
+/// What OpenSSL refuses to check, as its FIPS provider does, is refused when the
+/// operation begins, with a code that says it, and is not in the mechanism's sizes.
+#[test]
+fn what_openssl_refuses_is_said_when_it_begins() {
+    use common::fips;
+    use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+    use kmipkit::spec::{CryptographicUsageMask, KeyFormatType};
+    use openssl::bn::BigNum;
+    use openssl::rsa::Rsa;
+
+    let world = world();
+    let session = world.session("default");
+    let mut client = world.kms.client();
+    // Numbers of that length, of which nobody has the private key.
+    let mut public = |bits: usize| {
+        let modulus = BigNum::from_slice(&vec![0xc5; bits / 8]).unwrap();
+        let key = Rsa::from_public_components(modulus, BigNum::from_u32(65537).unwrap());
+        let der = key.unwrap().public_key_to_der().unwrap();
+        let block = KeyBlock::new(KeyFormatType::X509, der)
+            .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
+            .cryptographic_length(bits as i32);
+        let name = format!("only-public-{bits}");
+        let call = client.register(ManagedObject::PublicKey(block)).name(&name);
+        let call = call
+            .usage(CryptographicUsageMask::VERIFY)
+            .activation_date(0);
+        call.send().unwrap();
+        find(&session, ObjectClass::PUBLIC_KEY, &name)
+    };
+    let (small, least, usual) = (public(512), public(1024), public(2048));
+
+    let salted =
+        Mechanism::Sha256RsaPkcsPss(pss(MechanismType::SHA256, PkcsMgfType::MGF1_SHA256, 32));
+    for mechanism in [Mechanism::RsaPkcs, Mechanism::Sha256RsaPkcs, salted] {
+        let begins = |key| session.verify_init(&mechanism, key);
+        match fips::refuses("a key of RSA of 512 bits") {
+            true => assert_eq!(code(begins(small)), RvError::KeySizeRange),
+            false => begins(small).unwrap(),
+        }
+        // One that began is on until it ends; any answer ends it.
+        let _ = session.verify_final(&[0; 64]);
+
+        let info = world
+            .pkcs11
+            .get_mechanism_info(world.slot("default"), mechanism.mechanism_type());
+        let begun = begins(least);
+        let _ = session.verify_final(&[0; 128]);
+        match info.unwrap().min_key_size() {
+            1024 => begun.unwrap(),
+            2048 => assert_eq!(code(begun), RvError::KeySizeRange),
+            other => panic!("{other}"),
+        }
+        begins(usual).unwrap();
+        let _ = session.verify_final(&[0; 256]);
+    }
 }

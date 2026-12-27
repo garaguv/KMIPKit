@@ -67,10 +67,7 @@ pub enum Deviation {
     /// Sends no attribute that is not as KMIP defines it (the fake server
     /// sends one by default).
     ReadableAttributes,
-    /// Keeps a record of each destroyed object, in the state Destroyed.
-    KeepsRecords,
-    /// Makes keys already active, and does not destroy an active one
-    /// before it is revoked.
+    /// Makes keys already active.
     ActiveKeys,
     /// *Locate* does not look at the *Name* it is asked for: it finds every
     /// object.
@@ -115,7 +112,7 @@ const SLOW: Duration = Duration::from_millis(400);
 
 impl Deviation {
     /// Every one, with its name on the command line of the test server.
-    pub const ALL: [(&'static str, Deviation); 29] = [
+    pub const ALL: [(&'static str, Deviation); 28] = [
         ("masks-as-numbers", Deviation::MasksAsNumbers),
         ("no-masks", Deviation::NoMasks),
         ("no-underscores", Deviation::NoUnderscores),
@@ -128,7 +125,6 @@ impl Deviation {
         ("old-layout", Deviation::OldLayout),
         ("no-xml", Deviation::NoXml),
         ("readable-attributes", Deviation::ReadableAttributes),
-        ("keeps-records", Deviation::KeepsRecords),
         ("active-keys", Deviation::ActiveKeys),
         ("locate-ignores-names", Deviation::LocateIgnoresNames),
         ("locate-by-prefix", Deviation::LocateByPrefix),
@@ -154,7 +150,7 @@ impl Deviation {
     ];
 
     /// Those of Cosmian KMS 5.30.0
-    /// (docs/interop/cosmian-kms-5.30.0.md). It makes its symmetric keys pre-active; with
+    /// (docs/interop/cosmian-kms-5.31.0.md). It makes its symmetric keys pre-active; with
     /// [`Deviation::ActiveKeys`] the cleanup must revoke, as it must for
     /// the key pairs the probe activates there.
     pub const COSMIAN: &'static [Deviation] = &[
@@ -163,7 +159,6 @@ impl Deviation {
         Deviation::LooseNames,
         Deviation::OldLayout,
         Deviation::NoXml,
-        Deviation::KeepsRecords,
         Deviation::ActiveKeys,
         Deviation::JsonExtensionsByName,
         Deviation::NamelessCertificates,
@@ -223,7 +218,6 @@ impl Deviant {
         let mut server = FakeServer::new(&[Version::V2_1, Version::V2_0]);
         server.certifies = true;
         server.sends_unreadable_attribute = !has(Deviation::ReadableAttributes);
-        server.keeps_records = has(Deviation::KeepsRecords);
         server.active_keys = has(Deviation::ActiveKeys);
         server.refuses_names = has(Deviation::NamesRefused);
         server.names_certificates = !has(Deviation::NamelessCertificates);

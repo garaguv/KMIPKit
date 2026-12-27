@@ -7,6 +7,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 
 import io.github.kmipkit.Id;
+import io.github.kmipkit.IdKind;
 import io.github.kmipkit.NativeLibraries;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -56,7 +57,7 @@ final class Native {
     static final String NAME = "kmipkit_agility_c";
 
     /** The binary interface this jar is written for: {@code KMIP_AGILITY_ABI_VERSION}. */
-    static final int ABI = 1;
+    static final int ABI = 2;
 
     private static final Linker LINKER = Linker.nativeLinker();
 
@@ -157,79 +158,31 @@ final class Native {
         }
     }
 
-    /**
-     * Fails if the library is from before 1.1.0: a central server would
-     * accept the TLS its settings forbid, without a word.
-     */
-    static void requireCentralSettings() {
-        requireCentralSettings(LOOKUP);
+    /** The identifier {@code text}, of the kind {@code kind} ({@code KMIP_ID_*}); null for null. */
+    static Id id(String text, int kind) {
+        return text == null ? null : new Id(text, IdKind.of(kind), 0);
     }
 
-    static void requireCentralSettings(SymbolLookup lookup) {
-        // It came with those settings.
-        if (lookup != null && lookup.find("kmip_agility_inventory_export").isEmpty()) {
-            throw new UnsupportedOperationException("the kmipkit-agility library is older than 1.1.0 and "
-                + "would ignore messageTimeout, minimumTlsVersion, cipherList and cipherSuites of a "
-                + "central server: use kmipkit_agility_c 1.1.0 or later");
-        }
+    /** A copy of the {@code kmip_id} at {@code pointer}, or null. */
+    static Id id(MemorySegment pointer) {
+        return pointer.equals(MemorySegment.NULL) ? null : id(at(pointer, ID.byteSize()), 0L);
     }
 
-    /**
-     * Fails if the library is from before 1.1.0, which passes over what it does
-     * not know: a central server would start without the authorities, or the
-     * passphrase, it was given. A later one refuses them itself.
-     */
-    static void requireCentralInMemory() {
-        requireCentralInMemory(LOOKUP);
+    /** That of the field {@code name} of {@code structure}. */
+    static Id id(MemorySegment structure, StructLayout layout, String name) {
+        return id(structure, offset(layout, name));
     }
 
-    static void requireCentralInMemory(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_inventory_export").isEmpty()) {
-            throw new UnsupportedOperationException("the kmipkit-agility library is older than 1.1.0 and "
-                + "would ignore certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem of a "
-                + "central server: use kmipkit_agility_c 1.3.0 or later");
-        }
+    private static Id id(MemorySegment structure, long at) {
+        return id(text(structure.get(ADDRESS, at)), structure.get(JAVA_INT, at + offset(ID, "kind")));
     }
 
-    /** Fails if the library is from before 1.2.0: it has no certificates. */
-    static void requireCertificates() {
-        requireCertificates(LOOKUP);
-    }
-
-    static void requireCertificates(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_certificates_start").isEmpty()) {
-            throw new UnsupportedOperationException("the certificates need kmipkit_agility_c 1.2.0 or later, and the "
-                + "library loaded is older");
-        }
-    }
-
-    /** Whether the identifier of {@code step} is a reference; no with a library from before 1.3.0, which does not say it. */
-    static boolean isReference(MemorySegment step) {
-        if (LOOKUP == null || LOOKUP.find("kmip_agility_step_identifier_kind").isEmpty()) {
-            return false;
-        }
-        try {
-            // KMIP_ID_REFERENCE
-            return (int) STEP_IDENTIFIER_KIND.invokeExact(step) == 1;
-        } catch (Throwable failure) {
-            throw new IllegalStateException(failure);
-        }
-    }
-
-    /**
-     * Fails if the library is from before 1.3.0, which would pass over {@code what}, or take it for
-     * something else, without a word.
-     */
-    static void require130(String what) {
-        require130(LOOKUP, what);
-    }
-
-    static void require130(SymbolLookup lookup, String what) {
-        // It came with those.
-        if (lookup != null && lookup.find("kmip_agility_status_has_trouble").isEmpty()) {
-            throw new UnsupportedOperationException(what + ": kmipkit_agility_c 1.3.0 or later is needed, and the "
-                + "library loaded is older");
-        }
+    /** Writes in the field {@code name} of {@code structure} the identifier {@code text}, or none. */
+    static void id(Arena arena, MemorySegment structure, StructLayout layout, String name, String text,
+        boolean reference) {
+        long at = offset(layout, name);
+        structure.set(ADDRESS, at, c(arena, text));
+        structure.set(JAVA_INT, at + offset(ID, "kind"), reference ? 1 : 0);
     }
 
     /** Whether {@code id} is a reference; one that is neither it nor what a server returned is refused. */
@@ -241,67 +194,22 @@ final class Native {
         };
     }
 
-    /** The kind of an identifier in {@code structure}: KMIP_ID_REFERENCE, if it is one. */
-    static void kind(MemorySegment structure, StructLayout layout, String name, boolean reference) {
-        if (reference) {
-            require130("a reference as a key");
-            structure.set(JAVA_INT, offset(layout, name), 1);
-        }
-    }
-
-    /** Whether the library says that an identifier in {@code structure} is a reference. */
-    static boolean reference(MemorySegment structure, StructLayout layout, String name) {
-        return fits(structure, layout, name) && structure.get(JAVA_INT, offset(layout, name)) == 1;
-    }
-
-    /** Fails if the library is from before 1.3.0: it does not say what a recipe says. */
-    static void requireRecipe() {
-        requireRecipe(LOOKUP);
-    }
-
-    static void requireRecipe(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_policy_recipe").isEmpty()) {
-            throw new UnsupportedOperationException(
-                "what a recipe says needs kmipkit_agility_c 1.3.0 or later, and the library loaded is older");
-        }
-    }
-
-    /** Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with certificates. */
-    static void requireInventory() {
-        requireInventory(LOOKUP);
-    }
-
-    static void requireInventory(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_inventory_start").isEmpty()) {
-            throw new UnsupportedOperationException("an inventory without policies, and a CBOM with certificates, "
-                + "need kmipkit_agility_c 1.3.0 or later, and the library loaded is older");
-        }
-    }
-
     private static MethodHandle function(String name, FunctionDescriptor descriptor) {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);
         }
-        // A library that is there and older: no error of the JVM, as in kmipkit.
-        return LOOKUP.find(name)
-            .map(address -> LINKER.downcallHandle(address, descriptor))
-            .orElseGet(() -> failing(descriptor, UnsupportedOperationException.class,
-                "the kmipkit-agility library has no function " + name + ": it is older than this function"));
+        return LINKER.downcallHandle(LOOKUP.find(name).orElseThrow(), descriptor);
     }
 
+    /** A function that throws a new error that says {@code why}, whatever it is called with. */
     static MethodHandle failing(FunctionDescriptor descriptor, String why) {
-        return failing(descriptor, UnsatisfiedLinkError.class, why);
-    }
-
-    /** A function that throws a new {@code kind} that says {@code why}, whatever it is called with. */
-    static MethodHandle failing(FunctionDescriptor descriptor, Class<? extends Throwable> kind, String why) {
         MethodType type = descriptor.toMethodType();
         MethodHandle thrower;
         try {
             // A new one for each call, with the caller's stack trace.
             thrower = MethodHandles.collectArguments(
-                MethodHandles.throwException(type.returnType(), kind), 0,
-                MethodHandles.lookup().findConstructor(kind,
+                MethodHandles.throwException(type.returnType(), UnsatisfiedLinkError.class), 0,
+                MethodHandles.lookup().findConstructor(UnsatisfiedLinkError.class,
                     MethodType.methodType(void.class, String.class)));
         } catch (ReflectiveOperationException impossible) {
             throw new AssertionError(impossible);
@@ -338,20 +246,22 @@ final class Native {
     /** The core's {@code kmip_bytes}. */
     static final StructLayout BYTES = MemoryLayout.structLayout(ADDRESS.withName("data"), JAVA_LONG.withName("len"));
 
+    /** The core's {@code kmip_id}. */
+    static final StructLayout ID = MemoryLayout.structLayout(
+        ADDRESS.withName("text"), JAVA_INT.withName("kind"), JAVA_INT.withName("number"));
+
     static final StructLayout ENCRYPTED = MemoryLayout.structLayout(
-        JAVA_LONG.withName("size"), ADDRESS.withName("unique_identifier"), BYTES.withName("data"),
+        JAVA_LONG.withName("size"), ID.withName("unique_identifier"), BYTES.withName("data"),
         BYTES.withName("iv_counter_nonce"), BYTES.withName("authenticated_encryption_tag"),
-        BYTES.withName("authenticated_encryption_additional_data"), BYTES.withName("cryptographic_parameters"),
-        JAVA_INT.withName("identifier_kind"), MemoryLayout.paddingLayout(4));
+        BYTES.withName("authenticated_encryption_additional_data"), BYTES.withName("cryptographic_parameters"));
 
     static final StructLayout SIGN_WITH = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("recipe"), ADDRESS.withName("name"),
         BYTES.withName("cryptographic_parameters"));
 
     static final StructLayout SIGNATURE = MemoryLayout.structLayout(
-        JAVA_LONG.withName("size"), ADDRESS.withName("public_key"), BYTES.withName("signature"),
-        BYTES.withName("cryptographic_parameters"), JAVA_INT.withName("public_key_kind"),
-        MemoryLayout.paddingLayout(4));
+        JAVA_LONG.withName("size"), ID.withName("public_key"), BYTES.withName("signature"),
+        BYTES.withName("cryptographic_parameters"));
 
     static final StructLayout TASK = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("kind"), JAVA_INT.withName("page_size"),
@@ -362,15 +272,14 @@ final class Native {
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"));
 
     static final StructLayout RENEWAL = MemoryLayout.structLayout(
-        JAVA_LONG.withName("size"), ADDRESS.withName("certificate"), ADDRESS.withName("offset"),
-        ADDRESS.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"),
-        JAVA_INT.withName("certificate_kind"), JAVA_INT.withName("public_key_kind"));
+        JAVA_LONG.withName("size"), ID.withName("certificate"), ADDRESS.withName("offset"),
+        ID.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"));
 
     static final StructLayout STEP = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("operation"), JAVA_INT.withName("maximum_items"),
         JAVA_INT.withName("offset_items"), JAVA_INT.withName("offset"), JAVA_BOOLEAN.withName("has_offset"),
-        MemoryLayout.paddingLayout(3), JAVA_INT.withName("problems"), ADDRESS.withName("unique_identifier"),
-        ADDRESS.withName("public_key"), ADDRESS.withName("items"), JAVA_LONG.withName("items_len"),
+        MemoryLayout.paddingLayout(3), JAVA_INT.withName("problems"), ID.withName("unique_identifier"),
+        ID.withName("public_key"), ADDRESS.withName("items"), JAVA_LONG.withName("items_len"),
         ADDRESS.withName("json"), ADDRESS.withName("fields"), JAVA_LONG.withName("fields_len"),
         JAVA_BOOLEAN.withName("ephemeral"), MemoryLayout.paddingLayout(7), ADDRESS.withName("next"),
         ADDRESS.withName("encrypted"), MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"),
@@ -384,7 +293,8 @@ final class Native {
         JAVA_INT.withName("version"), MemoryLayout.paddingLayout(4),
         ADDRESS.withName("profile_product"), ADDRESS.withName("profile_version"),
         JAVA_LONG.withName("timeout_ms"), ADDRESS.withName("options"),
-        MemoryLayout.structLayout(ADDRESS.withName("data"), JAVA_LONG.withName("len")).withName("credentials"));
+        MemoryLayout.structLayout(ADDRESS.withName("data"), JAVA_LONG.withName("len")).withName("credentials"),
+        ADDRESS.withName("connect"), ADDRESS.withName("connect_user"));
 
     static final StructLayout STORE_OPTIONS = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_LONG.withName("every_ms"), ADDRESS.withName("floor"),
@@ -416,16 +326,6 @@ final class Native {
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
         return layout.byteOffset(MemoryLayout.PathElement.groupElement(name));
-    }
-
-    /**
-     * Whether the field {@code name} of {@code layout} is in the structure
-     * the library lent, whose {@code size} says how much of it there is:
-     * an older library's is smaller.
-     */
-    static boolean fits(MemorySegment structure, StructLayout layout, String name) {
-        MemoryLayout field = layout.select(MemoryLayout.PathElement.groupElement(name));
-        return offset(layout, name) + field.byteSize() <= structure.get(JAVA_LONG, 0);
     }
 
     /**
@@ -680,8 +580,6 @@ final class Native {
         "kmip_agility_policy_recipe", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle POLICY_UNDER =
         function("kmip_agility_policy_under", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
-    static final MethodHandle STEP_IDENTIFIER_KIND =
-        function("kmip_agility_step_identifier_kind", of(JAVA_INT, ADDRESS));
     static final MethodHandle POLICY_FREE = function("kmip_agility_policy_free", ofVoid(ADDRESS));
 
     static final MethodHandle SIGNING_KEY_FROM_PEM =
@@ -746,6 +644,10 @@ final class Native {
         function("kmip_agility_source_kmip", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle SOURCE_CENTRAL =
         function("kmip_agility_source_central", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CONNECTING_USE =
+        function("kmip_agility_connecting_use", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CONNECTING_FAIL =
+        function("kmip_agility_connecting_fail", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle SOURCE_FREE = function("kmip_agility_source_free", ofVoid(ADDRESS));
     static final MethodHandle STORE_NEW =
         function("kmip_agility_store_new", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));

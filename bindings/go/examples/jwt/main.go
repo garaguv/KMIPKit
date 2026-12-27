@@ -45,7 +45,7 @@ func (s *kmsSigner) Algs() []jose.SignatureAlgorithm {
 }
 
 func (s *kmsSigner) SignPayload(payload []byte, _ jose.SignatureAlgorithm) ([]byte, error) {
-	return s.key.Sign(s.client, s.private, payload)
+	return s.key.Sign(s.client, kmipkit.TextID(s.private), payload)
 }
 
 func (s *kmsSigner) token(claims jwt.Claims) (string, error) {
@@ -73,7 +73,7 @@ func newSigner(ctx context.Context, client *kmipkit.Client, made *[]string) (*km
 	if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: private}); err != nil {
 		return nil, err
 	}
-	key, err := kmipkit.ReadJWSKey(client, public, "")
+	key, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(public), "")
 	return &kmsSigner{client, private.Text, key}, err
 }
 

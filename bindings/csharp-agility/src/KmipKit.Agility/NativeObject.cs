@@ -190,17 +190,94 @@ internal sealed class Listening<T>
         }
     }
 
-    /// <summary>To free the owner waits for its listener to end, so its listener cannot dispose it.</summary>
-    internal void ThrowIfInside(string owner)
+    /// <summary>The listener of a guard cannot dispose it.</summary>
+    internal void ThrowIfInside()
     {
         if (_inside.Value > 0)
         {
-            throw new InvalidOperationException($"the {owner} cannot be closed by its own listener");
+            throw new InvalidOperationException("the guard cannot be closed by its own listener");
         }
     }
 
     /// <summary>The library no longer calls it.</summary>
     internal void Forget() => _registered.Release();
+}
+
+/// <summary>A function of the program that gives each connection of a source or of a check.</summary>
+internal sealed unsafe class Asking
+{
+    [ThreadStatic]
+    private static int _depth;
+
+    private readonly Registration _registered;
+
+    /// <summary>One more function of the store whose others mark their thread in <paramref name="inside"/>.</summary>
+    internal Asking(Func<ServerConnection> connection, ThreadLocal<int> inside)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        Inside = inside;
+        _registered = new Registration((Action<nint>)(connecting => Answer(connecting, connection, inside)));
+    }
+
+    /// <summary>How deep this thread is in the functions of its store.</summary>
+    internal ThreadLocal<int> Inside { get; }
+
+    /// <summary>
+    /// Fails in one of these functions: what follows takes a lock, whose thread may be waiting for that function to end.
+    /// </summary>
+    internal static void ThrowIfInside()
+    {
+        if (_depth > 0)
+        {
+            throw new AgilityException(
+                AgilityStatus.InvalidArgument, "kmipkit-agility: a function that gives a connection cannot register one");
+        }
+    }
+
+    /// <summary>The kmip_agility_connection that asks it.</summary>
+    internal nint Write(MarshalArena arena)
+    {
+        var made = (KmipAgilityConnection*)arena.Alloc((nuint)sizeof(KmipAgilityConnection));
+        made->Size = (nuint)sizeof(KmipAgilityConnection);
+        made->Connect = AgilityNative.ConnectPtr;
+        made->ConnectUser = _registered.User;
+        return (nint)made;
+    }
+
+    /// <summary>The library no longer calls it.</summary>
+    internal void Forget() => _registered.Release();
+
+    private static void Answer(nint connecting, Func<ServerConnection> connection, ThreadLocal<int> inside)
+    {
+        using var arena = new MarshalArena();
+        try
+        {
+            ServerConnection given;
+            _depth++;
+            InListener.Depth++;
+            inside.Value++;
+            try
+            {
+                given = connection() ?? throw new InvalidOperationException("it returned null, not a ServerConnection");
+            }
+            finally
+            {
+                inside.Value--;
+                InListener.Depth--;
+                _depth--;
+            }
+            AgilityException.Check(
+                AgilityNative.kmip_agility_connecting_use(connecting, given.Write(arena), out nint error), error);
+        }
+        catch (Exception failure)
+        {
+            string why = string.IsNullOrEmpty(failure.Message) ? failure.ToString() : failure.Message;
+            nint reason = arena.Required(
+                $"the function that gives the connection failed: {why}".Replace('\0', ' '), nameof(failure));
+            AgilityException.Check(
+                AgilityNative.kmip_agility_connecting_fail(connecting, reason, out nint error), error);
+        }
+    }
 }
 
 /// <summary>What C is given.</summary>

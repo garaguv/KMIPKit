@@ -92,7 +92,7 @@ OS dynamic loader rejected it or one of its dependencies:
 ## The library has another ABI
 
 ```text
-System.InvalidOperationException: /opt/app/lib/libkmipkit_c.so: KMIPKit C library has ABI version 2, but this C# binding was generated for ABI version 1
+System.InvalidOperationException: /opt/app/lib/libkmipkit_c.so: KMIPKit C library has ABI version 1, but this C# binding was generated for ABI version 2
 ```
 
 The loaded `kmipkit_c` binary has a different `kmip_abi_version()` than
@@ -197,7 +197,7 @@ if (client.Version >= KmipVersion.V3_0)
 If `Client.Connect` throws `ErrorKind.NoCommonVersion`, the server speaks only
 KMIP 1.x (unsupported) or none of the versions listed in `ClientOptions.Versions`.
 If a server does not implement *Discover Versions*, pin a single version with
-`.WithVersions(KmipVersion.V2_1)`.
+`.WithVersion(KmipVersion.V2_1)`.
 
 ## The server refuses
 
@@ -281,7 +281,7 @@ When opening an issue on GitHub, include:
 - `KmipKit` package version, `Kmip.LibraryVersion`, `Kmip.LibraryPath` (from 1.3.0 on), `Kmip.AbiVersion`, and the
   commit SHA if built from source.
 - `dotnet --info`, OS/architecture, and the OpenSSL the library runs with
-  (`Kmip.OpenSslVersion`; with a `kmipkit_c` 1.0.0, `openssl version` on the machine).
+  (`Kmip.OpenSslVersion`).
 - Server product/version and `client.Version`.
 - `error.ToString()`, `error.Hint`, `error.Detail`, and stack trace.
 - A redacted trace (`WithTrace`) or `client.PreviewRequest(request)` output

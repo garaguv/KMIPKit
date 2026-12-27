@@ -3112,7 +3112,7 @@ class Operations:
 
     def activate(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> ActivateResponse:
@@ -3124,7 +3124,7 @@ class Operations:
 
     def add_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -3283,19 +3283,20 @@ class Operations:
         private_protection_storage_masks: Sequence[int] | None = None,
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
-        name: str | None = None,
+        name: tuple[str, str] | None = None,
         usage: tuple[int, int] | None = None,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
         """Sends *Create Key Pair* and waits for the answer: `CreateKeyPairRequest` has its fields.
 
         Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`, then `name=`
-        (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-        `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-        `private_key_attributes` and one in the `public_key_attributes`.
+        `algorithm` and `length` start the `common_attributes`.
+        `name=(private, public)` and `usage=(private, public)` are Rust's
+        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+        one of each in the `public_key_attributes`.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_split_key(
         self,
@@ -3347,7 +3348,7 @@ class Operations:
 
     def decrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3379,8 +3380,8 @@ class Operations:
 
     def delete_attribute(
         self,
-        unique_identifier: str | Id | None,
-        attribute_reference: Item | int | None,
+        unique_identifier: str | Id,
+        attribute_reference: Item | int | tuple[str, str] | None,
         *,
         current_attribute: Item | None = None,
         call: Call | None = None,
@@ -3389,7 +3390,8 @@ class Operations:
 
         Rust: `client.delete_attribute(id, tag)`.
         `attribute_reference` is an *Attribute Reference*, or the tag of an
-        attribute, standard (`Tag.STATE`) or a vendor's.
+        attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name.
         """
         return self.send(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
 
@@ -3408,7 +3410,7 @@ class Operations:
 
     def destroy(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> DestroyResponse:
@@ -3440,7 +3442,7 @@ class Operations:
 
     def encrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3472,7 +3474,7 @@ class Operations:
 
     def get(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         key_format_type: int = 0,
         key_wrap_type: int = 0,
@@ -3497,16 +3499,17 @@ class Operations:
 
     def get_attributes(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
-        attribute_references: Sequence[Item | int] | None = None,
+        attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
         call: Call | None = None,
     ) -> GetAttributesResponse:
         """Sends *Get Attributes* and waits for the answer: `GetAttributesRequest` has its fields.
 
         Rust: `client.get_attributes(id)`.
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
-        an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+        an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
         """
         return self.send(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)), call)
 
@@ -3628,7 +3631,7 @@ class Operations:
 
     def mac(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3645,7 +3648,7 @@ class Operations:
 
     def mac_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
@@ -3663,7 +3666,7 @@ class Operations:
 
     def modify_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         current_attribute: Item | None = None,
@@ -3792,7 +3795,7 @@ class Operations:
 
     def re_key(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         offset: int | None = None,
         attributes: Attributes | None = None,
@@ -3809,7 +3812,7 @@ class Operations:
 
     def re_key_key_pair(
         self,
-        private_key_unique_identifier: str | Id | None,
+        private_key_unique_identifier: str | Id,
         *,
         offset: int | None = None,
         common_attributes: Attributes | None = None,
@@ -3868,7 +3871,7 @@ class Operations:
 
     def revoke(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         revocation_reason: Item | None,
         *,
         compromise_occurrence_date: int | None = None,
@@ -3900,7 +3903,7 @@ class Operations:
 
     def set_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -3940,7 +3943,7 @@ class Operations:
 
     def sign(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3958,7 +3961,7 @@ class Operations:
 
     def signature_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
@@ -3995,7 +3998,7 @@ class AsyncOperations:
 
     async def activate(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> ActivateResponse:
@@ -4007,7 +4010,7 @@ class AsyncOperations:
 
     async def add_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -4166,19 +4169,20 @@ class AsyncOperations:
         private_protection_storage_masks: Sequence[int] | None = None,
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
-        name: str | None = None,
+        name: tuple[str, str] | None = None,
         usage: tuple[int, int] | None = None,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
         """Sends *Create Key Pair* without blocking: `CreateKeyPairRequest` has its fields.
 
         Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`, then `name=`
-        (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-        `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-        `private_key_attributes` and one in the `public_key_attributes`.
+        `algorithm` and `length` start the `common_attributes`.
+        `name=(private, public)` and `usage=(private, public)` are Rust's
+        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+        one of each in the `public_key_attributes`.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_split_key(
         self,
@@ -4230,7 +4234,7 @@ class AsyncOperations:
 
     async def decrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4262,8 +4266,8 @@ class AsyncOperations:
 
     async def delete_attribute(
         self,
-        unique_identifier: str | Id | None,
-        attribute_reference: Item | int | None,
+        unique_identifier: str | Id,
+        attribute_reference: Item | int | tuple[str, str] | None,
         *,
         current_attribute: Item | None = None,
         call: Call | None = None,
@@ -4272,7 +4276,8 @@ class AsyncOperations:
 
         Rust: `client.delete_attribute(id, tag)`.
         `attribute_reference` is an *Attribute Reference*, or the tag of an
-        attribute, standard (`Tag.STATE`) or a vendor's.
+        attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name.
         """
         return await self.send(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
 
@@ -4291,7 +4296,7 @@ class AsyncOperations:
 
     async def destroy(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> DestroyResponse:
@@ -4323,7 +4328,7 @@ class AsyncOperations:
 
     async def encrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4355,7 +4360,7 @@ class AsyncOperations:
 
     async def get(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         key_format_type: int = 0,
         key_wrap_type: int = 0,
@@ -4380,16 +4385,17 @@ class AsyncOperations:
 
     async def get_attributes(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
-        attribute_references: Sequence[Item | int] | None = None,
+        attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
         call: Call | None = None,
     ) -> GetAttributesResponse:
         """Sends *Get Attributes* without blocking: `GetAttributesRequest` has its fields.
 
         Rust: `client.get_attributes(id)`.
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
-        an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+        an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
         """
         return await self.send(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)), call)
 
@@ -4511,7 +4517,7 @@ class AsyncOperations:
 
     async def mac(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4528,7 +4534,7 @@ class AsyncOperations:
 
     async def mac_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
@@ -4546,7 +4552,7 @@ class AsyncOperations:
 
     async def modify_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         current_attribute: Item | None = None,
@@ -4675,7 +4681,7 @@ class AsyncOperations:
 
     async def re_key(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         offset: int | None = None,
         attributes: Attributes | None = None,
@@ -4692,7 +4698,7 @@ class AsyncOperations:
 
     async def re_key_key_pair(
         self,
-        private_key_unique_identifier: str | Id | None,
+        private_key_unique_identifier: str | Id,
         *,
         offset: int | None = None,
         common_attributes: Attributes | None = None,
@@ -4751,7 +4757,7 @@ class AsyncOperations:
 
     async def revoke(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         revocation_reason: Item | None,
         *,
         compromise_occurrence_date: int | None = None,
@@ -4783,7 +4789,7 @@ class AsyncOperations:
 
     async def set_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -4823,7 +4829,7 @@ class AsyncOperations:
 
     async def sign(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4841,7 +4847,7 @@ class AsyncOperations:
 
     async def signature_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
@@ -4879,7 +4885,7 @@ class BatchOperations:
 
     def activate(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
     ) -> Receipt[ActivateResponse]:
         """Adds *Activate* to the batch: `ActivateRequest` has its fields.
 
@@ -4889,7 +4895,7 @@ class BatchOperations:
 
     def add_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
     ) -> Receipt[AddAttributeResponse]:
         """Adds *Add Attribute* to the batch: `AddAttributeRequest` has its fields.
@@ -5036,18 +5042,19 @@ class BatchOperations:
         private_protection_storage_masks: Sequence[int] | None = None,
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
-        name: str | None = None,
+        name: tuple[str, str] | None = None,
         usage: tuple[int, int] | None = None,
     ) -> Receipt[CreateKeyPairResponse]:
         """Adds *Create Key Pair* to the batch: `CreateKeyPairRequest` has its fields.
 
         Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`, then `name=`
-        (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-        `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-        `private_key_attributes` and one in the `public_key_attributes`.
+        `algorithm` and `length` start the `common_attributes`.
+        `name=(private, public)` and `usage=(private, public)` are Rust's
+        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+        one of each in the `public_key_attributes`.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_split_key(
         self,
@@ -5095,7 +5102,7 @@ class BatchOperations:
 
     def decrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5125,8 +5132,8 @@ class BatchOperations:
 
     def delete_attribute(
         self,
-        unique_identifier: str | Id | None,
-        attribute_reference: Item | int | None,
+        unique_identifier: str | Id,
+        attribute_reference: Item | int | tuple[str, str] | None,
         *,
         current_attribute: Item | None = None,
     ) -> Receipt[DeleteAttributeResponse]:
@@ -5134,7 +5141,8 @@ class BatchOperations:
 
         Rust: `client.delete_attribute(id, tag)`.
         `attribute_reference` is an *Attribute Reference*, or the tag of an
-        attribute, standard (`Tag.STATE`) or a vendor's.
+        attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name.
         """
         return self.add(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)))
 
@@ -5152,7 +5160,7 @@ class BatchOperations:
 
     def destroy(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
     ) -> Receipt[DestroyResponse]:
         """Adds *Destroy* to the batch: `DestroyRequest` has its fields.
 
@@ -5180,7 +5188,7 @@ class BatchOperations:
 
     def encrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5210,7 +5218,7 @@ class BatchOperations:
 
     def get(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         key_format_type: int = 0,
         key_wrap_type: int = 0,
@@ -5233,15 +5241,16 @@ class BatchOperations:
 
     def get_attributes(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
-        attribute_references: Sequence[Item | int] | None = None,
+        attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
     ) -> Receipt[GetAttributesResponse]:
         """Adds *Get Attributes* to the batch: `GetAttributesRequest` has its fields.
 
         Rust: `client.get_attributes(id)`.
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
-        an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+        an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
         """
         return self.add(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)))
 
@@ -5352,7 +5361,7 @@ class BatchOperations:
 
     def mac(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5368,7 +5377,7 @@ class BatchOperations:
 
     def mac_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
@@ -5385,7 +5394,7 @@ class BatchOperations:
 
     def modify_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         current_attribute: Item | None = None,
@@ -5501,7 +5510,7 @@ class BatchOperations:
 
     def re_key(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         offset: int | None = None,
         attributes: Attributes | None = None,
@@ -5517,7 +5526,7 @@ class BatchOperations:
 
     def re_key_key_pair(
         self,
-        private_key_unique_identifier: str | Id | None,
+        private_key_unique_identifier: str | Id,
         *,
         offset: int | None = None,
         common_attributes: Attributes | None = None,
@@ -5572,7 +5581,7 @@ class BatchOperations:
 
     def revoke(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         revocation_reason: Item | None,
         *,
         compromise_occurrence_date: int | None = None,
@@ -5601,7 +5610,7 @@ class BatchOperations:
 
     def set_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
     ) -> Receipt[SetAttributeResponse]:
         """Adds *Set Attribute* to the batch: `SetAttributeRequest` has its fields.
@@ -5636,7 +5645,7 @@ class BatchOperations:
 
     def sign(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5653,7 +5662,7 @@ class BatchOperations:
 
     def signature_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
@@ -5685,7 +5694,7 @@ class BatchOperations:
 
 
 def activate_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
 ) -> ActivateRequest:
     """The *Activate* request of `client.activate`, without sending it.
 
@@ -5698,7 +5707,7 @@ def activate_request(
 
 
 def add_attribute_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     new_attribute: Item | None,
 ) -> AddAttributeRequest:
     """The *Add Attribute* request of `client.add_attribute`, without sending it.
@@ -5810,7 +5819,7 @@ def create_key_pair_request(
     private_protection_storage_masks: Sequence[int] | None = None,
     public_protection_storage_masks: Sequence[int] | None = None,
     seed: Bytes | None = None,
-    name: str | None = None,
+    name: tuple[str, str] | None = None,
     usage: tuple[int, int] | None = None,
 ) -> CreateKeyPairRequest:
     """The *Create Key Pair* request of `client.create_key_pair`, without sending it.
@@ -5820,16 +5829,17 @@ def create_key_pair_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
 
-    `algorithm` and `length` start the `common_attributes`, then `name=`
-    (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-    `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-    `private_key_attributes` and one in the `public_key_attributes`.
+    `algorithm` and `length` start the `common_attributes`.
+    `name=(private, public)` and `usage=(private, public)` are Rust's
+    `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+    *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+    one of each in the `public_key_attributes`.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def decrypt_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -5851,8 +5861,8 @@ def decrypt_request(
 
 
 def delete_attribute_request(
-    unique_identifier: str | Id | None,
-    attribute_reference: Item | int | None,
+    unique_identifier: str | Id,
+    attribute_reference: Item | int | tuple[str, str] | None,
     *,
     current_attribute: Item | None = None,
 ) -> DeleteAttributeRequest:
@@ -5864,13 +5874,14 @@ def delete_attribute_request(
     or add it to a batch with `batch.add`.
 
     `attribute_reference` is an *Attribute Reference*, or the tag of an
-    attribute, standard (`Tag.STATE`) or a vendor's.
+    attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+    attribute, a pair of its vendor and its name.
     """
     return DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference))
 
 
 def destroy_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
 ) -> DestroyRequest:
     """The *Destroy* request of `client.destroy`, without sending it.
 
@@ -5883,7 +5894,7 @@ def destroy_request(
 
 
 def encrypt_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -5904,7 +5915,7 @@ def encrypt_request(
 
 
 def get_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     *,
     key_format_type: int = 0,
     key_wrap_type: int = 0,
@@ -5922,9 +5933,9 @@ def get_request(
 
 
 def get_attributes_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     *,
-    attribute_references: Sequence[Item | int] | None = None,
+    attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
 ) -> GetAttributesRequest:
     """The *Get Attributes* request of `client.get_attributes`, without sending it.
 
@@ -5934,7 +5945,8 @@ def get_attributes_request(
     or add it to a batch with `batch.add`.
 
     Each of `attribute_references` is an *Attribute Reference*, or the tag of
-    an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+    an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+    attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
     """
     return GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references))
 
@@ -5962,7 +5974,7 @@ def locate_request(
 
 
 def mac_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -5981,7 +5993,7 @@ def mac_request(
 
 
 def mac_verify_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     mac_data: Bytes | None,
     *,
@@ -6001,7 +6013,7 @@ def mac_verify_request(
 
 
 def modify_attribute_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     new_attribute: Item | None,
     *,
     current_attribute: Item | None = None,
@@ -6017,7 +6029,7 @@ def modify_attribute_request(
 
 
 def re_key_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     *,
     offset: int | None = None,
     attributes: Attributes | None = None,
@@ -6037,7 +6049,7 @@ def re_key_request(
 
 
 def re_key_key_pair_request(
-    private_key_unique_identifier: str | Id | None,
+    private_key_unique_identifier: str | Id,
     *,
     offset: int | None = None,
     common_attributes: Attributes | None = None,
@@ -6082,7 +6094,7 @@ def register_request(
 
 
 def revoke_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     revocation_reason: Item | None,
     *,
     compromise_occurrence_date: int | None = None,
@@ -6098,7 +6110,7 @@ def revoke_request(
 
 
 def set_attribute_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     new_attribute: Item | None,
 ) -> SetAttributeRequest:
     """The *Set Attribute* request of `client.set_attribute`, without sending it.
@@ -6112,7 +6124,7 @@ def set_attribute_request(
 
 
 def sign_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -6132,7 +6144,7 @@ def sign_request(
 
 
 def signature_verify_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     signature_data: Bytes | None,
     *,

@@ -2,7 +2,7 @@
  * Small steps most checks share: see kit.hpp.
  */
 
-#include "kit.hpp"
+#include "checks.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -176,20 +176,44 @@ Item symmetric_key(
     return Structures::symmetric_key(key_block(KeyFormatType::Raw, material, algorithm, bits));
 }
 
+Item password_object(KeyFormatType format, std::span<const std::uint8_t> secret) {
+    return Item::structure(
+        Tag::SecretData,
+        {Item::enumeration(Tag::SecretDataType, SecretDataType::Password),
+         key_block(format, secret, {}, 0)});
+}
+
 Item mode(CryptographicAlgorithm algorithm, BlockCipherMode mode, PaddingMethod padding) {
     return CryptographicParameters{
         .block_cipher_mode = given(mode),
         .padding_method = given(padding),
-        .cryptographic_algorithm = given(algorithm)}
+        .cryptographic_algorithm = given(algorithm),
+        .tag_length = mode == BlockCipherMode::GCM ? std::optional<std::int32_t>(16)
+                                                   : std::nullopt}
         .to_item();
 }
 
-Item padded(CryptographicAlgorithm algorithm, PaddingMethod padding, HashingAlgorithm hash) {
-    return CryptographicParameters{
+CryptographicParameters padded_parameters(
+    CryptographicAlgorithm algorithm, PaddingMethod padding, HashingAlgorithm hash) {
+    CryptographicParameters parameters{
         .padding_method = given(padding),
         .hashing_algorithm = given(hash),
-        .cryptographic_algorithm = given(algorithm)}
-        .to_item();
+        .cryptographic_algorithm = given(algorithm)};
+    if (given(hash) && (padding == PaddingMethod::OAEP || padding == PaddingMethod::PSS)) {
+        parameters.mask_generator = MaskGenerator::MGF1;
+        parameters.mask_generator_hashing_algorithm = hash;
+    }
+    // Its Salt Length, that of the digest: one left out is the block size.
+    if (given(hash) && padding == PaddingMethod::PSS) {
+        parameters.salt_length = hash == HashingAlgorithm::SHA512   ? 64
+                                 : hash == HashingAlgorithm::SHA384 ? 48
+                                                                    : 32;
+    }
+    return parameters;
+}
+
+Item padded(CryptographicAlgorithm algorithm, PaddingMethod padding, HashingAlgorithm hash) {
+    return padded_parameters(algorithm, padding, hash).to_item();
 }
 
 Attributes key_attributes(
@@ -339,6 +363,46 @@ Item get_block(Session& s, const std::string& id, KeyFormatType format) {
         throw Fail::wrong("Get returned no key block: " + describe(object));
     }
     return block;
+}
+
+Bytes public_key_info(Session& s, const std::string& id) {
+    // The key block in a format, or nothing if the server refuses it.
+    std::optional<Fail> refused;
+    const auto asked = [&](KeyFormatType format) -> std::optional<Item> {
+        try {
+            return get_block(s, id, format);
+        } catch (const Fail& fail) {
+            if (!fail.was_refused()) {
+                throw;
+            }
+            refused = refused ? refused : fail;
+            return std::nullopt;
+        }
+    };
+    if (const auto block = asked(KeyFormatType::X509)) {
+        return block_bytes(*block);
+    }
+    if (const auto block = asked(KeyFormatType::PKCS8)) {
+        const Bytes bytes = block_bytes(*block);
+        s.note("the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP has "
+               "for private keys only");
+        return bytes;
+    }
+    Item block;
+    try {
+        block = get_block(s, id);
+    } catch (const Fail&) {
+        throw Fail(*refused);
+    }
+    const auto format = child_enumeration<KeyFormatType>(block, Tag::KeyFormatType);
+    s.note(std::format(
+        "the server refuses the public key in X.509: read as it gives it, {}", to_string(format)));
+    if (format == KeyFormatType::Raw) {
+        return raw_public_info(
+            child_enumeration<CryptographicAlgorithm>(block, Tag::CryptographicAlgorithm),
+            block_bytes(block));
+    }
+    return local(s, local_public_key_to_der, public_of(s, block));
 }
 
 std::optional<Bytes> key_bytes(Session& s, const Item& object) {

@@ -12,8 +12,8 @@ C++20 client library for **KMIP 2.0, 2.1, and 3.0** over the KMIPKit C ABI (`kmi
 
 ## Installing
 
-The release [`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0)
-has the sources, `kmipkit-cpp-1.4.0.tar.gz`, and
+The release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0)
+has the sources, `kmipkit-cpp-1.5.0.tar.gz`, and
 the library `kmipkit_c` for your platform. Build the first against the second
 with CMake
 ([how](../../docs/cpp/install.md#from-a-release-archive)); from 1.1.0 on,
@@ -40,7 +40,7 @@ ctest --test-dir bindings/cpp/build --output-on-failure
 int main() {
     kmipkit::ClientOptions opts{};
     opts.host = "kms.example.com";
-    opts.port = 5696;
+    opts.port = std::uint16_t{5696};
     opts.ca_file = "/etc/kmip/ca.pem";
     opts.certificate_file = "/etc/kmip/client.pem";
     opts.key_file = "/etc/kmip/client.key";

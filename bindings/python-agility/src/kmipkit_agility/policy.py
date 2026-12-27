@@ -15,7 +15,7 @@ from kmipkit.constants import QueryFunction, Version
 from kmipkit.operations import CreateKeyPairRequest, CreateRequest, QueryRequest
 
 from . import _ffi
-from ._ffi import lib, needs_130
+from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, read_item, whole, wipe
 from ._owned import c_text as _c
 from .checks import KmsReport, asked, report_of
@@ -103,8 +103,7 @@ class SigningKey(Owned):
         `"sha512"`, `"sha3-256"`, `"sha3-384"`, `"sha3-512"` or `"sm3"`; None
         for a key that signs the text itself (Ed25519, ML-DSA). `AgilityError`
         with `SIGNATURE` for any other, or if the key does not sign that way.
-        From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later."""
-        needs_130("kmip_agility_signing_key_sign_with")
+        From 1.4.0 on."""
         out, given = c_void_p(), _c(text)
         named = None if digest is None else _c(digest)
         with self._use() as handle:
@@ -202,8 +201,7 @@ class Policy(Owned):
 
     def recipe(self, name: str) -> Recipe | None:
         """What its recipe `name` says; None if it does not have it. From 1.4.0
-        on, with kmipkit_agility_c 1.3.0 or later."""
-        needs_130("kmip_agility_policy_recipe")
+        on."""
         made_request, seconds = _ffi.KeyRequest(size=sizeof(_ffi.KeyRequest)), c_uint64()
         given = _c(name)
         with self._use() as handle:
@@ -233,10 +231,8 @@ class Policy(Owned):
         always applied, with `floor/` before their names, then this policy's
         own. The floor's recipes are not used, and of a deprecated policy only
         the floor is left. `AgilityError` with `INVALID_POLICY` if a recipe of
-        this policy breaks a rule of the floor. From 1.4.0 on, with
-        kmipkit_agility_c 1.3.0 or later."""
+        this policy breaks a rule of the floor. From 1.4.0 on."""
         expect(Policy, floor, "the floor")
-        needs_130("kmip_agility_policy_under")
         with self._use() as handle, floor._use() as limit:
             return self._own(made(lib().kmip_agility_policy_under, handle, limit))
 

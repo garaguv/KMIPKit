@@ -16,8 +16,7 @@ namespace KmipKit;
 /// is given. What takes an <see cref="RSA"/> or an <see cref="ECDsa"/> by its type has no place for it:
 /// docs/csharp/platform-keys.md says what works. For a JSON Web Token there is <see cref="JwsKey"/>. What the KMS or the
 /// connection refuses is a <see cref="KmipException"/>.</para>
-/// <para>Many threads use one at once, and it has nothing to dispose of. It throws <see cref="NotSupportedException"/> with
-/// a kmipkit_c older than 1.3.0.</para>
+/// <para>Many threads use one at once, and it has nothing to dispose of.</para>
 /// </remarks>
 public sealed class KmipEd25519
 {
@@ -40,7 +39,7 @@ public sealed class KmipEd25519
     /// <param name="pool">Where each signature takes a client.</param>
     /// <param name="privateKey">The <em>Unique Identifier</em> of the private key.</param>
     /// <param name="publicKey">The <em>Unique Identifier</em> of its public key.</param>
-    public static KmipEd25519 Read(Pool pool, string privateKey, string publicKey)
+    public static KmipEd25519 Read(Pool pool, Id privateKey, Id publicKey)
     {
         SigningKey key = SigningKey.Read(pool, privateKey, publicKey);
         // The core has read it: it is a SubjectPublicKeyInfo.
@@ -53,7 +52,7 @@ public sealed class KmipEd25519
     }
 
     /// <summary>The <em>Unique Identifier</em> of the private key, as <see cref="Read"/> was given it.</summary>
-    public string PrivateKeyId => _key.PrivateKey;
+    public Id PrivateKeyId => _key.PrivateKey;
 
     /// <summary>The signature of a message, of 64 bytes, as RFC 8032 has it. The message is sent whole, whatever its size:
     /// Ed25519 signs no digest.</summary>

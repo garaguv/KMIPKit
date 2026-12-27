@@ -16,7 +16,6 @@
 #include "kmipkit/transport.hpp"
 #include "kmipkit/types.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 
 #include "kmipkit.h"
 
@@ -113,10 +112,17 @@ public:
         kmip_id out{};
         out.kind = static_cast<std::uint32_t>(value.kind);
         out.number = value.number;
-        // No text is no identifier; an empty reference or name is one, for the server to refuse.
-        if (!value.empty()) {
+        // An empty text, reference or name is an identifier, for the server to refuse.
+        if (value != Id{}) {
             out.text = c_str(value.text);
         }
+        return out;
+    }
+
+    /// The identifier of a function that is not a request.
+    const kmip_id* id_pointer(const Id& value) {
+        kmip_id* out = alloc_array<kmip_id>(1);
+        *out = id(value);
         return out;
     }
 
@@ -292,6 +298,7 @@ public:
     const kmip_item* item(const Item& value);
     const kmip_item* optional_item(const std::optional<Item>& value);
     kmip_item_list items(const std::vector<Item>& values);
+    kmip_item_list message_extensions(const std::vector<types::MessageExtension>& given);
     const kmip_attributes* attributes(const Attributes& value);
     const kmip_attributes* optional_attributes(const std::optional<Attributes>& value);
     const kmip_call* call_options(const CallOptions& call);
@@ -345,23 +352,37 @@ private:
     void* response_{nullptr};
 };
 
-/// What a transport of the program says of itself, in `out`, its C structure. An older kmipkit_c
-/// would give it TTLV whatever its encoding, without a word.
+/// What a transport of the program says of itself, in `out`, its C structure.
 template <typename CTransport, typename Carrier>
-void say_carried(CTransport& out, const Carrier& transport, Arena& arena) {
+void say_carried(CTransport& out, const Carrier& transport) {
     if (const Encoding encoding = transport.encoding(); encoding != Encoding::Ttlv) {
-        if (older_than_1_4()) {
-            throw LibraryError(ErrorKind::Internal,
-                "the kmipkit_c library is older than 1.4.0 and would give the transport TTLV, not its "
-                "encoding(): use kmipkit_c 1.4.0 or later");
-        }
         out.encoding = static_cast<std::uint32_t>(encoding);
     }
-    if (const std::optional<TlsDetails> tls = transport.tls_details()) {
-        out.tls_version = arena.text(tls->version);
-        out.tls_cipher_suite = arena.optional_text(tls->cipher_suite);
-        out.tls_group = arena.optional_text(tls->group);
+}
+
+/// Tells C what a transport of the program says that TLS agreed on. It runs in a function C calls.
+template <typename Carrier>
+void say_tls(const Carrier& transport, kmip_tls_details* details) noexcept {
+    try {
+        if (const std::optional<TlsDetails> tls = transport.tls_details()) {
+            Arena arena;
+            kmip_tls_details_set(details, arena.text(tls->version),
+                arena.optional_text(tls->cipher_suite), arena.optional_text(tls->group));
+        }
+    } catch (...) {
+        // Not said.
     }
+}
+
+/// Why nothing was sent, if that is what `failure` of a transport says; or null.
+[[nodiscard]] inline const char* not_sent(const std::exception& failure) {
+    const auto* error = dynamic_cast<const Error*>(&failure);
+    if (error == nullptr || error->kind() != ErrorKind::Configuration) {
+        return nullptr;
+    }
+    static constexpr std::string_view kPrefix = "KMIPKit: ";
+    const std::string& why = error->message();
+    return why.c_str() + (why.starts_with(kPrefix) ? kPrefix.size() : 0);
 }
 
 } // namespace kmipkit::detail

@@ -36,7 +36,7 @@ reason (§6.1.51). To end the use of a key that is not compromised there is
 
 Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key
 after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```csharp
 // 1. Create. The server makes the key; it never has to leave it. The usage
@@ -92,16 +92,14 @@ leave nothing behind on the server.
 
 ## Other key types
 
-A key pair creates two objects. Each gets its own usage mask and its own name (a
-name is of one object only, and Utimaco ESKM 8.54.9 holds to it, `NOT_UNIQUE`:
-`.WithName(...)` gives the same to both); shared attributes go in *Common Attributes*:
+A key pair creates two objects. Each gets its own usage mask and its own name (in
+KMIP a name is of one object only); shared attributes go in *Common Attributes*:
 
 ```csharp
-// Algorithm and length go in Common Attributes; WithUsage takes the
-// private key's mask first, then the public key's mask.
+// Algorithm and length go in Common Attributes; WithName and WithUsage take
+// the private key's first, then the public key's.
 CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-    .WithPrivateKeyAttribute(Structures.Name("signing-2026"))
-    .WithPublicKeyAttribute(Structures.Name("signing-2026-public"))
+    .WithName("signing-2026", "signing-2026-public")
     .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
     .Send();
 Id signingKey = pair.PrivateKeyUniqueIdentifier!;
@@ -331,6 +329,86 @@ static void Copy(Client from, Client to, string key)
 }
 ```
 
+## A secret for the program's settings
+
+A password or a token that lives in the KMS, read when the program starts: the
+configuration has its name (`name=database-password`) or its Unique Identifier.
+The rules it follows, and how to change a secret, are in
+[secrets in a program's configuration](../config-secrets.md).
+
+With `IConfiguration`, in ASP.NET Core or any .NET host, the package
+`KmipKit.AspNetCore` does it: [`AddKmipSecrets`](aspnetcore.md#secrets-from-the-kms).
+Without that package, copy this function, from
+[`ConfigSecretExample.cs`](../../bindings/csharp/examples/ConfigSecretExample.cs).
+It takes a *Secret Data*, and no other object of that page, and it accepts one
+whose *State* the KMS does not give:
+
+```csharp
+using System.Security.Cryptography;
+using System.Text;
+using KmipKit;
+using KmipKit.Spec;
+
+/// <summary>
+/// The text of the secret that <paramref name="reference"/> names: <c>name=NAME</c>, or a Unique Identifier. It fails
+/// if there is not exactly one, if it was revoked, if its state cannot be read, if it is empty or if it is not text;
+/// no error has the value.
+/// </summary>
+public static string Secret(Client client, string reference)
+{
+    Exception Failed(string why, Exception? cause = null) =>
+        new InvalidOperationException($"{reference}: {why}", cause);
+
+    byte[] value;
+    try
+    {
+        Id id = Id.Of(reference);
+        if (reference.StartsWith("name=", StringComparison.Ordinal))
+        {
+            LocateResponse located = client.Locate().WithName(reference["name=".Length..]).Send();
+            IReadOnlyList<Id> ids = located.UniqueIdentifiers ?? [];
+            // A server may give the first alone, and say how many there are.
+            int count = ids.Count == 1 ? Math.Max(1, located.LocatedItems ?? 1) : ids.Count;
+            id = count == 1 ? ids[0] : throw Failed($"the KMS has {count} objects with that name");
+        }
+        GetAttributesResponse read = client.GetAttributes(id).WithAttribute(Tag.State).Send();
+        // Set apart, and not an error, with UnreadableAttributes.Keep or a profile that has it.
+        if (read.UnreadAttributes.Any(each => each.Tag == Tag.State))
+        {
+            throw Failed("its state cannot be read");
+        }
+        if (read.Attributes?.First(Tag.State)?.EnumerationValue is not (null or State.PreActive or State.Active))
+        {
+            throw Failed("it was revoked or destroyed");
+        }
+        Item found = client.Get(id).Send().Object!;
+        value = found.Tag == Tag.SecretData ? client.KeyBytes(found) : throw Failed("it is not a Secret Data");
+    }
+    catch (KmipException error)
+    {
+        throw Failed(error.Message, error);
+    }
+    try
+    {
+        return value.Length > 0
+            ? new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(value) : throw Failed("it is empty");
+    }
+    catch (DecoderFallbackException)
+    {
+        // Not the cause: its message has the bytes.
+        throw Failed("it is not text in UTF-8");
+    }
+    finally
+    {
+        CryptographicOperations.ZeroMemory(value);
+    }
+}
+```
+
+It gives a `string`, which stays in memory until it is collected. If the secret
+cannot be read it throws `InvalidOperationException`, and the program should end
+there: do not go on with an empty password. For a new value, restart the program.
+
 ## Certificates
 
 Program: [`Certificate.cs`](../../bindings/csharp/examples/Certificate.cs).
@@ -365,5 +443,5 @@ signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
   `client.Register(Structures.Certificate(CertificateType.X509, der))`.
 - Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0
   requires its own *Certificate Attributes* vendor structure, built with
-  `CosmianCertificateAttributes`
+  `Cosmian.CertificateAttributes`
   ([vendor extensions](vendors.md#cosmian-kms-certificate-attributes)).

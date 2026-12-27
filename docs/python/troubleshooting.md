@@ -87,20 +87,17 @@ OpenSSL DLL beside it is `[WinError 126] The specified module could not be
 found` ([install](install.md#building-the-library)).
 
 **A library of another binary interface** is refused. The package is
-generated for one ABI of the library (`1` today), and a library of another
-gives `OSError: <file>: it has ABI 2 of the KMIPKit library, and this
-package needs ABI 1: use a release of kmipkit_c with ABI 1
+generated for one ABI of the library (`2` today), and a library of another
+gives `OSError: <file>: it has ABI 1 of the KMIPKit library, and this
+package needs ABI 2: use a release of kmipkit_c with ABI 2
 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it
 anyway`. A file that is not the KMIPKit library, or one too old to have an
 ABI, gives `OSError: <file>: it has no function kmip_abi_version: it is not
 the KMIPKit library, or one older than this package can use (it needs ABI
-1)`.
+2)`.
 
-**A library of the package's ABI but older than it** (an older release)
-works: what was added after it raises `NotImplementedError` when it is
-called, and a setting that came after it (`Options.credentials`, of 1.4.0)
-is refused by the library, never ignored: `InvalidArgument`, `the structure
-sets a field this library does not know`. One that lacks a function of 1.0.0 is refused: `OSError: ... has no
+**A library of the package's ABI but older than it** that lacks a function of
+the package is refused: `OSError: ... has no
 function kmip_...: it is not the KMIPKit library this package was generated
 for`.
 
@@ -311,7 +308,7 @@ hint: this library speaks KMIP 2.0, 2.1 and 3.0, or those of them the client was
 A KMIP 1.x server cannot be used with this library. If `Options.versions`
 was limited to versions the server lacks, widen it. A server that does not
 answer *Discover Versions* is given one version, which asks nothing:
-`Options(versions=[Version.V2_1])` ([connecting](connecting.md#the-kmip-version)).
+`Options(version=Version.V2_1)` ([connecting](connecting.md#the-kmip-version)).
 
 ## The server refuses
 
@@ -343,7 +340,7 @@ hint: no object has that identifier for this client: `Client.locate` finds objec
 | *Operation Not Supported* | No server has every operation. `client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` lists what a server says it does ([connecting](connecting.md#what-the-server-supports)); the [verification battery](../../verifications/python/README.md) tries it. |
 | *Item Not Found*, *Object Not Found* | No such identifier, or the object belongs to another user: a server may answer the same to both. |
 | *Wrong Key Lifecycle State* | The object's state does not allow it: a key that is not *Active* does not encrypt; an *Active* key is not destroyed before it is revoked. Revoke it first, or `client.retire(id, reason)`, which revokes it only if it is Active and then destroys it ([the life of a key](keys.md#the-life-of-a-key)). The hint says what each state allows. |
-| *Permission Denied* | The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. Which of these two reasons a server gives for a state can differ. |
+| *Permission Denied* | The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. Which of these two reasons a server gives for a state can differ. |
 | *Invalid Field*, "Certify from Subject: the subject name is not found" | Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)). The hint says so, and names the profile if the connection has none. |
 | *Invalid Field*, *Invalid Message*, *Feature Not Supported* | The server does not take something the request has: an attribute, a parameter, a key format. [A preview](diagnostics.md#checking-and-previewing-a-request) shows what is sent. |
 

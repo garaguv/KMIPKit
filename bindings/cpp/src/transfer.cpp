@@ -8,26 +8,12 @@
 
 #include "kmipkit.h"
 
-#include "detail/look_up.hpp"
 
 namespace kmipkit {
 
 TransferReport Transfer::run(Client& source, Client& target, std::string_view source_name,
     std::string_view journal, const TransferOptions& options) {
     // All of them before anything is moved.
-    auto function = KMIPKIT_C(kmip_transfer);
-    auto free = KMIPKIT_C(kmip_transfer_report_free);
-    auto complete = KMIPKIT_C(kmip_transfer_report_complete);
-    auto stopped = KMIPKIT_C(kmip_transfer_report_stopped);
-    auto dry_run = KMIPKIT_C(kmip_transfer_report_dry_run);
-    auto name = KMIPKIT_C(kmip_transfer_report_source);
-    auto note_count = KMIPKIT_C(kmip_transfer_report_note_count);
-    auto note = KMIPKIT_C(kmip_transfer_report_note);
-    auto object_count = KMIPKIT_C(kmip_transfer_report_object_count);
-    auto object = KMIPKIT_C(kmip_transfer_report_object);
-    auto text = KMIPKIT_C(kmip_transfer_report_text);
-    auto json = KMIPKIT_C(kmip_transfer_report_json);
-    auto csv = KMIPKIT_C(kmip_transfer_report_csv);
     if (&source == &target) {
         throw InvalidArgumentError("source and target are the same client");
     }
@@ -62,24 +48,24 @@ TransferReport Transfer::run(Client& source, Client& target, std::string_view so
     const auto& to = source_first ? second : first;
     kmip_transfer_report* report = nullptr;
     kmip_error* error = nullptr;
-    detail::check(function(from.handle(), to.handle(), arena.c_str(source_name), arena.c_str(journal),
+    detail::check(kmip_transfer(from.handle(), to.handle(), arena.c_str(source_name), arena.c_str(journal),
                       &given, &report, &error),
         &error);
-    const std::unique_ptr<kmip_transfer_report, decltype(free)> owned(report, free);
+    const detail::Owned<kmip_transfer_report, kmip_transfer_report_free> owned(report);
 
     TransferReport out;
-    out.complete = complete(report);
-    out.stopped = detail::get_text(stopped(report));
-    out.dry_run = dry_run(report);
-    out.source = detail::get_text(name(report));
-    const std::size_t notes = note_count(report);
+    out.complete = kmip_transfer_report_complete(report);
+    out.stopped = detail::get_text(kmip_transfer_report_stopped(report));
+    out.dry_run = kmip_transfer_report_dry_run(report);
+    out.source = detail::get_text(kmip_transfer_report_source(report));
+    const std::size_t notes = kmip_transfer_report_note_count(report);
     for (std::size_t i = 0; i < notes; i++) {
-        out.notes.push_back(detail::get_text(note(report, i)));
+        out.notes.push_back(detail::get_text(kmip_transfer_report_note(report, i)));
     }
-    const std::size_t objects = object_count(report);
+    const std::size_t objects = kmip_transfer_report_object_count(report);
     out.objects.reserve(objects);
     for (std::size_t i = 0; i < objects; i++) {
-        const kmip_transferred_object& lent = *object(report, i);
+        const kmip_transferred_object& lent = *kmip_transfer_report_object(report, i);
         TransferredObject moved;
         moved.source_id = detail::get_text(lent.source_id);
         moved.target_id = detail::get_text(lent.target_id);
@@ -98,9 +84,9 @@ TransferReport Transfer::run(Client& source, Client& target, std::string_view so
         moved.not_compared = detail::get_texts(lent.not_compared);
         out.objects.push_back(std::move(moved));
     }
-    out.text = detail::get_text(text(report));
-    out.json = detail::get_text(json(report));
-    out.csv = detail::get_text(csv(report));
+    out.text = detail::get_text(kmip_transfer_report_text(report));
+    out.json = detail::get_text(kmip_transfer_report_json(report));
+    out.csv = detail::get_text(kmip_transfer_report_csv(report));
     return out;
 }
 

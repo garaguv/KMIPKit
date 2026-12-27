@@ -16,7 +16,7 @@
 //! let recorder = std::sync::Arc::clone(&telemetry);
 //! let pool = kmipkit::Client::builder("kms.example.com")
 //!     .trace(move |event| recorder.record(event))
-//!     .pool(4);
+//!     .pool(4)?;
 //! telemetry.observe_pool("kms", &pool);
 //! # Ok(())
 //! # }
@@ -136,6 +136,7 @@ impl Telemetry {
             Event::Cancelled {
                 operation,
                 duration,
+                ..
             } => self.call(operation, *duration, Some("CANCELLED"), None),
             Event::PoolWaited { waited } => self.waits.record(waited.as_secs_f64(), &[]),
             _ => {}

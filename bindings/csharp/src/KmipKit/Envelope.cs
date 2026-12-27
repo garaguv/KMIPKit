@@ -23,7 +23,8 @@ public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, 
 
 /// <summary>What <see cref="Envelope.RewrapFiles"/> did (<c>kmip_rewrap_report</c> in C): how many files this run
 /// rewrapped, how many were already under the envelope's key, and each file that failed with its
-/// exception (it was left as it was).</summary>
+/// exception (it was left as it was, unless the exception says that it was replaced; one given twice is there once,
+/// with its last).</summary>
 public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDictionary<string, KmipException> Failed);
 
 /// <summary>
@@ -35,7 +36,7 @@ public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDicti
 /// context or KMS key that is another, fails with <see cref="ErrorKind.Integrity"/>. It opens only with its own key
 /// and those given to <see cref="Accept"/>: the identifier in the data is not trusted. Synchronous only. One envelope
 /// is used by many threads at once, each with its own client (a <see cref="Pool"/> gives them); its settings wait for
-/// the calls running. docs/envelope.md says what it is and what each setting costs. Needs kmipkit_c 1.1.0 or later.
+/// the calls running. docs/envelope.md says what it is and what each setting costs.
 /// </remarks>
 public sealed unsafe class Envelope : IDisposable
 {
@@ -61,21 +62,20 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>An envelope that seals with the KMS key <paramref name="key"/> and opens only what it sealed.</summary>
     /// <param name="key">The <em>Unique Identifier</em> of the KMS key: an AES key, <em>Active</em>, that may
     /// <em>Encrypt</em> and <em>Decrypt</em>.</param>
-    public Envelope(string key)
+    public Envelope(Id key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        Library.Require("kmip_envelope_new", "kmipkit_c 1.1.0");
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
-        KmipException.Check(Native.kmip_envelope_new(arena.WriteText(key, "key"), outPtr, errPtr), errPtr);
+        KmipException.Check(Native.kmip_envelope_new(arena.IdPointer(key, "key"), outPtr, errPtr), errPtr);
         // A callback of a call (a stream, a function of the client) may use the envelope shared, as that call does.
         _lock = new HandleLock(*(nint*)outPtr, handle => Native.kmip_envelope_free(handle), "envelope", nests: true);
         Key = key;
     }
 
     /// <summary>The <em>Unique Identifier</em> of the KMS key it seals with, as the constructor was given it.</summary>
-    public string Key { get; }
+    public Id Key { get; }
 
     // Null if the constructor failed.
     ~Envelope() => _lock?.FreeFromFinalizer(this);
@@ -112,10 +112,10 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary>Also opens (and rewraps) data sealed with the KMS key <paramref name="key"/>: an older one.</summary>
-    public Envelope Accept(string key)
+    public Envelope Accept(Id key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        return Set((handle, arena, error) => Native.kmip_envelope_accept(handle, arena.WriteText(key, "key"), error));
+        return Set((handle, arena, error) => Native.kmip_envelope_accept(handle, arena.IdPointer(key, "key"), error));
     }
 
     /// <summary>
@@ -123,6 +123,16 @@ public sealed unsafe class Envelope : IDisposable
     /// chooses the key it is opened with.
     /// </summary>
     public Envelope AcceptAnyKey() => Set((handle, _, error) => Native.kmip_envelope_accept_any_key(handle, error));
+
+    /// <summary>
+    /// The suite of what it seals: 1, the default, or 2, for a program that must use approved cryptography
+    /// (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes sealing fail. Opening reads the
+    /// suite from the data, and rewrapping keeps it (docs/envelope.md).
+    /// </summary>
+    public Envelope WithSuite(uint suite)
+    {
+        return Set((handle, _, error) => Native.kmip_envelope_set_suite(handle, suite, error));
+    }
 
     /// <summary>The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default.</summary>
     public Envelope WithSegmentSize(uint bytes) =>
@@ -142,11 +152,10 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>
     /// How many bytes of data a data key reused by <see cref="WithReuseDataKey"/> seals: 1 GiB by default, and more
     /// than 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the size of a stream counts at its
-    /// end. Zero turns the reuse off. It throws <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
+    /// end. Zero turns the reuse off.
     /// </summary>
     public Envelope WithReuseDataKeyBytes(ulong bytes)
     {
-        Library.Require("kmip_envelope_set_reuse_data_key_bytes", "kmipkit_c 1.3.0");
         return Set((handle, _, error) => Native.kmip_envelope_set_reuse_data_key_bytes(handle, bytes, error));
     }
 
@@ -166,12 +175,10 @@ public sealed unsafe class Envelope : IDisposable
 
     /// <summary>
     /// Erases the data keys kept to seal and to open with, without waiting for the calls running: the next message of
-    /// each kind asks the KMS. For when the KMS key was revoked or a permission withdrawn. It throws
-    /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
+    /// each kind asks the KMS. For when the KMS key was revoked or a permission withdrawn.
     /// </summary>
     public void ClearDataKeys()
     {
-        Library.Require("kmip_envelope_clear_data_keys", "kmipkit_c 1.3.0");
         Shared(() => Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error)));
     }
 
@@ -301,7 +308,7 @@ public sealed unsafe class Envelope : IDisposable
     /// The same sealed data for the KMS key <paramref name="newKey"/>: only its key part changes, the data is copied,
     /// and the context is not needed. Its key must be one this envelope accepts.
     /// </summary>
-    public byte[] Rewrap(Client client, ReadOnlySpan<byte> sealedData, string newKey)
+    public byte[] Rewrap(Client client, ReadOnlySpan<byte> sealedData, Id newKey)
     {
         ArgumentNullException.ThrowIfNull(newKey);
         fixed (byte* s = sealedData)
@@ -312,7 +319,7 @@ public sealed unsafe class Envelope : IDisposable
             {
                 KmipBuffer* buffer = arena.AllocBuffer();
                 uint status = Native.kmip_envelope_rewrap(envelope, handle, sp, (nuint)sl,
-                    arena.WriteText(newKey, "newKey"), (nint)buffer, error);
+                    arena.IdPointer(newKey, "newKey"), (nint)buffer, error);
                 if (status != 0)
                 {
                     Native.kmip_buffer_free((nint)buffer);
@@ -323,9 +330,9 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
-    /// <inheritdoc cref="Rewrap(Client, ReadOnlySpan{byte}, string)"/>
+    /// <inheritdoc cref="Rewrap(Client, ReadOnlySpan{byte}, Id)"/>
     /// <exception cref="ArgumentNullException"><paramref name="sealedData"/> is null: what is missing is not empty.</exception>
-    public byte[] Rewrap(Client client, byte[] sealedData, string newKey)
+    public byte[] Rewrap(Client client, byte[] sealedData, Id newKey)
     {
         ArgumentNullException.ThrowIfNull(sealedData);
         return Rewrap(client, sealedData.AsSpan(), newKey);
@@ -429,14 +436,16 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary>Seals the file <paramref name="source"/> into the file <paramref name="target"/>, written beside it
-    /// and renamed at the end: whole or not at all.</summary>
+    /// and renamed at the end: whole or not at all. If all that fails is to write that rename to the disk (Unix), the
+    /// exception says that the target was replaced.</summary>
     public void SealFile(Client client, string source, string target, ReadOnlySpan<byte> context) =>
         File(client, source, target, context, seal: true);
 
     /// <summary>
     /// Opens the file <paramref name="source"/> into the file <paramref name="target"/>. The data is written to a new
     /// file beside the target that only its owner may read (on Unix), renamed to it only once the last segment is
-    /// verified: a failure leaves the target as it was and removes what was written.
+    /// verified: a failure leaves the target as it was and removes what was written, but for the one after the rename,
+    /// whose exception says that the target was replaced.
     /// </summary>
     public void OpenFile(Client client, string source, string target, ReadOnlySpan<byte> context) =>
         File(client, source, target, context, seal: false);
@@ -460,9 +469,10 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
-    /// <summary><see cref="Rewrap(Client, ReadOnlySpan{byte}, string)"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
-    /// which may be the source: whole or not at all.</summary>
-    public void RewrapFile(Client client, string source, string target, string newKey)
+    /// <summary><see cref="Rewrap(Client, ReadOnlySpan{byte}, Id)"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
+    /// which may be the source: whole or not at all. An exception after the rename says that the target was
+    /// replaced.</summary>
+    public void RewrapFile(Client client, string source, string target, Id newKey)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
@@ -470,7 +480,7 @@ public sealed unsafe class Envelope : IDisposable
         Call(client, (envelope, handle, arena, error) =>
         {
             KmipException.Check(Native.kmip_envelope_rewrap_file(envelope, handle, arena.WriteText(source, "source"),
-                arena.WriteText(target, "target"), arena.WriteText(newKey, "newKey"), error), error);
+                arena.WriteText(target, "target"), arena.IdPointer(newKey, "newKey"), error), error);
             return 0;
         });
     }
@@ -480,13 +490,11 @@ public sealed unsafe class Envelope : IDisposable
     /// it is left alone; any other is rewrapped, so its key must be one the envelope accepts (<see cref="Accept"/>).
     /// The header of each file is read, every time, so a run that was stopped goes on where it was when it is run
     /// again. A file that fails is in the report with its exception, and the others go on. A path given twice is done,
-    /// and counted, once (with a kmipkit_c of 1.4.0). It throws
-    /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.2.0.
+    /// and counted, once.
     /// </summary>
     public RewrapReport RewrapFiles(Client client, IReadOnlyList<string> files)
     {
         ArgumentNullException.ThrowIfNull(files);
-        Library.Require("kmip_envelope_rewrap_files", "kmipkit_c 1.2.0");
         // A copy: another thread may change the list, and its size is told to C.
         string[] paths = files.ToArray();
         return Call(client, (envelope, handle, arena, error) =>
@@ -531,7 +539,6 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>What <paramref name="sealedData"/> says of itself, without the KMS.</summary>
     public static SealedInfo Info(ReadOnlySpan<byte> sealedData)
     {
-        Library.Require("kmip_envelope_info", "kmipkit_c 1.1.0");
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
@@ -546,7 +553,6 @@ public sealed unsafe class Envelope : IDisposable
     public static SealedInfo InfoFile(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        Library.Require("kmip_envelope_info_file", "kmipkit_c 1.1.0");
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();

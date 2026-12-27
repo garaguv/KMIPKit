@@ -48,6 +48,7 @@ from kmipkit.operations import (
     LocateRequest,
     QueryRequest,
 )
+from kmipkit.structures import MessageExtension
 
 from .. import kit
 from ..catalogue import Area
@@ -154,9 +155,10 @@ def exists(s: Session, identifier: str) -> bool:
 def several_operations(s: Session, argument: object) -> bool:
     first_name = s.new_name()
     second_name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
-    batch = Batch()
+    batch = client.batch()
     first_receipt = add_create(batch, 256, first_name, kit.CIPHER_USAGE)
     second_receipt = add_create(batch, 128, second_name, kit.CIPHER_USAGE)
     query_receipt = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
@@ -209,10 +211,11 @@ def id_placeholder(s: Session, argument: object) -> bool:
     if omitted and s.version >= Version.V3_0:
         return s.fail_not_in_version("KMIP 3.0 requires the Unique Identifier")
     name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
     placeholder: Id | None = None if omitted else Id.placeholder()
-    batch = Batch()
+    batch = client.batch()
     created_receipt = add_create(batch, 256, name, kit.CIPHER_USAGE)
     activated_receipt = batch.add(ActivateRequest(unique_identifier=placeholder))
     got_receipt = batch.add(GetRequest(unique_identifier=placeholder))
@@ -260,9 +263,10 @@ def send_with_a_failure(s: Session, option: int) -> WithAFailure | None:
     """Sends them, with `option` (0: none) in the header."""
     first_name = s.new_name()
     second_name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return None
-    batch = Batch(error_continuation=option)
+    batch = Batch(client, error_continuation=option)
     first_receipt = add_create(batch, 256, first_name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     last_receipt = add_create(batch, 256, second_name, 0)
@@ -343,9 +347,10 @@ def continue_after_a_failure(s: Session, argument: object) -> bool:
 
 def undo(s: Session, argument: object) -> bool:
     name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
-    batch = Batch(error_continuation=BatchErrorContinuationOption.UNDO)
+    batch = Batch(client, error_continuation=BatchErrorContinuationOption.UNDO)
     created_receipt = add_create(batch, 256, name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     results = send_batch(s, "Batch", batch)
@@ -461,6 +466,50 @@ def maximum_response_size(s: Session, argument: object) -> bool:
     )
 
 
+def client_correlation_value(s: Session, argument: object) -> bool:
+    """The server logs it, which nobody sees from here: what is tried is that it
+    is no obstacle."""
+    answer = s.go(
+        "Query",
+        QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]),
+        Call(client_correlation_value="kmipkit-interop"),
+    )
+    return answer is not None and s.ensure(bool(answer.operations), "the answer has no operations")
+
+
+def message_extension(s: Session, critical: object) -> bool:
+    """A Message Extension of a vendor that no server knows. If it is critical
+    the server has to reject the whole message; if it is not, KMIP says that it
+    may go on as if it were not there, and does not oblige it (2.1, 9.13)."""
+    client = s.client()
+    if client is None:
+        return False
+    extension = MessageExtension(
+        vendor_identification="kmipkit.interop",
+        criticality_indicator=bool(critical),
+        vendor_extension=[Item.text(0x54F001, "kmipkit-interop")],
+    )
+    request = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    try:
+        client.send(request, call=Call(message_extensions=[extension]))
+    except KmipError as error:
+        if error.kind == Status.SERVER:
+            reason = error.result_reason
+            named = s.enum_name(Tag.RESULT_REASON, reason) if reason else "no Result Reason"
+            s.note(f"the server refused the message: {named}")
+            return True
+        if error.is_connection_failure:
+            s.reconnect()
+        return fail_answer(s, "Query", error)
+    if critical:
+        return s.fail_wrong(
+            "the server did what was asked, and did not refuse a critical extension that it "
+            "does not know"
+        )
+    s.note("the server passed over the extension")
+    return True
+
+
 # ---- The Asynchronous Indicator --------------------------------------------------
 
 
@@ -538,4 +587,29 @@ def run(s: Session) -> None:
         "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
         "it must be refused with Response Too Large",
         maximum_response_size,
+    )
+    s.check(
+        AREA,
+        "Client Correlation Value",
+        "on a Query",
+        "Query (Query Operations) with a Client Correlation Value",
+        client_correlation_value,
+    )
+    s.check(
+        AREA,
+        "Message Extension",
+        "not critical",
+        "Query (Query Operations) with a Message Extension of an unknown vendor, "
+        "which is not critical: the server may pass over it",
+        message_extension,
+        False,
+    )
+    s.check(
+        AREA,
+        "Message Extension",
+        "critical",
+        "Query (Query Operations) with a Message Extension of an unknown vendor, "
+        "which is critical: the server must refuse the message",
+        message_extension,
+        True,
     )

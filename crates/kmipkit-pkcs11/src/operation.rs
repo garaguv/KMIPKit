@@ -21,7 +21,7 @@ use openssl::md::Md;
 use openssl::nid::Nid;
 use openssl::pkey::{PKey, Public};
 use openssl::pkey_ctx::PkeyCtx;
-use openssl::rsa::Padding;
+use openssl::rsa::{Padding, Rsa};
 use openssl::sign::RsaPssSaltlen;
 use zeroize::Zeroizing;
 
@@ -51,9 +51,30 @@ pub enum Job {
 pub struct Known {
     pub kind: CK_MECHANISM_TYPE,
     pub flags: CK_FLAGS,
-    pub least: CK_ULONG,
+    least: CK_ULONG,
     pub most: CK_ULONG,
     way: Way,
+}
+
+impl Known {
+    /// The least a key may have with the OpenSSL in use: the FIPS provider of
+    /// some systems takes no RSA key of 1024 bits.
+    pub fn least(&self) -> CK_ULONG {
+        match self.way {
+            Way::Pkcs1(_) | Way::Pss(_) if !takes_rsa(self.least as usize) => 2048,
+            _ => self.least,
+        }
+    }
+}
+
+/// Whether the OpenSSL in use checks signatures of RSA keys of so many bits.
+fn takes_rsa(bits: usize) -> bool {
+    // A number of that length: nobody has the key, and nothing is checked with it.
+    let key = BigNum::from_slice(&vec![0xff; bits / 8])
+        .and_then(|modulus| Rsa::from_public_components(modulus, BigNum::from_u32(65537)?))
+        .and_then(PKey::from_rsa);
+    key.and_then(|key| check(&key, &Parameter::None, Some(SHA256)))
+        .is_ok()
 }
 
 /// How a mechanism works. A `Hash` is that of the mechanism; without one, the
@@ -271,6 +292,22 @@ impl Operation {
         if !right {
             return Err(CKR_MECHANISM_PARAM_INVALID);
         }
+        // What OpenSSL refuses to verify, its FIPS provider above all, is said now,
+        // and the KMS signs nothing in vain.
+        if let Kind::Rsa(public) | Kind::Ec(public, _) = &key.kind {
+            let hash = match (known.way, &mechanism.parameter) {
+                (Way::Pkcs1(hash), _) => hash,
+                (_, Parameter::Pss(pss)) => {
+                    let asked = pss.hashAlg;
+                    HASHES.into_iter().find(|hash| hash.mechanism == asked)
+                }
+                _ => None,
+            };
+            check(public, &mechanism.parameter, hash).map_err(|why| {
+                log::error!("{}: OpenSSL does not take it: {why}", key.uid);
+                refused(&why)
+            })?;
+        }
         Ok(Operation {
             job,
             way: known.way,
@@ -376,7 +413,7 @@ impl Operation {
         // The scheme is said twice, by its parts and by its name.
         // INTEROP 2026-12-22 -- Cosmian KMS 5.30.0 signs with PSS if only the
         // Padding Method says PKCS#1 v1.5, and with SHA-256 if only the Hashing
-        // Algorithm says the hash of ECDSA (docs/interop/cosmian-kms-5.30.0.md,
+        // Algorithm says the hash of ECDSA (docs/interop/cosmian-kms-5.31.0.md,
         // D10 and D11). KMIP 2.1, Cryptographic Parameters, has both fields, and
         // here they agree. PSS has no name here: Utimaco ESKM 8.54.9 refuses it
         // (2026-12-23).
@@ -496,7 +533,7 @@ impl Operation {
                 "{}: the signature could not be checked here: OpenSSL: {why}",
                 self.key.uid
             );
-            CKR_FUNCTION_FAILED
+            refused(&why)
         })
     }
 
@@ -507,21 +544,7 @@ impl Operation {
         hashed: &[u8],
         signature: &[u8],
     ) -> Result<bool, ErrorStack> {
-        let md = |hash: &Hash| Md::from_nid(hash.nid).ok_or_else(ErrorStack::get);
-        let mut context = PkeyCtx::new(public)?;
-        context.verify_init()?;
-        if let Parameter::Pss(pss) = &self.parameter {
-            context.set_rsa_padding(Padding::PKCS1_PSS)?;
-            context.set_signature_md(md(&hash)?)?;
-            let mask = pss.mgf;
-            if let Some(mask) = HASHES.iter().find(|hash| hash.mask == mask) {
-                context.set_rsa_mgf1_md(md(mask)?)?;
-            }
-            context.set_rsa_pss_saltlen(RsaPssSaltlen::custom(pss.sLen as i32))?;
-        } else {
-            context.set_rsa_padding(Padding::PKCS1)?;
-            context.set_signature_md(md(&hash)?)?;
-        }
+        let mut context = check(public, &self.parameter, Some(hash))?;
         context.verify(hashed, signature).or_else(not_one)
     }
 
@@ -581,6 +604,50 @@ impl Operation {
     }
 }
 
+/// The start of the check of a signature: of RSA with its padding and the hash, if
+/// it is known yet, and of a curve without them.
+fn check(
+    public: &PKey<Public>,
+    parameter: &Parameter,
+    hash: Option<Hash>,
+) -> Result<PkeyCtx<Public>, ErrorStack> {
+    let md = |hash: Hash| Md::from_nid(hash.nid).ok_or_else(ErrorStack::get);
+    let mut context = PkeyCtx::new(public)?;
+    context.verify_init()?;
+    let Some(hash) = hash else {
+        return Ok(context);
+    };
+    if let Parameter::Pss(pss) = parameter {
+        context.set_rsa_padding(Padding::PKCS1_PSS)?;
+        context.set_signature_md(md(hash)?)?;
+        let mask = pss.mgf;
+        if let Some(mask) = HASHES.into_iter().find(|hash| hash.mask == mask) {
+            context.set_rsa_mgf1_md(md(mask)?)?;
+        }
+        context.set_rsa_pss_saltlen(RsaPssSaltlen::custom(pss.sLen as i32))?;
+    } else {
+        context.set_rsa_padding(Padding::PKCS1)?;
+        context.set_signature_md(md(hash)?)?;
+    }
+    Ok(context)
+}
+
+/// The code of a check that OpenSSL would not make, by the reason its provider
+/// gives: `ERR_LIB_PROV` of openssl/err.h, and `PROV_R_*` of openssl/proverr.h.
+fn refused(why: &ErrorStack) -> CK_RV {
+    let reasons = why.errors().iter();
+    reasons
+        .filter(|error| error.library_code() == 57)
+        .find_map(|error| match error.reason_code() {
+            // INVALID_KEY_LENGTH.
+            105 => Some(CKR_KEY_SIZE_RANGE),
+            // INVALID_SALT_LENGTH, INVALID_DIGEST, DIGEST_NOT_ALLOWED.
+            112 | 122 | 174 => Some(CKR_MECHANISM_PARAM_INVALID),
+            _ => None,
+        })
+        .unwrap_or(CKR_FUNCTION_FAILED)
+}
+
 /// What OpenSSL could not do, which is not the caller's.
 fn broken(why: ErrorStack) -> CK_RV {
     log::error!("OpenSSL: {why}");
@@ -605,9 +672,7 @@ fn valid_ec(public: &PKey<Public>, hashed: &[u8], signature: &[u8]) -> Result<bo
     let (r, s) = signature.split_at(signature.len() / 2);
     let signature =
         EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)?;
-    let mut context = PkeyCtx::new(public)?;
-    context.verify_init()?;
-    context
+    check(public, &Parameter::None, None)?
         .verify(hashed, &signature.to_der()?)
         .or_else(not_one)
 }

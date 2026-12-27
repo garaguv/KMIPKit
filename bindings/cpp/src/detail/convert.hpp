@@ -40,6 +40,16 @@ std::string translate_c_names(std::string_view text);
 /// Always frees `err` (if non-null).
 [[noreturn]] void throw_error(kmip_status status, kmip_error* err);
 
+/// Takes where the error is, not the error: an argument may be read before the call that sets it.
+inline void check(kmip_status status, kmip_error* const* error) {
+    if (status != KMIP_STATUS_OK) {
+        throw_error(status, *error);
+    }
+}
+
+/// Throws the `LibraryError` of a library whose ABI is `found`, if it is not that of this binding.
+void check_abi(std::uint32_t found);
+
 /// Builds an `std::exception_ptr` for a C status + borrowed `kmip_error*` (does NOT free `err`).
 std::exception_ptr make_error_ptr(kmip_status status, const kmip_error* err);
 
@@ -49,12 +59,15 @@ std::exception_ptr make_error_ptr(kmip_status status, const kmip_error* err);
 /// Builds an error of the binding itself, of the class of its kind.
 std::exception_ptr binding_error(ErrorKind kind, const std::string& message, std::string hint = {});
 
-/// The `TimeoutError` of a request whose `std::stop_token` was stopped before it was sent.
+/// The `CancelledError` of a request whose `std::stop_token` was stopped before it was sent.
 std::exception_ptr cancelled_error();
 
 // ---- C -> C++ value conversions ----
 
 inline Id get_id(kmip_id c) {
+    if (c.kind == KMIP_ID_TEXT && c.text != nullptr) {
+        return Id::of(c.text);
+    }
     Id out{};
     out.kind = static_cast<IdKind>(c.kind);
     out.number = c.number;
@@ -228,7 +241,8 @@ ResponseInfo get_response_info(
     kmip_bytes raw_json,
     kmip_bytes raw_xml,
     kmip_item_list extensions,
-    kmip_item_list unread_attributes);
+    kmip_item_list unread_attributes,
+    kmip_item_list message_extensions);
 
 template <auto Free>
 struct Freer {

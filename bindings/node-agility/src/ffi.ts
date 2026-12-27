@@ -47,10 +47,10 @@ export const kmip_agility_key_request = {
 } as const;
 
 export const kmip_agility_created = {
-  size: 16,
+  size: 32,
   fields: {
-    unique_identifier: [0, 'p'],
-    public_key: [8, 'p'],
+    unique_identifier: [0, ffi.kmip_id],
+    public_key: [16, ffi.kmip_id],
   },
 } as const;
 
@@ -58,13 +58,12 @@ export const kmip_agility_encrypted = {
   size: 104,
   fields: {
     size: [0, 'z'],
-    unique_identifier: [8, 'p'],
-    data: [16, ffi.kmip_bytes],
-    iv_counter_nonce: [32, ffi.kmip_bytes],
-    authenticated_encryption_tag: [48, ffi.kmip_bytes],
-    authenticated_encryption_additional_data: [64, ffi.kmip_bytes],
-    cryptographic_parameters: [80, ffi.kmip_bytes],
-    identifier_kind: [96, 'u'],
+    unique_identifier: [8, ffi.kmip_id],
+    data: [24, ffi.kmip_bytes],
+    iv_counter_nonce: [40, ffi.kmip_bytes],
+    authenticated_encryption_tag: [56, ffi.kmip_bytes],
+    authenticated_encryption_additional_data: [72, ffi.kmip_bytes],
+    cryptographic_parameters: [88, ffi.kmip_bytes],
   },
 } as const;
 
@@ -82,10 +81,9 @@ export const kmip_agility_signature = {
   size: 56,
   fields: {
     size: [0, 'z'],
-    public_key: [8, 'p'],
-    signature: [16, ffi.kmip_bytes],
-    cryptographic_parameters: [32, ffi.kmip_bytes],
-    public_key_kind: [48, 'u'],
+    public_key: [8, ffi.kmip_id],
+    signature: [24, ffi.kmip_bytes],
+    cryptographic_parameters: [40, ffi.kmip_bytes],
   },
 } as const;
 
@@ -110,21 +108,19 @@ export const kmip_agility_task = {
 } as const;
 
 export const kmip_agility_renewal = {
-  size: 72,
+  size: 80,
   fields: {
     size: [0, 'z'],
-    certificate: [8, 'p'],
-    offset: [16, 'p'],
-    public_key: [24, 'p'],
-    certificate_request: [32, ffi.kmip_bytes],
-    attributes: [48, ffi.kmip_bytes],
-    certificate_kind: [64, 'u'],
-    public_key_kind: [68, 'u'],
+    certificate: [8, ffi.kmip_id],
+    offset: [24, 'p'],
+    public_key: [32, ffi.kmip_id],
+    certificate_request: [48, ffi.kmip_bytes],
+    attributes: [64, ffi.kmip_bytes],
   },
 } as const;
 
 export const kmip_agility_step = {
-  size: 160,
+  size: 176,
   fields: {
     size: [0, 'z'],
     operation: [8, 'u'],
@@ -133,23 +129,23 @@ export const kmip_agility_step = {
     offset: [20, 'u'],
     has_offset: [24, 'b'],
     problems: [28, 'u'],
-    unique_identifier: [32, 'p'],
-    public_key: [40, 'p'],
-    items: [48, 'p'],
-    items_len: [56, 'z'],
-    json: [64, 'p'],
-    fields: [72, 'p'],
-    fields_len: [80, 'z'],
-    ephemeral: [88, 'b'],
-    next: [96, 'p'],
-    encrypted: [104, 'p'],
-    signatures_0: [112, 'p'],
-    signatures_1: [120, 'p'],
-    checks_0: [128, 'u'],
-    checks_1: [132, 'u'],
-    check_whys_0: [136, 'p'],
-    check_whys_1: [144, 'p'],
-    owner: [152, 'p'],
+    unique_identifier: [32, ffi.kmip_id],
+    public_key: [48, ffi.kmip_id],
+    items: [64, 'p'],
+    items_len: [72, 'z'],
+    json: [80, 'p'],
+    fields: [88, 'p'],
+    fields_len: [96, 'z'],
+    ephemeral: [104, 'b'],
+    next: [112, 'p'],
+    encrypted: [120, 'p'],
+    signatures_0: [128, 'p'],
+    signatures_1: [136, 'p'],
+    checks_0: [144, 'u'],
+    checks_1: [148, 'u'],
+    check_whys_0: [152, 'p'],
+    check_whys_1: [160, 'p'],
+    owner: [168, 'p'],
   },
 } as const;
 
@@ -164,7 +160,7 @@ export const kmip_agility_way_ = {
 } as const;
 
 export const kmip_agility_connection = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -178,6 +174,8 @@ export const kmip_agility_connection = {
     timeout_ms: [72, 'U'],
     options: [80, 'p'],
     credentials: [88, ffi.kmip_bytes],
+    connect: [104, 'p'],
+    connect_user: [112, 'p'],
   },
 } as const;
 
@@ -251,29 +249,29 @@ export interface Functions {
   kmip_agility_error_column(error: Memory): number;
   kmip_agility_error_key(error: Memory): Pointer | null;
   kmip_agility_error_named(error: Memory): Pointer | null;
-  kmip_agility_error_replaced(error: Memory, index: number): Pointer | null;
-  kmip_agility_error_waiting(error: Memory, index: number): Pointer | null;
-  kmip_agility_error_check(error: Memory, index: number): number;
-  kmip_agility_error_check_why(error: Memory, index: number): Pointer | null;
+  kmip_agility_error_replaced(error: Memory, index: number | bigint): Pointer | null;
+  kmip_agility_error_waiting(error: Memory, index: number | bigint): Pointer | null;
+  kmip_agility_error_check(error: Memory, index: number | bigint): number;
+  kmip_agility_error_check_why(error: Memory, index: number | bigint): Pointer | null;
   kmip_agility_error_free(error: Memory): undefined;
   kmip_agility_string_free(text: Memory): undefined;
   kmip_agility_policy_from_yaml(text: Memory, out: Memory, error: Memory): number;
   kmip_agility_policy_from_file(path: Memory, out: Memory, error: Memory): number;
-  kmip_agility_policy_from_signed_yaml(text: Memory, keys: Memory, count: number, out: Memory, error: Memory): number;
+  kmip_agility_policy_from_signed_yaml(text: Memory, keys: Memory, count: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_policy_under(policy: Memory, floor: Memory, out: Memory, error: Memory): number;
   kmip_agility_policy_name(policy: Memory): Pointer | null;
   kmip_agility_policy_version(policy: Memory): Pointer | null;
   kmip_agility_policy_serial(policy: Memory): bigint;
   kmip_agility_policy_deprecated(policy: Memory): boolean;
   kmip_agility_policy_recipe_count(policy: Memory): number;
-  kmip_agility_policy_recipe_name(policy: Memory, index: number): Pointer | null;
+  kmip_agility_policy_recipe_name(policy: Memory, index: number | bigint): Pointer | null;
   kmip_agility_policy_clone(policy: Memory): Pointer | null;
   kmip_agility_policy_free(policy: Memory): undefined;
-  kmip_agility_signing_key_from_pem(pem: Memory, len: number, out: Memory, error: Memory): number;
+  kmip_agility_signing_key_from_pem(pem: Memory, len: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_signing_key_sign(key: Memory, text: Memory, signedText: Memory, error: Memory): number;
   kmip_agility_signing_key_sign_with(key: Memory, text: Memory, digest: Memory, signedText: Memory, error: Memory): number;
   kmip_agility_signing_key_free(key: Memory): undefined;
-  kmip_agility_trusted_key_from_pem(pem: Memory, len: number, out: Memory, error: Memory): number;
+  kmip_agility_trusted_key_from_pem(pem: Memory, len: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_trusted_key_free(key: Memory): undefined;
   kmip_agility_guard_new(policy: Memory, mode: number, out: Memory, error: Memory): number;
   kmip_agility_guard_free(guard: Memory): undefined;
@@ -283,29 +281,30 @@ export interface Functions {
   kmip_agility_guard_set_tag(guard: Memory, tag: number, error: Memory): number;
   kmip_agility_guard_tag(guard: Memory): number;
   kmip_agility_guard_policy_count(guard: Memory): number;
-  kmip_agility_guard_policy(guard: Memory, index: number, out: Memory, error: Memory): number;
+  kmip_agility_guard_policy(guard: Memory, index: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_guard_policies(guard: Memory, out: Memory, error: Memory): number;
   kmip_agility_guard_on_finding(guard: Memory, listener: Memory, user: Memory, error: Memory): number;
-  kmip_agility_guard_decide(guard: Memory, message: Memory, len: number, out: Memory, error: Memory): number;
+  kmip_agility_guard_decide(guard: Memory, message: Memory, len: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_decision_free(decision: Memory): undefined;
   kmip_agility_guard_key_request(guard: Memory, recipe: Memory, name: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_policy_recipe(policy: Memory, recipe: Memory, out: Memory, rotateEvery: Memory, error: Memory): number;
   kmip_agility_key_request_free(request: Memory): undefined;
   kmip_agility_step_free(step: Memory): undefined;
-  kmip_agility_step_identifier_kind(step: Memory): number;
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_start(pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_renewal_start(renewal: Memory, version: number, out: Memory, error: Memory): number;
-  kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number, failure: Memory, connectionLost: boolean): undefined;
+  kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number | bigint, failure: Memory, connectionLost: boolean): undefined;
   kmip_agility_steps_next(steps: Memory, out: Memory, error: Memory): number;
   kmip_agility_steps_free(steps: Memory): undefined;
   kmip_agility_inventory_export(inventory: Memory, format: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_cbom(inventory: Memory, certificates: Memory, out: Memory, error: Memory): number;
+  kmip_agility_connecting_use(connecting: Memory, connection: Memory, error: Memory): number;
+  kmip_agility_connecting_fail(connecting: Memory, reason: Memory, error: Memory): number;
   kmip_agility_profile_load_file(path: Memory, error: Memory): number;
   kmip_agility_profile_load_text(text: Memory, error: Memory): number;
   kmip_agility_source_folder(path: Memory, out: Memory, error: Memory): number;
-  kmip_agility_source_kmip(connection: Memory, names: Memory, count: number, out: Memory, error: Memory): number;
+  kmip_agility_source_kmip(connection: Memory, names: Memory, count: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_source_central(connection: Memory, out: Memory, error: Memory): number;
   kmip_agility_source_free(source: Memory): undefined;
   kmip_agility_store_new(source: Memory, options: Memory, out: Memory, error: Memory): number;
@@ -313,20 +312,20 @@ export interface Functions {
   kmip_agility_store_guard(store: Memory, mode: number, out: Memory, error: Memory): number;
   kmip_agility_store_policies(store: Memory, out: Memory, error: Memory): number;
   kmip_agility_stored_count(stored: Memory): number;
-  kmip_agility_stored_policy(stored: Memory, index: number): Pointer | null;
-  kmip_agility_stored_fingerprint(stored: Memory, index: number): Pointer | null;
+  kmip_agility_stored_policy(stored: Memory, index: number | bigint): Pointer | null;
+  kmip_agility_stored_fingerprint(stored: Memory, index: number | bigint): Pointer | null;
   kmip_agility_stored_free(stored: Memory): undefined;
-  kmip_agility_policy_report(policy: Memory, version: number, payload: Memory, len: number, json: Memory, error: Memory): number;
+  kmip_agility_policy_report(policy: Memory, version: number, payload: Memory, len: number | bigint, json: Memory, error: Memory): number;
   kmip_agility_store_check_with(store: Memory, name: Memory, connection: Memory, error: Memory): number;
   kmip_agility_store_refresh(store: Memory, changes: Memory, error: Memory): number;
   kmip_agility_changes_count(changes: Memory): number;
-  kmip_agility_changes_at(changes: Memory, index: number): Pointer | null;
+  kmip_agility_changes_at(changes: Memory, index: number | bigint): Pointer | null;
   kmip_agility_changes_free(changes: Memory): undefined;
   kmip_agility_store_on_change(store: Memory, listener: Memory, user: Memory, error: Memory): number;
   kmip_agility_strings_count(strings: Memory): number;
-  kmip_agility_strings_at(strings: Memory, index: number): Pointer | null;
+  kmip_agility_strings_at(strings: Memory, index: number | bigint): Pointer | null;
   kmip_agility_strings_free(strings: Memory): undefined;
-  kmip_agility_validate(folder: Memory, clientsFile: Memory, keys: Memory, count: number, stateFolder: Memory, mistakes: Memory, error: Memory): number;
+  kmip_agility_validate(folder: Memory, clientsFile: Memory, keys: Memory, count: number | bigint, stateFolder: Memory, mistakes: Memory, error: Memory): number;
   kmip_agility_deprecate(folder: Memory, name: Memory, signing: Memory, written: Memory, error: Memory): number;
   kmip_agility_restore(folder: Memory, name: Memory, signing: Memory, written: Memory, error: Memory): number;
   kmip_agility_central_start(options: Memory, out: Memory, error: Memory): number;
@@ -342,24 +341,7 @@ export interface Functions {
   kmip_agility_central_free(central: Memory): undefined;
 }
 
-/** The functions a library may lack: the feature it was built without, or the
- * release that added it. */
-export const OPTIONAL: Readonly<Record<string, string>> = {
-  kmip_agility_policy_under: '1.3.0',
-  kmip_agility_signing_key_sign_with: '1.3.0',
-  kmip_agility_policy_recipe: '1.3.0',
-  kmip_agility_step_identifier_kind: '1.3.0',
-  kmip_agility_inventory_start: '1.3.0',
-  kmip_agility_certificates_start: '1.2.0',
-  kmip_agility_renewal_start: '1.2.0',
-  kmip_agility_inventory_export: '1.1.0',
-  kmip_agility_inventory_cbom: '1.3.0',
-  kmip_agility_central_policies: '1.3.0',
-  kmip_agility_status_has_trouble: '1.3.0',
-  kmip_agility_central_clients: '1.3.0',
-};
-
-export const KMIP_AGILITY_ABI_VERSION = 1;
+export const KMIP_AGILITY_ABI_VERSION = 2;
 export const KMIP_AGILITY_STATUS_INVALID_POLICY = 120;
 export const KMIP_AGILITY_STATUS_IO = 121;
 export const KMIP_AGILITY_STATUS_SIGNATURE = 122;

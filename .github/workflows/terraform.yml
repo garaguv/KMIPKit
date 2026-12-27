@@ -95,6 +95,14 @@ jobs:
           cd bindings/go-terraform
           go vet ./...
           go test -race -v ./...
+      # A key applied, planned again and destroyed with the program itself.
+      - name: Run the check of Terraform of the verification
+        run: |
+          cargo build --locked -p kmipkit-verify -p kmipkit-test-server
+          SUITES=tools:terraform verifications/check-suites.sh \
+            target/debug/kmipkit-test-server target/debug/kmipkit-verify \
+            --terraform "$(command -v "$KMIPKIT_TERRAFORM")" \
+            --terraform-provider bindings/go-terraform/bin
 
   programs:
     name: programs

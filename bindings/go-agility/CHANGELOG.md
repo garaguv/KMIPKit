@@ -10,6 +10,66 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- A policy store takes a function that gives its connection: `SourceKMIPFunc`,
+  `SourceCentralFunc` and `Store.CheckWithFunc` take a `func() (Connection, error)`. The
+  store calls it for each connection it opens, so a password, a certificate in memory or
+  a host can change while the store lives. It needs `kmipkit_agility_c` 1.5.0.
+- The check of a policy against a server knows what Cosmian KMS 5.31.0 makes: what it did
+  with 5.30.0, and ML-KEM-512, ML-KEM-1024, ML-DSA-44 and ML-DSA-87. Of the PQCToday KMIP
+  server it knows the pairs of Ed25519, Ed448, X448, ML-KEM, ML-DSA and SLH-DSA too.
+
+### Changed
+
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
+  earlier one when it loads it. Take the library of the same release, or a newer one.
+- Breaking: the identifiers of the results are a `kmipkit.ID`, and not a `string`: those of
+  `Created`, `RotatedKey`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
+  `Guard.Key` and `KeyAsync` return. Before, a server of KMIP 3.0 that names its keys with
+  a *Reference* made `CreateKey` fail with the key made, and the other results did not say
+  that it was one. Write `UniqueIdentifier: key` where it was `kmipkit.TextID(key)`,
+  `key.Text` where a text is needed, and `key.IsZero()` where it was `key == ""`.
+- Breaking: `RenewCertificate` and `RenewCertificateAsync` take the certificate as a
+  `kmipkit.ID`, and so is `RenewOptions.PublicKey`; its fields `CertificateReference` and
+  `PublicKeyReference` are gone. Write `kmipkit.TextID(certificate)`, or
+  `kmipkit.ReferenceID(certificate)` where they were true.
+- `EncryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
+  `Reference`: it refused it.
+- Breaking: a context that ends in a task over an `AsyncPool` that makes no key nor
+  certificate (`KeyAsync`, `InventoryAsync`, `ReadInventoryAsync`,
+  `CertificatesAsync`, `ReencryptAsync`, `SignDualAsync`, `VerifyDualAsync`) abandons
+  the request under way too. Before, its answer was waited for. A program has nothing
+  to write.
+- Breaking: the own listener of a store may close it, as that of another
+  value may. Nothing is waited for there,
+  and the last call in progress frees it. Before, it failed with an `*Error` of
+  `StatusInvalidArgument`. A program that counted on that error has to ask for it itself.
+- Breaking: `Guard.SignDual` with nil data, and `Guard.VerifyDual` with nil data or a
+  nil `Signature`, are a `StatusInvalidArgument`: they were taken as no bytes. Write
+  `[]byte{}` for no bytes.
+- Breaking: `Guard.Mode` and `Guard.Tag` give an error too, `ErrClosed` for a closed
+  guard, as its other methods: write `mode, err := guard.Mode()`.
+- Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their errors: the module needs
+  ABI 2, which no earlier library has.
+
+### Fixed
+
+- `CentralServer.Address` and `CentralServer.Port` of a closed server are those it had, and not
+  empty.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
 ## [1.3.0] - 2026-12-27
 
 ### Added
@@ -74,7 +134,7 @@ A change to the module adds a line under **Unreleased** in the same commit.
   the key only: when that key could not be read (a connection that drops), the new
   certificate was said not to be of the key asked for, as if it were of another. It is
   now said that the key could not be read, and the renewal goes on when asked again.
-- `InventoryCertificate.Error` of a certificate read again when its renewal ends is of what
+- `InventoryCertificate.Failure` of a certificate read again when its renewal ends is of what
   was read last: a *State* that could not be read and now is, is no longer told, and a
   value that is not an X.509 certificate is told also when the *State* cannot be read.
   A certificate OpenSSL reads only in part is told with nothing of what it says.
@@ -207,7 +267,8 @@ of those ABIs.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `*Error`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.1.0

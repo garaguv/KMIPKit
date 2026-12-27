@@ -7,6 +7,7 @@ from __future__ import annotations
 import io
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -21,9 +22,10 @@ from kmipkit import (
     Integrity,
     Options,
     Pool,
+    RevocationReason,
     ServerError,
 )
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit.constants import CryptographicUsageMask, RevocationReasonCode
 
 from .conftest import Servers
 from .test_docs import environment, run
@@ -211,6 +213,16 @@ def test_the_data_keys_are_cleared_from_what_a_call_calls(servers: Servers) -> N
         assert key_part(after) != key_part(before)
 
 
+def test_common_envelope_time_under_a_millisecond(servers: Servers) -> None:
+    with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
+        envelope.reuse_data_key(200, 0.0009)
+        keys: set[bytes] = set()
+        start = time.monotonic()
+        while (key := key_part(envelope.seal(client, b"", b""))) not in keys:
+            assert time.monotonic() - start < 10, "no data key was used twice"
+            keys.add(key)
+
+
 def test_a_time_under_a_millisecond_is_not_zero(servers: Servers) -> None:
     calls: list[int] = []
 
@@ -313,7 +325,7 @@ def test_files_move_to_the_new_key_and_a_stopped_run_goes_on(
                 assert envelope.open(client, file.read_bytes(), CONTEXT) == data(40)
 
 
-def test_the_vectors_say_what_they_are() -> None:
+def test_common_envelope_vectors() -> None:
     vectors = REPOSITORY / "docs" / "envelope" / "vectors"
     checked = 0
     for line in (vectors / "vectors.txt").read_text().splitlines():
@@ -330,6 +342,50 @@ def test_the_vectors_say_what_they_are() -> None:
             assert info.plaintext_size == (0 if fields[6] == "-" else len(fields[6]) // 2)
         checked += 1
     assert checked >= 17
+
+
+def test_a_suite_is_written_when_set_and_read_without_saying(servers: Servers) -> None:
+    with Client(options(servers)) as client:
+        key, other = kms_key(client), kms_key(client)
+        with Envelope(key) as plain, Envelope(key) as second, Envelope(other) as of_other:
+            second.suite(2).segment_size(16)
+            assert plain.seal(client, data(40), CONTEXT)[5] == 1
+            sealed = second.seal(client, data(40), CONTEXT)
+            assert sealed[5] == 2
+            info = Envelope.info(sealed)
+            assert info.plaintext_size == 40
+            assert info.sealed_size - info.header_size == 40 + 3 * 28
+            assert plain.open(client, sealed, CONTEXT) == data(40)
+            moved = plain.rewrap(client, sealed, other)
+            assert moved[5] == 2
+            assert of_other.open(client, moved, CONTEXT) == data(40)
+            second.suite(3)
+            with pytest.raises(ConfigurationError, match="it is 1 or 2"):
+                second.seal(client, data(1), CONTEXT)
+
+
+def test_the_vectors_of_suite_2_open_through_a_kms(servers: Servers) -> None:
+    def from_hex(digits: str) -> bytes:
+        return b"" if digits == "-" else bytes.fromhex(digits)
+
+    vectors = REPOSITORY / "docs" / "envelope" / "vectors" / "suite-2"
+    opened = refused = 0
+    of_vectors = options(servers)
+    of_vectors.port = servers.envelope()
+    with Client(of_vectors) as client, Envelope("vector-kms-key") as envelope:
+        for line in (vectors / "vectors.txt").read_text().splitlines():
+            fields = line.split(" ")
+            if fields[0] in ("#", "kms-key"):
+                continue
+            sealed = (vectors / fields[1]).read_bytes()
+            if fields[0] == "valid":
+                assert envelope.open(client, sealed, from_hex(fields[5])) == from_hex(fields[6])
+                opened += 1
+            else:
+                with pytest.raises(Integrity):
+                    envelope.open(client, sealed, from_hex(fields[2]))
+                refused += 1
+    assert (opened, refused) == (11, 19)
 
 
 def test_threads_share_an_envelope_and_a_pool(servers: Servers) -> None:
@@ -362,7 +418,8 @@ def test_data_keys_are_kept_up_to_their_bytes_and_until_cleared(servers: Servers
             first, second, third = (envelope.seal(client, data(10), CONTEXT) for _ in range(3))
             assert key_part(first) == key_part(second) != key_part(third)
             envelope.open(client, first, CONTEXT)
-            client.destroy(key)
+            reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION)
+            client.retire(key, reason.to_item())
             # The window docs/envelope.md warns of: until it is cleared.
             assert envelope.open(client, second, CONTEXT) == data(10)
             envelope.clear_data_keys()
@@ -410,16 +467,6 @@ def test_the_data_keys_are_cleared_while_other_threads_seal(servers: Servers) ->
     assert in_time[0], "clear_data_keys waited for the calls running"
 
 
-def test_an_older_library_says_which_release_it_needs(monkeypatch: pytest.MonkeyPatch) -> None:
-    with Envelope("a key") as envelope:
-        monkeypatch.setattr(kmipkit._library, "_missing", frozenset({"1.3.0"}))
-        envelope.reuse_data_key(100, 60)
-        with pytest.raises(NotImplementedError, match=r"needs kmipkit_c 1\.3\.0"):
-            envelope.reuse_data_key_bytes(100)
-        with pytest.raises(NotImplementedError, match=r"needs kmipkit_c 1\.3\.0"):
-            envelope.clear_data_keys()
-
-
 FORK = """
 import os
 from kmipkit import Client, Envelope, Options
@@ -464,6 +511,7 @@ def test_the_example_opens_what_it_sealed(servers: Servers) -> None:
     )
     assert "under the KMS key created here" in printed
     assert "opened: ES91 2100 0418 4502 0005 1332" in printed
+    assert "with suite 2: 29 bytes open too" in printed
     assert "with another context: INTEGRITY" in printed
     assert "rewrap_files: 2 rewrapped, 0 failed" in printed
     assert "again: 0 rewrapped, 2 already done" in printed

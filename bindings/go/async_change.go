@@ -11,6 +11,7 @@ import "C"
 import (
 	"runtime"
 	"runtime/cgo"
+	"sync/atomic"
 )
 
 // What the Options of an AsyncPool said can be changed while it is used,
@@ -120,9 +121,10 @@ func (p *AsyncPool) SetTrace(trace func(Event)) error {
 	if trace != nil {
 		handle = cgo.NewHandle(trace)
 	}
-	return p.replace(handle, func(held *asyncHeld, failure **C.kmip_error) (**asyncFunction, C.kmip_status) {
-		return &held.functions.trace, C.kmipkit_go_async_set_trace(held.pool, C.uintptr_t(handle), failure)
-	})
+	return p.replace(handle, func(functions *asyncFunctions) **asyncFunction { return &functions.trace },
+		func(pool *C.kmip_async_pool, failure **C.kmip_error) C.kmip_status {
+			return C.kmipkit_go_async_set_trace(pool, C.uintptr_t(handle), failure)
+		})
 }
 
 // SetRequestHook is Client.SetRequestHook for the pool: the function asked
@@ -137,14 +139,16 @@ func (p *AsyncPool) SetRequestHook(hook RequestHook) error {
 	if hook != nil {
 		handle = cgo.NewHandle(hook)
 	}
-	return p.replace(handle, func(held *asyncHeld, failure **C.kmip_error) (**asyncFunction, C.kmip_status) {
-		return &held.functions.hook, C.kmipkit_go_async_set_request_hook(held.pool, C.uintptr_t(handle), failure)
-	})
+	return p.replace(handle, func(functions *asyncFunctions) **asyncFunction { return &functions.hook },
+		func(pool *C.kmip_async_pool, failure **C.kmip_error) C.kmip_status {
+			return C.kmipkit_go_async_set_request_hook(pool, C.uintptr_t(handle), failure)
+		})
 }
 
-// replace gives the pool the function of handle with set, which returns
-// where the pool keeps it.
-func (p *AsyncPool) replace(handle cgo.Handle, set func(*asyncHeld, **C.kmip_error) (**asyncFunction, C.kmip_status)) error {
+// replace gives the pool the function of handle with set, in the place of the
+// one that which says.
+func (p *AsyncPool) replace(handle cgo.Handle, which func(*asyncFunctions) **asyncFunction,
+	set func(*C.kmip_async_pool, **C.kmip_error) C.kmip_status) error {
 	// Alone, not shared as the other changes: a request reads
 	// held.functions, and a preview may be calling the old hook.
 	p = original(p.self, p)
@@ -152,17 +156,17 @@ func (p *AsyncPool) replace(handle cgo.Handle, set func(*asyncHeld, **C.kmip_err
 	defer p.mu.Unlock()
 	if p.held == nil {
 		deleteHandle(handle)
-		return errClosed("asynchronous pool")
+		return p.closed()
 	}
 	var failure *C.kmip_error
-	current, status := set(p.held, &failure)
-	if status != C.KMIP_STATUS_OK {
-		deleteHandle(handle)
+	current, given := which(&p.held.functions), newAsyncFunction(handle)
+	// Before the library has it: a client may be lent with it at once (lent).
+	(*current).next.Store(given)
+	if status := set(p.held.pool, &failure); status != C.KMIP_STATUS_OK {
+		(*current).next.Store(nil)
 		return newError(status, failure)
 	}
-	old := *current
-	old.next = newAsyncFunction(handle)
-	*current = old.next
+	*current = given
 	return nil
 }
 
@@ -171,8 +175,7 @@ type asyncFunctions struct {
 	trace, hook *asyncFunction
 }
 
-// asyncFunction is a trace or a request hook given to an asynchronous pool;
-// its handle is deleted when nothing refers to it any more.
+// asyncFunction is a trace or a request hook given to an asynchronous pool.
 //
 // A request may call the one the pool had when it was sent, and those given
 // since, until its completion function is called. So each refers to the one
@@ -180,11 +183,29 @@ type asyncFunctions struct {
 // was replaced goes with the last request that could call it, and no list
 // of them grows.
 type asyncFunction struct {
-	next *asyncFunction
+	next atomic.Pointer[asyncFunction]
+	// handles are that of the function; and in a client taken from a pool, those
+	// of all that its connection may have.
+	handles []*asyncHandle
+}
+
+// asyncHandle is what a handle is deleted with, once nothing refers to it.
+type asyncHandle struct {
+	_ *asyncHandle // with a pointer it is freed by itself, and not with others
 }
 
 func newAsyncFunction(handle cgo.Handle) *asyncFunction {
-	function := &asyncFunction{}
-	runtime.AddCleanup(function, deleteHandle, handle)
-	return function
+	kept := &asyncHandle{}
+	runtime.AddCleanup(kept, deleteHandle, handle)
+	return &asyncFunction{handles: []*asyncHandle{kept}}
+}
+
+// lent is what a client has that was asked for when the pool had f: f and those
+// that replaced it until now, and not what holds those given later.
+func (f *asyncFunction) lent() *asyncFunction {
+	mine := &asyncFunction{}
+	for ; f != nil; f = f.next.Load() {
+		mine.handles = append(mine.handles, f.handles...)
+	}
+	return mine
 }

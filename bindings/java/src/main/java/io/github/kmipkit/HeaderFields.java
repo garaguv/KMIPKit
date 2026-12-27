@@ -19,8 +19,7 @@ import java.util.Objects;
  * <p>The library writes none by itself, but the <em>Time Stamp</em> of a
  * <em>Put</em> or a <em>Notify</em>. The rest of the header is not the
  * program's: the version, the credentials and the number of requests are the
- * library's to write. From 1.4.0 on: an older native library refuses the
- * call.
+ * library's to write. From 1.4.0 on.
  *
  * <pre>{@code
  * client.send(request, new Call().headerFields(new HeaderFields().maximumResponseSize(4096)));

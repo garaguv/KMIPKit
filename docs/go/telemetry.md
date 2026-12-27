@@ -8,7 +8,8 @@ What is measured, and the names, are on the
 Every client gives its trace function (`Options.Trace`,
 [diagnostics](diagnostics.md)) an `Event` of kind `EventCall` when a call
 ends, and a pool one of kind `EventPoolWaited` when a call waited for a
-connection. An `EventCall` has `Operation` (`Create`, `Get`, `Batch`),
+connection. An `EventCall` has `Operation` (`Create`, `Get`; `Batch`;
+`Message` for one already encoded),
 `Duration`, `ErrorKind` (a `Status`, 0 when it succeeded) and
 `ResultReason` (the server's *Result Reason*, or empty); an
 `EventPoolWaited` has `Duration`. `Pool.InUse` and `AsyncPool.InUse` say
@@ -67,7 +68,7 @@ func ExampleTelemetry_Record() {
 	if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID("a-key")}); err != nil {
 		return
 	}
-	envelope, err := kmipkit.NewEnvelope("a-key")
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID("a-key"))
 	if err != nil {
 		return
 	}
@@ -77,7 +78,8 @@ func ExampleTelemetry_Record() {
 ```
 
 - `otel.New(meterProvider, tracerProvider)` makes the instruments; `nil`
-  takes the global provider.
+  takes the global provider. The meter and the tracer have the version of the
+  library.
 - `Record` is the trace function: `options.Trace = telemetry.Record`. To
   log the trace as well, call it from your own function.
 - `ObservePool(name, pool)` reports the connections of a `Pool` or an
@@ -112,14 +114,13 @@ The context of a view also cancels, as one given to the call does:
 - A call whose context has ended is not sent, and fails with the error of the
   context.
 - A call of a `Client` or a `Pool` that is under way is not stopped: the time
-  limits of the [options](connecting.md) end it. The wait for a connection of
-  a `Pool` is.
+  limits of the [options](connecting.md) end it. Nor is the wait for a connection
+  of a `Pool`: `Options.PoolWait` bounds it, and without it there is no limit.
 - A request of an `AsyncPool` that something waits for (`Send`, `Get`...) is
   abandoned when it ends, and measured with `error.type` `CANCELLED`. One made
   with `Go`, `GoRaw` or `GoBatch` is not: `Pending.Cancel` does that.
 
-`Event.Context` is nil if the call had none, and with an `AsyncPool` over a
-`kmipkit_c` older than 1.4.0. It is there for a trace of your own as well, to
+`Event.Context` is nil if the call had none. It is there for a trace of your own as well, to
 log the identifier of a request, for one.
 
 [`examples/telemetry`](../../bindings/go/examples/telemetry/main.go)

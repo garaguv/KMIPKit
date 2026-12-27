@@ -4,10 +4,12 @@
 
 mod fake;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use fake::Shared;
-use kmipkit::client::{Event, IdentifierCheck, Settings};
+use kmipkit::client::{Event, IdentifierCheck, Settings, Verdict};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
@@ -15,11 +17,12 @@ use kmipkit::protocol::message::{
 };
 use kmipkit::protocol::operations::{CreateResponse, GetRequest, Payload};
 use kmipkit::spec::{
-    AsynchronousIndicator, BatchErrorContinuationOption, ObjectType, Operation, ResultReason,
-    ResultStatus,
+    AsynchronousIndicator, BatchErrorContinuationOption, Enumeration, ObjectType, Operation,
+    ResultReason, ResultStatus, Tag,
 };
 use kmipkit::transport::{self, Transport};
-use kmipkit::{Client, Error, Version, ttlv};
+use kmipkit::ttlv::{Ttlv, Value};
+use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
 #[test]
 fn a_batch_travels_in_one_message_and_each_request_has_its_answer() {
@@ -120,6 +123,7 @@ fn a_batch_carries_the_credentials_and_leaves_them_with_the_client() {
 fn what_cannot_be_sent_is_an_error_before_anything_travels() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
+    let get = client.get("x").into_request();
 
     // An empty batch is not a message.
     assert!(matches!(
@@ -132,11 +136,73 @@ fn what_cannot_be_sent_is_an_error_before_anything_travels() {
         unique_identifier: Some(Identifier::Name("backups".into())),
         ..client.get("x").into_request()
     };
+    let mut batch = client.batch();
+    let kept = batch.add(&get).unwrap();
+    assert!(matches!(batch.add(&by_name), Err(Error::InvalidRequest(_))));
+    // Obliterate is KMIP 3.0 too.
+    let obliterate = Operation::Obliterate.value();
     assert!(matches!(
-        client.batch().add(&by_name),
+        batch.add_operation(obliterate, Vec::new()),
         Err(Error::InvalidRequest(_))
     ));
     assert!(shared.0.lock().unwrap().received.is_empty());
+    // The batch keeps the others.
+    let results = batch.send().unwrap();
+    assert_eq!(results.len(), 1);
+    assert!(matches!(results.get(&kept), Err(Error::Server { .. })));
+}
+
+#[test]
+fn a_batch_is_sent_once_and_stays_as_it_was_if_nothing_was_sent() {
+    let shared = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(shared.clone(), Version::V2_1);
+    let refuse = Arc::new(AtomicBool::new(true));
+    let asked = Arc::clone(&refuse);
+    client.set_request_hook(move |_| {
+        if asked.load(Ordering::Relaxed) {
+            return Verdict::Refuse("not now".into());
+        }
+        Verdict::Send
+    });
+    let create = client.create_aes_key(128).into_request();
+    let mut batch = client.batch();
+    let first = batch.add(&create).unwrap();
+    assert!(matches!(batch.send(), Err(Error::Refused(_))));
+    let second = batch.add(&create).unwrap();
+    refuse.store(false, Ordering::Relaxed);
+    let results = batch.send().unwrap();
+    assert!(results.get(&first).is_ok() && results.get(&second).is_ok());
+
+    let sent = "the batch was sent already";
+    let again = batch.send().unwrap_err();
+    assert!(again.nothing_was_sent() && again.to_string().contains(sent));
+    assert!(batch.add(&create).unwrap_err().to_string().contains(sent));
+    assert!(batch.ephemeral(&first).is_err());
+    assert_eq!(shared.0.lock().unwrap().received.len(), 1);
+
+    // What the hook adds is not kept in the batch, or it would add it twice.
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let told = Arc::clone(&seen);
+    client.set_request_hook(move |request| {
+        let mut filled = request.clone();
+        told.lock()
+            .unwrap()
+            .push(filled.batch_items[0].payload.len());
+        let group = Value::TextString("added".into());
+        filled.batch_items[0]
+            .payload
+            .push(Ttlv::new(Tag::ObjectGroup, group));
+        Verdict::Fill(filled)
+    });
+    let mut batch = client.batch().timeout(Some(Duration::from_secs(1)));
+    batch.add(&create).unwrap();
+    for _ in 0..2 {
+        // This transport cannot limit an exchange.
+        let refused = batch.send().unwrap_err();
+        assert_eq!(refused.kind(), ErrorKind::Configuration, "{refused}");
+    }
+    let seen = seen.lock().unwrap();
+    assert!(seen.len() == 2 && seen[0] == seen[1], "{seen:?}");
 }
 
 /// A transport that answers every request with the same message.
@@ -161,6 +227,7 @@ fn created_in(version: Version, id: &str) -> ResponseBatchItem {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     let payload = payload.encode(version).unwrap();
     ResponseBatchItem::success(Operation::Create, payload)
@@ -279,10 +346,7 @@ fn a_receipt_is_of_its_batch_only_and_debug_shows_no_payload() {
     assert!(batch.ephemeral(&other).is_err());
     let results = batch.send().unwrap();
     assert!(results.get(&own).is_ok());
-    assert!(matches!(
-        results.get(&other),
-        Err(Error::UnexpectedResponse(_))
-    ));
+    assert!(matches!(results.get(&other), Err(Error::InvalidRequest(_))));
     let shown = format!("{results:?}");
     assert!(
         shown.contains("Create") && !shown.contains("the-payload"),
@@ -404,6 +468,7 @@ fn every_response_keeps_the_message_it_came_in() {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     assert!(built.raw_ttlv.is_empty());
     assert_eq!(first, built);

@@ -38,7 +38,7 @@ namespace KmipKit.Agility;
 /// </param>
 /// <param name="Error">Why it, or its <i>State</i>, could not be read, or null.</param>
 public sealed record InventoryCertificate(
-    string UniqueIdentifier,
+    Id UniqueIdentifier,
     IReadOnlyList<string> Names,
     uint? State,
     string? Subject,
@@ -47,15 +47,15 @@ public sealed record InventoryCertificate(
     string? SerialNumber,
     DateTimeOffset? NotBefore,
     DateTimeOffset? NotAfter,
-    string? PublicKey,
-    string? ReplacedBy,
+    Id? PublicKey,
+    Id? ReplacedBy,
     bool? Expiring,
     string? Error)
 {
-    /// <summary>What <see cref="Of"/> reads.</summary>
+    /// <summary>What <see cref="Of"/> reads, but the kind of each identifier, which no export says.</summary>
     internal JsonObject Written() => new()
     {
-        ["unique_identifier"] = UniqueIdentifier,
+        ["unique_identifier"] = UniqueIdentifier.Text,
         ["names"] = Json.Texts(Names),
         ["state"] = State,
         ["subject"] = Subject,
@@ -64,8 +64,8 @@ public sealed record InventoryCertificate(
         ["serial_number"] = SerialNumber,
         ["not_before"] = NotBefore?.ToUnixTimeSeconds(),
         ["not_after"] = NotAfter?.ToUnixTimeSeconds(),
-        ["public_key"] = PublicKey,
-        ["replaced_by"] = ReplacedBy,
+        ["public_key"] = PublicKey?.Text,
+        ["replaced_by"] = ReplacedBy?.Text,
         ["expiring"] = Expiring,
         ["error"] = Error,
         ["signature_algorithm"] = SignatureAlgorithm,
@@ -74,7 +74,7 @@ public sealed record InventoryCertificate(
     };
 
     internal static InventoryCertificate Of(JsonElement json) => new(
-        json.Word("unique_identifier"),
+        json.Id("unique_identifier")!,
         json.GetProperty("names").All(name => name.GetString()!),
         json.Number("state"),
         json.Text("subject"),
@@ -83,8 +83,8 @@ public sealed record InventoryCertificate(
         json.Text("serial_number"),
         Date(json.Value("not_before")),
         Date(json.Value("not_after")),
-        json.Text("public_key"),
-        json.Text("replaced_by"),
+        json.Id("public_key"),
+        json.Id("replaced_by"),
         json.Value("expiring")?.GetBoolean(),
         json.Text("error"))
     {
@@ -95,7 +95,7 @@ public sealed record InventoryCertificate(
 
     /// <summary>
     /// What it was signed with, by its name in OpenSSL (<c>sha256WithRSAEncryption</c>), or null. From 1.4.0 on, as
-    /// <see cref="KeyAlgorithm"/> and <see cref="KeyLength"/>, with kmipkit_agility_c 1.3.0.
+    /// <see cref="KeyAlgorithm"/> and <see cref="KeyLength"/>.
     /// </summary>
     public string? SignatureAlgorithm { get; init; }
 
@@ -181,7 +181,7 @@ public sealed record RenewOptions
 
     /// <summary>
     /// <see cref="PublicKey"/> as an <see cref="Id"/>, which may be an <see cref="Id.Reference"/>, a <i>Reference</i> of KMIP
-    /// 3.0: set one of the two. From 1.4.0 on, a reference with kmipkit_agility_c 1.3.0 or later.
+    /// 3.0: set one of the two. From 1.4.0 on, a reference.
     /// </summary>
     public Id? PublicKeyId
     {
@@ -211,8 +211,7 @@ public sealed record RenewOptions
 
 /// <summary>
 /// The certificates of a server: which end soon, and their renewal (docs/certificates.md). They need no
-/// <see cref="Guard"/>. From 1.3.0 on, with kmipkit_agility_c 1.2.0 or later: with an older one they throw
-/// <see cref="NotSupportedException"/>.
+/// <see cref="Guard"/>. From 1.3.0 on.
 /// </summary>
 public static unsafe class Certificates
 {
@@ -241,7 +240,6 @@ public static unsafe class Certificates
 
     private static Task<CertificateInventory> ListWith(Steps.Sender sender, TimeSpan within, int pageSize)
     {
-        AgilityNative.RequireCertificates();
         ArgumentOutOfRangeException.ThrowIfLessThan(within, TimeSpan.Zero);
         ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
         return Steps.Start(sender, makes: false, _ =>
@@ -277,7 +275,7 @@ public static unsafe class Certificates
 
     /// <summary>
     /// <see cref="Renew(Client, string, RenewOptions?)"/> of a certificate that may be an <see cref="Id.Reference"/>, a
-    /// <i>Reference</i> of KMIP 3.0. From 1.4.0 on, a reference with kmipkit_agility_c 1.3.0 or later.
+    /// <i>Reference</i> of KMIP 3.0. From 1.4.0 on, a reference.
     /// </summary>
     public static Renewed Renew(Client client, Id certificate, RenewOptions? options = null) =>
         Steps.Now(RenewWith(Steps.Sender.Of(client), certificate, options));
@@ -303,17 +301,15 @@ public static unsafe class Certificates
 
     private static Task<Renewed> RenewWith(Steps.Sender sender, Id certificate, RenewOptions? options)
     {
-        AgilityNative.RequireCertificates();
         options ??= new RenewOptions();
         return Steps.Start(sender, makes: true, arena =>
         {
             KmipAgilityRenewal renewal = default;
             renewal.Size = (nuint)sizeof(KmipAgilityRenewal);
-            renewal.CertificateKind = AgilityNative.Kind(AgilityNative.IsReference(certificate));
-            renewal.Certificate = arena.WriteText(certificate.Text, nameof(certificate));
-            renewal.PublicKeyKind = AgilityNative.Kind(options.Reference);
+            _ = AgilityNative.IsReference(certificate); // another kind is refused
+            renewal.Certificate = arena.WriteId(certificate, nameof(certificate));
             renewal.Offset = arena.WriteOptionalUInt(Guard.Seconds(options.Offset));
-            renewal.PublicKey = arena.WriteText(options.PublicKey, nameof(options.PublicKey));
+            renewal.PublicKey = arena.WriteId(options.PublicKeyId, nameof(options.PublicKey));
             renewal.CertificateRequest = arena.WriteBytes(options.CertificateRequest);
             if (options.Attributes.Count > 0)
             {

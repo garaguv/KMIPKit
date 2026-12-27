@@ -82,12 +82,35 @@ public final class Structures {
     }
 
     /**
+     * An <em>Attribute Reference</em> to an attribute by its tag: what <em>Adjust
+     * Attribute</em> and <em>Delete Attribute</em> take. From 1.5.0 on.
+     *
+     * @param attributeTag the tag of the attribute ({@link io.github.kmipkit.spec.Tag#STATE}...),
+     *     of KMIP or of a vendor
+     * @return the item
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is not the tag of an attribute
+     */
+    public static Item attributeReference(int attributeTag) {
+        return Starts.attributeReference(attributeTag);
+    }
+
+    /**
+     * An <em>Attribute Reference</em> to a vendor attribute, by its name. From 1.5.0 on.
+     *
+     * @param name its vendor and its name
+     * @return the item
+     */
+    public static Item attributeReference(VendorAttributeName name) {
+        return Starts.attributeReference(name);
+    }
+
+    /**
      * <em>Cryptographic Domain Parameters</em>, what <em>Create Key Pair</em>
      * takes for an elliptic curve or a DSA or DH key (as an attribute:
      * {@link Attributes#addItem(Item)}).
      *
      * @param recommendedCurve the curve ({@link io.github.kmipkit.spec.RecommendedCurve}), or 0 for none
-     * @param qlength the bit length of Q, or 0 for none
+     * @param qlength the bit length of Q, or 0 for none: one of 0 is made with {@link Item#structure}
      * @return the item
      */
     public static Item cryptographicDomainParameters(int recommendedCurve, int qlength) {
@@ -105,7 +128,8 @@ public final class Structures {
      * @param keyMaterial the key, in that format
      * @param cryptographicAlgorithm its algorithm ({@link
      *     io.github.kmipkit.spec.CryptographicAlgorithm}), or 0 for none
-     * @param cryptographicLength its length in bits, or 0 for none
+     * @param cryptographicLength its length in bits, or 0 for none: a Key
+     *     Block with a length of 0 is made with {@link Item#structure}
      * @return the item
      * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if the format is 0
      */

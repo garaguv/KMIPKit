@@ -8,9 +8,9 @@ pages, with a sidebar and search, are on the website:
 These pages describe the branch `main`, which can be ahead of the last
 release: the changelog of each package says, under *Unreleased*, what is not
 in a release yet. For the pages of a release, open its tag on GitHub
-(`rust-v1.4.0`, `c-v1.4.0`, `java-v1.4.0`, `csharp-v1.4.0`, `cpp-v1.4.0`,
-`python-v1.4.0`, `bindings/go/v1.4.0`, `node-v1.4.0`, `probe-v1.1.1`, `cli-v1.4.0`; for crypto-agility,
-`rust-agility-v1.3.0` and so on; [all of them](releases.md#each-package-has-its-own-version)).
+(`rust-v1.5.0`, `c-v1.5.0`, `java-v1.5.0`, `csharp-v1.5.0`, `cpp-v1.5.0`,
+`python-v1.5.0`, `bindings/go/v1.5.0`, `node-v1.5.0`, `probe-v1.5.0`, `cli-v1.5.0`; for crypto-agility,
+`rust-agility-v1.5.0` and so on; [all of them](releases.md#each-package-has-its-own-version)).
 
 The website has the same order: **Introduction**, a guide for each language
 (with its own introduction, the **basic** tasks, a page for each
@@ -90,7 +90,7 @@ guide says how its language spells it.
 | [envelope.md](envelope.md) | Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](envelope/format.md). |
 | [blind-index.md](blind-index.md) | Finding a row by the exact value of an encrypted column, with a second column of keyed fingerprints: what it reveals, when not to use it, its key, and how to add it or change its key without stopping. |
 | [field-encryption.md](field-encryption.md) | Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key. |
-| [config-secrets.md](config-secrets.md) | A password, a token or a certificate of the KMS in a program's configuration: Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives. |
+| [config-secrets.md](config-secrets.md) | A password, a token or a certificate of the KMS in a program's configuration: Spring Boot and ASP.NET Core, a function to copy in every language, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives. |
 | [post-quantum.md](post-quantum.md) | Post-quantum keys in the server: sign and verify with ML-DSA, share a secret with ML-KEM; what needs KMIP 3.0 and what happens with 2.x. |
 | [jwt.md](jwt.md) | Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs. |
 | [platform-keys.md](platform-keys.md) | A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then. |
@@ -102,9 +102,11 @@ guide says how its language spells it.
 | [terraform.md](terraform.md) | The Terraform provider `kmipkit/kmip`: symmetric keys, key pairs and secrets as resources; what `destroy` does and how to avoid it, drift, import, and what is in the state. |
 | [kubernetes.md](kubernetes.md) | An operator and a provider for the Secrets Store CSI Driver: keys declared as objects of the cluster, Secrets kept in step with the KMS, and files in a pod; what each may read, and what happens on deletion. |
 | [pkcs11.md](pkcs11.md) | A PKCS#11 module whose tokens are KMIP servers: how to set up OpenSSL, nginx, Python, Node.js, SSH and Java with keys of the KMS; its functions and mechanisms, and what each error means. |
+| [aws-external-key-store.md](aws-external-key-store.md) | An external key store of AWS KMS (XKS) with the key in a KMIP server: AWS's sample proxy and the PKCS#11 module, how to try it without AWS, how fast it was, what happens when something is down. |
 | [editors.md](editors.md) | Help in the editor: JSON Schemas of policies, profiles and the tool's configuration for any editor; the plugins for VS Code and the JetBrains IDEs (snippets, validation of a policy as you save). |
 | [cli.md](cli.md) | The command line `kmipkit`: keys, files sealed with envelope encryption and crypto-agility policies from a terminal or a script, and a program run with secrets of the KMS; its configuration file, `--json`, exit status and safety. |
 | [probe.md](probe.md) | `kmipkit-probe`: measuring what a server needs, setting by setting, and writing its profile; what it leaves on the server; where it is in each language. |
+| [verifying-your-server.md](verifying-your-server.md) | For the maker of a KMS: which suite to run against it, how to read the result and what to do with a failure. |
 | [adding-a-server.md](adding-a-server.md) | From a server nobody has tried to its profile, its report and its analysis, step by step, and what usually goes wrong. |
 | [interop.md](interop.md) | Servers that are not strict: the options that adapt the library, and the servers tested. |
 
@@ -129,9 +131,10 @@ keeps it. The guides above say how to use them; these list everything.
 | Read | For |
 |---|---|
 | [adding-a-server.md](adding-a-server.md) | The whole way, if it is a server KMIPKit does not know: preparing it, the probe, the verification, reading what they say. |
-| [`verifications/`](../verifications/README.md) | The program that tries everything KMIP defines against a server and writes a report. One command. |
+| [`verifications/`](../verifications/README.md) | The program that tries everything KMIP defines against a server and writes a report. One command. Other suites try what KMIPKit does with the server, and what a product adds to KMIP; which language has each. |
+| [vendor-cases.md](vendor-cases.md) | How to write a case of your own for a KMS, a file with requests and right answers, without code. |
 | [oasis-player.md](oasis-player.md) | The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in. |
-| [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.30.0](interop/cosmian-kms-5.30.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |
+| [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |
 | [interop.md](interop.md) | Quick tests of the library against a real server, and the record of each server tested. |
 
 ## I am evaluating it
@@ -146,11 +149,14 @@ For those who approve a dependency: security, legal, architecture, risk.
 | [evaluating/security.md](evaluating/security.md) | Threat model, what is parsed from the network, fuzzing, `unsafe`, what CI checks. |
 | [secrets.md](secrets.md) | What is erased from memory and when, and what is not. |
 | [fips.md](fips.md) | Running a program with OpenSSL's FIPS provider: which are validated, what each package can use, what is not an approved service. |
+| [tls-recipes.md](tls-recipes.md) | The TLS settings for CNSA 2.0, the European ACM, BSI TR-02102 and ANSSI, each tried with a connection. |
+| [client-profiles.md](client-profiles.md) | Which client profiles of KMIP 2.0, 2.1 and 3.0 the library meets, clause by clause, with which TLS settings and which test shows it. |
 | [evaluating/stack.md](evaluating/stack.md) | How much of the caller's stack each call uses, measured, and how. |
 | [evaluating/supply-chain.md](evaluating/supply-chain.md) | The dependency tree and why each crate; what each binding adds; building and verifying. |
 | [evaluating/licensing.md](evaluating/licensing.md) | Apache-2.0, the dependencies' licences, third-party content, cryptography. |
 | [evaluating/governance.md](evaluating/governance.md) | Who maintains it, releases and stability, support, privacy. |
 | [releases.md](releases.md) | The versions of each package, the ABI of the C library, what a release contains and how to check a download. |
+| [upgrading-to-1.5.0.md](upgrading-to-1.5.0.md) | What a program written for 1.4.0 has to change, by language. |
 | [branching.md](branching.md) | The branches and their names, where each may be merged, how changes are reviewed, and what is protected. |
 | [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability. |
 

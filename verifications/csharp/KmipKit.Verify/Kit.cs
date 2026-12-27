@@ -390,13 +390,42 @@ public static class Kit
         }
     }
 
-    /// <summary>Cryptographic parameters for a block cipher mode (<paramref name="padding"/> 0: none).</summary>
-    public static Item Mode(uint algorithm, uint mode, uint padding) =>
-        new Parameters().Mode(mode).Padding(padding).Algorithm(algorithm).ToItem();
+    /// <summary>
+    /// Cryptographic parameters for a block cipher mode (<paramref name="padding"/> 0: none).
+    /// GCM has its Tag Length, which KMIP 2.1 (4.16) says SHALL be provided.
+    /// </summary>
+    public static Item Mode(uint algorithm, uint mode, uint padding) => ModeOf(algorithm, mode, padding).ToItem();
 
-    /// <summary>Cryptographic parameters naming an algorithm, a padding and a hash (0: not given).</summary>
-    public static Item Padded(uint algorithm, uint padding, uint hash) =>
-        new Parameters().Padding(padding).Hash(hash).Algorithm(algorithm).ToItem();
+    /// <summary>AES-GCM with an IV the server chooses: some servers refuse to choose it without being asked.</summary>
+    public static Item Gcm() => ModeOf(CryptographicAlgorithm.Aes, BlockCipherMode.Gcm, 0).RandomIv(true).ToItem();
+
+    private static Parameters ModeOf(uint algorithm, uint mode, uint padding)
+    {
+        Parameters parameters = new Parameters().Mode(mode).Padding(padding).Algorithm(algorithm);
+        return mode == BlockCipherMode.Gcm ? parameters.TagLength(16) : parameters;
+    }
+
+    /// <summary>
+    /// Cryptographic parameters naming an algorithm, a padding and a hash (0: not given). The
+    /// paddings with a mask, OAEP and PSS, name its hash too, the same one: KMIP 2.1 (4.16)
+    /// says SHA-1 for one that is left out, whatever the other is. PSS has its Salt Length
+    /// too, that of the digest: one left out is the block size.
+    /// </summary>
+    public static Item Padded(uint algorithm, uint padding, uint hash)
+    {
+        Parameters parameters = new Parameters().Padding(padding).Hash(hash).Algorithm(algorithm);
+        if (padding == PaddingMethod.Pss && hash != 0)
+        {
+            parameters.SaltLength(SaltOf(hash));
+        }
+        return padding is PaddingMethod.Oaep or PaddingMethod.Pss && hash != 0
+            ? parameters.MaskGenerator(MaskGenerator.Mgf1).MaskGeneratorHash(hash).ToItem()
+            : parameters.ToItem();
+    }
+
+    /// <summary>The bytes of a digest, for the Salt Length of PSS.</summary>
+    public static int SaltOf(uint hash) =>
+        hash == HashingAlgorithm.Sha512 ? 64 : hash == HashingAlgorithm.Sha384 ? 48 : 32;
 
     /// <summary>The attributes for registering a key: Cryptographic Algorithm, Length and Usage Mask.</summary>
     public static Attributes KeyAttributes(uint algorithm, int bits, uint usage) =>
@@ -659,6 +688,53 @@ public static class Kit
             throw Fail.Wrong($"Get returned no key block: {Describe(got.Object)}");
         }
         return block;
+    }
+
+    /// <summary>
+    /// The SubjectPublicKeyInfo of a public key, by whatever name this server gives it: a check
+    /// that tries something else does not fail for a format.
+    /// </summary>
+    /// <remarks>
+    /// It is the format X.509 of KMIP, whose PKCS#8 is of private keys only. A server that
+    /// refuses it is asked as Cosmian KMS calls it, and then for the key as it gives it when
+    /// nobody says a format.
+    /// </remarks>
+    public static byte[] PublicKeyInfo(Session s, string id)
+    {
+        Fail refused;
+        try
+        {
+            return BlockBytes(GetBlock(s, id, KeyFormatType.X509));
+        }
+        catch (Fail f) when (f.WasRefused)
+        {
+            refused = f;
+        }
+        try
+        {
+            byte[] bytes = BlockBytes(GetBlock(s, id, KeyFormatType.Pkcs8));
+            s.Note("the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP "
+                + "has for private keys only");
+            return bytes;
+        }
+        catch (Fail f) when (f.WasRefused)
+        {
+            // As it gives it, then.
+        }
+        Item block;
+        try
+        {
+            block = GetBlock(s, id, 0);
+        }
+        catch (Fail)
+        {
+            throw refused;
+        }
+        uint format = ChildEnumeration(block, Tag.KeyFormatType);
+        s.Note($"the server refuses the public key in X.509: read as it gives it, {EnumName(Tag.KeyFormatType, format)}");
+        return format == KeyFormatType.Raw ? Checks.Algorithms.PublicKeyInfo(
+                ChildEnumeration(block, Tag.CryptographicAlgorithm), BlockBytes(block))
+            : Local.PublicKeyToDer(Checks.Objects.PublicOf(s, block));
     }
 
     /// <summary>The byte-string key material of a key block; fails the check if it has none.</summary>

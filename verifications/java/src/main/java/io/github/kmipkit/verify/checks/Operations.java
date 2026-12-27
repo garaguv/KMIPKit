@@ -1,7 +1,7 @@
 package io.github.kmipkit.verify.checks;
 
-import io.github.kmipkit.AdjustAttributeRequest;
 import io.github.kmipkit.AddAttributeRequest;
+import io.github.kmipkit.AdjustAttributeRequest;
 import io.github.kmipkit.ArchiveRequest;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.CancelRequest;
@@ -10,6 +10,7 @@ import io.github.kmipkit.CheckRequest;
 import io.github.kmipkit.CheckResponse;
 import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.CreateSplitKeyRequest;
+import io.github.kmipkit.DeactivateRequest;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.DelegatedLoginRequest;
@@ -62,7 +63,6 @@ import io.github.kmipkit.ReCertifyRequest;
 import io.github.kmipkit.ReKeyKeyPairRequest;
 import io.github.kmipkit.ReKeyKeyPairResponse;
 import io.github.kmipkit.ReKeyRequest;
-import io.github.kmipkit.ReProvisionRequest;
 import io.github.kmipkit.RecoverRequest;
 import io.github.kmipkit.RevokeRequest;
 import io.github.kmipkit.RngRetrieveRequest;
@@ -79,6 +79,7 @@ import io.github.kmipkit.SignatureVerifyRequest;
 import io.github.kmipkit.SignatureVerifyResponse;
 import io.github.kmipkit.ValidateRequest;
 import io.github.kmipkit.ValidateResponse;
+import io.github.kmipkit.VendorAttributeName;
 import io.github.kmipkit.spec.AdjustmentType;
 import io.github.kmipkit.spec.AlternativeNameType;
 import io.github.kmipkit.spec.CertificateRequestType;
@@ -104,6 +105,7 @@ import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.spec.UsageLimitsUnit;
 import io.github.kmipkit.spec.ValidityIndicator;
+import io.github.kmipkit.vendors.Cosmian;
 import io.github.kmipkit.verify.Area;
 import io.github.kmipkit.verify.Ec;
 import io.github.kmipkit.verify.Fail;
@@ -111,15 +113,20 @@ import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Reach;
 import io.github.kmipkit.verify.Session;
+import io.github.kmipkit.verify.Settings;
+import io.github.kmipkit.verify.Way;
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.PublicKey;
 import java.security.SignatureException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -223,7 +230,7 @@ public final class Operations {
      */
     static Item gcmRandomIv() {
         return new Kit.Parameters().mode(io.github.kmipkit.spec.BlockCipherMode.GCM)
-            .algorithm(CryptographicAlgorithm.AES).randomIv(true).item();
+            .algorithm(CryptographicAlgorithm.AES).randomIv(true).tagLength(16).item();
     }
 
     /**
@@ -360,7 +367,10 @@ public final class Operations {
             case QueryFunction.QUERY_PROFILES -> answer.profileInformation();
             default -> answer.capabilityInformation();
         };
-        Session.ensure(!listOf(carried).isEmpty(), "the response has no " + asked.baseObject());
+        if (listOf(carried).isEmpty()) {
+            // It has none to tell of, which is an answer.
+            throw Fail.notRun("the server offers no " + asked.baseObject());
+        }
     }
 
     private static void discovery(Session s) {
@@ -401,7 +411,11 @@ public final class Operations {
     /** Get of a key that was revoked with {@code reason}. */
     private static void getRevoked(Session s, int reason, int state) throws Fail {
         String id = Kit.activeAes(s, 256, Kit.CIPHER_USAGE);
-        Kit.revoke(s, id, reason);
+        if (state == State.DEACTIVATED && s.version().compareTo(KmipVersion.V3_0) >= 0) {
+            s.go("Deactivate", new DeactivateRequest().uniqueIdentifier(id));
+        } else {
+            Kit.revoke(s, id, reason);
+        }
         Kit.expectState(s, id, state);
         byte[] key = Kit.getBytes(s, id);
         Session.ensure(key.length == 32, () -> "the key has " + key.length + " bytes");
@@ -416,7 +430,9 @@ public final class Operations {
     private static void revokeCessation(Session s) throws Fail {
         String id = Kit.activeAes(s, 256, Kit.CIPHER_USAGE);
         Kit.revoke(s, id, RevocationReasonCode.CESSATION_OF_OPERATION);
-        Kit.expectState(s, id, State.DEACTIVATED);
+        // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+        Kit.expectState(s, id,
+            s.version().compareTo(KmipVersion.V3_0) >= 0 ? State.COMPROMISED : State.DEACTIVATED);
     }
 
     private static void revokeCompromiseDate(Session s) throws Fail {
@@ -632,7 +648,7 @@ public final class Operations {
             "Create (Symmetric Key, AES, 256, Encrypt|Decrypt, Name); Get; Get Attributes (State)",
             Operations::createAes256);
 
-        s.check(OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation); Get",
+        s.check(OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
             x -> getRevoked(x, RevocationReasonCode.CESSATION_OF_OPERATION, State.DEACTIVATED));
         s.check(OP, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
             x -> getRevoked(x, RevocationReasonCode.KEY_COMPROMISE, State.COMPROMISED));
@@ -1071,13 +1087,11 @@ public final class Operations {
     private static void encryptGcm(Session s) throws Fail {
         byte[] material = Kit.bytes(6, 32);
         String id = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, material, Kit.CIPHER_USAGE);
-        byte[] plaintext = Kit.text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.text("a message for one reader");
         // Random IV is how a client asks the server for the IV (KMIP 2.1, section 4.16): without it a
         // server may refuse.
-        Item parameters = new Kit.Parameters().mode(io.github.kmipkit.spec.BlockCipherMode.GCM)
-            .algorithm(CryptographicAlgorithm.AES).randomIv(true).item();
         EncryptResponse encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id)
-            .cryptographicParameters(parameters).data(OperationData.of(plaintext)));
+            .cryptographicParameters(gcmRandomIv()).data(OperationData.of(plaintext)));
         if (encrypted.data() == null) {
             throw Fail.wrong("no Data");
         }
@@ -1101,7 +1115,7 @@ public final class Operations {
     private static void decryptGcm(Session s) throws Fail {
         byte[] material = Kit.bytes(7, 32);
         String id = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, material, Kit.CIPHER_USAGE);
-        byte[] plaintext = Kit.text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.text("a message for one reader");
         byte[] iv = Kit.bytes(8, 12);
         Local.Sealed sealed = Local.seal(Local.aesGcm(material), material, iv, new byte[0], plaintext);
         DecryptResponse decrypted = s.go("Decrypt", new DecryptRequest().uniqueIdentifier(id)
@@ -1125,8 +1139,7 @@ public final class Operations {
         if (signed.signatureData() == null) {
             throw Fail.wrong("no Signature Data");
         }
-        Item block = Kit.getBlock(s, pair.publicId(), KeyFormatType.PKCS_8);
-        byte[] spki = Kit.blockBytes(block);
+        byte[] spki = Kit.publicKeyInfo(s, pair.publicId());
         PublicKey key = Local.publicKeyFromDer(spki);
         boolean valid = Local.verify(key, HashingAlgorithm.SHA_256, Local.RsaScheme.PSS, data, signed.signatureData());
         Session.ensure(valid, "OpenSSL does not accept the server's signature");
@@ -1412,35 +1425,10 @@ public final class Operations {
             .addText(Tag.CERTIFICATE_SUBJECT_C, "ES");
     }
 
-    /**
-     * The same subject inside the structure Cosmian KMS reads: Certificate
-     * Attributes, with the first extension tag after the reserved one. Null
-     * if the library does not know the tag.
-     */
+    /** The same subject inside the structure Cosmian KMS reads, Certificate Attributes. */
     private static Item cosmianSubject(String commonName) {
-        // Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-        // tag for the structure, the second of the extension range.
-        int tag = Kmip.vendorTag("Cosmian KMS", "CertificateAttributes");
-        if (tag == 0) {
-            return null;
-        }
-        List<Item> fields = new ArrayList<>(List.of(
-            Item.text(Tag.CERTIFICATE_SUBJECT_CN, commonName),
-            Item.text(Tag.CERTIFICATE_SUBJECT_O, "KMIPKit interoperability"),
-            Item.text(Tag.CERTIFICATE_SUBJECT_OU, ""),
-            Item.text(Tag.CERTIFICATE_SUBJECT_EMAIL, ""),
-            Item.text(Tag.CERTIFICATE_SUBJECT_C, "ES")));
-        int[] empty = {Tag.CERTIFICATE_SUBJECT_ST, Tag.CERTIFICATE_SUBJECT_L, Tag.CERTIFICATE_SUBJECT_UID,
-            Tag.CERTIFICATE_SUBJECT_SERIAL_NUMBER, Tag.CERTIFICATE_SUBJECT_TITLE, Tag.CERTIFICATE_SUBJECT_DC,
-            Tag.CERTIFICATE_SUBJECT_DN_QUALIFIER, Tag.CERTIFICATE_ISSUER_CN, Tag.CERTIFICATE_ISSUER_O,
-            Tag.CERTIFICATE_ISSUER_OU, Tag.CERTIFICATE_ISSUER_EMAIL, Tag.CERTIFICATE_ISSUER_C,
-            Tag.CERTIFICATE_ISSUER_ST, Tag.CERTIFICATE_ISSUER_L, Tag.CERTIFICATE_ISSUER_UID,
-            Tag.CERTIFICATE_ISSUER_SERIAL_NUMBER, Tag.CERTIFICATE_ISSUER_TITLE, Tag.CERTIFICATE_ISSUER_DC,
-            Tag.CERTIFICATE_ISSUER_DN_QUALIFIER};
-        for (int field : empty) {
-            fields.add(Item.text(field, ""));
-        }
-        return Item.structure(tag, fields);
+        return new Cosmian.CertificateAttributes().subjectCn(commonName).subjectO("KMIPKit interoperability")
+            .subjectC("ES").item();
     }
 
     /** An RSA-2048 pair that can sign certificates, both keys Active. */
@@ -1450,7 +1438,7 @@ public final class Operations {
     }
 
     /** Certify the public key {@code publicId} (null: the request says which) with these attributes. */
-    private static String certify(Session s, String step, String publicId, int certificateRequestType,
+    static String certify(Session s, String step, String publicId, int certificateRequestType,
             byte[] certificateRequest, Attributes attributes) throws Fail {
         CertifyRequest request = new CertifyRequest().certificateRequestType(certificateRequestType)
             .certificateRequestValue(certificateRequest).attributes(attributes);
@@ -1494,24 +1482,59 @@ public final class Operations {
 
     /**
      * Certify a new RSA public key, self-signed. The subject is given as the
-     * attributes KMIP defines, or, against Cosmian KMS (--vendor cosmian),
-     * the way it reads it. Gives the certificate, the private and the public
+     * attributes KMIP defines, or, the flexible way against Cosmian KMS, in the
+     * structure it reads. Gives the certificate, the private and the public
      * key.
      */
     public static Certified selfSigned(Session s, String commonName) throws Fail {
+        boolean ofVendor = s.way() == Way.FLEXIBLE && s.serverIs("cosmian");
+        if (ofVendor) {
+            s.note("the subject is in the structure of the vendor");
+        }
+        return selfSigned(s, commonName, ofVendor);
+    }
+
+    /** The same with the subject in the structure of Cosmian KMS, or as attributes. */
+    private static Certified selfSigned(Session s, String commonName, boolean ofCosmian) throws Fail {
         Kit.Pair pair = certifyingPair(s);
         Attributes attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509);
-        if (s.serverIs("cosmian")) {
-            Item subject = cosmianSubject(commonName);
-            if (subject == null) {
-                throw Fail.wrong("the library has no tag for Cosmian's Certificate Attributes");
-            }
-            attributes.addItem(subject);
+        if (ofCosmian) {
+            attributes.addItem(cosmianSubject(commonName));
         } else {
             addSubjectAttributes(attributes, commonName);
         }
         String certificate = certify(s, "Certify", pair.publicId(), 0, null, attributes);
         return new Certified(certificate, pair.privateId(), pair.publicId());
+    }
+
+    /** The certificate that Certify of a new public key makes with one of Cosmian's vendor attributes. */
+    private static byte[] certifiedByVendor(Session s, VendorAttributeName name, Object value) throws Fail {
+        Kit.Pair pair = certifyingPair(s);
+        Attributes attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509)
+            .addItem(cosmianSubject(s.name())).addVendorAttribute(name, value);
+        return getCertificate(s, certify(s, "Certify", pair.publicId(), 0, null, attributes)).der();
+    }
+
+    private static void certifyForDays(Session s) throws Fail {
+        byte[] der = certifiedByVendor(s, Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 7);
+        X509Certificate certificate;
+        try {
+            certificate = (X509Certificate) CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(der));
+        } catch (GeneralSecurityException e) {
+            throw Fail.wrong("the certificate cannot be read: " + e.getMessage());
+        }
+        long days = Duration.between(certificate.getNotBefore().toInstant(),
+            certificate.getNotAfter().toInstant()).toDays();
+        Session.ensure(days == 7, () -> "the certificate lasts " + days + " days");
+    }
+
+    private static void certifyWithExtension(Session s) throws Fail {
+        byte[] der = certifiedByVendor(s, Cosmian.Attribute.X509_EXTENSION,
+            "[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n".getBytes(StandardCharsets.US_ASCII));
+        // Basic Constraints in DER: critical, an authority, with a path length of 0.
+        Session.ensure(HexFormat.of().formatHex(der).contains("30120603551d130101ff040830060101ff020100"),
+            "the certificate does not have the Basic Constraints asked for");
     }
 
     /**
@@ -1598,7 +1621,7 @@ public final class Operations {
 
     private static void certifyCosmianSubject(Session s) throws Fail {
         String commonName = s.name();
-        Certified made = selfSigned(s, commonName);
+        Certified made = selfSigned(s, commonName, true);
         expectCertificateOf(s, made.certificate(), commonName, made.publicId());
         expectLink(s, made.certificate(), LinkType.PUBLIC_KEY_LINK, made.publicId());
         expectLink(s, made.publicId(), LinkType.CERTIFICATE_LINK, made.certificate());
@@ -1775,13 +1798,19 @@ public final class Operations {
             "Create Key Pair (RSA 2048); Certify (public key; Certificate Type X.509; Certificate Subject CN, O, C); "
                 + "Get of the certificate and of the public key; compare the subject and the key",
             Operations::certifyKmipSubject);
-        // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-        if (s.serverIs("cosmian")) {
-            s.check(OP, "Certify", "a public key, subject in Cosmian's Certificate Attributes structure",
-                "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
-                    + "tag); Get of the certificate and of the public key; compare the subject and the key",
-                Operations::certifyCosmianSubject);
-        }
+        s.check(Area.VENDOR_COSMIAN, "Certify: the subject in its Certificate Attributes", "a public key",
+            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
+                + "tag); Get of the certificate and of the public key; compare the subject and the key",
+            Operations::certifyCosmianSubject);
+        s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: requested_validity_days", "7 days",
+            "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of the "
+                + "certificate, which must last 7 days",
+            Operations::certifyForDays);
+        s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: x509-extension", "Basic Constraints",
+            "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a Basic "
+                + "Constraints that is critical and has a path length of 0); Get of the certificate, "
+                + "which must have it",
+            Operations::certifyWithExtension);
         s.check(OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
             "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate Request Value; Link "
                 + "to the issuer's private key); Get; the subject and the public key are those of the request; verify "
@@ -1927,7 +1956,7 @@ public final class Operations {
      * none) and not the credential of the run, if it has one.
      */
     private static void createWithTicket(Session s, Item ticket) throws Fail {
-        s.reach(new Reach(null, null, null, true, null));
+        s.reach(new Reach(null, null, null, null, true, null));
         try {
             if (ticket != null) {
                 s.withCredential(ticketCredential(ticket));
@@ -1988,35 +2017,22 @@ public final class Operations {
         s.go("Delegated Login", new DelegatedLoginRequest().rights(rights));
     }
 
-    /** Set Constraints; null clears them. */
-    static void setConstraints(Session s, String step, Item constraints) throws Fail {
-        s.go(step, new SetConstraintsRequest().constraints(constraints));
-    }
-
     /**
-     * Set Constraints with none, so that the server does not keep those of a
-     * check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-     * server refuses that, with an empty Constraints (2.1 Table 325 has the
-     * field REQUIRED).
+     * What a check that changes the settings of the whole server needs: nobody
+     * runs it by accident where there are other clients.
      */
-    static void clearConstraints(Session s) throws Fail {
-        try {
-            setConstraints(s, "Set Constraints (none)", null);
-        } catch (Fail none) {
-            setConstraints(s, "Set Constraints (empty)", Item.structure(Tag.CONSTRAINTS));
-        }
+    static final List<String> OF_THE_SERVER = List.of("--server-settings");
+
+    /** Set Constraints. */
+    static void setConstraints(Session s, Item constraints) throws Fail {
+        s.go("Set Constraints", new SetConstraintsRequest().constraints(constraints));
     }
 
     private static Item getConstraints(Session s) throws Fail {
         return s.go("Get Constraints", new GetConstraintsRequest()).constraints();
     }
 
-    /** Whether a server with these Constraints has none. */
-    private static boolean noConstraints(Item constraints) {
-        return constraints == null || constraints.count() == 0;
-    }
-
-    private static void setConstraintsAndClear(Session s) throws Fail {
+    private static void setConstraintsAndBack(Session s) throws Fail {
         int[] objectTypes = {ObjectType.CERTIFICATE, ObjectType.SYMMETRIC_KEY, ObjectType.PUBLIC_KEY,
             ObjectType.PRIVATE_KEY, ObjectType.SPLIT_KEY, ObjectType.SECRET_DATA, ObjectType.OPAQUE_OBJECT,
             ObjectType.PGP_KEY, ObjectType.CERTIFICATE_REQUEST};
@@ -2027,30 +2043,11 @@ public final class Operations {
         Item constraints = Item.structure(Tag.CONSTRAINTS,
             Item.structure(Tag.CONSTRAINT, Item.structure(Tag.OBJECT_TYPES, types)));
 
-        setConstraints(s, "Set Constraints", constraints);
-        Item set = null;
-        Fail first = null;
-        try {
-            set = getConstraints(s);
-        } catch (Fail f) {
-            first = f;
-        }
-        // Whatever happened, the server must not keep the constraints.
-        try {
-            clearConstraints(s);
-        } catch (Fail f) {
-            if (first == null) {
-                first = f;
-            }
-        }
-        if (first != null) {
-            // The first of the two failures is the one that counts.
-            throw first;
-        }
-        Item got = set;
+        Item got = s.keeping(Settings.CONSTRAINTS, () -> {
+            setConstraints(s, constraints);
+            return getConstraints(s);
+        });
         Session.ensure(constraints.equals(got), () -> "Get Constraints returned " + maybeLine(got));
-        Item none = getConstraints(s);
-        Session.ensure(noConstraints(none), () -> "after clearing, Get Constraints returned " + maybeLine(none));
     }
 
     private static void getNoConstraints(Session s) throws Fail {
@@ -2066,9 +2063,8 @@ public final class Operations {
         Item defaults = Item.structure(Tag.DEFAULTS_INFORMATION, Item.structure(Tag.OBJECT_DEFAULTS,
             Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY),
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))));
-        s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults));
-        // Back to the server's own.
-        s.go("Set Defaults (none)", new SetDefaultsRequest());
+        s.keeping(Settings.DEFAULTS,
+            () -> s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults)));
     }
 
     private static void sessions(Session s) {
@@ -2083,16 +2079,17 @@ public final class Operations {
         s.check(OP, "Delegated Login", "rights over one operation", "Delegated Login (Rights: Operations [Get])",
             Operations::delegatedLogin);
 
-        s.check(OP, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-            "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (none, or else "
-                + "empty); Get Constraints",
-            Operations::setConstraintsAndClear);
+        s.checkIf(OP, "Set Constraints", "a constraint every object of this suite satisfies, then those of before",
+            "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
+                + "(those of before, none or else empty); Get Constraints",
+            OF_THE_SERVER, Operations::setConstraintsAndBack);
         s.check(OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
             Operations::getNoConstraints);
 
-        s.check(OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (none)",
-            Operations::setDefaultLength);
+        s.checkIf(OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
+            OF_THE_SERVER, Operations::setDefaultLength);
     }
 
     // ---- Operations the server is expected to refuse
@@ -2115,14 +2112,6 @@ public final class Operations {
             // If the server agreed, the connection is now the other way round.
             s.reconnect();
         }
-    }
-
-    private static void reProvision(Session s) throws Fail {
-        byte[] der = Local.certificateRequest(Local.rsa(), "kmipkit-interop-client");
-        Item certificateRequest = Item.structure(Tag.CERTIFICATE_REQUEST,
-            Item.enumeration(Tag.CERTIFICATE_REQUEST_TYPE, CertificateRequestType.PKCS_10),
-            Item.bytes(Tag.CERTIFICATE_REQUEST_VALUE, der));
-        s.go("Re-Provision", new ReProvisionRequest().certificateRequest(certificateRequest));
     }
 
     /** A request about an asynchronous request nobody made. */
@@ -2195,7 +2184,8 @@ public final class Operations {
             x -> x.go("PKCS#11", new Pkcs11Request().function(io.github.kmipkit.spec.Pkcs11Function.C_INITIALIZE).inputParameters(new byte[] {1})));
         s.check(OP, "Interop", "Begin", "Interop (Begin, an identifier)", x -> x.go("Interop",
             new InteropRequest().interopFunction(InteropFunction.BEGIN).interopIdentifier("kmipkit-interop")));
-        s.check(OP, "Re-Provision", "with a certificate request", "Re-Provision (Certificate Request: PKCS#10)",
-            Operations::reProvision);
+        // Never sent, whatever the options: the server that does it makes invalid
+        // the credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+        s.notRun(OP, "Re-Provision", "never sent", "nothing", "it would make the credential of this run invalid");
     }
 }

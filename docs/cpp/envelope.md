@@ -7,11 +7,7 @@ what each setting costs, are in [envelope.md](../envelope.md); the bytes,
 in [the format](../envelope/format.md). This page is the C++ of it.
 
 It is synchronous only. The example is
-[`envelope.cpp`](../../bindings/cpp/examples/envelope.cpp). Its functions
-are looked up in the C library when they are called: with a `kmipkit_c`
-older than 1.1.0, or linked statically, the program still loads, and they throw
-`LibraryError`. `rewrap_files` needs `kmipkit_c` 1.2.0 or later, and
-`reuse_data_key_bytes`, `clear_data_keys` and `BlindIndex` 1.3.0 or later.
+[`envelope.cpp`](../../bindings/cpp/examples/envelope.cpp).
 
 ## Sealing and opening bytes
 
@@ -90,6 +86,7 @@ Each returns the envelope, and waits for the calls running.
 | `accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
+| `suite(number)` | How it encrypts what it seals, 1 or 2 ([the two suites](../envelope.md#the-two-suites)). It reads both. From 1.5.0 on, in the C library too. | 1. |
 | `reuse_data_key(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`. | Off. |
 | `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`. | Off. |
@@ -97,7 +94,8 @@ Each returns the envelope, and waits for the calls running.
 The numbers of the table are constants: `Envelope::default_segment_size`, `min_segment_size` and `max_segment_size` (the default size
 of a segment and its two ends), `default_reuse_bytes`, `max_reuse_messages` and `max_reuse_bytes`.
 A time in something smaller has to be rounded up, with `std::chrono::ceil`: zero is off.
-`envelope.key()` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
+`envelope.key()` is the identifier of the KMS key it seals with,
+an `Id`. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)
@@ -145,7 +143,9 @@ document).
 `seal_file` and `open_file` take two paths. The target is written to a
 new file beside it and renamed only at the end; when opening, that file
 can be read only by its owner (on Unix), and a failure removes it and
-leaves the target as it was.
+leaves the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ```cpp
 const kmipkit::Envelope envelope{key};

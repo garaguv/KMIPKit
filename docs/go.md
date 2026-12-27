@@ -7,7 +7,7 @@ server create, store, hand out and use keys, certificates and secrets,
 without knowing how the protocol is written.
 
 ```go
-func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byte) ([]byte, error) {
+func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byte) (*kmipkit.EncryptResponse, error) {
 	client, err := kmipkit.Connect(options)
 	if err != nil {
 		return nil, err
@@ -22,11 +22,12 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 	if _, err := client.Activate(ctx, kmipkit.NewActivateRequest(created.UniqueIdentifier)); err != nil {
 		return nil, err
 	}
-	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(created.UniqueIdentifier, data))
-	if err != nil {
-		return nil, err
-	}
-	return encrypted.Data, nil
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+	gcm := kmipkit.CryptographicParameters{
+		BlockCipherMode: kmipkit.BlockCipherModeGCM, TagLength: &tagLength, RandomIV: &randomIV,
+	}.Item()
+	// The ciphertext, and the IV and the tag that decrypting it needs.
+	return client.Encrypt(ctx, kmipkit.NewEncryptRequest(created.UniqueIdentifier, data, kmipkit.WithParameters(gcm)))
 }
 ```
 
@@ -41,7 +42,7 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 | **Systems** | 64-bit. The tests run on Linux x86-64 (also with `-race`), macOS arm64 and Windows x86-64, with Go 1.24 and the newest Go, on every change ([where it is tested](go/install.md#where-it-is-tested)). |
 | **Brings in** | No Go module: the package imports the standard library and nothing else. One native library, which, built from source, links to the system's OpenSSL; the C release's archives for macOS and Windows have OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](go/install.md#what-cgo-costs)). A cryptography library: the server computes, but for the data that an [envelope](go/envelope.md) seals and the fingerprints of a [blind index](go/envelope.md#a-blind-index), which are made in the program. A KMIP server. |
-| **State** | Version 1.4.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.4.0`, fetched by `go get` ([installing](go/install.md#installing)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](../bindings/go/CHANGELOG.md); a program needs a `kmipkit_c` of the ABI it was built for ([releases](releases.md)). Tested against three real servers so far ([what was tested](interop.md)). See [stability](go/stability.md). |
+| **State** | Version 1.5.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.0`, fetched by `go get` ([installing](go/install.md#installing)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](../bindings/go/CHANGELOG.md); a program needs a `kmipkit_c` of the ABI it was built for ([releases](releases.md)). Tested against three real servers so far ([what was tested](interop.md)). See [stability](go/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Python](python.md), [Node.js](node.md).
@@ -56,14 +57,10 @@ and a C compiler installed (on Linux, OpenSSL 3 too):
 
 ```bash
 cd your-module
-go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.4.0)"
+go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.5.0)"
 go run .
 ```
-
-That is the path from 1.0.0 on, in the imports too. Version 0.4.0 and the
-older ones have `github.com/NeverWe1come/KMIPKit/bindings/go`
-([why](go/install.md#the-package-with-go-get)).
 
 The archives are for Linux (x86-64, arm64), macOS (arm64, x86-64) and
 Windows (x86-64); the library can also be built from source with cargo

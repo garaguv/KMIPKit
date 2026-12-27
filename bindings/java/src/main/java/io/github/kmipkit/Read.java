@@ -6,6 +6,7 @@ import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
+import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -178,6 +179,11 @@ final class Read {
             items.add(Item.read(array.getAtIndex(ADDRESS, index)));
         }
         return Collections.unmodifiableList(items);
+    }
+
+    static List<MessageExtension> messageExtensions(MemorySegment structure, long offset) {
+        List<Item> items = items(structure, offset);
+        return items == null ? null : items.stream().map(MessageExtension::of).toList();
     }
 
     /** The addresses of a list of structures; none if it has no array. */

@@ -56,8 +56,7 @@ pair = client.create_key_pair(
     CryptographicAlgorithm.EC,
     256,
     common_attributes=Attributes(curve.to_item()),
-    private_key_attributes=Attributes().add_name("orders-signing-private"),
-    public_key_attributes=Attributes().add_name("orders-signing-public"),
+    name=("orders-signing-private", "orders-signing-public"),
     usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
 )
 

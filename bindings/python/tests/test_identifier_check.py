@@ -46,7 +46,7 @@ def other(servers: Servers, **changes: object) -> Options:
         certificate_file=servers.certificate,
         key_file=servers.key,
         timeout_ms=10_000,
-        versions=(Version.V2_1,),
+        version=Version.V2_1,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
@@ -115,18 +115,18 @@ def test_a_batch(servers: Servers) -> None:
     with Client(other(servers)) as client:
         key = create_key(client)
         # The answer about another object is the error of its request.
-        batch = Batch()
+        batch = client.batch()
         got = batch.get(unique_identifier=key)
         results = client.send_batch(batch)
         assert isinstance(results.error(got), InvalidResponse)
         with pytest.raises(InvalidResponse, match=f"`{key}-other`"):
             results.get(got)
-        batch = Batch(identifier_check=OFF)
+        batch = Batch(client, identifier_check=OFF)
         got = batch.get(unique_identifier=key)
         assert client.send_batch(batch).get(got).unique_identifier == f"{key}-other"
         # A batch's own setting comes before the connection's.
         client.set_settings(Settings(identifier_check=OFF))
-        batch = Batch()
+        batch = client.batch()
         batch.set_settings(Settings(identifier_check=MATCH))
         got = batch.get(unique_identifier=key)
         assert isinstance(client.send_batch(batch).error(got), InvalidResponse)
@@ -166,7 +166,7 @@ def test_a_value_that_is_not_a_number_is_refused(servers: Servers) -> None:
         with pytest.raises(ValueError, match=r"Call\.identifier_check"):
             client.discover_versions(call=Call(identifier_check=-1))
         with pytest.raises(ValueError, match=r"Batch\.identifier_check"):
-            batch = Batch(identifier_check=2**32)
+            batch = Batch(client, identifier_check=2**32)
             batch.discover_versions()
             client.send_batch(batch)
         with pytest.raises(ValueError, match=r"Settings\.identifier_check"):

@@ -35,7 +35,8 @@ arguments do not say. They are the same in every language.
 | `create_aes_key(length)` | *Create* | as `create_symmetric_key`, with the algorithm *AES* |
 | `create_key_pair(algorithm, length)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys) |
 | `register(object)` | *Register* | *Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*) |
-| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes: both keys get it, though KMIP has a name be of one object only, and Utimaco ESKM 8.54.9 holds to it ([`NOT_UNIQUE`](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). Give each key its own in the *Private Key Attributes* and *Public Key Attributes*. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
+| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
+| `.name(private, public)` | *Create Key Pair* | a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |
 | `.usage(private, public)` | *Create Key Pair* | a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.attribute(tag)` | *Get Attributes* | an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](#a-tag-or-an-attribute-reference)) |
@@ -45,6 +46,10 @@ arguments do not say. They are the same in every language.
 Every other shortcut copies its arguments into the fields of the same
 meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of
 *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*).
+
+No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request
+needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too
+(§4.16). Some servers assume both, and others refuse the request.
 
 ## Shortcuts in each language
 
@@ -59,10 +64,7 @@ the Rust client and says which the bindings have.
 
 A batch is the same thing everywhere: requests added one by one, each
 giving a receipt; one message; each result asked for with its receipt.
-Rust, Java, C# and C++ start it from the client, which it then belongs to; Python, Go
-and Node.js make it on its own and give it to whatever sends it (a client, a
-pool, an asynchronous pool), since it holds only requests; C starts it from
-the client, as Rust does.
+It starts from the client, or the asynchronous pool, that sends it.
 
 | Language | Start | Add | Send | A result |
 |---|---|---|---|---|
@@ -70,9 +72,9 @@ the client, as Rust does.
 | Java | `client.batch()` | `batch.add(call.request())` | `batch.send()` | `results.get(receipt)` |
 | C# | `client.Batch()` | `batch.Add(call.Request)` | `batch.Send()` | `results.Get(receipt)` |
 | C++ | `client.batch()` | `batch.add(request)`, or `batch.add_<operation>(request)` | `batch.send()` | `results.get(receipt)` |
-| Python | `Batch()` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
-| Go | `kmipkit.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
-| Node.js | `new Batch()` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
+| Python | `client.batch()` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
+| Go | `client.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
+| Node.js | `client.batch()` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
 | C | `kmip_batch_new(client)` | `kmip_batch_add_<operation>(batch, &request, &receipt, &error)` | `kmip_batch_send(batch, &results, &error)` | `kmip_batch_get_<operation>(results, receipt, &response, &error)` |
 
 Each guide's batches page has the whole of it:
@@ -102,9 +104,18 @@ KMIP. It sends, each in a message of its own:
    reason or the name of its code (`Superseded`);
 3. *Destroy*, whose response it returns.
 
+> [!WARNING]
+> **The object is destroyed, and that cannot be undone**: what only that key opens is lost.
+
 An object whose state the server does not give is destroyed without
 revoking it. The first request that fails ends the call with its error,
 and what was done stays done.
+
+The identifier is the one the server gave, as it gave it: a server of KMIP
+3.0 may name its objects by a *Reference*, and take nothing else back. The
+*ID Placeholder* and a place in a batch are refused, and nothing is sent:
+each request goes in a message of its own, and there is no earlier one that
+they could name.
 
 | Language | Retire | The state already known |
 |---|---|---|
@@ -115,7 +126,7 @@ and what was done stays done.
 | Python | `client.retire(id, reason.to_item())` | `state=State.ACTIVE` |
 | Go | `client.Retire(ctx, kmipkit.TextID(id), reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
 | Node.js | `await client.retire(id, revocationReason(code))` | `State.ACTIVE` as the third argument |
-| C | `kmip_retire(client, id, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
+| C | `kmip_retire(client, &(kmip_id){.text = id}, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
 
 The reason is a *Revocation Reason*: `RevocationReason::new(code)` in
 Rust; in the bindings an item of that structure, as each makes one: Java
@@ -155,26 +166,24 @@ shortcuts.
 
 Rust's `delete_attribute(id, ...)` and `.attribute(...)` of
 `get_attributes` take an `impl Into<AttributeReference>`, and every binding
-takes the same two forms:
+takes the same three forms:
 
 - **a tag**: the *Attribute Reference* to the attribute of that tag, a
   standard one (*State*) or one with a tag of a vendor;
-- **an *Attribute Reference* item**, sent as it is: what names a vendor's
-  attribute by its *Vendor Identification* and *Attribute Name*, a
-  structure (Rust's `AttributeReference::Vendor`).
+- **the name of a vendor attribute**, its *Vendor Identification* and its
+  *Attribute Name* ([vendors.md](vendors.md#vendor-attributes-by-vendor-and-name));
+- **an *Attribute Reference* item**, sent as it is.
 
-| Language | A tag | An *Attribute Reference* item |
-|---|---|---|
-| Java | `deleteAttribute(id, Tag.STATE)`, `.attribute(Tag.STATE)`: an `int` | `deleteAttribute(id, item)`, `.attribute(item)`: an `Item` |
-| C# | `DeleteAttribute(id, Tag.State)`, `.WithAttribute(Tag.State)`: a `uint` | `DeleteAttribute(id, item)`, `.WithAttribute(item)`: an `Item` |
-| C++ | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)`: a `Tag` | `delete_attribute(id, item)`, `.attribute(item)`: an `Item` |
-| Python | `delete_attribute(id, Tag.STATE)`, `attribute_references=[Tag.STATE]`: an `int` | `delete_attribute(id, item)`, `attribute_references=[item]`: an `Item` |
-| Go | `NewDeleteAttributeRequest(id, kmipkit.TagState)`, `WithAttributeReference(kmipkit.TagState)`: a `Tag` | the same with an `*Item`; both take a `kmipkit.AttributeReference` |
-| Node.js | `deleteAttribute(id, Tag.STATE)`, `attributeReferences: [Tag.STATE]`: a number | `deleteAttribute(id, item)`, `attributeReferences: [item]`: an `Item` |
-| C | `kmip_item_attribute_reference(KMIP_TAG_STATE)` | any item, built with `kmip_item_structure` |
-
-[vendors.md](vendors.md#vendor-attributes-by-vendor-and-name) has
-the structure; each binding's vendors page shows it in its language.
+| Language | A tag | The name of a vendor attribute | An item |
+|---|---|---|---|
+| Rust | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)` | `("example", "tier")` | `AttributeReference` |
+| C | `kmip_item_attribute_reference(KMIP_TAG_STATE)` | `kmip_item_vendor_attribute_reference("example", "tier")` | built with `kmip_item_structure` |
+| Java | `deleteAttribute(id, Tag.STATE)`, `.attribute(Tag.STATE)` | `VendorAttributeName.of("example", "tier")` | `Item` |
+| C# | `DeleteAttribute(id, Tag.State)`, `.WithAttribute(Tag.State)` | `("example", "tier")` | `Item` |
+| C++ | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)` | `{"example", "tier"}` | `Item` |
+| Python | `delete_attribute(id, Tag.STATE)`, `attribute_references=[Tag.STATE]` | `("example", "tier")` | `Item` |
+| Go | `NewDeleteAttributeRequest(id, kmipkit.TagState)`, `WithAttributeReference(kmipkit.TagState)` | `kmipkit.VendorAttributeName{...}` | `*Item` |
+| Node.js | `deleteAttribute(id, Tag.STATE)`, `attributeReferences: [Tag.STATE]` | `['example', 'tier']` | `Item` |
 
 ## Where the shortcuts are tested
 

@@ -129,11 +129,21 @@ func LoadProfileText(text string) error {
 // Source is where a store reads its policies. A store takes it: it is used once.
 type Source struct {
 	owned[*C.kmip_agility_source]
+	// connect has the function that gives its connections; the store that
+	// takes the source has it then.
+	connect *slot
 }
 
 func newSource(pointer *C.kmip_agility_source) *Source {
-	s := &Source{}
-	own(s, &s.owned, pointer, func(q *C.kmip_agility_source) { C.kmip_agility_source_free(q) })
+	return newAsking(pointer, &slot{})
+}
+
+func newAsking(pointer *C.kmip_agility_source, connect *slot) *Source {
+	s := &Source{connect: connect}
+	own(s, &s.owned, pointer, func(q *C.kmip_agility_source) {
+		C.kmip_agility_source_free(q)
+		connect.forget()
+	})
 	return s
 }
 
@@ -158,6 +168,53 @@ func SourceFolder(path string) (*Source, error) {
 func SourceKMIP(connection Connection, names []string) (*Source, error) {
 	var texts cstrings
 	defer texts.free()
+	var out *C.kmip_agility_source
+	if err := connection.withC(&texts, func(c *C.kmip_agility_connection) (err error) {
+		out, err = sourceKMIP(c, names)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	return newSource(out), nil
+}
+
+// SourceKMIPFunc is SourceKMIP, connecting each time as connect says then: for a
+// password, a certificate in memory or a host that changes while the store
+// lives (docs/go/agility.md).
+//
+// The store calls it for each connection it opens, on the goroutine that opens
+// it: the program's (Refresh, the first Guard) or one of the library's, maybe
+// two at once. If it fails or panics, the store does not connect, and says why
+// with the text of the error, also in the logs: it must have no password. The
+// store waits for it, also to close: give a limit to what it waits for. Inside
+// it, Refresh, Guard, CheckWith and Close of its store are an *Error of
+// StatusInvalidArgument. From 1.5.0 on.
+func SourceKMIPFunc(connect func() (Connection, error), names []string) (*Source, error) {
+	return sourceAsking(connect, func(c *C.kmip_agility_connection) (*C.kmip_agility_source, error) {
+		return sourceKMIP(c, names)
+	})
+}
+
+// sourceAsking is the source that source makes with a connection that asks connect.
+func sourceAsking(
+	connect func() (Connection, error),
+	source func(*C.kmip_agility_connection) (*C.kmip_agility_source, error),
+) (*Source, error) {
+	c, handle, err := asking(connect)
+	if err != nil {
+		return nil, err
+	}
+	out, err := source(&c)
+	if err != nil {
+		handle.Delete()
+		return nil, err
+	}
+	return newAsking(out, &slot{handles: []cgo.Handle{handle}}), nil
+}
+
+func sourceKMIP(c *C.kmip_agility_connection, names []string) (*C.kmip_agility_source, error) {
+	var texts cstrings
+	defer texts.free()
 	list := make([]*C.char, len(names))
 	for index, name := range names {
 		list[index] = texts.text(name)
@@ -168,14 +225,10 @@ func SourceKMIP(connection Connection, names []string) (*Source, error) {
 	array, free := pointers(list)
 	defer free()
 	var out *C.kmip_agility_source
-	if err := connection.withC(&texts, func(c *C.kmip_agility_connection) error {
-		return call(func(e **C.kmip_agility_error) C.kmip_status {
-			return C.kmip_agility_source_kmip(c, array, C.size_t(len(names)), &out, e)
-		})
-	}); err != nil {
-		return nil, err
-	}
-	return newSource(out), nil
+	err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmip_agility_source_kmip(c, array, C.size_t(len(names)), &out, e)
+	})
+	return out, err
 }
 
 // SourceCentral is the policies a central server gives this program's
@@ -184,14 +237,27 @@ func SourceCentral(connection Connection) (*Source, error) {
 	var texts cstrings
 	defer texts.free()
 	var out *C.kmip_agility_source
-	if err := connection.withC(&texts, func(c *C.kmip_agility_connection) error {
-		return call(func(e **C.kmip_agility_error) C.kmip_status {
-			return C.kmip_agility_source_central(c, &out, e)
-		})
+	if err := connection.withC(&texts, func(c *C.kmip_agility_connection) (err error) {
+		out, err = sourceCentral(c)
+		return err
 	}); err != nil {
 		return nil, err
 	}
 	return newSource(out), nil
+}
+
+// SourceCentralFunc is SourceCentral, connecting each time as connect says
+// then, as in SourceKMIPFunc. From 1.5.0 on.
+func SourceCentralFunc(connect func() (Connection, error)) (*Source, error) {
+	return sourceAsking(connect, sourceCentral)
+}
+
+func sourceCentral(c *C.kmip_agility_connection) (*C.kmip_agility_source, error) {
+	var out *C.kmip_agility_source
+	err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmip_agility_source_central(c, &out, e)
+	})
+	return out, err
 }
 
 // Close frees a source that was not given to a store.
@@ -278,6 +344,7 @@ type Stored struct {
 type Store struct {
 	owned[*C.kmip_agility_store]
 	listener *slot
+	checks   *slots
 }
 
 // NewStore is a store of source, which it takes, even if this fails; options
@@ -331,13 +398,16 @@ func NewStore(source *Source, options *StoreOptions) (*Store, error) {
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
 		return C.kmip_agility_store_new(given, &c, &out, e)
 	}); err != nil {
+		source.connect.forget()
 		return nil, err
 	}
-	listener := &slot{}
-	s := &Store{listener: listener}
+	listener, connect, checks := &slot{}, source.connect, &slots{}
+	s := &Store{listener: listener, checks: checks}
 	own(s, &s.owned, out, func(q *C.kmip_agility_store) {
 		C.kmip_agility_store_free(q)
 		listener.forget()
+		connect.forget()
+		checks.forget()
 	})
 	return s, nil
 }
@@ -408,8 +478,8 @@ func (s *Store) Refresh() ([]Change, error) {
 // that read the policy (the store's, the one that calls Refresh or the
 // first Guard, or the connection to a central server); nil stops it, and
 // once that returns it is called no more. A panic of it is logged. It may
-// use its store (a refresh tells its changes on the same goroutine), but
-// not change any listener, its own or another's, nor close the store: that is an *Error of
+// use its store (a refresh tells its changes on the same goroutine) and close
+// it, but not change any listener, its own or another's: that is an *Error of
 // StatusInvalidArgument.
 func (s *Store) OnChange(listener func(Change)) error {
 	pointer, err := s.get()
@@ -430,6 +500,18 @@ func (s *Store) OnChange(listener func(Change)) error {
 
 // Close stops it and frees it, once the calls in progress on it end; its
 // listener is called no more. Its guards keep the policies they have. From
-// inside its listener it is an *Error of StatusInvalidArgument, and the
-// store stays open.
-func (s *Store) Close() error { return s.closeListened(s.OnChange(nil)) }
+// inside a listener, its own too, it waits for nothing, from 1.5.0 on: the last
+// call in progress frees it. From inside a function that gives a connection, it
+// is an *Error of StatusInvalidArgument, and the store stays open.
+func (s *Store) Close() error {
+	if C.kmipkit_agility_go_connecting() != 0 {
+		return argument("a function that gives a connection cannot close a store")
+	}
+	if s.OnChange(nil) != nil {
+		// Closed already, or this is inside a listener.
+		s.leave()
+		return nil
+	}
+	s.close()
+	return nil
+}

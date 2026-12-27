@@ -14,6 +14,8 @@ kmipkit key byok KEY-ID --cloud aws --wrapping-key WrappingPublicKey.bin --out E
 The same in a program: [Rust](rust/byok.md), [C](c/byok.md), [Java](java/byok.md),
 [C#](csharp/byok.md), [C++](cpp/byok.md), [Python](python/byok.md), [Go](go/byok.md),
 [Node.js](node/byok.md).
+If the key must not leave your KMS at all, AWS KMS can call it there instead:
+[an external key store](aws-external-key-store.md).
 KMIPKit calls no cloud: the commands before and after are [below](#aws-kms).
 
 > **The import itself has not been tried in any cloud.** The project has no account in
@@ -131,6 +133,9 @@ key. After importing a symmetric key, make it the primary version with
    by the AES key.
 5. *Revoke* and *Destroy* of what was made, **also after an error**.
 
+A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the
+identifier as the server gave it, which every language takes from 1.5.0 on.
+
 Your key is not changed. The other two are named `kmipkit-byok-` and a random number, so that they
 can be found if the program is killed halfway.
 
@@ -158,7 +163,7 @@ PQCToday, it is read from what it answered there:
 
 | | What to do |
 |---|---|
-| **The KMS does not wrap with an RSA public key.** The error says so. There is no fallback, because every other way has the key, or one that opens it, in clear in this program. | Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys (AWS XKS, Google EKM), where the key does not leave the KMS. |
+| **The KMS does not wrap with an RSA public key.** The error says so. There is no fallback, because every other way has the key, or one that opens it, in clear in this program. | Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys ([AWS XKS](aws-external-key-store.md), Google EKM), where the key does not leave the KMS. |
 | **The key is not *Extractable*.** | Make a new key that is, and use it for the cloud. |
 | ML-DSA and ML-KEM keys. AWS and Azure import none; Google does it in another way (HPKE). | Google's own procedure. |
 | Google and P-521; Azure and HMAC or Ed25519; AWS and AES of 128 bits. | The cloud does not import them, whoever wraps them. |

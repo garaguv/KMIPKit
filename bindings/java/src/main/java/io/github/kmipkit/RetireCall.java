@@ -56,15 +56,15 @@ public final class RetireCall<T> {
     /** What sends it: the {@link Client} or the {@link AsyncPool} that started it. */
     @FunctionalInterface
     interface Sender<T> {
-        T send(String id, Item reason, int state);
+        T send(Id id, Item reason, int state);
     }
 
     private final Sender<T> sender;
-    private final String id;
+    private final Id id;
     private final Item reason;
     private int state;
 
-    RetireCall(Sender<T> sender, String id, Item reason) {
+    RetireCall(Sender<T> sender, Id id, Item reason) {
         this.sender = Objects.requireNonNull(sender, "sender");
         this.id = Objects.requireNonNull(id, "id");
         this.reason = Objects.requireNonNull(reason, "reason");

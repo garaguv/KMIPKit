@@ -24,6 +24,9 @@ CryptographicParameters pss() {
     CryptographicParameters parameters{};
     parameters.padding_method = spec::PaddingMethod::PSS;
     parameters.hashing_algorithm = spec::HashingAlgorithm::SHA256;
+    parameters.salt_length = 32; // that of the digest
+    parameters.mask_generator = spec::MaskGenerator::MGF1;
+    parameters.mask_generator_hashing_algorithm = spec::HashingAlgorithm::SHA256;
     parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::RSA;
     return parameters;
 }

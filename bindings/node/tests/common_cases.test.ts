@@ -1,0 +1,511 @@
+// The common tests: one for each case of tests/common/cases.txt, under the same name in every
+// language (docs/testing.md#the-common-tests). Those that were here before are in the other files.
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { inspect } from 'node:util';
+import { test } from 'node:test';
+
+import * as k from '../src/index.ts';
+import { rows, unhex } from './cases.ts';
+import './server.ts'; // names the library
+
+const { Client, Item, Operation, Tag, Version } = k;
+
+/** A client over a transport of the program that answers as `handler` says, and keeps the messages. */
+async function inMemory(
+  options: { hook?: k.RequestHook; trace?: k.Trace; version?: k.Version } = {},
+) {
+  const sent: k.Item[] = [];
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent.push(Item.decode(request));
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const client = await Client.over(transport, options.version ?? Version.V2_1);
+  if (options.hook) await client.setRequestHook(options.hook);
+  if (options.trace) await client.setTrace(options.trace);
+  return { client, sent };
+}
+
+/** The Unique Identifier of each request of a message. */
+const identifiers = (message: k.Item) =>
+  message
+    .children(Tag.BATCH_ITEM)
+    .map((each) => each.child(Tag.REQUEST_PAYLOAD)!.child(Tag.UNIQUE_IDENTIFIER)?.value);
+
+const query = () => new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+
+// Items, structures and requests.
+
+test('common_item_written_and_read', () => {
+  const make: Record<string, (value: string) => k.Item> = {
+    integer: (value) => Item.integer(Tag.COMMENT, Number(value)),
+    long: (value) => Item.longInteger(Tag.COMMENT, BigInt(value)),
+    big: (value) => Item.bigInteger(Tag.COMMENT, unhex(value)),
+    enumeration: (value) => Item.enumeration(Tag.COMMENT, Number(value)),
+    boolean: (value) => Item.boolean(Tag.COMMENT, value === 'true'),
+    text: (value) => Item.text(Tag.COMMENT, unhex(value).toString()),
+    bytes: (value) => Item.bytes(Tag.COMMENT, unhex(value)),
+    date: (value) => Item.dateTime(Tag.COMMENT, BigInt(value)),
+    interval: (value) => Item.interval(Tag.COMMENT, Number(value)),
+    'date-micros': (value) => Item.dateTimeExtended(Tag.COMMENT, BigInt(value)),
+    identifier: (value) => Item.identifier(Tag.COMMENT, unhex(value).toString()),
+    reference: (value) => Item.reference(Tag.COMMENT, unhex(value).toString()),
+    'name-reference': (value) => Item.nameReference(Tag.COMMENT, unhex(value).toString()),
+  };
+  for (const [type, value, written] of rows('item_written_and_read')) {
+    assert.equal(make[type!]!(value!).encode().toString('hex'), written, value);
+    const read = Item.decode(unhex(written!));
+    const is = read.value;
+    const said =
+      typeof is === 'string'
+        ? Buffer.from(is).toString('hex')
+        : is instanceof Uint8Array
+          ? Buffer.from(is).toString('hex')
+          : String(is);
+    assert.equal(said || '-', value, written);
+    assert.equal(read.encode().toString('hex'), written);
+  }
+});
+
+test('common_item_read_within_limits', () => {
+  for (const [data, maxMessageSize, maxDepth, said] of rows('item_read_within_limits')) {
+    const limits = { maxMessageSize: Number(maxMessageSize), maxDepth: Number(maxDepth) };
+    const read = () => Item.decode(unhex(data!), k.Encoding.TTLV, undefined, limits);
+    if (said === 'read') read();
+    else assert.throws(read, new RegExp(said!.replaceAll('_', ' ')));
+  }
+});
+
+test('common_item_text_that_is_no_text', async () => {
+  assert.throws(() => Item.text(Tag.COMMENT, 'a\ud800').encode(), RangeError);
+  const { client, sent } = await inMemory();
+  await assert.rejects(client.destroy('a\ud800'), RangeError);
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_structure_missing_or_unexpected', () => {
+  for (const [data, tag, what] of rows('structure_missing_or_unexpected')) {
+    assert.throws(
+      () => k.types.name.fromItem(Item.decode(unhex(data!))),
+      (error) => {
+        assert.ok(error instanceof k.KmipError);
+        const { missing, unexpected } = error.values!;
+        assert.equal(error.values!.tag, parseInt(tag!, 16));
+        assert.deepEqual([missing, unexpected], [what === 'missing', what === 'unexpected']);
+        return true;
+      },
+    );
+  }
+});
+
+test('common_vendor_attribute_by_its_name', async () => {
+  const name = ['example', 'tier'] as const;
+  const make: Record<string, (value: string) => k.VendorAttributeValue> = {
+    text: (value) => unhex(value).toString(),
+    integer: Number,
+    boolean: (value) => value === 'true',
+    date: (value) => new Date(Number(value) * 1000),
+    bytes: unhex,
+    long: (value) => Item.longInteger(Tag.ATTRIBUTE_VALUE, BigInt(value)),
+  };
+  const written: Record<string, string> = {};
+  const hex = (item: k.Item) => item.encode().toString('hex');
+  for (const [kind, value, digits] of rows('vendor_attribute_by_its_name')) {
+    written[kind!] = digits!;
+    if (kind === 'reference') continue;
+    const given = make[kind!]!(value!);
+    const list = new k.Attributes()
+      .addVendorAttribute(['other', 'tier'], 'x')
+      .addVendorAttribute(name, given);
+    assert.equal(hex(list.at(1)!), digits);
+    assert.equal(hex(Item.vendorAttribute(name, given)), digits);
+    assert.ok(digits!.endsWith(hex(list.vendorAttribute(name)!)), digits);
+    assert.equal(list.vendorAttribute(['example', 'other']), null);
+  }
+  const { client, sent } = await inMemory();
+  await assert.rejects(
+    client.createSymmetricKey(k.CryptographicAlgorithm.AES, 256, {
+      attributes: new k.Attributes().addVendorAttribute(name, 365),
+    }),
+  );
+  await assert.rejects(client.getAttributes('key', { attributeReferences: [name] }));
+  await assert.rejects(client.deleteAttribute('key', name));
+  assert.equal(sent.length, 3);
+  assert.ok(hex(sent[0]!).includes(written['integer']!));
+  assert.ok(hex(sent[1]!).includes(written['reference']!));
+  assert.ok(hex(sent[2]!).includes(written['reference']!));
+  assert.throws(() => Item.vendorAttribute(name, Item.integer(Tag.COMMENT, 1)), RangeError);
+  await client.close();
+});
+
+test('common_message_extensions', async () => {
+  const written = new Map(rows('message_extensions').map(([kind, data]) => [kind!, data!]));
+  const gold = {
+    vendorIdentification: 'example',
+    criticalityIndicator: false,
+    vendorExtension: [Item.text(0x540001, 'gold')],
+  };
+  const seven = {
+    vendorIdentification: 'acme',
+    criticalityIndicator: true,
+    vendorExtension: [Item.integer(0x540002, 7)],
+  };
+  for (const kind of ['read', 'critical']) {
+    const sent: string[] = [];
+    const transport: k.Transport = {
+      exchange(request) {
+        sent.push(Buffer.from(request).toString('hex'));
+        return Promise.resolve(unhex(written.get(kind)!));
+      },
+    };
+    const client = await Client.over(transport, Version.V2_1);
+    const destroy = () => new k.DestroyRequest({ uniqueIdentifier: 'key' });
+    const answer = client.send(destroy(), { messageExtensions: [gold, seven] });
+    if (kind === 'read') {
+      const [read, ...others] = (await answer).messageExtensions;
+      assert.equal(others.length, 0);
+      const hex = (each: k.types.MessageExtension) =>
+        k.types.messageExtension.toItem(each).encode().toString('hex');
+      assert.equal(hex(read!), hex(gold));
+    } else {
+      await assert.rejects(answer, k.KmipError);
+    }
+    const batch = client.batch();
+    batch.add(destroy());
+    batch.messageExtensions(batch.add(destroy()), [gold, seven]);
+    // The answer has one item: only what was sent matters.
+    await client.sendBatch(batch).catch(() => undefined);
+    assert.equal(sent.length, 2);
+    const request = written.get('request')!;
+    for (const message of sent) {
+      assert.equal(message.indexOf(request), message.length - request.length);
+    }
+    await client.close();
+  }
+});
+
+test('common_vendor_of_the_program', () => {
+  const path = resolve(import.meta.dirname, '../../../vendors/example.yaml');
+  const acme = k.loadVendor(path);
+  assert.equal(acme, 'Acme KMS');
+  assert.ok(k.vendorProducts().includes(acme));
+  const names = { vendors: [acme], vendorNames: true };
+  for (const [data, word] of rows('vendor_of_the_program')) {
+    const json = Item.decode(unhex(data!)).encode(k.Encoding.JSON, names);
+    assert.ok(json.includes(word!));
+    assert.equal(Item.decode(json, k.Encoding.JSON, names).encode().toString('hex'), data);
+  }
+  const text = readFileSync(path, 'utf8');
+  assert.equal(k.loadVendorText(text), acme);
+  assert.throws(
+    () => k.loadVendorText(text.replace('Rack Position', 'Rack Place')),
+    (error) => error instanceof k.InvalidArgument && error.message.includes('something else'),
+  );
+});
+
+test('common_request_with_an_empty_identifier', async () => {
+  const { client, sent } = await inMemory();
+  const batch = client.batch();
+  batch.add(new k.DestroyRequest({ uniqueIdentifier: '' }));
+  batch.add(new k.DestroyRequest({}));
+  await client.sendBatch(batch);
+  assert.deepEqual(identifiers(sent[0]!), ['', undefined]);
+  await client.close();
+});
+
+test('common_request_with_an_empty_text', async () => {
+  const { client, sent } = await inMemory();
+  for (const call of [{ clientCorrelationValue: '' }, {}]) {
+    await assert.rejects(client.destroy('a-key', { call }), k.KmipServerError);
+  }
+  const values = sent.map(
+    (each) => each.child(Tag.REQUEST_HEADER)!.child(Tag.CLIENT_CORRELATION_VALUE)?.value,
+  );
+  assert.deepEqual(values, ['', undefined]);
+  await client.close();
+});
+
+test('common_request_with_limits_of_zero', async () => {
+  const { client, sent } = await inMemory();
+  for (const call of [{ headerFields: { maximumResponseSize: 0 } }, { exchangeTimeoutMs: 0 }]) {
+    await assert.rejects(client.destroy('a-key', { call }), RangeError);
+  }
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_request_of_re_provision', async () => {
+  const { client, sent } = await inMemory();
+  const certificate = k.certificate(k.CertificateType.X_509, Buffer.from('der'));
+  await assert.rejects(client.reProvision({ certificate }), k.KmipServerError);
+  assert.equal(sent[0]!.find(Tag.OPERATION)?.value, Operation.RE_PROVISION);
+  assert.ok(sent[0]!.find(Tag.CERTIFICATE)?.equals(certificate));
+  await client.close();
+});
+
+test('common_helpers_take_a_reference', async () => {
+  const wrappingKey = unhex(rows('helpers_take_a_reference')[0]![0]!);
+  const key = k.Id.reference('k1');
+  const envelope = new k.Envelope(key);
+  assert.equal(envelope.key, key);
+  const one = Buffer.from([1]);
+  for (const helper of [
+    (client: k.Client) => client.retire(key, k.revocationReason(k.RevocationReasonCode.SUPERSEDED)),
+    (client: k.Client) => k.byok.wrap(client, key, k.Cloud.AWS, wrappingKey),
+    (client: k.Client) => k.JwsKey.read(client, key),
+    (client: k.Client) => envelope.seal(client, one, one),
+  ]) {
+    const { client, sent } = await inMemory({ version: Version.V3_0 });
+    await assert.rejects(helper(client), k.KmipServerError);
+    const named = sent[0]!.find(Tag.UNIQUE_IDENTIFIER)!;
+    assert.ok(named.equals(Item.reference(Tag.UNIQUE_IDENTIFIER, 'k1')), String(named));
+    await client.close();
+  }
+});
+
+test('common_attribute_reference_of_a_tag', () => {
+  const bytes = unhex(rows('attribute_reference_of_a_tag')[0]![0]!);
+  assert.deepEqual(Item.attributeReference(Tag.STATE).encode(), bytes);
+  const tier = Item.attributeReference(['example', 'tier']);
+  assert.equal(tier.child(Tag.ATTRIBUTE_NAME)?.value, 'tier');
+  assert.throws(() => Item.attributeReference(0x12), RangeError);
+  assert.throws(() => Item.attributeReference(null as never), TypeError);
+});
+
+test('common_structure_with_a_zero', () => {
+  for (const length of [0, undefined]) {
+    const block = k.types.keyBlock.toItem({
+      keyFormatType: k.KeyFormatType.RAW,
+      keyMaterial: Buffer.from('k'),
+      cryptographicLength: length,
+    });
+    assert.equal(block.child(Tag.CRYPTOGRAPHIC_LENGTH)?.value, length);
+    assert.equal(k.types.keyBlock.fromItem(block).cryptographicLength, length ?? null);
+    const domain = k.types.cryptographicDomainParameters.toItem({ qlength: length });
+    assert.equal(domain.child(Tag.QLENGTH)?.value, length);
+    assert.equal(k.types.cryptographicDomainParameters.fromItem(domain).qlength, length ?? null);
+  }
+});
+
+test('common_request_with_a_zero_in_a_text', async () => {
+  const { client, sent } = await inMemory();
+  await assert.rejects(client.destroy('a\0b'), RangeError);
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_secrets_are_not_shown', async () => {
+  const secret = Buffer.from('hunter2');
+  const fields = { username: 'ana', password: 'hunter2' };
+  const password = k.types.credentialUsernameAndPassword.toItem(fields);
+  const object = k.secretData(k.SecretDataType.PASSWORD, {
+    keyFormatType: k.KeyFormatType.OPAQUE,
+    keyMaterial: secret,
+  });
+  const request = new k.RegisterRequest({
+    objectType: k.ObjectType.SECRET_DATA,
+    object,
+  });
+  const { client } = await inMemory();
+  await client.addCredential(password);
+  const texts = [await client.previewRequest(request), String(password), String(object)];
+  for (const value of [password, object, request, client]) {
+    texts.push(inspect(value, { depth: 9 }), JSON.stringify(value) ?? '');
+  }
+  const shown = ['hunter2', secret.toString('hex'), secret.toString('base64').slice(0, 9)];
+  shown.push([...secret].join(','), [...secret].join(', '));
+  for (const text of texts) {
+    for (const each of shown) assert.ok(!text.toLowerCase().includes(each.toLowerCase()), text);
+  }
+  await client.close();
+});
+
+// Functions of the program.
+
+test('common_hook_that_throws', async () => {
+  const { client, sent } = await inMemory({
+    hook: () => {
+      throw new Error('the hook fails');
+    },
+  });
+  await assert.rejects(client.destroy('a-key'), k.Refused);
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_trace_that_throws', async () => {
+  const { client, sent } = await inMemory({
+    trace: () => {
+      throw new Error('the trace fails');
+    },
+  });
+  await client.discoverVersions();
+  assert.equal(sent.length, 1);
+  await client.close();
+});
+
+test('common_transport_that_throws', async () => {
+  const gone: k.Transport = {
+    exchange() {
+      throw new Error('the tunnel is gone');
+    },
+  };
+  const client = await Client.over(gone, Version.V2_1);
+  await assert.rejects(client.discoverVersions(), (error) => {
+    assert.ok(error instanceof k.ConnectionFailure, String(error));
+    assert.match(inspect(error), /the tunnel is gone/);
+    return true;
+  });
+  await client.close();
+});
+
+test('common_retry_without_a_wait', async () => {
+  let retries = 0;
+  const started = Date.now();
+  const options = {
+    host: '127.0.0.1',
+    port: 1,
+    connectRetry: { attempts: 3, delayMs: 60_000, maxDelayMs: 0 },
+    trace: (event: k.Event) => void (retries += event.kind === k.EventKind.RETRYING ? 1 : 0),
+  };
+  await assert.rejects(Client.connect(options), k.ConnectionFailure);
+  assert.equal(retries, 3);
+  assert.ok(Date.now() - started < 30_000);
+});
+
+test('common_tls_suite_that_openssl_does_not_have', async () => {
+  const good = 'TLS_AES_256_GCM_SHA384';
+  await assert.rejects(
+    k.checkTls({ host: 'h', cipherSuites: `${good}:TLS_AES_256_GCM_SHA348` }),
+    (error) =>
+      error instanceof k.ConfigurationError &&
+      error.values?.setting === 'cipher_suites' &&
+      error.message.includes('TLS_AES_256_GCM_SHA348'),
+  );
+  await k.checkTls({ host: 'h', cipherSuites: good });
+});
+
+test('common_nobody_listens', async () => {
+  await assert.rejects(
+    Client.connect({ host: '127.0.0.1', port: 1 }),
+    (error) => error instanceof k.ConnectionFailure && error.nothingWasSent,
+  );
+});
+
+// Batches.
+
+test('common_batch_answer_that_cannot_be_read', async () => {
+  const operation = (type: number) =>
+    Buffer.from([0x42, 0, 0x5c, type, 0, 0, 0, 4, 0, 0, 0, Operation.DISCOVER_VERSIONS]);
+  const transport: k.Transport = {
+    async exchange(request) {
+      const { response } = await k.respond({}, request);
+      // Each Operation of the answer of Query comes after the two of the batch items.
+      operation(2).copy(response, response.indexOf(operation(5)));
+      return response;
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  const batch = client.batch();
+  const [asked, versions] = [batch.add(query()), batch.discoverVersions()];
+  const results = await client.sendBatch(batch);
+  assert.throws(() => results.get(asked), k.InvalidResponse);
+  assert.ok(results.payload(asked).child(Tag.OPERATION));
+  results.get(versions);
+  await client.close();
+});
+
+test('common_batch_with_the_request_as_it_was_added', async () => {
+  const { client, sent } = await inMemory();
+  const batch = client.batch();
+  const request = new k.DestroyRequest({ uniqueIdentifier: 'first' });
+  batch.add(request);
+  request.uniqueIdentifier = 'second';
+  batch.add(request);
+  await client.sendBatch(batch);
+  assert.deepEqual(identifiers(sent[0]!), ['first', 'second']);
+  await client.close();
+});
+
+test('common_batch_with_the_receipt_of_another', async () => {
+  const { client } = await inMemory();
+  const [one, other] = [client.batch(), client.batch()];
+  const receipt = one.discoverVersions();
+  other.discoverVersions();
+  await client.sendBatch(one);
+  const results = await client.sendBatch(other);
+  assert.throws(() => results.get(receipt), RangeError);
+  await client.close();
+});
+
+test('common_batch_is_sent_once', async () => {
+  const { client, sent } = await inMemory();
+  const batch = client.batch();
+  batch.discoverVersions();
+  await client.sendBatch(batch);
+  await assert.rejects(client.sendBatch(batch), k.InvalidRequest);
+  assert.equal(sent.length, 1);
+  await client.close();
+});
+
+test('common_batch_that_is_empty', async () => {
+  const { client, sent } = await inMemory();
+  await assert.rejects(client.sendBatch(client.batch()));
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+// Pools.
+
+const nobody = { host: '127.0.0.1', port: 1, version: Version.V2_1 };
+
+test('common_pool_of_size_zero', async () => {
+  await assert.rejects(k.Pool.connect(nobody, 0), k.InvalidArgument);
+  await assert.rejects(k.AsyncPool.connect(nobody, 0), k.InvalidArgument);
+});
+
+test('common_pool_checks_without_a_connection', async () => {
+  const pool = await k.Pool.connect(nobody, 1);
+  const request = new k.GetRequest({ uniqueIdentifier: 'a-key' });
+  await pool.validateRequest(request);
+  assert.match(await pool.previewRequest(request), /a-key/);
+  assert.deepEqual([pool.inUse, pool.idle], [0, 0]);
+  await pool.close();
+});
+
+test('common_async_pool_says_its_version', async () => {
+  let asked = 0;
+  const transport: k.Transport = {
+    exchange: () => Promise.reject(new Error(`asked ${String((asked += 1))}`)),
+  };
+  const pool = await k.AsyncPool.over(transport, Version.V2_0);
+  assert.equal(pool.version, Version.V2_0);
+  assert.equal(asked, 0);
+  await pool.close();
+});
+
+// The envelope.
+
+test('common_envelope_time_that_is_negative', async () => {
+  const envelope = new k.Envelope('a-key');
+  for (const ms of [-1000, -0.5]) {
+    await assert.rejects(envelope.reuseDataKey(1, ms), RangeError);
+    await assert.rejects(envelope.cacheDataKeys(1, ms), RangeError);
+  }
+  await envelope.close();
+});
+
+test('common_envelope_limits', async () => {
+  for (const [name, value] of rows('envelope_limits')) {
+    const limit = (k.Envelope as unknown as Record<string, number>)[name!.toUpperCase()];
+    assert.equal(String(limit), value, name);
+  }
+  const envelope = new k.Envelope('a-key');
+  assert.equal(envelope.key, 'a-key');
+  await envelope.close();
+});

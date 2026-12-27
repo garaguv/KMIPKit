@@ -10,6 +10,64 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- A policy store takes a function that gives its connection: `Source.kmip`,
+  `Source.central` and `Store.check_with` take a callable that returns a `Connection` or
+  an `Options`, besides one of them. The store calls it for each connection it opens, so
+  a password, a certificate in memory or a host can change while the store lives. It
+  needs `kmipkit_agility_c` 1.5.0.
+- The check of a policy against a server knows what Cosmian KMS 5.31.0 makes: what it did
+  with 5.30.0, and ML-KEM-512, ML-KEM-1024, ML-DSA-44 and ML-DSA-87. Of the PQCToday KMIP
+  server it knows the pairs of Ed25519, Ed448, X448, ML-KEM, ML-DSA and SLH-DSA too.
+
+### Changed
+
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
+  earlier one when it loads it. The wheel brings its own; a library of your own has to be
+  of the same release or newer.
+- Breaking: an identifier of a result is an `Id.reference`, and not a `str`, if a server of
+  KMIP 3.0 names its keys with a *Reference*: in `Created`, `Rotated`, `InventoryKey`,
+  `InventoryCertificate`, `Unfinished`, and what `Guard.key` and `key_async` return. Before,
+  such a server made `create_key` fail with the key made, and the other results did not
+  say that it was one. With any other server they are a `str`, as before. The requests and
+  `renew_certificate` take what is given; the type is `str | Id`.
+- `Encrypted.of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so
+  in `reference`: it refused it.
+- Breaking: a task of asyncio that is cancelled in what makes no key nor certificate
+  (`key_async`, `inventory_async`, `certificates_async`, `reencrypt_async`,
+  `sign_dual_async`, `verify_dual_async`) ends at once, and the request under way is
+  abandoned. Before, its answer was waited for. A program has nothing to write.
+- Breaking: the own listener of a store may close it. Nothing is waited for there,
+  and the last call in progress frees it. Before, it failed with an `AgilityError`
+  of `INVALID_ARGUMENT`. A program that counted on that error has to ask for it itself.
+- Breaking: `Guard(policy, mode)` and `store.guard(mode)` ask for the mode, as in the
+  other languages: whether a policy is enforced or only reported is said where it is
+  put in force. Before, they enforced without it: write `Mode.ENFORCE`.
+- Breaking: `CentralServer.status` gives the JSON of the `status.json` as a text, and
+  `CentralStatus.of(text)`, which is new, reads it and the text of a `status.json`, as
+  in Java, C# and C++: `policies`, `clients`, `problems` and `has_trouble`. Before, it
+  gave a `dict`: `status["policies"][0]["serial"]` is now
+  `CentralStatus.of(central.status()).policies[0].serial`.
+- Breaking: `status_has_trouble` is gone: write `CentralStatus.of(text).has_trouble`.
+- Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their `NotImplementedError`:
+  the package needs ABI 2, which no earlier library has. A program that caught it takes that out.
+
+### Fixed
+
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -208,7 +266,8 @@ library.
   `Policy.check`, `Store.check_with` and `CentralServer.check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.2.0

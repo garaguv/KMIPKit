@@ -25,6 +25,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  * @param rawXml the response message as it arrived, if it was XML; null otherwise
  * @param extensions the fields with a vendor's tag
  * @param unreadAttributes the attributes the library could not read (see {@code unreadableAttributes})
+ * @param messageExtensions the Message Extensions of the answer that are not critical
  */
 @SuppressWarnings("unused")
 public record CheckResponse(
@@ -36,7 +37,8 @@ public record CheckResponse(
         byte[] rawJson,
         byte[] rawXml,
         List<Item> extensions,
-        List<Item> unreadAttributes) implements Response {
+        List<Item> unreadAttributes,
+        List<io.github.kmipkit.types.MessageExtension> messageExtensions) implements Response {
 
     /** The layout of {@code kmip_check_response}. */
     static final StructLayout LAYOUT = Layouts.struct("kmip_check_response",
@@ -50,7 +52,8 @@ public record CheckResponse(
         Structs.KMIP_BYTES.withName("raw_json"),
         Structs.KMIP_BYTES.withName("raw_xml"),
         Structs.KMIP_ITEM_LIST.withName("extensions"),
-        Structs.KMIP_ITEM_LIST.withName("unread_attributes"));
+        Structs.KMIP_ITEM_LIST.withName("unread_attributes"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     private static final long UNIQUE_IDENTIFIER = Layouts.offset(LAYOUT, "unique_identifier");
     private static final long USAGE_LIMITS_COUNT = Layouts.offset(LAYOUT, "usage_limits_count");
@@ -62,25 +65,30 @@ public record CheckResponse(
     private static final long RAW_XML = Layouts.offset(LAYOUT, "raw_xml");
     private static final long EXTENSIONS = Layouts.offset(LAYOUT, "extensions");
     private static final long UNREAD_ATTRIBUTES = Layouts.offset(LAYOUT, "unread_attributes");
+    private static final long MESSAGE_EXTENSIONS = Layouts.offset(LAYOUT, "message_extensions");
 
     /**
      * Makes the lists it is given its own: none can be changed afterwards.
-     * {@code extensions} and {@code unreadAttributes} are empty when absent.
+     * {@code extensions}, {@code unreadAttributes} and {@code messageExtensions} are empty when absent.
      */
     public CheckResponse {
         extensions = Show.list(extensions);
         unreadAttributes = Show.list(unreadAttributes);
+        messageExtensions = Show.list(messageExtensions);
     }
 
     /**
      * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
      *
      * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
      * @return the response the server would have given at once
-     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
      */
-    public static CheckResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.CHECK, LAYOUT, CheckResponse::read);
+    public static CheckResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.CHECK, version, LAYOUT, CheckResponse::read);
     }
 
     /** Reads the C structure the library filled. */
@@ -94,7 +102,8 @@ public record CheckResponse(
             Read.bytes(structure, RAW_JSON),
             Read.bytes(structure, RAW_XML),
             Read.items(structure, EXTENSIONS),
-            Read.items(structure, UNREAD_ATTRIBUTES));
+            Read.items(structure, UNREAD_ATTRIBUTES),
+            Read.messageExtensions(structure, MESSAGE_EXTENSIONS));
     }
 
     /**
@@ -116,7 +125,7 @@ public record CheckResponse(
      * @return a new response
      */
     public CheckResponse withUniqueIdentifier(Id value) {
-        return new CheckResponse(value, usageLimitsCount, cryptographicUsageMask, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new CheckResponse(value, usageLimitsCount, cryptographicUsageMask, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -126,7 +135,7 @@ public record CheckResponse(
      * @return a new response
      */
     public CheckResponse withUsageLimitsCount(Long value) {
-        return new CheckResponse(uniqueIdentifier, value, cryptographicUsageMask, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new CheckResponse(uniqueIdentifier, value, cryptographicUsageMask, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -136,7 +145,7 @@ public record CheckResponse(
      * @return a new response
      */
     public CheckResponse withCryptographicUsageMask(Integer value) {
-        return new CheckResponse(uniqueIdentifier, usageLimitsCount, value, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new CheckResponse(uniqueIdentifier, usageLimitsCount, value, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     /**
@@ -146,7 +155,7 @@ public record CheckResponse(
      * @return a new response
      */
     public CheckResponse withLeaseTime(Integer value) {
-        return new CheckResponse(uniqueIdentifier, usageLimitsCount, cryptographicUsageMask, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new CheckResponse(uniqueIdentifier, usageLimitsCount, cryptographicUsageMask, value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override
@@ -160,12 +169,13 @@ public record CheckResponse(
             && Show.same(rawJson, that.rawJson)
             && Show.same(rawXml, that.rawXml)
             && Show.same(extensions, that.extensions)
-            && Show.same(unreadAttributes, that.unreadAttributes);
+            && Show.same(unreadAttributes, that.unreadAttributes)
+            && Show.same(messageExtensions, that.messageExtensions);
     }
 
     @Override
     public int hashCode() {
-        return Show.hash(uniqueIdentifier, usageLimitsCount, cryptographicUsageMask, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return Show.hash(uniqueIdentifier, usageLimitsCount, cryptographicUsageMask, leaseTime, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override

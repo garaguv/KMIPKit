@@ -366,7 +366,7 @@ These need no connection at all:
 
 ```go
 func withoutAServer() {
-	fmt.Println(kmipkit.LibraryVersion())          // the native library linked: 1.4.0
+	fmt.Println(kmipkit.LibraryVersion())          // the native library linked: 1.5.0
 	fmt.Println(kmipkit.TagCryptographicLength)     // Cryptographic Length
 	fmt.Println(kmipkit.StatePreActive)             // Pre-Active
 	name, _ := kmipkit.ValueName(kmipkit.TagState, 2) // the same from numbers: Active
@@ -377,10 +377,29 @@ func withoutAServer() {
 
 `kmipkit.LibraryVersion()` is the first thing to print in a start-up log
 line or a bug report: it says which native library the program was linked
-with, and `kmipkit.ABIVersion()` its binary interface (`1`) ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
+with, and `kmipkit.ABIVersion()` its binary interface (`2`) ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
 `kmipkit.LibraryPath()` (from 1.3.0 on) is the file it was loaded from, `""`
 when it is linked into the program.
 `kmipkit.OpenSSLVersion()` (from 1.1.0 on) returns which OpenSSL that library
 runs with, to know whether an advisory of OpenSSL concerns the program
-([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)), and an error:
-a library older than 1.1.0, or linked statically, does not say it.
+([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `kmipkit.FIPSState()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module. It returns a
+`FIPSDetails`.
+
+```go
+func sayWhichModule() {
+	state := kmipkit.FIPSState()
+	fmt.Println("FIPS module in use:", state.InUse, state.OpenSSLVersion)
+	if state.ProviderLoaded {
+		fmt.Println(state.ProviderName, state.ProviderVersion) // OpenSSL FIPS Provider 3.5.9
+	}
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

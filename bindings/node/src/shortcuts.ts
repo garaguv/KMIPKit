@@ -9,7 +9,8 @@
 
 import { Attributes } from './attributes.ts';
 import { Tag } from './constants.ts';
-import { Item, tagOf } from './item.ts';
+import { Item } from './item.ts';
+import type { VendorAttributeName } from './item.ts';
 import { lib } from './native.ts';
 import { kindOf, list } from './values.ts';
 
@@ -39,14 +40,12 @@ export function attributes(
 }
 
 /** The identifier a shortcut was given. Without one a server takes the object an earlier request of the
- * batch left: that has to be asked for, and the next MAJOR refuses the rest. `instead` is what the call
- * may give in its place. */
+ * batch left: that has to be asked for. `instead` is what the call may give in its place. */
 export function given<T>(identifier: T, instead?: unknown): T {
   if (identifier == null && instead == null) {
-    deprecated(
-      'KMIPKIT_DEP0001',
-      'null as the identifier is deprecated, and the next major version refuses it: ' +
-        'for the object of an earlier request of the batch, write Id.placeholder()',
+    throw new TypeError(
+      `the identifier is ${String(identifier)}: for the object of an earlier request of the batch, ` +
+        'write Id.placeholder()',
     );
   }
   return identifier;
@@ -56,18 +55,28 @@ export function given<T>(identifier: T, instead?: unknown): T {
  * of a longer operation. */
 export function givenData<T>(data: T, ...instead: readonly unknown[]): T {
   if (data == null && instead.every((other) => other == null)) {
-    deprecated(
-      'KMIPKIT_DEP0002',
-      'null as the data is deprecated, and the next major version refuses it: ' +
-        'for none, write an empty Uint8Array; null is for a call with a digest or with a part of ' +
-        'a longer operation (finalIndicator)',
+    throw new TypeError(
+      `the data is ${String(data)}: for none, write an empty Uint8Array; null is for a call with ` +
+        'a digest or with a part of a longer operation (finalIndicator)',
     );
   }
   return data;
 }
 
-function deprecated(code: string, what: string): void {
-  process.emitWarning(what, { type: 'DeprecationWarning', code });
+/** The name of one key of a pair (0: the private key, 1: the public key) from
+ * `name: [private, public]`. */
+export function nameOf(
+  name: readonly [string, string] | null | undefined,
+  key: 0 | 1,
+): string | null {
+  if (name == null) return null;
+  if (!Array.isArray(name) || name.length !== 2) {
+    throw new TypeError(
+      'a key pair is two objects, and in KMIP a name is of one only: give [private, public], ' +
+        `not ${kindOf(name)}: name: ['signing', 'verifying']`,
+    );
+  }
+  return name[key];
 }
 
 /** The usage mask of one key of a pair (0: the private key, 1: the public key) from
@@ -104,23 +113,25 @@ export function objectType(
 }
 
 /** An *Attribute Reference*: `attribute` itself if it is an item, or, if it is a tag (`Tag.STATE`),
- * the reference to the attribute of that tag, a standard one or a vendor's. */
-export function reference(attribute: Item | number | null | undefined): Item | null | undefined {
+ * the reference to the attribute of that tag, a standard one or a vendor's. The name of a vendor
+ * attribute, `['example', 'tier']`, is the reference to that one. */
+export function reference(
+  attribute: Item | number | VendorAttributeName | null | undefined,
+): Item | null | undefined {
   if (attribute == null || attribute instanceof Item) return attribute;
-  const tag = tagOf(attribute);
-  const made = lib().kmip_item_attribute_reference(tag);
-  if (made === null) throw new RangeError(`0x${tag.toString(16)} is not a tag`);
-  return Item.own(made);
+  return Item.attributeReference(attribute);
 }
 
 /** The *Attribute Reference* of each of `given`, as `reference`. */
 export function references(
-  given: readonly (Item | number)[] | null | undefined,
+  given: readonly (Item | number | VendorAttributeName)[] | null | undefined,
 ): readonly Item[] | null | undefined {
   if (given == null) return given;
   return list(given, 'attributeReferences').map((each) => {
-    const made = reference(each as Item | number);
-    if (made == null) throw new TypeError('an attribute reference is an Item or a tag, not null');
+    const made = reference(each as Item | number | VendorAttributeName);
+    if (made == null) {
+      throw new TypeError('an attribute reference is an Item, a tag or a pair, not null');
+    }
     return made;
   });
 }

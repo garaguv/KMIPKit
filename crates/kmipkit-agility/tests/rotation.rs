@@ -172,6 +172,7 @@ fn a_name_gives_the_one_active_key_or_an_error() {
 
         // Two: neither is chosen, also when the server says there are two
         // and gives one.
+        shared.0.lock().unwrap().repeats_names = true;
         let second = active(&mut client, &shared, &guard, "dek", "k").unique_identifier;
         let why = refusal(guard.key(&mut client, "k"));
         assert!(
@@ -923,4 +924,21 @@ recipes:
     let why = refusal(rotate(&guard, &mut client, "signing"));
     assert!(why.contains("public key"), "{why}");
     assert!(!sent(&shared).contains(&Operation::ReKeyKeyPair));
+}
+
+/// The panic would lose the new key: it refuses the request, as any refusal of
+/// a hook, and the rotation says what it did not do.
+#[test]
+fn a_hook_that_panics_after_the_re_key_does_not_lose_the_new_key() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    let old = active(&mut client, &shared, &guard, "dek", "orders");
+    let hook = guard.hook();
+    client.set_request_hook(move |message| {
+        assert!(!sent(&shared).contains(&Operation::ReKey), "of the hook");
+        hook(message)
+    });
+    let options = RotateOptions::default();
+    let rotated = guard.rotate(&mut client, "dek", "orders", options).unwrap();
+    assert_ne!(rotated.created.unique_identifier, old.unique_identifier);
+    assert!(!rotated.problems.is_empty());
 }

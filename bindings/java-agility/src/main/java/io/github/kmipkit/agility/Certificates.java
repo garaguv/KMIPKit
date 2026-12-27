@@ -15,9 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * The certificates of a server: which end soon, and their renewal
- * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on, with
- * kmipkit_agility_c 1.2.0 or later: with an older one they throw
- * {@link UnsupportedOperationException}.
+ * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on.
  */
 public final class Certificates {
     /**
@@ -71,7 +69,6 @@ public final class Certificates {
     }
 
     private static CompletableFuture<CertificateInventory> list(Steps.Sender sender, Duration within, int pageSize) {
-        Native.requireCertificates();
         if (within.isNegative()) {
             throw new IllegalArgumentException("within is negative: " + within);
         }
@@ -132,6 +129,18 @@ public final class Certificates {
     }
 
     /**
+     * {@link #renew(Client, Id, RenewOptions)} for the same key, at once: of a certificate as {@link #list} named it.
+     * From 1.5.0 on.
+     *
+     * @param client the client
+     * @param certificate {@link Id#of} or {@link Id#reference}
+     * @return what was done
+     */
+    public static Renewed renew(Client client, Id certificate) {
+        return renew(client, certificate, new RenewOptions());
+    }
+
+    /**
      * {@link #renew(Client, String, RenewOptions)} over the connections of
      * {@code pool}: no thread waits. To cancel what it returns stops the
      * renewal as in {@link Guard#rotateAsync}.
@@ -159,16 +168,12 @@ public final class Certificates {
     }
 
     private static CompletableFuture<Renewed> renew(Steps.Sender sender, Id certificate, RenewOptions options) {
-        Native.requireCertificates();
         boolean reference = Native.isReference(certificate, "certificate");
         return Steps.start(sender, true, (arena, out) -> {
             MemorySegment renewal = arena.allocate(Native.RENEWAL);
             renewal.set(JAVA_LONG, 0, Native.RENEWAL.byteSize());
-            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "certificate"), Native.c(arena, certificate.text()));
-            Native.kind(renewal, Native.RENEWAL, "certificate_kind", reference);
-            Native.kind(renewal, Native.RENEWAL, "public_key_kind", options.reference());
-            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "public_key"),
-                Native.c(arena, options.publicKey()));
+            Native.id(arena, renewal, Native.RENEWAL, "certificate", certificate.text(), reference);
+            Native.id(arena, renewal, Native.RENEWAL, "public_key", options.publicKey(), options.reference());
             if (options.offset() != null) {
                 renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "offset"),
                     arena.allocateFrom(JAVA_INT, Guard.seconds(options.offset())));

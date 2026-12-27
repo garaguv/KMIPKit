@@ -101,7 +101,8 @@ final class Structs {
         JAVA_LONG.withName("profile_column"),
         ADDRESS.withName("profile_key"),
         JAVA_BOOLEAN.withName("missing"),
-        JAVA_BOOLEAN.withName("unexpected"));
+        JAVA_BOOLEAN.withName("unexpected"),
+        ADDRESS.withName("setting"));
 
     /**
      * A <em>Unique Identifier</em>: almost always the text a server gave
@@ -348,7 +349,12 @@ final class Structs {
         ADDRESS.withName("request_hook_user"),
         ADDRESS.withName("groups"),
         Structs.KMIP_ITEM_LIST.withName("credentials"),
-        ADDRESS.withName("header_fields"));
+        ADDRESS.withName("header_fields"),
+        ADDRESS.withName("signature_algorithms"),
+        ADDRESS.withName("crl_file"),
+        JAVA_INT.withName("version"),
+        Structs.KMIP_TEXT_LIST.withName("ca_files"),
+        Structs.KMIP_BYTES.withName("crl_pem"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -423,7 +429,10 @@ final class Structs {
         ADDRESS.withName("tls_group"),
         ADDRESS.withName("limit_next_exchange"),
         ADDRESS.withName("receive"),
-        ADDRESS.withName("reply"));
+        ADDRESS.withName("reply"),
+        ADDRESS.withName("tls_details"),
+        JAVA_LONG.withName("max_message_size"),
+        JAVA_LONG.withName("max_depth"));
 
     /**
      * One tag, or one enumeration value, that a vendor's product adds to KMIP.
@@ -464,7 +473,8 @@ final class Structs {
         JAVA_INT.withName("identifier_check"),
         JAVA_LONG.withName("exchange_timeout_ms"),
         ADDRESS.withName("client_correlation_value"),
-        ADDRESS.withName("header_fields"));
+        ADDRESS.withName("header_fields"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     /**
      * A way of the caller's own to carry the messages of an asynchronous pool
@@ -478,7 +488,9 @@ final class Structs {
         JAVA_INT.withName("encoding"),
         ADDRESS.withName("tls_version"),
         ADDRESS.withName("tls_cipher_suite"),
-        ADDRESS.withName("tls_group"));
+        ADDRESS.withName("tls_group"),
+        ADDRESS.withName("tls_details"),
+        ADDRESS.withName("limit_next_exchange"));
 
     /**
      * What to do with what a server sends. Each function returns 0 to accept
@@ -492,7 +504,7 @@ final class Structs {
         ADDRESS.withName("on_notify"),
         ADDRESS.withName("on_query"),
         ADDRESS.withName("on_message"),
-        ADDRESS.withName("on_message_extension"));
+        ADDRESS.withName("on_message_extensions"));
 
     /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.
@@ -522,7 +534,9 @@ final class Structs {
         ADDRESS.withName("cipher_list"),
         ADDRESS.withName("cipher_suites"),
         JAVA_INT.withName("minimum_tls_version"),
-        JAVA_LONG.withName("message_timeout_ms"));
+        JAVA_LONG.withName("message_timeout_ms"),
+        Structs.KMIP_TEXT_LIST.withName("ca_files"),
+        JAVA_BOOLEAN.withName("hand_over_unreadable"));
 
     /**
      * What sealed data says of itself, read without the KMS

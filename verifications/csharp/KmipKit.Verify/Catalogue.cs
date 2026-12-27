@@ -12,20 +12,140 @@ namespace KmipKit.Verify;
 /// object type, an attribute) or a way of using it worth telling apart (an
 /// algorithm with a mode, a key format).
 ///
-/// The rows a product adds to KMIP are here too: a server that does not
-/// have them refuses the check, and the report says so.
+/// What a product adds to KMIP is of the suite vendor, and of no other.
 ///
 /// The same tables and rows as verifications/rust/src/catalogue.rs: a claims
 /// file names them, and the reports are compared row by row.
 /// </summary>
 public static class Catalogue
 {
-    /// <summary>One table of the report.</summary>
-    public sealed record Table(Area Area, string Key, string Title, string Heading, IReadOnlyList<string> Entries)
+    /// <summary>One table of the report, with the suite it is of and its part.</summary>
+    public sealed record Table(Area Area, string Suite, string Part, string Key, string Title, string Heading,
+        IReadOnlyList<string> Entries)
     {
         /// <summary>Whether the table has this row.</summary>
         public bool HasRow(string row) => Entries.Contains(row, StringComparer.Ordinal);
     }
+
+    /// <summary>
+    /// One suite of --suite (docs/decisions/0082-the-verification-in-suites.md): what it
+    /// tries, what it needs of the server, the options that are only for it, and its
+    /// parts, each with what it tries.
+    /// </summary>
+    public sealed record Suite(string Key, string Tries, string Needs, IReadOnlyList<string> Options,
+        IReadOnlyList<(string Key, string Tries)> Parts);
+
+    /// <summary>Every suite, in the order of the report.</summary>
+    public static readonly IReadOnlyList<Suite> Suites = [
+        new Suite("kmip", "What KMIP defines, each thing tried by itself, in each version.",
+            "nothing but KMIP", ["server-settings"],
+            [
+                ("operations", "Each operation of KMIP."),
+                ("messages", "Batches, the Asynchronous Indicator, the fields of a header and Message Extensions."),
+                ("connection", "The versions of TLS, and IPv6."),
+                ("objects", "Each type of object, and each structure of the messages."),
+                ("formats", "The formats a key is registered in and read in."),
+                ("algorithms", "Each algorithm: making keys, encrypting, signing, MAC, hash, deriving and wrapping."),
+                ("attributes", "Each attribute: set, read and changed."),
+                ("versions", "What is of one version of KMIP."),
+                ("rotation", "What a server does by itself when a key or an algorithm changes."),
+            ]),
+        new Suite("post-quantum", "What resists a quantum computer. Its checks are of other suites: they run once, and count in both.",
+            "KMIP 3.0, for most of it", [],
+            [
+                ("keys", "Making ML-KEM, ML-DSA and SLH-DSA keys, and what the server says of them."),
+                ("formats", "Reading them, and registering them again, in their formats."),
+                ("kem", "Encapsulate and Decapsulate."),
+                ("signatures", "Signing and verifying."),
+                ("migration", "Two signatures of a document, one of them post-quantum."),
+                ("connection", "TLS with a post-quantum key exchange."),
+            ]),
+        new Suite("agility", "Crypto-agility: policies outside the program that say how keys are made.",
+            "Create, Create Key Pair, Get Attributes, Locate and Re-key", ["policy", "policy-signers", "issuer"],
+            [
+                ("policies", "Keys made by recipe, and requests that a rule refuses or fills in."),
+                ("rotate", "A new key in place of another, by its name."),
+                ("migrate", "A key of another algorithm, data encrypted again, and two signatures."),
+                ("inventory", "Every key with its policy, as CSV and as a CBOM."),
+                ("certificates", "The certificates that end soon, and having one issued again."),
+                ("store", "Policies in a folder or in the KMS, signed, and their new versions."),
+                ("central", "A central server of policies, which this program starts, and what it asks of the KMS."),
+            ]),
+        new Suite("data", "Data that the program encrypts with keys of its own, which a key of the KMS protects.",
+            "Encrypt and Decrypt in AES-GCM", ["file-size"],
+            [
+                ("envelope", "Envelope encryption of values, streams and files, and changing its key."),
+                ("field-encryption", "The encrypted columns of a database, without a database."),
+                ("blind-index", "Finding an encrypted value by a fingerprint."),
+                ("secrets", "A secret of a configuration, read from the KMS."),
+            ]),
+        new Suite("signing", "Signing with a key that does not leave the KMS.",
+            "Create Key Pair, Get and Sign", ["pkcs11-module"],
+            [
+                ("tokens", "JSON Web Tokens, and the public keys as a JWK Set."),
+                ("platform-keys", "A key of the KMS as a private key of the platform: certificates, decrypting and TLS."),
+            ]),
+        new Suite("transfer", "Taking keys to another place.",
+            "Get with a Key Wrapping Specification", ["cloud-key", "to-host", "to-port", "to-ca", "to-cert", "to-key", "to-profile"],
+            [
+                ("cloud", "A key wrapped as AWS, Azure and Google take it. No cloud is called."),
+                ("servers", "Keys moved to a second server, that of --to-host."),
+            ]),
+        new Suite("client", "What the library does between the program and the server.",
+            "Create, Get and Destroy", ["concurrency", "listen"],
+            [
+                ("pool", "A pool of connections, and closing it."),
+                ("async", "The asynchronous pool."),
+                ("cancel", "A request that is cancelled."),
+                ("batches", "Several requests in one message, each with its answer."),
+                ("retry", "What is sent again when a connection is lost."),
+                ("hooks", "A hook that sees each request, events and the log."),
+                ("errors", "What an error says."),
+                ("calls", "Requests the program writes or shows, and retiring an object."),
+                ("listener", "What the server sends to the program at --listen."),
+                ("profile", "Whether KMIPKit has a profile for the server."),
+            ]),
+        new Suite("vendor", "What a product adds to KMIP: the one that --vendor names, and no other.",
+            "to be that product", [],
+            [
+                ("cosmian", "Cosmian KMS: its algorithms, its attributes, its ways of wrapping a key and its own structures."),
+                ("cases", "Requests and right answers in files, without code. Only the program in Rust."),
+            ]),
+    ];
+
+    /// <summary>
+    /// The suites that only the program of Rust has: they measure the server, or one
+    /// program of KMIPKit, and not a library.
+    /// </summary>
+    public static readonly IReadOnlyList<string> OnlyRust = ["oasis", "security", "load", "tools"];
+
+    /// <summary>
+    /// The rows of the suite post-quantum, which are of other suites: the part, the key
+    /// of the table and the row.
+    /// </summary>
+    private static readonly string[] Views = [
+        "keys|key-pairs|ML-KEM-512",
+        "keys|key-pairs|ML-KEM-768",
+        "keys|key-pairs|ML-KEM-1024",
+        "keys|key-pairs|ML-DSA-44",
+        "keys|key-pairs|ML-DSA-65",
+        "keys|key-pairs|ML-DSA-87",
+        "keys|key-pairs|SLH-DSA-SHA2-128s",
+        "keys|attributes|NIST Security Category",
+        "keys|attributes|Quantum Safe",
+        "formats|key-formats|ML-KEM Private Key: Seed Private Key",
+        "formats|key-formats|ML-KEM Private Key: PKCS#8",
+        "formats|key-formats|ML-KEM Public Key: X.509",
+        "formats|key-formats|ML-DSA Private Key: Seed Private Key",
+        "formats|key-formats|ML-DSA Private Key: PKCS#8",
+        "formats|key-formats|ML-DSA Public Key: X.509",
+        "kem|operations|Encapsulate",
+        "kem|operations|Decapsulate",
+        "signatures|signatures|ML-DSA-65",
+        "signatures|signatures|SLH-DSA-SHA2-128s",
+        "migration|agility-migrate|Policy: two signatures, one of them post-quantum",
+        "connection|connection|TLS 1.3 with X25519MLKEM768",
+    ];
 
     private static readonly string[] OPERATION_ROWS = [
         "Activate",
@@ -96,8 +216,6 @@ public static class Catalogue
         "Validate",
     ];
 
-    private static readonly string[] CONNECTION_ROWS = ["TLS 1.2", "TLS 1.3", "TLS 1.3 with X25519MLKEM768", "IPv6"];
-
     private static readonly string[] MESSAGE_ROWS = [
         "Batch: several operations in one message",
         "Batch: ID Placeholder",
@@ -108,6 +226,15 @@ public static class Catalogue
         "Asynchronous Indicator: Optional",
         "Asynchronous Indicator: Mandatory",
         "Maximum Response Size",
+        "Client Correlation Value",
+        "Message Extension",
+    ];
+
+    private static readonly string[] CONNECTION_ROWS = [
+        "TLS 1.2",
+        "TLS 1.3",
+        "TLS 1.3 with X25519MLKEM768",
+        "IPv6",
     ];
 
     private static readonly string[] OBJECT_TYPE_ROWS = [
@@ -190,6 +317,11 @@ public static class Catalogue
         "Certificate Request: PKCS#10",
         "Private Key: PKCS#12",
         "ML-KEM Private Key: Seed Private Key",
+        "ML-KEM Private Key: PKCS#8",
+        "ML-KEM Public Key: X.509",
+        "ML-DSA Private Key: Seed Private Key",
+        "ML-DSA Private Key: PKCS#8",
+        "ML-DSA Public Key: X.509",
         "Key Compression Type: EC Public Key Type Uncompressed",
         "Key Compression Type: EC Public Key Type X9.62 Compressed Prime",
     ];
@@ -234,8 +366,12 @@ public static class Catalogue
         "Ed448",
         "DSA-2048",
         "DH-2048",
+        "ML-KEM-512",
         "ML-KEM-768",
+        "ML-KEM-1024",
+        "ML-DSA-44",
         "ML-DSA-65",
+        "ML-DSA-87",
         "SLH-DSA-SHA2-128s",
     ];
 
@@ -249,7 +385,6 @@ public static class Catalogue
         "AES-OFB",
         "AES-CCM",
         "AES-XTS",
-        "AES-GCM-SIV",
         "AES Key Wrap (RFC 3394) as a mode of Encrypt",
         "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
         "ChaCha20-Poly1305",
@@ -257,9 +392,6 @@ public static class Catalogue
         "3DES-CBC",
         "RSA-OAEP",
         "RSA PKCS#1 v1.5",
-        "RSA-OAEP with AES-128-GCM (hybrid)",
-        "ECIES (NIST curves)",
-        "Salsa sealed box (X25519)",
     ];
 
     private static readonly string[] SIGNATURE_ROWS = [
@@ -280,10 +412,7 @@ public static class Catalogue
         "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
         "Digested Data (ECDSA P-256, SHA-256)",
         "ML-DSA-65",
-        "JWS: RS256",
-        "JWS: PS256",
-        "JWS: ES256",
-        "JWS: EdDSA (Ed25519)",
+        "SLH-DSA-SHA2-128s",
     ];
 
     private static readonly string[] MAC_ROWS = [
@@ -298,7 +427,6 @@ public static class Catalogue
         "HMAC-SHA3-384",
         "HMAC-SHA3-512",
         "AES-CMAC",
-        "AES-GMAC",
     ];
 
     private static readonly string[] HASH_ROWS = [
@@ -339,12 +467,31 @@ public static class Catalogue
         "AES-GCM",
         "RSA-OAEP",
         "RSA PKCS#1 v1.5",
-        "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
         "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
-        "ECIES (NIST curves)",
-        "Salsa sealed box (X25519)",
         "Encoding Option: TTLV Encoding",
         "Wrapping Method: MAC/sign",
+    ];
+
+    private static readonly string[] VENDOR_COSMIAN_ROWS = [
+        "Certify: the subject in its Certificate Attributes",
+        "Vendor Attribute: requested_validity_days",
+        "Vendor Attribute: x509-extension",
+        "Import: a PKCS#12 with its password in the link",
+        "Vendor Attribute: tag",
+        "Opaque Data Type: Vendor",
+        "Recommended Curve: Curve Ed25519 and Curve Ed448",
+        "AES-GCM-SIV",
+        "AES-GMAC, the IV before the tag",
+        "RSA-OAEP with AES-128-GCM (hybrid)",
+        "ECIES (NIST curves)",
+        "Salsa sealed box (X25519)",
+        "Key wrapping: AES-GCM, the IV inside the wrapped key",
+        "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+    ];
+
+    private static readonly string[] VENDOR_CASES_ROWS = [
+        "Those of the product",
+        "Those of --vendor-cases",
     ];
 
     private static readonly string[] ATTRIBUTE_ROWS = [
@@ -373,6 +520,7 @@ public static class Catalogue
         "Description",
         "Destroy Date",
         "Digest",
+        "Digest: of the Key Material",
         "Digital Signature Algorithm",
         "Encrypt Counter",
         "Extractable",
@@ -432,7 +580,7 @@ public static class Catalogue
         "Unique Identifier: a Name Reference (3.0)",
     ];
 
-    private static readonly string[] AGILITY_ROWS = [
+    private static readonly string[] ROTATION_ROWS = [
         "Re-key: the Name moves to the new key",
         "Re-key: the old key still decrypts",
         "Re-key: a new Cryptographic Length",
@@ -450,6 +598,9 @@ public static class Catalogue
         "Application Specific Information: in the common attributes of Create Key Pair",
         "Application Specific Information: kept by Register",
         "Application Specific Information: Re-key gives it to the new key",
+    ];
+
+    private static readonly string[] POLICIES_ROWS = [
         "Policy: a key by recipe",
         "Policy: a key pair by recipe",
         "Policy: whether the server can make its keys",
@@ -457,42 +608,274 @@ public static class Catalogue
         "Policy: a field a rule fills in",
         "Policy: warn mode sends and reports",
         "Policy: the mark of the policies in a key",
-        "Policy: the inventory",
-        "Policy: a new version while the program runs",
+    ];
+
+    private static readonly string[] ROTATE_ROWS = [
         "Policy: a key rotated by its name",
         "Policy: a key pair rotated by its name",
         "Policy: a key that is not due is not rotated",
+        "Policy: a key rotated over the asynchronous pool",
+    ];
+
+    private static readonly string[] MIGRATE_ROWS = [
         "Policy: a key migrated to what the recipe says now",
         "Policy: data encrypted again inside the server",
         "Policy: data encrypted again through the program",
         "Policy: two signatures of a document",
+        "Policy: two signatures, one of them post-quantum",
+    ];
+
+    private static readonly string[] INVENTORY_ROWS = [
+        "Policy: the inventory",
+        "Inventory: without policies, with the certificates",
+    ];
+
+    private static readonly string[] CERTIFICATES_ROWS = [
+        "Certificates: the one that ends soon",
+        "Certificates: one issued again",
+        "Certificates: one of the authority of --issuer",
+    ];
+
+    private static readonly string[] STORE_ROWS = [
+        "Policy: a new version while the program runs",
+        "Store: a policy kept in the KMS, and its new version",
+        "Store: signed policies only",
+        "Store: the policies of --policy are signed",
+    ];
+
+    private static readonly string[] CENTRAL_ROWS = [
+        "Central: a policy and its new version reach the program",
+        "Central: what the KMS of a program can make",
+    ];
+
+    private static readonly string[] ENVELOPE_ROWS = [
         "Envelope: seal and open",
         "Envelope: a changed byte or another context is refused",
         "Envelope: rewrap to another key",
         "Envelope: rewrap of files, resumable",
-        "Certificates: the one that ends soon",
-        "Certificates: one issued again",
+        "Envelope: the two suites",
+        "Envelope: a data key used again",
+        "Envelope: streams read in pieces",
+        "Envelope: a writer that takes a part each time",
+        "Envelope: a writer that fails",
+        "Envelope: a reader that fails",
+        "Envelope: a large file",
+        "Envelope: the same file twice in a rewrap",
+        "Envelope: data keys forgotten in the middle of a stream",
+    ];
+
+    private static readonly string[] FIELDS_ROWS = [
+        "Columns: a value opens in its column and in no other",
+        "Columns: values moved to another KMS key",
+    ];
+
+    private static readonly string[] BLIND_INDEX_ROWS = [
+        "Blind index: a new key, opened twice",
+        "Blind index: its key moved to another KMS key",
+    ];
+
+    private static readonly string[] SECRETS_ROWS = [
+        "Secrets: one by its Name",
+        "Secrets: one by its identifier",
+        "Secrets: a revoked one is refused",
+    ];
+
+    private static readonly string[] TOKENS_ROWS = [
+        "JWS: RS256",
+        "JWS: PS256",
+        "JWS: ES256",
+        "JWS: EdDSA (Ed25519)",
+        "JWK Set: the old key and the new one after a change",
+    ];
+
+    private static readonly string[] PLATFORM_KEYS_ROWS = [
+        "Platform key: RSA, PKCS#1 v1.5 and PSS",
+        "Platform key: EC P-256",
+        "Platform key: Ed25519",
+        "Platform key: decrypts RSA-OAEP",
+        "Platform key: a certificate request",
+        "Platform key: a TLS server",
+    ];
+
+    private static readonly string[] CLOUD_ROWS = [
+        "Cloud: an AES key for AWS",
+        "Cloud: a private key for AWS",
+        "Cloud: a private key for Azure",
+        "Cloud: an AES key for Google",
+        "Cloud: a private key for Google",
+    ];
+
+    private static readonly string[] SERVERS_ROWS = [
+        "Transfer: a key, within the server",
+        "Transfer: a rehearsal writes nothing",
+        "Transfer: a key, a pair and a secret to another server",
+        "Transfer: a second run makes nothing again",
+        "Transfer: a key that goes wrapped",
+    ];
+
+    private static readonly string[] POOL_ROWS = [
+        "Pool: shared by threads",
+        "Pool: closed with a client lent",
+    ];
+
+    private static readonly string[] ASYNC_ROWS = [
+        "Asynchronous pool: many calls at once",
+        "Asynchronous pool: one client kept for several calls",
+    ];
+
+    private static readonly string[] CANCEL_ROWS = [
+        "Cancel: the pool goes on after it",
+    ];
+
+    private static readonly string[] BATCHES_ROWS = [
+        "Batch: each request has its answer",
+    ];
+
+    private static readonly string[] RETRY_ROWS = [
+        "Retry: a connection that was closed is opened again",
+        "Retry: a Get whose answer was lost is sent again",
+        "Retry: a Create that may have arrived is not sent again",
+    ];
+
+    private static readonly string[] HOOKS_ROWS = [
+        "Hook: refuses a request",
+        "Hook: fills a field",
+        "Telemetry: an event for each call",
+        "Log: no secret in it",
+    ];
+
+    private static readonly string[] ERRORS_ROWS = [
+        "Error: what the server refuses",
+        "Error: what was closed",
+    ];
+
+    private static readonly string[] CALLS_ROWS = [
+        "Call: what is shown is what is sent",
+        "Call: a message already encoded",
+        "Call: the answer as the server wrote it",
+        "Call: an object retired",
+    ];
+
+    private static readonly string[] LISTENER_ROWS = [
+        "Listener: a Notify or a Put of the server",
+    ];
+
+    private static readonly string[] PROFILE_ROWS = [
+        "Profile: the one that fits",
+        "Profile: a key with it",
     ];
 
     /// <summary>Every table, in the order of the report.</summary>
     public static readonly IReadOnlyList<Table> Tables = [
-        new Table(Area.Operation, "operations", "Operations by KMIP version", "Operation", OPERATION_ROWS),
-        new Table(Area.Message, "messages", "Messages: batches and the Asynchronous Indicator", "Feature", MESSAGE_ROWS),
-        new Table(Area.Connection, "connection", "Connection: TLS and the network", "Connection", CONNECTION_ROWS),
-        new Table(Area.ObjectType, "managed-objects", "Managed objects", "Managed object", OBJECT_TYPE_ROWS),
-        new Table(Area.BaseObject, "base-objects", "Base objects", "Base object", BASE_OBJECT_ROWS),
-        new Table(Area.TransparentKey, "transparent-keys", "Transparent key structures", "Structure", TRANSPARENT_KEY_ROWS),
-        new Table(Area.KeyFormat, "key-formats", "Key format types", "Object: Key Format Type", KEY_FORMAT_ROWS),
-        new Table(Area.KeyGeneration, "key-generation", "Algorithms: symmetric key generation (Create)", "Key", KEY_GENERATION_ROWS),
-        new Table(Area.KeyPair, "key-pairs", "Algorithms: key pairs (Create Key Pair)", "Key pair", KEY_PAIR_ROWS),
-        new Table(Area.Encryption, "encryption", "Algorithms and modes: Encrypt and Decrypt", "Algorithm", ENCRYPTION_ROWS),
-        new Table(Area.Signature, "signatures", "Algorithms: Sign and Signature Verify", "Algorithm", SIGNATURE_ROWS),
-        new Table(Area.Mac, "macs", "Algorithms: MAC and MAC Verify", "Algorithm", MAC_ROWS),
-        new Table(Area.Hash, "hashes", "Algorithms: Hash", "Algorithm", HASH_ROWS),
-        new Table(Area.Derivation, "derivations", "Algorithms: Derive Key", "Method", DERIVATION_ROWS),
-        new Table(Area.Wrapping, "wrapping", "Algorithms: key wrapping (Get, Export, Register, Import)", "Scheme", WRAPPING_ROWS),
-        new Table(Area.Attribute, "attributes", "Attributes", "Attribute", ATTRIBUTE_ROWS),
-        new Table(Area.Version, "versions", "What each KMIP version defines", "Rule", VERSION_ROWS),
-        new Table(Area.Agility, "agility", "Crypto-agility: changing keys and algorithms", "Behaviour", AGILITY_ROWS),
+        new Table(Area.Operation, "kmip", "operations", "operations", "Operations by KMIP version", "Operation",
+            OPERATION_ROWS),
+        new Table(Area.Message, "kmip", "messages", "messages", "Messages: batches and the Asynchronous Indicator", "Feature",
+            MESSAGE_ROWS),
+        new Table(Area.Connection, "kmip", "connection", "connection", "Connection: TLS and the network", "Connection",
+            CONNECTION_ROWS),
+        new Table(Area.ObjectType, "kmip", "objects", "managed-objects", "Managed objects", "Managed object",
+            OBJECT_TYPE_ROWS),
+        new Table(Area.BaseObject, "kmip", "objects", "base-objects", "Base objects", "Base object",
+            BASE_OBJECT_ROWS),
+        new Table(Area.TransparentKey, "kmip", "formats", "transparent-keys", "Transparent key structures", "Structure",
+            TRANSPARENT_KEY_ROWS),
+        new Table(Area.KeyFormat, "kmip", "formats", "key-formats", "Key format types", "Object: Key Format Type",
+            KEY_FORMAT_ROWS),
+        new Table(Area.KeyGeneration, "kmip", "algorithms", "key-generation", "Algorithms: symmetric key generation (Create)", "Key",
+            KEY_GENERATION_ROWS),
+        new Table(Area.KeyPair, "kmip", "algorithms", "key-pairs", "Algorithms: key pairs (Create Key Pair)", "Key pair",
+            KEY_PAIR_ROWS),
+        new Table(Area.Encryption, "kmip", "algorithms", "encryption", "Algorithms and modes: Encrypt and Decrypt", "Algorithm",
+            ENCRYPTION_ROWS),
+        new Table(Area.Signature, "kmip", "algorithms", "signatures", "Algorithms: Sign and Signature Verify", "Algorithm",
+            SIGNATURE_ROWS),
+        new Table(Area.Mac, "kmip", "algorithms", "macs", "Algorithms: MAC and MAC Verify", "Algorithm",
+            MAC_ROWS),
+        new Table(Area.Hash, "kmip", "algorithms", "hashes", "Algorithms: Hash", "Algorithm",
+            HASH_ROWS),
+        new Table(Area.Derivation, "kmip", "algorithms", "derivations", "Algorithms: Derive Key", "Method",
+            DERIVATION_ROWS),
+        new Table(Area.Wrapping, "kmip", "algorithms", "wrapping", "Algorithms: key wrapping (Get, Export, Register, Import)", "Scheme",
+            WRAPPING_ROWS),
+        new Table(Area.Attribute, "kmip", "attributes", "attributes", "Attributes", "Attribute",
+            ATTRIBUTE_ROWS),
+        new Table(Area.Version, "kmip", "versions", "versions", "What each KMIP version defines", "Rule",
+            VERSION_ROWS),
+        new Table(Area.Rotation, "kmip", "rotation", "rotation", "Changing keys and algorithms: what the server does by itself", "Behaviour",
+            ROTATION_ROWS),
+        new Table(Area.Policies, "agility", "policies", "agility-policies", "Crypto-agility: what recipes make and rules refuse", "Function",
+            POLICIES_ROWS),
+        new Table(Area.Rotate, "agility", "rotate", "agility-rotate", "Crypto-agility: rotating keys", "Function",
+            ROTATE_ROWS),
+        new Table(Area.Migrate, "agility", "migrate", "agility-migrate", "Crypto-agility: moving to another algorithm", "Function",
+            MIGRATE_ROWS),
+        new Table(Area.Inventory, "agility", "inventory", "agility-inventory", "Crypto-agility: the inventory", "Function",
+            INVENTORY_ROWS),
+        new Table(Area.Certificates, "agility", "certificates", "agility-certificates", "Crypto-agility: certificates", "Function",
+            CERTIFICATES_ROWS),
+        new Table(Area.Store, "agility", "store", "agility-store", "Crypto-agility: where policies are kept", "Function",
+            STORE_ROWS),
+        new Table(Area.Central, "agility", "central", "agility-central", "Crypto-agility: the central server", "Function",
+            CENTRAL_ROWS),
+        new Table(Area.Envelope, "data", "envelope", "data-envelope", "Data: envelope encryption", "Function",
+            ENVELOPE_ROWS),
+        new Table(Area.Fields, "data", "field-encryption", "data-field-encryption", "Data: encrypted columns", "Function",
+            FIELDS_ROWS),
+        new Table(Area.BlindIndex, "data", "blind-index", "data-blind-index", "Data: the blind index", "Function",
+            BLIND_INDEX_ROWS),
+        new Table(Area.Secrets, "data", "secrets", "data-secrets", "Data: secrets of a configuration", "Function",
+            SECRETS_ROWS),
+        new Table(Area.Tokens, "signing", "tokens", "signing-tokens", "Signing: tokens", "Function",
+            TOKENS_ROWS),
+        new Table(Area.PlatformKeys, "signing", "platform-keys", "signing-platform-keys", "Signing: a key of the KMS as a private key of the platform", "Function",
+            PLATFORM_KEYS_ROWS),
+        new Table(Area.Cloud, "transfer", "cloud", "transfer-cloud", "Transfer: a key for a cloud", "Function",
+            CLOUD_ROWS),
+        new Table(Area.Servers, "transfer", "servers", "transfer-servers", "Transfer: keys to another server", "Function",
+            SERVERS_ROWS),
+        new Table(Area.Pool, "client", "pool", "client-pool", "Client: the pool", "Function",
+            POOL_ROWS),
+        new Table(Area.Async, "client", "async", "client-async", "Client: the asynchronous pool", "Function",
+            ASYNC_ROWS),
+        new Table(Area.Cancel, "client", "cancel", "client-cancel", "Client: cancelling", "Function",
+            CANCEL_ROWS),
+        new Table(Area.Batches, "client", "batches", "client-batches", "Client: batches", "Function",
+            BATCHES_ROWS),
+        new Table(Area.Retry, "client", "retry", "client-retry", "Client: a connection that is lost", "Function",
+            RETRY_ROWS),
+        new Table(Area.Hooks, "client", "hooks", "client-hooks", "Client: hooks, events and the log", "Function",
+            HOOKS_ROWS),
+        new Table(Area.Errors, "client", "errors", "client-errors", "Client: errors", "Function",
+            ERRORS_ROWS),
+        new Table(Area.Calls, "client", "calls", "client-calls", "Client: calls written by the program", "Function",
+            CALLS_ROWS),
+        new Table(Area.Listener, "client", "listener", "client-listener", "Client: requests of the server", "Function",
+            LISTENER_ROWS),
+        new Table(Area.Profile, "client", "profile", "client-profile", "Client: the profile of the server", "Function",
+            PROFILE_ROWS),
+        new Table(Area.VendorCosmian, "vendor", "cosmian", "vendor-cosmian", "What Cosmian KMS adds to KMIP", "What it adds",
+            VENDOR_COSMIAN_ROWS),
+        new Table(Area.VendorCases, "vendor", "cases", "vendor-cases", "The cases in files", "Where they are",
+            VENDOR_CASES_ROWS),
     ];
+
+    /// <summary>The table of an area.</summary>
+    public static Table TableOf(Area area) => Tables.First(table => table.Area == area);
+
+    /// <summary>
+    /// The suites and parts a row counts in: its own, and post-quantum if it is one of
+    /// its <see cref="Views"/>.
+    /// </summary>
+    public static IEnumerable<(string Suite, string Part)> Places(Table table, string row)
+    {
+        yield return (table.Suite, table.Part);
+        foreach (string view in Views)
+        {
+            string[] fields = view.Split('|', 3);
+            if (fields[1] == table.Key && fields[2] == row)
+            {
+                yield return ("post-quantum", fields[0]);
+            }
+        }
+    }
 }

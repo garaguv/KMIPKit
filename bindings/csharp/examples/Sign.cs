@@ -38,6 +38,9 @@ internal static class Sign
     private static CryptographicParameters Pss() => new CryptographicParameters()
         .WithPaddingMethod(PaddingMethod.Pss)
         .WithHashingAlgorithm(HashingAlgorithm.Sha256)
+        .WithSaltLength(32) // that of the digest
+        .WithMaskGenerator(MaskGenerator.Mgf1)
+        .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
         .WithCryptographicAlgorithm(CryptographicAlgorithm.Rsa);
 
     /// <summary>Whether <paramref name="signature"/> is the signature of <paramref name="data"/>, as the server

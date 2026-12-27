@@ -33,12 +33,13 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Once};
 
 use cryptoki_sys::*;
+use openssl::hash::MessageDigest;
 use zeroize::Zeroizing;
 
 use crate::memory::{Output, Rv, ulong};
 use crate::module::{Module, Session};
 use crate::operation::{Job, MECHANISMS};
-use crate::process::PKCS11;
+use crate::process::{Inside, PKCS11};
 use crate::token::Token;
 
 /// Who makes the module, for the fields that ask.
@@ -84,15 +85,12 @@ fn guard(body: impl FnOnce() -> Rv) -> CK_RV {
 }
 
 /// The same for a function that needs the module initialized.
-fn with(body: impl FnOnce(&'static Module) -> Rv) -> CK_RV {
-    guard(|| body(PKCS11.current()?))
+fn with(body: impl FnOnce(&Module) -> Rv) -> CK_RV {
+    guard(|| body(Inside::enter().module(&PKCS11)?))
 }
 
 /// The same for a function of a session.
-fn within(
-    handle: CK_SESSION_HANDLE,
-    body: impl FnOnce(Arc<Session>, &'static Token) -> Rv,
-) -> CK_RV {
+fn within(handle: CK_SESSION_HANDLE, body: impl FnOnce(Arc<Session>, &Token) -> Rv) -> CK_RV {
     with(|module| {
         let session = module.session(handle)?;
         let token = module.token_of(&session);
@@ -190,8 +188,8 @@ static FUNCTIONS: CK_FUNCTION_LIST = CK_FUNCTION_LIST {
     C_WrapKey: Missing::MISSING,
     C_UnwrapKey: Missing::MISSING,
     C_DeriveKey: Missing::MISSING,
-    C_SeedRandom: Missing::MISSING,
-    C_GenerateRandom: Missing::MISSING,
+    C_SeedRandom: Some(seed_random),
+    C_GenerateRandom: Some(generate_random),
     C_GetFunctionStatus: Some(not_parallel),
     C_CancelFunction: Some(not_parallel),
     C_WaitForSlotEvent: Missing::MISSING,
@@ -231,7 +229,24 @@ unsafe extern "C" fn initialize(arguments: *mut c_void) -> CK_RV {
                 return Err(CKR_CANT_LOCK);
             }
         }
-        PKCS11.initialize()
+        PKCS11.initialize()?;
+        // Only for a log that shows it: it goes through the providers of an OpenSSL
+        // that may be the program's.
+        if log::log_enabled!(log::Level::Info) {
+            let ssl = kmipkit::fips_state();
+            let loaded = match (&ssl.provider_name, &ssl.provider_version) {
+                (Some(name), Some(version)) => format!("{name} {version}"),
+                _ if ssl.provider_loaded => "loaded".to_owned(),
+                _ => "not loaded".to_owned(),
+            };
+            log::info!(
+                "{}; FIPS module in use: {}; fips=yes by default: {}; provider fips: {loaded}",
+                ssl.openssl_version,
+                ssl.in_use,
+                ssl.fips_by_default
+            );
+        }
+        Ok(())
     })
 }
 
@@ -301,9 +316,11 @@ unsafe extern "C" fn get_slot_info(slot: CK_SLOT_ID, info: *mut CK_SLOT_INFO) ->
 
 /// The serial number of a token: what tells two servers apart, and is the same
 /// with every build of the module, since addresses in PKCS#11 may have it.
-fn serial(address: &str) -> String {
-    let hashed = openssl::sha::sha256(address.as_bytes());
-    hashed[..8].iter().map(|one| format!("{one:02x}")).collect()
+fn serial(address: &str) -> Rv<String> {
+    // Not `openssl::sha::sha256`, which does not say when OpenSSL fails.
+    let hashed = openssl::hash::hash(MessageDigest::sha256(), address.as_bytes())
+        .or(Err(CKR_FUNCTION_FAILED))?;
+    Ok(hashed[..8].iter().map(|one| format!("{one:02x}")).collect())
 }
 
 /// It says what the file says, and asks the server nothing: a program looks at
@@ -311,7 +328,7 @@ fn serial(address: &str) -> String {
 unsafe extern "C" fn get_token_info(slot: CK_SLOT_ID, info: *mut CK_TOKEN_INFO) -> CK_RV {
     with(|module| {
         let token = module.token(slot)?;
-        let mut flags = CKF_TOKEN_INITIALIZED;
+        let mut flags = CKF_TOKEN_INITIALIZED | CKF_RNG;
         if token.needs_pin {
             flags |= CKF_LOGIN_REQUIRED | CKF_USER_PIN_INITIALIZED;
         }
@@ -321,7 +338,7 @@ unsafe extern "C" fn get_token_info(slot: CK_SLOT_ID, info: *mut CK_TOKEN_INFO) 
             label: field(&token.name),
             manufacturerID: field(MAKER),
             model: field("KMIP"),
-            serialNumber: field(&serial(&token.address)),
+            serialNumber: field(&serial(&token.address)?),
             flags,
             ulMaxSessionCount: CK_EFFECTIVELY_INFINITE,
             ulSessionCount: sessions,
@@ -366,7 +383,7 @@ unsafe extern "C" fn get_mechanism_info(
         let known = all.find(|known| known.kind == mechanism);
         let known = known.ok_or(CKR_MECHANISM_INVALID)?;
         let answer = CK_MECHANISM_INFO {
-            ulMinKeySize: known.least,
+            ulMinKeySize: known.least(),
             ulMaxKeySize: known.most,
             flags: known.flags,
         };
@@ -776,6 +793,35 @@ unsafe extern "C" fn verify_final(
     unsafe { verify(session, std::ptr::null_mut(), 0, signature, size) }
 }
 
+/// The generator of the module is OpenSSL's, which seeds itself.
+unsafe extern "C" fn seed_random(
+    session: CK_SESSION_HANDLE,
+    _seed: *mut CK_BYTE,
+    _length: CK_ULONG,
+) -> CK_RV {
+    within(session, |_, _| Err(CKR_RANDOM_SEED_NOT_SUPPORTED))
+}
+
+/// Random bytes, made here with OpenSSL and not asked of the KMS: not every
+/// server has *RNG Retrieve*, and one that has it would add a request to each IV.
+unsafe extern "C" fn generate_random(
+    session: CK_SESSION_HANDLE,
+    to: *mut CK_BYTE,
+    length: CK_ULONG,
+) -> CK_RV {
+    within(session, |_, _| {
+        // SAFETY: the caller's.
+        unsafe {
+            memory::fill_bytes(to, length, |some| {
+                openssl::rand::rand_bytes(some).map_err(|why| {
+                    log::error!("OpenSSL gives no random bytes: {why}");
+                    CKR_FUNCTION_FAILED
+                })
+            })
+        }
+    })
+}
+
 /// What PKCS#11 says these two answer, since version 2.
 unsafe extern "C" fn not_parallel(_session: CK_SESSION_HANDLE) -> CK_RV {
     CKR_FUNCTION_NOT_PARALLEL
@@ -792,7 +838,7 @@ mod tests {
 
     #[test]
     fn a_serial_number_is_for_ever() {
-        assert_eq!(serial("kms.example.com:5696"), "218627ac344345ed");
+        assert_eq!(serial("kms.example.com:5696").unwrap(), "218627ac344345ed");
     }
 
     #[test]

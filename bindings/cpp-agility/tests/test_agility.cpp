@@ -5,9 +5,13 @@
 #include <barrier>
 #include <chrono>
 #include <cstddef>
+#include <functional>
 #include <mutex>
+#include <optional>
+#include <stdexcept>
 #include <thread>
 #include <tuple>
+#include <utility>
 
 #include "agility_harness.hpp"
 #include "detail/state.hpp"
@@ -88,9 +92,9 @@ std::uint64_t serial(const Guard& guard) {
 }
 
 /// Whether the object `id` has the mark of the policies.
-bool marked(Client& client, const std::string& id) {
+bool marked(Client& client, const Id& id) {
     GetAttributesRequest get{};
-    get.unique_identifier = Id::of(id);
+    get.unique_identifier = id;
     get.attribute_references = {
         Item::enumeration(Tag::AttributeReference, Tag::ApplicationSpecificInformation)};
     // The fake server writes one attribute against KMIP: kept apart.
@@ -225,7 +229,7 @@ void the_guard() {
     KMIP_CHECK(guard.tag() == PolicyTag::ApplicationSpecificInformation);
 
     // Allowed, and marked.
-    KMIP_CHECK(marked(client, client.send(aes(256)).unique_identifier.text));
+    KMIP_CHECK(marked(client, client.send(aes(256)).unique_identifier));
     // Refused by the rule: nothing is sent, and the error says which.
     const auto refused = kmipkit::test::error_of<RefusedError>(
         [&] { (void)client.send(aes(128)); }, ErrorKind::Refused);
@@ -267,7 +271,7 @@ void the_guard() {
 
     // The mark elsewhere, or nowhere.
     guard.set_tag(PolicyTag::Off);
-    KMIP_CHECK(!marked(client, client.send(aes(256)).unique_identifier.text));
+    KMIP_CHECK(!marked(client, client.send(aes(256)).unique_identifier));
     KMIP_CHECK(guard.tag() == PolicyTag::Off);
 }
 
@@ -572,7 +576,7 @@ void a_central_server_takes_its_certificate_from_memory() {
     pem.key_pem = {};
     KMIP_CHECK(refused(pem));
     KMIP_CHECK(refused(defaults));
-    archive.ca_pem.clear();
+    archive.ca_pem.reset();
     KMIP_CHECK(refused(archive));
     archive.ca_pem = defaults.ca_pem;
     archive.pkcs12_password = Secret("wrong");
@@ -678,7 +682,7 @@ void what_cannot_cross_is_refused() {
     const auto refused = [](auto&& body) { return fails(Status::InvalidArgument, body); };
     // A library of another ABI.
     const auto other = fails(Status::Internal, [] { detail::check_abi(99); });
-    KMIP_CHECK(contains(other.what(), "has ABI 99, and this program was built for ABI 1"));
+    KMIP_CHECK(contains(other.what(), "has ABI 99, and this program was built for ABI 2"));
     // A zero byte, which C would cut the text short at.
     refused([] { (void)Policy::from_yaml(kPolicy + std::string("\0# more", 7)); });
     refused([&] { deprecate(folder.string(), std::string_view("payments\0-staging", 17)); });
@@ -758,9 +762,9 @@ void an_answer_that_cannot_be_read_is_an_error() {
         }
         throw kmipkit::test::AssertionFailed("a key was made");
     };
-    auto client = Client::over(std::make_unique<Answering>(payload));
+    auto client = Client::over(std::make_unique<Answering>(payload), Version::V2_1);
     unread([&] { (void)guard.create_key(client, "payments-dek", "cpp-untyped"); });
-    auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+    auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload), Version::V2_1);
     unread([&] { (void)guard.create_key_async(pool, "payments-dek", "cpp-untyped").get(); });
 }
 
@@ -772,23 +776,25 @@ void a_key_without_an_identifier_is_an_error() {
           Item::text(Tag::UniqueIdentifier, "")}) {
         const std::vector<Item> payload{
             Item::enumeration(Tag::ObjectType, spec::ObjectType::SymmetricKey), id};
-        auto client = Client::over(std::make_unique<Answering>(payload));
+        auto client = Client::over(std::make_unique<Answering>(payload), Version::V2_1);
         (void)fails(Status::Internal, [&] {
             (void)guard.create_key(client, "payments-dek", "cpp-unnamed");
         });
-        auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+        auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload), Version::V2_1);
         (void)fails(Status::Internal, [&] {
             (void)guard.create_key_async(pool, "payments-dek", "cpp-unnamed").get();
         });
     }
     EncryptResponse answer{};
     answer.data.emplace();
-    for (const Id& id : {Id{}, Id::by_name("k"), Id::reference("k"), Id::at_index(1)}) {
+    for (const Id& id : {Id{}, Id::by_name("k"), Id::reference(""), Id::at_index(1)}) {
         answer.unique_identifier = id;
         fails(Status::InvalidArgument, [&] { (void)Encrypted::of(answer); });
     }
-    answer.unique_identifier = Id::of("k");
-    KMIP_CHECK_EQ(Encrypted::of(answer).unique_identifier, "k");
+    for (const Id& id : {Id::of("k"), Id::reference("k")}) {
+        answer.unique_identifier = id;
+        KMIP_CHECK(Encrypted::of(answer).id() == id);
+    }
 }
 
 void what_a_newer_library_says_is_not_lost() {
@@ -805,23 +811,9 @@ void what_a_newer_library_says_is_not_lost() {
     KMIP_CHECK(detail::is_key(1) && !detail::is_key(2));
     fails(Status::Internal, [] { (void)detail::is_key(3); });
 
-    // Only the fields within the size the library gave are read.
-    kmip_agility_finding found{};
-    found.size = offsetof(kmip_agility_finding, kind);
-    found.policy = "payments";
-    found.rule = "a rule";
-    found.kind = 1;
-    found.message = reinterpret_cast<const char*>(1); // Read, it would crash.
-    const Finding older = detail::finding_of(found);
-    KMIP_CHECK_EQ(older.policy + " " + older.rule, "payments a rule");
-    KMIP_CHECK(older.kind == Finding::Kind{} && older.message.empty() && !older.enforced);
     kmip_agility_change changed{};
-    changed.size = offsetof(kmip_agility_change, message);
-    changed.policy = "payments";
     changed.kind = 99; // One it does not know is its number.
-    changed.message = reinterpret_cast<const char*>(1);
-    const Change change = detail::change_of(changed);
-    KMIP_CHECK(static_cast<std::uint32_t>(change.kind) == 99 && change.message.empty());
+    KMIP_CHECK(static_cast<std::uint32_t>(detail::change_of(changed).kind) == 99);
 
     Guard guard(Policy::from_yaml(kPolicy), Mode::Enforce);
     fails(Status::InvalidArgument, [&] { guard.set_mode(static_cast<Mode>(99)); });
@@ -1292,7 +1284,7 @@ void a_policy_kept_in_a_kms() {
     https.key_pem = Secret(pem("client.key"));
     https.username = "alice";
     https.password = Secret("secret");
-    https.versions = {Version::V2_1};
+    https.version = Version::V2_1;
     https.credentials = {Item::structure(
         Tag::Credential,
         {Item::enumeration(
@@ -1308,6 +1300,120 @@ void a_policy_kept_in_a_kms() {
     whole.options->credentials = {Item::text(Tag::Username, "not a credential")};
     const auto why = fails(Status::InvalidArgument, [&] { (void)Source::central(whole); });
     KMIP_CHECK(std::string(why.what()).find("connection.credentials") != std::string::npos);
+}
+
+void a_function_gives_each_connection() {
+    const std::string name = "asked-each-time";
+    const std::string text = replaced(version(5, "DES"), "payments", name);
+    {
+        auto client = Client::connect(options(0, {}));
+        RegisterRequest keep{};
+        keep.object_type = spec::ObjectType::OpaqueObject;
+        keep.attributes.name(name);
+        keep.object = Item::structure(
+            Tag::OpaqueObject,
+            {Item::enumeration(Tag::OpaqueDataType, 0x80000001u),
+             Item::bytes(
+                 Tag::OpaqueDataValue, std::vector<std::uint8_t>(text.begin(), text.end()))});
+        (void)client.send(keep);
+    }
+    const auto of = [](const char* passphrase) {
+        const auto pem = [](const char* held) {
+            const std::string whole = read(file(held));
+            return std::vector<std::uint8_t>(whole.begin(), whole.end());
+        };
+        ClientOptions memory = options(0, {});
+        memory.certificate_file.reset();
+        memory.key_file.reset();
+        memory.certificate_pem = pem("client.pem");
+        memory.key_pem = Secret(pem("client-encrypted.key"));
+        memory.key_passphrase = Secret(passphrase);
+        Connection whole{};
+        whole.options = memory;
+        return whole;
+    };
+    std::optional<Store> store;
+    // What the program has each time: the password, the host and the certificate change.
+    const std::vector<std::pair<ConnectionFunction, std::string>> turns{
+        {[]() -> Connection { throw std::runtime_error("the vault is closed"); },
+         "the function that gives the connection failed: the vault is closed"},
+        {[]() -> Connection { throw 1; }, "it threw what is not a std::exception"},
+        {[]() -> Connection { throw std::runtime_error("\xff"); }, "could not be read"},
+        {[&] { return of("of yesterday"); }, "cannot connect"},
+        {[&] {
+             auto listed = of("kmipkit test passphrase");
+             listed.options->crl_file = "no-such.crl";
+             return listed;
+         },
+         "no-such.crl"},
+        {[] { return connection(1); }, "cannot connect"},
+        {[] { return Connection{.host = "localhost"}; }, "certificate_file"},
+        {[&] {
+             // It would wait for itself.
+             fails(Status::InvalidArgument, [&] { (void)store->refresh(); });
+             fails(Status::InvalidArgument, [&] { (void)store->guard(Mode::Enforce); });
+             fails(Status::InvalidArgument, [&] { store->check_with("x", connection(1)); });
+             store->on_change({});
+             return of("kmipkit test passphrase");
+         },
+         ""},
+    };
+    std::size_t calls = 0;
+    const ConnectionFunction of_now = [&] { return turns.at(calls++).first(); };
+    store.emplace(Source::kmip(of_now, {name}));
+    KMIP_CHECK_EQ(calls, 0u);
+    for (std::size_t turn = 0; turn < turns.size(); ++turn) {
+        const std::string& why = turns[turn].second;
+        if (why.empty()) {
+            KMIP_CHECK_EQ(serial(store->guard(Mode::Enforce)), 5u);
+        } else {
+            const auto failed =
+                fails(Status::Unavailable, [&] { (void)store->guard(Mode::Enforce); });
+            KMIP_CHECK(contains(failed.what(), why));
+        }
+        KMIP_CHECK_EQ(calls, turn + 1);
+    }
+    // A source no store took asks nothing.
+    { const Source unused = Source::central(of_now); }
+    KMIP_CHECK_EQ(calls, turns.size());
+    fails(Status::InvalidArgument, [] { (void)Source::central(ConnectionFunction{}); });
+}
+
+void a_store_closed_while_it_asks_for_a_connection() {
+    const Folder folder;
+    const auto central = agility::test::central(folder.string());
+    // The second call is that of the connection on which it listens, on a thread of the library.
+    for (const bool itself : {false, true}) {
+        std::atomic<int> began{0};
+        std::atomic<int> ended{0};
+        std::optional<Store> store;
+        store.emplace(Source::central([&, port = central.port()] {
+            if (++began == 2) {
+                std::this_thread::sleep_for(300ms);
+                if (itself) {
+                    store->close(); // Without waiting for itself.
+                }
+            }
+            ++ended;
+            return connection(port);
+        }));
+        (void)store->guard(Mode::Enforce);
+        const auto deadline = std::chrono::steady_clock::now() + 10s;
+        while (began != 2 && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::sleep_for(1ms);
+        }
+        KMIP_CHECK_EQ(began.load(), 2);
+        if (!itself) {
+            store->close();
+            KMIP_CHECK_EQ(ended.load(), 2);
+        } else {
+            while (ended != 2 && std::chrono::steady_clock::now() < deadline) {
+                std::this_thread::sleep_for(1ms);
+            }
+        }
+        std::this_thread::sleep_for(100ms);
+        KMIP_CHECK_EQ(began.load(), 2);
+    }
 }
 
 void each_change_of_a_folder_and_what_a_floor_refuses() {
@@ -1472,6 +1578,9 @@ int main() {
           each_place_of_the_mark_and_each_finding},
          {"the_request_of_each_kind_of_key", the_request_of_each_kind_of_key},
          {"a_policy_kept_in_a_kms", a_policy_kept_in_a_kms},
+         {"a_function_gives_each_connection", a_function_gives_each_connection},
+         {"a_store_closed_while_it_asks_for_a_connection",
+          a_store_closed_while_it_asks_for_a_connection},
          {"each_change_of_a_folder_and_what_a_floor_refuses",
           each_change_of_a_folder_and_what_a_floor_refuses},
          {"signed_policies_of_a_central_server", signed_policies_of_a_central_server}});

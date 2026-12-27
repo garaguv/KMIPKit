@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import io.github.kmipkit.Id;
 import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.util.ArrayList;
@@ -109,7 +110,7 @@ public final class AgilityException extends RuntimeException {
                 Native.text((MemorySegment) Native.get(Native.ERROR_KEY, error)));
             if (status == UNFINISHED) {
                 told.unfinished = new Unfinished(
-                    Native.text((MemorySegment) Native.get(Native.ERROR_NAMED, error)),
+                    Native.id((MemorySegment) Native.get(Native.ERROR_NAMED, error)),
                     keys(Native.ERROR_REPLACED, error), keys(Native.ERROR_WAITING, error));
             }
             int one = (int) Native.get(Native.ERROR_CHECK, error, 0L);
@@ -125,10 +126,10 @@ public final class AgilityException extends RuntimeException {
     }
 
     /** The identifiers {@code function} gives of {@code error}, up to its NULL. */
-    private static List<String> keys(MethodHandle function, MemorySegment error) {
-        List<String> keys = new ArrayList<>();
+    private static List<Id> keys(MethodHandle function, MemorySegment error) {
+        List<Id> keys = new ArrayList<>();
         for (long index = 0;; index++) {
-            String key = Native.text((MemorySegment) Native.get(function, error, index));
+            Id key = Native.id((MemorySegment) Native.get(function, error, index));
             if (key == null) {
                 return List.copyOf(keys);
             }

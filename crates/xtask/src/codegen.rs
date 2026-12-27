@@ -135,6 +135,8 @@ pub(crate) struct Spec {
     /// The enumerations with a row for extensions, those with no other too.
     pub(crate) extensible: BTreeSet<String>,
     pub(crate) masks: BTreeMap<String, Table>,
+    /// The bits of each mask that every version leaves to vendors.
+    pub(crate) mask_extensions: BTreeMap<String, u32>,
 }
 
 struct Correction {
@@ -158,6 +160,7 @@ impl Spec {
         let mut enumerations = BTreeMap::new();
         let mut extensible = BTreeSet::new();
         let mut masks = BTreeMap::new();
+        let mut mask_extensions = BTreeMap::new();
 
         for (vi, version) in VERSIONS.iter().enumerate() {
             let dir = spec_dir.join(version);
@@ -208,6 +211,12 @@ impl Spec {
             }
             for row in read("masks.csv", &["mask", "name", "value"])? {
                 let ctx = Row::new(version, &row[0], &row[1], &row[2], &mut corrections)?;
+                if ctx.name == EXTENSIONS_NAME {
+                    // `XXX00000`: an `X` is four bits that a vendor may have.
+                    let bits = u32::from_str_radix(&row[2].replace('X', "F"), 16)
+                        .map_err(|_| format!("{ctx}: not a range of bits"))?;
+                    *mask_extensions.entry(row[0].clone()).or_insert(u32::MAX) &= bits;
+                }
                 if ctx.skipped() || ctx.name == EXTENSIONS_NAME {
                     continue;
                 }
@@ -234,6 +243,17 @@ impl Spec {
             }
         }
 
+        // Four bits are not always all free: the standard has some of them.
+        for (mask, bits) in &mut mask_extensions {
+            for value in masks
+                .get(mask)
+                .iter()
+                .flat_map(|table| table.entries.keys())
+            {
+                *bits &= !value;
+            }
+        }
+
         if let Some(c) = corrections.iter().find(|c| !c.used) {
             return Err(format!(
                 "unused correction in spec/corrections.csv: {} {} {} {:?}",
@@ -247,6 +267,7 @@ impl Spec {
             enumerations,
             extensible,
             masks,
+            mask_extensions,
         })
     }
 }
@@ -676,6 +697,7 @@ fn generate_tag_values(spec: &Spec) -> Result<String, String> {
         return Err(format!("TAG_VALUE_OVERRIDES names an unknown tag {t:?}"));
     }
     let _ = writeln!(out, "        _ => None,\n    }}\n}}");
+    write_extensible(&mut out, spec)?;
     let unmatched: Vec<&String> = spec
         .enumerations
         .keys()
@@ -686,6 +708,37 @@ fn generate_tag_values(spec: &Spec) -> Result<String, String> {
         println!("note: tables not used by any tag: {unmatched:?}");
     }
     Ok(out)
+}
+
+/// What a `vendor.yaml` read at run time is checked against.
+fn write_extensible(out: &mut String, spec: &Spec) -> Result<(), String> {
+    let mut rows = String::new();
+    let mut count = 0;
+    let bits = spec.mask_extensions.iter();
+    let tables: BTreeMap<&String, Option<u32>> = (spec.extensible.iter())
+        .map(|table| (table, None))
+        .chain(bits.map(|(table, bits)| (table, Some(*bits))))
+        .collect();
+    for (table, bits) in tables {
+        let tags = crate::vendors::tags_of(spec, table);
+        let tags = (tags.iter())
+            .map(|tag| Ok(format!("Tag::{}", ident::camel("Tag", tag)?)))
+            .collect::<Result<Vec<_>, String>>()?;
+        if tags.is_empty() {
+            continue;
+        }
+        let bits = bits.map_or("None".into(), |bits| format!("Some(0x{bits:08X})"));
+        let _ = writeln!(rows, "    ({table:?}, {bits}, &[{}]),", tags.join(", "));
+        count += 1;
+    }
+    let _ = writeln!(
+        out,
+        "\n/// The enumerations and the masks KMIP leaves room in for vendors, by name: the\n\
+         /// bits of a mask that every version leaves them, and the tags with its values.\n\
+         #[cfg(feature = \"profile-files\")]\n\
+         pub(crate) static EXTENSIBLE: [(&str, Option<u32>, &[Tag]); {count}] = [\n{rows}];"
+    );
+    Ok(())
 }
 
 fn write_tests(out: &mut String, checker: &str, types: impl IntoIterator<Item = String>) {

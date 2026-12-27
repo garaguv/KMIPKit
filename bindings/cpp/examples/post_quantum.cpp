@@ -34,7 +34,7 @@ struct Made {
     ~Made() {
         for (auto id = ids.rbegin(); id != ids.rend(); ++id) {
             try {
-                client.retire(*id);
+                client.retire(*id, examples::revocation_reason());
             } catch (const std::exception& error) {
                 std::cerr << "could not destroy " << examples::escaped(*id) << ": "
                           << examples::escaped(error.what()) << '\n';
@@ -138,6 +138,7 @@ void key_agreement(Client& client, Made& made) {
     CryptographicParameters gcm{};
     gcm.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
     gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
+    gcm.tag_length = 16; // in bytes: GCM needs it
     gcm.random_iv = true; // the server makes the IV
     const auto encrypted =
         client.encrypt(sender_key, bytes("hello, receiver")).cryptographic_parameters(gcm).send();

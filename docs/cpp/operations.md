@@ -29,6 +29,11 @@ with `is_not_in_version() == true` before anything is sent
 ([versioning.md](../versioning.md)). An operation the server does not implement
 throws `ServerError` with reason *Operation Not Supported*.
 
+Two calls take what the program wrote itself: `client.send_operation(number, fields)`,
+[a payload](requests.md#a-payload-you-write-yourself) for an operation of KMIP or of a
+vendor, and `client.exchange(message)`, [a whole message already
+encoded](requests.md#a-message-already-encoded).
+
 <!-- generated: index -->
 
 ## Making and storing objects

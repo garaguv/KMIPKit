@@ -9,6 +9,7 @@ mod servers;
 use fake::wrapping::{CLOUD_KEY, Wraps, ciphertext, unwrap_as_cloud};
 use fake::{KeepsKeys, Shared};
 use kmipkit::byok::{self, Cloud};
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::spec::{
@@ -379,7 +380,6 @@ fn servers_that_differ_are_no_obstacle() {
     {
         let mut state = shared.0.lock().unwrap();
         state.active_keys = true;
-        state.refuses_active = true;
         state.hides = vec![Tag::CryptographicDomainParameters];
     }
     let wrapped = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap();
@@ -401,4 +401,24 @@ fn the_example_runs() {
     let printed = servers::run_example("byok", &certificates, server.port);
     assert!(printed.contains("384 bytes"), "{printed}");
     assert_eq!(server.state.lock().unwrap().stored(), 0);
+}
+
+/// A server of KMIP 3.0 that names its objects by references, and takes
+/// nothing else back.
+#[test]
+fn a_key_named_by_a_reference_is_wrapped() {
+    let (mut client, shared) = connected(Version::V3_0);
+    let (id, _) = aes(&mut client);
+    shared.0.lock().unwrap().refers = true;
+    for cloud in [Cloud::Aws, Cloud::Azure { kek_id: KEK_ID }] {
+        let key = Identifier::Reference(id.clone());
+        byok::wrap(&mut client, key, cloud, &wrapping_key()).unwrap();
+    }
+    let error = byok::wrap(
+        &mut client,
+        Identifier::placeholder(),
+        Cloud::Aws,
+        &wrapping_key(),
+    );
+    assert!(matches!(error, Err(Error::InvalidRequest(_))));
 }

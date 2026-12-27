@@ -41,7 +41,7 @@ cmake -S kmipkit-agility-cpp-X.Y.Z -B build-agility \
     -DKMIPKIT_C_LIBRARY=$core/lib/libkmipkit_c.so \
     -DKMIPKIT_AGILITY_C_INCLUDE_DIR=$agility/include \
     -DKMIPKIT_AGILITY_C_LIBRARY=$agility/lib/libkmipkit_agility_c.so
-cmake --build build-agility --parallel
+cmake --build build-agility --parallel 4
 cmake --install build-agility --prefix /usr/local
 ```
 
@@ -53,12 +53,15 @@ later). It builds the core's binding too, and the tests and the examples:
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server
 cmake -S bindings/cpp-agility -B bindings/cpp-agility/build
-cmake --build bindings/cpp-agility/build --parallel
+cmake --build bindings/cpp-agility/build --parallel 4
 ctest --test-dir bindings/cpp-agility/build --output-on-failure
 cmake --install bindings/cpp-agility/build --prefix /usr/local
 ```
 
-A program finds it installed, with the core's binding, which comes with it:
+A program finds it installed, with the core's binding, which comes with it.
+Neither C library is installed with them: copy both to the `lib` folder of the
+prefix, or name them with `-DKMIPKIT_C_LIBRARY` and
+`-DKMIPKIT_AGILITY_C_LIBRARY`:
 
 ```cmake
 find_package(kmipkit-agility-cpp CONFIG REQUIRED)
@@ -76,7 +79,7 @@ or with `pkg-config --cflags --libs kmipkit-agility-cpp`, or takes
 |---|---|---|
 | `KMIPKIT_AGILITY_C_INCLUDE_DIR`, `KMIPKIT_AGILITY_C_LIBRARY` | those of the repository, then those of the system | The folder of `kmipkit_agility.h`, and the library `kmipkit_agility_c` (on Windows, `kmipkit_agility_c.dll.lib`). |
 | `KMIPKIT_C_INCLUDE_DIR`, `KMIPKIT_C_LIBRARY` | the same | Those of the core ([installation](install.md)). |
-| `KMIPKIT_AGILITY_CPP_FETCH_C` | `OFF` | From 1.1.0 on: when `kmipkit_agility_c` is not found, download the archive of its release, checked against its `SHA256SUMS`, and the core's library the same way ([as the core's option](install.md#fetching-the-c-library-with-cmake)). |
+| `KMIPKIT_AGILITY_CPP_FETCH_C` | `OFF` | From 1.1.0 on: when `kmipkit_agility_c` is not found, download the archive of its release, checked against its `SHA256SUMS`, and in a clone the core's library the same way ([as the core's option](install.md#fetching-the-c-library-with-cmake)). From the source archive the core's binding is the installed one: give `KMIPKIT_C_INCLUDE_DIR` and `KMIPKIT_C_LIBRARY`. |
 | `KMIPKIT_AGILITY_CPP_BUILD_TESTS`, `KMIPKIT_AGILITY_CPP_BUILD_EXAMPLES` | `ON` when top-level | The tests and the examples. |
 | `KMIPKIT_AGILITY_CPP_WARNINGS_AS_ERRORS` | `ON` | `-Werror` or `/WX`. |
 
@@ -93,7 +96,7 @@ core's ([where](install.md#runtime-library-path)).
 | `Mode` | `Off`, `Warn` (only report), `Enforce`. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default, with the namespace `Guard::kTagNamespace`), `VendorAttribute` (`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. |
+| `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id::reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `text` is its text. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `Stored` | Policies kept outside the program, kept up to date. |
@@ -158,7 +161,7 @@ static int example(Client& client, const agility::Guard& guard) {
     // 1. A key made as the recipe "payments-dek" says: AES, 256 bits, to encrypt and decrypt. The
     //    program names no algorithm.
     const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-    std::cout << "made " << examples::escaped(key.unique_identifier)
+    std::cout << "made " << examples::escaped(key.unique_identifier.text)
               << " as the recipe payments-dek says\n";
     int outcome = 1;
     try {
@@ -166,7 +169,7 @@ static int example(Client& client, const agility::Guard& guard) {
         const auto made =
             client.send(examples::symmetric_key(spec::CryptographicAlgorithm::DES, 64));
         std::cerr << "the policy did not refuse a DES key\n";
-        examples::retire(client, made.unique_identifier.text);
+        examples::retire(client, made.unique_identifier);
     } catch (const RefusedError& refused) {
         std::cout << "refused, as the policy says: " << refused.what() << '\n';
         outcome = 0;
@@ -203,7 +206,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0 they throw an `AgilityError` with `Status::Configuration`; with one linked statically they work on Linux, throw the same on Windows, and on macOS work only if the program exports `kmip_agility_inventory_export`, which is looked up by name there): the `keys` there are, those a program left out or changed too (from 1.4.0 on; before, what the server had said). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on. Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
@@ -236,10 +239,11 @@ client.activate(mine.front()).send();
 
 // The key in use, by its name. What is kept is the identifier of the key with the data, not
 // the name: the name will lead to another key.
-const std::string key = guard.key(client, name);
+const Id key = guard.key(client, name);
 const Secret order("order 1: 3 pens");
 CryptographicParameters gcm{};
 gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
+gcm.tag_length = 16; // in bytes: GCM needs it
 gcm.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
 // To encrypt, the server makes the IV, and returns it.
 auto gcm_random_iv = gcm;
@@ -256,7 +260,7 @@ if (due) {
 
 // New material now, whatever its age.
 const auto rotated = guard.rotate(client, "orders-dek", name);
-const std::string& made = rotated.created.unique_identifier;
+const Id& made = rotated.created.unique_identifier;
 mine.push_back(made);
 std::cout << "rotated: the new key is " << shown(rotated.state) << ", the old one "
           << shown(rotated.replaced_state) << '\n';
@@ -343,24 +347,22 @@ The hook of the pool sees each request.
 ```cpp
 std::future<agility::Rotated> rotation = guard.rotate_async(pool, "orders-dek", "orders");
 // The program does something else, and asks for the result when it needs it.
-std::cout << "the new key is " << rotation.get().created.unique_identifier << "\n";
+std::cout << "the new key is " << rotation.get().created.unique_identifier.text << "\n";
 ```
 
-A stop is looked at before each request, and the one under way is waited for:
-the future then throws a `CancelledError` (a `TimeoutError`). If the server had
-already made the new key, or the new certificate, it does not throw, and gives
-it, with what was left to do in its `problems`. If it is that request that fails
-in a task that makes one, the future throws its error: the server may have made
-it. `policy.check_async`, whose one request makes nothing, does not wait for it.
+Once it is asked to stop, a task sends nothing more, and its future throws a
+`CancelledError`. What only reads, encrypts, signs or verifies
+does not wait for the request under way. `create_key_async`, `rotate_async`,
+`rotate_if_due_async`, `migrate_async` and `renew_certificate_async` wait for it: if
+the server had already made the new key, or the new certificate, the future does
+not throw, and gives it, with what was left to do in its `problems`. If it is that
+request that fails, the future throws its error: the server may have made it.
 
 ## Certificates that expire, and their renewal
 
 From 1.3.0 on. What each does, what the server is asked and what to do with each
 problem, in every language: [Certificates](../certificates.md). Neither needs a
 policy nor a guard: a client is enough.
-A program that calls either needs a `kmipkit_agility_c` of 1.2.0 or later: with an older
-one the system ends it, when it starts or at the call. One that calls neither runs with
-both.
 
 | Item | What it is |
 |---|---|
@@ -391,7 +393,7 @@ void expiring(Client& client) {
         std::cout << "the server did not give every certificate it says it has\n";
     }
     for (const auto& one : found.certificates) {
-        const std::string id = examples::escaped(one.unique_identifier);
+        const std::string id = examples::escaped(one.unique_identifier.text);
         if (!one.expiring) {
             // Not a no: somebody has to look at it.
             std::cout << "not known: " << id << ": " << examples::escaped(one.error.value_or(""))
@@ -406,11 +408,11 @@ void expiring(Client& client) {
 
 <!-- cpp-example: bindings/cpp-agility/examples/certificate_expiry.cpp#renew -->
 ```cpp
-void renew(Client& client, const std::string& id) {
+void renew(Client& client, const Id& id) {
     // Of a new key: the `public_key` or the `certificate_request` of its options.
     const auto renewed = agility::renew_certificate(client, id);
-    std::cout << "renewed: " << examples::escaped(renewed.created.unique_identifier)
-              << " replaces " << id << '\n';
+    std::cout << "renewed: " << examples::escaped(renewed.created.unique_identifier.text)
+              << " replaces " << examples::escaped(id.text) << '\n';
     for (const auto& problem : renewed.problems) {
         std::cout << "look at it before you install it: " << to_string(problem.kind) << ": "
                   << examples::escaped(problem.message) << '\n';
@@ -422,21 +424,21 @@ void renew(Client& client, const std::string& id) {
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `agility::inventory(client, page_size)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. As with `csv()`, those there are. |
 
-With an older one, the system ends a program that calls either, when it starts or at the call.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`kms_cbom.cpp`](../../bindings/cpp-agility/examples/kms_cbom.cpp) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.cpp`](../../bindings/cpp-agility/examples/kms_cbom.cpp) prints the
+CBOM of a KMS and changes nothing:
 
 <!-- cpp-example: bindings/cpp-agility/examples/kms_cbom.cpp#cbom -->
 ```cpp
@@ -444,7 +446,7 @@ std::string cbom(Client& client) {
     const auto keys = agility::inventory(client);
     for (const auto& key : keys.keys) {
         if (key.error) {
-            std::cerr << "not read: " << examples::escaped(key.unique_identifier) << ": "
+            std::cerr << "not read: " << examples::escaped(key.unique_identifier.text) << ": "
                       << examples::escaped(*key.error) << '\n';
         }
     }
@@ -455,6 +457,10 @@ std::string cbom(Client& client) {
 
 ## Migration, re-encryption and two signatures
 
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
+
 What each does, and what to be careful with, in every language:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
 
@@ -464,7 +470,7 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `std::nullopt` if that key had encrypted it already. |
 | `guard.sign_dual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). |
 | `guard.verify_dual(client, data, signatures, options)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
-| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted::of(answer, additional_data, parameters)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted::of(answer, additional_data, parameters)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographic_parameters` if needed. |
 | `KeySignature` | `public_key`, `signature` and `cryptographic_parameters`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `reference` says so, and `id()` is the key as a request takes it. An `Encrypted` has the same two. |
 | `SignatureCheck` | The `state` (`Valid`, `Invalid`, `Denied`, `Unknown`) and, of the last two, `why`. What a later library says and this package does not know is `Unknown`. |
@@ -610,7 +616,7 @@ version ([`policy_rollout.cpp`](../../bindings/cpp-agility/examples/policy_rollo
 // 1. Warn mode: the key is made, and the finding says what would be refused.
 guard.on_finding(report);
 const auto first = short_key(client);
-std::cout << "warn mode: made " << examples::escaped(first) << '\n';
+std::cout << "warn mode: made " << examples::escaped(first.text) << '\n';
 examples::retire(client, first);
 
 // 2. Enforced: the same request is refused, and nothing is sent.
@@ -628,7 +634,7 @@ try {
 //    it.
 guard.set_policy(agility::Policy::from_yaml(relaxed));
 const auto last = short_key(client);
-std::cout << "policy relaxed: made " << examples::escaped(last) << '\n';
+std::cout << "policy relaxed: made " << examples::escaped(last.text) << '\n';
 examples::retire(client, last);
 return 0;
 ```
@@ -691,7 +697,7 @@ Reading the mark:
 ```cpp
 /// The mark of a key, as the server keeps it; none if it has none. A key may have several
 /// Application Specific Information, each of a namespace: the guard's is one.
-static std::optional<std::string> mark(Client& client, const std::string& key) {
+static std::optional<std::string> mark(Client& client, const Id& key) {
     const auto answer =
         client.get_attributes(key).attribute(Tag::ApplicationSpecificInformation).send();
     for (const Item* information : answer.attributes.all(Tag::ApplicationSpecificInformation)) {
@@ -720,8 +726,8 @@ const auto found =
         .send()
         .unique_identifiers;
 const bool among =
-    std::any_of(found.begin(), found.end(), [&](const Id& id) { return id.text == key; });
-std::cout << "a Locate by it finds " << found.size() << " key(s), " << examples::escaped(key)
+    std::find(found.begin(), found.end(), key) != found.end();
+std::cout << "a Locate by it finds " << found.size() << " key(s), " << examples::escaped(key.text)
           << " among them: " << (among ? "true" : "false") << '\n';
 ```
 
@@ -840,13 +846,13 @@ a certificate from memory or in PKCS#12, credentials, a profile. The store
 reads the policies with it, and `Store::check_with` checks a KMS with it. A
 trace and a request hook are of a client, and are refused here. A profile is
 one that the crypto-agility library knows. A central server speaks TTLV over
-TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+TLS only. From 1.4.0 on.
 
 ```cpp
 agility::Connection kms;
 kms.options.emplace();
 kms.options->host = "kms.example.com";
-kms.options->port = 9998;
+kms.options->port = std::uint16_t{9998};
 kms.options->https = true;
 kms.options->encoding = Encoding::Json;
 kms.options->ca_file = "ca.pem";
@@ -854,6 +860,55 @@ kms.options->certificate_file = "client.pem";
 kms.options->key_file = "client.key";
 const agility::Store store(agility::Source::kmip(kms, {"payments"}));
 ```
+
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function (`ConnectionFunction`) that returns the
+`Connection`. `Source::kmip`, `Source::central` and `Store::check_with` take
+it. The store calls it for each connection it opens. From 1.5.0 on.
+
+```cpp
+#include <fstream>
+
+// The password that is in the file when the store connects.
+const auto of_now = [] {
+    std::ifstream file("/run/secrets/kms-password");
+    std::string password;
+    std::getline(file, password);
+    agility::Connection kms;
+    kms.options.emplace();
+    kms.options->host = "kms.example.com";
+    kms.options->ca_file = "ca.pem";
+    kms.options->certificate_file = "client.pem";
+    kms.options->key_file = "client.key";
+    kms.options->username = "payments";
+    kms.options->password = Secret(std::move(password));
+    return kms;
+};
+const agility::Store store(agility::Source::kmip(of_now, {"payments"}));
+```
+
+- **It is not called when the source is made**, but by the first `guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it throws**, it is as if the server could not be reached: the first
+  `guard()` throws `Status::Unavailable`, and later `when_unavailable` says
+  what happens. The `what()` of the exception is in that error and in the logs,
+  so it must have no password. A central server is never told it.
+- **It has to return.** The store waits for it, and so do `refresh()`,
+  `close()` and the `check_with` that replaces it. The `timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `refresh()`, `guard()` and
+  `check_with()` throw `Status::InvalidArgument`. `close()` closes it, without
+  waiting for the call that closes it.
+- **It is destroyed** once the store is freed, or by the `check_with` that
+  replaces it. What it refers to has to live until then.
+- The copies the library makes of a password are wiped, and a `Secret` wipes
+  itself ([secrets](../secrets.md)).
 
 A folder, changed while the program runs
 ([`store.cpp`](../../bindings/cpp-agility/examples/store.cpp)):
@@ -932,7 +987,7 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- cpp-example: bindings/cpp-agility/examples/policy_from_kmip.cpp#publish -->
 ```cpp
 /// Keeps `text` on the server as an Opaque Object named `name`: its identifier.
-static std::string publish(Client& admin, const std::string& name, const std::string& text) {
+static Id publish(Client& admin, const std::string& name, const std::string& text) {
     return admin
         .register_object(Item::structure(
             Tag::OpaqueObject,
@@ -941,16 +996,16 @@ static std::string publish(Client& admin, const std::string& name, const std::st
                  Tag::OpaqueDataValue, std::vector<std::uint8_t>(text.begin(), text.end()))}))
         .name(name)
         .send()
-        .unique_identifier.text;
+        .unique_identifier;
 }
 
 /// Removes the object `id`, once its Get Attributes says it is named `name`: never an object of
 /// someone else's.
-static void retire_policy(Client& admin, const std::string& id, const std::string& name) {
+static void retire_policy(Client& admin, const Id& id, const std::string& name) {
     if (admin.get_attributes(id).attribute(Tag::Name).send().attributes.name() == name) {
         examples::retire(admin, id);
     } else {
-        std::cerr << examples::escaped(id) << " is not named \"" << name << "\": left as it is\n";
+        std::cerr << examples::escaped(id.text) << " is not named \"" << name << "\": left as it is\n";
     }
 }
 ```
@@ -974,7 +1029,7 @@ try {
     const auto made =
         client.send(examples::symmetric_key(spec::CryptographicAlgorithm::ChaCha20, 256));
     std::cerr << "the new version did not refuse ChaCha20\n";
-    examples::retire(client, made.unique_identifier.text);
+    examples::retire(client, made.unique_identifier);
     return 1;
 } catch (const RefusedError& refused) {
     std::cout << "refused, as the new version says: " << examples::escaped(refused.what())
@@ -1019,7 +1074,7 @@ auto options = examples::options();
 options.request_hook = guard.hook();
 auto client = Client::connect(options);
 const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-std::cout << "made " << examples::escaped(key.unique_identifier)
+std::cout << "made " << examples::escaped(key.unique_identifier.text)
           << " as the signed recipe says\n";
 examples::retire(client, key.unique_identifier);
 
@@ -1037,7 +1092,7 @@ try {
     const auto made =
         client.send(examples::symmetric_key(spec::CryptographicAlgorithm::AES, 128));
     std::cerr << "an unsigned change was put in force\n";
-    examples::retire(client, made.unique_identifier.text);
+    examples::retire(client, made.unique_identifier);
     return 1;
 } catch (const RefusedError&) {
     std::cout << "AES-128 is still refused\n";
@@ -1108,7 +1163,7 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1116,7 +1171,7 @@ the clients, in one of two or in both:
 | Fields | What they are |
 |---|---|
 | `certificate_file`, `key_file` | The certificate, and the chain after it, and its key: PEM files. |
-| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (none: an empty one). |
 | `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1128,13 +1183,13 @@ and numbers above:
 
 | Field | Default | What it does |
 |---|---|---|
-| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
-| `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if either is given. |
-| `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. |
+| `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
+| `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
 | `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
-| `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
+| `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it
 ([`central.cpp`](../../bindings/cpp-agility/examples/central.cpp)):
@@ -1248,6 +1303,10 @@ The variables are those of the example above. The folder of the server is one
 of its own, removed at the end.
 
 ### Deprecating a policy, and restoring it
+
+> [!WARNING]
+> **It is for every program that has the policy**: each one that listens stops applying it, and
+> then nothing it refused is refused.
 
 `agility::deprecate` writes a new version of the policy's file, with
 `deprecated: true` and its serial raised by one; its rules and recipes stay in

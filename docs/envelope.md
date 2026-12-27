@@ -38,6 +38,12 @@ Seal a field and open it, in each language. The client is a connected
 client (or one taken from a pool), and `key` the *Unique Identifier* of the
 KMS key.
 
+A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else
+back: give the envelope the identifier as the server gave it. The sealed data
+keeps only its text, so the program that opens it says the kind: with the key of
+the envelope, or with each older key that it accepts. An envelope that accepts any
+key takes the kind of its own.
+
 Rust ([`envelope.rs`](../crates/kmipkit/examples/envelope.rs)):
 
 ```rust
@@ -53,7 +59,7 @@ C ([`envelope.c`](../crates/kmipkit-ffi/examples/envelope.c)):
 ```c
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed = KMIP_BUFFER_INIT, opened = KMIP_BUFFER_INIT;
-kmip_envelope_new(key, &envelope, &error);
+kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error);
 kmip_envelope_seal(envelope, client, data, data_len, (const uint8_t *)"users.iban", 10,
                    &sealed, &error);
 kmip_envelope_open(envelope, client, sealed.data, sealed.len, (const uint8_t *)"users.iban",
@@ -96,7 +102,7 @@ opened = envelope.open(client, sealed, b"users.iban")
 Go ([`envelope`](../bindings/go/examples/envelope/main.go)):
 
 ```go
-envelope, err := kmipkit.NewEnvelope(key)
+envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 defer envelope.Close()
 sealed, err := envelope.Seal(client, data, []byte("users.iban"))
 opened, err := envelope.Open(client, sealed, []byte("users.iban"))
@@ -126,7 +132,7 @@ each call; one envelope serves many threads at once.
 Seal each value with a context that names where it lives, and store the
 sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of
 up to 64 KiB takes one segment: the sealed bytes are the value plus 16
-bytes of tag, plus a header of 179 bytes when the key's identifier is a UUID
+bytes of tag (28 bytes with [suite 2](#the-two-suites)), plus a header of 179 bytes when the key's identifier is a UUID
 (76, and the key's identifier, IV, tag and data key encrypted by the KMS).
 
 - **The context**: the table, the column and the row's own key
@@ -154,6 +160,11 @@ paths, and stream: memory stays at two segments whatever the size.
   Unix; on Windows it gets those of its directory) and renames it only
   once the last segment is verified. A failure removes it and leaves the
   target as it was: no plaintext is left behind.
+- One failure comes after the rename. On Unix the folder is then written to the
+  disk, so that a power cut does not undo the rename. If that fails, the call
+  fails and its error says that the target **was replaced** and is whole: what
+  is not known is whether it outlasts a power cut. Sealing, opening or
+  rewrapping again is safe.
 - Windows does not replace a file that another program has open: from 1.3.0 on it is
   tried for a second, and then the call fails.
 - Sealing writes its new file for its owner only too: a target that others
@@ -236,7 +247,8 @@ rewrap.
   when no run is going on.
 - A file that fails (not sealed data, under a key the envelope does not
   accept, refused by the KMS) is put in the report with its error and left
-  as it was; the other files still move.
+  as it was, unless its error says that it was replaced
+  ([Files](#files)); the other files still move.
 - The report says how many files were rewrapped and how many were already
   done, and lists each failure. Run again until it lists none and rewraps
   none.
@@ -330,14 +342,17 @@ What it costs in safety, and what stays as it was:
   random salt, and its context is checked every time: values that share a data
   key do not open in each other's place.
 - The format does not change: what is sealed with these settings opens
-  without them, and with 1.1.0 and 1.2.0.
+  without them, and, in suite 1, with 1.1.0 and 1.2.0.
 
 Details that matter sometimes:
 
 - **Bytes.** What `seal` and `seal_file` are given counts before it is
   sealed, so it never passes the limit: a message that does not fit gets a
   new data key. The size of a stream is known only at its end and counts
-  then: streams sealed at the same moment can pass the limit together.
+  then. Until then nothing else uses its data key, so only that one stream can
+  pass the limit, and streams sealed at the same moment ask the KMS for a data
+  key each (one *Encrypt*). A file that grows while it is sealed is sealed again
+  as a stream.
 - **Threads** share the kept keys. When a data key runs out, those sealing at
   that moment ask for one each, and one is kept.
 - **Processes.** A process made with `fork` starts with no data key, whatever
@@ -358,6 +373,74 @@ How much it saves is in [performance.md](performance.md#envelope-encryption);
 how many calls a program makes, in the [metrics](telemetry.md) of *Encrypt*
 and *Decrypt*.
 
+## The two suites
+
+From 1.5.0 on, sealed data can be written in two ways. Both encrypt with
+AES-256-GCM, and both are read by every language with no setting: which one it is,
+the data says.
+
+| | Suite 1, the default | Suite 2 |
+|---|---|---|
+| The nonce of each segment | Made by KMIPKit: a prefix derived from the data key, and the number of the segment | Made inside the cryptographic module of OpenSSL, at random, and written with the segment |
+| Two equal nonces in one message | Cannot happen | Can happen, by chance: less than 2^-49 for a message of 1 TiB |
+| Read by | 1.1.0 and later | 1.5.0 and later |
+| Each segment adds | 16 bytes | 28 bytes |
+
+**When to choose suite 2.** When you have to work with a validated module (FIPS
+140), whose rules want the module to make the nonce of AES-GCM:
+[what was measured](fips.md#sealing-an-envelope). For anything else, stay with suite 1.
+Suite 2 is not safer: it is for who needs that approval.
+
+**How to choose it.** One setting of the envelope, which decides what it seals from
+then on:
+
+| Language | Setting |
+|---|---|
+| Rust | `Envelope::new(key).suite(2)` |
+| C | `kmip_envelope_set_suite(envelope, 2, &error)` |
+| Java | `new Envelope(key).suite(2)` |
+| C# | `new Envelope(key).WithSuite(2)` |
+| C++ | `envelope.suite(2)` |
+| Python | `Envelope(key).suite(2)` |
+| Go | `envelope.SetSuite(2)` |
+| Node.js | `new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)` |
+| The command line | `kmipkit encrypt FILE --suite 2` |
+| Spring Boot | `kmipkit.envelope.suite: 2` |
+| ASP.NET Core | `KmipKit:Envelope:Suite`: 2 |
+
+Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks
+when the envelope is made.
+
+**Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2.
+It fails before asking the KMS, with the kind `Integrity` and this message:
+
+```text
+this is not sealed data KMIPKit can open: its suite, 2, is not known
+```
+
+So update every program that reads, then set the suite in those that write.
+
+**To move data from one suite to the other**, open it and seal it again. A
+[rewrap](#rotating-the-kms-key) changes the KMS key and leaves the data in the suite it has,
+whatever the setting says.
+
+**OpenSSL.** Suite 2 needs two things of it: a nonce that it makes itself, and the key
+derivation KBKDF. Every OpenSSL from 3.0 on has both, unless it was built without them.
+If the one in use does not, sealing and opening suite 2 fail with the kind `Configuration` and
+`the OpenSSL in use cannot do the envelope's suite 2`. Nothing is then sealed in another way, and suite 1
+goes on working.
+
+**The limits.** Three keys take part, and each has its own:
+
+| Key | What it encrypts | Limit |
+|---|---|---|
+| The key of the message | Its segments. Each message has another. | 2^32 segments. The probability that two of its nonces are equal is less than n² / 2^97 for n segments: with segments of 64 KiB, 2^-69 for 1 GiB and 2^-49 for 1 TiB. Larger segments make it smaller. Two equal ones would show the difference between two segments, and let them be forged. |
+| The data key | Nothing: the others are derived from it | Those of [reuse](#reusing-a-data-key-and-caching-opened-ones), as in suite 1. |
+| The KMS key | The data keys, one for each message without reuse and one for each rewrap | 2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before. |
+
+Byte by byte: [the format](envelope/format.md#suite-2). Why it is so:
+[decision 0071](decisions/0071-envelope-suite-2.md).
+
 ## Errors
 
 | What | Kind | Message |
@@ -365,7 +448,8 @@ and *Decrypt*.
 | The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts | `Integrity` | One text for all, which does not say which: "the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with". |
 | The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed | `Integrity`, or `Server` | `Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call. |
 | It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short | `Integrity` | "this is not sealed data KMIPKit can open: ..." with what. |
-| A KMS key the envelope does not accept; a segment size out of bounds; a file or stream that cannot be read or written | `Configuration` | What, and which. |
+| A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written | `Configuration` | What, and which. |
+| The OpenSSL in use lacks what suite 2 needs | `Configuration` | "the OpenSSL in use cannot do the envelope's suite 2: ..." with its reason. |
 | The KMS refused (a key that is not *Active*, not allowed to *Encrypt*) | `Server` | The server's reason, as for any call. |
 | The request hook or a policy refused the *Encrypt* or *Decrypt* | `Refused` | The reason. |
 
@@ -380,8 +464,9 @@ Sealing and opening are calls of the client like any other, so the
 them. What a policy must allow for an envelope to work:
 
 - *Encrypt* and *Decrypt* on the KMS key, with *Cryptographic Algorithm*
-  AES, *Block Cipher Mode* GCM, an *IV/Counter/Nonce* of 12 bytes chosen
-  by the client, and *Authenticated Encryption Additional Data*.
+  AES, *Block Cipher Mode* GCM, *Tag Length* 16 and *IV Length* 96, an
+  *IV/Counter/Nonce* of 12 bytes chosen by the client, and *Authenticated
+  Encryption Additional Data*.
 - No rule that fills *Random IV* in those requests: the envelope gives its
   own IV.
 - The KMS key's recipe with *Cryptographic Usage Mask* [Encrypt, Decrypt]
@@ -389,13 +474,14 @@ them. What a policy must allow for an envelope to work:
 
 A policy that refuses AES-GCM refuses envelopes; one that only reports
 (Warn) lets them through and says so. The data's own encryption, here in
-the program, is AES-256-GCM whatever the policy says: the suite is in the
-format, and a policy cannot change it.
+the program, is AES-256-GCM whatever the policy says: [the
+suite](#the-two-suites) is the envelope's setting, and a policy neither sees it nor changes it.
 
 ## Servers
 
 The data key is wrapped by *Encrypt* with AES-GCM and additional data,
-and the IV chosen by the client: Utimaco ESKM 8.54.9 and PQCToday KMIP
+and the IV chosen by the client, and with the *Tag Length* and the *IV
+Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP
 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes
 either ([the interop reports](interop.md)). AES Key Wrap is not offered:
 no server measured needs it. Each language's example is the check to run
@@ -408,8 +494,8 @@ was tried on the three.
 
 ## Limits
 
-- The format is version 1, suite 1 (AES-256-GCM, HKDF-SHA-256). Another
-  suite would be a new number; data sealed today keeps opening.
+- The format is version 1, with [two suites](#the-two-suites): 1 (AES-256-GCM,
+  HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening.
 - A message has at most 2^32 segments: 256 TiB with 64 KiB segments.
 - One KMS key should protect at most 2^32 data keys (one for each message,
   without reuse): its IVs are random, and that is the limit NIST SP 800-38D

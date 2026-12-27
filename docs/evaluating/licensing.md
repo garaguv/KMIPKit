@@ -111,8 +111,8 @@ release are made so, and contain OpenSSL
 ([which and why](../releases.md#openssl-in-the-prebuilt-libraries)): the
 macOS and Windows archives of the C libraries, of the probe and of the
 command line; the Python wheels; the jars, the NuGet packages and the npm
-packages; the Terraform provider, the PKCS#11 module and the image for
-Kubernetes. That
+packages; the Terraform provider, the PKCS#11 module (but not its archives
+`-system-openssl`, from 1.5.0 on) and the image for Kubernetes. That
 OpenSSL comes from the crate `openssl-src` (`MIT/Apache-2.0`), which
 carries its source; the version is in `Cargo.lock`, and the `README.txt`
 of each macOS and Windows archive of the C libraries names it. OpenSSL 3.0 and later are themselves under
@@ -153,7 +153,7 @@ package has:
 | `tests/vectors/oasis/` | The 609 XML test cases OASIS publishes with the KMIP *Profiles* and *Test Cases* of 2.0, 2.1 and 3.0, copied unchanged. Used by the tests only. | Copyright © OASIS Open. The OASIS documents allow copying "in whole or in part, without restriction of any kind, provided that the above copyright notice and this section are included"; the [folder's README](../../tests/vectors/oasis/README.md) has the sources. |
 | `spec/` | The names and numbers of KMIP's tags, enumerations and masks, as CSV, extracted from the OASIS specifications. The library's constants are generated from them. | The same documents. `spec/sources.csv` has the SHA-256 of each. |
 | `vendors/cosmian/` | The names and numbers of what Cosmian KMS adds to KMIP, taken from its public repository; each row says where from. | Cosmian's product; see [`vendors/README.md`](../../vendors/README.md) for the rule on what may be published there. |
-| `verifications/claims/` | What Cosmian's public documentation says its server supports, rewritten as data. | A description of that documentation, with its source. |
+| `verifications/claims/` | What the documentation of two servers says they support, rewritten as data: Cosmian's public documentation, and Utimaco's *ESKM User Guide* (Document No. 2021-0046). | A description of each document, with its source. |
 
 The OASIS specification documents themselves are not in the repository.
 
@@ -181,8 +181,8 @@ The facts, checked in the code:
     optional listener), and reading X.509 certificates, private keys and
     PKCS#12 archives for them (`transport/`);
   - [envelope encryption](../envelope.md), which encrypts and decrypts data
-    in the program: AES-256-GCM, HKDF-SHA-256, SHA-256 and random keys
-    (`envelope.rs`);
+    in the program: AES-256-GCM, HKDF-SHA-256, KBKDF with HMAC-SHA-256, SHA-256
+    and random keys (`envelope.rs`, and `module.rs` for its suite 2);
   - [blind indexes](../blind-index.md): HMAC-SHA-256 and a random key
     (`blind_index.rs`);
   - [signing tokens](../jwt.md) and [signing with a key of the
@@ -201,7 +201,8 @@ The facts, checked in the code:
   compute on the program's side.
 - **Other packages compute too**, with OpenSSL as well:
   [crypto-agility](../agility.md) signs and verifies policies and hashes
-  them; the [PKCS#11 module](../pkcs11.md) hashes and verifies signatures;
+  them; the [PKCS#11 module](../pkcs11.md) hashes, verifies signatures and gives
+  random bytes;
   the [command line](../cli.md) seals and opens files with the envelope. The
   Java and C# packages hash with Java and .NET a message of more than 1 MiB that
   they [sign with a key of the KMS](../platform-keys.md).
@@ -223,6 +224,9 @@ elsewhere. The project has not
 obtained an export classification and has filed no notification with any
 authority; if your organisation needs one, the list above is what it
 starts from.
+
+What the project is under the European Cyber Resilience Act is in
+[Preparing an audit](audits.md#the-cyber-resilience-act).
 
 ## Names
 

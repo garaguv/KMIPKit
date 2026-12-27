@@ -215,6 +215,7 @@ import (
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 	"github.com/garaguv/KMIPKit/bindings/go/sqlfield"
 )
 
@@ -242,6 +243,7 @@ var (
 	_ sql.DB
 	_ = base64.StdEncoding
 	_ sqlfield.Column
+	_ cosmian.CertificateAttributes
 )
 `
 
@@ -497,16 +499,17 @@ func TestDocumentationOutputs(t *testing.T) {
 	}
 	options := s.options()
 	options.Port = func() uint16 { n, _ := strconv.Atoi(port); return uint16(n) }()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	pusher, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
 	}
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}}.Item()
 	_, err = pusher.Put(ctx, &kmipkit.PutRequest{UniqueIdentifier: kmipkit.TextID("key-1"),
 		PutFunction: kmipkit.PutFunctionNew, Object: key})

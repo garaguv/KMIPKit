@@ -7,6 +7,7 @@
 #include <exception>
 #include <functional>
 #include <list>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <span>
@@ -201,8 +202,23 @@ private:
     bool closed_{false};
 };
 
+/// A function of the program that gives connections. The library has its address.
+struct Asking {
+    ConnectionFunction function;
+};
+
+/// Those of a store, destroyed once it is freed: that of its source, or null, and those of the
+/// checks, by name.
+struct Askings {
+    std::shared_ptr<Asking> source;
+    std::mutex mutex;
+    std::map<std::string, std::shared_ptr<Asking>> checks;
+};
+
 struct StoreState {
-    explicit StoreState(Owned<kmip_agility_store, kmip_agility_store_free> store);
+    StoreState(
+        Owned<kmip_agility_store, kmip_agility_store_free> store,
+        std::unique_ptr<Askings> askings);
     ~StoreState() noexcept { close(); }
 
     void close() noexcept {
@@ -210,6 +226,8 @@ struct StoreState {
         slot.close();
     }
 
+    /// To be used only with the store held.
+    Askings* const askings;
     Handle<kmip_agility_store> handle;
     Slot<Change> slot{"store"};
 };

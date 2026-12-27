@@ -309,6 +309,43 @@ public final class Item {
     }
 
     /**
+     * A vendor attribute, by its name and its value: the item that <em>Add
+     * Attribute</em>, <em>Set Attribute</em> and <em>Modify Attribute</em>
+     * take, and {@link CreateKeyPairCall#privateKeyAttribute(Item)}. Rust:
+     * {@code VendorAttribute::new(name, value)}.
+     *
+     * <pre>{@code
+     * Item.vendorAttribute(VendorAttributeName.of("example", "tier"), "gold")
+     * }</pre>
+     *
+     * @param name the name
+     * @param value the value: a {@code String}, an {@code Integer}, a {@code Long}
+     *     (a Long Integer), a {@code Boolean}, an {@code Instant} (a Date Time, to the
+     *     second), a {@code byte[]}, or, for any other type, an {@code Item} with the
+     *     tag {@code Tag.ATTRIBUTE_VALUE}
+     * @return the attribute
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) for a value that is none of those
+     */
+    public static Item vendorAttribute(VendorAttributeName name, Object value) {
+        int tag = Tag.ATTRIBUTE_VALUE;
+        Item made = switch (Objects.requireNonNull(value, "value")) {
+            case String text -> text(tag, text);
+            case Integer number -> integer(tag, number);
+            case Long number -> longInteger(tag, number);
+            case Boolean flag -> bool(tag, flag);
+            case Instant instant -> dateTime(tag, instant);
+            case byte[] bytes -> bytes(tag, bytes);
+            case Item item when item.tag() == tag -> item;
+            case Item item -> throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT,
+                "an item that is the value of a vendor attribute has the tag Tag.ATTRIBUTE_VALUE");
+            default -> throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT,
+                "the value of a vendor attribute is a String, an Integer, a Long, a Boolean, an Instant, "
+                    + "a byte[] or an Item, not " + value.getClass().getName());
+        };
+        return name.item(Tag.ATTRIBUTE, made);
+    }
+
+    /**
      * A link to the object {@code linkedObject} as an attribute of
      * {@code version}: a <em>Link</em> of type {@code linkType} in 2.0 and
      * 2.1, and in 3.0 the attribute of that kind of link. Rust:
@@ -586,8 +623,6 @@ public final class Item {
      * @return the text
      * @throws IllegalArgumentException if the library knows no product called
      *     as one of the vendors
-     * @throws UnsupportedOperationException with a native library older than
-     *     1.4.0
      */
     public String describe(Naming naming) {
         if (naming == null) {
@@ -695,8 +730,6 @@ public final class Item {
      * @throws KmipException if it is not an item in that encoding, or is
      *     beyond a limit
      * @throws IllegalArgumentException if a limit is negative
-     * @throws UnsupportedOperationException with a native library older than
-     *     1.4.0
      */
     public static Item decode(Encoding encoding, byte[] bytes, Naming naming, long maxMessageSize, long maxDepth) {
         if (maxMessageSize < 0 || maxDepth < 0) {

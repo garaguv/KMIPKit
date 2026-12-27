@@ -10,15 +10,25 @@
 //!   - the versions and changelogs of the packages agree (`release`);
 //!   - the catalogues of the verification battery, one per language under
 //!     `verifications/`, hold the same tables and rows (`verifications.rs`);
+//!   - every language has the common tests, those of `tests/common/cases.txt`
+//!     (`common_tests.rs`);
 //!   - `docs/evaluating/supply-chain.md` states the trees, versions and
 //!     package count of `Cargo.lock`, and the lock file of
 //!     `kmipkit-kubernetes` has the same OpenSSL (`supply_chain.rs`);
-//!   - the texts of the library and of the bindings are ASCII (`ascii.rs`).
+//!   - the tests and the OASIS cases that `docs/client-profiles.md` names
+//!     exist (`client_profiles.rs`);
+//!   - the texts of the library and of the bindings are ASCII (`ascii.rs`);
+//!   - every language has the names of every product of `vendors/`
+//!     (`vendor_names.rs`).
 //! - `extract-spec <docs-dir>`: copies the specification tables into `spec/`.
 //! - `operation-pages [--check]`: writes the pages of the operations but for
 //!   their examples, their indexes and their part of the sidebar.
 //! - `doc-examples [--check]`: copies the Rust examples of the documentation
 //!   into a test file, so that they compile (see `docs/testing.md`).
+//! - `generate [--check]`: the eight commands below that generate code, in
+//!   order: `codegen`, `ffi`, `java`, `csharp`, `cpp`, `python`, `go` and
+//!   `node`. After any change of `spec/`, `vendors/`, `profiles/` or the
+//!   operations, it is the only one that has to be run.
 //! - `codegen [--check]`: generates Rust from `spec/`, `vendors/` and
 //!   `profiles/`, and the JSON Schema of the profile files (see
 //!   `docs/codegen.md`, `docs/vendors.md` and `docs/profiles.md`).
@@ -49,9 +59,12 @@
 //! - `branches check --head <branch> --base <branch> | rules`: whether a
 //!   pull request between those branches is allowed by the branch model
 //!   (see `docs/branching.md`).
-//! - `verify [--languages LIST] [--build-only] OPTIONS`: builds the
-//!   verification programs of every language, runs them one after another
-//!   against a server and compares what they say (`verify.rs`).
+//! - `common-tests`: writes in `docs/languages.md` which common tests hold each
+//!   row.
+//! - `verify [--languages LIST] [--build-only] [--published [VERSION]] OPTIONS`:
+//!   builds the verification programs of every language, runs them one after
+//!   another against a server and compares what they say (`verify.rs`); with
+//!   `--published`, on the packages of the registries (`published.rs`).
 //! - `server-pages [--check] [--report FILE]...`: the page of each tested
 //!   server in `docs/interop`: the tables and checks of its report, with a
 //!   comment on each row from its analysis (`server_pages.rs`).
@@ -71,7 +84,9 @@ mod ascii;
 mod attributes;
 mod branches;
 mod changelog;
+mod client_profiles;
 mod codegen;
+mod common_tests;
 mod cpp;
 mod csharp;
 mod csv;
@@ -91,6 +106,7 @@ mod node;
 mod one_release;
 mod operation_pages;
 mod profiles;
+mod published;
 mod python;
 mod python_c;
 mod release;
@@ -98,6 +114,8 @@ mod samples;
 mod server_pages;
 mod site;
 mod supply_chain;
+mod unsafe_code;
+mod vendor_names;
 mod vendors;
 mod verifications;
 mod verify;
@@ -107,7 +125,8 @@ mod verify;
 pub(crate) const VERSIONS: [&str; 3] = ["2.0", "2.1", "3.0"];
 
 /// The commands that write files and take only `--check`.
-const WRITERS: [&str; 10] = [
+const WRITERS: [&str; 11] = [
+    "generate",
     "codegen",
     "go",
     "java",
@@ -119,6 +138,40 @@ const WRITERS: [&str; 10] = [
     "operation-pages",
     "measured",
 ];
+
+type Generator = fn(&Path, bool) -> Result<(), String>;
+
+/// What generates code, in order: each reads what those before it wrote.
+const GENERATORS: [(&str, Generator); 8] = [
+    ("codegen", codegen::run),
+    ("ffi", ffi::run),
+    ("java", java::run),
+    ("csharp", csharp::run),
+    ("cpp", cpp::run),
+    ("python", python::run),
+    ("go", go::run),
+    ("node", node::run),
+];
+
+/// Runs every generator. A check says all that is out of date; a writer stops
+/// at the first that fails.
+fn generate(root: &Path, checking: bool) -> Result<(), String> {
+    let mut failed = Vec::new();
+    for (name, run) in GENERATORS {
+        match run(root, checking) {
+            Err(error) if !checking => return Err(format!("{name}: {error}")),
+            Err(error) => failed.push(format!("{name}: {error}")),
+            Ok(()) => {}
+        }
+    }
+    if failed.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "{}\nrun `cargo xtask generate` and commit what it changes",
+        failed.join("\n")
+    ))
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -143,6 +196,7 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        Some("generate") => report(generate(&repo_root(), checking)),
         Some("codegen") => report(codegen::run(&repo_root(), checking)),
         Some("ffi") => match &args[1..] {
             [] => report(ffi::run(&repo_root(), false)),
@@ -173,6 +227,7 @@ fn main() -> ExitCode {
         Some("site") => report(site::run(&repo_root(), &args[1..])),
         Some("verify") => report(verify::run(&repo_root(), &args[1..])),
         Some("server-pages") => report(server_pages::run(&repo_root(), &args[1..])),
+        Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
         Some("changelog") => report(changelog::run(&repo_root(), &args[1..])),
         Some("help" | "--help" | "-h") | None => {
@@ -192,8 +247,10 @@ fn print_help() {
         "usage: cargo xtask <command>\n\n\
          commands:\n  \
          check                    run repository rules (no hand-written KMIP tags, every payload fuzzed, versions and changelogs,\n                           \
-         the same catalogue in every verification battery, the supply chain page against Cargo.lock, texts in ASCII)\n  \
+         the same catalogue in every verification battery, the common tests in every language, the supply chain page against Cargo.lock, the tests and cases the client profiles name,\n                           \
+         texts in ASCII)\n  \
          extract-spec <docs-dir>  copy the spec tables from the OASIS .docx files into spec/\n  \
+         generate [--check]       generate all the code there is, in order: the eight commands below, from codegen to node (--check: fail if any is out of date)\n  \
          codegen [--check]        generate Rust from spec/, vendors/ and profiles/, and the schema of profile files (--check: fail if out of date)\n  \
          ffi [--check]            generate the C ABI of the operations and the C constants (--check: fail if out of date)\n  \
          ffi --since <abi.txt>    fail if the C ABI breaks that of an earlier library without a new KMIP_ABI_VERSION\n  \
@@ -216,10 +273,12 @@ fn print_help() {
          branches rules           the branch names a pull request may come from, and where each may go\n  \
          server-pages [--check] [--report FILE]   the page of each tested server: tables, comments from its analysis, checks\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
+         common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more in its changelog\n  \
          site                     build the website of the documentation in target/site/book, checking every link\n  \
-         verify [--languages LIST] [--build-only] OPTIONS\n                           \
-         build the verification programs of every language, run them against a server and compare what they say\n  \
+         verify [--languages LIST] [--build-only] [--published [VERSION] [--wait MINUTES]] OPTIONS\n                           \
+         build the verification programs of every language, run them against a server and compare what they say;\n                           \
+         with --published, on the packages of the registries and not on the sources\n  \
          help                     show this message"
     );
 }
@@ -320,14 +379,33 @@ fn check() -> ExitCode {
         "the catalogues of the verifications",
         verifications::problems(&root),
     );
+    rule(
+        "the warning of the pages that explain a verification",
+        verifications::without_warning(&root),
+    );
+    rule("the common tests", common_tests::problems(&root));
     rule("the links to releases", one_release::problems(&root));
     rule("the supply chain page", supply_chain::problems(&root));
+    rule(
+        "the page of the client profiles",
+        client_profiles::problems(&root),
+    );
     rule("texts that are not ASCII", ascii::problems(&root));
+    rule(
+        "the names of the products in every language",
+        vendor_names::problems(&root),
+    );
+    rule(
+        "`unsafe` outside its file of the library",
+        unsafe_code::problems(&root),
+    );
     if failed.is_empty() {
         println!(
             "check: ok (no hand-written KMIP tags outside generated code; every payload is fuzzed; \
              versions, changelogs and licences agree; the catalogues of the verifications agree; \
-             the supply chain page agrees with Cargo.lock; the texts of the library are ASCII)"
+             every language has the common tests; the supply chain page agrees with Cargo.lock; the tests and cases \
+             of the client profiles exist; the texts of the library are ASCII; \
+             its `unsafe` is in one file)"
         );
         ExitCode::SUCCESS
     } else {

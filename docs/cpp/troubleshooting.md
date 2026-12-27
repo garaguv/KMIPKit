@@ -21,11 +21,11 @@ what is of C++, and for the rest says where to go there
 | CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library` | [CMake does not find the C library](#cmake-does-not-find-the-c-library) |
 | CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused` | [Downloading the C library fails](#downloading-the-c-library-fails) |
 | CMake: `Could not find a package configuration file provided by "kmipkit-cpp"` | [CMake does not find the binding](#cmake-does-not-find-the-binding) |
+| CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...` | The binding is installed and the C library is not next to it: [copy it, or name it](install.md#fetching-the-c-library-with-cmake) |
 | The compiler refuses `std::span` or `std::stop_token` in the headers | [The program is not compiled as C++20](#the-program-is-not-compiled-as-c20) |
 | `error while loading shared libraries`, `Library not loaded`, `0xc0000135` | [The program does not find the library when it starts](#the-program-does-not-find-the-library-when-it-starts) |
 | `LibraryError`: `kmipkit_c ABI version mismatch` | [Another ABI](#another-abi) |
-| `LibraryError`: `the kmipkit_c library has no ...`, `is older than ...` | [A library that is older, or static](#a-library-that-is-older-or-static) |
-| `InvalidArgumentError`: `the structure sets a field this library does not know` | [A library that is older, or static](#a-library-that-is-older-or-static) |
+| `InvalidArgumentError`: `the structure sets a field this library does not know` | [A library older than the headers](#a-library-older-than-the-headers) |
 | `LibraryError`: `kmipkit_c was built without ...` | [A library without the asynchronous pool or the probe](#a-library-without-the-asynchronous-pool-or-the-probe) |
 | `TlsError` | [The server's certificate is not trusted](../c/troubleshooting.md#the-servers-certificate-is-not-trusted), [the name in the certificate is not the host](../c/troubleshooting.md#the-name-in-the-certificate-is-not-the-host) |
 | `ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting | [The server does not accept the client](../c/troubleshooting.md#the-server-does-not-accept-the-client) |
@@ -103,7 +103,7 @@ with MSVC). A compiler whose standard library lacks them is too old
 ### The program does not find the library when it starts
 
 ```text
-./program: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
 `kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library
@@ -120,26 +120,22 @@ has more.
 
 ### Another ABI
 
-`LibraryError` with `kmipkit_c ABI version mismatch: expected 1, loaded 2`,
+`LibraryError` with `kmipkit_c ABI version mismatch: expected 2, loaded 1`,
 when the program connects, opens a pool, sets the logger or runs the probe:
 the `kmipkit_c` it found is of another ABI than the one the binding was built
 for (`kmipkit::kExpectedAbiVersion`). Install the `kmipkit_c` of that ABI, or
 build the binding and the program again with the headers of the library in
 use ([C ABI compatibility](stability.md#c-abi-compatibility)).
 
-### A library that is older, or static
+### A library older than the headers
 
-The binding runs with a `kmipkit_c` older than the one it was built with, of
-the same ABI. What that library lacks fails when it is used:
+The binding needs the `kmipkit_c` it was built with, or a newer one of the same
+ABI. With an older one the system may not start the program, because a
+function is missing, or a call throws `InvalidArgumentError` with `the structure
+sets a field this library does not know`: an option that the library does not
+have. The message says its version.
 
-| What is seen | What it is |
-|---|---|
-| `LibraryError`: `the kmipkit_c library has no kmip_..., which this call needs` | The library is older than the release that brought the function, or is linked statically, where it cannot be looked up. |
-| `LibraryError`: `the kmipkit_c library is older than message_timeout, ...` | `Listener::bind` with a setting of 1.2.0, and an older library. |
-| `InvalidArgumentError`: `the structure sets a field this library does not know` | An option that the library, 1.2.0 or later, does not have yet. The message says its version. |
-
-Use the shared library of a newer release
-([what each brought](stability.md#c-abi-compatibility)).
+Use the library of the release of the binding, or a newer one.
 `kmipkit::library_version()` says which one the program runs with.
 
 ### A library without the asynchronous pool or the probe
@@ -181,7 +177,7 @@ and writes its profile.
 
 ### An object that is closed, or moved from
 
-`ClosedError`, a `LibraryError` of kind `InvalidArgument`, with `Client is closed` (or `Pool`,
+`ClosedError`, of kind `InvalidArgument`, with `Client is closed` (or `Pool`,
 `AsyncPool`, `Connection`): the object was closed with `close()`, or moved to
 another with `std::move`, and then used. A `Client` that a `Pool` lent is
 closed too when its pool is. `is_open()` says it without throwing

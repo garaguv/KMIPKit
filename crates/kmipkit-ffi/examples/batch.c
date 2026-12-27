@@ -32,7 +32,8 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      * 1. Two requests, one message. The requests are the structures of the
      *    operations, as when they are sent alone; adding one to a batch
      *    gives a receipt to ask for its result with. The second names no
-     *    object of its own: it acts on the one the first made.
+     *    object of its own: it acts on the one the first made. With receipts
+     *    of its own, a batch refuses one of another.
      */
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;

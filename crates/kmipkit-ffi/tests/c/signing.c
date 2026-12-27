@@ -173,7 +173,8 @@ static void every_scheme(kmip_client *client)
     kmip_signing_key *key = NULL;
     for (size_t at = 0; at < sizeof cases / sizeof cases[0]; at++) {
         pair(client, cases[at].algorithm, cases[at].length, ids);
-        OK(kmip_signing_key_read(client, ids[0], ids[1], &key, &error));
+        OK(kmip_signing_key_read(client, &(kmip_id){.text = ids[0]}, &(kmip_id){.text = ids[1]},
+                                 &key, &error));
         for (size_t hash = 0; hash < 3; hash++) {
             sign(client, key, hashes[hash], cases[at].padding, NULL, 0);
         }
@@ -182,8 +183,9 @@ static void every_scheme(kmip_client *client)
         free_ids(ids);
     }
     pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519, 0, ids);
-    OK(kmip_signing_key_read(client, ids[0], ids[1], &key, &error));
-    CHECK(strcmp(kmip_signing_key_private_key(key), ids[0]) == 0);
+    OK(kmip_signing_key_read(client, &(kmip_id){.text = ids[0]}, &(kmip_id){.text = ids[1]}, &key,
+                             &error));
+    CHECK(strcmp(kmip_signing_key_private_key(key)->text, ids[0]) == 0);
     sign(client, key, 0, 0, NULL, 0);
     kmip_signing_key_free(key);
     free_ids(ids);
@@ -201,7 +203,8 @@ static void decrypts(kmip_client *client)
     kmip_buffer out = KMIP_BUFFER_INIT;
     kmip_error *error = NULL;
     pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, ids);
-    OK(kmip_signing_key_read(client, ids[0], ids[1], &key, &error));
+    OK(kmip_signing_key_read(client, &(kmip_id){.text = ids[0]}, &(kmip_id){.text = ids[1]}, &key,
+                             &error));
     for (size_t at = 0; at < 2; at++) {
         kmip_cryptographic_parameters oaep = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
         oaep.padding_method = KMIP_PADDING_METHOD_OAEP;
@@ -239,7 +242,8 @@ static void decrypts(kmip_client *client)
     free_ids(ids);
     /* An EC key does not decrypt. */
     pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, ids);
-    OK(kmip_signing_key_read(client, ids[0], ids[1], &key, &error));
+    OK(kmip_signing_key_read(client, &(kmip_id){.text = ids[0]}, &(kmip_id){.text = ids[1]}, &key,
+                             &error));
     CHECK(STATUS(kmip_signing_key_decrypt(key, client, hash, 0, plain, 5, &out, &error)) ==
           KMIP_STATUS_CONFIGURATION);
     kmip_signing_key_free(key);
@@ -255,13 +259,15 @@ static void refusals(kmip_client *client)
     pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, ids);
     pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, others);
 
-    CHECK(STATUS(kmip_signing_key_read(client, ids[0], ids[0], &key, &error)) ==
+    CHECK(STATUS(kmip_signing_key_read(client, &(kmip_id){.text = ids[0]},
+                                       &(kmip_id){.text = ids[0]}, &key, &error)) ==
           KMIP_STATUS_CONFIGURATION);
-    CHECK(STATUS(kmip_signing_key_read(client, NULL, ids[1], &key, &error)) ==
+    CHECK(STATUS(kmip_signing_key_read(client, NULL, &(kmip_id){.text = ids[1]}, &key, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(key == NULL);
     /* The private key of another pair: its signature is not given. */
-    OK(kmip_signing_key_read(client, others[0], ids[1], &key, &error));
+    OK(kmip_signing_key_read(client, &(kmip_id){.text = others[0]}, &(kmip_id){.text = ids[1]},
+                             &key, &error));
     kmip_buffer signature = KMIP_BUFFER_INIT;
     const uint8_t *data = (const uint8_t *)"message";
     const uint32_t hash = KMIP_HASHING_ALGORITHM_SHA_256;
@@ -283,7 +289,8 @@ static void refusals(kmip_client *client)
                                        &error)) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_signing_key_free(key);
     /* Nowhere to write it: the server, which has no such key, is not asked. */
-    OK(kmip_signing_key_read(client, "none", ids[1], &key, &error));
+    OK(kmip_signing_key_read(client, &(kmip_id){.text = "none"}, &(kmip_id){.text = ids[1]}, &key,
+                             &error));
     CHECK(STATUS(kmip_signing_key_sign(key, client, hash, 0, false, data, 7, NULL, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     kmip_signing_key_free(key);

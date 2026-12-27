@@ -5,6 +5,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.MemorySegment;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -19,7 +20,7 @@ public final class Kmip {
     private Kmip() {}
 
     /**
-     * The version of the native library ({@code "1.4.0"}), for information:
+     * The version of the native library ({@code "1.5.0"}), for information:
      * which release of {@code kmipkit_c} was loaded. Whether this jar can use
      * it is decided by {@link #abiVersion()}.
      *
@@ -51,11 +52,22 @@ public final class Kmip {
      * reaches the program is a question of this version.
      *
      * @return the version
-     * @throws UnsupportedOperationException with a library older than
-     *     kmipkit_c 1.1.0, which does not say
      */
     public static String openSslVersion() {
         return Read.cText(Native.kmip_openssl_version());
+    }
+
+    /**
+     * Whether OpenSSL's FIPS module is in use by the native library, and
+     * which: to write it in a log when a program starts, to refuse to start
+     * without it, or to show it to an auditor. It is about the OpenSSL of the
+     * library, not about the cryptography of Java, and it is read each time.
+     * From 1.5.0 on.
+     *
+     * @return what OpenSSL says
+     */
+    public static FipsState fipsState() {
+        return FipsState.read();
     }
 
     /**
@@ -191,6 +203,55 @@ public final class Kmip {
     public static String vendorProduct(String name) {
         try (Marshal marshal = new Marshal()) {
             return Read.cText(Native.kmip_vendor_product(marshal.cText(Objects.requireNonNull(name, "name"), "the product")));
+        }
+    }
+
+    /**
+     * Loads what a vendor's product adds to KMIP from the file {@code path},
+     * a {@code vendor.yaml} (vendors/README.md in the repository), for the
+     * rest of the program: for a product the library does not have. From then
+     * on the name it gives goes wherever the library takes one
+     * ({@link Vendor}, {@link Naming#vendor}, {@link #vendorTag}).
+     *
+     * <p>The same table loaded again is the one loaded first. Its
+     * {@code attributes} are checked and not kept: a vendor attribute is asked
+     * for with its two texts. Safe from any thread. From 1.5.0 on.
+     *
+     * @param path the file
+     * @return the name of the product
+     * @throws KmipException of kind {@link ErrorKind#INVALID_ARGUMENT}, whose
+     *     message says the line and the key, if the file is not in the format,
+     *     if it uses a number or a name KMIP does not leave to vendors, if it
+     *     says something else than the table the library has of that product,
+     *     or once the program has loaded 256
+     */
+    public static String loadVendor(Path path) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment product = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_vendor_load_file(
+                marshal.cText(Objects.requireNonNull(path, "path").toString(), "path"), product, error), error);
+            return Read.cText(product.get(ADDRESS, 0));
+        }
+    }
+
+    /**
+     * Loads what a vendor's product adds to KMIP from the text of a
+     * {@code vendor.yaml}, as {@link #loadVendor} does from a file. From 1.5.0
+     * on.
+     *
+     * @param text the text
+     * @return the name of the product
+     * @throws KmipException of kind {@link ErrorKind#INVALID_ARGUMENT} if the
+     *     text is refused
+     */
+    public static String loadVendorText(String text) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment product = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_vendor_load_text(
+                marshal.cText(Objects.requireNonNull(text, "text"), "text"), product, error), error);
+            return Read.cText(product.get(ADDRESS, 0));
         }
     }
 
@@ -359,6 +420,48 @@ public final class Kmip {
      * @throws KmipException if it cannot answer
      */
     public static Reply respond(Handler handler, byte[] request) {
+        return respond(handler, request, (message, structure, reply, role, error) ->
+            Native.kmip_respond(structure, message, reply, role, error));
+    }
+
+    /**
+     * The same, with a time and limits of the caller's own. A request over the
+     * limits is answered with an <em>Invalid Message</em> failure. From 1.5.0
+     * on.
+     *
+     * @param handler what to answer
+     * @param request the message, in TTLV
+     * @param timeStamp the <em>Time Stamp</em> of the response, to the second;
+     *     null is now
+     * @param maxMessageSize the largest request read, in bytes; 0: 16 MiB
+     * @param maxDepth the deepest nesting read; 0: 64 levels
+     * @return the response and the role after it
+     * @throws KmipException if it cannot answer
+     * @throws IllegalArgumentException if a limit is negative
+     */
+    public static Reply respond(Handler handler, byte[] request, java.time.Instant timeStamp,
+                                long maxMessageSize, long maxDepth) {
+        long size = Marshal.size(maxMessageSize, "maxMessageSize");
+        long depth = Marshal.size(maxDepth, "maxDepth");
+        return respond(handler, request, (message, structure, reply, role, error) -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment time = MemorySegment.NULL;
+                if (timeStamp != null) {
+                    time = marshal.allocate(JAVA_LONG);
+                    time.set(JAVA_LONG, 0, timeStamp.getEpochSecond());
+                }
+                return Native.kmip_respond_with(structure, message, time, size, depth, reply, role, error);
+            }
+        });
+    }
+
+    /** One of the two functions that answer a message. */
+    private interface Responding {
+        int call(MemorySegment message, MemorySegment handler, MemorySegment reply, MemorySegment role,
+                 MemorySegment error);
+    }
+
+    private static Reply respond(Handler handler, byte[] request, Responding responding) {
         Objects.requireNonNull(request, "request");
         return handler.with((marshal, structure) -> {
             MemorySegment message = marshal.allocate(Structs.KMIP_BYTES);
@@ -366,7 +469,7 @@ public final class Kmip {
             MemorySegment reply = marshal.sized(Structs.KMIP_BUFFER);
             MemorySegment role = marshal.allocate(JAVA_INT);
             MemorySegment error = marshal.pointer();
-            int status = Native.kmip_respond(structure, message, reply, role, error);
+            int status = responding.call(message, structure, reply, role, error);
             try {
                 KmipException.check(status, error);
                 return new Reply(Read.buffer(reply), role.get(JAVA_INT, 0));
@@ -390,8 +493,7 @@ public final class Kmip {
 
     /**
      * The size of the TTLV message that starts with {@code header}, for a
-     * {@link Transport} that reads its messages from a stream. From 1.4.0 on:
-     * with an older kmipkit_c it is an {@link UnsupportedOperationException}.
+     * {@link Transport} that reads its messages from a stream. From 1.4.0 on.
      *
      * @param header the first bytes of the message, 8 or more
      * @param maxMessageSize the largest message accepted, in bytes; 0: 16 MiB

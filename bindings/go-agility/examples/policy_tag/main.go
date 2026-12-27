@@ -20,8 +20,8 @@ import (
 // mark is the mark of a key, as the server keeps it; "" if it has none. A
 // key may have several Application Specific Information, each of a
 // namespace: the guard's is one.
-func mark(ctx context.Context, client *kmipkit.Client, key string) (string, error) {
-	answer, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(key),
+func mark(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) (string, error) {
+	answer, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(key,
 		kmipkit.WithAttributeReference(kmipkit.TagApplicationSpecificInformation)))
 	if err != nil {
 		return "", err
@@ -38,7 +38,7 @@ func mark(ctx context.Context, client *kmipkit.Client, key string) (string, erro
 
 // [/read]
 
-func example(ctx context.Context, client *kmipkit.Client, key string) error {
+func example(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) error {
 	found, err := mark(ctx, client, key)
 	if err != nil {
 		return err
@@ -56,7 +56,7 @@ func example(ctx context.Context, client *kmipkit.Client, key string) error {
 	if err != nil {
 		return err
 	}
-	among := slices.Contains(located.UniqueIdentifiers, kmipkit.TextID(key))
+	among := slices.Contains(located.UniqueIdentifiers, key)
 	fmt.Printf("a Locate by it finds %d key(s), %s among them: %t\n", len(located.UniqueIdentifiers), key, among)
 	// [/locate]
 	return nil

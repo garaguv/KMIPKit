@@ -45,8 +45,10 @@ mod readme_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         let certificate: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::Client;
-        use kmipkit::spec::CryptographicUsageMask;
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
         use kmipkit::transport::tls::TlsConfig;
 
         // The server is verified with ca.pem; the client proves who it is with a
@@ -64,7 +66,11 @@ mod readme_1 {
             .unique_identifier;
         client.activate(&key).send()?;
 
-        let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
+        let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
     }
 }
@@ -79,8 +85,10 @@ mod crates_kmipkit_readme_1 {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::Client;
-        use kmipkit::spec::CryptographicUsageMask;
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
         use kmipkit::transport::tls::TlsConfig;
 
         // Whom to trust, and who the client is.
@@ -98,7 +106,11 @@ mod crates_kmipkit_readme_1 {
         client.activate(&key).send()?;
 
         // The server encrypts with it.
-        let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
+        let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
     }
 }
@@ -135,6 +147,57 @@ mod crates_kmipkit_readme_3 {
             if error.nothing_was_sent() {           // what a program decides by
                 // safe to try again
             }
+        }
+        Ok(())
+    }
+}
+
+/// `docs/client-profiles.md`, example 1.
+#[rustfmt::skip]
+mod docs_client_profiles_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::Client;
+        use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+
+        let tls = TlsConfig::new()
+            .ca_file("ca.pem")
+            .identity_files("client.pem", "client-key.pem")
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites("TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256");
+        let client = Client::builder("kms.example.com").tls(tls).connect()?;
+        Ok(())
+    }
+}
+
+/// `docs/client-profiles.md`, example 2.
+#[rustfmt::skip]
+mod docs_client_profiles_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut handler = AnyHandler;
+        use kmipkit::Version;
+        use kmipkit::protocol::operations::{ProfileInformation, QueryRequest, QueryResponse};
+        use kmipkit::s2c::default_query;
+        use kmipkit::spec::{ProfileName, QueryFunction};
+
+        /// For the `on_query` of the handler.
+        fn with_profiles(query: &QueryRequest, version: Version) -> QueryResponse {
+            let mut answer = default_query(query, version);
+            if query.query_functions.contains(&QueryFunction::QueryProfiles.into()) {
+                answer.profile_information = vec![ProfileInformation {
+                    profile_name: ProfileName::BaselineClient.into(),
+                    profile_version: None,
+                    server_uri: None,
+                    server_port: None,
+                }];
+            }
+            answer
         }
         Ok(())
     }
@@ -388,13 +451,25 @@ mod docs_rust_batches_3 {
         let ciphertext: Vec<u8> = todo!();
         let iv: Vec<u8> = todo!();
         let tag: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::protocol::operations::Data;
         use kmipkit::spec;
 
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(spec::BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
         // The ciphertext, and the IV and the tag its Encrypt returned.
-        let decrypt = client.decrypt(&old_key, ciphertext).iv(iv).tag(tag).into_request();
+        let decrypt = client
+            .decrypt(&old_key, ciphertext)
+            .parameters(gcm.clone())
+            .iv(iv)
+            .tag(tag)
+            .into_request();
         let encrypt = client
             .encrypt(&new_key, Data::OutputOf(spec::Data::Decrypt.into()))
+            .parameters(gcm)
             .into_request();
 
         let mut batch = client.batch();
@@ -434,7 +509,7 @@ mod docs_rust_batches_4 {
                 match client.poll(correlation_value.clone()).send() {
                     Err(Error::Pending(_)) => continue,
                     // The answer to Poll is that of the operation polled.
-                    polled => break polled?.payload(client.version())?,
+                    polled => break polled?.response(client.version())?,
                 }
             },
             answered => answered?,
@@ -503,7 +578,7 @@ mod docs_rust_concurrency_1 {
         let pool: kmipkit::client::Pool = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
-        let pool = Client::builder("kms.example.com").tls(tls).pool(8);
+        let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
         // In each thread, or for each request a service handles:
         let mut client = pool.get()?;      // waits if the eight are in use
@@ -710,6 +785,51 @@ mod docs_rust_connecting_8 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
+        let tls = TlsConfig::new().signature_algorithms("ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256");
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 9.
+#[rustfmt::skip]
+mod docs_rust_connecting_9 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let tls = TlsConfig::new().ca_file("ca.pem").crl_file("ca.crl");
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 10.
+#[rustfmt::skip]
+mod docs_rust_connecting_10 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
+        use kmipkit::transport::Error;
+        use kmipkit::transport::tls::TlsConfig;
+
+        let tls = TlsConfig::new().ca_file("ca.pem").identity_files("client.pem", "client.key");
+        if let Err(Error::Setting { setting, reason }) = tls.check() {
+            eprintln!("{setting}: {reason}"); // key_file: cannot read the file client.key (...)
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 11.
+#[rustfmt::skip]
+mod docs_rust_connecting_11 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         use kmipkit::transport::Encoding;
 
@@ -723,9 +843,9 @@ mod docs_rust_connecting_8 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 9.
+/// `docs/rust/connecting.md`, example 12.
 #[rustfmt::skip]
-mod docs_rust_connecting_9 {
+mod docs_rust_connecting_12 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -752,9 +872,9 @@ mod docs_rust_connecting_9 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 10.
+/// `docs/rust/connecting.md`, example 13.
 #[rustfmt::skip]
-mod docs_rust_connecting_10 {
+mod docs_rust_connecting_13 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -773,9 +893,9 @@ mod docs_rust_connecting_10 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 11.
+/// `docs/rust/connecting.md`, example 14.
 #[rustfmt::skip]
-mod docs_rust_connecting_11 {
+mod docs_rust_connecting_14 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -789,9 +909,9 @@ mod docs_rust_connecting_11 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 12.
+/// `docs/rust/connecting.md`, example 15.
 #[rustfmt::skip]
-mod docs_rust_connecting_12 {
+mod docs_rust_connecting_15 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -808,9 +928,9 @@ mod docs_rust_connecting_12 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 13.
+/// `docs/rust/connecting.md`, example 16.
 #[rustfmt::skip]
-mod docs_rust_connecting_13 {
+mod docs_rust_connecting_16 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -822,9 +942,9 @@ mod docs_rust_connecting_13 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 14.
+/// `docs/rust/connecting.md`, example 17.
 #[rustfmt::skip]
-mod docs_rust_connecting_14 {
+mod docs_rust_connecting_17 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -834,9 +954,9 @@ mod docs_rust_connecting_14 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 15.
+/// `docs/rust/connecting.md`, example 18.
 #[rustfmt::skip]
-mod docs_rust_connecting_15 {
+mod docs_rust_connecting_18 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -853,9 +973,9 @@ mod docs_rust_connecting_15 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 16.
+/// `docs/rust/connecting.md`, example 19.
 #[rustfmt::skip]
-mod docs_rust_connecting_16 {
+mod docs_rust_connecting_19 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -871,9 +991,9 @@ mod docs_rust_connecting_16 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 17.
+/// `docs/rust/connecting.md`, example 20.
 #[rustfmt::skip]
-mod docs_rust_connecting_17 {
+mod docs_rust_connecting_20 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -884,9 +1004,9 @@ mod docs_rust_connecting_17 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 18.
+/// `docs/rust/connecting.md`, example 21.
 #[rustfmt::skip]
-mod docs_rust_connecting_18 {
+mod docs_rust_connecting_21 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -904,9 +1024,9 @@ mod docs_rust_connecting_18 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 19.
+/// `docs/rust/connecting.md`, example 22.
 #[rustfmt::skip]
-mod docs_rust_connecting_19 {
+mod docs_rust_connecting_22 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -941,6 +1061,7 @@ mod docs_rust_cryptography_1 {
         let gcm = || CryptographicParameters {
             cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
             block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+            tag_length: Some(16), // in bytes: GCM needs it
             ..CryptographicParameters::default()
         };
 
@@ -980,12 +1101,17 @@ mod docs_rust_cryptography_2 {
         let signature: Vec<u8> = todo!();
         let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::protocol::attributes::CryptographicParameters;
-        use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, ValidityIndicator};
+        use kmipkit::spec::{
+            CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
+        };
 
         let pss = || CryptographicParameters {
             cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
             padding_method: Some(PaddingMethod::Pss.into()),
             hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+            salt_length: Some(32), // that of the digest
+            mask_generator: Some(MaskGenerator::Mgf1.into()),
+            mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
             ..CryptographicParameters::default()
         };
         let document = b"pay 100 to Ana";
@@ -1149,6 +1275,21 @@ mod docs_rust_diagnostics_5 {
             if let Some(answer) = error.unread_answer() {
                 eprintln!("the server answered:\n{}", answer.text().as_str());
             }
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/diagnostics.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_diagnostics_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let state = kmipkit::fips_state();
+        println!("FIPS module in use: {}, {}", state.in_use, state.openssl_version);
+        if let (Some(name), Some(version)) = (&state.provider_name, &state.provider_version) {
+            println!("{name} {version}"); // OpenSSL FIPS Provider 3.5.9
         }
         Ok(())
     }
@@ -1966,6 +2107,77 @@ mod docs_rust_keys_14 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let tag: Vec<u8> = todo!();
+        let item: Ttlv = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        let error: kmipkit::Error = todo!();
+        use kmipkit::Client;
+        use kmipkit::protocol::Identifier;
+        use kmipkit::protocol::attributes::Attribute;
+        use kmipkit::protocol::objects::ManagedObject;
+        use kmipkit::spec::{State, Tag};
+
+        /// The text of the secret that `reference` names: `name=NAME`, or a Unique
+        /// Identifier. It fails if there is not exactly one, if it was revoked, if its
+        /// state cannot be read, if it is empty or if it is not text; no error has the
+        /// value.
+        pub fn secret(client: &mut Client, reference: &str) -> Result<String, Box<dyn std::error::Error>> {
+            let failed = |why: &dyn std::fmt::Display| format!("{reference}: {why}");
+            let id = match reference.strip_prefix("name=") {
+                Some(name) => {
+                    let found = client.locate().name(name).send();
+                    let found = found.map_err(|error| failed(&error))?;
+                    // A server may give the first alone, and say how many there are.
+                    let more = found.located_items.filter(|&count| count > 1);
+                    let ([id], None) = (&found.unique_identifiers[..], more) else {
+                        let count = found.unique_identifiers.len();
+                        let count = more.map_or(count, |all| count.max(all as usize));
+                        return Err(failed(&format!("the KMS has {count} objects with that name")).into());
+                    };
+                    id.clone()
+                }
+                None => Identifier::from(reference),
+            };
+            let read = client.get_attributes(&id).attribute(Tag::State).send();
+            let read = read.map_err(|error| failed(&error))?;
+            // Set apart, and not an error, with UnreadableAttributes::Keep or a profile that has it.
+            if read
+                .unread_attributes
+                .iter()
+                .any(|item| item.tag == Tag::State)
+            {
+                return Err(failed(&"its state cannot be read").into());
+            }
+            let revoked = |attribute: &Attribute| {
+                matches!(attribute, Attribute::State(state)
+                    if *state != State::PreActive && *state != State::Active)
+            };
+            if read.attributes.iter().any(revoked) {
+                return Err(failed(&"it was revoked or destroyed").into());
+            }
+            let got = client.get(&id).send().map_err(|error| failed(&error))?;
+            let ManagedObject::SecretData(_) = &got.object else {
+                return Err(failed(&"it is not a Secret Data").into());
+            };
+            match got.object.key_bytes().map(std::str::from_utf8) {
+                None => Err(failed(&"the KMS did not give its bytes").into()),
+                Some(Err(_)) => Err(failed(&"it is not text in UTF-8").into()),
+                Some(Ok("")) => Err(failed(&"it is empty").into()),
+                Some(Ok(text)) => Ok(text.to_string()),
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/keys.md`, example 15.
+#[rustfmt::skip]
+mod docs_rust_keys_15 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let public_key: kmipkit::protocol::Identifier = todo!();
         let certificate: kmipkit::protocol::Identifier = todo!();
@@ -2063,27 +2275,13 @@ mod docs_rust_operations_add_attribute_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
-        use kmipkit::protocol::operations::AttributeReference;
-        use kmipkit::ttlv::Value;
+        use kmipkit::protocol::attributes::VendorAttribute;
 
-        let cost_center = VendorAttribute {
-            vendor_identification: "example".into(),
-            attribute_name: "Cost Center".into(),
-            attribute_value: Some(Value::TextString("4711".into())),
-        };
-        client.add_attribute(&key, Attribute::Vendor(cost_center)).send()?;
+        let cost_center = ("example", "Cost Center");
+        client.add_attribute(&key, VendorAttribute::new(cost_center, "4711")).send()?;
 
-        let reference = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "Cost Center".into(),
-        };
-        let answer = client.get_attributes(&key).attribute(reference).send()?;
-        for attribute in &answer.attributes {
-            if let Attribute::Vendor(vendor) = attribute {
-                println!("{}: {:?}", vendor.attribute_name, vendor.attribute_value);
-            }
-        }
+        let answer = client.get_attributes(&key).attribute(cost_center).send()?;
+        println!("{:?}", VendorAttribute::find(&answer.attributes, cost_center));
         Ok(())
     }
 }
@@ -2493,7 +2691,7 @@ mod docs_rust_operations_create_key_pair_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         use kmipkit::client::WithAttributes;
-        use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
+        use kmipkit::protocol::attributes::CryptographicDomainParameters;
         use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
 
         let pair = client
@@ -2501,9 +2699,8 @@ mod docs_rust_operations_create_key_pair_2 {
             .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
                 RecommendedCurve::P256,
             ))
+            .name("orders-private", "orders-public")
             .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
-            .private_key_attribute(Attribute::Name(Name::new("orders-private")))
-            .public_key_attribute(Attribute::Name(Name::new("orders-public")))
             .send()?;
 
         // Both keys have to be Active before they are used.
@@ -3536,8 +3733,7 @@ mod docs_rust_operations_get_attributes_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        use kmipkit::protocol::attributes::Attribute;
-        use kmipkit::protocol::operations::AttributeReference;
+        use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
 
         let all = client.get_attributes(&key).send()?.attributes;
         for attribute in &all {
@@ -3552,14 +3748,9 @@ mod docs_rust_operations_get_attributes_2 {
             }
         }
 
-        let cost_center = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "Cost Center".into(),
-        };
+        let cost_center = ("example", "Cost Center");
         let answer = client.get_attributes(&key).attribute(cost_center).send()?;
-        if let Some(Attribute::Vendor(vendor)) = answer.attributes.first() {
-            println!("cost center: {:?}", vendor.attribute_value);
-        }
+        println!("cost center: {:?}", VendorAttribute::find(&answer.attributes, cost_center));
         Ok(())
     }
 }
@@ -4589,7 +4780,7 @@ mod docs_rust_operations_poll_1 {
                 match client.poll(correlation_value.clone()).send() {
                     Err(Error::Pending(_)) => continue,
                     // The answer is that of the operation that was asked for.
-                    polled => break polled?.payload(client.version())?,
+                    polled => break polled?.response(client.version())?,
                 }
             },
             answered => answered?,    // the server did it at once
@@ -4635,7 +4826,7 @@ mod docs_rust_operations_poll_2 {
                     return Err(format!("too slow; cancel: {}", answer.cancellation_result).into());
                 }
                 Err(Error::Pending(_)) => pause = (pause * 2).min(Duration::from_secs(5)),
-                polled => break polled?.payload(client.version())?,
+                polled => break polled?.response(client.version())?,
             }
         };
         println!("private key {}", pair.private_key_unique_identifier);
@@ -5657,7 +5848,10 @@ mod docs_rust_operations_server_set_endpoint_role_2 {
                 match client.serve(&mut handler) {
                     // This end is the client: do its own work, then serve again.
                     Ok(End::RolesRestored) => {
-                        client.ping().send()?;
+                        if let Err(error) = client.discover_versions().send() {
+                            eprintln!("the connection failed: {error}");
+                            break;
+                        }
                     }
                     Ok(_) => {
                         println!("the server closed the connection");
@@ -5948,7 +6142,7 @@ mod docs_rust_operations_sign_2 {
 
         use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::protocol::operations::SignRequest;
-        use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod};
+        use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod};
         use openssl::sha::Sha256;
 
         let mut file = File::open("release.tar.gz")?;
@@ -5968,7 +6162,10 @@ mod docs_rust_operations_sign_2 {
                 CryptographicParameters::new()
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
-                    .hashing_algorithm(HashingAlgorithm::Sha256),
+                    .hashing_algorithm(HashingAlgorithm::Sha256)
+                    .salt_length(32) // that of the digest
+                    .mask_generator(MaskGenerator::Mgf1)
+                    .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
             ),
             digested_data: Some(hasher.finish().to_vec()),
             ..SignRequest::default()
@@ -6019,7 +6216,7 @@ mod docs_rust_operations_signature_verify_2 {
         use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::protocol::operations::SignatureVerifyRequest;
         use kmipkit::spec::{
-            CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, ValidityIndicator,
+            CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
         };
 
         let digest = openssl::sha::sha256(&std::fs::read("release.tar.gz")?);
@@ -6029,7 +6226,10 @@ mod docs_rust_operations_signature_verify_2 {
                 CryptographicParameters::new()
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
-                    .hashing_algorithm(HashingAlgorithm::Sha256),
+                    .hashing_algorithm(HashingAlgorithm::Sha256)
+                    .salt_length(32) // that of the digest
+                    .mask_generator(MaskGenerator::Mgf1)
+                    .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
             ),
             digested_data: Some(digest.to_vec()),
             signature_data: Some(std::fs::read("release.tar.gz.sig")?),
@@ -6272,7 +6472,7 @@ mod docs_rust_platform_keys_1 {
 
         let key = SigningKey::read(&mut client, "the-private-key-id", "the-public-key-id")?;
         let public_key: &[u8] = key.public_key_der(); // a SubjectPublicKeyInfo
-        let private_key: &str = key.private_key(); // "the-private-key-id"
+        let private_key: &kmipkit::protocol::Identifier = key.private_key(); // "the-private-key-id"
         Ok(())
     }
 }
@@ -6569,6 +6769,8 @@ mod docs_rust_requests_2 {
 
         // Reading: the first child with a tag, or every one.
         let found = attributes.child(Tag::Description);
+        // The first with a tag at any depth, itself or inside what is inside it.
+        let found = attributes.find(Tag::Description);
         for item in attributes.children() {
             println!("{}", item.tag);
         }
@@ -6612,6 +6814,47 @@ mod docs_rust_requests_4 {
         for field in payload.children() {
             println!("{}", field.tag);
         }
+        Ok(())
+    }
+}
+
+/// `docs/rust/requests.md`, example 5.
+#[rustfmt::skip]
+mod docs_rust_requests_5 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        use kmipkit::client::CallOptions;
+        use kmipkit::spec::{Enumeration, Operation, Tag};
+        use kmipkit::ttlv::{Ttlv, Value};
+
+        let named = Ttlv::new(Tag::UniqueIdentifier, Value::TextString(key.to_string()));
+        let answer =
+            client.send_operation(Operation::Get.value(), vec![named], &CallOptions::new())?;
+        let object = answer.child(Tag::SymmetricKey);
+        Ok(())
+    }
+}
+
+/// `docs/rust/requests.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::client::CallOptions;
+        use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+        use kmipkit::spec::Operation;
+        use kmipkit::ttlv;
+
+        let query = RequestBatchItem::new(Operation::Query, vec![]);
+        let message = RequestMessage::new(client.version(), vec![query]).encode()?;
+        let answer = client.exchange_message(&ttlv::encode(&message)?, &CallOptions::new())?;
+        let answer = ttlv::decode(&answer)?;
         Ok(())
     }
 }
@@ -6751,6 +6994,7 @@ mod docs_rust_server_requests_4 {
             let mut connection = match listener.accept() {
                 Ok(connection) => connection,
                 Err(error) if is_accept_timeout(&error) => continue,
+                Err(Error::Handshake(_)) => continue, // not accepted: go on with the others
                 Err(Error::ListenerClosed) => break,
                 Err(error) => return Err(error.into()),
             };
@@ -6766,6 +7010,33 @@ mod docs_rust_server_requests_4 {
 /// `docs/rust/server-requests.md`, example 5.
 #[rustfmt::skip]
 mod docs_rust_server_requests_5 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::transport::Error;
+        use kmipkit::transport::listener::{Connection, Listener};
+
+        /// The next server, and the header that the balancer sent.
+        fn balanced(listener: &Listener) -> Result<Option<(Connection, Vec<u8>)>, Error> {
+            let mut incoming = listener.incoming()?;
+            let mut start = [0; 16];
+            incoming.read_exact(&mut start)?;
+            let length = usize::from(u16::from_be_bytes([start[14], start[15]]));
+            if start[..12] != *b"\r\n\r\n\0\r\nQUIT\n" || length > 512 {
+                return Ok(None); // not the balancer: the connection is closed
+            }
+            let mut rest = vec![0; length];
+            incoming.read_exact(&mut rest)?;
+            Ok(Some((incoming.handshake()?, rest)))
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_server_requests_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6795,7 +7066,9 @@ mod docs_rust_server_requests_5 {
                         Err(Error::ListenerClosed) => return Ok(()),         // closed: stop
                         Err(error) => return Err(error),
                     };
-                    s2c::serve(&mut connection, &mut handler)?;
+                    if let Err(error) = s2c::serve(&mut connection, &mut handler) {
+                        eprintln!("the connection failed: {error}"); // it ends only itself
+                    }
                 }
             })
         };
@@ -6806,9 +7079,9 @@ mod docs_rust_server_requests_5 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 6.
+/// `docs/rust/server-requests.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_server_requests_6 {
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6834,9 +7107,9 @@ mod docs_rust_server_requests_6 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 7.
+/// `docs/rust/server-requests.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_server_requests_7 {
+mod docs_rust_server_requests_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6879,7 +7152,7 @@ mod docs_rust_settings_1 {
             )
             .connection(Connection::Persistent)
             .pool_wait(Some(Duration::from_secs(5)))
-            .pool(8);
+            .pool(8)?;
         Ok(())
     }
 }
@@ -7234,23 +7507,15 @@ mod docs_rust_vendors_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
-        use kmipkit::protocol::operations::AttributeReference;
-        use kmipkit::ttlv::Value;
+        use kmipkit::protocol::attributes::VendorAttribute;
 
-        let tier = VendorAttribute {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-            attribute_value: Some(Value::TextString("gold".into())),
-        };
-        client.add_attribute(&key, Attribute::Vendor(tier)).send()?;
+        let tier = ("example", "tier");
+        client.add_attribute(&key, VendorAttribute::new(tier, "gold")).send()?;
 
-        let reference = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-        };
-        let read = client.get_attributes(&key).attribute(reference.clone()).send()?;
-        client.delete_attribute(&key, reference).send()?;
+        let read = client.get_attributes(&key).attribute(tier).send()?;
+        println!("{:?}", VendorAttribute::find(&read.attributes, tier));
+
+        client.delete_attribute(&key, tier).send()?;
         Ok(())
     }
 }
@@ -7258,6 +7523,25 @@ mod docs_rust_vendors_2 {
 /// `docs/rust/vendors.md`, example 3.
 #[rustfmt::skip]
 mod docs_rust_vendors_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::attributes::WithAttributes;
+        use kmipkit::vendors::cosmian;
+
+        client
+            .certify(&public_key)
+            .vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)
+            .send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/vendors.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_vendors_4 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7279,9 +7563,9 @@ mod docs_rust_vendors_3 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 4.
+/// `docs/rust/vendors.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_vendors_4 {
+mod docs_rust_vendors_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7300,9 +7584,9 @@ mod docs_rust_vendors_4 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 5.
+/// `docs/rust/vendors.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_vendors_5 {
+mod docs_rust_vendors_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7315,9 +7599,9 @@ mod docs_rust_vendors_5 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 6.
+/// `docs/rust/vendors.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_vendors_6 {
+mod docs_rust_vendors_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7341,9 +7625,32 @@ mod docs_rust_vendors_6 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 7.
+/// `docs/rust/vendors.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_vendors_7 {
+mod docs_rust_vendors_8 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let host: &str = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::spec::Tag;
+        use kmipkit::vendors::{self, Product, ProductVersion};
+
+        let acme = vendors::load_file("vendor.yaml")?; // or `load_str`, from its text
+        let client = Client::builder(host)
+            .vendor(Product::at(acme, ProductVersion::new(2, 1, 0)))
+            .connect()?;
+        let rack = acme.tag_named("RackPosition").map(|tag| tag.id());
+        let tokenize = acme.value_named(Tag::Operation, "Tokenize").map(|value| value.value);
+        Ok(())
+    }
+}
+
+/// `docs/rust/vendors.md`, example 9.
+#[rustfmt::skip]
+mod docs_rust_vendors_9 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7363,6 +7670,35 @@ mod docs_rust_vendors_7 {
     }
 }
 
+/// `docs/rust/vendors.md`, example 10.
+#[rustfmt::skip]
+mod docs_rust_vendors_10 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::protocol::message::MessageExtension;
+        use kmipkit::ttlv::{TagId, Ttlv, Value};
+
+        // 0x540001 stands for a tag the vendor documents.
+        let field = Ttlv::new(TagId::new(0x54_0001)?, Value::TextString("gold".into()));
+        let answer = client
+            .get("an-id")
+            .message_extension(MessageExtension {
+                vendor_identification: "example".into(),
+                criticality_indicator: false,
+                vendor_extension: vec![field],
+            })
+            .send()?;
+        for extension in &answer.message_extensions {
+            println!("{}", extension.vendor_identification);
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_1 {
@@ -7373,7 +7709,9 @@ mod docs_rust_1 {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
-        use kmipkit::spec::CryptographicUsageMask;
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 
         let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
         let key = client
@@ -7383,7 +7721,11 @@ mod docs_rust_1 {
             .send()?
             .unique_identifier;
         client.activate(&key).send()?; // a new key is Pre-Active: it encrypts nothing yet
-        let encrypted = client.encrypt(&key, b"the data").send()?;
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
+        let encrypted = client.encrypt(&key, b"the data").parameters(gcm).send()?;
         Ok(())
     }
 }
@@ -7426,6 +7768,31 @@ mod docs_secrets_1 {
         let plaintext = client.decrypt(&id, ciphertext).send()?.data.unwrap();
         plaintext.len();                               // reads like a Vec<u8>
         let copy = plaintext.to_vec();                 // a copy: yours to erase
+        Ok(())
+    }
+}
+
+/// `docs/tls-recipes.md`, example 1.
+#[rustfmt::skip]
+mod docs_tls_recipes_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::Client;
+        use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+
+        let tls = TlsConfig::new()
+            .ca_file("ca.pem")
+            .identity_files("client.pem", "client-key.pem")
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites("TLS_AES_256_GCM_SHA384")
+            .groups("SecP384r1MLKEM1024")
+            .signature_algorithms("ecdsa_secp384r1_sha384");
+        let client = Client::builder("kms.example.com").tls(tls).connect()?;
+        println!("{:?}", client.tls_details()); // the version, the suite and the group agreed on
         Ok(())
     }
 }

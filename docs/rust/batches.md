@@ -15,7 +15,7 @@ cargo run -p kmipkit --example batch
 ```text
 one message created fake-2 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-2")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-2 is destroyed")
 ```
 
 A KMIP message carries one or more requests, which the server performs in
@@ -45,7 +45,12 @@ results.get(&activated)?;
   last request of the batch that had one. The server keeps it; the client
   never sees the identifier in between.
 - **`add` fails at once** if the request cannot be written in the KMIP
-  version of the connection: nothing was sent.
+  version of the connection: nothing was sent, and the batch keeps the others.
+- **A batch is sent once.** After that, adding to it and sending it again are an
+  `Error::InvalidRequest`: make another. If the error of sending it says that
+  nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request
+  hook that refused, a server that cannot be reached), the batch stays as it was,
+  and can be sent again.
 
 ### Each request has its own outcome
 
@@ -60,6 +65,9 @@ answer is not valid KMIP. A request the server refuses is not a failure of
 | `Err(Error::NotPerformed)` | The server never got to it: an earlier request failed and the batch stopped there. |
 | `Err(Error::IdentifierMismatch { .. })` | The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare. |
 | `Err(Error::Pending(value))` | The server will perform it later ([below](#asynchronous-operations)). |
+
+`results.payload(&receipt)` is the payload of the answer as the server sent it, with every
+field it has, also when `get` cannot read it.
 
 What the server does with the rest of a batch when a request fails is said
 on the batch:
@@ -124,13 +132,24 @@ key, or to a new algorithm, without the plaintext ever reaching the
 program:
 
 ```rust
+use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::Data;
 use kmipkit::spec;
 
+let gcm = CryptographicParameters::new()
+    .block_cipher_mode(spec::BlockCipherMode::Gcm)
+    .tag_length(16) // in bytes: GCM needs it
+    .random_iv(true); // the server makes the IV
 // The ciphertext, and the IV and the tag its Encrypt returned.
-let decrypt = client.decrypt(&old_key, ciphertext).iv(iv).tag(tag).into_request();
+let decrypt = client
+    .decrypt(&old_key, ciphertext)
+    .parameters(gcm.clone())
+    .iv(iv)
+    .tag(tag)
+    .into_request();
 let encrypt = client
     .encrypt(&new_key, Data::OutputOf(spec::Data::Decrypt.into()))
+    .parameters(gcm)
     .into_request();
 
 let mut batch = client.batch();
@@ -159,7 +178,7 @@ kept with its own: without them neither opens.
   *Ephemeral* returns the plaintext anyway, one that does not keep outputs
   may refuse the *Encrypt*, and one may encrypt something else, as Cosmian
   KMS 5.30.0 does
-  ([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
+  ([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
   Try it once against each server with a test key before relying on it. The
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
@@ -205,7 +224,7 @@ let created: CreateResponse = match asked {
         match client.poll(correlation_value.clone()).send() {
             Err(Error::Pending(_)) => continue,
             // The answer to Poll is that of the operation polled.
-            polled => break polled?.payload(client.version())?,
+            polled => break polled?.response(client.version())?,
         }
     },
     answered => answered?,

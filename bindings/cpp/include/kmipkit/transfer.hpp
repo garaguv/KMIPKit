@@ -92,7 +92,7 @@ struct TransferReport {
 ///
 /// docs/transfer.md has what is moved, what each way loses, how to put the wrapping key in both
 /// servers and what does not work. It is not the migration of crypto-agility, which moves data to a
-/// new key in one server. From 1.3.0 on (of the library too); with an older one, it throws.
+/// new key in one server. From 1.3.0 on.
 class Transfer {
 public:
     Transfer() = delete;

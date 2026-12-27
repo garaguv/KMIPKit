@@ -1,8 +1,10 @@
 // Signing tokens (docs/jwt.md), against the server of the tests whose signatures are real. There is
 // no JOSE library here: the test server verifies each token with josekit, from the JWK Set alone.
 // The program of the example is the argument.
+#include "cases.hpp"
 #include "test_harness.hpp"
 
+#include <fstream>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -51,6 +53,38 @@ int main(int argc, char** argv) {
     using Algorithm = spec::CryptographicAlgorithm;
 
     return run_suite("jws", {
+        // A server of KMIP 3.0 that names its objects by references, and takes nothing else back.
+        {"a_reference_the_server_gave_is_taken_back", [&] {
+            const std::string answer = server.ask_server("references");
+            auto options = server.tls_options(static_cast<std::uint16_t>(std::stoi(answer.substr(11))));
+            options.versions = {Version::V3_0};
+            auto client = Client::connect(options);
+            const auto pair = client.create_key_pair(Algorithm::EC, 256)
+                .usage(spec::CryptographicUsageMask::Sign, spec::CryptographicUsageMask::Verify).send();
+            const Id& secret = pair.private_key_unique_identifier;
+            const Id& shared = pair.public_key_unique_identifier;
+            KMIP_CHECK(secret.kind == IdKind::Reference);
+            client.activate(secret).send();
+            const Id key = client.create_aes_key(256)
+                .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+                .send().unique_identifier;
+            client.activate(key).send();
+
+            (void)JwsKey(client, shared).sign(client, secret, std::string("a.b"));
+            KMIP_CHECK(KmipKey(client, secret, shared).private_key() == secret);
+            Envelope envelope(key);
+            KMIP_CHECK(envelope.key() == key);
+            const std::vector<std::uint8_t> data{1, 2};
+            const auto sealed = envelope.seal(client, data, "context");
+            KMIP_CHECK(envelope.accept(key).open(client, sealed, "context").size() == data.size());
+
+            const Item reason = Structures::revocation_reason(
+                spec::RevocationReasonCode::CessationOfOperation);
+            refused(ErrorKind::InvalidRequest, [&] { client.retire(Id::placeholder(), reason); });
+            KMIP_CHECK(client.retire(key, reason).unique_identifier == key);
+            auto pool = AsyncPool::open(options, 1);
+            KMIP_CHECK(pool.retire(secret, reason).get().unique_identifier == secret);
+        }},
         {"another_library_verifies_every_algorithm", [&] {
             auto client = connected();
             const std::vector<std::tuple<Algorithm, std::int32_t, std::vector<std::string>>> cases{
@@ -79,6 +113,41 @@ int main(int argc, char** argv) {
                     KMIP_CHECK_EQ(receive(jwks, forged), std::string("receive refused"));
                 }
             }
+        }},
+        {"common_jwt_vectors", [&] {
+            auto client = connected();
+            const auto registered = [&](Item object, spec::CryptographicUsageMask use) {
+                const Id id = client.register_object(std::move(object)).usage(use).send().unique_identifier;
+                client.activate(id).send();
+                return id.text;
+            };
+            std::ifstream list("docs/jwt/vectors.txt");
+            int checked = 0;
+            for (std::string line; std::getline(list, line);) {
+                std::istringstream words(line);
+                std::string name, algorithm, kid, private_key, public_key, input, signature;
+                words >> name >> algorithm >> kid >> private_key >> public_key >> input >> signature;
+                if (name.empty() || name[0] == '#' || private_key == "-") {
+                    continue;
+                }
+                const bool ecdsa = algorithm.starts_with("ES");
+                const Algorithm kind = ecdsa ? Algorithm::ECDSA
+                    : algorithm.starts_with("RS") ? Algorithm::RSA : Algorithm::Ed25519;
+                const JwsKey key(client, registered(
+                    Structures::public_key(Structures::key_block(
+                        spec::KeyFormatType::X509, unhex_bytes(public_key), kind, 256)),
+                    spec::CryptographicUsageMask::Verify));
+                KMIP_CHECK_EQ(key.algorithm(), algorithm);
+                KMIP_CHECK_EQ(key.kid(), kid);
+                const std::string own = registered(
+                    Structures::private_key(Structures::key_block(
+                        spec::KeyFormatType::PKCS8, unhex_bytes(private_key), kind, 256)),
+                    spec::CryptographicUsageMask::Sign);
+                // ECDSA signs with a random number.
+                KMIP_CHECK_EQ(base64url(key.sign(client, own, input)) == signature, !ecdsa);
+                ++checked;
+            }
+            KMIP_CHECK_EQ(checked, 4);
         }},
         {"what_would_not_verify_is_refused", [&] {
             auto client = connected();

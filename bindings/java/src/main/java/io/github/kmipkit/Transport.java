@@ -25,16 +25,21 @@ public interface Transport {
      * be kept after it (and erasing that copy is then the program's). The
      * array returned is the program's; the binding erases its own copy of it.
      *
+     * <p>If it finds, before it writes anything, that it cannot send, it
+     * throws a {@link KmipException} of kind {@link ErrorKind#CONFIGURATION}:
+     * the call fails with that kind, {@link KmipException#nothingWasSent()} is
+     * true, and the transport is kept for the next call. From 1.5.0 on.
+     *
      * @param request the message, valid until this returns
      * @return the response; null is a failed exchange
      * @throws Exception if it could not be carried: the request fails with
-     *     its message
+     *     its message, and the transport is closed
      */
     byte[] exchange(byte[] request) throws Exception;
 
     /**
-     * Called once: when an exchange has failed ({@link #exchange} threw, or
-     * returned null), or else when the client is closed. An answer that
+     * Called once: when an exchange has failed ({@link #exchange} threw, but
+     * for what says that nothing was sent, or returned null), or else when the client is closed. An answer that
      * cannot be read keeps the transport. After a failed exchange the client sends nothing more through
      * this transport: its later calls fail with {@link ErrorKind#CONNECTION}.
      * By default nothing.
@@ -45,8 +50,7 @@ public interface Transport {
      * What the messages are written in: {@link Encoding#TTLV} by default. With
      * JSON or XML, the bytes given to this transport are that text, and what
      * it returns is read as it: the library translates. Asked once, by
-     * {@link Client#over}. From 1.4.0 on: with an older kmipkit_c it is an
-     * {@link UnsupportedOperationException} to say another than TTLV.
+     * {@link Client#over}. From 1.4.0 on.
      *
      * @return the encoding
      */
@@ -56,9 +60,8 @@ public interface Transport {
 
     /**
      * What TLS agreed on for the connection the messages travel on, for
-     * {@link Client#tlsDetails()}, if this transport opened one. Asked once,
-     * by {@link Client#over}. Empty by default: not TLS, or not said.
-     * From 1.4.0 on; an older kmipkit_c does not keep it.
+     * {@link Client#tlsDetails()}, if this transport opened one. Asked each
+     * time that is, on its thread. Empty by default: not TLS, or not said.
      *
      * @return the details, or empty
      */

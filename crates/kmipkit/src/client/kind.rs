@@ -275,7 +275,9 @@ impl Error {
     pub fn kind(&self) -> ErrorKind {
         match self {
             Error::Transport(error) => match error {
-                transport::Error::Configuration(_) => ErrorKind::Configuration,
+                transport::Error::Configuration(_) | transport::Error::Setting { .. } => {
+                    ErrorKind::Configuration
+                }
                 transport::Error::Io(error) => match error.kind() {
                     io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock => ErrorKind::Timeout,
                     _ => ErrorKind::Connection,
@@ -306,7 +308,9 @@ impl Error {
             Error::NoCommonVersion { .. } => ErrorKind::NoCommonVersion,
             Error::Refused(_) => ErrorKind::Refused,
             Error::Integrity(_) => ErrorKind::Integrity,
-            Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => ErrorKind::Configuration,
+            Error::PoolClosed | Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => {
+                ErrorKind::Configuration
+            }
             Error::Byok { error, .. } => error.kind(),
         }
     }

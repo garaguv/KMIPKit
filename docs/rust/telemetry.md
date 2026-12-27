@@ -32,8 +32,9 @@ server's *Result Reason* as KMIP spells it.
 `tokio::time::timeout` or `select!` gives up, or whose task is aborted, never
 returns: its trace is given an `Event::Cancelled` with the `operation` and the
 `duration` it had taken, in the place of its `Call`, by whoever drops the
-future. Before 1.4.0 such a call left no event. A future dropped while it
-waited for a connection (`pool.get()`) had made no call, and has no event. The
+future. Its `sent` (from 1.5.0 on) is `false` if the server certainly received
+nothing of it, and `true` if it may have done it. Before 1.4.0 such a call left no event. A future dropped while it
+waited for a connection (`pool.get()`) had made no call, and has no event: nothing was sent. The
 adapter below measures a cancelled call as any other, with `error.type`
 `CANCELLED`.
 
@@ -48,7 +49,7 @@ uses the crate `opentelemetry` (the API, 0.33) and the global providers the
 program installs, or its own:
 
 ```toml
-kmipkit = { version = "1.4", features = ["opentelemetry"] }
+kmipkit = { version = "1.5", features = ["opentelemetry"] }
 ```
 
 - `Telemetry::new()` makes the instruments, with the global meter and
@@ -132,7 +133,7 @@ fn example(meters: &SdkMeterProvider) -> Result<(), Error> {
     let recorder = Arc::clone(&telemetry);
     let pool = common::builder()
         .trace(move |event| recorder.record(event))
-        .pool(2);
+        .pool(2)?;
     telemetry.observe_pool("kms", &pool);
 
     let mut client = pool.get()?;

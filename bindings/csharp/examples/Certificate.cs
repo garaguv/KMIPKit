@@ -47,7 +47,7 @@ internal static class Certificate
 
     /// <summary>The subject as Cosmian KMS 5.30.0 reads it: its own Certificate Attributes structure, which
     /// <c>KmipKit.Vendors</c> builds with every field, the empty ones too.</summary>
-    private static Item CosmianSubject(string commonName) => new CosmianCertificateAttributes()
+    private static Item CosmianSubject(string commonName) => new Cosmian.CertificateAttributes()
         .WithSubjectCn(commonName)
         .WithSubjectO("Example")
         .WithSubjectC("ES")

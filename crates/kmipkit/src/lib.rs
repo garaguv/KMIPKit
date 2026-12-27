@@ -6,7 +6,8 @@
 //!
 //! ```no_run
 //! use kmipkit::Client;
-//! use kmipkit::spec::CryptographicUsageMask;
+//! use kmipkit::protocol::attributes::CryptographicParameters;
+//! use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 //! use kmipkit::transport::tls::TlsConfig;
 //!
 //! // Whom to trust, and who the client is.
@@ -24,7 +25,14 @@
 //! client.activate(&key).send()?;
 //!
 //! // The server encrypts with it.
-//! let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+//! let gcm = CryptographicParameters::new()
+//!     .block_cipher_mode(BlockCipherMode::Gcm)
+//!     .tag_length(16) // in bytes: GCM needs it
+//!     .random_iv(true); // the server makes the IV
+//! let encrypted = client
+//!     .encrypt(&key, b"the data to protect")
+//!     .parameters(gcm)
+//!     .send()?;
 //! # let _ = encrypted;
 //! # Ok::<(), kmipkit::Error>(())
 //! ```
@@ -35,7 +43,7 @@
 //! | On the wire | TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests. TLS is OpenSSL's. |
 //! | Clients | Blocking ([`Client`]) and, with the feature `tokio`, asynchronous (`kmipkit::aio`). |
 //! | It is not | A KMIP server or a proxy, nor a cryptography library: the server makes and uses the keys. |
-//! | State | Version 1.4.0 (the first stable release was 1.0.0); only a MAJOR version breaks a program. |
+//! | State | Version 1.5.0 (the first stable release was 1.0.0); only a MAJOR version breaks a program. |
 //!
 //! `cargo add kmipkit` (with `--features tokio` for the asynchronous
 //! client) adds it from crates.io
@@ -108,7 +116,7 @@
 //! | Feature | Default | Adds |
 //! |---|---|---|
 //! | `tokio` | off | The asynchronous client, `kmipkit::aio`, on the tokio runtime, and the crates `tokio` and `tokio-openssl`. |
-//! | `profile-files` | off | Server profiles read from a file or a text while the program runs (`profiles::load_file`, `profiles::load_str`), and the crate `saphyr-parser`. |
+//! | `profile-files` | off | Server profiles and tables of vendors read from a file or a text while the program runs (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`. |
 //!
 //! Building needs Rust 1.94 or later and OpenSSL with its headers.
 //!
@@ -124,7 +132,9 @@
 //! - Key material, passwords and the data of cryptographic operations are
 //!   [`Secret`]s: overwritten in memory when dropped, and printed as
 //!   `<redacted>`.
-//! - The crate has no `unsafe` code.
+//! - The crate has `unsafe` code in one file, `src/module.rs`: the few calls
+//!   to OpenSSL that the crate `openssl` does not have, for [`fips_state`],
+//!   for the suite 2 of [`envelope`] and for a revocation list given as text.
 //!
 //! # The layers
 //!
@@ -174,8 +184,10 @@ pub mod byok;
 pub mod client;
 pub mod codec;
 pub mod envelope;
+mod fips;
 pub mod jws;
 pub mod logging;
+mod module;
 pub mod profiles;
 pub mod protocol;
 pub mod s2c;
@@ -192,6 +204,7 @@ pub mod version;
 
 #[doc(inline)]
 pub use client::{Client, Error, ErrorKind, Origin};
+pub use fips::{FipsState, fips_state};
 #[doc(inline)]
 pub use secret::Secret;
 #[doc(inline)]

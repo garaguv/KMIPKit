@@ -27,6 +27,8 @@
 #error "include kmipkit.h, not this file"
 #endif
 
+#include <string.h>
+
 /* <windows.h> defines `interface`, the name of a field here. To use that field
  * after it, undefine the macro too. */
 #pragma push_macro("interface")
@@ -4734,7 +4736,7 @@ typedef struct kmip_message_extension {
     const char *vendor_identification;
     /**
      * *Criticality Indicator*: if true, a receiver that does not understand
-     * the extension must reject the batch item.
+     * the extension must reject the whole message.
      */
     bool criticality_indicator;
     /**
@@ -4828,8 +4830,18 @@ static inline kmip_status kmip_attributes_get_alternative_name(
     const kmip_attributes *attributes, kmip_alternative_name *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_ALTERNATIVE_NAME);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_alternative_name_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_alternative_name_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -4874,8 +4886,18 @@ static inline kmip_status kmip_attributes_get_application_specific_information(
     const kmip_attributes *attributes, kmip_application_specific_information *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_application_specific_information_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_application_specific_information_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5595,8 +5617,18 @@ static inline kmip_status kmip_attributes_get_cryptographic_domain_parameters(
     const kmip_attributes *attributes, kmip_cryptographic_domain_parameters *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_DOMAIN_PARAMETERS);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_cryptographic_domain_parameters_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_cryptographic_domain_parameters_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5641,8 +5673,18 @@ static inline kmip_status kmip_attributes_get_cryptographic_parameters(
     const kmip_attributes *attributes, kmip_cryptographic_parameters *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_cryptographic_parameters_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_cryptographic_parameters_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5713,8 +5755,18 @@ static inline kmip_status kmip_attributes_get_deactivation_reason(
     const kmip_attributes *attributes, kmip_deactivation_reason *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_DEACTIVATION_REASON);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_deactivation_reason_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_deactivation_reason_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5778,8 +5830,18 @@ static inline kmip_status kmip_attributes_get_digest(
     const kmip_attributes *attributes, kmip_digest *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_DIGEST);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_digest_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_digest_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5915,8 +5977,18 @@ static inline kmip_status kmip_attributes_get_key_value_location(
     const kmip_attributes *attributes, kmip_key_value_location *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_KEY_VALUE_LOCATION);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_key_value_location_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_key_value_location_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5999,8 +6071,18 @@ static inline kmip_status kmip_attributes_get_link(
     const kmip_attributes *attributes, kmip_link *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_LINK);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_link_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_link_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -6721,8 +6803,18 @@ static inline kmip_status kmip_attributes_get_random_number_generator(
     const kmip_attributes *attributes, kmip_rng_parameters *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_RANDOM_NUMBER_GENERATOR);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_rng_parameters_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_rng_parameters_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -6750,8 +6842,18 @@ static inline kmip_status kmip_attributes_get_revocation_reason(
     const kmip_attributes *attributes, kmip_revocation_reason *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_REVOCATION_REASON);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_revocation_reason_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_revocation_reason_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -6868,8 +6970,18 @@ static inline kmip_status kmip_attributes_get_rotate_name(
     const kmip_attributes *attributes, kmip_rotate_name *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_ROTATE_NAME);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_rotate_name_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_rotate_name_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7060,8 +7172,18 @@ static inline kmip_status kmip_attributes_get_usage_limits(
     const kmip_attributes *attributes, kmip_usage_limits *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_USAGE_LIMITS);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_usage_limits_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_usage_limits_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7089,8 +7211,18 @@ static inline kmip_status kmip_attributes_get_x509_certificate_identifier(
     const kmip_attributes *attributes, kmip_x509_certificate_identifier *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_IDENTIFIER);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_identifier_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_x509_certificate_identifier_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7118,8 +7250,18 @@ static inline kmip_status kmip_attributes_get_x509_certificate_issuer(
     const kmip_attributes *attributes, kmip_x509_certificate_issuer *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_ISSUER);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_issuer_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_x509_certificate_issuer_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7147,9 +7289,116 @@ static inline kmip_status kmip_attributes_get_x509_certificate_subject(
     const kmip_attributes *attributes, kmip_x509_certificate_subject *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_SUBJECT);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_subject_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_x509_certificate_subject_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
+}
+
+
+/*
+ * The Attribute Reference of a vendor attribute, by its Vendor Identification
+ * and its Attribute Name: what kmip_get_attributes and kmip_delete_attribute
+ * take to ask for one or to delete it. For the caller to free with
+ * kmip_item_free. Null if either is null or not UTF-8.
+ */
+static inline kmip_item *kmip_item_vendor_attribute_reference(
+    const char *vendor_identification,
+    const char *attribute_name)
+{
+    kmip_item *reference = kmip_item_structure(KMIP_TAG_ATTRIBUTE_REFERENCE);
+    bool ok = kmip_item_add(
+        reference, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, vendor_identification));
+    ok &= kmip_item_add(reference, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, attribute_name));
+    if (!ok) {
+        kmip_item_free(reference);
+        return NULL;
+    }
+    return reference;
+}
+
+/*
+ * A vendor attribute, by its Vendor Identification, its Attribute Name and
+ * its value, for kmip_add_attribute, kmip_set_attribute and the like:
+ *
+ *   kmip_item_vendor_attribute("example", "tier",
+ *                              kmip_item_text(KMIP_TAG_ATTRIBUTE_VALUE, "gold"))
+ *
+ * `value` is an item with the tag KMIP_TAG_ATTRIBUTE_VALUE, of any type. The
+ * attribute becomes its owner, whatever the result. For the caller to free with
+ * kmip_item_free. Null if something is null or not UTF-8, or the tag of `value`
+ * is another.
+ */
+static inline kmip_item *kmip_item_vendor_attribute(
+    const char *vendor_identification,
+    const char *attribute_name,
+    kmip_item *value)
+{
+    kmip_item *attribute = kmip_item_structure(KMIP_TAG_ATTRIBUTE);
+    bool ok = value != NULL && kmip_item_tag(value) == KMIP_TAG_ATTRIBUTE_VALUE;
+    ok &= kmip_item_add(
+        attribute, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, vendor_identification));
+    ok &= kmip_item_add(attribute, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, attribute_name));
+    ok &= kmip_item_add(attribute, value);
+    if (!ok) {
+        kmip_item_free(attribute);
+        return NULL;
+    }
+    return attribute;
+}
+
+/*
+ * Adds a vendor attribute (kmip_item_vendor_attribute). The list becomes the
+ * owner of `value`, whatever the result.
+ */
+static inline bool kmip_attributes_add_vendor_attribute(
+    kmip_attributes *attributes,
+    const char *vendor_identification,
+    const char *attribute_name,
+    kmip_item *value)
+{
+    return kmip_attributes_add_item(
+        attributes, kmip_item_vendor_attribute(vendor_identification, attribute_name, value));
+}
+
+/*
+ * The value of the first vendor attribute with this Vendor Identification and
+ * this Attribute Name, both compared exactly: an item that belongs to the list,
+ * read with the kmip_item_get_* functions. Null if it is not there.
+ */
+static inline const kmip_item *kmip_attributes_get_vendor_attribute(
+    const kmip_attributes *attributes,
+    const char *vendor_identification,
+    const char *attribute_name)
+{
+    size_t index;
+    if (vendor_identification == NULL || attribute_name == NULL) {
+        return NULL;
+    }
+    for (index = 0; index < kmip_attributes_count(attributes); index++) {
+        const kmip_item *item = kmip_attributes_at(attributes, index);
+        const kmip_item *value = kmip_item_child(item, KMIP_TAG_ATTRIBUTE_VALUE);
+        const kmip_bytes vendor =
+            kmip_item_get_text(kmip_item_child(item, KMIP_TAG_VENDOR_IDENTIFICATION));
+        const kmip_bytes name = kmip_item_get_text(kmip_item_child(item, KMIP_TAG_ATTRIBUTE_NAME));
+        if (kmip_item_tag(item) == KMIP_TAG_ATTRIBUTE && value != NULL && vendor.data != NULL
+            && name.data != NULL && vendor.len == strlen(vendor_identification)
+            && name.len == strlen(attribute_name)
+            && memcmp(vendor.data, vendor_identification, vendor.len) == 0
+            && memcmp(name.data, attribute_name, name.len) == 0) {
+            return value;
+        }
+    }
+    return NULL;
 }
 
 /* ---- Activate -------------------------------------------------------------- */
@@ -7201,6 +7450,9 @@ typedef struct kmip_activate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_activate_response;
 
 /** A `kmip_activate_response` ready to be filled. */
@@ -7298,6 +7550,9 @@ typedef struct kmip_add_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_add_attribute_response;
 
 /** A `kmip_add_attribute_response` ready to be filled. */
@@ -7405,6 +7660,9 @@ typedef struct kmip_adjust_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_adjust_attribute_response;
 
 /** A `kmip_adjust_attribute_response` ready to be filled. */
@@ -7497,6 +7755,9 @@ typedef struct kmip_archive_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_archive_response;
 
 /** A `kmip_archive_response` ready to be filled. */
@@ -7592,6 +7853,9 @@ typedef struct kmip_cancel_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_cancel_response;
 
 /** A `kmip_cancel_response` ready to be filled. */
@@ -7706,6 +7970,9 @@ typedef struct kmip_certify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_certify_response;
 
 /** A `kmip_certify_response` ready to be filled. */
@@ -7832,6 +8099,9 @@ typedef struct kmip_check_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_check_response;
 
 /** A `kmip_check_response` ready to be filled. */
@@ -7938,6 +8208,9 @@ typedef struct kmip_create_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_response;
 
 /** A `kmip_create_response` ready to be filled. */
@@ -8039,6 +8312,9 @@ typedef struct kmip_create_credential_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_credential_response;
 
 /** A `kmip_create_credential_response` ready to be filled. */
@@ -8129,6 +8405,9 @@ typedef struct kmip_create_group_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_group_response;
 
 /** A `kmip_create_group_response` ready to be filled. */
@@ -8256,6 +8535,9 @@ typedef struct kmip_create_key_pair_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_key_pair_response;
 
 /** A `kmip_create_key_pair_response` ready to be filled. */
@@ -8381,6 +8663,9 @@ typedef struct kmip_create_split_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_split_key_response;
 
 /** A `kmip_create_split_key_response` ready to be filled. */
@@ -8471,6 +8756,9 @@ typedef struct kmip_create_user_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_user_response;
 
 /** A `kmip_create_user_response` ready to be filled. */
@@ -8572,6 +8860,9 @@ typedef struct kmip_deactivate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_deactivate_response;
 
 /** A `kmip_deactivate_response` ready to be filled. */
@@ -8677,6 +8968,9 @@ typedef struct kmip_decapsulate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_decapsulate_response;
 
 /** A `kmip_decapsulate_response` ready to be filled. */
@@ -8828,6 +9122,9 @@ typedef struct kmip_decrypt_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_decrypt_response;
 
 /** A `kmip_decrypt_response` ready to be filled. */
@@ -8935,6 +9232,9 @@ typedef struct kmip_delegated_login_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_delegated_login_response;
 
 /** A `kmip_delegated_login_response` ready to be filled. */
@@ -9038,6 +9338,9 @@ typedef struct kmip_delete_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_delete_attribute_response;
 
 /** A `kmip_delete_attribute_response` ready to be filled. */
@@ -9147,6 +9450,9 @@ typedef struct kmip_derive_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_derive_key_response;
 
 /** A `kmip_derive_key_response` ready to be filled. */
@@ -9239,6 +9545,9 @@ typedef struct kmip_destroy_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_destroy_response;
 
 /** A `kmip_destroy_response` ready to be filled. */
@@ -9334,6 +9643,9 @@ typedef struct kmip_discover_versions_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_discover_versions_response;
 
 /** A `kmip_discover_versions_response` ready to be filled. */
@@ -9439,6 +9751,9 @@ typedef struct kmip_encapsulate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_encapsulate_response;
 
 /** A `kmip_encapsulate_response` ready to be filled. */
@@ -9595,6 +9910,9 @@ typedef struct kmip_encrypt_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_encrypt_response;
 
 /** A `kmip_encrypt_response` ready to be filled. */
@@ -9722,6 +10040,9 @@ typedef struct kmip_export_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_export_response;
 
 /** A `kmip_export_response` ready to be filled. */
@@ -9845,6 +10166,9 @@ typedef struct kmip_get_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_response;
 
 /** A `kmip_get_response` ready to be filled. */
@@ -9942,6 +10266,9 @@ typedef struct kmip_get_attribute_list_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_attribute_list_response;
 
 /** A `kmip_get_attribute_list_response` ready to be filled. */
@@ -10045,6 +10372,9 @@ typedef struct kmip_get_attributes_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_attributes_response;
 
 /** A `kmip_get_attributes_response` ready to be filled. */
@@ -10132,6 +10462,9 @@ typedef struct kmip_get_constraints_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_constraints_response;
 
 /** A `kmip_get_constraints_response` ready to be filled. */
@@ -10229,6 +10562,9 @@ typedef struct kmip_get_usage_allocation_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_usage_allocation_response;
 
 /** A `kmip_get_usage_allocation_response` ready to be filled. */
@@ -10350,6 +10686,9 @@ typedef struct kmip_hash_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_hash_response;
 
 /** A `kmip_hash_response` ready to be filled. */
@@ -10466,6 +10805,9 @@ typedef struct kmip_import_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_import_response;
 
 /** A `kmip_import_response` ready to be filled. */
@@ -10557,6 +10899,9 @@ typedef struct kmip_interop_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_interop_response;
 
 /** A `kmip_interop_response` ready to be filled. */
@@ -10668,6 +11013,9 @@ typedef struct kmip_join_split_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_join_split_key_response;
 
 /** A `kmip_join_split_key_response` ready to be filled. */
@@ -10793,6 +11141,9 @@ typedef struct kmip_locate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_locate_response;
 
 /** A `kmip_locate_response` ready to be filled. */
@@ -10879,6 +11230,9 @@ typedef struct kmip_log_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_log_response;
 
 /** A `kmip_log_response` ready to be filled. */
@@ -10981,6 +11335,9 @@ typedef struct kmip_login_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_login_response;
 
 /** A `kmip_login_response` ready to be filled. */
@@ -11068,6 +11425,9 @@ typedef struct kmip_logout_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_logout_response;
 
 /** A `kmip_logout_response` ready to be filled. */
@@ -11202,6 +11562,9 @@ typedef struct kmip_mac_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_mac_response;
 
 /** A `kmip_mac_response` ready to be filled. */
@@ -11341,6 +11704,9 @@ typedef struct kmip_mac_verify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_mac_verify_response;
 
 /** A `kmip_mac_verify_response` ready to be filled. */
@@ -11444,6 +11810,9 @@ typedef struct kmip_modify_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_modify_attribute_response;
 
 /** A `kmip_modify_attribute_response` ready to be filled. */
@@ -11541,6 +11910,9 @@ typedef struct kmip_notify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_notify_response;
 
 /** A `kmip_notify_response` ready to be filled. */
@@ -11627,6 +11999,9 @@ typedef struct kmip_obliterate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_obliterate_response;
 
 /** A `kmip_obliterate_response` ready to be filled. */
@@ -11729,6 +12104,9 @@ typedef struct kmip_obtain_lease_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_obtain_lease_response;
 
 /** A `kmip_obtain_lease_response` ready to be filled. */
@@ -11811,6 +12189,9 @@ typedef struct kmip_ping_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_ping_response;
 
 /** A `kmip_ping_response` ready to be filled. */
@@ -11941,6 +12322,9 @@ typedef struct kmip_pkcs11_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_pkcs11_response;
 
 /** A `kmip_pkcs11_response` ready to be filled. */
@@ -12032,6 +12416,9 @@ typedef struct kmip_poll_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_poll_response;
 
 /** A `kmip_poll_response` ready to be filled. */
@@ -12123,6 +12510,9 @@ typedef struct kmip_process_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_process_response;
 
 /** A `kmip_process_response` ready to be filled. */
@@ -12230,6 +12620,9 @@ typedef struct kmip_put_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_put_response;
 
 /** A `kmip_put_response` ready to be filled. */
@@ -12398,6 +12791,9 @@ typedef struct kmip_query_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_query_response;
 
 /** A `kmip_query_response` ready to be filled. */
@@ -12495,6 +12891,9 @@ typedef struct kmip_query_asynchronous_requests_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_query_asynchronous_requests_response;
 
 /** A `kmip_query_asynchronous_requests_response` ready to be filled. */
@@ -12621,6 +13020,9 @@ typedef struct kmip_re_certify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_certify_response;
 
 /** A `kmip_re_certify_response` ready to be filled. */
@@ -12730,6 +13132,9 @@ typedef struct kmip_re_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_key_response;
 
 /** A `kmip_re_key_response` ready to be filled. */
@@ -12863,6 +13268,9 @@ typedef struct kmip_re_key_key_pair_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_key_key_pair_response;
 
 /** A `kmip_re_key_key_pair_response` ready to be filled. */
@@ -12960,6 +13368,9 @@ typedef struct kmip_re_provision_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_provision_response;
 
 /** A `kmip_re_provision_response` ready to be filled. */
@@ -13052,6 +13463,9 @@ typedef struct kmip_recover_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_recover_response;
 
 /** A `kmip_recover_response` ready to be filled. */
@@ -13158,6 +13572,9 @@ typedef struct kmip_register_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_register_response;
 
 /** A `kmip_register_response` ready to be filled. */
@@ -13262,6 +13679,9 @@ typedef struct kmip_revoke_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_revoke_response;
 
 /** A `kmip_revoke_response` ready to be filled. */
@@ -13352,6 +13772,9 @@ typedef struct kmip_rng_retrieve_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_rng_retrieve_response;
 
 /** A `kmip_rng_retrieve_response` ready to be filled. */
@@ -13442,6 +13865,9 @@ typedef struct kmip_rng_seed_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_rng_seed_response;
 
 /** A `kmip_rng_seed_response` ready to be filled. */
@@ -13539,6 +13965,9 @@ typedef struct kmip_set_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_attribute_response;
 
 /** A `kmip_set_attribute_response` ready to be filled. */
@@ -13626,6 +14055,9 @@ typedef struct kmip_set_constraints_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_constraints_response;
 
 /** A `kmip_set_constraints_response` ready to be filled. */
@@ -13714,6 +14146,9 @@ typedef struct kmip_set_defaults_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_defaults_response;
 
 /** A `kmip_set_defaults_response` ready to be filled. */
@@ -13806,6 +14241,9 @@ typedef struct kmip_set_endpoint_role_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_endpoint_role_response;
 
 /** A `kmip_set_endpoint_role_response` ready to be filled. */
@@ -13945,6 +14383,9 @@ typedef struct kmip_sign_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_sign_response;
 
 /** A `kmip_sign_response` ready to be filled. */
@@ -14095,6 +14536,9 @@ typedef struct kmip_signature_verify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_signature_verify_response;
 
 /** A `kmip_signature_verify_response` ready to be filled. */
@@ -14197,6 +14641,9 @@ typedef struct kmip_validate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_validate_response;
 
 /** A `kmip_validate_response` ready to be filled. */
@@ -14244,523 +14691,523 @@ static inline kmip_status kmip_batch_get_validate(const kmip_batch_results *resu
 /* ---- The answer of Poll, as that of the operation polled ---- */
 
 /** The answer of a *Poll*, read as the response of the *Activate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_activate_from_poll(const kmip_poll_response *polled,
-    kmip_activate_response *response, kmip_error **error)
+    uint32_t version, kmip_activate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ACTIVATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ACTIVATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *AddAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_add_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_add_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_add_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ADD_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ADD_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *AdjustAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_adjust_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_adjust_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_adjust_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ADJUST_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ADJUST_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Archive* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_archive_from_poll(const kmip_poll_response *polled,
-    kmip_archive_response *response, kmip_error **error)
+    uint32_t version, kmip_archive_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ARCHIVE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ARCHIVE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Cancel* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_cancel_from_poll(const kmip_poll_response *polled,
-    kmip_cancel_response *response, kmip_error **error)
+    uint32_t version, kmip_cancel_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CANCEL, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CANCEL, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Certify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_certify_from_poll(const kmip_poll_response *polled,
-    kmip_certify_response *response, kmip_error **error)
+    uint32_t version, kmip_certify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CERTIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CERTIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Check* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_check_from_poll(const kmip_poll_response *polled,
-    kmip_check_response *response, kmip_error **error)
+    uint32_t version, kmip_check_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CHECK, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CHECK, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Create* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_from_poll(const kmip_poll_response *polled,
-    kmip_create_response *response, kmip_error **error)
+    uint32_t version, kmip_create_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateCredential* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_credential_from_poll(const kmip_poll_response *polled,
-    kmip_create_credential_response *response, kmip_error **error)
+    uint32_t version, kmip_create_credential_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_CREDENTIAL, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_CREDENTIAL, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateGroup* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_group_from_poll(const kmip_poll_response *polled,
-    kmip_create_group_response *response, kmip_error **error)
+    uint32_t version, kmip_create_group_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_GROUP, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_GROUP, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateKeyPair* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_key_pair_from_poll(const kmip_poll_response *polled,
-    kmip_create_key_pair_response *response, kmip_error **error)
+    uint32_t version, kmip_create_key_pair_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_KEY_PAIR, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_KEY_PAIR, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateSplitKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_split_key_from_poll(const kmip_poll_response *polled,
-    kmip_create_split_key_response *response, kmip_error **error)
+    uint32_t version, kmip_create_split_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_SPLIT_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_SPLIT_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateUser* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_user_from_poll(const kmip_poll_response *polled,
-    kmip_create_user_response *response, kmip_error **error)
+    uint32_t version, kmip_create_user_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_USER, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_USER, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Deactivate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_deactivate_from_poll(const kmip_poll_response *polled,
-    kmip_deactivate_response *response, kmip_error **error)
+    uint32_t version, kmip_deactivate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DEACTIVATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DEACTIVATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Decapsulate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_decapsulate_from_poll(const kmip_poll_response *polled,
-    kmip_decapsulate_response *response, kmip_error **error)
+    uint32_t version, kmip_decapsulate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DECAPSULATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DECAPSULATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Decrypt* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_decrypt_from_poll(const kmip_poll_response *polled,
-    kmip_decrypt_response *response, kmip_error **error)
+    uint32_t version, kmip_decrypt_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DECRYPT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DECRYPT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DelegatedLogin* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_delegated_login_from_poll(const kmip_poll_response *polled,
-    kmip_delegated_login_response *response, kmip_error **error)
+    uint32_t version, kmip_delegated_login_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DELEGATED_LOGIN, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DELEGATED_LOGIN, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DeleteAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_delete_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_delete_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_delete_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DELETE_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DELETE_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DeriveKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_derive_key_from_poll(const kmip_poll_response *polled,
-    kmip_derive_key_response *response, kmip_error **error)
+    uint32_t version, kmip_derive_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DERIVE_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DERIVE_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Destroy* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_destroy_from_poll(const kmip_poll_response *polled,
-    kmip_destroy_response *response, kmip_error **error)
+    uint32_t version, kmip_destroy_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DESTROY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DESTROY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DiscoverVersions* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_discover_versions_from_poll(const kmip_poll_response *polled,
-    kmip_discover_versions_response *response, kmip_error **error)
+    uint32_t version, kmip_discover_versions_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DISCOVER_VERSIONS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DISCOVER_VERSIONS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Encapsulate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_encapsulate_from_poll(const kmip_poll_response *polled,
-    kmip_encapsulate_response *response, kmip_error **error)
+    uint32_t version, kmip_encapsulate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ENCAPSULATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ENCAPSULATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Encrypt* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_encrypt_from_poll(const kmip_poll_response *polled,
-    kmip_encrypt_response *response, kmip_error **error)
+    uint32_t version, kmip_encrypt_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ENCRYPT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ENCRYPT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Export* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_export_from_poll(const kmip_poll_response *polled,
-    kmip_export_response *response, kmip_error **error)
+    uint32_t version, kmip_export_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_EXPORT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_EXPORT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Get* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_from_poll(const kmip_poll_response *polled,
-    kmip_get_response *response, kmip_error **error)
+    uint32_t version, kmip_get_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetAttributeList* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_attribute_list_from_poll(const kmip_poll_response *polled,
-    kmip_get_attribute_list_response *response, kmip_error **error)
+    uint32_t version, kmip_get_attribute_list_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTE_LIST, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTE_LIST, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetAttributes* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_attributes_from_poll(const kmip_poll_response *polled,
-    kmip_get_attributes_response *response, kmip_error **error)
+    uint32_t version, kmip_get_attributes_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTES, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTES, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetConstraints* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_constraints_from_poll(const kmip_poll_response *polled,
-    kmip_get_constraints_response *response, kmip_error **error)
+    uint32_t version, kmip_get_constraints_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_CONSTRAINTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_CONSTRAINTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetUsageAllocation* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_usage_allocation_from_poll(const kmip_poll_response *polled,
-    kmip_get_usage_allocation_response *response, kmip_error **error)
+    uint32_t version, kmip_get_usage_allocation_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_USAGE_ALLOCATION, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_USAGE_ALLOCATION, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Hash* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_hash_from_poll(const kmip_poll_response *polled,
-    kmip_hash_response *response, kmip_error **error)
+    uint32_t version, kmip_hash_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_HASH, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_HASH, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Import* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_import_from_poll(const kmip_poll_response *polled,
-    kmip_import_response *response, kmip_error **error)
+    uint32_t version, kmip_import_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_IMPORT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_IMPORT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Interop* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_interop_from_poll(const kmip_poll_response *polled,
-    kmip_interop_response *response, kmip_error **error)
+    uint32_t version, kmip_interop_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_INTEROP, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_INTEROP, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *JoinSplitKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_join_split_key_from_poll(const kmip_poll_response *polled,
-    kmip_join_split_key_response *response, kmip_error **error)
+    uint32_t version, kmip_join_split_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_JOIN_SPLIT_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_JOIN_SPLIT_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Locate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_locate_from_poll(const kmip_poll_response *polled,
-    kmip_locate_response *response, kmip_error **error)
+    uint32_t version, kmip_locate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOCATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOCATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Log* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_log_from_poll(const kmip_poll_response *polled,
-    kmip_log_response *response, kmip_error **error)
+    uint32_t version, kmip_log_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOG, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOG, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Login* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_login_from_poll(const kmip_poll_response *polled,
-    kmip_login_response *response, kmip_error **error)
+    uint32_t version, kmip_login_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOGIN, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOGIN, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Logout* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_logout_from_poll(const kmip_poll_response *polled,
-    kmip_logout_response *response, kmip_error **error)
+    uint32_t version, kmip_logout_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOGOUT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOGOUT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Mac* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_mac_from_poll(const kmip_poll_response *polled,
-    kmip_mac_response *response, kmip_error **error)
+    uint32_t version, kmip_mac_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_MAC, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_MAC, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *MacVerify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_mac_verify_from_poll(const kmip_poll_response *polled,
-    kmip_mac_verify_response *response, kmip_error **error)
+    uint32_t version, kmip_mac_verify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_MAC_VERIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_MAC_VERIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ModifyAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_modify_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_modify_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_modify_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_MODIFY_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_MODIFY_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Notify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_notify_from_poll(const kmip_poll_response *polled,
-    kmip_notify_response *response, kmip_error **error)
+    uint32_t version, kmip_notify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_NOTIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_NOTIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Obliterate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_obliterate_from_poll(const kmip_poll_response *polled,
-    kmip_obliterate_response *response, kmip_error **error)
+    uint32_t version, kmip_obliterate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_OBLITERATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_OBLITERATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ObtainLease* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_obtain_lease_from_poll(const kmip_poll_response *polled,
-    kmip_obtain_lease_response *response, kmip_error **error)
+    uint32_t version, kmip_obtain_lease_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_OBTAIN_LEASE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_OBTAIN_LEASE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Ping* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_ping_from_poll(const kmip_poll_response *polled,
-    kmip_ping_response *response, kmip_error **error)
+    uint32_t version, kmip_ping_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PING, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PING, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Pkcs11* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_pkcs11_from_poll(const kmip_poll_response *polled,
-    kmip_pkcs11_response *response, kmip_error **error)
+    uint32_t version, kmip_pkcs11_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PKCS_11, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PKCS_11, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Process* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_process_from_poll(const kmip_poll_response *polled,
-    kmip_process_response *response, kmip_error **error)
+    uint32_t version, kmip_process_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PROCESS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PROCESS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Put* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_put_from_poll(const kmip_poll_response *polled,
-    kmip_put_response *response, kmip_error **error)
+    uint32_t version, kmip_put_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PUT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PUT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Query* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_query_from_poll(const kmip_poll_response *polled,
-    kmip_query_response *response, kmip_error **error)
+    uint32_t version, kmip_query_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_QUERY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_QUERY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *QueryAsynchronousRequests* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_query_asynchronous_requests_from_poll(const kmip_poll_response *polled,
-    kmip_query_asynchronous_requests_response *response, kmip_error **error)
+    uint32_t version, kmip_query_asynchronous_requests_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_QUERY_ASYNCHRONOUS_REQUESTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_QUERY_ASYNCHRONOUS_REQUESTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReCertify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_certify_from_poll(const kmip_poll_response *polled,
-    kmip_re_certify_response *response, kmip_error **error)
+    uint32_t version, kmip_re_certify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_CERTIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_CERTIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_key_from_poll(const kmip_poll_response *polled,
-    kmip_re_key_response *response, kmip_error **error)
+    uint32_t version, kmip_re_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReKeyKeyPair* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_key_key_pair_from_poll(const kmip_poll_response *polled,
-    kmip_re_key_key_pair_response *response, kmip_error **error)
+    uint32_t version, kmip_re_key_key_pair_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY_KEY_PAIR, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY_KEY_PAIR, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReProvision* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_provision_from_poll(const kmip_poll_response *polled,
-    kmip_re_provision_response *response, kmip_error **error)
+    uint32_t version, kmip_re_provision_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_PROVISION, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_PROVISION, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Recover* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_recover_from_poll(const kmip_poll_response *polled,
-    kmip_recover_response *response, kmip_error **error)
+    uint32_t version, kmip_recover_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RECOVER, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RECOVER, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Register* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_register_from_poll(const kmip_poll_response *polled,
-    kmip_register_response *response, kmip_error **error)
+    uint32_t version, kmip_register_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_REGISTER, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_REGISTER, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Revoke* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_revoke_from_poll(const kmip_poll_response *polled,
-    kmip_revoke_response *response, kmip_error **error)
+    uint32_t version, kmip_revoke_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_REVOKE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_REVOKE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *RngRetrieve* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_rng_retrieve_from_poll(const kmip_poll_response *polled,
-    kmip_rng_retrieve_response *response, kmip_error **error)
+    uint32_t version, kmip_rng_retrieve_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RNG_RETRIEVE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RNG_RETRIEVE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *RngSeed* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_rng_seed_from_poll(const kmip_poll_response *polled,
-    kmip_rng_seed_response *response, kmip_error **error)
+    uint32_t version, kmip_rng_seed_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RNG_SEED, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RNG_SEED, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_set_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_set_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetConstraints* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_constraints_from_poll(const kmip_poll_response *polled,
-    kmip_set_constraints_response *response, kmip_error **error)
+    uint32_t version, kmip_set_constraints_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_CONSTRAINTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_CONSTRAINTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetDefaults* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_defaults_from_poll(const kmip_poll_response *polled,
-    kmip_set_defaults_response *response, kmip_error **error)
+    uint32_t version, kmip_set_defaults_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_DEFAULTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_DEFAULTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetEndpointRole* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_endpoint_role_from_poll(const kmip_poll_response *polled,
-    kmip_set_endpoint_role_response *response, kmip_error **error)
+    uint32_t version, kmip_set_endpoint_role_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_ENDPOINT_ROLE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_ENDPOINT_ROLE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Sign* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_sign_from_poll(const kmip_poll_response *polled,
-    kmip_sign_response *response, kmip_error **error)
+    uint32_t version, kmip_sign_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SIGN, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SIGN, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SignatureVerify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_signature_verify_from_poll(const kmip_poll_response *polled,
-    kmip_signature_verify_response *response, kmip_error **error)
+    uint32_t version, kmip_signature_verify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SIGNATURE_VERIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SIGNATURE_VERIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Validate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_validate_from_poll(const kmip_poll_response *polled,
-    kmip_validate_response *response, kmip_error **error)
+    uint32_t version, kmip_validate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_VALIDATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_VALIDATE, version, response, error);
 }
 
 #ifdef __cplusplus

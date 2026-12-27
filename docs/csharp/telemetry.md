@@ -8,7 +8,8 @@ What is measured, and the names, are on the
 Every client gives its trace function ([diagnostics](diagnostics.md)) an
 event of kind `EventKind.Call` when a call ends, and a pool one of kind
 `EventKind.PoolWaited` when a call waited for a connection. A `Call` has
-`Operation` (`Create`, `Get`, `Batch`), `DurationUs`, `ErrorKind` (null
+`Operation` (`Create`, `Get`; `Batch`; `Message` for one
+already encoded), `DurationUs`, `ErrorKind` (null
 when it succeeded) and `ResultReason` (the server's *Result Reason*, or
 null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse`
 say how many connections are lent, next to `Idle` and `Size`.
@@ -27,7 +28,8 @@ Telemetry.ObservePool("kms", pooled);
 ```
 
 - `Telemetry.Record` is the trace, or is called from a trace of your own
-  that also logs.
+  that also logs. The version of the meter and of the activity source is that of
+  the library.
 - `Telemetry.ObservePool(name, pool)` reports the connections of a `Pool`
   or an `AsyncPool` while it is alive and open; disposing what it returns
   stops them.
@@ -35,7 +37,7 @@ Telemetry.ObservePool("kms", pooled);
 The activity of a call has as its parent the activity that was current
 (`Activity.Current`) where the call was made. A `Client`, also one of a
 `Pool`, calls its trace in the thread of the call. An `AsyncPool` calls it in
-a thread of the library; from 1.4.0 on, and with `kmipkit_c` 1.4.0 or later,
+a thread of the library; from 1.4.0 on,
 it runs there in the `ExecutionContext` of the code that made the request. So
 `Activity.Current` and every other `AsyncLocal` are those of the request, also
 in a trace of your own that calls `Telemetry.Record`. The context is taken

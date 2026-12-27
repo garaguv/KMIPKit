@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
@@ -19,7 +20,7 @@ public class SameEverywhereTest
     /// the two keys does not mix them.
     /// </summary>
     [Fact]
-    public void TwoVersionsOfThePoliciesDoNotSignTogether()
+    public void CommonAgilityTwoPoliciesDoNotSignTogether()
     {
         using Connected on = MigrationTest.On();
         on.Make("signing", "csharp-versions-one");
@@ -39,7 +40,7 @@ public class SameEverywhereTest
 
     /// <summary>A server of KMIP 3.0 that names what it finds by reference wants it back so.</summary>
     [Fact]
-    public void AReferenceStaysOne()
+    public void CommonAgilityReferenceStaysOne()
     {
         TestServer server = TestServer.Get();
         using Policy policy = Policy.FromYaml("""
@@ -49,16 +50,39 @@ public class SameEverywhereTest
               dek:
                 object_type: Symmetric Key
                 attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}
+              signing:
+                object_type: Key Pair
+                attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}
 
             """);
         using var guard = new Guard(policy, Mode.Enforce);
         using Client client = Client.Connect(
-            server.Options(server.Another("references")).WithVersions(KmipVersion.V3_0));
-        string made = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
-        client.Activate(made).Send();
-        Assert.Equal(made, guard.Key(client, "orders"));
+            server.Options(server.Another("references")).WithVersion(KmipVersion.V3_0));
+        Id key = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
+        Assert.Equal(IdKind.Reference, key.Kind);
+        client.Activate(key).Send();
+        Assert.Equal(key, guard.Key(client, "orders"));
+        Assert.Equal(key, Encrypted.Of(client.Send(
+            new EncryptRequest { UniqueIdentifier = key, Data = new byte[] { 1 }, CryptographicParameters = MigrationTest.Gcm() })).Id);
+        Rotated rotated = guard.Rotate(client, "dek", "orders");
+        Assert.Equal(key, rotated.Replaced.UniqueIdentifier);
+        Assert.Equal(guard.Key(client, "orders"), rotated.Created.UniqueIdentifier);
+        // The public key of a pair is found by a link, and named as the pair is.
+        Created pair = guard.CreateKey(client, "signing", "contracts");
+        client.Activate(pair.UniqueIdentifier).Send();
+        client.Activate(pair.PublicKey!).Send();
+        rotated = guard.Rotate(client, "signing", "contracts");
+        Assert.Equal(pair.PublicKey, rotated.Replaced.PublicKey);
+        Assert.Equal(IdKind.Reference, rotated.Created.PublicKey!.Kind);
+        Assert.Empty(rotated.Problems);
+        Assert.All(guard.Inventory(client).Keys, one => Assert.Equal(IdKind.Reference, one.UniqueIdentifier.Kind));
+        Id web = Certificates.List(client, TimeSpan.Zero).Certificates.First(one => one.Names.Contains("web")).UniqueIdentifier;
+        Renewed renewed = Certificates.Renew(client, web);
+        Assert.Equal(web, renewed.Replaced.UniqueIdentifier);
+        Assert.Equal(IdKind.Reference, renewed.Created.UniqueIdentifier.Kind);
         // A key the program names so arrives so: the server wants no other.
-        string other = guard.CreateKey(client, "dek", "others").UniqueIdentifier;
+        string made = key.Text!;
+        string other = guard.CreateKey(client, "dek", "others").UniqueIdentifier.Text!;
         string Refused(Func<string, Id> name) => Connected.Fails(
             AgilityStatus.NotVerified,
             () => guard.VerifyDual(
@@ -70,7 +94,7 @@ public class SameEverywhereTest
 
     /// <summary>Two recipes whose names C would cut into one.</summary>
     [Fact]
-    public void ANameHasNoZeroCharacter() => Assert.Contains(
+    public void CommonAgilityNameWithAZero() => Assert.Contains(
         "zero character",
         Connected.Fails(AgilityStatus.InvalidPolicy, () => Policy.FromYaml("format: 1\nname: \"a\\0b\"\n")).Message);
 

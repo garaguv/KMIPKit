@@ -10,7 +10,8 @@ namespace KmipKit;
 /// <summary>
 /// Turns the events of a client's trace into .NET metrics (<see cref="Meter"/>) and
 /// activities (<see cref="ActivitySource"/>), both named <c>kmipkit</c>, which OpenTelemetry
-/// for .NET exports with <c>AddMeter("kmipkit")</c> and <c>AddSource("kmipkit")</c>. No
+/// for .NET exports with <c>AddMeter("kmipkit")</c> and <c>AddSource("kmipkit")</c>. Their version is that of the
+/// library (<see cref="Kmip.LibraryVersion"/>). No
 /// package is needed: both are part of .NET. From 1.2.0 on.
 /// </summary>
 /// <example><code>
@@ -22,8 +23,8 @@ public static class Telemetry
     /// <summary>The name of the meter and of the activity source.</summary>
     public const string Name = "kmipkit";
 
-    private static readonly Meter Meter = new(Name, typeof(Telemetry).Assembly.GetName().Version?.ToString());
-    private static readonly ActivitySource Source = new(Name, typeof(Telemetry).Assembly.GetName().Version?.ToString());
+    private static readonly Meter Meter = new(Name, Kmip.LibraryVersion);
+    private static readonly ActivitySource Source = new(Name, Kmip.LibraryVersion);
 
     private static readonly Histogram<double> Calls = Meter.CreateHistogram<double>(
         "rpc.client.call.duration", "s", "How long each KMIP call took, retries included.");
@@ -39,12 +40,9 @@ public static class Telemetry
 
     static Telemetry()
     {
-        Meter.CreateObservableUpDownCounter("kmip.client.connection.count", () => Measure(usage =>
+        Meter.CreateObservableUpDownCounter("kmip.client.connection.count", () => Measure(usage => new[]
         {
-            var idle = Measurement(usage.Values[1], usage.Name, "idle");
-            return usage.Values[0] < 0
-                ? new[] { idle }
-                : new[] { Measurement(usage.Values[0], usage.Name, "used"), idle };
+            Measurement(usage.Values[0], usage.Name, "used"), Measurement(usage.Values[1], usage.Name, "idle"),
         }), "{connection}", "Connections of a pool, used or idle.");
         Meter.CreateObservableUpDownCounter("kmip.client.connection.max", () => Measure(usage => new[]
         {
@@ -101,30 +99,16 @@ public static class Telemetry
     /// <summary>
     /// Reports the connections of <paramref name="pool"/> while it is alive and open, as
     /// <c>kmip.client.connection.count</c> (<c>used</c> and <c>idle</c>) and
-    /// <c>kmip.client.connection.max</c>, with <c>kmip.pool.name</c>. A kmipkit_c older than 1.2.0 does not say how
-    /// many are used: the others are reported. A pool is reported once: observed again, under its last name.
+    /// <c>kmip.client.connection.max</c>, with <c>kmip.pool.name</c>. A pool is reported once: observed again, under its last name.
     /// </summary>
     /// <returns>What stops the reports when disposed.</returns>
     public static IDisposable ObservePool(string name, Pool pool) =>
-        Observe(name, pool, () => new[] { Used(() => pool.InUse), pool.Idle, pool.Size });
+        Observe(name, pool, () => new[] { pool.InUse, pool.Idle, pool.Size });
 
     /// <summary><see cref="ObservePool(string, Pool)"/> for an asynchronous pool.</summary>
     /// <returns>What stops the reports when disposed.</returns>
     public static IDisposable ObservePool(string name, AsyncPool pool) =>
-        Observe(name, pool, () => new[] { Used(() => pool.InUse), pool.Idle, pool.Size });
-
-    // -1 with a kmipkit_c older than 1.2.0, which does not say it.
-    private static int Used(Func<int> read)
-    {
-        try
-        {
-            return read();
-        }
-        catch (NotSupportedException)
-        {
-            return -1;
-        }
-    }
+        Observe(name, pool, () => new[] { pool.InUse, pool.Idle, pool.Size });
 
     private static Observed Observe(string name, object pool, Func<int[]> usage)
     {

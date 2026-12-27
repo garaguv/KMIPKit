@@ -18,10 +18,6 @@ namespace KmipKit.Verify.Checks;
 public static class Connection
 {
     private const Area TableArea = Area.Connection;
-    /// <summary>Whether the line that the IPv6 check is not tried was printed.</summary>
-    private static bool _said;
-    /// <summary>The same, for the check of X25519MLKEM768.</summary>
-    private static bool _saidPq;
 
     public static void Run(Session s)
     {
@@ -55,22 +51,16 @@ public static class Connection
         }
         else
         {
-            string? only = Options.Option("only");
-            if ((only is null || "TLS 1.3 with X25519MLKEM768".Contains(only, StringComparison.Ordinal)) && !_saidPq)
-            {
-                _saidPq = true;
-                Console.WriteLine("TLS 1.3 with X25519MLKEM768: not tried: this OpenSSL is older than 3.5");
-            }
+            s.NotRun(TableArea, "TLS 1.3 with X25519MLKEM768", "the hybrid post-quantum group alone",
+                "Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only",
+                "the OpenSSL of this program is older than 3.5");
         }
         string? address = Ipv6Address();
         if (address is null)
         {
-            string? only = Options.Option("only");
-            if ((only is null || "IPv6".Contains(only, StringComparison.Ordinal)) && !_said)
-            {
-                _said = true;
-                Console.WriteLine("IPv6: not tried: --host has no IPv6 address, and --ipv6-host gives none");
-            }
+            s.NotRun(TableArea, "IPv6", "an IPv6 address of the server",
+                "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host has)",
+                "needs --ipv6-host");
             return;
         }
         s.Check(TableArea, "IPv6", "an IPv6 address of the server",

@@ -52,8 +52,8 @@ static bool make(kmip_client *client, const kmip_agility_guard *guard, const cha
         }
         return false;
     }
-    printf("made %s %s\n", key.unique_identifier, said);
-    common_retire(client, key.unique_identifier);
+    printf("made %s %s\n", key.unique_identifier.text, said);
+    common_retire(client, key.unique_identifier.text);
     kmip_agility_created_free(&key);
     return true;
 }

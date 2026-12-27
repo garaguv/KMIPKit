@@ -9,7 +9,12 @@ mod fake;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Duration;
+
 use certificates::Certificates;
+use kmipkit::aio::{self, AsyncTransport, Exchange};
 use kmipkit::spec::{CryptographicAlgorithm, Operation};
 use kmipkit::{Client, ErrorKind, Version};
 use kmipkit_agility::{
@@ -136,6 +141,92 @@ async fn the_asynchronous_client_rotates_and_lists_the_same() {
     .unwrap();
 }
 
+/// Never answers: counts the requests it is given and those abandoned.
+#[derive(Default, Clone)]
+struct Silent(Arc<[AtomicUsize; 2]>);
+
+/// A request under way: dropped, it was abandoned.
+struct UnderWay(Arc<[AtomicUsize; 2]>);
+
+impl Drop for UnderWay {
+    fn drop(&mut self) {
+        self.0[1].fetch_add(1, Ordering::SeqCst);
+    }
+}
+
+impl AsyncTransport for Silent {
+    fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
+        self.0[0].fetch_add(1, Ordering::SeqCst);
+        let under_way = UnderWay(Arc::clone(&self.0));
+        Box::pin(async move {
+            let _under_way = under_way;
+            std::future::pending().await
+        })
+    }
+}
+
+/// To cancel is to drop the future here.
+#[tokio::test]
+async fn common_agility_cancelled_check_ends_its_request() {
+    let silent = Silent::default();
+    let mut client = aio::Client::over(silent.clone(), Version::V2_1);
+    let policy = Policy::from_yaml(POLICY).unwrap();
+    let check = policy.check_async(&mut client);
+    let ended = tokio::time::timeout(Duration::from_millis(50), check).await;
+    assert!(ended.is_err(), "nobody answers: {ended:?}");
+    let [asked, abandoned] = &*silent.0;
+    assert_eq!(asked.load(Ordering::SeqCst), 1);
+    assert_eq!(abandoned.load(Ordering::SeqCst), 1);
+}
+
+/// Dropped as soon as the server had answered the *Re-key*, a rotation gives
+/// nothing: the listener has the new key.
+#[tokio::test]
+async fn common_agility_cancelled_rotation_keeps_the_new_key() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let guard = Guard::new(Policy::from_yaml(POLICY).unwrap(), Mode::Enforce);
+    let mut client = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .connect_async()
+        .await
+        .unwrap();
+    let old = guard
+        .create_key_async(&mut client, "payments-dek", "k")
+        .await
+        .unwrap()
+        .unique_identifier;
+    client.activate(&old).send().await.unwrap();
+
+    let (tell, mut told) = tokio::sync::mpsc::unbounded_channel();
+    guard.on_new_key(move |name, key| {
+        tell.send((name.to_string(), key.clone())).unwrap();
+        panic!("a listener that panics ends no task");
+    });
+    let options = RotateOptions::default();
+    let (name, new) = tokio::select! {
+        biased;
+        told = told.recv() => told.unwrap(),
+        ended = guard.rotate_async(&mut client, "payments-dek", "k", options) => {
+            panic!("it was not dropped: {ended:?}")
+        }
+    };
+    assert_eq!(name, "k");
+    let id = new.unique_identifier;
+    assert_ne!(id, old);
+    client.get(&id).send().await.unwrap();
+
+    // One that is not dropped tells it too, and gives the same.
+    client.activate(&id).send().await.ok();
+    let rotated = guard
+        .rotate_async(&mut client, "payments-dek", "k", options)
+        .await
+        .unwrap();
+    assert_eq!(told.recv().await.unwrap().1, rotated.created);
+}
+
 #[tokio::test]
 async fn the_asynchronous_client_migrates_and_signs_twice_the_same() {
     let certificates = Certificates::new();
@@ -178,8 +269,15 @@ async fn the_asynchronous_client_migrates_and_signs_twice_the_same() {
         let data = client.encrypt(&old, b"data".to_vec()).send().await.unwrap();
         let data = Encrypted::try_from(data).unwrap();
         guard.set_policy(policy(256));
+        let told = Arc::new(std::sync::Mutex::new(None));
+        let place = Arc::clone(&told);
+        guard.on_new_key(move |name, key| {
+            *place.lock().unwrap() = Some((name.to_string(), key.clone()));
+        });
         let migrated = guard.migrate_async(&mut client, "dek", "k").await;
         let migrated = migrated.unwrap().unwrap();
+        let told = told.lock().unwrap().take();
+        assert_eq!(told, Some(("k".to_string(), migrated.created.clone())));
         assert_eq!(migrated.problems, []);
         let options = ReencryptOptions::default();
         let new = guard

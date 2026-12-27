@@ -17,6 +17,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -43,6 +44,7 @@
 #include "kmipkit/enums.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/pool.hpp"
+#include "kmipkit/version.hpp"
 
 namespace kmipkit {
 
@@ -61,13 +63,14 @@ public:
               opentelemetry::metrics::Provider::GetMeterProvider(),
               opentelemetry::trace::Provider::GetTracerProvider()) {}
 
-    /// The instruments, made with the providers given.
+    /// The instruments, made with the providers given. The version of the meter and of the tracer
+    /// is that of the library (`library_version`).
     Telemetry(
         const opentelemetry::nostd::shared_ptr<opentelemetry::metrics::MeterProvider>& meters,
         const opentelemetry::nostd::shared_ptr<opentelemetry::trace::TracerProvider>& tracers)
         : state_(std::make_shared<State>()) {
-        state_->meter = meters->GetMeter(kScope);
-        state_->tracer = tracers->GetTracer(kScope);
+        state_->meter = meters->GetMeter(kScope, library_version());
+        state_->tracer = tracers->GetTracer(kScope, library_version());
         state_->calls = state_->meter->CreateDoubleHistogram(
             "rpc.client.call.duration", "How long each KMIP call took, retries included.", "s");
         state_->waits = state_->meter->CreateDoubleHistogram(
@@ -137,16 +140,15 @@ public:
     /// Reports the connections of `pool` as `kmip.client.connection.count` (`used` and `idle`) and
     /// `kmip.client.connection.max`, with `kmip.pool.name` `name`, until what it returns is
     /// destroyed: before the pool, which is read when the metrics are collected, and which is not
-    /// moved meanwhile. With a
-    /// `kmipkit_c` older than 1.2.0, which does not say how many are used, the others are
-    /// reported.
+    /// moved meanwhile. A pool that is closed reports nothing, and one is reported once: observed again,
+    /// under its last name.
     [[nodiscard]] Observation observe_pool(std::string name, const Pool& pool) {
-        return observe(std::move(name), [&pool] { return usage(pool); });
+        return observe(std::move(name), &pool, [&pool] { return usage(pool); });
     }
 
     /// `observe_pool` for an asynchronous pool.
     [[nodiscard]] Observation observe_async_pool(std::string name, const AsyncPool& pool) {
-        return observe(std::move(name), [&pool] { return usage(pool); });
+        return observe(std::move(name), &pool, [&pool] { return usage(pool); });
     }
 
 private:
@@ -161,7 +163,9 @@ private:
 
     struct Observed {
         std::string name;
-        std::function<Usage()> read;
+        const void* pool;
+        /// None if the pool is closed.
+        std::function<std::optional<Usage>()> read;
     };
 
     struct State {
@@ -186,16 +190,12 @@ private:
     };
 
     template <typename AnyPool>
-    static Usage usage(const AnyPool& pool) {
-        Usage now{-1, 0, 0};
-        try {
-            now.idle = static_cast<std::int64_t>(pool.idle());
-            now.most = static_cast<std::int64_t>(pool.size());
-            now.used = static_cast<std::int64_t>(pool.in_use());
-        } catch (...) {
-            // A kmipkit_c older than 1.2.0 does not say how many are used.
+    static std::optional<Usage> usage(const AnyPool& pool) {
+        if (!pool.is_open()) {
+            return std::nullopt;
         }
-        return now;
+        return Usage{static_cast<std::int64_t>(pool.in_use()), static_cast<std::int64_t>(pool.idle()),
+            static_cast<std::int64_t>(pool.size())};
     }
 
     static void record(State& state, const TraceEvent& event) {
@@ -240,8 +240,9 @@ private:
         span->End(end);
     }
 
-    Observation observe(std::string name, std::function<Usage()> read) {
-        auto entry = std::make_shared<Observed>(Observed{std::move(name), std::move(read)});
+    Observation observe(
+        std::string name, const void* pool, std::function<std::optional<Usage>()> read) {
+        auto entry = std::make_shared<Observed>(Observed{std::move(name), pool, std::move(read)});
         const std::weak_ptr<State> weak = state_;
         // Made before the pool is among those read: if it cannot be, none is left there.
         Observation observation([weak, entry] {
@@ -268,6 +269,7 @@ private:
             }
         }
         const std::lock_guard<std::mutex> lock(state_->mutex);
+        std::erase_if(state_->pools, [pool](const auto& other) { return other->pool == pool; });
         state_->pools.push_back(entry);
         return observation;
     }
@@ -286,18 +288,18 @@ private:
         auto* state = static_cast<State*>(given);
         const std::lock_guard<std::mutex> lock(state->mutex);
         for (const auto& pool : state->pools) {
-            report(*observer, pool->name, pool->read());
+            if (const std::optional<Usage> now = pool->read()) {
+                report(*observer, pool->name, *now);
+            }
         }
     }
 
     static void observe_count(opentelemetry::metrics::ObserverResult result, void* given) {
         each(result, given, [](auto& observer, const std::string& name, const Usage& now) {
-            if (now.used >= 0) {
-                observer.Observe(
-                    now.used,
-                    std::map<std::string, std::string>{
-                        {"kmip.pool.name", name}, {"kmip.client.connection.state", "used"}});
-            }
+            observer.Observe(
+                now.used,
+                std::map<std::string, std::string>{
+                    {"kmip.pool.name", name}, {"kmip.client.connection.state", "used"}});
             observer.Observe(
                 now.idle,
                 std::map<std::string, std::string>{

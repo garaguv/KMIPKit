@@ -20,7 +20,8 @@ checks that the code agrees with itself is of little value.
 | Server-to-client tests | `s2c::respond` as a pure function (unit tests in `src/s2c/tests.rs`), and the two ways requests arrive, over real connections: on the client's connection after exchanging roles, and on a listener over TLS and HTTPS in every encoding. The server's part is played by this library's own client. | `crates/kmipkit/tests/s2c.rs` |
 | Interoperability | A real server. Opt-in, because it needs one: see [interop.md](interop.md). Three [have been tested](interop/README.md). | `crates/kmipkit/tests/interop.rs` |
 | OASIS case player | The player of the OASIS test cases against a server ([oasis-player.md](oasis-player.md)), with no server: a replay double that answers what each case says passes the 592 cases that are read; one that answers anything else fails at that item; every item of every response, changed or left out, is a difference unless the Profiles permit it. | `crates/kmipkit-oasis-player/tests/replay.rs`, `src/compare.rs` there |
-| Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
+| Client profiles | The library's client sends, with its typed requests, the mandatory OASIS cases of each client profile of KMIP Profiles, over TLS set as their authentication suites ask, and what it offers in the handshake is only what those list ([client-profiles.md](client-profiles.md)). `cargo xtask check` fails if that page names a test or a case that does not exist. | `crates/kmipkit-oasis-player/tests/client_profiles.rs` |
+| Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say; with `--published`, on the packages of the registries and not on the sources. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
 
 ## Specification examples
 
@@ -147,7 +148,8 @@ cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs
 It writes `ca.pem`, `client.pem`, `client.key`, `server.pem` and
 `server.key` in that directory, and `client-encrypted.key`, the client's
 key encrypted with the passphrase `kmipkit test passphrase` (for the tests
-of the key passphrase setting), prints `ready <TLS port> <HTTPS port>`
+of the key passphrase setting), and two revocation lists, `ca.crl`, with nothing in it, and
+`revoked.crl`, with the server's certificate, prints `ready <TLS port> <HTTPS port>`
 (KMIP 2.1 in TTLV over TLS on the first; KMIP 3.0 and 2.1 over HTTPS on the
 second), and answers each line it reads on its standard input with
 `stored <n>`, the number of objects it holds, so that a test can tell it
@@ -158,10 +160,9 @@ symmetric keys), *Register*, *Get*, *Get Attributes*, *Locate*,
 *Discover Versions* and *Query*, and
 refuses everything else with *Operation Not Supported*. Its answer to
 *Query* lists those operations, but *Deactivate*, and says nothing of who it is. It keeps its objects in
-memory, checks no permission and, of the rules of the states, only that
-*Encrypt* and *Decrypt* need an Active key; its *Encrypt*
+memory and checks no permission; its *Encrypt*
 and *Decrypt* are the same XOR of the data with the key: enough to see a
-round trip, nothing more. In a batch, their data may be the output of the
+round trip, nothing more ([what it does refuse](#a-strict-server)). In a batch, their data may be the output of the
 last *Encrypt* or *Decrypt* before them, and a request marked *Ephemeral*
 is answered without what it asked to leave out. It is not a KMIP server to use for anything
 else; what it does exactly is in the comment at the top of
@@ -231,6 +232,10 @@ the signature, for the tests of [keys of the platform](platform-keys.md) in C an
 which have nothing else to do it with. To `digests` it answers `digests <n>`: how many
 digests that server has been asked to sign, and not messages.
 
+To the line `envelope` it answers `envelope <port>`: the port of a new server that has the KMS key
+of the [vectors of suite 2](envelope/format.md#test-vectors) and encrypts for real, so that every
+language opens them.
+
 To the line `wraps <how>` it answers `wraps <port>`: the port of a new server whose Gets
 wrap for real, and it writes `wrapping-key.pem`, the public key of a cloud, beside the
 certificates. `well` is a server that wraps as KMIP says; `in-clear` gives the key without
@@ -274,6 +279,51 @@ with a line. The last three are for the tests of the probe:
 
 In the Rust tests the server is `Deviant`, in
 `crates/kmipkit/tests/deviant/mod.rs`, with the list of departures.
+
+### A strict server
+
+What KMIP demands and a real server may forgive, the fake server refuses. So a
+request that only a lenient server takes fails in the tests and in the examples
+of the eight languages, before a user finds it:
+
+| What it refuses | KMIP 2.1 |
+|---|---|
+| AES-GCM without a *Tag Length*, in the request or in the key's own *Cryptographic Parameters* | §4.16 |
+| *Encrypt* in a mode that needs an IV, without one and without *Random IV* | §6.1.17 |
+| CBC without a *Padding Method*: some servers pad then and some do not | §4.16, which gives no default |
+| A signature with PSS whose mask is not of SHA-1, if the request does not say its hash | §4.16 |
+| *Get* in a *Key Format Type* that the key does not have | §6.1.19 |
+| A *Name* that another object has, also in the two keys of a new pair | §4.32 |
+| *Destroy* of an Active key, *Activate* of one that is not Pre-Active, and *Encrypt* or *Decrypt* with a key that is not Active | §4.57, §6.1.15 |
+
+A destroyed object leaves its record: its attributes can be read, and *Get* is
+answered *Object Destroyed* (§6.1.15).
+
+What one product does otherwise is a field of `FakeServer`, off by default, whose
+comment says whose it is: `repeats_names`, `assumes_tag_length`, `makes_ivs` and
+`refuses_wrapped_raw` are of Cosmian KMS 5.30.0. A test that is about that product
+turns it on. A new field is written the same way: the default is the standard.
+
+A request that is wrong is always answered: a cipher, a length or an IV that it
+does not take is a refusal, and the server goes on.
+
+`ci.yml` also runs the Rust verification program against it: every suite but `kmip`,
+`post-quantum`, `oasis` and `load` with `verifications/check-suites.sh`, where each check that runs has to pass, and the part
+`algorithms` of `kmip` with a script that allows a refusal:
+
+```bash
+cargo build -p kmipkit-verify -p kmipkit-test-server
+crates/kmipkit-test-server/verify.sh target/debug/kmipkit-test-server \
+    target/debug/kmipkit-verify --suite kmip:algorithms
+```
+
+What the server does not have it refuses, and the report says so. A wrong result, an
+error of the library or a lost connection fails the job. The rest of `kmip`, and
+`post-quantum`, do not run there: the server imitates only some of what they ask for,
+so they do not pass whole.
+
+It does not refuse everything that KMIP does. It says nothing of GCM without an *IV
+Length*, which KMIP 2.0 and 3.0 do not ask for.
 
 ## The OASIS case player
 
@@ -369,7 +419,9 @@ fail is kept with the run.
 ## The examples of the documentation
 
 A sample that is shown and not built is a sample that will stop being
-true. Every code block of the documentation is checked by something:
+true. The code blocks of the documentation are checked, but for those in
+other languages than Rust on the pages common to all (`docs/envelope.md`,
+`docs/certificates.md`): each binding checks its own guide, folder and READMEs.
 
 | Language | What is checked | By |
 |---|---|---|
@@ -480,7 +532,52 @@ The tests build it with cargo and are skipped where there is none.
 
 `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`,
 `go --check` and `node --check` fail if the generated part of a binding is not
-what the C headers and `spec/` generate: after `cargo xtask ffi`, run all six.
+what the C headers and `spec/` generate. `cargo xtask generate` writes them all, and
+`cargo xtask generate --check` checks them all.
+
+## The common tests
+
+What every language has to do the same is in one list,
+[`tests/common/cases.txt`](../tests/common/cases.txt): for each case a name, what
+is done and what has to happen. Each language has one test for each case, under
+the name of the case as that language writes names:
+
+| | The test of `batch_that_is_empty` |
+|---|---|
+| Rust | `fn common_batch_that_is_empty()` |
+| C | `static void common_batch_that_is_empty(void)`, called |
+| Java | `void commonBatchThatIsEmpty()` |
+| C# | `public void CommonBatchThatIsEmpty()` |
+| C++ | `{"common_batch_that_is_empty", ...}` in the list of a suite |
+| Python | `def test_common_batch_that_is_empty()` |
+| Go | `func TestCommonBatchThatIsEmpty` |
+| Node.js | `test('common_batch_that_is_empty', ...)` |
+
+`cargo xtask check` fails when a language lacks a case, has it twice, skips it,
+or has one that the list does not name, and when a test does not name the data
+that the list has for it. It reads the source and runs nothing: what that does
+not prove is in [decision 0081](decisions/0081-one-list-of-tests-for-every-language.md).
+
+To add a case, in the same change as the behaviour:
+
+1. Write it in the list. Its first lines say how, and `row` is the start of a row
+   of [what each language has](languages.md). If it can be said with data (an
+   input and what it gives), put it in `data`, and every test reads it.
+2. Write its test in the eight languages. One that does just that already is
+   renamed, not written again. Most are in the file `common_cases` of each
+   package.
+3. If the platform of a language cannot have it, try it first. Then `except` names
+   the language and the note of [what each language has](languages.md#notes) that
+   says why.
+4. Run `cargo xtask common-tests`, which writes in that page the cases of each
+   row, and `cargo xtask check`.
+
+A case says `server none` if it needs none, or a transport of the test's own;
+`server test` if it needs `kmipkit-test-server`; and `server any` if any server of
+KMIP will do. The last ones are not tests of a package but checks of the
+[verification programs](../verifications/README.md), and `xtask check` does not
+look for them here. What only repeats a decision of the C library, which seven
+languages share, needs no case: a test of the C library is enough.
 
 ## Continuous integration
 
@@ -491,9 +588,10 @@ every push to `main` and to the branches releases are made from
 (`release/*`, `hotfix/*`: [branching](branching.md#what-runs-where)), on
 every pull request and on a schedule (what
 breaks without a commit: a new Rust, a new OpenSSL, a new advisory). Of the
-other three, `docs.yml` runs on every change but on no schedule, and it also
-publishes the website; `branches.yml`, on pull requests only; and
-`interop.yml`, every night and by hand, never on a change. The
+other four, `docs.yml` runs on every change but on no schedule, and it also
+publishes the website; `branches.yml`, on pull requests only;
+`interop.yml`, every night and by hand, never on a change; and
+`interop-published.yml`, after a release and by hand. The
 systems are GitHub's hosted runners for Linux, macOS and Windows
 ([platforms.md](platforms.md#where-it-is-tested)).
 
@@ -508,7 +606,8 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `node.yml` | The generated files are up to date (`xtask node --check`); TypeScript, ESLint and Prettier on the two packages and the battery, and a program that takes the packages as they are published; the tests on the three systems with Node.js 22 and 26, and 24 on Linux; the verification program's own tests, and that it starts. | Weekly; by hand |
 | `dependencies.yml` | `cargo-deny` with the policy in [`deny.toml`](../deny.toml): no known vulnerability, only the licences listed, only crates.io; for the workspace, for the fuzzers and for what runs in Kubernetes ([supply chain](evaluating/supply-chain.md#the-policy-and-who-enforces-it)). | Daily |
 | `fuzz.yml` | The fuzzers of `fuzz/`: twenty seconds each on every change, ten minutes every night, from the corpus the nightly run keeps ([fuzzing](#fuzzing)). | Nightly; by hand |
-| `interop.yml` | **The eight verification programs against Cosmian KMS 5.30.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.30.0.md#every-check)). The reports are an artifact of the run. A second job runs the examples of crypto-agility of every language against the same server (`verifications/cosmian/agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. | Nightly; by hand (`gh workflow run interop.yml`) |
+| `interop.yml` | **The eight verification programs against Cosmian KMS 5.31.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.31.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. A third job runs the Rust program against the PQCToday KMIP server 0.17.0, which speaks KMIP 3.0 alone, built from its sources at a fixed commit ([`verifications/pqctoday`](../verifications/pqctoday/README.md)): the job fails if the library cannot read more of its answers than when the job was written, or if many fewer checks pass. | Nightly; by hand (`gh workflow run interop.yml`) |
+| `interop-published.yml` | **What the registries serve**: the eight verification programs of the tags, built on the published packages out of the repository, against the same server (`cargo xtask verify --published`: [how](../verifications/README.md#the-eight-with-the-published-packages)). Every one must install, build and run, and they must say the same of every check. It waits two hours for a registry that is late, and names it. | When the workflow of a release ends; by hand (`gh workflow run interop-published.yml -f version=1.5.0`) |
 | `zizmor.yml` | The workflows themselves: permissions, actions pinned to a commit, injection. | Weekly |
 | `codeql.yml` | CodeQL on the Rust code and on the workflows. | Weekly |
 | `docs.yml` | **The website** ([how it is made](website/README.md)): mdBook, at a fixed version installed with `--locked`, builds every Markdown file of the repository (`cargo xtask site`), which fails when a file is missing from the sidebar, a link leads to no page or file, or an anchor is not on the page it points to. On `main`, a second job publishes the site to GitHub Pages; it is the only job with `pages: write`. | Every change, no schedule; on `main` and by hand (`gh workflow run docs.yml`), publishes too |
@@ -531,8 +630,10 @@ is released (`kubernetes-build.yml`, the same way) and tried in a cluster made w
 kind; and [`pkcs11.yml`](../.github/workflows/pkcs11.yml), the
 [PKCS#11 module](pkcs11.md#how-it-is-tested): its file for each platform, built as it
 is released (`pkcs11-build.yml`, the same way) and driven through its functions, and
-OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; and, as a provider of
-OpenSSL, in Python and Node.js on Linux, macOS and Windows.
+OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; as a provider of
+OpenSSL, in Python and Node.js on Linux, macOS and Windows; and the one for Linux that links the
+system's OpenSSL, without and with [OpenSSL's FIPS provider](fips.md#how-it-is-tested); and AWS's
+sample proxy for [external key stores](aws-external-key-store.md) with it.
 
 One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above
@@ -550,8 +651,13 @@ checksums and the attestations
 ([releases](releases.md#making-a-release)).
 
 No job that checks a change has a real KMIP server: the tests run against the
-fake servers, and the verification programs are only built and started. Cosmian
-KMS is tested every night (`interop.yml`), any other server by hand ([interop.md](interop.md)).
+fake servers, and so do the verification programs: of the suite `kmip`, the algorithms
+in Rust, and every other suite but `post-quantum`, `oasis` and `load`. Those servers
+are [strict](#a-strict-server), so the workflows of the eight languages (`ci.yml` for
+Rust and C) try every change against KMIP as it is written, and not as one product
+takes it. Cosmian
+KMS (KMIP 2.0 and 2.1) and the PQCToday KMIP server (KMIP 3.0) are tested every night
+(`interop.yml`), any other server by hand ([interop.md](interop.md)).
 
 The rules the workflows keep, so that a new one keeps them too:
 

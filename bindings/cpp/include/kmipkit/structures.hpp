@@ -33,15 +33,15 @@ struct CryptographicParameters {
     std::optional<std::int32_t> salt_length{};
     std::optional<spec::MaskGenerator> mask_generator{};
     std::optional<spec::HashingAlgorithm> mask_generator_hashing_algorithm{};
-    std::vector<std::uint8_t> p_source{};
+    std::optional<std::vector<std::uint8_t>> p_source{};
     std::optional<std::int32_t> trailer_field{};
     std::optional<spec::KEMAlgorithm> kem_algorithm{};
     std::optional<bool> deterministic{};
-    std::vector<std::uint8_t> context_string{};
-    Secret input_key_material{};
+    std::optional<std::vector<std::uint8_t>> context_string{};
+    std::optional<Secret> input_key_material{};
     std::optional<bool> internal{};
     std::optional<bool> external_mu{};
-    Secret random{};
+    std::optional<Secret> random{};
 
     [[nodiscard]] Item to_item() const;
     /// What an item says: a field of a response, an attribute. Throws `InvalidArgumentError` if it
@@ -56,6 +56,7 @@ namespace Structures {
 
 [[nodiscard]] Item cryptographic_parameters(const CryptographicParameters& params);
 
+/// A `q_length` of 0 is none: one that is really 0 is made with `types::CryptographicDomainParameters`.
 [[nodiscard]] Item cryptographic_domain_parameters(
     spec::RecommendedCurve curve, std::int32_t q_length = 0);
 
@@ -83,9 +84,11 @@ namespace Structures {
 
 [[nodiscard]] Item name(std::string_view value);
 [[nodiscard]] Item attribute_reference(Tag tag);
-/// Names a *Vendor Attribute* (`Attributes::custom`) by its *Vendor Identification* and name.
-[[nodiscard]] Item custom_attribute_reference(
-    std::string_view vendor, std::string_view name);
+/// The *Attribute Reference* of a vendor attribute.
+[[nodiscard]] Item attribute_reference(VendorAttributeName name);
+/// A vendor attribute, by its name and its value: the item that *Add Attribute*, *Set Attribute*
+/// and *Modify Attribute* take. `Structures::vendor_attribute({"example", "tier"}, "gold")`.
+[[nodiscard]] Item vendor_attribute(VendorAttributeName name, VendorAttributeValue value);
 [[nodiscard]] Item unique_identifier(
     std::string_view value, Version version = Version::V2_1);
 

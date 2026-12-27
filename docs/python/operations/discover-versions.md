@@ -50,7 +50,7 @@ def connect_with_common_version(settings: Options) -> Client:
     offered = {item.get_protocol_version() for item in answer.protocol_versions or ()}
     for version in ACCEPTED:
         if version in offered:
-            return Client(dataclasses.replace(settings, versions=(version,)))
+            return Client(dataclasses.replace(settings, version=version))
     raise RuntimeError("the server has none of the versions this program accepts")
 
 
@@ -58,7 +58,7 @@ with connect_with_common_version(options) as chosen:
     print("connected with KMIP", chosen.version)
 ```
 
-A client does this by itself when its `Options` have no `versions`
+A client does this by itself when its `Options` have no `version`
 ([the KMIP version](../connecting.md#the-kmip-version)). Write it only to
 choose in another way.
 

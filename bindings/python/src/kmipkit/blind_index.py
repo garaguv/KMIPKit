@@ -21,10 +21,6 @@ __all__ = ["BlindIndex"]
 
 
 def _lib() -> Any:
-    if not _library.has_release("1.3.0"):
-        raise NotImplementedError(
-            "the kmipkit_c library has no blind index: it needs kmipkit_c 1.3.0 or later"
-        )
     return _library.lib()
 
 
@@ -44,8 +40,7 @@ class BlindIndex(Uncopied):
 
     **Equal values are seen as equal** by whoever reads the table, and how
     often each appears: a column of few possible values must not have one.
-    Used by many threads at once. The KMS is asked only to make it. With a
-    `kmipkit_c` older than 1.3.0, making one raises `NotImplementedError`.
+    Used by many threads at once. The KMS is asked only to make it.
 
         sealed_key = BlindIndex.new_key(envelope, client)  # once, and kept
         ibans = BlindIndex(envelope, client, sealed_key, b"customers.iban")

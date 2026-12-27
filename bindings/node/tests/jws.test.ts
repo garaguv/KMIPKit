@@ -4,17 +4,34 @@
 import assert from 'node:assert/strict';
 import type { JsonWebKey } from 'node:crypto';
 import { constants, createPublicKey, verify } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { closing, Server } from './server.ts';
+import { closing, ROOT, Server } from './server.ts';
 import { activePair } from './pairs.ts';
+import type { Item } from '../src/index.ts';
 import {
+  AsyncPool,
+  Attributes,
   Client,
   ConfigurationError,
   CryptographicAlgorithm,
+  CryptographicUsageMask,
+  Envelope,
+  Id,
+  IdKind,
   InvalidResponse,
   JwsKey,
   jwkSet,
+  KeyFormatType,
+  KmipKey,
+  Pool,
+  privateKey as privateKeyOf,
+  publicKey as publicKeyOf,
+  revocationReason,
+  RevocationReasonCode,
+  Version,
 } from '../src/index.ts';
 
 let server: Server;
@@ -126,4 +143,73 @@ test('many tokens are signed at once with one key', async () => {
       assert.ok(verified(jwkSet([key]), `${signed}.${signature.toString('base64url')}`));
     }),
   );
+});
+
+test('a reference that a server of KMIP 3.0 gave is taken back', async () => {
+  const options = server.options({
+    port: await server.another('references'),
+    versions: [Version.V3_0],
+  });
+  const pool = closing(await AsyncPool.connect(options, 2));
+  const { privateKeyUniqueIdentifier: privateKey, publicKeyUniqueIdentifier: publicKey } =
+    await pool.createKeyPair(EC, 256, {
+      usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
+    });
+  assert.ok(privateKey instanceof Id && privateKey.kind === IdKind.REFERENCE);
+  await pool.activate(privateKey);
+  const { uniqueIdentifier: key } = await pool.createAesKey(256, {
+    usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
+  });
+  await pool.activate(key);
+  const one = closing(await Client.connect(options));
+
+  await (await JwsKey.read(one, publicKey)).sign(one, privateKey, Buffer.from('a.b'));
+  const keys = closing(await Pool.connect(options, 1));
+  assert.deepEqual((await KmipKey.read(keys, privateKey, publicKey)).privateKeyId, privateKey);
+  const envelope = closing(new Envelope(key));
+  assert.deepEqual(envelope.key, key);
+  await envelope.accept(key);
+  const sealed = await envelope.seal(one, Buffer.from('a'), Buffer.from('c'));
+  assert.equal((await envelope.open(one, sealed, Buffer.from('c'))).toString(), 'a');
+
+  const reason = revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
+  await assert.rejects(one.retire(Id.placeholder(), reason), /a message of its own/);
+  assert.deepEqual((await one.retire(key, reason)).uniqueIdentifier, key);
+  assert.deepEqual((await pool.retire(privateKey, reason)).uniqueIdentifier, privateKey);
+});
+
+test('common_jwt_vectors', async () => {
+  const lines = readFileSync(join(ROOT, 'docs/jwt/vectors.txt'), 'utf8').split(/\r?\n/);
+  let signed = 0;
+  for (const line of lines) {
+    const [, algorithm, kid, privateKey, publicKey, input, signature] = line.split(' ');
+    if (line === '' || line.startsWith('#') || privateKey === '-') continue;
+    const kinds = {
+      RS: CryptographicAlgorithm.RSA,
+      ES: CryptographicAlgorithm.ECDSA,
+      Ed: CryptographicAlgorithm.ED25519,
+    };
+    const block = (keyFormatType: KeyFormatType, key: string) => ({
+      keyFormatType,
+      keyMaterial: Buffer.from(key, 'hex'),
+      cryptographicAlgorithm: kinds[algorithm!.slice(0, 2) as keyof typeof kinds],
+      cryptographicLength: 256,
+    });
+    const register = async (object: Item, use: number) => {
+      const attributes = new Attributes().addCryptographicUsageMask(use);
+      const { uniqueIdentifier } = await client.register(object, { attributes });
+      await client.activate(uniqueIdentifier);
+      return String(uniqueIdentifier);
+    };
+    const shown = publicKeyOf(block(KeyFormatType.X_509, publicKey!));
+    const kept = privateKeyOf(block(KeyFormatType.PKCS_8, privateKey!));
+    const its = await register(shown, CryptographicUsageMask.VERIFY);
+    const own = await register(kept, CryptographicUsageMask.SIGN);
+    const key = await JwsKey.read(client, its);
+    assert.deepEqual([key.algorithm, key.kid], [algorithm, kid]);
+    const made = (await key.sign(client, own, Buffer.from(input!))).toString('base64url');
+    assert.equal(made === signature, !algorithm!.startsWith('ES'), line);
+    signed += 1;
+  }
+  assert.equal(signed, 4);
 });

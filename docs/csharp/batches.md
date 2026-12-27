@@ -27,20 +27,21 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
 ```
 
 - **`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`).
-  After `Send()`, also if it fails, the batch is emptied and can be populated and sent again. It keeps its
-  options (what to do after an error, the settings...) for the next one: for others, make
-  another batch.
+  It is sent once: after that `Add`, `Send` and its settings throw, and another batch
+  has to be made. If the exception says that nothing was sent (`NothingWasSent`: a
+  batch with no request, a request hook that refused, a server that cannot be reached),
+  the batch stays as it was, and can be sent again.
 - **`batch.Add(request)`** returns a `Receipt<TResponse>` typed by the
   operation's response. Pass a request directly (`new CreateRequest()...`) or
-  `.Request` from a [shortcut](shortcuts.md#in-a-batch). Requests unsupported by
-  the negotiated KMIP version fail when `Send()` is called, before anything is
-  sent.
+  `.Request` from a [shortcut](shortcuts.md#in-a-batch). A request that the
+  connection's KMIP version does not have, or that cannot be written, is refused:
+  `Add` throws, and the batch keeps the others.
 - **`Id.Placeholder()`** (equivalent to
   `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`) references the *ID
   Placeholder* maintained by the server across items in the same batch.
 - **Data chaining.** `OperationData.OutputOf(Data.Encrypt)` references the
   output of an earlier operation in the batch (`KmipKit.Spec.Data` lists the
-  others), and `OperationData.Index(n)` references the nth data item. The
+  others), and `OperationData.Index(n)` references the nth data item, counting from 0; a negative number counts back. The
   cryptographic shortcuts take one in place of the bytes, from 1.3.0 on:
   `batch.Add(client.Sign(key, OperationData.OutputOf(Data.Decrypt)).Request)`.
 - **Single-threaded use.** Build and send a batch from one thread at a time.
@@ -62,12 +63,13 @@ keep its *Data* instead (*Ephemeral*), and a later request names it with
 algorithm, without the plaintext ever reaching the program:
 
 ```csharp
-static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptResponse stored)
+static EncryptResponse Reencrypt(Client client, Item gcm, Id oldKey, Id newKey, EncryptResponse stored)
 {
     using var batch = client.Batch();
     Receipt<DecryptResponse> decrypted = batch.Add(new DecryptRequest
     {
         UniqueIdentifier = oldKey,
+        CryptographicParameters = gcm,
         Data = stored.Data,
         IvCounterNonce = stored.IvCounterNonce,
         AuthenticatedEncryptionTag = stored.AuthenticatedEncryptionTag,
@@ -75,6 +77,7 @@ static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptRes
     Receipt<EncryptResponse> encrypted = batch.Add(new EncryptRequest
     {
         UniqueIdentifier = newKey,
+        CryptographicParameters = gcm,
         Data = OperationData.OutputOf(Data.Decrypt),
     });
     batch.Ephemeral(decrypted);              // its output stays on the server
@@ -86,7 +89,9 @@ static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptRes
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
-own: without them neither opens.
+own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.Ephemeral(receipt)`** marks a request already added and returns the
   batch; a receipt of another batch, or of one already sent, is an
@@ -96,7 +101,7 @@ own: without them neither opens.
 - **Whether a server does it** is its own matter: one that ignores *Ephemeral*
   returns the plaintext anyway, one that does not keep outputs may refuse the
   *Encrypt*, and one may encrypt something else, as Cosmian KMS 5.30.0 does
-  ([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
+  ([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
   Try it once against each server with a test key before relying on it. The
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
@@ -119,12 +124,16 @@ response could not be decoded. Individual operation refusals do not fail
 | throws `KmipServerException` (`ErrorKind.Pending`) | The server deferred this item asynchronously ([below](#asynchronous-operations)). |
 
 **`results.Payload(receipt)`** is the payload of an answer that could not be
-read, as an item with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). The error of a request the server refused
-is thrown; for a response that was read it is an `ArgumentException`: to see the
-payload of that request, send it alone with `client.SendRaw` (from 1.4.0 on).
+read, as an item with every field the server sent, and of the answer to a
+request of `AddOperation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). The error of a request the
+server refused is thrown. For a response that was read it is an
+`ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before
+it was sent, from 1.5.0 on: then every answer has its payload, and is kept
+twice.
 
-`results.Succeeded(receipt)` checks without throwing. Control what the server
+`results.Succeeded(receipt)` checks without throwing, and
+`results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server
 does after an item fails with `WithOnError`:
 
 ```csharp
@@ -151,8 +160,8 @@ items; `Undo` asks the server to roll back earlier items where supported.
 - **Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`,
   `.WithAsynchronous(...)`, and `.WithExtensionField(...)` on a shortcut are not
   part of `.Request`; configure batch-wide options on the `Batch` itself
-  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has
-  no `WithValuesAsGiven`: send a request that needs it alone.
+  (`WithAsynchronous`, `WithMaskNames`, etc.). `WithValuesAsGiven()`, from 1.5.0
+  on, sends the enumeration values of every request in it as given.
 - **Vendor fields** are given to one request: `batch.Extensions(receipt, [item])`
   sends them after the fields of that request, and of no other. Called again, it
   adds. From 1.4.0 on ([vendors](vendors.md#sending)).
@@ -175,7 +184,7 @@ overrides as a `Call`: `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`,
 `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`,
 `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`,
 `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`,
-`WithExchangeTimeout`, `WithClientCorrelationValue`, and
+`WithExchangeTimeout`, `WithClientCorrelationValue`, `WithHeaderFields`, and
 `WithSettings(Settings)`. Each overrides the
 connection and profile settings for that batch and persists if the batch is
 reused:
@@ -194,8 +203,8 @@ static BatchResults CreateTwoWithNumbers(Client client, CreateRequest first, Cre
 ```
 
 Over TTLV only `WithUnreadableAttributes`, `WithKeepUnreadAnswer`,
-`WithIdentifierCheck`, `WithExchangeTimeout`, and `WithClientCorrelationValue`
-have an effect.
+`WithIdentifierCheck`, `WithExchangeTimeout`, `WithClientCorrelationValue`, and
+`WithHeaderFields` have an effect.
 
 ### Requests that do not depend on one another
 
@@ -235,7 +244,7 @@ static CreateResponse CreateLater(Client client, CreateRequest request)
         {
             // The answer to Poll is that of the operation polled.
             return CreateResponse.FromPoll(client.Poll(new PollRequest()
-                .WithAsynchronousCorrelationValue(correlation)));
+                .WithAsynchronousCorrelationValue(correlation)), client.Version);
         }
         catch (KmipServerException still) when (still.Kind == ErrorKind.Pending)
         {
@@ -252,7 +261,7 @@ static CreateResponse CreateLater(Client client, CreateRequest request)
 | `Mandatory` | Must execute asynchronously. |
 
 With the correlation value: `client.Poll(...)` retrieves the result, which
-`FromPoll` of the response of the operation reads (from 1.4.0 on),
+`FromPoll` of the response of the operation reads,
 `client.Cancel(...)` requests cancellation, and from KMIP 2.1 onward
 `client.Process(...)` prompts execution and
 `client.QueryAsynchronousRequests(...)` lists pending requests.

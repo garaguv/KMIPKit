@@ -59,8 +59,7 @@ const curve = cryptographicDomainParameters({
 });
 const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
   commonAttributes: new Attributes(curve),
-  privateKeyAttributes: new Attributes().addName('orders-signing-private'),
-  publicKeyAttributes: new Attributes().addName('orders-signing-public'),
+  name: ['orders-signing-private', 'orders-signing-public'],
   usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
 });
 

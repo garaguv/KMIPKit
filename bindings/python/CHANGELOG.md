@@ -18,6 +18,226 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- `Item.attribute_reference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
+  attribute, by its name, that *Adjust Attribute* and *Delete Attribute* take
+  ([docs/python/requests.md](../../docs/python/requests.md)).
+- *Message Extensions*: `Call(message_extensions=...)`
+  send them with a request, `Batch.message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/python/vendors.md](../../docs/python/vendors.md#message-extensions)).
+- `load_vendor` and `load_vendor_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/python/vendors.md](../../docs/python/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendor_attribute`
+  and `Attributes.add_vendor_attribute` set one,
+  `("example", "tier")` in the
+  `attribute_references` of `get_attributes` and in `delete_attribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendor_attribute` reads its value. The value is a Python
+  value
+  ([docs/python/vendors.md](../../docs/python/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
+- `Batch(client, values_as_given=True)`: that of a `Call`, for the requests added after
+  it is set.
+- `Options.version`: the KMIP version to speak, without asking the server.
+- `Options.ca_files` and `ListenerOptions.ca_files`: more files of authorities, beside
+  `ca_file` ([settings](../../docs/python/settings.md)). They need `kmipkit_c` 1.5.0.
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `time_stamp`, `max_message_size` and `max_depth` of `respond`: the time of the
+  response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `closed_here` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size` and
+  `max_depth`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.hand_over_unreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
+- `Incoming.read_exactly(length)`: reads what comes before the TLS handshake of a server
+  that connected, the header of a balancer that says who it is, within the time of the
+  handshake
+  ([docs/python/server-requests.md](../../docs/python/server-requests.md#behind-a-balancer)).
+- `Options.crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `Options.check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
+- `AsyncPool.acquire` and `AsyncClient`: one connection of an `AsyncPool`, for several
+  requests that go over the same one. It is a pool of one connection, with every method of
+  one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/python/concurrency.md#keeping-one-connection)).
+- `Client.exchange` and `AsyncPool.exchange`: send a message that the program encoded
+  itself, in TTLV, through the connection of the library, and give the answer as it is.
+  The credentials of the client are not added
+  ([requests](../../docs/python/requests.md#a-message-already-encoded)).
+- `send_operation` and `Batch.add_operation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/python/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch(keep_payloads=True)`: `BatchResults.payload` gives the payload of every answer of
+  the batch, those that were read too. Off by default
+  ([batches](../../docs/python/batches.md)).
+- The `asyncio.CancelledError` of a call of an `AsyncPool` has the `KmipError` of the library as its
+  `__cause__`, whose `nothing_was_sent` says whether the request had been sent. A cancelled call ends
+  once the library has let its request go, which is at once, and never later than a second.
+- `fips_state()`: whether OpenSSL's FIPS module is in use by the native library, and which: the
+  version of OpenSSL, whether `fips=yes` is asked for by default, and the name and version that the
+  provider gives itself. It needs `kmipkit_c` 1.5.0 ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `Envelope.suite(2)`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  It needs the C library 1.5.0.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
+- `Options.signature_algorithms`: the signature algorithms of the TLS handshake, of the server and of the
+  client, by OpenSSL's names. The default is OpenSSL's list, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#the-signature)). It needs `kmipkit_c` 1.5.0.
+- `Options.crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
+  chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool.send(request, call)`: one request without taking a client. The pool takes one for
+  it and has it back at the end.
+
+### Changed
+
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
+- Breaking: a batch of an `AsyncPool` is sent only through that pool, or a client taken from
+  it: through another it is an `InvalidArgument`, and nothing is sent. Another pool of the same
+  KMIP version took it, and its server may be another. Make the batch with the pool that
+  sends it.
+- Breaking: `name=` of `create_key_pair` is a name for each key:
+  `name=("signing", "verifying")`. One text is a `TypeError` that says so.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `https_port` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: a batch is made for the client, or the asynchronous pool, that sends it:
+  write `client.batch()`, or `Batch(client, ...)` with its options, where there was
+  `Batch()` or `Batch(...)`. `client.send_batch(batch)` sends it, and refuses one of
+  another client. To build a request without a client, use the functions of
+  `kmipkit.operations` (`create_aes_key_request`...).
+- Breaking: a batch is sent once. After it was sent, adding to it and sending it again
+  raise `InvalidRequest`: make another. It could be sent again, and repeated every
+  request. If the error says that nothing was sent (`nothing_was_sent`), the batch keeps
+  its requests and can be sent again.
+- Breaking: a request is read when it is added to a batch, and one that the KMIP version
+  of the connection does not have, or that cannot be written, is refused by `Batch.add`
+  and the methods of the operations: the batch keeps the others. It was refused by
+  `send_batch`. Catch it where the request is added. What is changed in the request
+  afterwards, a `bytearray` included, is not sent.
+- Breaking: `Options.port`, `timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`,
+  `pool_wait_ms` and `keep_unread_answer` are `None` when they are not given, and so are
+  those of `Call`, `Batch`, `Settings` and `ListenerOptions`. A 0 was one not given; now
+  it is refused in a port and in the time limits (`ValueError`), `pool_wait_ms=0` does
+  not wait and `keep_unread_answer=0` keeps nothing. Write `None`, or nothing, for the
+  default. A program that reads the port writes `options.port or 5696`, and one that gave
+  the probe its connection with `port=0` writes `port=None`.
+- Breaking: a negative `keep_unread_answer` is refused: write 0 to keep nothing.
+- Breaking: `Retry.backoff` is 2 by default and `max_delay_ms` 30,000. A `backoff` of 0
+  is refused, `max_delay_ms=0` is no wait, and a `Retry` without `attempts` that says
+  anything else is refused.
+- Breaking: a list of one version in `Options.versions` asks the server whether it has
+  it, as a longer one does. To speak a version without asking, write
+  `Options(version=Version.V2_1)`.
+- Breaking: `Client.over` and `AsyncPool.over` take `None`, and not 0, to ask the server
+  for the version.
+- Breaking: `KeyBlock.cryptographic_length` and `CryptographicDomainParameters.qlength` are
+  `None` if absent, and a 0 is sent and read as a 0.
+- `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
+  given after closing too.
+- Breaking: `None` as the identifier of a shortcut (`client.destroy(None)`), and as its
+  data unless the call gives a digest or says that it is a part, is a `TypeError`: it
+  was sent without it, with a `DeprecationWarning`, and in a batch the server took the
+  object of the request before. Write `Id.placeholder()`, and `b""` for no data.
+- Breaking: `from_poll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.from_poll(client.poll(...), client.version)`. It needs `kmipkit_c`
+  1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The wheel brings its own; a library of your own has to be of the
+  same release or newer.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https=True` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `ConfigurationError` that a transport of the program raises says that
+  nothing was sent: the call fails with one whose `nothing_was_sent` is true, and the
+  transport stays open for the next one. For a transport whose connection is lost, raise
+  any other exception.
+- Breaking: `tls_details` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
+  server that has already connected, or raises `TimeoutFailure` at once. It was the
+  default. For the default, 5 minutes, leave it out or give `None`.
+- Breaking for a type checker: `Envelope.key` and the `private_key_id` of a key are a
+  `str | Id`, as they were given: an `Id` only if it was given one. Write
+  `str(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
+  server gave, a *Reference* of KMIP 3.0 too, and not only a text.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the package needs ABI 2, which no earlier
+  library has. `NotImplementedError` is only for a library built without the asynchronous pool or the
+  probe, and a library that lacks any other function is refused when it is loaded. A program that
+  caught it to do without a newer function takes that out.
+
+### Fixed
+
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
+- If OpenSSL fails to make the SHA-256 of the context of an envelope, or of a key for the `kid` of a
+  JWS key, the call fails. The failure was ignored, and the hash was whatever was in memory.
+- Streams sealed at the same moment could pass the limit of `reuse_data_key_bytes` together. Nothing
+  shares the data key of a stream until it ends now: of several at once, each asks the KMS for its
+  own (one *Encrypt*).
+- Opening an envelope with an OpenSSL that cannot decrypt (one configured without AES-256-GCM, for
+  example) is an error of the class `ConfigurationError`. It was `Integrity`, as if the data had
+  been changed.
+- What was decrypted of a segment whose tag is wrong is erased from memory. It was only freed; it
+  was never handed out.
+- When `seal_file`, `open_file` or `rewrap_file` replaced the target and only writing the rename to
+  the disk fails (Unix), the error says that the target was replaced. It said that it cannot be
+  written. `RewrapReport.failed` can have one.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -906,7 +1126,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.2.0

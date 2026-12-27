@@ -39,6 +39,7 @@ from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm
 
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,  # the server makes the IV
 ).to_item()
@@ -89,6 +90,7 @@ from kmipkit import CryptographicParameters
 from kmipkit.constants import (
     CryptographicAlgorithm,
     HashingAlgorithm,
+    MaskGenerator,
     PaddingMethod,
     ValidityIndicator,
 )
@@ -96,6 +98,9 @@ from kmipkit.constants import (
 pss = CryptographicParameters(
     padding_method=PaddingMethod.PSS,
     hashing_algorithm=HashingAlgorithm.SHA_256,
+    salt_length=32,  # that of the digest
+    mask_generator=MaskGenerator.MGF1,
+    mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
     cryptographic_algorithm=CryptographicAlgorithm.RSA,
 ).to_item()
 signed = client.sign(private_key, b"pay 100 to Ana", cryptographic_parameters=pss)
@@ -104,6 +109,11 @@ verified = client.signature_verify(
 )
 valid = verified.validity_indicator == ValidityIndicator.VALID
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+The private keys of `cryptography` that the library gives say them by themselves
+([keys of the platform](platform-keys.md)).
 
 A signature that does not match is not an error: the answer says
 `ValidityIndicator.INVALID`. A digest computed elsewhere goes in
@@ -145,19 +155,18 @@ from kmipkit import Item
 
 
 def hash_in_parts(parameters: Item, parts: list[bytes]) -> bytes | None:
-    first = client.hash(cryptographic_parameters=parameters, data=parts[0], init_indicator=True)
-    correlation = first.correlation_value
-    for part in parts[1:-1]:
-        correlation = client.hash(
-            cryptographic_parameters=parameters, data=part, correlation_value=correlation
-        ).correlation_value
-    last = client.hash(
-        cryptographic_parameters=parameters,
-        data=parts[-1],
-        correlation_value=correlation,
-        final_indicator=True,
-    )
-    return last.data
+    digest, correlation = None, None
+    for number, part in enumerate(parts, start=1):
+        # With one part, the first request is also the last.
+        answer = client.hash(
+            cryptographic_parameters=parameters,
+            data=part,
+            init_indicator=True if number == 1 else None,
+            final_indicator=True if number == len(parts) else None,
+            correlation_value=correlation,
+        )
+        digest, correlation = answer.data, answer.correlation_value
+    return digest
 ```
 
 Not every server offers it. A part of a stream cannot be repeated, so after

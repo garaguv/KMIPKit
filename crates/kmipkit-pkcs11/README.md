@@ -20,5 +20,7 @@ The guide, with the configuration of each program:
 [docs/pkcs11.md](https://github.com/garaguv/KMIPKit/blob/main/docs/pkcs11.md). Why it
 is as it is:
 [decision 0055](https://github.com/garaguv/KMIPKit/blob/main/docs/decisions/0055-pkcs11-module.md).
-The changes: [CHANGELOG.md](CHANGELOG.md). Licence: Apache-2.0; the released files have
-OpenSSL inside, under its own (`LICENSE-OpenSSL.txt`).
+The changes: [CHANGELOG.md](CHANGELOG.md). Licence: Apache-2.0. The released files have
+OpenSSL inside, under its own (`LICENSE-OpenSSL.txt`), but for those for Linux named `system-openssl`: they use
+the OpenSSL 3 of the system, with its FIPS provider if the system has it on
+([which to take](https://github.com/garaguv/KMIPKit/blob/main/docs/pkcs11.md#with-the-openssl-of-the-system)).

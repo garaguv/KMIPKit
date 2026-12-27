@@ -85,8 +85,9 @@ public:
         spec::LinkType type,
         std::string_view linked_object_identifier,
         Version version = Version::V2_1);
-    /// A *Vendor Attribute*: a text of `vendor` (its *Vendor Identification*) with a name.
-    Attributes& custom(std::string_view vendor, std::string_view name, std::string_view value);
+    /// A vendor attribute, by its name and its value: `vendor_attribute({"example", "tier"}, "gold")`,
+    /// `vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)`.
+    Attributes& vendor_attribute(VendorAttributeName name, VendorAttributeValue value);
     Attributes& add_integer(Tag tag, std::int32_t value);
     Attributes& add_long_integer(Tag tag, std::int64_t value);
     Attributes& add_enumeration(Tag tag, std::uint32_t value);
@@ -114,6 +115,10 @@ public:
     [[nodiscard]] const Item* get(Tag tag) const noexcept;
     /// Every attribute with `tag` (an object may have several *Name* or *Link*).
     [[nodiscard]] std::vector<const Item*> all(Tag tag) const;
+
+    /// The value of the first vendor attribute with this name, or `nullptr` if it is not there:
+    /// `vendor_attribute({"example", "tier"})`. Both parts of the name are compared exactly.
+    [[nodiscard]] const Item* vendor_attribute(VendorAttributeName name) const noexcept;
 
     /// Returns the first `Name` attribute's text value, if present.
     [[nodiscard]] std::optional<std::string> name() const;

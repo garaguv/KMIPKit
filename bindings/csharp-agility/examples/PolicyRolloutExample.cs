@@ -55,8 +55,8 @@ internal static class PolicyRolloutExample
     // [/report]
 
     /// <summary>An AES key of 128 bits: what the stricter policy retires.</summary>
-    private static string ShortKey(Client client) =>
-        client.Send(Common.SymmetricKey(CryptographicAlgorithm.Aes, 128)).UniqueIdentifier!.Text!;
+    private static Id ShortKey(Client client) =>
+        client.Send(Common.SymmetricKey(CryptographicAlgorithm.Aes, 128)).UniqueIdentifier!;
 
     private static int Example(Client client, Guard guard)
     {
@@ -64,7 +64,7 @@ internal static class PolicyRolloutExample
         // 1. Warn mode: the key is made, and the finding says what would be
         //    refused.
         guard.OnFinding(Report);
-        string first = ShortKey(client);
+        Id first = ShortKey(client);
         Console.WriteLine($"warn mode: made {first}");
         Common.Retire(client, first);
 
@@ -72,7 +72,7 @@ internal static class PolicyRolloutExample
         guard.Mode = Mode.Enforce;
         try
         {
-            string made = ShortKey(client);
+            Id made = ShortKey(client);
             Console.Error.WriteLine("the enforced policy did not refuse a 128-bit key");
             Common.Retire(client, made);
             return 1;
@@ -88,7 +88,7 @@ internal static class PolicyRolloutExample
         {
             guard.SetPolicy(relaxed);
         }
-        string last = ShortKey(client);
+        Id last = ShortKey(client);
         Console.WriteLine($"policy relaxed: made {last}");
         Common.Retire(client, last);
         return 0;

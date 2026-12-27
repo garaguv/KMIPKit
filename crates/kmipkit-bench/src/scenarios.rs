@@ -154,6 +154,7 @@ fn gcm() -> CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
         random_iv: Some(true),
+        tag_length: Some(16),
         ..CryptographicParameters::default()
     }
 }
@@ -519,7 +520,8 @@ fn pooled(
 ) -> Result<Measured, String> {
     let pool = target
         .builder(wire, target.profile, Connection::Persistent)
-        .pool(workers);
+        .pool(workers)
+        .map_err(text)?;
     harness::threads(plan, workers, 1, |_| {
         let (pool, key) = (pool.clone(), key.clone());
         Ok(move || {
@@ -537,9 +539,10 @@ fn pooled_async(
     workers: usize,
     runtime: &tokio::runtime::Runtime,
 ) -> Result<Measured, String> {
-    let pool = target
-        .builder(wire, target.profile, Connection::Persistent)
-        .pool_async(workers);
+    let builder = target.builder(wire, target.profile, Connection::Persistent);
+    let pool = runtime
+        .block_on(builder.pool_async(workers))
+        .map_err(text)?;
     let window = Window::starting_now(plan);
     let tallies = runtime.block_on(async {
         let tasks: Vec<_> = (0..workers)

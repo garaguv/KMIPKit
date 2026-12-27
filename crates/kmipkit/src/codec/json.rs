@@ -29,7 +29,11 @@
 //! bits joined with `|`. [`Naming`] chooses the other forms the Profiles
 //! allow.
 
-use serde_json::Value as Json;
+use std::borrow::Cow;
+use std::fmt;
+
+use serde_core::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
+use serde_json::Number;
 
 use super::describe::holds_secrets;
 use super::{
@@ -95,17 +99,19 @@ pub fn decode_naming(text: &str, limits: &Limits, names: &Naming) -> Result<Ttlv
     }
     let mut parser = serde_json::Deserializer::from_str(text);
     parser.disable_recursion_limit();
-    let mut values = parser.into_iter::<Json>();
     let invalid = |e: serde_json::Error| Error::new("", format!("invalid JSON: {e}"));
-    let json = match values.next() {
-        Some(json) => json.map_err(invalid)?,
-        None => return Err(Error::new("", "invalid JSON: the document is empty")),
+    let item = Reader {
+        depth: 1,
+        max_depth,
+        names,
+        inside: false,
     };
-    if let Some(more) = values.next() {
-        more.map_err(invalid)?;
-        return Err(Error::new("", "invalid JSON: more than one value"));
+    let read = item.deserialize(&mut parser).map_err(invalid)?;
+    parser.end().map_err(invalid)?;
+    match read {
+        Read::Item(read) => read,
+        _ => Err(not_an_object()),
     }
-    read_item(&json, 1, max_depth, "", names, false)
 }
 
 /// Whether the arrays and objects of `text` nest deeper than `limit`,
@@ -220,90 +226,235 @@ fn string(text: &str) -> String {
 
 // --- Decoding -------------------------------------------------------------------
 
-fn read_item(
-    json: &Json,
+/// Reads JSON straight into items, with no tree of it in between: what is
+/// kept of a text is never more than the items it gives. The message in the
+/// text is an object, and so are the children of a structure.
+#[derive(Clone, Copy)]
+struct Reader<'a> {
+    /// The level of the item that is read next.
     depth: usize,
     max_depth: usize,
-    parent: &str,
-    names: &Naming,
+    names: &'a Naming,
+    /// Whether it is inside an item that holds secrets.
     inside: bool,
-) -> Result<Ttlv, Error> {
-    let Json::Object(members) = json else {
-        return Err(Error::new(parent, "an item must be a JSON object"));
-    };
-    let text_member = |key: &str| match members.get(key) {
-        None => Ok(None),
-        Some(Json::String(s)) => Ok(Some(s.as_str())),
-        Some(_) => Err(format!("{key:?} must be a string")),
-    };
+}
 
-    let here = |m: String| Error::new(parent, m);
-    let tag_text = text_member("tag")
-        .map_err(here)?
-        .ok_or_else(|| here("missing \"tag\"".into()))?;
-    let tag = parse_tag(tag_text, names).map_err(here)?;
-    let path = join(parent, &tag_label(tag));
-    let at = |m: String| Error::new(&path, m);
-    if depth > max_depth {
-        return Err(at(format!(
-            "structures are nested deeper than {max_depth} levels"
-        )));
-    }
-    if let Some(key) = members
-        .keys()
-        .find(|k| !["tag", "name", "type", "value"].contains(&k.as_str()))
-    {
-        return Err(at(format!("unexpected member {}", quoted_name(key))));
-    }
-    if let Some(name) = text_member("name").map_err(at)? {
-        check_name(tag, tag_text, name, names).map_err(at)?;
-    }
-    let item_type = match text_member("type").map_err(at)? {
-        Some(text) => parse_item_type(text).map_err(at)?,
-        None => ItemType::Structure,
-    };
-    let value = members.get("value");
+/// What a JSON value is to a message.
+enum Read<'de> {
+    Null,
+    Boolean(bool),
+    Number(Number),
+    Text(Cow<'de, str>),
+    /// An array: the children of a structure.
+    Items(Result<Vec<Ttlv>, Error>),
+    /// An object: one item.
+    Item(Result<Ttlv, Error>),
+}
 
-    if item_type == ItemType::Structure {
-        let inside = holds_secrets(tag, inside);
-        let children = match value {
-            None | Some(Json::Null) => Vec::new(),
-            Some(Json::Array(items)) => items
-                .iter()
-                .map(|child| read_item(child, depth + 1, max_depth, &path, names, inside))
-                .collect::<Result<_, _>>()?,
-            Some(_) => return Err(at("a structure's value must be an array".into())),
-        };
-        return Ok(Ttlv::structure(tag, children));
+/// The members of the object of an item.
+#[derive(Default)]
+struct Members<'de> {
+    tag: Option<Read<'de>>,
+    name: Option<Read<'de>>,
+    item_type: Option<Read<'de>>,
+    value: Option<Read<'de>>,
+    /// The first that no item has, or a second tag.
+    unexpected: Option<String>,
+}
+
+fn not_an_object() -> Error {
+    Error::new("", "an item must be a JSON object")
+}
+
+impl<'de> DeserializeSeed<'de> for Reader<'_> {
+    type Value = Read<'de>;
+
+    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Read<'de>, D::Error> {
+        deserializer.deserialize_any(self)
+    }
+}
+
+/// An error of the message is a value here, and the rest of the text is read
+/// past: that a text is no JSON is said first.
+impl<'de> Visitor<'de> for Reader<'_> {
+    type Value = Read<'de>;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a JSON value")
     }
 
-    let hiding = |m: String| at(why_not(tag, item_type, inside, m));
-    let value = match value {
-        None => return Err(at("missing \"value\"".into())),
-        Some(Json::String(text)) => {
-            value_from_text(tag, item_type, text, Syntax::Json, names).map_err(hiding)?
+    fn visit_unit<E>(self) -> Result<Read<'de>, E> {
+        Ok(Read::Null)
+    }
+
+    fn visit_bool<E>(self, value: bool) -> Result<Read<'de>, E> {
+        Ok(Read::Boolean(value))
+    }
+
+    fn visit_i64<E>(self, value: i64) -> Result<Read<'de>, E> {
+        Ok(Read::Number(value.into()))
+    }
+
+    fn visit_u64<E>(self, value: u64) -> Result<Read<'de>, E> {
+        Ok(Read::Number(value.into()))
+    }
+
+    fn visit_f64<E>(self, value: f64) -> Result<Read<'de>, E> {
+        // JSON writes no number that is not finite.
+        Ok(Number::from_f64(value).map_or(Read::Null, Read::Number))
+    }
+
+    fn visit_borrowed_str<E>(self, text: &'de str) -> Result<Read<'de>, E> {
+        Ok(Read::Text(text.into()))
+    }
+
+    fn visit_str<E>(self, text: &str) -> Result<Read<'de>, E> {
+        Ok(Read::Text(text.to_owned().into()))
+    }
+
+    // Not inlined, nor the next: each level of the message has the stack of both twice if they are.
+    #[inline(never)]
+    fn visit_seq<A: SeqAccess<'de>>(self, mut array: A) -> Result<Read<'de>, A::Error> {
+        let mut items = Vec::new();
+        while let Some(read) = array.next_element_seed(self)? {
+            match read {
+                Read::Item(Ok(item)) => items.push(item),
+                other => {
+                    drop(items);
+                    while array.next_element::<IgnoredAny>()?.is_some() {}
+                    return Ok(Read::Items(Err(match other {
+                        Read::Item(Err(error)) => error,
+                        _ => not_an_object(),
+                    })));
+                }
+            }
         }
-        Some(Json::Number(n)) => number_value(item_type, n).map_err(hiding)?,
-        Some(Json::Bool(b)) if item_type == ItemType::Boolean => Value::Boolean(*b),
-        // Not the value itself, which can be a key in the wrong form.
-        Some(other) => {
-            let kind = match other {
-                Json::Null => "null",
-                Json::Bool(_) => "a JSON boolean",
-                Json::Array(_) => "a JSON array",
-                _ => "a JSON object",
+        Ok(Read::Items(Ok(items)))
+    }
+
+    #[inline(never)]
+    fn visit_map<A: MapAccess<'de>>(self, mut object: A) -> Result<Read<'de>, A::Error> {
+        let mut members = Members::default();
+        while let Some(key) = object.next_key::<String>()? {
+            // A value may come before its tag: it is taken for a secret then.
+            let inside = match &members.tag {
+                Some(Read::Text(tag)) => {
+                    parse_tag(tag, self.names).map_or(true, |tag| holds_secrets(tag, self.inside))
+                }
+                _ => true,
             };
+            let member = match key.as_str() {
+                "tag" => &mut members.tag,
+                "name" => &mut members.name,
+                "type" => &mut members.item_type,
+                "value" => &mut members.value,
+                NUMBER => return Ok(number_in_full(&object.next_value::<String>()?)),
+                _ => {
+                    members.unexpected.get_or_insert(key);
+                    object.next_value::<IgnoredAny>()?;
+                    continue;
+                }
+            };
+            // Another tag would say of a value already read what it is.
+            if key == "tag" && member.is_some() {
+                members.unexpected.get_or_insert(key);
+                object.next_value::<IgnoredAny>()?;
+                continue;
+            }
+            *member = Some(object.next_value_seed(Reader {
+                depth: self.depth + 1,
+                inside,
+                ..self
+            })?);
+        }
+        Ok(Read::Item(self.item(members)))
+    }
+}
+
+impl Reader<'_> {
+    /// The item an object is. The path of its errors starts at the item.
+    fn item(self, members: Members<'_>) -> Result<Ttlv, Error> {
+        let Reader {
+            max_depth,
+            names,
+            inside,
+            ..
+        } = self;
+        let text = |key: &str, member| match member {
+            None => Ok(None),
+            Some(Read::Text(text)) => Ok(Some(text)),
+            Some(_) => Err(format!("{key:?} must be a string")),
+        };
+
+        let here = |m: String| Error::new("", m);
+        let tag_text = text("tag", members.tag)
+            .map_err(here)?
+            .ok_or_else(|| here("missing \"tag\"".into()))?;
+        let tag = parse_tag(&tag_text, names).map_err(here)?;
+        let at = |m: String| Error::new(tag_label(tag), m);
+        if self.depth > max_depth {
             return Err(at(format!(
-                "invalid {} value: {kind}",
-                item_type.wire_name()
+                "structures are nested deeper than {max_depth} levels"
             )));
         }
-    };
-    Ok(Ttlv::new(tag, value))
+        if let Some(key) = members.unexpected {
+            return Err(at(format!("unexpected member {}", quoted_name(&key))));
+        }
+        if let Some(name) = text("name", members.name).map_err(at)? {
+            check_name(tag, &tag_text, &name, names).map_err(at)?;
+        }
+        let item_type = match text("type", members.item_type).map_err(at)? {
+            Some(text) => parse_item_type(&text).map_err(at)?,
+            None => ItemType::Structure,
+        };
+
+        if item_type == ItemType::Structure {
+            let children = match members.value {
+                None | Some(Read::Null) => Vec::new(),
+                Some(Read::Items(items)) => {
+                    items.map_err(|e| Error::new(join(&tag_label(tag), &e.path), e.message))?
+                }
+                Some(_) => return Err(at("a structure's value must be an array".into())),
+            };
+            return Ok(Ttlv::structure(tag, children));
+        }
+
+        let hiding = |m: String| at(why_not(tag, item_type, inside, m));
+        let value = match members.value {
+            None => return Err(at("missing \"value\"".into())),
+            Some(Read::Text(text)) => {
+                value_from_text(tag, item_type, &text, Syntax::Json, names).map_err(hiding)?
+            }
+            Some(Read::Number(n)) => number_value(item_type, &n).map_err(hiding)?,
+            Some(Read::Boolean(b)) if item_type == ItemType::Boolean => Value::Boolean(b),
+            // Not the value itself, which can be a key in the wrong form.
+            Some(other) => {
+                let kind = match other {
+                    Read::Null => "null",
+                    Read::Boolean(_) => "a JSON boolean",
+                    Read::Items(_) => "a JSON array",
+                    _ => "a JSON object",
+                };
+                return Err(at(format!(
+                    "invalid {} value: {kind}",
+                    item_type.wire_name()
+                )));
+            }
+        };
+        Ok(Ttlv::new(tag, value))
+    }
+}
+
+/// How `serde_json` gives a number when another crate of the program turns
+/// its feature `arbitrary_precision` on: an object with this member.
+const NUMBER: &str = "$serde_json::private::Number";
+
+fn number_in_full<'de>(digits: &str) -> Read<'de> {
+    digits.parse().map_or(Read::Null, Read::Number)
 }
 
 /// A value given as a JSON number.
-fn number_value(item_type: ItemType, n: &serde_json::Number) -> Result<Value, String> {
+fn number_value(item_type: ItemType, n: &Number) -> Result<Value, String> {
     let invalid = || {
         // A number given for a Big Integer or a Byte String is not shown:
         // either can be a key.
@@ -327,8 +478,8 @@ fn number_value(item_type: ItemType, n: &serde_json::Number) -> Result<Value, St
 }
 
 fn join(parent: &str, name: &str) -> String {
-    if parent.is_empty() {
-        name.to_string()
+    if parent.is_empty() || name.is_empty() {
+        format!("{parent}{name}")
     } else {
         format!("{parent}/{name}")
     }

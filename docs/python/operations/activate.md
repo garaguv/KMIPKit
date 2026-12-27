@@ -32,10 +32,10 @@ Creates a key and activates it in one message instead of two.
 program does not know yet. Each request of the batch has its own result.
 
 ```python
-from kmipkit import Batch, Id
+from kmipkit import Id
 from kmipkit.constants import CryptographicUsageMask
 
-batch = Batch()
+batch = client.batch()
 created = batch.create_aes_key(
     256,
     name="sessions-2026",

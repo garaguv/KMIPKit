@@ -7,6 +7,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.Structures;
 import io.github.kmipkit.spec.CertificateType;
@@ -98,10 +99,18 @@ class KmipSecretsTest {
     }
 
     private static Client client() {
+        return client(TestServer.get().port);
+    }
+
+    private static Client client(int port) {
+        return client(port, null);
+    }
+
+    private static Client client(int port, KmipVersion version) {
         TestServer server = TestServer.get();
-        return Client.connect(new ClientOptions().host("localhost").port(server.port)
+        return Client.connect(new ClientOptions().host("localhost").port(port)
             .caFile(server.directory.resolve("ca.pem")).certificateFile(server.directory.resolve("client.pem"))
-            .keyFile(server.directory.resolve("client.key")).profile(Profile.find("Cosmian KMS", "5.30.0")));
+            .keyFile(server.directory.resolve("client.key")).profile(Profile.find("Cosmian KMS", "5.30.0")).version(version));
     }
 
     private static Item secretData(byte[] value) {
@@ -196,7 +205,7 @@ class KmipSecretsTest {
     }
 
     @Test
-    void whatCannotBeASettingStopsTheStart() {
+    void whatCannotBeASettingStopsTheStart() throws Exception {
         String missing = unique("missing");
         assertThat(failure("kmip@name=" + missing)).contains("kmip@name=" + missing + ": the KMS has no such object");
         assertThat(failure("kmip@no-such-id")).contains("kmip@no-such-id: the KMS has no such object");
@@ -214,9 +223,14 @@ class KmipSecretsTest {
         assertThat(failure("kmip@name=" + binary)).contains(id + " is not text in UTF-8").doesNotContain("hunter");
 
         String twice = unique("twice");
-        register(twice, "one");
-        register(twice, "two");
-        assertThat(failure("kmip@name=" + twice)).contains("2 objects of the KMS have that name");
+        for (int repeats : List.of(TestServer.get().repeats, TestServer.get().firstAlone())) {
+            try (Client client = client(repeats)) {
+                client.register(secretData(new byte[] {1})).name(twice).send();
+                client.register(secretData(new byte[] {2})).name(twice).send();
+            }
+            assertThat(failure("kmip@name=" + twice, "--kmipkit.port=" + repeats))
+                .contains("2 objects of the KMS have that name");
+        }
 
         String key = unique("key");
         register(key, Structures.symmetricKey(Structures.keyBlock(KeyFormatType.RAW, new byte[32],
@@ -266,11 +280,24 @@ class KmipSecretsTest {
     /** KMIP 3.0 may write an identifier as a Reference. */
     @Test
     void whatIsFoundByNameIsAnIdentifier() {
-        assertThat(KmipSecrets.textOf(Id.of("one"))).isEqualTo("one");
-        assertThat(KmipSecrets.textOf(Id.reference("one"))).isEqualTo("one");
-        for (Id other : List.of(Id.name("one"), Id.index(1), Id.placeholder(1))) {
-            assertThatThrownBy(() -> KmipSecrets.textOf(other)).isInstanceOf(IllegalStateException.class)
+        assertThat(KmipSecrets.ofObject(Id.of("one"))).isEqualTo(Id.of("one"));
+                for (Id other : List.of(Id.name("one"), Id.index(1), Id.placeholder(1))) {
+            assertThatThrownBy(() -> KmipSecrets.ofObject(other)).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("not the identifier of an object");
+        }
+    }
+
+    /** A server of KMIP 3.0 that names every object by a Reference, and wants it back so. */
+    @Test
+    void aReferenceIsGivenBackAsAReference() throws Exception {
+        String name = unique("referred");
+        int port = TestServer.get().references();
+        try (Client client = client(port, KmipVersion.V3_0)) {
+            client.register(secretData("value".getBytes(StandardCharsets.UTF_8))).name(name).send();
+        }
+        try (ConfigurableApplicationContext context = start(Application.class, mail("kmip@name=" + name),
+                "--kmipkit.port=" + port, "--kmipkit.kmip-version=3.0")) {
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("value");
         }
     }
 

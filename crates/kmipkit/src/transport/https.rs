@@ -288,14 +288,7 @@ impl Response {
                 break (status, reason, version);
             }
             interim_seen(&mut interim)?;
-            let mut head = Head::new(&version);
-            loop {
-                let line = read_line(&mut reader)?;
-                if line.is_empty() {
-                    break;
-                }
-                head.header(&line)?;
-            }
+            Head::read(&mut reader, &version)?;
         };
         if status != 200 {
             return Ok(Response::without_body(status, reason));
@@ -399,6 +392,9 @@ pub(super) struct Head {
     pub(super) keep_alive: bool,
     /// Whether a `Connection` header said `close`, which wins.
     close: bool,
+    /// Whether the sender waits for a `100 Continue` before it sends the body
+    /// (`Expect: 100-continue`, RFC 9110 §10.1.1).
+    pub(super) waits: bool,
     /// How many header and trailer lines were read.
     headers: usize,
 }
@@ -426,7 +422,20 @@ impl Head {
             old: version == "HTTP/1.0",
             keep_alive: version != "HTTP/1.0",
             close: false,
+            waits: false,
             headers: 0,
+        }
+    }
+
+    /// Reads the head of a message whose first line said `version`.
+    pub(super) fn read(reader: &mut impl BufRead, version: &str) -> Result<Head, Error> {
+        let mut head = Head::new(version);
+        loop {
+            let line = read_line(reader)?;
+            if line.is_empty() {
+                return Ok(head);
+            }
+            head.header(&line)?;
         }
     }
 
@@ -468,6 +477,12 @@ impl Head {
                     }
                 }
                 self.keep_alive &= !self.close;
+            }
+            // HTTP/1.0 has no such answer (RFC 9110 §10.1.1).
+            "expect" if !self.old => {
+                self.waits |= value
+                    .split(',')
+                    .any(|member| member.trim().eq_ignore_ascii_case("100-continue"));
             }
             _ => {}
         }
@@ -580,10 +595,13 @@ pub(super) fn too_large(limits: &Limits) -> Error {
     ))
 }
 
+/// Whether `error` is [`too_large`].
+pub(super) fn is_too_large(error: &Error, limits: &Limits) -> bool {
+    matches!((error, too_large(limits)), (Error::Http(why), Error::Http(large)) if *why == large)
+}
+
 /// What follows the first line of an HTTP message, request or response.
 pub(super) struct Rest {
-    /// The value of `Content-Type`.
-    pub(super) content_type: String,
     /// Erased when dropped: it is a KMIP message.
     pub(super) body: Zeroizing<Vec<u8>>,
     /// Whether the sender keeps the connection open for another message.
@@ -602,20 +620,23 @@ impl Rest {
         to_the_end: bool,
         limits: &Limits,
     ) -> Result<Rest, Error> {
-        let mut head = Head::new(version);
-        loop {
-            let line = read_line(reader)?;
-            if line.is_empty() {
-                break;
-            }
-            head.header(&line)?;
-        }
+        let mut head = Head::read(reader, version)?;
+        let ends = head.body(to_the_end, limits)?;
+        Rest::read_body(reader, head, &ends, limits)
+    }
 
+    /// Reads the body that follows `head` and ends as `ends` says.
+    pub(super) fn read_body(
+        reader: &mut impl BufRead,
+        mut head: Head,
+        ends: &Body,
+        limits: &Limits,
+    ) -> Result<Rest, Error> {
         // A body grows as it arrives, whatever length it announces, and
         // leaves no copy behind.
         let mut body = Zeroizing::new(Vec::new());
         let mut cut = false;
-        match head.body(to_the_end, limits)? {
+        match *ends {
             Body::Chunked => loop {
                 let size = chunk_size(&read_line(reader)?, body.len(), limits)?;
                 if size == 0 {
@@ -655,7 +676,6 @@ impl Rest {
             Body::Empty => {}
         }
         Ok(Rest {
-            content_type: head.content_type,
             body,
             keep_alive: head.keep_alive,
             cut,

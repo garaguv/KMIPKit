@@ -35,7 +35,7 @@ use serde_json::{Value as Json, json};
 pub enum Channel {
     /// TTLV straight over TLS (`ttlv-tls`, port 5696 by default).
     TtlvTls,
-    /// TTLV in HTTPS requests (`ttlv-https`, port 9998 and path `/kmip`).
+    /// TTLV in HTTPS requests (`ttlv-https`, port 5696 and path `/kmip`).
     TtlvHttps,
     /// JSON in HTTPS requests (`json-https`).
     JsonHttps,
@@ -672,7 +672,10 @@ pub(crate) fn without_quotes(about: &str, said: &str) -> String {
 
 fn error_to_json(error: &transport::Error) -> Json {
     match error {
-        transport::Error::Configuration(message) => {
+        transport::Error::Configuration(message)
+        | transport::Error::Setting {
+            reason: message, ..
+        } => {
             json!({ "kind": "configuration", "message": message })
         }
         transport::Error::Io(error) => {

@@ -129,6 +129,13 @@ public sealed class Item : IEquatable<Item>
     public static uint LinkTag(uint linkType, KmipVersion version) =>
         Native.kmip_link_tag(linkType, (uint)version);
 
+    /// <summary>
+    /// A vendor attribute, by its name and its value: the item that Add Attribute, Set Attribute and Modify Attribute
+    /// take. <c>Item.VendorAttribute(("example", "tier"), "gold")</c>.
+    /// </summary>
+    public static Item VendorAttribute(VendorAttributeName name, VendorAttributeValue value) =>
+        name.ToItem(Spec.Tag.Attribute, value.ToItem());
+
     public static Item Link(uint linkType, string linkedObject, KmipVersion version)
     {
         ArgumentNullException.ThrowIfNull(linkedObject);
@@ -261,7 +268,6 @@ public sealed class Item : IEquatable<Item>
     public string Describe(Naming naming)
     {
         ArgumentNullException.ThrowIfNull(naming);
-        Library.Require("kmip_item_describe_naming", "kmipkit_c 1.4.0");
         using var arena = new MarshalArena();
         nint names = arena.WriteNaming(naming);
         nint ptr = ToNative();
@@ -319,7 +325,6 @@ public sealed class Item : IEquatable<Item>
     /// </summary>
     public static Item Decode(Encoding encoding, byte[] bytes, Naming? naming, nuint maxMessageSize, nuint maxDepth)
     {
-        Library.Require("kmip_item_decode_with", "kmipkit_c 1.4.0");
         return Decode(encoding, bytes, naming, (maxMessageSize, maxDepth));
     }
 
@@ -423,7 +428,6 @@ public sealed class Item : IEquatable<Item>
             return ctor(Tag, utf8);
         }
         // C text would end there; an item that was read can have it.
-        Library.Require("kmip_item_text_of", "kmipkit_c 1.4.0");
         return Native.kmip_item_text_of(Tag, Type, utf8, (nuint)System.Text.Encoding.UTF8.GetByteCount(text));
     }
 

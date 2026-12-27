@@ -14,7 +14,7 @@ The trace (`ClientOptions::trace`, [diagnostics](diagnostics.md)) is
 given, besides the exchanges:
 
 - `EventKind::Call`, once per call when it ends: `operation` (`Create`,
-  `Get`, `Batch`), `duration` (the whole call, retries and waits
+  `Get`; `Batch`; `Message` for one already encoded), `duration` (the whole call, retries and waits
   included), `error_kind` (`ErrorKind::Ok` if it succeeded) and
   `result_reason` (the server's *Result Reason*, or empty);
 - `EventKind::PoolWaited`, when a call waited for a connection of a pool
@@ -29,8 +29,7 @@ what it counts is guarded by a lock.
 back, `idle()` how many are open and unused, and `size()` the most it
 opens; `AsyncPool` has the same three, and `in_flight()`, how many requests
 and batches sent with it have not finished. A program reads them when its
-metrics are collected. `in_use()` throws `LibraryError` with a `kmipkit_c`
-older than 1.2.0, or linked statically.
+metrics are collected.
 
 ## OpenTelemetry
 
@@ -121,12 +120,14 @@ int main() {
 ```
 
 - `Telemetry()` uses the global meter and tracer providers;
-  `Telemetry(meters, tracers)` the ones given. Make one for the program.
+  `Telemetry(meters, tracers)` the ones given. Make one for the program. Its
+  meter and its tracer are named `kmipkit`, with the version of the library.
 - To log the trace as well, call `telemetry.record(event)` from a function of
   your own.
 - `observe_pool` and `observe_async_pool` report the connections of a pool until
   what they return is destroyed. Destroy it before the pool, and do not move the
-  pool meanwhile. The SDK of opentelemetry-cpp goes on exporting the last numbers
+  pool meanwhile. A pool is reported once: observed again, under its last name,
+  and one that is closed reports nothing. The SDK of opentelemetry-cpp goes on exporting the last numbers
   of a pool that is not observed any more.
 - opentelemetry-cpp has no way for a library to ask for the buckets of a
   histogram, and its own are for milliseconds. Give the two histograms buckets
@@ -137,8 +138,8 @@ int main() {
 The span of a call has as its parent the span that is active where the call is
 made. A client, also one of a `Pool`, calls its trace in the thread of the call.
 
-An `AsyncPool` calls it in a thread of the library. With `kmipkit_c` 1.4.0 or
-later, the context that is active where the request is made is taken, kept until
+An `AsyncPool` calls it in a thread of the library. From 1.4.0 on,
+the context that is active where the request is made is taken, kept until
 the request is answered, and active while its trace runs. It is taken only if
 the pool has a trace. A request cancelled under way is measured too, with
 `error.type` `CANCELLED`.

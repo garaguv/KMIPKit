@@ -2,8 +2,10 @@ package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
+import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.StructLayout;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -39,21 +41,25 @@ final class Sending {
         }
     }
 
-    /** Reads the answer of a <em>Poll</em> as the response of {@code operation}. */
+    /**
+     * Reads the answer of a <em>Poll</em> as the response of {@code operation}, in {@code version}.
+     */
     static <R extends Response> R fromPoll(
-            PollResponse polled, int operation, StructLayout layout, Function<MemorySegment, R> read) {
+            PollResponse polled, int operation, KmipVersion version, StructLayout layout,
+            Function<MemorySegment, R> read) {
         Objects.requireNonNull(polled, "polled");
         try (Marshal marshal = new Marshal()) {
             StructLayout poll = PollResponse.LAYOUT;
             MemorySegment given = marshal.sized(poll);
             polled.write(marshal, given);
             marshal.items(given, Layouts.offset(poll, "unread_attributes"), polled.unreadAttributes());
+            marshal.items(given, Layouts.offset(poll, "message_extensions"), items(polled.messageExtensions()));
             marshal.bytes(given, Layouts.offset(poll, "raw_ttlv"), polled.rawTtlv());
             marshal.bytes(given, Layouts.offset(poll, "raw_json"), polled.rawJson());
             marshal.bytes(given, Layouts.offset(poll, "raw_xml"), polled.rawXml());
             MemorySegment response = marshal.sized(layout);
             MemorySegment error = marshal.pointer();
-            int status = Native.kmip_from_poll(given, operation, response, error);
+            int status = Native.kmip_from_poll(given, operation, version.number(), response, error);
             try {
                 KmipException.check(status, error);
                 return read.apply(response);
@@ -77,5 +83,10 @@ final class Sending {
             KmipException.check(preview.call(marshal, text, error), error);
             return Read.ownedText(text.get(ADDRESS, 0));
         }
+    }
+
+    /** The items of the <em>Message Extensions</em> a program gives. */
+    static List<Item> items(List<MessageExtension> extensions) {
+        return extensions.stream().map(MessageExtension::item).toList();
     }
 }

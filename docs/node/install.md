@@ -36,8 +36,8 @@ npm install kmipkit-agility     # only for crypto-agility; it needs kmipkit and 
   ([why](../decisions/0063-the-node-binding.md)). An image for one platform
   may delete the other folders of `node_modules/kmipkit/prebuilt/`.
 - **The file of a release** can be installed as well, without a connection to
-  npm or to check where it was made: `npm install ./kmipkit-1.4.0.tgz`,
-  downloaded from the GitHub release [`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0)
+  npm or to check where it was made: `npm install ./kmipkit-1.5.0.tgz`,
+  downloaded from the GitHub release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0)
   ([how to check it](../releases.md#checking-a-download)). It is the same file.
   That of `kmipkit-agility` is there too.
 
@@ -78,9 +78,9 @@ It is looked for in this order:
    built in is used where the first does not load. macOS and Windows have the
    second only.
 4. One that an administrator installed. Linux: `libkmipkit_c.so` or
-   `libkmipkit_c.so.1`, where the system's loader looks (`LD_LIBRARY_PATH`,
+   `libkmipkit_c.so.2`, where the system's loader looks (`LD_LIBRARY_PATH`,
    the folders of `ldconfig`). macOS: `libkmipkit_c.dylib` or
-   `libkmipkit_c.1.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
+   `libkmipkit_c.2.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
    to `node.exe` or in `System32`. Neither the working folder nor, on
    Windows, `PATH` is searched.
 
@@ -101,7 +101,7 @@ console.log('the library', libraryVersion());
 
 <!-- node-output: guide#library-version -->
 ```text
-the library 1.4.0
+the library 1.5.0
 ```
 
 `libraryPath()` is the file it was loaded from, and `opensslVersion()` the
@@ -111,13 +111,12 @@ nothing here.
 
 ### The package and the library
 
-The package is made for one binary interface of the library, its ABI (`1`
+The package is made for one binary interface of the library, its ABI (`2`
 today). A library of another ABI is refused, with an error that names both
 numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your
-own risk. An older library of the same ABI is accepted: what it does not have
-rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_TOO_OLD`, which says
-which release has it. An option that an older library would ignore is refused
-in the same way, not ignored.
+own risk. One that lacks a function of this package is refused too. A library built
+without the asynchronous pool or the probe is accepted: using what it lacks
+rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_FEATURE`.
 
 ## Containers
 

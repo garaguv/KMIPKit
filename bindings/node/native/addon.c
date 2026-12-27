@@ -301,6 +301,7 @@ struct job {
     napi_deferred deferred;
     napi_ref kept; /* The arguments, whose memory the call uses. */
     double number; /* What JavaScript calls it: given to what it calls back. */
+    struct message *message; /* What says that it ended. */
     struct job *next;
 };
 
@@ -346,7 +347,8 @@ static void run_job(struct job *job) {
     current = job->number;
     job->function->call(job->address, job->arguments, &job->result);
     current = 0;
-    struct message *message = calloc(1, sizeof *message);
+    struct message *message = job->message;
+    job->message = NULL;
     struct block *left = NULL;
     lock(&owner->lock);
     if (--owner->running == 0) {
@@ -354,9 +356,7 @@ static void run_job(struct job *job) {
         owner->left = NULL;
     }
     struct slot *slots = orphans(owner);
-    /* Without memory for the message the promise never settles: there is
-     * nothing left to say it with. */
-    if (message != NULL && !owner->closed) {
+    if (!owner->closed) {
         message->job = job;
         if (napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking) ==
             napi_ok) {
@@ -539,6 +539,9 @@ static bool from_js(napi_env env, char type, napi_value from, value *out) {
     case 'U':
         return napi_get_value_bigint_uint64(env, from, &out->u, &exact) == napi_ok && exact;
     default:
+        /* The receipt of a batch may be above 2^53. */
+        if (type == 'z' && napi_get_value_bigint_uint64(env, from, &out->u, &exact) == napi_ok)
+            return exact;
         if (napi_get_value_double(env, from, &number) != napi_ok) return false;
         if (type == 'i') {
             if (!(number >= INT32_MIN && number <= INT32_MAX)) return false;
@@ -600,7 +603,7 @@ static void notice(struct callback *callback, int kind, const char *types, int c
             }
         } else {
             /* A structure: as much of it as both sides know, with its texts
-             * after it. What an older library does not have stays zero. */
+             * after it. What the library does not give stays zero. */
             size_t given = *(const size_t *)from;
             size_t known = given < flat->size ? given : flat->size;
             size_t size = flat->size;
@@ -826,7 +829,8 @@ static napi_value js_call(napi_env env, napi_callback_info info) {
     if (function == NULL) return NULL;
     /* In the same call: a worker may be terminated between two. */
     if (function->call == call_kmip_async_reply_set ||
-        function->call == call_kmip_async_reply_fail)
+        function->call == call_kmip_async_reply_fail ||
+        function->call == call_kmip_async_reply_fail_unsent)
         settle(owner, arguments[0].p);
     on_javascript = true;
     function->call(address, arguments, &result);
@@ -843,11 +847,19 @@ static napi_value js_start(napi_env env, napi_callback_info info) {
     ARGUMENTS(4);
     struct job *job = calloc(1, sizeof *job);
     if (job == NULL) return fail(env, "out of memory");
+    /* What says that it ended: had now, for afterwards there would be no way to
+     * say that there is no memory. */
+    job->message = calloc(1, sizeof *job->message);
+    if (job->message == NULL) {
+        free(job);
+        return fail(env, "out of memory");
+    }
     napi_value promise = NULL;
     job->function = read_call(env, given, &job->address, job->arguments);
     if (job->function == NULL || napi_create_reference(env, given[2], 1, &job->kept) != napi_ok ||
         napi_get_value_double(env, given[3], &job->number) != napi_ok ||
         napi_create_promise(env, &job->deferred, &promise) != napi_ok) {
+        free(job->message);
         free(job);
         return fail(env, "the call could not start");
     }
@@ -861,6 +873,7 @@ static napi_value js_start(napi_env env, napi_callback_info info) {
         owner->running--;
         unlock(&owner->lock);
         napi_delete_reference(env, job->kept);
+        free(job->message);
         free(job);
         release_environment(owner);
         return fail(env, "the system gives no more threads: the call did not start");

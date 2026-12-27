@@ -16,7 +16,7 @@ import java.util.Objects;
  * }</pre>
  *
  * <p>docs/byok.md has the commands of each cloud before and after, what a KMS
- * has to support, and what does not work. Since kmipkit_c 1.3.0.
+ * has to support, and what does not work.
  */
 @SuppressWarnings("restricted")
 public final class Byok {
@@ -38,6 +38,22 @@ public final class Byok {
     }
 
     /**
+     * {@link #wrap(Client, Id, Cloud, byte[], String)} with the text of the
+     * identifier.
+     *
+     * @param client the client, its own or one of a pool
+     * @param key the <em>Unique Identifier</em> of the key in the KMS
+     * @param cloud the cloud
+     * @param wrappingKey the public key the cloud gave, in PEM or DER
+     * @param kekId the identifier of that key in Azure, or {@code null}
+     * @return the bytes of the file the cloud imports
+     * @throws KmipException as the other
+     */
+    public static byte[] wrap(Client client, String key, Cloud cloud, byte[] wrappingKey, String kekId) {
+        return wrap(client, Id.of(key), cloud, wrappingKey, kekId);
+    }
+
+    /**
      * Has the KMS wrap the key for the cloud. What it makes in the KMS for that
      * it destroys at the end, also after an error; the key is not changed.
      *
@@ -54,7 +70,7 @@ public final class Byok {
      *     what it lacks; {@link ErrorKind#INVALID_RESPONSE} if it did not wrap the
      *     key as it was asked
      */
-    public static byte[] wrap(Client client, String key, Cloud cloud, byte[] wrappingKey, String kekId) {
+    public static byte[] wrap(Client client, Id key, Cloud cloud, byte[] wrappingKey, String kekId) {
         Objects.requireNonNull(client, "client");
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(cloud, "cloud");
@@ -64,7 +80,7 @@ public final class Byok {
                 MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);
                 MemorySegment error = marshal.pointer();
                 try {
-                    KmipException.check(Native.kmip_byok_wrap(client.pointer(), marshal.cText(key, "key"),
+                    KmipException.check(Native.kmip_byok_wrap(client.pointer(), marshal.cId(key, "key"),
                         cloud.number(), marshal.cBytes(wrappingKey), wrappingKey.length,
                         marshal.cText(kekId, "kekId"), buffer, error), error);
                     return Read.buffer(buffer);

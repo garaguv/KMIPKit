@@ -57,14 +57,13 @@ no object to read: look at the answer to the *Check* before using the key.
 
 ```ts
 import {
-  Batch,
   BatchErrorContinuationOption,
   CryptographicUsageMask,
   Id,
 } from 'kmipkit';
 
 async function keyToEncrypt(name: string): Promise<Buffer | null> {
-  const batch = new Batch({ errorContinuation: BatchErrorContinuationOption.STOP });
+  const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.STOP });
   const located = batch.locate({ name });
   const checked = batch.check({
     uniqueIdentifier: Id.placeholder(),

@@ -32,7 +32,7 @@ when first needed and lent to whichever thread asks. Clones of a pool share
 its connections, and it is `Send + Sync`.
 
 ```rust
-let pool = Client::builder("kms.example.com").tls(tls).pool(8);
+let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
 // In each thread, or for each request a service handles:
 let mut client = pool.get()?;      // waits if the eight are in use
@@ -43,7 +43,18 @@ client.encrypt(&key, data).send()?;
 - `get` waits for a connection; `try_get` returns `None` instead.
   `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with
   `Error::PoolTimeout`.
-- A `size` of 0 is 1, here and in `pool_async`. The other languages refuse it.
+- `pool.send(&request)` and `pool.send_with(&request, &options)` send one request
+  without taking a client: the pool takes one for it and has it back at the end.
+  For several requests one after another, or for the calls of a client
+  (`client.encrypt(...)`), take a client. The pool of [`aio`](#asynchronous-code)
+  has both too, to await. From 1.5.0 on.
+- A `size` of 0 is refused, here and in `pool_async`.
+- `pool.close()` closes the pool, for all its clones, and the clients it lent,
+  each after the call it is in (from 1.5.0 on). From then on `get`, one that
+  waits too, and every call of those clients fail with `Error::PoolClosed`, and
+  nothing is sent. The connection of a client that is lent is closed when the
+  client is dropped. `pool.is_closed()` says it. Dropping every clone closes
+  the pool too, but a client that is lent goes on working until it is dropped.
 - What holds for every pool, in every language (the first connection
   agrees the version, a broken connection is opened again, a client is
   held for one unit of work) is in
@@ -90,9 +101,8 @@ what it never does, connections per request, the trace. What differs:
 | Answering the server's requests (`serve`, `s2c`) | yes | not yet |
 
 A client serves one request at a time; tasks that talk to the server at once
-share an `aio::Pool`. `pool_async` opens no connection: the first `get` does, so
-a server that cannot be reached fails there. Before it, `version` is the newest
-of those the builder allows.
+share an `aio::Pool`. `pool_async` opens the first connection, so a server that
+cannot be reached fails there.
 
 ### Changing the pool
 
@@ -134,8 +144,14 @@ clients goes back.
 server for the version. The tasks take turns. The pool cannot open the
 transport again: after a failure that leaves it in an unknown state, or a
 cancelled call, every later call fails with a connection error, as with
-`aio::Client::over` ([custom transports](connecting.md#custom-transports)). The
-library sets no time limit to an exchange of such a transport: it keeps its own.
+`aio::Client::over` ([custom transports](connecting.md#custom-transports)).
+
+The client, or the pool, ends an exchange that is not answered in the time its
+call says (`.timeout(..)`), or in what `AsyncTransport::exchange_timeout` says:
+120 seconds unless the transport changes it, and `None` for no limit. The call
+fails with kind `Timeout` and the transport is dropped. A transport that passes
+the limit of a call on implements `AsyncTransport::limit_next_exchange`, which
+is told it before the exchange.
 
 ### Cancelling a call
 
@@ -148,8 +164,10 @@ not sent, and the connection may stay.) A client made by the builder opens anoth
 connection for its next call; one made with `aio::Client::over`, or the
 pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an
 `aio::Pool` goes back to the pool without a connection, and opens one when
-next lent. A future that was dropped returns nothing, so it does not say whether the
-request had left; the [trace](telemetry.md) has an `Event::Cancelled` for it.
+next lent. A future that was dropped returns nothing, so the [trace](telemetry.md) says
+whether the request had left: it is given an `Event::Cancelled`, whose `sent` (from
+1.5.0 on) is `false` if the server received nothing. With no event, the call had not
+begun, and nothing was sent either.
 Whether the server performed the abandoned request is not
 known, as with any lost connection ([safety](safety.md#cancelling-an-asynchronous-call)):
 to find out, *Locate* what it made by the name it was given, or read the state of

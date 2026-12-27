@@ -12,17 +12,18 @@
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::spec::{
     CryptographicUsageMask, DigitalSignatureAlgorithm, HashingAlgorithm, KeyFormatType,
-    PaddingMethod, RecommendedCurve,
+    PaddingMethod, RecommendedCurve, ValidityIndicator,
 };
 use openssl::ec::{EcGroup, EcKey};
 use openssl::ecdsa::EcdsaSig;
+use openssl::error::ErrorStack;
 use openssl::hash::MessageDigest;
 use openssl::md::{Md, MdRef};
 use openssl::nid::Nid;
-use openssl::pkey::{Id, PKey, Private};
+use openssl::pkey::{Id, PKey, Private, Public};
 use openssl::pkey_ctx::PkeyCtx;
 use openssl::rsa::{Padding, Rsa};
-use openssl::sign::{RsaPssSaltlen, Signer};
+use openssl::sign::{RsaPssSaltlen, Signer, Verifier};
 
 use super::*;
 
@@ -75,48 +76,101 @@ fn signature(
             .and_then(|mut signer| signer.sign_oneshot_to_vec(data))
             .map_err(refused);
     }
+    let sign = || {
+        let mut context = PkeyCtx::new(key)?;
+        context.sign_init()?;
+        let digest = prepared(&mut context, key.id(), asked, data, digested)?;
+        let mut signature = Vec::new();
+        context.sign_to_vec(&digest, &mut signature)?;
+        Ok(signature)
+    };
+    sign().map_err(|Unusable(why)| why)
+}
+
+/// Whether `signed` is the signature that [`signature`] makes of `data`.
+fn verifies(
+    key: &PKey<Public>,
+    asked: &CryptographicParameters,
+    data: &[u8],
+    digested: bool,
+    signed: &[u8],
+) -> Result<bool, Failure> {
+    if key.id() != Id::RSA && key.id() != Id::EC {
+        return Verifier::new_without_digest(key)
+            .and_then(|mut verifier| verifier.verify_oneshot(signed, data))
+            .map_err(refused);
+    }
+    let verify = || {
+        let mut context = PkeyCtx::new(key)?;
+        context.verify_init()?;
+        let digest = prepared(&mut context, key.id(), asked, data, digested)?;
+        // An error is a signature that is not even of that form.
+        Ok(context.verify(&digest, signed).unwrap_or(false))
+    };
+    verify().map_err(|Unusable(why)| why)
+}
+
+/// Why a key is not used: what the request says, or OpenSSL.
+struct Unusable(Failure);
+
+impl From<Failure> for Unusable {
+    fn from(why: Failure) -> Unusable {
+        Unusable(why)
+    }
+}
+
+impl From<ErrorStack> for Unusable {
+    fn from(why: ErrorStack) -> Unusable {
+        Unusable(refused(why))
+    }
+}
+
+/// Has `context`, of an RSA or EC key, sign or verify as `asked`, and gives
+/// the digest of `data`.
+fn prepared<T>(
+    context: &mut PkeyCtx<T>,
+    kind: Id,
+    asked: &CryptographicParameters,
+    data: &[u8],
+    digested: bool,
+) -> Result<Vec<u8>, Unusable> {
     let mut hash = asked.hashing_algorithm.and_then(|hash| hash.known());
     let mut padding = asked.padding_method.and_then(|padding| padding.known());
     let named = asked.digital_signature_algorithm;
     if let Some(named) = named.and_then(|named| named.known()) {
         let said = said_by(named).ok_or_else(|| refused("not an algorithm of a token"))?;
         if hash.is_some_and(|hash| hash != said.0) || (padding.is_some() && padding != said.1) {
-            return Err(refused(
-                "the Cryptographic Parameters contradict each other",
-            ));
+            let why = "the Cryptographic Parameters contradict each other";
+            return Err(refused(why).into());
         }
         (hash, padding) = (Some(said.0), said.1);
     }
     let hash = hash.ok_or_else(|| refused("no Hashing Algorithm"))?;
     let mask = asked.mask_generator_hashing_algorithm;
     let mask = mask.map_or(Some(HashingAlgorithm::Sha1), |hash| hash.known());
-    let sign = || -> Result<Vec<u8>, openssl::error::ErrorStack> {
-        let data = match digested {
-            true => data.to_vec(),
-            false => openssl::hash::hash(digest(hash), data)?.to_vec(),
-        };
-        let mut context = PkeyCtx::new(key)?;
-        context.sign_init()?;
-        if key.id() == Id::RSA {
-            let pss = padding == Some(PaddingMethod::Pss);
-            // Before the padding, as in `real.rs`.
-            context.set_signature_md(md(hash))?;
-            context.set_rsa_padding(if pss {
-                Padding::PKCS1_PSS
-            } else {
-                Padding::PKCS1
-            })?;
-            if pss {
-                context
-                    .set_rsa_pss_saltlen(RsaPssSaltlen::custom(asked.salt_length.unwrap_or(20)))?;
-                context.set_rsa_mgf1_md(md(mask.expect("a hash of KMIP")))?;
-            }
+    if kind == Id::RSA {
+        let pss = padding == Some(PaddingMethod::Pss);
+        // Before the padding, as in `real.rs`.
+        context.set_signature_md(md(hash))?;
+        context.set_rsa_padding(if pss {
+            Padding::PKCS1_PSS
+        } else {
+            Padding::PKCS1
+        })?;
+        if pss {
+            let mask = mask.expect("a hash of KMIP");
+            // The block, not the digest, of the mask's hash (KMIP 2.1 §4.16).
+            let salt = asked
+                .salt_length
+                .unwrap_or(digest(mask).block_size() as i32);
+            context.set_rsa_pss_saltlen(RsaPssSaltlen::custom(salt))?;
+            context.set_rsa_mgf1_md(md(mask))?;
         }
-        let mut signature = Vec::new();
-        context.sign_to_vec(&data, &mut signature)?;
-        Ok(signature)
-    };
-    sign().map_err(refused)
+    }
+    Ok(match digested {
+        true => data.to_vec(),
+        false => openssl::hash::hash(digest(hash), data)?.to_vec(),
+    })
 }
 
 impl FakeServer {
@@ -126,6 +180,7 @@ impl FakeServer {
         version: Version,
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = CreateKeyPairRequest::decode(fields, version).map_err(invalid)?;
+        self.free_for_two(&request)?;
         let common = request.common_attributes.unwrap_or_default();
         let algorithm = common.iter().find_map(|attribute| match attribute {
             Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
@@ -184,6 +239,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         }
         .encode(version)
         .map_err(invalid)
@@ -210,7 +266,7 @@ impl FakeServer {
         if algorithm.is_some_and(|algorithm| algorithm == CryptographicAlgorithm::MlDsa65) {
             return self.pq_sign(fields, version);
         }
-        let key = PKey::private_key_from_pkcs8(&bytes).map_err(refused)?;
+        let key = PKey::private_key_from_der(&bytes).map_err(refused)?;
         self.digests_signed += usize::from(digested);
         let data = match self.hashes_again || (digested && self.hashes_digests_again) {
             true => openssl::sha::sha256(&data).to_vec(),
@@ -232,6 +288,40 @@ impl FakeServer {
         let response = SignResponse {
             signature_data: Some(signature),
             unique_identifier: Some(id.into()),
+            ..Default::default()
+        };
+        response.encode(version).map_err(invalid)
+    }
+
+    pub(super) fn jose_signature_verify(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = SignatureVerifyRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(request.unique_identifier.clone())?;
+        let algorithm = self.object(&id)?.object.key_block();
+        let algorithm = algorithm.and_then(|block| block.cryptographic_algorithm);
+        if algorithm.is_some_and(|algorithm| algorithm == CryptographicAlgorithm::MlDsa65) {
+            return self.pq_signature_verify(fields, version);
+        }
+        let bytes = self.usable(&id, CryptographicUsageMask::VERIFY)?;
+        let key = PKey::public_key_from_der(&bytes).map_err(refused)?;
+        let (data, digested) = match (request.data, request.digested_data) {
+            (Some(Data::Bytes(data)), None) => (data.to_vec(), false),
+            (None, Some(digest)) => (digest, true),
+            _ => return Err(refused("one of Data and Digested Data is needed")),
+        };
+        let mut asked = request.cryptographic_parameters.unwrap_or_default();
+        asked.salt_length = asked.salt_length.or(real::ANY_SALT);
+        let signed = request.signature_data.unwrap_or_default();
+        let validity = match verifies(&key, &asked, &data, digested, &signed)? {
+            true => ValidityIndicator::Valid,
+            false => ValidityIndicator::Invalid,
+        };
+        let response = SignatureVerifyResponse {
+            unique_identifier: Some(id.into()),
+            validity_indicator: Some(validity.into()),
             ..Default::default()
         };
         response.encode(version).map_err(invalid)
@@ -287,7 +377,7 @@ impl FakeServer {
             return Err(refused("only RSA-OAEP"));
         }
         let decrypt = || -> Result<Vec<u8>, openssl::error::ErrorStack> {
-            let key = PKey::private_key_from_pkcs8(&bytes)?;
+            let key = PKey::private_key_from_der(&bytes)?;
             let mut context = PkeyCtx::new(&key)?;
             context.decrypt_init()?;
             context.set_rsa_padding(Padding::PKCS1_OAEP)?;

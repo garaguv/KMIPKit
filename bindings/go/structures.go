@@ -60,15 +60,29 @@ func (r RevocationReason) Item() *Item {
 type CryptographicDomainParameters struct {
 	// RecommendedCurve is the curve; left out if 0.
 	RecommendedCurve RecommendedCurve
-	// QLength is the bit length of Q; left out if 0.
-	QLength int32
+	// QLength is the bit length of Q; nil if absent.
+	QLength *int32
+}
+
+// orZero is a number for a function of C to which 0 is absent.
+func orZero(value *int32) int32 {
+	if value == nil {
+		return 0
+	}
+	return *value
 }
 
 // Item is the Cryptographic Domain Parameters as an attribute
 // (Attributes.Add).
 func (p CryptographicDomainParameters) Item() *Item {
+	if p.QLength != nil && *p.QLength == 0 {
+		a := newArena()
+		defer a.free()
+		item, _ := typeToC(a, C.KMIP_TYPE_CRYPTOGRAPHIC_DOMAIN_PARAMETERS, unsafe.Pointer(p.toC(a)))
+		return ownedByC(item)
+	}
 	return ownedByC(C.kmip_item_cryptographic_domain_parameters(
-		C.uint32_t(p.RecommendedCurve), C.int32_t(p.QLength)))
+		C.uint32_t(p.RecommendedCurve), C.int32_t(orZero(p.QLength))))
 }
 
 // CryptographicParameters are the Cryptographic Parameters: how a key is
@@ -173,8 +187,8 @@ type KeyBlock struct {
 	KeyMaterial Secret
 	// CryptographicAlgorithm is left out if 0.
 	CryptographicAlgorithm CryptographicAlgorithm
-	// CryptographicLength is the length of the key in bits; left out if 0.
-	CryptographicLength int32
+	// CryptographicLength is the length of the key in bits; nil if absent.
+	CryptographicLength *int32
 	// KeyCompressionType is left out if 0.
 	KeyCompressionType KeyCompressionType
 	// KeyMaterialStructure is the key of a transparent format: the item of a
@@ -202,15 +216,8 @@ func (b KeyBlock) cItem() *C.kmip_item {
 	if b.KeyMaterial == nil && b.KeyMaterialStructure == nil && b.WrappedKeyValue == nil {
 		return nil
 	}
-	if b.KeyMaterial == nil || b.KeyCompressionType != 0 || b.KeyMaterialStructure != nil ||
-		b.Attributes != nil || b.WrappedKeyValue != nil || b.KeyWrappingData != nil {
-		item, _ := typeToC(a, C.KMIP_TYPE_KEY_BLOCK, unsafe.Pointer(b.toC(a)))
-		return item
-	}
-	// A library older than 1.4.0 has this one.
-	material := a.bytes(b.KeyMaterial)
-	return C.kmip_item_key_block(C.uint32_t(b.KeyFormatType), material.data, material.len,
-		C.uint32_t(b.CryptographicAlgorithm), C.int32_t(b.CryptographicLength))
+	item, _ := typeToC(a, C.KMIP_TYPE_KEY_BLOCK, unsafe.Pointer(b.toC(a)))
+	return item
 }
 
 // SymmetricKey is a Symmetric Key: what Register takes for a key the

@@ -45,6 +45,7 @@ system's authorities, which it trusts when there is no `ca_file`, and
 | Field | Default | Meaning |
 |---|---|---|
 | `ca_file` | The system's authorities | A PEM file with the authorities that may have signed the server's certificate. |
+| `ca_files` | None | A list of more such files: the authorities of all of them are trusted. |
 | `ca_pem` | | The same, in memory: a `kmip_bytes` with the PEM text. |
 | `server_name` | `host` | The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel. |
 | `insecure_skip_verification` | `false` | Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else. |
@@ -99,6 +100,7 @@ each request, the others of a pool) use that context, without reading the
 files or the system's authorities again
 ([performance](../performance.md#connections)). A certificate renewed on
 disk is used by the clients and pools connected after.
+With [`crl_file`](#revoked-certificates) they are read for each connection.
 
 ## TLS versions and cipher suites
 
@@ -158,10 +160,67 @@ if (group != NULL) {                       /* "X25519MLKEM768" */
   With a connection for each request, they are those of the last one
   closed after its request.
 
+### Signature algorithms
+
+`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```c
+options.signature_algorithms = "ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256";
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is `KMIP_STATUS_CONFIGURATION` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```c
+options.crl_file = "ca.crl";
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`KMIP_STATUS_TLS`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `insecure_skip_verification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
+
+`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`kmip_options_check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```c
+kmip_error *error = NULL;
+if (kmip_options_check_tls(&options, &error) != KMIP_STATUS_OK) {
+    const kmip_error_values *values = kmip_error_get_values(error);
+    /* key_file: KMIPKit: a setting cannot be used: cannot read the file ... */
+    fprintf(stderr, "%s: %s\n", values != NULL && values->setting != NULL ? values->setting : "",
+            kmip_error_message(error));
+    kmip_error_free(error);
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 KMIP travels in two ways, each usually on its own port of the server:
-straight over TLS (the default, port 5696) or as HTTPS `POST` requests.
+straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it
+is not said, for both; Cosmian KMS has HTTPS on 9998.
 And in three encodings: TTLV (the default, which every KMIP server has),
 JSON or XML.
 
@@ -449,7 +508,8 @@ library, which the program must not free.
 `kmip_async_pool_version` is the same for an asynchronous pool.
 
 By default the client accepts the three and speaks the one the server
-prefers. `versions` narrows that:
+prefers. `versions` narrows that, and `version` speaks one without asking the
+server:
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#versions -->
 ```c
@@ -657,14 +717,22 @@ another number), never be cut.
 
 | | |
 |---|---|
-| `exchange` | Called by the thread that uses the client, once for each message. It calls `kmip_reply_set` or `kmip_reply_fail` before returning. |
+| `exchange` | Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail` or `kmip_reply_fail_unsent` before returning. |
 | `close` | Called once: when the client is freed; when an exchange fails (`kmip_reply_fail`, or no reply), so that a late answer is never read as the answer to the next request; or by `kmip_client_over` itself if it fails after taking the transport (agreeing the version, for one). Not called if the structure is refused (a `size` not set, no `exchange`): the program still owns `user` then. May be null. |
 | `user` | Given to all of them. It must stay valid until `close` has been called. |
 | `encoding` | `KMIP_ENCODING_JSON` or `KMIP_ENCODING_XML`: `exchange` is given that text, and the reply is read as it. The library translates, with the names and settings of the client. 0: TTLV. |
 | `tls_version`, `tls_cipher_suite`, `tls_group` | What TLS agreed on for the connection the program opened, for `kmip_client_copy_tls_detail`. Copied by `kmip_client_over`. May be null. |
+| `tls_details` | The same, for a connection that changes: called each time `kmip_client_copy_tls_detail` asks, it says the three in the `kmip_tls_details` it is given, with `kmip_tls_details_set`. The three texts are then not looked at. From 1.5.0 on. |
 | `limit_next_exchange` | Called before `exchange` for a call with `kmip_call.exchange_timeout_ms`, with the milliseconds that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. False, or null: such a call fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
 | `receive`, `reply` | For [`kmip_client_serve`](server-requests.md): `receive` waits for the next request of the server and gives it with `kmip_reply_set`, or nothing if the server closed the connection; `reply` sends the response to it. Either says that it failed with `kmip_reply_fail`. Null: `kmip_client_serve` fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
+| `max_message_size`, `max_depth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `kmip_client_serve`. 0: 16 MiB and 64 levels. From 1.5.0 on. |
 | The `kmip_transport` structure | Started from `KMIP_TRANSPORT_INIT`, which sets its `size`. Read during `kmip_client_over`; it can be a local variable. |
+
+A transport that finds, before it writes anything, that it cannot send (a
+message too large for the tunnel, a tunnel that is not up yet) says so with
+`kmip_reply_fail_unsent(reply, why)`. The call fails with
+`KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` is true, and the
+transport is not closed: the next call uses it. From 1.5.0 on.
 
 Such a client is not a TLS connection, so the settings of `kmip_options`
 do not apply to it; the transport does its own waiting. The client cannot
@@ -675,8 +743,7 @@ client over a new transport. A reply given with `kmip_reply_set` keeps the
 transport even when it cannot be read: the call fails with
 `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport.
 
-From `encoding` on, the fields are of 1.4.0: an older library does not look at
-them, gives `exchange` TTLV and refuses a limit and `kmip_client_serve`.
+From `encoding` on, the fields are of 1.4.0, but those that say 1.5.0.
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmip_message_length`
 how long the whole message is, and reads the rest. It fails if what arrived is

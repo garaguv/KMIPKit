@@ -63,10 +63,10 @@ kmipkit-probe --host kms.example.com \
     --ca ca.pem --cert client-cert.pem --key client-key.pem --out probe/
 ```
 
-It tries KMIP over TLS (port 5696) and over HTTPS (port 9998, path
-`/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out
-what the server does not answer. Against Cosmian KMS 5.30.0 it takes some
-20 seconds and 250 requests:
+It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too,
+path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out
+what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another
+port (`--https-port 9998`), it takes some 20 seconds and 250 requests:
 
 ```text
 kmipkit-probe: run 3f09c2b7 against kms.example.com
@@ -513,7 +513,7 @@ differ. To try yours all the same, give it another name with `--product`.
 
 ## Options
 
-Those of the connection are the ones of `kmipkit-verify`. Each can be given
+Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given
 in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag
 wins. The variable of an option without a value is `1`, `true`, `yes` or
 `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or
@@ -527,10 +527,16 @@ that is missing its value (a value that begins with `--` is given as
 | `--host HOST` | The server. The only one required. |
 | `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. Keep one in TTLV: JSON and XML are compared with it. |
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: all. |
-| `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 9998 and `/kmip`. |
+| `--tls-port`, `--https-port`, `--https-path` | Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
+| `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). From 1.5.0 on. |
+| `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |
+| `KMIPKIT_PROBE_KEY_PASSPHRASE` | The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on. |
 | `--timeout SECONDS` | How long to wait in each read and write, at least 1. Default: 30. |
+| `--connect-timeout`, `--exchange-timeout` | In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on. |
+| `--connection MODE` | `persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on. |
 | `--username`, `--password` | A *Username and Password* credential in every request. |
+| `--device-serial-number`, `--device-password`, `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier` | A *Device* credential in every request, with the former or without. Any of its fields but the password sends it. From 1.5.0 on. |
 | `--vendor NAME` | The product's [vendor tables](vendors.md), if KMIPKit has them (`cosmian`): the profile then has `vendor`, and `extension_names` is measured. |
 | `--product NAME`, `--product-version X.Y.Z`, `--product-vendor NAME` | What the profile says the product is, instead of what the server says. Required when [the server does not say it](#what-the-server-says-it-is). |
 | `--read-only` | Send nothing that creates or changes anything. |
@@ -539,6 +545,11 @@ that is missing its value (a value that begins with `--` is given as
 | `--run ID` | With `--cleanup`, the run to finish. Without it, the identifier of this run. |
 | `--transcript FILE` | Also write every exchange in a new file, [without credentials or key material](#what-a-transcript-has), to play the run back. |
 | `--replay FILE`, `--date YYYY-MM-DD` | Play a transcript back instead of talking to a server: the same `--run`, `--date`, `--vendor`... as the run it records. Not with `--transcript`. |
+
+A wrong setting of TLS is said before the run, by the name it was given with, `--crl-file` or
+`KMIPKIT_PROBE_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the
+key, a name that OpenSSL does not have. A key in a device is asked for then, once more than the connections of
+the run ask for it. From 1.5.0 on.
 
 ### What a transcript has
 

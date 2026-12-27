@@ -69,6 +69,7 @@ jobs:
           cargo build -p kmipkit-ffi --locked --no-default-features
           export PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
           (cd bindings/go && go vet -tags kmipkit_no_async,kmipkit_no_probe ./... && go build -tags kmipkit_no_async,kmipkit_no_probe ./...)
+          (cd bindings/go-agility && go build -tags kmipkit_no_async,kmipkit_no_probe .)
 
   test:
     name: test / ${{ matrix.os }} / Go ${{ matrix.go }}
@@ -229,6 +230,11 @@ jobs:
             exit 1
           fi
           ../check-options.sh ./kmipkit-verify-go
+          cargo build -p kmipkit-test-server --locked
+          ../check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            ./kmipkit-verify-go
+          ../check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            ./kmipkit-verify-go
 
   # One check that stands for every job above: the one the rulesets
   # require (docs/branching.md), so that a job added, renamed or with

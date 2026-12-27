@@ -10,6 +10,50 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- What TLS offers and accepts can be set: `KmipKit:MinimumTlsVersion`, `KmipKit:MaximumTlsVersion`,
+  `KmipKit:CipherList`, `KmipKit:CipherSuites`, `KmipKit:Groups`, `KmipKit:SignatureAlgorithms`, and
+  `KmipKit:CrlFile`, the revocation lists of the server's certificate, read again for each connection.
+  A suite of TLS 1.3 that this OpenSSL does not have is refused by its name.
+- `KmipKit:Envelope:Suite`: `2` seals for programs that must use approved cryptography.
+- The health check says the OpenSSL of the library and whether its FIPS module is in use.
+- An encrypted key (`KmipKit:KeyPassphrase`), a PKCS#12 archive (`KmipKit:Pkcs12`,
+  `KmipKit:Pkcs12Password`), the path of HTTPS (`KmipKit:HttpsPath`), more time limits
+  (`KmipKit:ExchangeTimeout`, `KmipKit:PoolWait`), `KmipKit:Connection`: `per-request` for a server that closes the
+  connection after its answer, and the *Device* credential (`KmipKit:DeviceSerialNumber`,
+  `KmipKit:DevicePassword`, `KmipKit:DeviceIdentifier`, `KmipKit:NetworkIdentifier`,
+  `KmipKit:MachineIdentifier`, `KmipKit:MediaIdentifier`).
+
+### Changed
+
+- Breaking: `KmipKit:Port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: the health check asks a *Query* with the credential of this client, and no longer a *Discover
+  Versions*, which some servers answer to anybody: Healthy means that the KMS took this client. One that was
+  Healthy with a credential that the server refuses is Unhealthy now: write the right one in the settings. A server
+  that denies the *Query*, or does not have it, is Healthy, and `query` says which.
+- Breaking: its data have `version`, the KMIP version this client speaks, and no longer `versions`: read
+  `version`. For all those of the server, ask it a *Discover Versions* yourself.
+- The health check of a server that answers with an error says its reason, and never the words of the
+  server.
+- A `KmipKit:Ca` that cannot be read, or has no certificate, fails the start by the name of the setting,
+  and no longer the first connection. So do a wrong `KmipKit:CrlFile` and the lists of TLS.
+
+### Fixed
+
+- A secret found by its name is read from a server of KMIP 3.0 that names its objects by a
+  *Reference* and takes nothing else back. It failed.
+- When the server says that more objects have the name than it gives, the secret is refused, as
+  when it gives two. The one given was taken.
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
+- A time limit of zero, which the library refuses, is said by the name of its setting at the start.
+
 ## [1.3.1] - 2026-12-27
 
 ### Fixed
@@ -70,7 +114,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `AddDataProtection().ProtectKeysWithKmip()`, the key ring sealed with the
   envelope, keys of former KMS keys opened through `Envelope:Accept`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.3.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.2.0

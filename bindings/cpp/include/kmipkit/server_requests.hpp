@@ -1,5 +1,7 @@
 #pragma once
 
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -61,16 +63,17 @@ struct Handler {
     /// called for its requests.
     std::function<void(Version)> on_message{};
 
-    /// Called for each Message Extension, what a vendor adds to a request, before any request of
-    /// the message is performed: with the operation of the request, the extension and the version
-    /// of KMIP of the message. Returns the Message Extension to put in the response, or none. One it does
-    /// not understand is a `Refusal` with `ResultReason::UnknownMessageExtension`: the extension is
-    /// ignored, or the whole message refused if it is critical, as KMIP asks. Any other `Refusal`
-    /// refuses the whole message, of which nothing is performed. Without this function none is
-    /// understood. From 1.4.0 on: with an older kmipkit_c, serving throws a `LibraryError`.
-    std::function<std::optional<types::MessageExtension>(
-        spec::Operation, const types::MessageExtension&, Version)>
-        on_message_extension{};
+    /// Called for each request that has Message Extensions, what vendors add to it, with all of
+    /// them, before any request of the message is performed: with the operation of the request, the
+    /// extensions in their order and the version of KMIP of the message. Returns the Message
+    /// Extensions to put in the response, if any. If it does not understand one that is critical,
+    /// or any of them, it throws a `Refusal` with `ResultReason::UnknownMessageExtension`: they are
+    /// ignored if none is critical, and the whole message is refused if one is, as KMIP asks. Any
+    /// other `Refusal` refuses the whole message, of which nothing is performed. Without this
+    /// function none is understood. From 1.5.0 on.
+    std::function<std::vector<types::MessageExtension>(
+        spec::Operation, const std::vector<types::MessageExtension>&, Version)>
+        on_message_extensions{};
 };
 
 /// An accepted TLS/HTTPS connection from a KMIP server sending requests to the client.
@@ -92,16 +95,40 @@ public:
     /// Returns the DER-encoded peer certificate, or empty if none was presented.
     [[nodiscard]] std::vector<std::uint8_t> peer_certificate() const;
 
+    /// The encoding of the last request that was received, or that could not be read: the one its
+    /// response goes in. Over HTTPS each request chooses it, and it is TTLV before the first;
+    /// without HTTPS it is that of the listener's options. It answers in any thread, in a function
+    /// of the handler too, until the connection is closed. From 1.5.0 on.
+    [[nodiscard]] Encoding encoding() const;
+
     /// Serves incoming server-to-client requests until the peer disconnects or roles restore.
-    /// Throws a `ConnectionError` if another thread closes the connection (`close`), and a
-    /// `TimeoutError` if a message takes longer than `ListenerOptions::message_timeout`.
+    /// With `ListenerOptions::hand_over_unreadable`, a request over HTTPS that cannot be read ends
+    /// it with an `InvalidResponseError`, unanswered: the connection goes on, `reply` answers it,
+    /// and this can be called again.
+    /// Throws a `ConnectionError`, with `closed_here()`, if this program closes the connection
+    /// (`close`), and a `TimeoutError` if a message takes longer than
+    /// `ListenerOptions::message_timeout`.
     ServeEnd serve(const Handler& handler);
+
+    /// Waits for the next request message of the server, for a program that answers them one by
+    /// one instead of with `serve`: with `respond` and `reply`. In TTLV whatever the encoding of the
+    /// connection; none if the server closed the connection. The times and the limits are those of
+    /// the listener's options. After an exception the connection is of no more use, but for a
+    /// request that cannot be read with `ListenerOptions::hand_over_unreadable`: `reply` answers
+    /// that one. Over HTTPS, one whose head cannot be read, or that is too large, is answered `400
+    /// Bad Request` or `413 Content Too Large` before this throws, of the kind `ErrorKind::Http`,
+    /// and the next call gives none. From 1.5.0 on.
+    [[nodiscard]] std::optional<std::vector<std::uint8_t>> receive();
+
+    /// Sends the response to the request `receive` gave, in TTLV: it is written in the encoding of
+    /// the connection. What `RespondResult::role` says is for the program to follow. From 1.5.0 on,
+    /// as `receive`.
+    void reply(std::span<const std::uint8_t> response);
 
     /// Closes the connection. A `serve` in another thread, whatever it waits for, throws a
     /// `ConnectionError` at once, or as soon as the handler's function it is in returns, and
-    /// this waits for that. With a kmipkit_c older than 1.2.0, or linked statically, it waits
-    /// until the server closes the connection or `ListenerOptions::timeout` passes. Throws
-    /// `LibraryError` if this thread is serving with it (from a function of its handler).
+    /// this waits for that. A function of the handler may call it for its own connection: it
+    /// returns at once, and `serve` throws when that function has returned.
     void close();
 
 private:
@@ -120,6 +147,19 @@ public:
     /// The address of the server (host:port), or empty if it cannot be known. It answers also
     /// after the handshake.
     [[nodiscard]] const std::string& peer() const noexcept { return peer_; }
+
+    /// Reads the next `length` bytes of what comes before the TLS handshake: the header by which a
+    /// balancer tells who connected (the PROXY protocol). It takes that many from the connection,
+    /// and none beyond. Call it as many times as the header needs, and ask for no byte that is not
+    /// of it: ONE BYTE TOO MANY AND THE HANDSHAKE FAILS. A length that comes in the header is of
+    /// whoever sent it: put a bound on it first.
+    ///
+    /// The first of these reads starts the time of the handshake
+    /// (`ListenerOptions::handshake_timeout`), which is for all of them and the handshake together:
+    /// past it, this throws `TimeoutError`. If the other end closes the connection before, it throws
+    /// `ConnectionError`. After either the connection is of no use. For one thread at a time. From
+    /// 1.5.0 on.
+    [[nodiscard]] std::vector<std::uint8_t> read_exactly(std::size_t length);
 
     /// Makes the TLS handshake, within `ListenerOptions::handshake_timeout`; the listener may be
     /// closed meanwhile. It can be made once, whether it fails or not: again, it throws
@@ -162,7 +202,7 @@ public:
     [[nodiscard]] std::uint16_t port() const noexcept;
 
     /// The whole address it listens at ("127.0.0.1:5697"), with the port the system chose if the
-    /// options asked for port 0; empty if it is closed. From 1.4.0 on.
+    /// options asked for port 0; empty if it was moved from. From 1.4.0 on.
     [[nodiscard]] std::string address() const;
 
     /// Accepts the next incoming connection (or throws `TimeoutError` / `ListenerClosedError`).
@@ -193,15 +233,28 @@ struct RespondResult {
     spec::EndpointRole role{spec::EndpointRole::Server};
 };
 
+/// What `respond` may be told. From 1.5.0 on.
+struct RespondOptions {
+    /// The Time Stamp of the response, to the second. None: now.
+    std::optional<std::chrono::system_clock::time_point> time_stamp{};
+    /// The largest request read, in bytes. 0: 16 MiB. One over a limit is answered with an Invalid
+    /// Message failure.
+    std::size_t max_message_size{0};
+    /// The deepest nesting read. 0: 64 levels.
+    std::size_t max_depth{0};
+};
+
 /// Answers one request message of a server (TTLV) with `handler`, for whoever carries the
 /// messages on its own.
 [[nodiscard]] RespondResult respond(
-    const Handler& handler, std::span<const std::uint8_t> request_bytes);
+    const Handler& handler,
+    std::span<const std::uint8_t> request_bytes,
+    const RespondOptions& options = {});
 
 /// The size in bytes, header included, of the TTLV message that starts with `header`, its first 8
 /// bytes or more: for a `CustomTransport` that reads its messages from a stream. Throws if they do
 /// not start a KMIP message, or if it is larger than `max_message_size` (0: 16 MiB). From 1.4.0
-/// on: with an older kmipkit_c it throws a `LibraryError`.
+/// on.
 [[nodiscard]] std::size_t message_length(
     std::span<const std::uint8_t> header, std::size_t max_message_size = 0);
 

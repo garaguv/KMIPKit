@@ -12,20 +12,47 @@
 namespace kmipkit {
 
 /// Version of the KMIPKit C++ binding.
-inline constexpr std::string_view kBindingVersion = "1.4.0";
+inline constexpr std::string_view kBindingVersion = "1.5.0";
 
 /// Expected C ABI version of `kmipkit_c` that this binding was built against.
-inline constexpr std::uint32_t kExpectedAbiVersion = 1u;
+inline constexpr std::uint32_t kExpectedAbiVersion = 2u;
 
-/// Returns the version of the loaded `kmipkit_c` library (`"1.4.0"`), for information: whether
+/// Returns the version of the loaded `kmipkit_c` library (`"1.5.0"`), for information: whether
 /// this binding can use it is `check_abi()`.
 std::string library_version();
 
 /// Returns the OpenSSL the loaded `kmipkit_c` runs with, as OpenSSL names itself
 /// (`"OpenSSL 3.5.4 30 Sep 2025"`): the system's or the one built into the library, read at
-/// run time. Throws `LibraryError` with a library older than kmipkit_c 1.1.0, or one linked
-/// statically, where the function cannot be looked up.
+/// run time.
 std::string openssl_version();
+
+/// Whether OpenSSL's FIPS module is in use by `kmipkit_c`, and which (`fips_state`): facts that
+/// OpenSSL gives. It does not say that the program complies with FIPS 140, which no program can
+/// know of itself: a certificate is of one version of a module, on the platforms it was tested on
+/// (docs/fips.md).
+struct FipsState {
+    /// Whether what the library asks of OpenSSL goes to the FIPS module: both `fips_by_default`
+    /// and `provider_loaded`.
+    bool in_use{false};
+    /// The OpenSSL that this is about (`openssl_version`). Its version is not that of the module.
+    std::string openssl_version{};
+    /// Whether the default properties of OpenSSL ask for `fips=yes`.
+    bool fips_by_default{false};
+    /// Whether a provider with the name `fips` is loaded and active.
+    bool provider_loaded{false};
+    /// The name that provider gives itself (`"OpenSSL FIPS Provider"`). None if it is not loaded,
+    /// or does not say.
+    std::optional<std::string> provider_name{};
+    /// The version that provider gives itself (`"3.5.9"`), the one to look for in a certificate.
+    /// None if it is not loaded, or does not say.
+    std::optional<std::string> provider_version{};
+};
+
+/// Whether OpenSSL's FIPS module is in use by the loaded `kmipkit_c`, and which: to write it in a
+/// log when a program starts, to refuse to start without it, or to show it to an auditor. It is
+/// about the OpenSSL of the library, which may be another than the program's, and it is read each
+/// time. From 1.5.0 on.
+FipsState fips_state();
 
 /// Returns the ABI version reported by the loaded `kmipkit_c` library.
 std::uint32_t abi_version() noexcept;
@@ -64,7 +91,24 @@ std::string version_name(Version version);
 /// Returns the display name of a vendor product by its table key (e.g. `"cosmian"`).
 std::string vendor_product(std::string_view vendor);
 
-/// Returns all built-in vendor table keys known to the library.
+/// Loads what a vendor's product adds to KMIP from the file at `path`, a `vendor.yaml`
+/// (vendors/README.md in the repository), for the rest of the program: for a product the library
+/// does not have. Gives the name of the product, which from then on goes wherever the library takes
+/// one (`Vendor`, `Naming::vendors`, `vendor_tag`).
+///
+/// The same table loaded again is the one loaded first. The file is refused (an error of kind
+/// `InvalidArgument`, whose message says the line and the key) if it is not in the format, if it
+/// uses a number or a name KMIP does not leave to vendors, if it says something else than the table
+/// the library has of that product, or once the program has loaded 256. Its `attributes` are checked
+/// and not kept: a vendor attribute is asked for with its two texts. Safe from any thread. From
+/// 1.5.0 on.
+std::string load_vendor(std::string_view path);
+
+/// Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`, as `load_vendor`
+/// does from a file. From 1.5.0 on.
+std::string load_vendor_text(std::string_view yaml);
+
+/// Returns the names of the products the library has the tables of.
 std::vector<std::string> vendor_products();
 
 /// One tag, or one enumeration value, that a vendor's product adds to KMIP (`vendor_tags`,
@@ -91,12 +135,11 @@ struct VendorEntry {
     std::string until{};
 };
 
-/// Every tag a vendor's product adds to KMIP; empty if the product is unknown. From 1.4.0 on:
-/// `LibraryError` with an older kmipkit_c.
+/// Every tag a vendor's product adds to KMIP; empty if the product is unknown. From 1.4.0 on.
 std::vector<VendorEntry> vendor_tags(std::string_view vendor);
 
 /// Every value a vendor's product adds to the enumerations of KMIP; empty if the product is
-/// unknown. From 1.4.0 on: `LibraryError` with an older kmipkit_c.
+/// unknown. From 1.4.0 on.
 std::vector<VendorEntry> vendor_values(std::string_view vendor);
 
 /// Looks up a vendor-specific tag by product key and tag name; returns 0 if unknown.

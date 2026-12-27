@@ -54,7 +54,7 @@ The settings that change what is written or read, each also on a call
 | `.unreadable_attributes(UnreadableAttributes::...)` | `Fail`: a response with an attribute that is not as KMIP defines it is not read. | `Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field. | A server whose attributes are not all as KMIP defines them. |
 | `.extension_names(ExtensionNames::...)` | `Hexadecimal`: a vendor's items have no name in KMIP. | `ByName`: the names of the declared vendors ([vendors.md](vendors.md)). | A product that only reads its own items by name. |
 | `.tag_names`, `.json_numbers`, `.json_date_times`, `.structure_types`, `.xml_namespace` | The forms of KMIP's examples. | The other forms the Profiles define. | A server that reads only those ([profiles.md](profiles.md#every-point-where-servers-differ)). |
-| `.text_reading(TextReading::...)` | `Lenient`: also reads a name that differs from KMIP's only in underscores, and a short hexadecimal number. | `Strict`: only the forms the Profiles define. | A test of a server's conformance. |
+| `.text_reading(TextReading::...)` | `Lenient`: also reads a name that differs from KMIP's only in underscores or in upper and lower case, and a short hexadecimal number. | `Strict`: only the forms the Profiles define. | A test of a server's conformance. |
 | `.negotiation(Negotiation::...)`, the connection only | `UnreadableIsRefusal`: an unreadable answer to *Discover Versions* is a refusal of that version. | `OnlyRefusals`: it ends the agreement with its error. | To see that error. |
 
 Reading always accepts every form the Profiles define, whatever the
@@ -94,7 +94,7 @@ cargo test -p kmipkit --test interop -- --ignored --nocapture --test-threads 1
 | `CONNECTION` | `persistent` or `per-request`: whether the connection stays open between requests or one is opened and closed for each (`Connection`). | `persistent` |
 | `UNREADABLE_ATTRIBUTES` | `fail` or `keep`: what to do with an attribute of a response that is not as KMIP defines it (`UnreadableAttributes`). | `fail` |
 | `MASK_NAMES` | `names` or `numbers`: how masks are written in JSON and XML (`MaskNames`). | `names` |
-| `PROFILE` | A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](profiles.md)). The variables above come before it. | no profile |
+| `PROFILE` | A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](profiles.md)). A variable above comes before it, unless it says its own default: that one does not undo what the profile sets. | no profile |
 
 ### What the tests do
 
@@ -120,15 +120,17 @@ checks run against any KMIP server and return the same document.
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ```bash
 cargo run -p kmipkit-verify -- --host kms.example.com \
@@ -156,7 +158,8 @@ furthest the check got, with the standard way's failure as a note.
 The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each
 language's library, with the same options and the same report:
 [`verifications/`](../verifications/README.md) has them all, and
-`cargo xtask verify` with the same options runs the eight and compares them.
+`cargo xtask verify` with the same options runs the eight and compares them; with
+`--published`, on the packages that the registries serve.
 
 With `--profile FILE`, it takes the flexible way from a profile instead
 ([how](../verifications/rust/README.md#with-a-profile)). The whole way with a
@@ -193,7 +196,7 @@ accommodates it is decided afterwards.
 | 2026-12-15 | Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`) | 2.1 | TTLV over TLS | Works for a symmetric key and an RSA pair. The old key is deactivated at once, also with an *Offset*, which leaves no *Active* key until it passes. After a *Re-key* the *Rotate Interval* comes as a Long Integer (D7): the rotation and the inventory read the rest with `UnreadableAttributes::Keep` on their own calls, and take that attribute for unknown. |
 | 2026-12-15 | Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`) | 2.1 | TTLV over TLS | Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name. |
 | 2026-12-16 | Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does. |
-| 2026-12-16 | Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](interop/cosmian-kms-5.30.0.md#d31-over-https-the-connection-is-closed-after-a-validate-that-answers-invalid)). |
+| 2026-12-16 | Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](interop/cosmian-kms-5.31.0.md#d31-over-https-the-connection-is-closed-after-a-validate-that-answers-invalid)). |
 | 2026-12-11 | Utimaco ESKM 8.50.0 (virtual appliance, mutual TLS), measured by `kmipkit-probe` 0.1.0 | 3.0 (negotiated), 2.1, 2.0 | TTLV over TLS, port 5696 | One setting needed, in 2.0 and 2.1: `unreadable_attributes: keep` (the server sends *Object Class*, an attribute of 3.0). The record of its one object is left, *Destroyed*. |
 | 2026-12-11 | Utimaco ESKM 8.50.0, the complete verification in Rust, C, Java, Python and Go | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 339, 360 and 358 of 575 checks pass, the same in the five languages. The server offers no KMIP over HTTPS, JSON or XML. The report is in the history of the repository (commit `afc069d`). |
 | 2026-12-12 | Utimaco ESKM 8.54.9 (the same appliance, upgraded), measured by `kmipkit-probe` 0.1.0 | 3.0 (negotiated), 2.1, 2.0 | TTLV over TLS, port 5696 | The same one setting, now the built-in profile `utimaco_eskm`. |
@@ -203,11 +206,13 @@ accommodates it is decided afterwards.
 | 2026-12-22 | Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work. |
 | 2026-12-22 | PQCToday KMIP server 0.17.0, the same | 3.0 | TTLV over TLS 1.3, port 5696, a connection for each request | 300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](interop/pqctoday-kmip-0.17.0.md#p36-register-refuses-the-name-of-a-destroyed-object)). |
 | 2026-12-22 | Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0 | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](interop/utimaco-eskm-8.54.9.md#e11-create-key-pair-of-a-post-quantum-algorithm-asks-for-a-cryptographic-length)) nor the Ed25519 that the second signature of the other seven needs. |
-| 2026-12-23 | Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](interop/cosmian-kms-5.30.0.md#d32-re-certify-deactivates-the-old-certificate)). [Moving keys](transfer.md#what-each-server-does), [keys for a cloud](byok.md), [JWT](jwt.md), [platform keys](platform-keys.md), secrets as settings, the envelope, the blind index and the [PKCS#11 module](pkcs11.md#how-it-is-tested) work; Ed448 keys do not leave the server. |
+| 2026-12-23 | Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](interop/cosmian-kms-5.31.0.md#d32-re-certify-deactivates-the-old-certificate)). [Moving keys](transfer.md#what-each-server-does), [keys for a cloud](byok.md), [JWT](jwt.md), [platform keys](platform-keys.md), secrets as settings, the envelope, the blind index and the [PKCS#11 module](pkcs11.md#how-it-is-tested) work; Ed448 keys do not leave the server. |
 | 2026-12-23 | Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0 | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)), one of a digest with PKCS#1 v1.5 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](transfer.md#what-each-server-does), [JWT](jwt.md) and [platform keys](platform-keys.md) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](certificates.md) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](pkcs11.md) work. |
 | 2026-12-24 | Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx) | 2.1 | TTLV over TLS; the first two also JSON over HTTPS, with the profile | [Terraform](terraform.md#build-and-test-it) and [Kubernetes](kubernetes.md#build-and-test-it) work, also when the KMS stops half way, and so do [the programs](pkcs11.md#how-it-is-tested). The server takes [any PIN](pkcs11.md#the-pin). |
 | 2026-12-24 | Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx) | 3.0 (negotiated), 2.1 | TTLV over TLS, port 5696 | [Terraform](terraform.md#build-and-test-it) and [Kubernetes](kubernetes.md#build-and-test-it) work, but destroying needs KMIP 2.1 ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)) and there are no EC pairs (E6). A second change of a name leaves the old one ([E30](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). [TLS](pkcs11.md#how-it-is-tested) works with an EC key, not with RSA (E29). |
 | 2026-12-26 | Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*) | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed. |
+| 2026-12-27 | Cosmian KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](interop/cosmian-kms-5.31.0.md). |
+| 2026-12-27 | PQCToday KMIP server 0.17.0, the same | 3.0 | TTLV over TLS 1.3, port 5696, a connection for each request | 319 of 614 checks of the suite `kmip` pass, the same in the eight languages. [What changed, and the other suites](interop/pqctoday-kmip-0.17.0.md). |
 
 No other server has been tested.
 
@@ -219,25 +224,31 @@ the specification, and what the library does about it is in the table below.
 The differences were reported to Cosmian
 (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as
 defects of the server and asked nothing of the client:
-[what Cosmian answered](interop/cosmian-kms-5.30.0.md#what-cosmian-answered)
-has the issue that tracks each. As last checked, on 2026-12-08, no release
-had the fixes.
-When one does, the suite is run against it and the profile gets the new
-version: the rows of `profiles/cosmian-kms/profile.yaml` that it no longer
-needs get an `until`. Two differences of this table are not in that report:
+[what Cosmian answered](interop/cosmian-kms-5.31.0.md#what-cosmian-answered)
+has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes:
+an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP
+2.1 writes it, and a public key is given in X.509. None is of this table: every
+row is as it was, and 5.31.0 needs the same settings, those of the profile of
+5.30.0. When a release no longer needs a setting, its row in
+`profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report:
 masks as numbers in JSON, and the answer to KMIP 3.0.
 
 Every setting below is in the profile `profiles::cosmian_kms("5.30.0")`
 (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with
 its date, change, reason, standard and test: a connection with the profile
-needs nothing else.
+needs nothing else to be read. **It does not mend what the server does wrong and
+answers with *Success***: the first three rows.
 
 | Difference | Handling | Profile row |
 |---|---|---|
+| *Sign* with RSA and *Padding Method* PKCS#1 v1.5 gives a signature of another scheme, RSASSA-PSS, and says *Success* ([D10](interop/cosmian-kms-5.31.0.md#d10-sign-with-pkcs1-v15-padding-returns-rsassa-pss)). | Not detected in a *Sign* of the program: say the scheme with the *Digital Signature Algorithm*. [JWS](jwt.md) does, and checks what comes back. | none |
+| *Sign* with ECDSA P-384 or P-521 ignores the *Hashing Algorithm* and signs over SHA-256, and says *Success* ([D11](interop/cosmian-kms-5.31.0.md#d11-ecdsa-ignores-the-hashing-algorithm)). | The same: the hash is honoured in the *Digital Signature Algorithm*. | none |
+| *Locate* ignores the attributes it does not index, and gives objects that do not have them ([D12](interop/cosmian-kms-5.31.0.md#d12-locate-ignores-attributes-it-does-not-index)). | Not detected. Before revoking or destroying what it gives, search by *Name*, *Object Group*, *Link*, *Application Specific Information* or *State*, which do filter, or read each object's attributes. | none |
 | A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name. | `Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried. | `negotiation` |
 | In JSON, mask values written as bit names (`"Encrypt\|Decrypt"`) are rejected; numbers are required. | **Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both. | `mask_names` |
-| In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`). | `TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores. The encoders write the normalized name. | `text_reading` |
-| In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](interop/cosmian-kms-5.30.0.md#the-differences). It reads the numbers. | **Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too. | `enumeration_names` |
+| In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`). | `TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name. | `text_reading` |
+| In JSON, twelve tags of its answers are not in the Profiles' normalization: `CertificateSubjectCn` (normalized: `CertificateSubjectCN`), and so `OU`, `ST`, `UID`, `DC` and `DNQualifier`, of the subject and of the issuer. Every *Get Attributes* of a certificate has them ([D35](interop/cosmian-kms-5.31.0.md#d35-tags-of-a-certificate-in-another-case)). | The same setting: from 1.5.0 on it reads the names of tags too, and in any case. Before, the whole answer was refused: use TTLV. | `text_reading` |
+| In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](interop/cosmian-kms-5.31.0.md#the-differences). It reads the numbers. | **Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too. | `enumeration_names` |
 | *Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`). | Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](vendors.md)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](vendors.md#vendor-structures-by-name)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them. | `extension_names` |
 | *Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`. | Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*. | none needed |
 | The TLS port keeps the connection open after a response. | Nothing: the client reuses it. | none needed |
@@ -245,7 +256,9 @@ needs nothing else.
 | Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9). | **Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails. | `unreadable_attributes` |
 | An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`). | None needed by the caller: [signing for other libraries](platform-keys.md) and [JWS](jwt.md) read the key by its *Cryptographic Algorithm* and its size. | none needed |
 | *Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included. | None needed by the caller: [taking a key to a cloud](byok.md) names none for them, checks the one that comes, and names PKCS#8 for private keys. | none needed |
-| The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](interop/cosmian-kms-5.30.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)). | Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](transfer.md)). | none needed |
+| The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](interop/cosmian-kms-5.31.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)). | Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](transfer.md)). | none needed |
+| An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](interop/cosmian-kms-5.31.0.md#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)). | None: the key signs all the same. A pair that is [moved to it](transfer.md) is told as `differs`. | none needed |
+| A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](interop/cosmian-kms-5.31.0.md#d36-a-key-wrapped-with-aes-gcm-has-its-iv-inside)). | None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding. | none needed |
 
 When the server refuses a request for one of these reasons, the hint of the
 error ([diagnostics](diagnostics.md)) names the setting and the profile; a
@@ -263,21 +276,21 @@ server; the complete verification does.
 #### The complete verification
 
 Each verified server has one page in `docs/interop/`, for Cosmian KMS
-[`cosmian-kms-5.30.0.md`](interop/cosmian-kms-5.30.0.md):
+[`cosmian-kms-5.31.0.md`](interop/cosmian-kms-5.31.0.md):
 
 - the tables of what was measured, next to what Cosmian's documentation
   claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment
   on each row that does not pass: whose it is, and the difference that
   explains it. Generated, but for the analysis.
-- [the differences](interop/cosmian-kms-5.30.0.md#the-differences): each
+- [the differences](interop/cosmian-kms-5.31.0.md#the-differences): each
   one, the evidence, what the standard says and whose it is.
-- [what to change, and where](interop/cosmian-kms-5.30.0.md#what-to-change-and-where):
+- [what to change, and where](interop/cosmian-kms-5.31.0.md#what-to-change-and-where):
   what the library could change for this server, and what to report instead.
-- [every check](interop/cosmian-kms-5.30.0.md#every-check): what was sent
+- [every check](interop/cosmian-kms-5.31.0.md#every-check): what was sent
   and what came back. Generated.
 
-To generate the first again (a minute or two; 634 checks in each of six
-configurations), with the server in a container
+To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of
+`vendor` in each of six configurations), with the server in a container
 ([`verifications/cosmian`](../verifications/cosmian/README.md)); the
 workflow `interop.yml` does the same every night, in the eight languages,
 and fails if the summary is not the published one:
@@ -287,10 +300,15 @@ C=~/.cache/kmipkit-cosmian-certs
 verifications/cosmian/start.sh $C
 cargo run -p kmipkit-verify -- --host 127.0.0.1 --server-name localhost \
     --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
-    --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
-    --vendor cosmian --claims verifications/claims/cosmian-kms-5.30.0.claims \
-    --name cosmian-kms-5.30.0 --output docs/interop
+    --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
+    --server-settings --vendor cosmian --claims verifications/claims/cosmian-kms-5.30.0.claims \
+    --name cosmian-kms-5.31.0 --output ~/.cache/verify
+cargo xtask server-pages --report ~/.cache/verify/cosmian-kms-5.31.0-results.md
+cargo xtask measured
 ```
+
+The second command copies the tables and the checks into the page, and the third
+takes from it what the server can make.
 
 The same verification in C, [`verifications/c`](../verifications/c/README.md),
 is how the C ABI is checked against a real server: `kmipkit-verify-c`
@@ -328,7 +346,7 @@ and this:
 | What the server does | What KMIPKit does | How to turn it on |
 |---|---|---|
 | *Sign* with the *Digital Signature Algorithm* RSASSA-PSS is refused, `NOT_SUPPORTED` ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)). | PSS is asked for by its parts only (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), which is as KMIP has it: [JWS](jwt.md), [platform keys](platform-keys.md) and the [PKCS#11 module](pkcs11.md). | none needed |
-| Over KMIP 3.0, *Deactivate* is denied to every user; over 2.1 the same user may *Revoke* and *Destroy* ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)). | The errors of the [Terraform provider](terraform.md#destroying) and of the [operator](kubernetes.md#build-and-test-it) name the setting to try. Neither changes the version by itself. | `kmip_version = "2.1"`; `kmipVersion: "2.1"` |
+| Over KMIP 3.0, *Deactivate* is denied to every user; the same user may *Revoke* and *Destroy*, over 3.0 too: there a *Revoke* whose reason is not a compromise leaves the key *Deactivated*. `retire`, Terraform and the operator send *Deactivate* over 3.0, and fail ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)). | The errors of the [Terraform provider](terraform.md#destroying) and of the [operator](kubernetes.md#build-and-test-it) name the setting to try. Neither changes the version by itself. | `kmip_version = "2.1"`; `kmipVersion: "2.1"` |
 
 ## Marking code written for a server
 

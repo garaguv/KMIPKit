@@ -255,13 +255,13 @@ func (r *CryptographicDomainParameters) toC(a *arena) *C.kmip_cryptographic_doma
 	}
 	c := (*C.kmip_cryptographic_domain_parameters)(a.alloc(C.sizeof_kmip_cryptographic_domain_parameters))
 	c.size = C.sizeof_kmip_cryptographic_domain_parameters
-	c.qlength = a.int32OrNil(r.QLength)
+	c.qlength = a.optionalInt32(r.QLength)
 	c.recommended_curve = C.uint32_t(r.RecommendedCurve)
 	return c
 }
 
 func (r *CryptographicDomainParameters) fromC(c *C.kmip_cryptographic_domain_parameters) {
-	r.QLength = int32OrZero(c.qlength)
+	r.QLength = getOptionalInt32(c.qlength)
 	r.RecommendedCurve = RecommendedCurve(c.recommended_curve)
 }
 
@@ -1868,7 +1868,7 @@ func (r *KeyBlock) toC(a *arena) *C.kmip_key_block {
 	c.attributes = a.attributes(r.Attributes)
 	c.wrapped_key_value = a.bytes(r.WrappedKeyValue)
 	c.cryptographic_algorithm = C.uint32_t(r.CryptographicAlgorithm)
-	c.cryptographic_length = a.int32OrNil(r.CryptographicLength)
+	c.cryptographic_length = a.optionalInt32(r.CryptographicLength)
 	c.key_wrapping_data = r.KeyWrappingData.toC(a)
 	return c
 }
@@ -1881,7 +1881,7 @@ func (r *KeyBlock) fromC(c *C.kmip_key_block) {
 	r.Attributes = getAttributes(c.attributes)
 	r.WrappedKeyValue = Secret(getBytes(c.wrapped_key_value))
 	r.CryptographicAlgorithm = CryptographicAlgorithm(c.cryptographic_algorithm)
-	r.CryptographicLength = int32OrZero(c.cryptographic_length)
+	r.CryptographicLength = getOptionalInt32(c.cryptographic_length)
 	r.KeyWrappingData = getStructure[KeyWrappingData](c.key_wrapping_data)
 }
 
@@ -4905,7 +4905,7 @@ type MessageExtension struct {
 	VendorIdentification string
 
 	// *Criticality Indicator*: if true, a receiver that does not understand
-	// the extension must reject the batch item.
+	// the extension must reject the whole message.
 	CriticalityIndicator bool
 
 	// The fields of the *Vendor Extension* structure.

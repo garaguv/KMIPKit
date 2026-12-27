@@ -182,7 +182,8 @@ used most, also take the first ones by position ([shortcuts](shortcuts.md)):
 *Create* has two more methods: `create_symmetric_key(algorithm, length)` and
 `create_aes_key(length)`. These two, `create`, `create_key_pair`, `register`,
 `re_key`, `certify` and `locate` take `name=`; the ones that create or
-register take `usage=` too ([what they fill](shortcuts.md#what-a-shortcut-fills)).
+register take `usage=` too, and for `create_key_pair` each of the two is a
+pair, private then public ([what they fill](shortcuts.md#what-a-shortcut-fills)).
 
 Every other argument is optional in Python, and one that is not given is
 `None`, or `0` for an enumeration. What KMIP requires is checked by the
@@ -207,5 +208,7 @@ library before the request is sent, in the version of the connection.
 | Taking an object out of use whatever its state | `client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object)) |
 | A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request) | `client.send(request, call=...)` ([requests](requests.md#requests-as-objects)) |
 | A response the library does not read into a class | `client.send_raw(request)`, `await pool.send_raw(request)` ([diagnostics](diagnostics.md#the-raw-message)) |
+| A payload you write yourself, for an operation of KMIP or of a vendor | `client.send_operation(number, fields)`, `await pool.send_operation(...)` ([requests](requests.md#a-payload-you-write-yourself)) |
+| A whole message already encoded | `client.exchange(message)`, `await pool.exchange(...)` ([requests](requests.md#a-message-already-encoded)) |
 | A check or a preview without sending | `client.validate_request(request)`, `client.preview_request(request)` ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |
 | Answering what a server sends | `client.serve(handler)`, a listener ([answering the server](server-requests.md)) |

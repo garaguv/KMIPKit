@@ -11,8 +11,8 @@ your data. Stated as it is.
 | Who maintains it? | One person, the owner of the repository. |
 | Is there an organisation behind it? | None is named. |
 | How long has it existed? | The history of the repository starts on 2026-12-07. |
-| Is there a release? | Yes, 1.4.0 of every package but the crypto-agility of Rust, C and Go (1.3.0), the Spring Boot starter, `KmipKit.AspNetCore`, the Terraform provider and the image for Kubernetes (1.3.1), the plugins of the editors (1.2.1) and the probe (1.1.1), each with its own version, changelog and tag, released by CI. Before it, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases. |
-| What compatibility is promised? | Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](#stability). |
+| Is there a release? | Yes, 1.5.0 of every package, each with its own version, changelog and tag, released by CI. Before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases. |
+| What compatibility is promised? | Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](#stability). |
 | What support is there? | The issue tracker of the repository, answered by the maintainer when he can. No contract, no response times. |
 | How do I report a vulnerability? | Privately, as [`SECURITY.md`](../../SECURITY.md) says. |
 | Telemetry, data collection? | None. |
@@ -21,8 +21,8 @@ your data. Stated as it is.
 ## Who maintains it
 
 One maintainer: the owner of the repository,
-[garaguv](https://github.com/garaguv) on GitHub, who commits to `main` and
-reviews and merges every pull request. `git shortlog -sn` shows two authors:
+[garaguv](https://github.com/garaguv) on GitHub, who reviews
+and merges every pull request. `git shortlog -sn` shows two authors:
 the maintainer and Dependabot. There is no second maintainer, no company,
 foundation or sponsor named behind the project, and no list of adopters.
 
@@ -51,20 +51,18 @@ The rules are [decision 0026](../decisions/0026-branches-and-contributions.md),
 amended by [decision 0027](../decisions/0027-branch-names-and-merges.md);
 [branching](../branching.md) is the guide for contributors.
 
-- **By the maintainer, directly on `main`**, for now. A contribution from
-  anyone else comes as a **pull request**, which CI checks and the
-  maintainer reviews and merges (squashed); its workflows run with a
+- **By pull request, the maintainer's too.** Since 2026-12-26 a ruleset lets
+  `main` change only by a pull request with the required checks passed, and
+  nobody can go around it. CI checks a contribution from anyone else and the
+  maintainer reviews and merges it; its workflows run with a
   read-only token and no secret, and those of a first-time contributor
   only once the maintainer allows them.
-- So **no second person reviews the maintainer's changes** before they
-  land, and on `main` the automated checks run after the push, not as a
-  gate before it. A ruleset for `main` (pull requests, one approval, the
-  code owners' review, the checks as a gate) is written and will be
-  applied when the maintainer stops committing to it directly; until then
-  `main` is not protected beyond the check of branch names on pull
-  requests (below), which the maintainer may go around, and this page
-  says so.
-- **What is protected already**, by GitHub's rulesets: the branches a
+- Still, **no second person reviews the maintainer's changes** before they
+  land: no approval is required while there is one maintainer, as GitHub lets
+  nobody approve their own pull request. The fuzzers and CodeQL run on each pull
+  request, and are not among
+  [the checks it requires](../branching.md#what-github-enforces).
+- **What else is protected**, by GitHub's rulesets: the branches a
   release is stabilised or a released version fixed on (`release/*`,
   `hotfix/*`) cannot be force-pushed or deleted, and change only by pull
   request with the code owners' review and the checks passed (the
@@ -81,8 +79,8 @@ amended by [decision 0027](../decisions/0027-branch-names-and-merges.md);
   close the pull request. GitHub cannot refuse
   the name of a branch on this plan, so a branch of any name can still be
   pushed by someone with write access (only the maintainer today); it
-  cannot be merged by a pull request. The maintainer can go around the
-  check, as around the other rules
+  cannot be merged by a pull request. On the `release/` and `hotfix/` branches the
+  maintainer can go around the check; on `main`, nobody
   ([what checks the names](../branching.md#what-checks-the-names)).
 - **Who reviews what** is in [`.github/CODEOWNERS`](../../.github/CODEOWNERS):
   one person today, written per area (the library, C, each binding but that of
@@ -122,8 +120,8 @@ the reasons are in [decision 0021](../decisions/0021-versions-and-releases.md)):
 | | State |
 |---|---|
 | Versions | One per package, each with its own tag: the Rust crate (`rust-vX.Y.Z`), the C library `kmipkit_c` (`c-vX.Y.Z`), Java (`java-vX.Y.Z`), C# (`csharp-vX.Y.Z`), C++ (`cpp-vX.Y.Z`), Python (`python-vX.Y.Z`), the Go module (`bindings/go/vX.Y.Z`), the profile probe (`probe-vX.Y.Z`) and crypto-agility in each language (`rust-agility-vX.Y.Z` and so on); [the whole list](../releases.md#each-package-has-its-own-version). Semantic Versioning, by compatibility. |
-| The C library's binary interface | An ABI number of its own, `1` (`KMIP_ABI_VERSION`, `kmip_abi_version()`). It changes only when a program built against an older header could no longer use the library; CI checks it, and every binding refuses a library of another ABI. |
-| Tags and releases | 1.4.0 of every package but the crypto-agility of Rust, C and Go (1.3.0), the Spring Boot starter, `KmipKit.AspNetCore`, the Terraform provider and the image for Kubernetes (1.3.1), the plugins of the editors (1.2.1) and the probe (1.1.1); before it, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](../../.github/workflows/release.yml), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted. |
+| The C library's binary interface | An ABI number of its own, `2` from 1.5.0 on and `1` before (`KMIP_ABI_VERSION`, `kmip_abi_version()`). It changes only when a program built against an older header could no longer use the library; CI checks it, and every binding refuses a library of another ABI. |
+| Tags and releases | 1.5.0 of every package; before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](../../.github/workflows/release.yml), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted. |
 | What a release has | From KMIPKit 1.4.0 on, the files of every package in [one release](../releases.md#one-release-for-every-package); before, a release for each package. Checksums, an SBOM (the two editor plugins, after 1.2.0) and a build provenance attestation of each file ([what a release contains](../releases.md#what-a-release-contains)). |
 | Published packages | The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Central, `kmipkit` on PyPI, `KmipKit` on NuGet, and crypto-agility next to each, published with each release by the release workflow after the maintainer approved each job; `kmipkit` and `kmipkit-agility` on npm, whose first version, 1.3.0, was published by hand; the image for Kubernetes on `ghcr.io`; the Go module is fetched by its tag; the C library, the sources of the C++ binding, the Terraform provider, the PKCS#11 module and the plugins of the editors are the files of their GitHub releases ([registries](../releases.md#registries)). |
 | Changelog | One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*. |
@@ -136,8 +134,8 @@ commit between releases, record the commit you built
 
 ## Stability
 
-From 1.0.0 on, only a MAJOR release breaks a program, in any language
-([releases](../releases.md#what-a-version-number-says)); what is deprecated is
+From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for
+1.5.0, the one exception ([releases](../releases.md#what-a-version-number-says)); what is deprecated is
 said one MINOR before it is removed. Between two releases, the interface of
 `main` may change from one commit to the next. What never changes, or is
 checked by a machine:

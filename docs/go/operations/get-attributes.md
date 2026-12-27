@@ -68,15 +68,13 @@ func printAttributes(ctx context.Context, client *kmipkit.Client, id kmipkit.ID)
 }
 
 func tierOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (string, error) {
-	reference := kmipkit.Structure(kmipkit.TagAttributeReference,
-		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-		kmipkit.Text(kmipkit.TagAttributeName, "tier"))
+	name := kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
 	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id,
-		kmipkit.WithAttributeReference(reference)))
+		kmipkit.WithAttributeReference(name)))
 	if err != nil {
 		return "", err
 	}
-	tier, _ := read.Attributes.Get(kmipkit.TagAttribute).Child(kmipkit.TagAttributeValue).AsText()
+	tier, _ := read.Attributes.VendorAttribute(name).AsText()
 	return tier, nil // "" if the object does not have it
 }
 ```

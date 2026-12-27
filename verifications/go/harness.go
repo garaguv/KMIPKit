@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -45,7 +46,7 @@ type transport int
 
 const (
 	transportTTLVTLS   transport = iota // TTLV straight over TLS (--tls-port, 5696)
-	transportTTLVHTTPS                  // TTLV in HTTPS requests (--https-port, 9998)
+	transportTTLVHTTPS                  // TTLV in HTTPS requests (--https-port, 5696)
 	transportJSONHTTPS                  // JSON in HTTPS requests
 	transportXMLHTTPS                   // XML in HTTPS requests
 	transportCount
@@ -103,12 +104,20 @@ func httpsPath() string {
 	return "/kmip"
 }
 
+// port is the port of the server for this transport.
+func (t transport) port() uint16 {
+	if t == transportTTLVTLS {
+		return portOption("tls-port", 5696)
+	}
+	return portOption("https-port", 5696)
+}
+
 // address is the port and, over HTTPS, the path the transport uses in this run.
 func (t transport) address() string {
 	if t == transportTTLVTLS {
-		return fmt.Sprintf("port %d", portOption("tls-port", 5696))
+		return fmt.Sprintf("port %d", t.port())
 	}
-	return fmt.Sprintf("port %d, path `%s`", portOption("https-port", 9998), httpsPath())
+	return fmt.Sprintf("port %d, path `%s`", t.port(), httpsPath())
 }
 
 // way is how the library behaves in a check. Every check is tried the
@@ -151,12 +160,20 @@ type reach struct {
 	// groups are the TLS key exchange groups to offer, in OpenSSL's syntax;
 	// "": OpenSSL's list.
 	groups string
+	// port is another port; 0: that of the run.
+	port uint16
 }
 
 // connect connects as the options say, changed as r says, over t, in
 // version (0: the one the library negotiates), with the library behaving the
 // way asked.
 func connect(t transport, version kmipkit.Version, w way, r reach) (*kmipkit.Client, error) {
+	return kmipkit.Connect(connectOptions(t, version, w, r))
+}
+
+// connectOptions are the options connect connects with, for a check that
+// wants a pool, or says more of the connection.
+func connectOptions(t transport, version kmipkit.Version, w way, r reach) *kmipkit.Options {
 	options := &kmipkit.Options{
 		Host:                     option("host"),
 		CAFile:                   option("ca"),
@@ -192,12 +209,13 @@ func connect(t transport, version kmipkit.Version, w way, r reach) (*kmipkit.Cli
 	}
 	options.Connection = connectionOption()
 	if version != 0 {
-		options.Versions = []kmipkit.Version{version}
+		options.Version = version
 	}
-	if t == transportTTLVTLS {
-		options.Port = portOption("tls-port", 5696)
-	} else {
-		options.Port = portOption("https-port", 9998)
+	options.Port = t.port()
+	if r.port != 0 {
+		options.Port = r.port
+	}
+	if t != transportTTLVTLS {
 		options.HTTPS = true
 		options.HTTPSPath = httpsPath()
 	}
@@ -225,7 +243,7 @@ func connect(t transport, version kmipkit.Version, w way, r reach) (*kmipkit.Cli
 		options.Username = option("username")
 		options.Password = kmipkit.SecretText(option("password"))
 	}
-	return kmipkit.Connect(options)
+	return options
 }
 
 // ---- Outcomes and records -----------------------------------------------------
@@ -251,7 +269,34 @@ const (
 	areaWrapping
 	areaAttribute
 	areaVersion
-	areaAgility
+	areaRotation
+	areaPolicies
+	areaRotate
+	areaMigrate
+	areaInventory
+	areaCertificates
+	areaStore
+	areaCentral
+	areaEnvelope
+	areaFields
+	areaBlindIndex
+	areaSecrets
+	areaTokens
+	areaPlatformKeys
+	areaCloud
+	areaServers
+	areaPool
+	areaAsync
+	areaCancel
+	areaBatches
+	areaRetry
+	areaHooks
+	areaErrors
+	areaCalls
+	areaListener
+	areaProfile
+	areaVendorCosmian
+	areaVendorCases
 )
 
 // outcomeKind is what a check found.
@@ -277,12 +322,16 @@ const (
 	// outcomeFlexible: the check passes only the flexible way; text keeps
 	// the outcome of the standard way.
 	outcomeFlexible
+	// outcomeNotRun: nothing was tried, and why: an option of the run, or
+	// something of the server, that the check needs and is not there. It is
+	// no failure.
+	outcomeNotRun
 )
 
 // name is a short name of the kind of outcome: "pass", "server refuses"...
 func (k outcomeKind) name() string {
 	return [...]string{"pass", "server refuses", "library error", "wrong result",
-		"not in this version", "transport error", "pass, flexible only"}[k]
+		"not in this version", "transport error", "pass, flexible only", "not run"}[k]
 }
 
 type outcome struct {
@@ -291,6 +340,8 @@ type outcome struct {
 	step string
 	// reason is the name of the Result Reason (refused).
 	reason string
+	// message is the Result Message (refused).
+	message string
 	// text is the outcome in one line, as the report shows it.
 	text string
 }
@@ -300,6 +351,12 @@ func (o outcome) isPass() bool { return o.kind == outcomePass || o.kind == outco
 
 // isStandardPass: the check passes with the library as it is by default.
 func (o outcome) isStandardPass() bool { return o.kind == outcomePass }
+
+// counts: it says something of the server. Neither what was not run nor what
+// the version of KMIP does not have is in a total.
+func (o outcome) counts() bool { return o.kind != outcomeNotRun && o.kind != outcomeNotInVersion }
+
+func notRunOutcome(why string) outcome { return outcome{kind: outcomeNotRun, text: "not run: " + why} }
 
 func wrongOutcome(what string) outcome {
 	return outcome{kind: outcomeWrong, text: "wrong result: " + what}
@@ -312,7 +369,7 @@ func outcomeAt(kind outcomeKind, step, what, message string) outcome {
 // outcomeRefused: the server refused step; reason is its Result Reason (0:
 // none) and said its Result Message.
 func outcomeRefusedBy(step string, reason uint32, said string) outcome {
-	o := outcome{kind: outcomeRefused, step: step}
+	o := outcome{kind: outcomeRefused, step: step, message: said}
 	if reason == 0 {
 		o.reason = "no Result Reason"
 	} else if name, ok := kmipkit.ValueName(kmipkit.TagResultReason, reason); ok {
@@ -321,6 +378,10 @@ func outcomeRefusedBy(step string, reason uint32, said string) outcome {
 		o.reason = fmt.Sprintf("0x%08X", reason)
 	}
 	o.text = fmt.Sprintf("server refuses %s: %s: %s", step, o.reason, said)
+	// The one reason that says whose it is (KMIP 2.1, 11.48.2).
+	if reason == uint32(kmipkit.ResultReasonConstraintViolation) {
+		o.text += " (a constraint set in the server, and not a fault of it)"
+	}
 	return o
 }
 
@@ -399,7 +460,11 @@ type session struct {
 	system  []string // users, groups and credentials (KMIP 3.0), destroyed after the rest
 	notes   []string // of the running check
 	counter int      // for names
-	ran     bool     // whether the last check ran (--only skips some)
+	ran     bool     // whether the last check ran (--suite and --only skip some)
+	// operations are those the server lists in Query, by their names, once
+	// asked; none if it does not say.
+	operations      []string
+	askedOperations bool
 	// leftBehind are objects that could not be destroyed.
 	leftBehind []string
 	failed     bool    // whether the running attempt has a failure
@@ -444,10 +509,11 @@ func (s *session) release() {
 // version is the KMIP version of the session.
 func (s *session) version() kmipkit.Version { return s.config.version }
 
-// serverIs reports whether --vendor says the server is this product
-// ("cosmian"): the checks of what a product adds to KMIP run only against it.
-func (s *session) serverIs(product string) bool {
-	return strings.EqualFold(option("vendor"), product)
+// vendorIs reports whether --vendor names this product, which is a part of
+// the suite vendor ("cosmian").
+func vendorIs(product string) bool {
+	vendor, known := kmipkit.VendorProduct(option("vendor"))
+	return known && strings.HasPrefix(strings.ToLower(vendor), product)
 }
 
 // setFailure records the failure of the running attempt. Only the first one
@@ -564,6 +630,13 @@ func (s *session) failWrong(format string, values ...any) bool {
 	return false
 }
 
+// failNotRun ends the check as one that is not run, for something it needs
+// that only shows while it runs. Always returns false.
+func (s *session) failNotRun(why string) bool {
+	s.setFailure(notRunOutcome(why))
+	return false
+}
+
 // ensure fails the check with failWrong unless condition holds; returns
 // condition.
 func (s *session) ensure(condition bool, format string, values ...any) bool {
@@ -592,12 +665,7 @@ func (s *session) refusalMessage() string {
 	if !s.wasRefused() {
 		return ""
 	}
-	// The text of a refusal is "server refuses <step>: <reason>: <message>".
-	before := len("server refuses ") + len(s.failure.step) + len(": ") + len(s.failure.reason) + len(": ")
-	if len(s.failure.text) >= before {
-		return s.failure.text[before:]
-	}
-	return ""
+	return s.failure.message
 }
 
 // wasLibraryError: the running attempt failed in the library, not at the server.
@@ -657,6 +725,37 @@ func (s *session) note(format string, values ...any) {
 	s.notes = append(s.notes, fmt.Sprintf(format, values...))
 }
 
+// destroyAll destroys objects, the last one made first. left are those that
+// could not be: with the connection lost, also the ones before.
+func destroyAll(client *kmipkit.Client, created []string) (left []string, lost bool) {
+	reason := kmipkit.Structure(kmipkit.TagRevocationReason,
+		kmipkit.Enumeration(kmipkit.TagRevocationReasonCode, kmipkit.RevocationReasonCodeCessationOfOperation))
+	for i := len(created) - 1; i >= 0; i-- {
+		id := kmipkit.TextID(created[i])
+		// Only an active object needs revoking; the result does not matter.
+		_, _ = client.Revoke(ctx, &kmipkit.RevokeRequest{UniqueIdentifier: id, RevocationReason: reason})
+		destroy := &kmipkit.DestroyRequest{UniqueIdentifier: id}
+		_, err := client.Destroy(ctx, destroy)
+		if err != nil && failure(err).Kind == kmipkit.StatusServer {
+			// An archived object is not destroyed until it is recovered.
+			if _, refused := client.Recover(ctx, &kmipkit.RecoverRequest{UniqueIdentifier: id}); refused == nil {
+				_, err = client.Destroy(ctx, destroy)
+			}
+		}
+		if err != nil && failure(err).Kind == kmipkit.StatusServer {
+			// Destroyed already, with its key pair or by the check, or
+			// refused and still there. Some servers still answer for the
+			// record of what they destroyed.
+			if failure(err).ResultReason != kmipkit.ResultReasonItemNotFound && exists(client, created[i]) {
+				left = append(left, created[i])
+			}
+		} else if err != nil {
+			return append(left, created[:i+1]...), true
+		}
+	}
+	return left, false
+}
+
 // cleanUp destroys the objects of the check that just ended, whatever state
 // they are in.
 func (s *session) cleanUp() {
@@ -674,33 +773,12 @@ func (s *session) cleanUp() {
 		}
 		s.client = client
 	}
-	reason := kmipkit.Structure(kmipkit.TagRevocationReason,
-		kmipkit.Enumeration(kmipkit.TagRevocationReasonCode, kmipkit.RevocationReasonCodeCessationOfOperation))
-	for i := len(created) - 1; i >= 0; i-- {
-		id := kmipkit.TextID(created[i])
-		// Only an active object needs revoking; the result does not matter.
-		_, _ = s.client.Revoke(ctx, &kmipkit.RevokeRequest{UniqueIdentifier: id, RevocationReason: reason})
-		destroy := &kmipkit.DestroyRequest{UniqueIdentifier: id}
-		_, err := s.client.Destroy(ctx, destroy)
-		if err != nil && failure(err).Kind == kmipkit.StatusServer {
-			// An archived object is not destroyed until it is recovered.
-			if _, refused := s.client.Recover(ctx, &kmipkit.RecoverRequest{UniqueIdentifier: id}); refused == nil {
-				_, err = s.client.Destroy(ctx, destroy)
-			}
-		}
-		if err != nil && failure(err).Kind == kmipkit.StatusServer {
-			// Destroyed already, with its key pair or by the check, or
-			// refused and still there. Some servers still answer for the
-			// record of what they destroyed.
-			if failure(err).ResultReason != kmipkit.ResultReasonItemNotFound && exists(s.client, created[i]) {
-				s.leftBehind = append(s.leftBehind, created[i])
-			}
-		} else if err != nil {
-			// Nor were the ones before it destroyed.
-			s.leftBehind = append(append(s.leftBehind, created[:i+1]...), system...)
-			s.dropClient()
-			return
-		}
+	left, lost := destroyAll(s.client, created)
+	s.leftBehind = append(s.leftBehind, left...)
+	if lost {
+		s.leftBehind = append(s.leftBehind, system...)
+		s.dropClient()
+		return
 	}
 	// The last one made first: a user before its credential.
 	for i := len(system) - 1; i >= 0; i-- {
@@ -762,15 +840,28 @@ func (s *session) attempt(body checkBody) outcome {
 // (the server could read what it was sent), and the standard way's failure is
 // a note if it was another.
 func (s *session) check(a area, row, variant, sent string, body checkBody) {
-	only := option("only")
-	s.ran = only == "" || strings.Contains(row, only)
+	s.checkIf(a, row, variant, sent, nil, body)
+}
+
+// checkIf is a check that cannot be done without some needs, each an option
+// of the run (--to-host) or an operation of the server (Re-key). If one is not
+// there it is not run, and the record says which.
+func (s *session) checkIf(a area, row, variant, sent string, needs []string, body checkBody) {
+	s.ran = asks(a, row)
 	if !s.ran {
 		return
 	}
+	if why := s.lacks(needs); why != "" {
+		s.notRun(a, row, variant, sent, why)
+		return
+	}
 	s.notes = nil
+	left := len(s.leftBehind)
 	result := s.attempt(body)
-	// What the standard does not have in this version, no option adds.
-	if !result.isPass() && result.kind != outcomeNotInVersion {
+	// What the standard does not have in this version, no option adds; nor
+	// what the server lacks. Nor what was left other than it was: a second time
+	// would take it for what there was.
+	if !result.isPass() && result.counts() && len(s.leftBehind) == left {
 		s.cleanUp()
 		s.notes = nil
 		s.way = wayFlexible
@@ -803,10 +894,75 @@ func (s *session) check(a area, row, variant, sent string, body checkBody) {
 	s.cleanUp()
 }
 
+// notRun records that a check was not run, and why.
+func (s *session) notRun(a area, row, variant, sent, why string) {
+	s.ran = asks(a, row)
+	if !s.ran {
+		return
+	}
+	result := notRunOutcome(why)
+	fmt.Printf("[%s] %s / %s: %s\n", s.config.label(), row, variant, result.text)
+	s.records = append(s.records, record{
+		area: a, row: row, variant: variant, sent: sent, config: s.config, outcome: result,
+	})
+}
+
+// lacks is what is not there of what a check needs, as a sentence; "" if
+// nothing is. The options first, since whoever runs this can give them.
+func (s *session) lacks(needs []string) string {
+	var options, operations []string
+	for _, need := range needs {
+		if name, isOption := strings.CutPrefix(need, "--"); !isOption {
+			operations = append(operations, need)
+		} else if option(name) == "" {
+			options = append(options, need)
+		}
+	}
+	if len(options) > 0 {
+		return "needs " + strings.Join(options, " and ")
+	}
+	if len(operations) == 0 {
+		return ""
+	}
+	listed := s.listedOperations()
+	if len(listed) == 0 {
+		return "" // The server does not say: everything is tried.
+	}
+	missing := slices.DeleteFunc(operations, func(name string) bool { return slices.Contains(listed, name) })
+	if len(missing) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("the server has no %s, as Query says", strings.Join(missing, ", no "))
+}
+
+// listedOperations are the operations of Query, by their names in KMIP; none
+// if the server does not say.
+func (s *session) listedOperations() []string {
+	if s.askedOperations {
+		return s.operations
+	}
+	s.askedOperations = true
+	client, err := connect(s.config.transport, s.config.version, wayFlexible, reach{})
+	if err != nil {
+		return nil
+	}
+	defer client.Close()
+	answer, err := client.Query(ctx, &kmipkit.QueryRequest{
+		QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations},
+	})
+	if err != nil {
+		return nil
+	}
+	for _, operation := range answer.Operations {
+		s.operations = append(s.operations, enumName(kmipkit.TagOperation, uint32(operation)))
+	}
+	return s.operations
+}
+
 // also records, for another row, the outcome the last check had: one
 // exchange can be the evidence for two tables.
 func (s *session) also(a area, row string) {
-	if !s.ran || len(s.records) == 0 {
+	if !s.ran || len(s.records) == 0 || !asksRow(tableOf(a), row) {
 		return
 	}
 	last := s.records[len(s.records)-1]

@@ -7,20 +7,25 @@ use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
 use kmipkit::protocol::credential::Credential;
-use kmipkit::{Client, Secret};
+use kmipkit::{Client, Error, Secret, transport};
 use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
 use crate::server::{
-    self, Problem, SETTINGS, default_config, expand, owner_only, read_config, variable,
+    self, Problem, SECRETS, SETTINGS, default_config, expand, read_config, variable,
 };
 use crate::{Args, Failure};
 
 impl From<Problem> for Failure {
     fn from(problem: Problem) -> Failure {
-        match problem.hint {
-            Some(hint) => Failure::Other(problem.message, Some(hint)),
-            None => Failure::Usage(problem.message),
+        match (problem.setting, problem.hint) {
+            // Of the kind and with the hint of the library, whose error it is.
+            (Some(setting), _) => Failure::Kmip(Error::Transport(transport::Error::Setting {
+                setting,
+                reason: problem.message,
+            })),
+            (None, Some(hint)) => Failure::Other(problem.message, Some(hint)),
+            (None, None) => Failure::Usage(problem.message),
         }
     }
 }
@@ -80,14 +85,19 @@ impl Settings {
 
     /// Whether both name one server.
     pub fn is_same_server(&self, other: &Settings) -> bool {
+        // Over HTTPS a host may have several, each with its path; what follows
+        // a ? is not of it.
+        let path = |settings: &Settings| {
+            let path = settings.get("https-path").unwrap_or("/kmip");
+            path.split('?').next().map(str::to_string)
+        };
         self.address()
-            .is_some_and(|own| Some(own) == other.address())
+            .is_some_and(|own| Some(own) == other.address() && path(self) == path(other))
     }
 
     /// The host and the port it connects to, if they are right.
     fn address(&self) -> Option<(String, u16)> {
-        let https = (self.get("transport")).is_some_and(|transport| transport != "ttlv-tls");
-        let port = server::port("--", https, |name| self.get(name).map(str::to_string));
+        let port = server::port("--", |name| self.get(name).map(str::to_string));
         Some((self.get("host")?.to_ascii_lowercase(), port.ok()?))
     }
 
@@ -163,6 +173,28 @@ impl Settings {
         self.found.get(name).map(|(value, _)| value.as_str())
     }
 
+    /// A setting as it was written, with its value: `--crl-file ca.crl`,
+    /// `KMIP_CRL_FILE ca.crl`, or where it is in the configuration file.
+    fn written(&self, name: &str) -> String {
+        // A secret that a variable has, which wins over its file, is not shown.
+        let secret = SECRETS
+            .iter()
+            .find(|(secret, _)| name.strip_suffix("-file") == Some(*secret))
+            .filter(|(_, of)| !self.target && variable(of).is_some());
+        if let Some((_, of)) = secret {
+            return (*of).into();
+        }
+        let of = SETTINGS.iter().find(|(setting, _)| *setting == name);
+        match (self.found.get(name), of, &self.file) {
+            (Some((value, "variable")), Some((_, of)), _) => format!("{of} {value}"),
+            (Some((value, "file")), _, Some((path, server))) => {
+                format!("{}: server {server}: {name} {value}", path.display())
+            }
+            (Some((value, _)), ..) => format!("--{name} {value}"),
+            (None, ..) => format!("--{name}"),
+        }
+    }
+
     /// Each setting, its value and where it came from.
     pub fn describe(&self) -> (Value, String) {
         let mut json = serde_json::Map::new();
@@ -174,6 +206,11 @@ impl Settings {
             ));
         }
         for (name, (value, from)) in &self.found {
+            // The query of a path may have a token.
+            let value = match value.split_once('?') {
+                Some((path, _)) if *name == "https-path" => &format!("{path}?(hidden)"),
+                _ => value,
+            };
             json.insert((*name).into(), json!({"value": value, "from": from}));
             text.push_str(&format!("{name}: {value} ({from})\n"));
         }
@@ -184,18 +221,21 @@ impl Settings {
         (Value::Object(json), text)
     }
 
+    /// One of [`SECRETS`]: its variable, else its file.
+    fn secret(&self, name: &str) -> Result<Option<Secret<String>>, Problem> {
+        let of = SECRETS.iter().find(|(secret, _)| *secret == name);
+        let given = of.filter(|_| !self.target);
+        match given.and_then(|(_, name)| variable(name)) {
+            Some(secret) => Ok(Some(secret.into())),
+            None => server::secret("--", name, |name| self.get(name).map(str::to_string)),
+        }
+    }
+
     /// The password of the user name: `KMIP_PASSWORD`, the password file, or
     /// asked on a terminal.
     fn password(&self, username: &str) -> Result<Option<Secret<String>>, Failure> {
-        if let Some(password) = variable("KMIP_PASSWORD").filter(|_| !self.target) {
-            return Ok(Some(password.into()));
-        }
-        if let Some(path) = self.get("password-file") {
-            owner_only(Path::new(path))?;
-            let text = std::fs::read_to_string(path)
-                .map_err(|error| other(format!("{path}: {error}"), "--password-file"))?;
-            let text = Secret::new(text);
-            return Ok(Some(text.trim_end_matches(['\r', '\n']).into()));
+        if let Some(password) = self.secret("password")? {
+            return Ok(Some(password));
         }
         if std::io::stdin().is_terminal() {
             let host = self.get("host").unwrap_or_default();
@@ -211,9 +251,11 @@ impl Settings {
                 "no server: give --host, KMIP_HOST, or a server of the configuration file (kmipkit config check)".into(),
             )
         })?;
-        let mut builder = server::builder(host, "--", self.insecure.is_some(), false, |name| {
-            self.get(name).map(str::to_string)
-        })?;
+        let get = |name: &str| self.get(name).map(str::to_string);
+        let secret = |name: &str| self.secret(name);
+        let insecure = self.insecure.is_some();
+        let written = |name: &str| self.written(name);
+        let mut builder = server::builder(host, "--", insecure, false, written, get, secret)?;
         if let Some(username) = self.get("username") {
             builder = builder.credential(Credential::UsernameAndPassword {
                 username: username.to_string(),
@@ -226,7 +268,13 @@ impl Settings {
         if let Some(guard) = &guard {
             builder = builder.request_hook(guard.hook());
         }
-        Ok((builder.connect()?, guard))
+        let client = builder.connect().map_err(|error| match error {
+            Error::Transport(transport::Error::Setting { setting, reason }) => {
+                server::wrong(setting, &reason, written).into()
+            }
+            error => Failure::Kmip(error),
+        })?;
+        Ok((client, guard))
     }
 }
 
@@ -287,4 +335,29 @@ fn ask(prompt: &str) -> Result<Secret<String>, Failure> {
     eprintln!();
     read.map_err(|error| Failure::Other(error.to_string(), None))?;
     Ok(line.trim_end_matches(['\r', '\n']).into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_host_may_have_several_servers_over_https() {
+        let at = |path: Option<&str>| {
+            let mut given = vec![("host", "KMS.example"), ("port", "443")];
+            given.extend(path.map(|path| ("https-path", path)));
+            Settings {
+                found: given
+                    .into_iter()
+                    .map(|(name, value)| (name, (value.to_string(), "a test")))
+                    .collect(),
+                insecure: None,
+                target: false,
+                file: None,
+            }
+        };
+        assert!(at(None).is_same_server(&at(Some("/kmip"))));
+        assert!(at(Some("/old?token=1")).is_same_server(&at(Some("/old?token=2"))));
+        assert!(!at(Some("/old")).is_same_server(&at(Some("/new"))));
+    }
 }

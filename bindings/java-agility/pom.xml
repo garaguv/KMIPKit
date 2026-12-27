@@ -12,7 +12,7 @@
 
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-agility</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
   <packaging>jar</packaging>
 
   <name>KMIPKit agility</name>
@@ -64,7 +64,7 @@
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit</artifactId>
-      <version>1.4.0</version>
+      <version>1.5.0</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
@@ -191,7 +191,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-source-plugin</artifactId>
-        <version>3.4.0</version>
+        <version>3.5.0</version>
         <executions>
           <execution>
             <id>sources</id>

@@ -118,11 +118,4 @@ void with_connection(
     const Connection& connection,
     const std::function<void(const kmip_agility_connection*)>& use);
 
-/// Whether a field of `Field` at `offset` is within `size`: an older library's structure is
-/// smaller.
-template <typename Field>
-constexpr bool fits(std::size_t size, std::size_t offset) noexcept {
-    return offset + sizeof(Field) <= size;
-}
-
 } // namespace kmipkit::agility::detail

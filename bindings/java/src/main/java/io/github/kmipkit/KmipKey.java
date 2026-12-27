@@ -51,17 +51,17 @@ import javax.net.ssl.X509ExtendedKeyManager;
  * docs/platform-keys.md has what works with it and what does not.
  *
  * <p>A key does not change and is used by many threads at once. There is nothing
- * to close but the pool. Since kmipkit_c 1.3.0.
+ * to close but the pool.
  */
 @SuppressWarnings("restricted")
 public final class KmipKey {
     private final Handle handle;
     private final Pool pool;
-    private final String privateKeyId;
+    private final Id privateKeyId;
     private final PublicKey publicKey;
     private final PrivateKey privateKey;
 
-    private KmipKey(Pool pool, String privateKeyId, MemorySegment key) {
+    private KmipKey(Pool pool, Id privateKeyId, MemorySegment key) {
         this.handle = new Handle(this, key, Native::kmip_signing_key_free, null);
         this.pool = pool;
         this.privateKeyId = privateKeyId;
@@ -73,6 +73,19 @@ public final class KmipKey {
         };
         // The cleaner must not free it while it is read here.
         Reference.reachabilityFence(this);
+    }
+
+    /**
+     * {@link #read(Pool, Id, Id)} with the texts of the identifiers.
+     *
+     * @param pool where each signature takes a client
+     * @param privateKey the <em>Unique Identifier</em> of the private key
+     * @param publicKey the <em>Unique Identifier</em> of its public key
+     * @return the key
+     * @throws KmipException as the other
+     */
+    public static KmipKey read(Pool pool, String privateKey, String publicKey) {
+        return read(pool, Id.of(privateKey), Id.of(publicKey));
     }
 
     /**
@@ -88,7 +101,7 @@ public final class KmipKey {
      *     is not a public key, or is not RSA of 2048 bits or more, P-256, P-384,
      *     P-521 or Ed25519
      */
-    public static KmipKey read(Pool pool, String privateKey, String publicKey) {
+    public static KmipKey read(Pool pool, Id privateKey, Id publicKey) {
         Objects.requireNonNull(pool, "pool");
         Objects.requireNonNull(privateKey, "privateKey");
         Objects.requireNonNull(publicKey, "publicKey");
@@ -98,7 +111,7 @@ public final class KmipKey {
                     MemorySegment out = marshal.pointer();
                     MemorySegment error = marshal.pointer();
                     KmipException.check(Native.kmip_signing_key_read(client.pointer(),
-                        marshal.cText(privateKey, "privateKey"), marshal.cText(publicKey, "publicKey"), out, error),
+                        marshal.cId(privateKey, "privateKey"), marshal.cId(publicKey, "publicKey"), out, error),
                         error);
                     return new KmipKey(pool, privateKey, out.get(ADDRESS, 0));
                 }
@@ -115,7 +128,7 @@ public final class KmipKey {
     }
 
     /** {@return the <em>Unique Identifier</em> of the private key, as {@link #read} was given it} */
-    public String privateKeyId() {
+    public Id privateKeyId() {
         return privateKeyId;
     }
 

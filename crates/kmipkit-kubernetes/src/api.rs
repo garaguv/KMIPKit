@@ -29,6 +29,11 @@ fn versions(_: &mut SchemaGenerator) -> Schema {
     json_schema!({"type": "string", "enum": versions})
 }
 
+/// The versions of TLS that KMIP allows.
+fn tls_versions(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({"type": "string", "enum": ["1.2", "1.3"]})
+}
+
 /// The names of the bits of the *Cryptographic Usage Mask*, a set.
 fn usages(_: &mut SchemaGenerator) -> Schema {
     let names: Vec<&str> = CryptographicUsageMask::FLAGS
@@ -60,12 +65,23 @@ pub enum Transport {
     /// TTLV straight over TLS, port 5696: what most servers speak.
     #[default]
     TtlvTls,
-    /// TTLV in HTTPS requests, port 9998.
+    /// TTLV in HTTPS requests.
     TtlvHttps,
-    /// JSON in HTTPS requests, port 9998.
+    /// JSON in HTTPS requests.
     JsonHttps,
-    /// XML in HTTPS requests, port 9998.
+    /// XML in HTTPS requests.
     XmlHttps,
+}
+
+/// Whether a connection to the server is kept between requests.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kept {
+    /// One connection for all the requests of a look at the server.
+    #[default]
+    Persistent,
+    /// One for each request, for a server that closes it after its answer.
+    PerRequest,
 }
 
 /// A connection to a KMIP server, for the resources and the volumes of its
@@ -96,24 +112,70 @@ pub struct KmipConnectionSpec {
     /// The server: a host name or an address.
     #[schemars(length(min = 1, max = 253))]
     pub host: String,
-    /// Its port. Default: 5696, or 9998 over HTTPS.
+    /// Its port. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998.
     #[schemars(range(min = 1, max = 65535))]
     pub port: Option<u16>,
     /// How KMIP travels. Default: `ttlv-tls`.
     #[serde(default)]
     pub transport: Transport,
+    /// The path of the requests over HTTPS. Default: `/kmip`.
+    #[schemars(regex(pattern = "^/[!-~]*$"))]
+    pub https_path: Option<String>,
+    /// The longest that connecting, a read or a write may take, in seconds.
+    /// Default: 30.
+    #[schemars(range(min = 1))]
+    pub timeout_seconds: Option<u32>,
+    /// The longest that connecting may take, in seconds. Default: that of
+    /// `timeoutSeconds`.
+    #[schemars(range(min = 1))]
+    pub connect_timeout_seconds: Option<u32>,
+    /// The longest that a request and its whole answer may take, in seconds.
+    /// Default: 120.
+    #[schemars(range(min = 1))]
+    pub exchange_timeout_seconds: Option<u32>,
+    /// `per-request` for a server that closes the connection after its
+    /// answer. Default: `persistent`.
+    #[serde(default)]
+    pub connection: Kept,
     /// The name the certificate of the server has, if it is not `host`.
     pub server_name: Option<String>,
     /// The Secret of this namespace that says who the client is: `tls.crt`
     /// and `tls.key`, its certificate and private key in PEM, as cert-manager
     /// and the type `kubernetes.io/tls` write them; `ca.crt`, the authority
-    /// that signed the certificate of the server, unless `ca` has it; and
-    /// `username` and `password`, for a server that asks for them.
+    /// that signed the certificate of the server, unless `ca` has it;
+    /// `username` and `password`, for a server that asks for them; and
+    /// `device-serial-number`, `device-password`, `device-identifier`,
+    /// `network-identifier`, `machine-identifier` and `media-identifier`, for one
+    /// that knows its clients by the *Device* credential.
     #[schemars(length(min = 1, max = 253))]
     pub secret_name: String,
     /// The authority that signed the certificate of the server, in PEM.
     /// Default: `ca.crt` of the Secret. One of the two is needed.
     pub ca: Option<String>,
+    /// The revocation lists (CRL) that the certificate of the server and its
+    /// chain are looked for in, in PEM: that of every authority of the chain.
+    /// Default: `ca.crl` of the Secret. Without either, nothing is checked.
+    pub crl: Option<String>,
+    /// The oldest TLS accepted: `1.2` or `1.3`. Default: `1.2`.
+    #[serde(default)]
+    #[schemars(schema_with = "tls_versions")]
+    pub minimum_tls_version: Option<String>,
+    /// The newest TLS offered: `1.2` or `1.3`. Default: the newest there is.
+    #[serde(default)]
+    #[schemars(schema_with = "tls_versions")]
+    pub maximum_tls_version: Option<String>,
+    /// The cipher suites of TLS 1.2, as OpenSSL names them, separated by
+    /// colons. Default: OpenSSL's.
+    pub cipher_list: Option<String>,
+    /// The cipher suites of TLS 1.3, separated by colons:
+    /// `TLS_AES_256_GCM_SHA384`. Default: OpenSSL's.
+    pub cipher_suites: Option<String>,
+    /// The key exchange groups of TLS, separated by colons, the first
+    /// preferred: `X25519MLKEM768:x25519`. Default: OpenSSL's.
+    pub groups: Option<String>,
+    /// The signature algorithms of the TLS handshake, of both sides, separated
+    /// by colons: `ecdsa_secp384r1_sha384`. Default: OpenSSL's.
+    pub signature_algorithms: Option<String>,
     /// The KMIP version to speak: `2.0`, `2.1` or `3.0`. Default: what the
     /// server and KMIPKit agree on.
     #[serde(default)]
@@ -138,7 +200,7 @@ pub struct KmipConnectionSpec {
 pub struct ConnectionStatus {
     /// The KMIP version agreed with the server.
     pub kmip_version: Option<String>,
-    /// `Ready`: whether the server answered, and why not.
+    /// `Ready`: whether the server answered this client, and why not.
     #[serde(default)]
     pub conditions: Vec<Condition>,
 }

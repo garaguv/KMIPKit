@@ -11,11 +11,11 @@ interface the package is built on has its own page,
 
 | | Today |
 |---|---|
-| Version | `1.4.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.4.0` today) and its ABI (`kmipkit.abi_version()`, `1`). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0 and 1.4.0, tagged `python-v1.4.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](../releases.md#what-a-release-contains)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](install.md#from-pypi)). |
+| Version | `1.5.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.0` today) and its ABI (`kmipkit.abi_version()`, `2`). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0, tagged `python-v1.5.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](../releases.md#what-a-release-contains)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](install.md#from-pypi)). |
 | Classifier | `Development Status :: 5 - Production/Stable`. |
 | Changelog | [`bindings/python/CHANGELOG.md`](../../bindings/python/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next. |
 | Maintainers | One. |
 
 ## The package and the library
@@ -23,12 +23,11 @@ interface the package is built on has its own page,
 The package describes every function and structure of the native library
 to `ctypes` from a table generated from the C headers
 ([internals](internals.md#how-it-is-made)), for one binary interface of
-the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `1`). When it loads
+the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). When it loads
 a library, it checks that its ABI (`kmip_abi_version()`) is the package's
-and that every function of 1.0.0 is there, and refuses a library of
+and that every function it needs is there, and refuses a library of
 another ABI or that lacks one (`load_library(check_abi=False)` takes a
-library of another ABI anyway). What came after 1.0.0 may be missing: it raises
-`NotImplementedError` when it is called
+library of another ABI anyway)
 ([troubleshooting](troubleshooting.md#the-library-is-not-found)).
 
 A package and a library work together when they have the same ABI and the
@@ -36,7 +35,7 @@ library is the release the package was generated against, or a newer one
 ([releases](../releases.md#the-abi-of-the-c-library)). A wheel of a
 release carries such a library inside it. With the sdist, or from a
 clone, **install the package and build the library from the same
-checkout** (for the sdist of 1.4.0, the tag `c-v1.4.0`), and rebuild both
+checkout** (for the sdist of 1.5.0, the tag `c-v1.5.0`), and rebuild both
 together. A library that claims
 the package's ABI and lays out a structure otherwise (built apart from a
 modified source, or loaded with the check turned off) loads and then
@@ -120,49 +119,6 @@ def advice(error: KmipError) -> str:
 ```
 
 ## Upgrading from one release to another
-
-### From 0.4 to 1.0
-
-`pip install --upgrade kmipkit`. A wheel carries the library it needs; with
-the sdist, build the library 1.0.0 (`c-v1.0.0`) or newer, as the package
-refuses a library that lacks a function of 1.0.0, and best the one of the
-same release, which has all that the package can call. No class, method or
-argument was removed or renamed. What some programs have to change:
-
-| What changed | What to do |
-|---|---|
-| `batch.requests` is a tuple, read-only | Add with `batch.add`, in the order the requests go |
-| A client, a pool, a listener or a connection cannot be copied nor pickled | Give each process the `Options`, and let it make its own |
-| A `Handler` whose methods are coroutines is a `TypeError` | Write them as plain functions: a *Put* given to a coroutine was never read |
-| A receipt of another batch is a `ValueError` | Ask each `BatchResults` with the receipts of its own batch |
-
-```diff
- batch = Batch()
--batch.requests.append(GetRequest(unique_identifier=key))
-+receipt = batch.add(GetRequest(unique_identifier=key))
-```
-
-```diff
- class Keys(Handler):
--    async def on_put(self, request: PutRequest) -> None:
-+    def on_put(self, request: PutRequest) -> None:
-         self.received.append(request)
-```
-
-What behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers that were taken are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*: they are under *Changed* in the changelog of
-  [the C library](../../crates/kmipkit-ffi/CHANGELOG.md). For the batch,
-  `IdentifierCheck.OFF` takes the answers by their position, as 0.4.0 did.
-- **A program that a server sends requests to** (`Client.serve`, `Listener`).
-  A batch stops at the first request that fails, unless it says *Continue*,
-  and a message with a critical *Message Extension* is refused.
-- **`timeout_ms`** bounds the whole TLS handshake, not each read and write of
-  it.
-
-### Any other
 
 The changelog says what each release changed or removed, and how to move.
 

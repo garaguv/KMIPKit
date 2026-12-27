@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A request of an operation of a vendor in a batch: it has no structure in C,
- * and is written and read as items.
+ * A request of an operation by its number in a batch, of a vendor or of KMIP: it
+ * is written and read as items.
  */
 final class VendorRequest extends Request<Response> {
     private final int operation;

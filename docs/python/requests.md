@@ -62,21 +62,19 @@ as a `str`. The other forms the specification allows are made by `Id`:
 |---|---|---|
 | Text | `"5f1c..."` | The object with that identifier. |
 | ID Placeholder | `Id.placeholder()` | In a batch, the object of the request before ([batches](batches.md)). `Id.placeholder(value)` gives another value of the *Unique Identifier* enumeration (`UniqueIdentifier`). |
-| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch. |
+| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back. |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference*. |
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
 
 `None` as the identifier of a [shortcut](shortcuts.md) (`client.destroy(None)`,
-`batch.get(None)`) leaves it out, and in a batch the server then uses the
-placeholder: the object of the request before is destroyed. It is a
-`DeprecationWarning`, and the next MAJOR version refuses it: look at an
-identifier that may be `None` before giving it, and write `Id.placeholder()`
-when it is what you mean. An empty text is sent as
+`batch.get(None)`) is a `TypeError`: without an identifier, in a batch, the server
+takes the object of the request before. Write `Id.placeholder()` when it is what you
+mean. An empty text is sent as
 it is, and the server says that there is no such object. `certify` takes `None`
 with a `certificate_request_value`, which has the key in it. A request object
 is sent as written, and so is an operation whose fields are all optional
 (`client.archive()`): without an identifier, the server uses the placeholder.
-`None` as the data is a `DeprecationWarning` too, and `b""` is no data. It is
+`None` as the data is a `TypeError` too, and `b""` is no data. It is
 right where the call gives a digest (`digested_data`) or says that it is a part
 of a longer operation (`correlation_value`, `init_indicator`,
 `final_indicator`).
@@ -187,7 +185,10 @@ type.
 parameters = Item.structure(
     Tag.CRYPTOGRAPHIC_PARAMETERS,
     Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
+    Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
     Item.integer(Tag.SALT_LENGTH, 32),
+    Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+    Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
 )
 salt = parameters.child(Tag.SALT_LENGTH)
 print(salt.get_integer() if salt is not None else None)  # 32
@@ -204,12 +205,18 @@ print(mask_describe(Tag.CRYPTOGRAPHIC_USAGE_MASK, 12))
 ```text
 32
 PADDING_METHOD 10
+HASHING_ALGORITHM 6
 SALT_LENGTH 32
+MASK_GENERATOR 1
+MASK_GENERATOR_HASHING_ALGORITHM 6
 CryptographicParameters
   PaddingMethod: PSS
+  HashingAlgorithm: SHA_256
   SaltLength: 32
+  MaskGenerator: MGF1
+  MaskGeneratorHashingAlgorithm: SHA_256
 
-{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"SaltLength","type":"Integer","value":32}]}
+{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"HashingAlgorithm","type":"Enumeration","value":"SHA_256"},{"tag":"SaltLength","type":"Integer","value":32},{"tag":"MaskGenerator","type":"Enumeration","value":"MGF1"},{"tag":"MaskGeneratorHashingAlgorithm","type":"Enumeration","value":"SHA_256"}]}
 Encrypt | Decrypt
 ```
 
@@ -269,14 +276,15 @@ keyword arguments; `to_item()` gives the item a request takes, the same
 | `CryptographicDomainParameters(recommended_curve=..., qlength=...)` | *Cryptographic Domain Parameters* | an attribute of Create Key Pair |
 | `RevocationReason(code, message=None)` | *Revocation Reason* | `revocation_reason` of Revoke |
 | `Name(value)` | *Name* (Uninterpreted Text String), in the form of the connection's version | Add Attribute, Modify Attribute |
-| `KeyBlock(key_format_type, key_material, cryptographic_algorithm=0, cryptographic_length=0)` | *Key Block* in the clear | inside the objects below |
+| `KeyBlock(key_format_type, key_material, cryptographic_algorithm=0, cryptographic_length=None)` | *Key Block* in the clear | inside the objects below |
 | `SymmetricKey(block)`, `PrivateKey(block)`, `PublicKey(block)`, `SecretData(secret_data_type, block)`, `Certificate(certificate_type, value)` | the objects | `object` of Register ([keys](keys.md#importing-and-exporting-keys)) |
+| `Item.attribute_reference(tag)`, `Item.attribute_reference((vendor, name))` | *Attribute Reference*, to an attribute by its tag or to a vendor attribute by its name. From 1.5.0 on. | `attribute_reference` of Adjust and Delete Attribute |
 | `Item.protocol_version(version)`, `item.get_protocol_version()` | *Protocol Version*, as a `Version` | `protocol_versions` of Discover Versions |
 
 <!-- python-example: bindings/python/tests/guide.py#structures -->
 ```python
 from kmipkit import RevocationReason
-from kmipkit.constants import HashingAlgorithm, RevocationReasonCode
+from kmipkit.constants import HashingAlgorithm, MaskGenerator, RevocationReasonCode
 
 # The structures built most, from named fields: each gives the item a
 # request takes, the one Item.structure would make by hand.
@@ -284,6 +292,8 @@ parameters = CryptographicParameters(
     padding_method=PaddingMethod.PSS,
     hashing_algorithm=HashingAlgorithm.SHA_256,
     salt_length=32,
+    mask_generator=MaskGenerator.MGF1,
+    mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
 )
 print(parameters.to_item().describe())
 reason = RevocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost")
@@ -299,6 +309,8 @@ CryptographicParameters
   PaddingMethod: PSS
   HashingAlgorithm: SHA_256
   SaltLength: 32
+  MaskGenerator: MGF1
+  MaskGeneratorHashingAlgorithm: SHA_256
 
 RevocationReason
   RevocationReasonCode: KeyCompromise
@@ -402,9 +414,8 @@ What to know of them
   `InvalidArgument` of `from_item` that names it, and the item can still be
   read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`.
 - **What is absent** is `None`, 0 for an enumeration and an empty tuple for
-  several values; an absent `cryptographic_length` or `qlength` is 0 too, and
-  one given as 0 is left out, as before 1.4.0. A structure that has to have
-  that 0 is made, or read, as an item.
+  several values. A number that is absent is `None`, and 0 is a 0:
+  `cryptographic_length=0` is sent.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read
@@ -534,6 +545,7 @@ Names at run time, from the library's tables:
 | `library_version()` | The version of the native library. |
 | `library_path()` | The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on. |
 | `openssl_version()` | The OpenSSL the native library runs with (`"OpenSSL 3.5.4 30 Sep 2025"`). From 1.1.0 on. |
+| `fips_state()` | Whether OpenSSL's FIPS module is in use by the native library, and which ([diagnostics](diagnostics.md#whether-the-fips-module-is-in-use)). From 1.5.0 on. |
 | `abi_version()` | The binary interface (ABI) of the native library, which must be the package's ([releases](../releases.md#the-abi-of-the-c-library)). |
 
 A vendor's tags and values are in `kmipkit.vendors` ([vendors](vendors.md)).
@@ -568,10 +580,12 @@ payload = client.send_raw(request)        # the payload of the response as an It
 |---|---|
 | `send(request, call=None)` | Sends any request and returns its response, typed as the request's (`GetRequest` gives `GetResponse`). |
 | `send_raw(request, call=None)` | Sends it and returns the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](../profiles.md#what-a-raw-send-gives)). An answer that is not even a message it can read is an `InvalidResponse`, as for `send`; `keep_unread_answer` keeps its start ([diagnostics](diagnostics.md#an-answer-that-cannot-be-read)). |
+| `send_operation(number, fields, call=None)` | Sends an operation with a payload you write ([below](#a-payload-you-write-yourself)). |
+| `exchange(message, call=None)` | Sends a message you encoded ([below](#a-message-already-encoded)). |
 | `validate_request(request, call=None)` | Every check `send` makes before sending, and nothing sent ([diagnostics](diagnostics.md#checking-and-previewing-a-request)). |
 | `preview_request(request, call=None)` | The whole message as text, without the values that may be secret. Nothing sent. |
 
-`AsyncPool` has the same four, as coroutines: `await pool.send_raw(request,
+`AsyncPool` has them all, as coroutines: `await pool.send_raw(request,
 call)` gives the payload with the same guarantee, nothing set apart
 whatever `unreadable_attributes` says.
 
@@ -606,10 +620,62 @@ def destroy_later(vendor_field: Item) -> None:
 | `asynchronous` | `0`: nothing, which a server takes as Prohibited | Whether the server may answer later (`AsynchronousIndicator`); an answer left pending raises `Pending` ([batches](batches.md#asynchronous-operations)). |
 | `extensions` | none | Items with a vendor's tag, sent after the fields of the request ([vendors](vendors.md)). |
 | `values_as_given` | `False` | Send enumeration values as the numbers given, without checking that the KMIP version in use defines them. |
-| `tag_names` ... `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: the connection's | How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](settings.md#call)): `Call(mask_names=MaskNames.NUMBER)`. |
-| `exchange_timeout_ms` | `0`: the connection's | The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](settings.md#call)). |
+| `tag_names` ... `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0` (`None` for `keep_unread_answer`): the connection's | How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](settings.md#call)): `Call(mask_names=MaskNames.NUMBER)`. |
+| `exchange_timeout_ms` | `None`: the connection's | The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](settings.md#call)). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](settings.md#call)). |
 | `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)). |
+
+## A payload you write yourself
+
+`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```python
+from kmipkit import Item
+from kmipkit.constants import Operation, Tag
+
+answer = client.send_operation(Operation.GET, [Item.text(Tag.UNIQUE_IDENTIFIER, key)])
+found = answer.child(Tag.SYMMETRIC_KEY)
+if found is not None:
+    print(found.describe())
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are an
+`InvalidRequest`, and nothing is sent. `AsyncPool.send_operation` does it
+without waiting, and `Batch.add_operation` in a batch, whose answer
+`BatchResults.get` gives.
+
+## A message already encoded
+
+`client.exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```python
+from kmipkit import Call, Client, Item
+
+
+def send_kept(client: Client, message: bytes) -> Item:
+    answer = client.exchange(message, Call(exchange_timeout_ms=10_000))
+    return Item.decode(answer)
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an exception. What is of the connection holds: its
+limits of size, its time limits (`Call.exchange_timeout_ms` for this message),
+its encoding (a connection in JSON or XML translates the two), opening it again
+when it was lost, and the trace. A message that may have reached the server is
+never sent again. The [request hook](request-hook.md) is shown it, and lets it
+go or refuses it. `AsyncPool.exchange` does it without waiting.
 
 ## Without a server
 
@@ -634,7 +700,11 @@ class Recorder:
 # A client over a transport that sends nothing: every request can be
 # validated and previewed in the version given, without a server.
 client = Client.over(Recorder(), Version.V2_1)
-parameters = CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+parameters = CryptographicParameters(
+    block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
+    random_iv=True,  # the server makes the IV
+).to_item()
 encrypt = operations.EncryptRequest(
     unique_identifier="key-1",
     cryptographic_parameters=parameters,
@@ -659,6 +729,8 @@ RequestMessage
       UniqueIdentifier: key-1
       CryptographicParameters
         BlockCipherMode: GCM
+        RandomIV: true
+        TagLength: 16
       Data: (8 bytes, hidden)
 ```
 

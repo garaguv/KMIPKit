@@ -87,7 +87,7 @@ void rotate_files(kmipkit::Client& client, const std::string& old, const std::st
 /// Revokes and destroys the key; a refusal is told, and does not end the example.
 void retire(kmipkit::Client& client, const std::string& key) {
     try {
-        client.retire(key);
+        client.retire(key, examples::revocation_reason());
     } catch (const kmipkit::Error& error) {
         std::cerr << "could not destroy " << key << ": " << error.what() << "\n";
     }
@@ -117,6 +117,16 @@ int main() {
         const Secret opened = envelope.open(client, sealed, "table=users;column=iban");
         std::cout << "opened: "
                   << std::string(reinterpret_cast<const char*>(opened.data()), opened.size()) << "\n";
+
+        // The suite 2: the nonces are made inside the cryptographic module. Any
+        // envelope reads both suites. docs/envelope.md says when to use it.
+        Envelope second{key};
+        second.suite(2);
+        const std::vector<std::uint8_t> other = second.seal(
+            client, std::vector<std::uint8_t>(iban.begin(), iban.end()), "table=users;column=iban");
+        std::cout << "with suite 2: "
+                  << envelope.open(client, other, "table=users;column=iban").size()
+                  << " bytes open too\n";
 
         // With another context it does not open.
         try {

@@ -15,7 +15,7 @@ or the operating system said ([errors](errors.md#what-a-kmiperror-says)).
 
 `validateRequest` makes every check `send` makes and sends nothing.
 `previewRequest` gives the whole message as text, with the size of its Byte
-Strings and passwords and not their value:
+Strings and not their value, and `(hidden)` in the place of a password:
 
 <!-- node-example: bindings/node/tests/guide.ts#preview -->
 ```ts
@@ -77,7 +77,7 @@ await traced.close();
 `event.text` is all of it as text.
 
 - **It never shows** a key, data, an IV, a signature or a password: only
-  their size. It does show names, identifiers and numbers.
+  the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers.
 - It is told a moment after the thing happens, and nothing waits for it: a
   slow function delays the rest of the program, not the exchange. What it
   throws is a warning of the process.
@@ -179,3 +179,23 @@ password. Nothing prints it unless the program does. Do not write `data` or
 `libraryVersion()`, `opensslVersion()`, `abiVersion()` and `libraryPath()`
 say which native library is loaded, and from where
 ([installation](install.md#how-the-library-is-found)).
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with, and gives a
+`FipsState`: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```ts
+import { fipsState } from 'kmipkit';
+
+const state = fipsState();
+console.log('FIPS module in use:', state.inUse, state.opensslVersion);
+if (state.providerLoaded) {
+  console.log(state.providerName, state.providerVersion); // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

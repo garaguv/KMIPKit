@@ -40,6 +40,11 @@ How each language gives it: [Rust](rust/request-hook.md),
   nor keep it.
 - **A batch as one message**, once: the hook sees all its requests
   together, and a refusal fails the whole batch.
+- **A message the program encoded itself**, too (`exchange_message` in Rust,
+  `kmip_client_exchange` in C, `exchange` in the others). It is sent as it is,
+  so the hook may only let it go or refuse it: one it would add fields to is
+  refused, and so is one that is not a request message, which it cannot be
+  shown.
 - **Not the agreement on the KMIP version**: the *Discover Versions* that
   a client sends while it connects, before it has a hook to ask.
 - **`preview` and `validate` too.** They show what would be sent, so they
@@ -101,11 +106,11 @@ The [trace](diagnostics.md) shows the message as it was sent, filled.
   middle of the request.
 - **What it is given lives only during the call**: the message, and in C
   the verdict. What is to be kept is copied.
-- **It fails closed.** A hook that fails (an exception, a panic in Go; in
-  Rust, a panic is not caught: it goes on through the call), answers
-  something that is not a verdict, or refuses with a reason that cannot be
-  read, refuses the request: a request the rule could not judge is not
-  sent.
+- **It fails closed.** A hook that fails (an exception; a panic in Rust and
+  Go), answers something that is not a verdict, or refuses with a reason that
+  cannot be read, refuses the request: a request the rule could not judge is
+  not sent. Before 1.5.0 a panic in Rust went on through the call. A
+  program built with `panic = "abort"` ends there: nothing can catch a panic in it.
 - **It is set where the client is made**, and every client of a pool
   made there asks it; or on a client that exists, which then asks the new
   one from its next request. Setting none stops asking.

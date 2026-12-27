@@ -5,8 +5,7 @@ package io.github.kmipkit;
  * have exchanged roles: what {@link Client#serve} asks of the transport of the
  * program. The messages are in the transport's {@link Transport#encoding}.
  *
- * <p>From 1.4.0 on; with an older kmipkit_c, {@code serve} fails as over a
- * transport that is none.
+ * <p>From 1.4.0 on.
  */
 public interface Responder {
     /**
@@ -27,4 +26,24 @@ public interface Responder {
      *     {@link ErrorKind#CONNECTION} and its message
      */
     void reply(byte[] response) throws Exception;
+
+    /**
+     * The largest message {@link #receive} may give, in bytes: a larger one
+     * ends {@code serve}. Asked once, by {@link Client#over}. From 1.5.0 on.
+     *
+     * @return the size; 0, the default, is 16 MiB
+     */
+    default long maxMessageSize() {
+        return 0;
+    }
+
+    /**
+     * The deepest nesting of such a message, in levels. Asked once, by
+     * {@link Client#over}. From 1.5.0 on.
+     *
+     * @return the levels; 0, the default, is 64. More than 128 is 128
+     */
+    default long maxDepth() {
+        return 0;
+    }
 }

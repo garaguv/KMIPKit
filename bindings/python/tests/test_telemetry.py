@@ -19,7 +19,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 import kmipkit
-from kmipkit import AsyncPool, Batch, Client, Envelope, Event, Pool, _ffi, aio
+from kmipkit import AsyncPool, Client, Envelope, Event, Pool, _ffi, aio
 from kmipkit.client import _trace_function
 from kmipkit.constants import EventKind, Status, Version
 from kmipkit.operations import QueryRequest
@@ -89,6 +89,10 @@ def test_every_call_is_an_event_a_measure_and_a_span(servers: Servers) -> None:
     )
     assert measured == [("Discover Versions", "None", 1), ("Get", "SERVER", 1)]
     assert systems == {"kmip"}
+    scopes = {span.instrumentation_scope for span in spans.get_finished_spans()}
+    assert [(scope.name, scope.version) for scope in scopes if scope] == [
+        ("kmipkit", kmipkit.library_version())
+    ]
     assert [call.operation for call in calls] == ["Discover Versions", "Get"]
     assert calls[0].error_kind is None
     assert calls[1].error_kind == Status.SERVER
@@ -112,30 +116,30 @@ def test_a_pool_that_is_gone_is_not_kept(servers: Servers) -> None:
     assert telemetry._pools == []
 
 
-class OldPool:
-    """A pool of a kmipkit_c older than 1.2.0."""
+class APool:
+    """What the gauges read of a pool."""
 
-    idle, size = 1, 4
-
-    @property
-    def in_use(self) -> int:
-        raise NotImplementedError
+    in_use, idle, size = 2, 1, 4
 
 
-def test_an_older_library_reports_what_it_knows_until_it_is_stopped() -> None:
+def test_a_pool_is_observed_until_it_is_stopped() -> None:
     reader = InMemoryMetricReader()
     telemetry = Telemetry(MeterProvider(metric_readers=[reader]))
-    first, second = OldPool(), OldPool()
+    first, second = APool(), APool()
     stop = telemetry.observe_pool("kms", first)
     count = "kmip.client.connection.count"
-    idle = {"kmip.pool.name": "kms", "kmip.client.connection.state": "idle"}
-    assert points(reader, count) == [(idle, 1)]
+    state = "kmip.client.connection.state"
+    now = [
+        ({"kmip.pool.name": "kms", state: "used"}, 2),
+        ({"kmip.pool.name": "kms", state: "idle"}, 1),
+    ]
+    assert points(reader, count) == now
     assert points(reader, "kmip.client.connection.max") == [({"kmip.pool.name": "kms"}, 4)]
     stop()
     stop()
     # Another pool under the name: it is not added to the first.
     telemetry.observe_pool("kms", second)
-    assert points(reader, count) == [(idle, 1)]
+    assert points(reader, count) == now
     # Observed again: under its last name only.
     telemetry.observe_pool("other", second)
     assert points(reader, "kmip.client.connection.max") == [({"kmip.pool.name": "other"}, 4)]
@@ -144,7 +148,7 @@ def test_an_older_library_reports_what_it_knows_until_it_is_stopped() -> None:
 def test_gauges_that_cannot_be_made_are_tried_again() -> None:
     reader = InMemoryMetricReader()
     telemetry = Telemetry(MeterProvider(metric_readers=[reader]))
-    pool, meter = OldPool(), telemetry._meter
+    pool, meter = APool(), telemetry._meter
     telemetry._meter = None  # type: ignore[assignment]
     with pytest.raises(AttributeError):
         telemetry.observe_pool("kms", pool)
@@ -186,7 +190,7 @@ def test_the_span_of_a_call_of_a_client_is_under_that_of_the_program(servers: Se
         spans.clear()
         with tracers.get_tracer("program").start_as_current_span("task") as task:
             client.query()
-            batch = Batch()
+            batch = client.batch()
             batch.add(QueryRequest())
             client.send_batch(batch)
             with Envelope(key) as envelope:
@@ -201,7 +205,7 @@ def test_the_span_of_a_request_of_an_async_pool_is_under_where_it_was_made(
 
     async def work(pool: AsyncPool, name: str) -> int:
         with tracers.get_tracer("program").start_as_current_span(name) as task:
-            batch = Batch()
+            batch = pool.batch()
             batch.add(QueryRequest())
             # In flight at once, those of the other task too.
             await asyncio.gather(
@@ -255,13 +259,3 @@ def test_the_context_is_kept_only_for_a_trace() -> None:
 
     asyncio.run(asyncio.wait_for(main(), 30))
     assert kept == [False, True]
-
-
-def test_an_event_of_an_older_library_has_no_request() -> None:
-    asked: list[int] = []
-    called = _trace_function(lambda event: None, asked.append)
-    event = _ffi.kmip_event(size=sizeof(_ffi.kmip_event), kind=EventKind.CALL, call_user=7)
-    called(None, byref(event))
-    event.size = _ffi.kmip_event.call_user.offset
-    called(None, byref(event))
-    assert asked == [7]

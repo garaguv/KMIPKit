@@ -21,17 +21,16 @@ import (
 //
 // When the context ends, what was not sent yet is not sent (see AsyncPool): the
 // object may be left revoked, or deactivated, and not destroyed. Retire called
-// again goes on from there. With a kmipkit_c older than 1.4.0 the requests go on,
-// and only their answer is dropped.
+// again goes on from there.
 //
 // Rust: `client.retire(id, reason).send().await`, on a client of
 // `kmipkit::aio::Pool`.
 func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...RetireOption) (*DestroyResponse, error) {
-	ctx, err := contextOf(ctx, p.ctx)
+	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return nil, err
 	}
-	told, err := retireArguments(nil, id, reason, options)
+	told, err := retireArguments(nil, reason, options)
 	if err != nil {
 		return nil, err
 	}
@@ -40,14 +39,14 @@ func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...
 	err = p.with(func(pool *C.kmip_async_pool) error {
 		a := newArena()
 		defer a.free()
-		text := a.cText(id.Text)
+		named := a.idPointer(id)
 		r := a.item(reason)
 		if a.err != nil {
 			return a.err
 		}
 		handle := p.handle(pending)
 		var failure *C.kmip_error
-		status := C.kmipkit_go_async_retire(pool, text, r, C.uint32_t(told.state),
+		status := C.kmipkit_go_async_retire(pool, named, r, C.uint32_t(told.state),
 			C.uintptr_t(handle), &failure)
 		if status != C.KMIP_STATUS_OK {
 			// The completion function is never called then.
@@ -59,7 +58,7 @@ func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...
 	if err != nil {
 		return nil, err
 	}
-	if err := wait(ctx, pending); err != nil {
+	if err := p.wait(ctx, pending); err != nil {
 		return nil, err
 	}
 	return response, nil

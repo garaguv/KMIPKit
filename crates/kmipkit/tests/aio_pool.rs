@@ -52,38 +52,145 @@ fn discover() -> DiscoverVersionsRequest {
     }
 }
 
-/// What TLS agreed on is that of an idle connection; asking takes none away.
+/// What TLS agreed on is known from the moment the pool is made, also while
+/// every connection is in use; asking takes none away.
 #[tokio::test]
 async fn a_pool_says_what_tls_agreed_on() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool_async(1);
-    assert_eq!(pool.tls_details(), None, "none is open");
-    let client = pool.get().await.unwrap();
-    let details = client.tls_details();
-    assert_eq!(pool.tls_details(), None, "it is in use");
-    drop(client);
+    let pool = builder(&certificates, &server).pool_async(1).await.unwrap();
+    let details = pool.tls_details();
     assert_eq!(details.as_ref().unwrap().version, "TLSv1.3");
+    let client = pool.get().await.unwrap();
+    assert_eq!(client.tls_details(), details);
+    assert_eq!(pool.tls_details(), details, "it is in use");
+    drop(client);
     assert_eq!(pool.tls_details(), details);
     assert_eq!((pool.idle(), pool.in_use()), (1, 0));
 }
 
-/// The version is what the pool would check a request for: the newest it may
-/// speak until a connection agrees on one.
+/// A request without taking a client, with what it is sent with.
 #[tokio::test]
-async fn a_pool_says_the_version_it_speaks() {
+async fn a_pool_sends_by_itself() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server).pool_async(1).await.unwrap();
+    pool.send(&discover()).await.unwrap();
+    let mut options = CallOptions::new();
+    options.client_correlation_value = Some("by-the-pool".into());
+    pool.send_with(&discover(), &options).await.unwrap();
+    let state = server.state.lock().unwrap();
+    let header = &state.received.last().unwrap().header;
+    assert_eq!(
+        header.client_correlation_value.as_deref(),
+        Some("by-the-pool")
+    );
+    assert_eq!((pool.idle(), pool.in_use()), (1, 0));
+}
+
+/// The first connection is opened when the pool is made: the version is
+/// agreed, and a server that is not there is known then.
+#[tokio::test]
+async fn a_pool_connects_when_it_is_made() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server)
         .versions([Version::V2_0, Version::V2_1])
-        .pool_async(1);
-    assert_eq!(pool.version(), Version::V2_1, "none is open");
+        .pool_async(2)
+        .await
+        .unwrap();
+    assert_eq!(server.connections.load(Ordering::SeqCst), 1);
+    assert_eq!((pool.idle(), pool.in_use()), (1, 0));
     let version = pool.get().await.unwrap().version();
     assert_eq!(pool.version(), version);
-    let named = builder(&certificates, &server)
-        .version(Version::V2_0)
-        .pool_async(1);
-    assert_eq!(named.version(), Version::V2_0);
+
+    let nobody = Client::builder("localhost").port(1);
+    let error = nobody.clone().pool_async(1).await.unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Connection);
+    for (builder, size) in [
+        (nobody.clone().port(0), 0),
+        (nobody.clone(), 0),
+        (nobody.clone(), usize::MAX),
+    ] {
+        let error = builder.pool_async(size).await.unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Configuration);
+    }
+}
+
+/// Closed by its own trace, as a task that waited is given its connection: it
+/// opens no other.
+#[tokio::test]
+async fn a_pool_closed_as_it_lends_opens_nothing() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let to_close: Arc<Mutex<Option<Pool>>> = Arc::default();
+    let closing = Arc::clone(&to_close);
+    let pool = builder(&certificates, &server)
+        .trace(move |event| {
+            if let kmipkit::client::Event::PoolWaited { .. } = event
+                && let Some(pool) = closing.lock().unwrap().take()
+            {
+                pool.close();
+            }
+        })
+        .pool_async(1)
+        .await
+        .unwrap();
+    let lent = pool.get().await.unwrap();
+    let waits = tokio::spawn({
+        let pool = pool.clone();
+        async move { pool.get().await.map(drop) }
+    });
+    tokio::task::yield_now().await;
+    *to_close.lock().unwrap() = Some(pool.clone());
+    drop(lent);
+    let error = waits.await.unwrap().unwrap_err();
+    assert!(matches!(error, kmipkit::Error::PoolClosed), "{error}");
+    assert_eq!(server.connections.load(Ordering::SeqCst), 1);
+}
+
+/// Closing a pool closes the clients it lent, and wakes who waits for one.
+/// What is not finished is counted: a call, and a task that waits.
+#[tokio::test]
+async fn a_closed_pool_closes_the_clients_it_lent() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server).pool_async(1).await.unwrap();
+    let mut lent = pool.get().await.unwrap();
+    assert_eq!((pool.in_flight(), pool.in_use()), (0, 1));
+    let waits = tokio::spawn({
+        let pool = pool.clone();
+        async move { pool.get().await.map(drop) }
+    });
+    tokio::task::yield_now().await;
+    assert_eq!(pool.in_flight(), 1, "the task that waits");
+    {
+        let request = discover();
+        let mut call = std::pin::pin!(lent.send(&request));
+        while pool.in_flight() < 2 {
+            let polled = std::future::poll_fn(|context| {
+                std::task::Poll::Ready(call.as_mut().poll(context).is_pending())
+            });
+            assert!(polled.await, "answered before it was counted");
+        }
+        call.await.unwrap();
+    }
+    assert_eq!(pool.in_flight(), 1);
+
+    pool.close();
+    pool.close();
+    assert!(pool.is_closed());
+    let woken = waits.await.unwrap();
+    assert!(matches!(woken, Err(Error::PoolClosed)), "{woken:?}");
+    let refused = lent.send(&discover()).await.unwrap_err();
+    assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
+    assert!(refused.nothing_was_sent());
+    drop(lent);
+    assert_eq!((pool.idle(), pool.in_use(), pool.in_flight()), (0, 0, 0));
+    assert_eq!(pool.version(), Version::V2_1);
+    assert!(pool.tls_details().is_some());
+    let refused = pool.get().await.unwrap_err();
+    assert_eq!(refused.kind(), ErrorKind::Configuration);
 }
 
 /// With a connection for each request none is open between two: the pool
@@ -94,7 +201,9 @@ async fn a_pool_with_a_connection_for_each_request_says_what_tls_agreed_on() {
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server)
         .connection(kmipkit::client::Connection::PerRequest)
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
     let mut client = pool.get().await.unwrap();
     client.send(&discover()).await.unwrap();
     drop(client);
@@ -128,7 +237,9 @@ async fn a_credential_changed_on_the_pool_goes_with_every_later_client() {
     let (ana, eva) = (user("ana"), user("eva"));
     let pool = builder(&certificates, &server)
         .credential(ana.clone())
-        .pool_async(2);
+        .pool_async(2)
+        .await
+        .unwrap();
     let options = CallOptions::new();
 
     // One connection is open and idle when the pool changes.
@@ -171,7 +282,9 @@ async fn the_settings_of_the_pool_reach_open_and_new_connections() {
         .tls(certificates.config())
         .version(Version::V2_1)
         .encoding(Encoding::Json)
-        .pool_async(2);
+        .pool_async(2)
+        .await
+        .unwrap();
     // What the echo server received for a request with a mask.
     async fn written(client: &mut Client) -> String {
         let sent = client
@@ -226,7 +339,9 @@ async fn the_trace_of_the_pool_is_replaced_and_the_old_one_dropped() {
     };
     let pool = builder(&certificates, &server)
         .trace(counted(&old))
-        .pool_async(2);
+        .pool_async(2)
+        .await
+        .unwrap();
     drop((pool.get().await.unwrap(), pool.get().await.unwrap()));
 
     let mut lent = pool.get().await.unwrap();
@@ -284,7 +399,9 @@ async fn the_hook_of_the_pool_is_replaced_and_the_old_one_dropped() {
     let (old, new) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
     let pool = builder(&certificates, &server)
         .request_hook(judge(&old, None))
-        .pool_async(2);
+        .pool_async(2)
+        .await
+        .unwrap();
     drop((pool.get().await.unwrap(), pool.get().await.unwrap()));
 
     let mut lent = pool.get().await.unwrap();
@@ -318,7 +435,9 @@ async fn no_request_goes_unjudged_while_the_hook_is_replaced() {
     let asked = Arc::new(AtomicUsize::new(0));
     let pool = builder(&certificates, &server)
         .request_hook(judge(&asked, None))
-        .pool_async(2);
+        .pool_async(2)
+        .await
+        .unwrap();
     let mut tasks = Vec::new();
     for _ in 0..8 {
         let (pool, asked) = (pool.clone(), Arc::clone(&asked));
@@ -342,7 +461,7 @@ async fn no_request_goes_unjudged_while_the_hook_is_replaced() {
 async fn tasks_change_the_pool_while_others_use_it() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool_async(2);
+    let pool = builder(&certificates, &server).pool_async(2).await.unwrap();
     let mut tasks = Vec::new();
     for task in 0..8 {
         let pool = pool.clone();
@@ -485,7 +604,7 @@ async fn a_pool_over_a_transport_shares_it_and_cannot_open_it_again() {
 async fn a_client_put_in_the_place_of_the_one_lent_does_not_enter_the_pool() {
     let certificates = Certificates::new();
     let (server, another) = (serve(&certificates, 0), serve(&certificates, 0));
-    let pool = builder(&certificates, &server).pool_async(1);
+    let pool = builder(&certificates, &server).pool_async(1).await.unwrap();
     let mut foreign = builder(&certificates, &another)
         .connect_async()
         .await
@@ -511,7 +630,9 @@ async fn a_wait_for_a_connection_of_the_pool_is_traced() {
                 log.lock().unwrap().push(*waited);
             }
         })
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
     assert_eq!(pool.in_use(), 0);
     let lent = pool.get().await.unwrap();
     assert_eq!(pool.in_use(), 1);
@@ -523,4 +644,52 @@ async fn a_wait_for_a_connection_of_the_pool_is_traced() {
     assert!(waited[0] >= Duration::from_millis(20));
     drop(lent);
     assert_eq!((pool.in_use(), pool.idle()), (0, 1));
+}
+
+/// What the C library makes of a client a program keeps: calls take it as a
+/// pool, one after the other over its connection, and it goes back when the
+/// last is done.
+#[tokio::test]
+async fn a_client_kept_is_a_pool_of_one_that_goes_back() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server)
+        .credential(user("ana"))
+        .pool_wait(Some(Duration::from_millis(1)))
+        .pool_async(2)
+        .await
+        .unwrap();
+    let kept = Pool::kept(pool.get().await.unwrap());
+    assert_eq!((pool.in_use(), pool.idle()), (1, 0));
+    assert_eq!((kept.size(), kept.idle(), kept.in_use()), (1, 1, 0));
+    assert!(kept.tls_details().is_some());
+
+    // Two calls at once: the second waits as long as it takes.
+    let slow = kept.get().await.unwrap();
+    let second = tokio::spawn({
+        let kept = kept.clone();
+        async move { kept.get().await.unwrap().send(&discover()).await.unwrap() }
+    });
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    assert!(!second.is_finished());
+    drop(slow);
+    second.await.unwrap();
+    assert_eq!(last_sent(&server), [user("ana")]);
+
+    // What is changed on it is its own, and gone when it is given back.
+    kept.add_credential(user("eva"));
+    kept.set_request_hook(|_| Verdict::Refuse("kept".into()));
+    let refused = kept.get().await.unwrap().send(&discover()).await;
+    assert_eq!(refused.unwrap_err().kind(), ErrorKind::Refused);
+    kept.clear_request_hook();
+    kept.get().await.unwrap().send(&discover()).await.unwrap();
+    assert_eq!(last_sent(&server), [user("ana"), user("eva")]);
+    let last = kept.get().await.unwrap();
+    drop(kept);
+    assert_eq!((pool.in_use(), pool.idle()), (1, 0), "a call has it");
+    drop(last);
+    assert_eq!((pool.in_use(), pool.idle()), (0, 1));
+    pool.get().await.unwrap().send(&discover()).await.unwrap();
+    assert_eq!(last_sent(&server), [user("ana")]);
+    assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 }

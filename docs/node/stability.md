@@ -4,7 +4,8 @@ Part of the [Node.js guide](../node.md).
 
 The package is new. Its interface follows Semantic Versioning from its first
 version, 1.3.0: only a MAJOR breaks a program ([what a version number
-says](../releases.md#what-a-version-number-says)). What is under it, the Rust
+says](../releases.md#what-a-version-number-says)), with one exception, 1.5.0
+([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). What is under it, the Rust
 library and its C ABI, is the one every binding uses, stable since 1.0.0; the
 JavaScript has the same tests as the other languages, but nobody has used it
 in production yet that we know of. It has one maintainer.

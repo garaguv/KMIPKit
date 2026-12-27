@@ -11,19 +11,23 @@
 
 #include "kmipkit/enums.hpp"
 #include "kmipkit/generated/constants.hpp"
+#include "kmipkit/generated/message_extension.hpp"
 #include "kmipkit/item.hpp"
 #include "kmipkit/secret.hpp"
 
 namespace kmipkit {
 
-/// A KMIP Unique Identifier, or a batch/KMIP 3.0 reference (placeholder, name, index).
+/// A KMIP Unique Identifier, or a batch/KMIP 3.0 reference (placeholder, name, index). `Id{}` is
+/// none; an empty text (`Id::of("")`) is one, which the server refuses.
 struct Id {
     std::string text{};
     IdKind kind{IdKind::Text};
     std::int32_t number{0};
 
     [[nodiscard]] static Id of(std::string text) {
-        return Id{std::move(text), IdKind::Text, 0};
+        // The number tells an empty text from no identifier.
+        const std::int32_t number = text.empty() ? -1 : 0;
+        return Id{std::move(text), IdKind::Text, number};
     }
 
     [[nodiscard]] static Id reference(std::string name) {
@@ -161,8 +165,7 @@ struct Settings {
 /// (`ClientOptions::header_fields`), for a call or for a batch (`CallOptions::header_fields`). The
 /// nearest that says a field is heard, field by field. The library writes none by itself, but the
 /// *Time Stamp* of a *Put* or a *Notify*. The rest of the header is not the program's: the
-/// version, the credentials and the number of requests are the library's to write. From 1.4.0 on;
-/// an older kmipkit_c refuses the call.
+/// version, the credentials and the number of requests are the library's to write. From 1.4.0 on.
 struct HeaderFields {
     /// *Maximum Response Size*: the most bytes of TTLV the program is able to receive in the
     /// response, above 0. A server that would answer with more refuses instead
@@ -206,11 +209,15 @@ struct CallOptions {
     std::optional<std::chrono::milliseconds> exchange_timeout{};
     /// The *Client Correlation Value* of the request header: a text of the program's own, which a
     /// server may write in its logs, to find there what this call did. Not the correlation value
-    /// of an asynchronous operation. From 1.2.0 on; an older kmipkit_c ignores it.
+    /// of an asynchronous operation. From 1.2.0 on.
     std::optional<std::string> client_correlation_value{};
     /// Other fields of the request header, before those of `ClientOptions::header_fields`, field
-    /// by field. From 1.4.0 on; an older kmipkit_c refuses them.
+    /// by field. From 1.4.0 on.
     std::optional<HeaderFields> header_fields{};
+    /// The *Message Extensions* of the request: what a vendor lets a client say beside the
+    /// payload. A server that does not know a critical one refuses the request, and ignores one
+    /// that is not critical. From 1.5.0 on.
+    std::vector<types::MessageExtension> message_extensions{};
 
     CallOptions& with_settings(const Settings& s) noexcept {
         if (s.tag_names) tag_names = s.tag_names;
@@ -237,22 +244,24 @@ struct ResponseInfo {
     Secret raw_xml{};
     std::vector<Item> extensions{};
     std::vector<Item> unread_attributes{};
+    /// The *Message Extensions* of the answer that are not critical: what a vendor says beside
+    /// the payload. An answer with a critical one is an error.
+    std::vector<types::MessageExtension> message_extensions{};
 
     void wipe() noexcept;
 };
 
 /// When to send a request again after the connection failed, or to try to
-/// connect again. The defaults are those of the library, as in C.
+/// connect again.
 struct RetryPolicy {
-    /// How many times more, at most. 0: never, whatever the other fields say: if one is given, the
-    /// logs warn of it.
+    /// How many times more, at most. 0: never; with another field said, connecting refuses it.
     std::uint32_t attempts{0};
     /// How long to wait before the first.
     std::chrono::milliseconds delay{0};
-    /// By how much the wait is multiplied each time. 0: 2.
-    std::uint32_t backoff{0};
-    /// The longest wait. 0: 30 s.
-    std::chrono::milliseconds max_delay{0};
+    /// By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused.
+    std::uint32_t backoff{2};
+    /// The longest wait. Zero is no wait.
+    std::chrono::milliseconds max_delay{30'000};
     /// Operations to repeat besides the ones that only read.
     std::vector<spec::Operation> also{};
 };

@@ -151,16 +151,10 @@ def run(
         ConfigurationError: The name, the journal or the wrapping key cannot
             be used, or the target makes no objects. Nothing was made.
         KmipError: Any other, of listing the source.
-        NotImplementedError: `kmipkit_c` is older than 1.3.0.
 
         report = transfer.run(old, new, "old-kms", "old-kms.journal", dry_run=True)
         print(report.text)
     """
-    if not _library.has_release("1.3.0"):
-        raise NotImplementedError(
-            "the kmipkit_c library does not move the objects of a server: "
-            "it needs kmipkit_c 1.3.0 or later"
-        )
     lib = _library.lib()
     _expect_client(source)
     _expect_client(target)

@@ -63,12 +63,20 @@ options.trace_user = telemetry;
 ```
 
 - `kmip_otel_new` uses the global meter and tracer providers. Free what it
-  returns with `kmip_otel_free`, after the clients and pools that have it.
+  returns with `kmip_otel_free`, after the clients and pools that have it. Its
+  meter and its tracer are named `kmipkit`, with the version of the library.
+- `kmip_otel_new_with(meters, tracers)` uses the providers given, for a program
+  that does not install them for everybody. They are objects of C++: the file of
+  C++ that makes them gives the address of its
+  `nostd::shared_ptr<metrics::MeterProvider>` and of its
+  `nostd::shared_ptr<trace::TracerProvider>`, which are read during the call
+  only. `NULL` is the global one. From 1.5.0 on.
 - To log the trace as well, call `kmip_otel_trace(telemetry, event)` from a
   trace function of your own.
 - `kmip_otel_observe_pool` and `kmip_otel_observe_async_pool` report the
   connections of a pool until what they return is freed with
-  `kmip_otel_observation_free`. Free it before the pool. The SDK of
+  `kmip_otel_observation_free`. Free it before the pool. A pool is reported
+  once: observed again, under its last name. The SDK of
   opentelemetry-cpp goes on exporting the last numbers of a pool that is not
   observed any more.
 - opentelemetry-cpp has no way for a library to ask for the buckets of a
@@ -83,7 +91,7 @@ made. A call of a client, also one of a pool, has it with nothing more to do.
 
 A request of an asynchronous pool is told in the thread of the pool. For its
 span to have a parent, send it with `kmip_otel_call`, which takes the active
-context along (needs `kmipkit_c` 1.4.0 or later):
+context along (from 1.4.0 on):
 
 <!-- c-example: crates/kmipkit-ffi/examples/otel/otel.c#async -->
 ```c

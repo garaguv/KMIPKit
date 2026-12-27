@@ -49,7 +49,7 @@ func example(ctx context.Context) error {
 	// TTLV over TLS on port 5696 is what every KMIP server offers. Others:
 	//   options.Port = 9998; options.HTTPS = true     messages in HTTPS requests
 	//   options.Encoding = kmipkit.EncodingJSON       JSON instead of TTLV
-	//   options.Versions = []kmipkit.Version{kmipkit.Version21}
+	//   options.Version = kmipkit.Version21
 	//                                                 do not ask, speak this version
 	//   options.Username, options.Password            a user name and password too
 	//   options.Groups = "X25519MLKEM768:x25519"      a post-quantum key exchange first

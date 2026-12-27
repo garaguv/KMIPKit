@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import io.github.kmipkit.Id;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -60,6 +61,12 @@ final class Json {
             }
             default -> value.toString();
         };
+    }
+
+    /** The identifier {@code name}, of the kind that is next to it (none, from a library before 1.5.0); or null. */
+    static Id id(Map<?, ?> json, String name) {
+        Integer kind = integer(json.get(name + "_kind"));
+        return Native.id((String) json.get(name), kind == null ? 0 : kind);
     }
 
     /** What {@link #integer} read, as the library writes it: its bits, unsigned. */

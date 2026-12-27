@@ -2,22 +2,26 @@ package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.AttestationType;
 import io.github.kmipkit.spec.BatchErrorContinuationOption;
+import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.types.CredentialUsernameAndPassword;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletionException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 /** An operation of a vendor, alone and in a batch, and the fields of the header a program says. */
 class VendorOperationTest {
@@ -69,6 +73,59 @@ class VendorOperationTest {
         assertEquals(3, sent.size());
     }
 
+    /** ML-KEM is of KMIP 3.0. */
+    @Test
+    void aBatchSendsTheValuesOfALaterVersionAsGivenWhenAsked() {
+        List<Item> sent = new ArrayList<>();
+        Transport keeping = request -> {
+            sent.add(Item.decode(Encoding.TTLV, request));
+            return Kmip.respond(new Handler(), request).reply();
+        };
+        LocateRequest later = new LocateRequest().attributes(new Attributes()
+            .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_KEM_768));
+        try (Client client = Client.over(keeping, KmipVersion.V2_1); Batch batch = client.batch()) {
+            assertTrue(assertThrows(KmipException.class, () -> batch.add(later)).isNotInVersion());
+            assertEquals(0, sent.size());
+            batch.valuesAsGiven().add(later);
+            batch.send();
+        }
+        assertEquals(CryptographicAlgorithm.ML_KEM_768, sent.get(0).child(Tag.BATCH_ITEM)
+            .child(Tag.REQUEST_PAYLOAD).child(Tag.ATTRIBUTES).child(Tag.CRYPTOGRAPHIC_ALGORITHM)
+            .enumerationValue());
+    }
+
+    @Test
+    void aBatchIsSentOnceAndStaysAsItWasIfNothingWasSent() {
+        List<Item> sent = new ArrayList<>();
+        Transport keeping = request -> {
+            sent.add(Item.decode(Encoding.TTLV, request).child(Tag.REQUEST_HEADER));
+            return Kmip.respond(new Handler(), request).reply();
+        };
+        QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS));
+        DeactivateRequest later = new DeactivateRequest().uniqueIdentifier("any");
+        try (Client client = Client.over(keeping, KmipVersion.V2_1); Batch batch = client.batch()) {
+            KmipException empty = assertThrows(KmipException.class, batch::send);
+            assertEquals(ErrorKind.INVALID_REQUEST, empty.kind());
+            Receipt<?> first = batch.add(query);
+            KmipException refused = assertThrows(KmipException.class, () -> batch.add(later));
+            assertTrue(refused.isNotInVersion() && refused.nothingWasSent());
+            Receipt<?> second = batch.addOperation(Operation.QUERY, List.of());
+            assertEquals(1, second.number());
+            BatchResults results = batch.send();
+            assertEquals(2, results.size());
+            results.payload(second);
+            assertNotNull(results.get(first));
+
+            for (Executable again : List.<Executable>of(batch::send, () -> batch.add(query),
+                    () -> batch.ephemeral(first), batch::anyOrder)) {
+                KmipException spent = assertThrows(KmipException.class, again);
+                assertEquals(ErrorKind.INVALID_REQUEST, spent.kind());
+                assertTrue(spent.nothingWasSent() && spent.getMessage().contains("sent already"));
+            }
+        }
+        assertEquals(1, sent.size());
+    }
+
     private static Item field(int value) {
         return Item.integer(0x54FFFF, value);
     }
@@ -78,7 +135,7 @@ class VendorOperationTest {
         List<Item> sent = new ArrayList<>();
         Handler handler = new Handler().onQuery((query, version, answer) -> new QueryResponse(
             answer.operations(), null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, List.of(field(9)), null));
+            null, null, null, List.of(field(9)), null, null));
         Transport keeping = request -> {
             sent.add(Item.decode(Encoding.TTLV, request));
             return Kmip.respond(handler, request).reply();
@@ -99,7 +156,7 @@ class VendorOperationTest {
             BatchResults results = batch.send();
             // Those of a response are read there too.
             assertEquals(9, results.get(first).extensions().get(0).integerValue());
-            assertThrows(IllegalArgumentException.class, () -> batch.extensions(first, List.of(field(6))));
+            assertThrows(KmipException.class, () -> batch.extensions(first, List.of(field(6))));
         }
         List<Item> items = sent.get(0).childrenWith(Tag.BATCH_ITEM);
         List<List<Integer>> fields = items.stream()
@@ -134,8 +191,91 @@ class VendorOperationTest {
                 assertThrows(KmipException.class, () -> results.get(query)).kind());
             assertFalse(results.payload(query).childrenWith(Tag.OPERATION).isEmpty());
             assertTrue(results.succeeded(read));
+            assertEquals(ErrorKind.INVALID_RESPONSE, results.error(query).kind());
+            assertNull(results.error(read));
+            assertThrows(IllegalArgumentException.class, () -> results.error(client.batch().add(new DiscoverVersionsRequest())));
             assertThrows(IllegalArgumentException.class, () -> results.payload(read));
         }
+    }
+
+    @Test
+    void aPayloadOfTheProgramForAnOperationOfKmip() {
+        TestServer server = TestServer.get();
+        List<Item> versions = List.of();
+        try (Client client = Client.connect(server.options());
+                AsyncPool pool = AsyncPool.open(server.options(), 1)) {
+            for (Item answer : List.of(client.sendOperation(Operation.DISCOVER_VERSIONS, versions),
+                    pool.sendOperation(Operation.DISCOVER_VERSIONS, versions).join())) {
+                assertFalse(answer.childrenWith(Tag.PROTOCOL_VERSION).isEmpty());
+            }
+            try (Batch batch = client.batch()) {
+                Receipt<?> asked = batch.addOperation(Operation.DISCOVER_VERSIONS, versions);
+                // One the version of the connection does not have.
+                assertTrue(assertThrows(KmipException.class,
+                    () -> batch.addOperation(Operation.DEACTIVATE, List.of())).isNotInVersion());
+                BatchResults results = batch.send();
+                assertFalse(results.payload(asked).childrenWith(Tag.PROTOCOL_VERSION).isEmpty());
+            }
+        }
+    }
+
+    @Test
+    void thePayloadOfEveryAnswerWhenAsked() {
+        try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1);
+                Batch keeping = pool.batch().keepPayloads(true);
+                Batch batch = pool.batch()) {
+            Receipt<DiscoverVersionsResponse> kept = keeping.add(new DiscoverVersionsRequest());
+            BatchResults all = keeping.sendAsync().join();
+            // Sent or closed, it does not change.
+            assertThrows(KmipException.class, () -> keeping.keepPayloads(false));
+            Batch closed = pool.batch();
+            closed.close();
+            assertThrows(IllegalStateException.class, () -> closed.keepPayloads(true));
+            assertEquals(all.get(kept).protocolVersions().size(),
+                all.payload(kept).childrenWith(Tag.PROTOCOL_VERSION).size());
+            Receipt<?> asked = batch.add(new DiscoverVersionsRequest());
+            BatchResults results = batch.sendAsync().join();
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> results.payload(asked))
+                .getMessage().contains("keepPayloads"));
+        }
+    }
+
+    @Test
+    void aMessageAlreadyEncoded() {
+        byte[] query = Item.structure(Tag.REQUEST_MESSAGE, List.of(
+            Item.structure(Tag.REQUEST_HEADER, List.of(
+                Item.structure(Tag.PROTOCOL_VERSION, List.of(
+                    Item.integer(Tag.PROTOCOL_VERSION_MAJOR, 2), Item.integer(Tag.PROTOCOL_VERSION_MINOR, 1))),
+                Item.integer(Tag.BATCH_COUNT, 1))),
+            Item.structure(Tag.BATCH_ITEM, List.of(
+                Item.enumeration(Tag.OPERATION, Operation.QUERY),
+                Item.structure(Tag.REQUEST_PAYLOAD, List.of()))))).encode(Encoding.TTLV);
+        TestServer server = TestServer.get();
+        try (Client client = Client.connect(server.options());
+                AsyncPool pool = AsyncPool.open(server.options(), 1)) {
+            Call call = new Call().exchangeTimeout(java.time.Duration.ofSeconds(30));
+            for (byte[] answer : List.of(client.exchange(query), client.exchange(query, call),
+                    pool.exchange(query).join())) {
+                assertEquals(Tag.RESPONSE_MESSAGE, Item.decode(Encoding.TTLV, answer).tag());
+            }
+            assertThrows(NullPointerException.class, () -> client.exchange(null));
+            assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class,
+                () -> client.exchange(query, new Call().clientCorrelationValue("order-1"))).kind());
+            client.setRequestHook(message -> Verdict.refuse("nothing leaves"));
+            assertEquals(ErrorKind.REFUSED,
+                assertThrows(KmipException.class, () -> client.exchange(query)).kind());
+        }
+
+        // As it is, without the credentials of the connection.
+        List<byte[]> sent = new ArrayList<>();
+        try (Client client = Client.over(request -> {
+            sent.add(request.clone());
+            return Kmip.respond(new Handler(), request).reply();
+        }, KmipVersion.V2_1)) {
+            client.addCredential(new CredentialUsernameAndPassword().username("eva").password("hunter2").item());
+            client.exchange(query);
+        }
+        assertTrue(Arrays.equals(query, sent.get(0)));
     }
 
     @Test
@@ -147,7 +287,7 @@ class VendorOperationTest {
             assertEquals(Tag.RESPONSE_PAYLOAD, answer.tag());
             assertEquals("hello", answer.child(Tag.COMMENT).textValue());
             assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class,
-                () -> client.sendOperation(Operation.GET, List.of())).kind());
+                () -> client.sendOperation(0x7FFFFFFF, List.of())).kind());
             // What is missing is refused, and what is empty is sent.
             assertThrows(NullPointerException.class, () -> client.sendOperation(VENDOR_OPERATION, null));
             assertEquals(ResultReason.OPERATION_NOT_SUPPORTED, assertThrows(KmipServerException.class,

@@ -6,6 +6,7 @@ mod keys;
 
 use keys::{fake::Shared, turns};
 use kmipkit::client::CallOptions;
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Link};
 use kmipkit::protocol::operations::{self, Payload};
 use kmipkit::spec::{LinkType, Operation, State, Tag};
@@ -266,6 +267,54 @@ fn a_reference_stays_one() {
     assert_eq!(by_reference(true), native);
 }
 
+/// And what a procedure gives says so of each, a request at a time too: in the
+/// JSON, as the `KMIP_ID_*` of the C library (1: a reference).
+#[test]
+fn what_is_given_says_that_it_is_a_reference() {
+    let refers = |id: &Identifier| matches!(id, Identifier::Reference(_));
+    let (mut client, shared, guard) = with_key("signing", Version::V3_0);
+    shared.0.lock().unwrap().refers = true;
+    let made = guard.create_key(&mut client, "signing", "other").unwrap();
+    assert!(refers(&made.unique_identifier) && refers(&made.public_key.unwrap()));
+    assert!(refers(&guard.key(&mut client, "k").unwrap()));
+    let found = guard
+        .inventory(&mut client, InventoryOptions::default())
+        .unwrap();
+    assert!(found.keys.iter().all(|key| refers(&key.unique_identifier)));
+
+    // A pair: its public key is found by the link, and named as the pair is.
+    let done = run(&guard, &mut client, rotation("signing", false), usize::MAX)
+        .0
+        .unwrap();
+    assert!(refers(done.key.unwrap().public_key.as_ref().unwrap()));
+    let json: serde_json::Value = serde_json::from_str(&done.json.unwrap()).unwrap();
+    for which in ["created", "replaced"] {
+        assert_eq!(json[which]["public_key_kind"], 1, "{json}");
+    }
+    assert_eq!(json["problems"], serde_json::json!([]));
+
+    let (mut client, shared, guard) = with_key("dek", Version::V3_0);
+    shared.0.lock().unwrap().refers = true;
+    let done = run(&guard, &mut client, rotation("dek", false), usize::MAX)
+        .0
+        .unwrap();
+    assert!(refers(&done.key.unwrap().unique_identifier));
+    let json: serde_json::Value = serde_json::from_str(&done.json.unwrap()).unwrap();
+    for which in ["created", "replaced"] {
+        assert_eq!(json[which]["unique_identifier_kind"], 1, "{json}");
+    }
+    assert_eq!(json["problems"], serde_json::json!([]));
+    let done = run(
+        &guard,
+        &mut client,
+        Asked::Inventory(Default::default()),
+        usize::MAX,
+    );
+    let json: serde_json::Value = serde_json::from_str(&done.0.unwrap().json.unwrap()).unwrap();
+    let keys = json["keys"].as_array().unwrap();
+    assert!(!keys.is_empty() && keys.iter().all(|key| key["unique_identifier_kind"] == 1));
+}
+
 fn received(shared: &Shared) -> Vec<Operation> {
     let server = shared.0.lock().unwrap();
     let items = server.received.iter().flat_map(|m| &m.batch_items);
@@ -390,13 +439,13 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
     let mut client = Client::over(shared.clone(), version);
     let within = std::time::Duration::ZERO;
     let found = certificates(&mut client, within, InventoryOptions::default()).unwrap();
-    let [web, gone] = [0, 1].map(|at| found.certificates[at].unique_identifier.clone());
-    // The new key has a certificate that was destroyed.
+    let web = found.certificates[0].unique_identifier.clone();
+    // The new key has a certificate that the server knows nothing of.
     let pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::Ec, 256);
     let public = pair.send().unwrap().public_key_unique_identifier;
     let link = Attribute::Link(Link {
         link_type: LinkType::CertificateLink.into(),
-        linked_object: gone.clone(),
+        linked_object: "unknown".into(),
     });
     client
         .send(&operations::AddAttributeRequest {
@@ -404,7 +453,6 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
             new_attribute: link,
         })
         .unwrap();
-    client.destroy(&gone).send().unwrap();
 
     let options = RenewOptions::default().public_key(public);
     let own = kmipkit_agility::renew_certificate(&mut client, &web, &options).unwrap_err();

@@ -20,6 +20,8 @@ import {
   Integrity,
   KmipError,
   Pool,
+  RevocationReasonCode,
+  revocationReason,
   ServerError,
 } from '../src/index.ts';
 
@@ -223,7 +225,7 @@ test('the limits and the key are public', () => {
   );
 });
 
-test('the vectors say what they are', () => {
+test('common_envelope_vectors', () => {
   const vectors = join(ROOT, 'docs/envelope/vectors');
   let checked = 0;
   for (const line of readFileSync(join(vectors, 'vectors.txt'), 'utf8').split(/\r?\n/)) {
@@ -240,6 +242,48 @@ test('the vectors say what they are', () => {
     checked += 1;
   }
   assert.ok(checked >= 17);
+});
+
+test('a suite is written when set, and read without saying', async () => {
+  const [key, other] = [await kmsKey(), await kmsKey()];
+  const plain = closing(new Envelope(key));
+  const second = closing(new Envelope(key, { suite: 2, segmentSize: 16 }));
+  assert.equal((await plain.seal(client, data(40), CONTEXT))[5], 1);
+  const sealed = await second.seal(client, data(40), CONTEXT);
+  assert.equal(sealed[5], 2);
+  const info = Envelope.info(sealed);
+  assert.deepEqual([info.plaintextSize, info.sealedSize - info.headerSize], [40, 40 + 3 * 28]);
+  assert.deepEqual(await plain.open(client, sealed, CONTEXT), data(40));
+  const moved = await plain.rewrap(client, sealed, other);
+  assert.equal(moved[5], 2);
+  assert.deepEqual(await closing(new Envelope(other)).open(client, moved, CONTEXT), data(40));
+  await second.suite(3);
+  await assert.rejects(second.seal(client, data(1), CONTEXT), ConfigurationError);
+  assert.throws(() => new Envelope(key, { suite: 2 ** 32 + 2 }), RangeError);
+});
+
+test('the vectors of suite 2 open through a KMS', async () => {
+  const vectors = join(ROOT, 'docs/envelope/vectors/suite-2');
+  const fromHex = (digits: string) => Buffer.from(digits === '-' ? '' : digits, 'hex');
+  const [port] = await server.tell('envelope', 'envelope');
+  const kms = closing(await Client.connect(server.options({ port: port! })));
+  const envelope = closing(new Envelope('vector-kms-key'));
+  let opened = 0;
+  let refused = 0;
+  for (const line of readFileSync(join(vectors, 'vectors.txt'), 'utf8').split(/\r?\n/)) {
+    const words = line.split(' ');
+    if (['#', 'kms-key', ''].includes(words[0]!)) continue;
+    const sealed = readFileSync(join(vectors, words[1]!));
+    if (words[0] === 'valid') {
+      assert.deepEqual(await envelope.open(kms, sealed, fromHex(words[5]!)), fromHex(words[6]!));
+      opened += 1;
+    } else {
+      const context = fromHex(words[2]!);
+      await assert.rejects(envelope.open(kms, sealed, context), Integrity, line);
+      refused += 1;
+    }
+  }
+  assert.deepEqual([opened, refused], [11, 19]);
 });
 
 test('many calls share an envelope and a pool, and a setting waits for them', async () => {
@@ -292,6 +336,8 @@ test('what is given is checked before anything is sent', async () => {
   const envelope = closing(new Envelope(key));
   for (const wrong of [-1, 2 ** 64, 1.5]) {
     await assert.rejects(envelope.reuseDataKey(wrong, 60), RangeError);
+  }
+  for (const wrong of [-1, 2 ** 64, NaN]) {
     await assert.rejects(envelope.reuseDataKey(5, wrong), RangeError);
     await assert.rejects(envelope.cacheDataKeys(5, wrong), RangeError);
   }
@@ -347,11 +393,25 @@ test('data keys are kept up to their bytes and until they are cleared', async ()
   assert.equal(keyPart(first), keyPart(second));
   assert.notEqual(keyPart(second), keyPart(third));
   await envelope.open(client, first, CONTEXT);
-  await client.destroy(key);
+  await client.retire(key, revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION));
   // The window docs/envelope.md warns of: until it is cleared.
   assert.deepEqual(await envelope.open(client, second, CONTEXT), data(10));
   envelope.clearDataKeys();
   await assert.rejects(envelope.open(client, second, CONTEXT), ServerError);
+});
+
+test('common_envelope_time_under_a_millisecond', async () => {
+  const envelope = closing(
+    new Envelope(await kmsKey(), { reuseDataKey: { messages: 200, ms: 0.9 } }),
+  );
+  // A busy machine can take more than the 0.9 ms from call to call: together, and some more times.
+  for (let turn = 0; turn < 20; turn += 1) {
+    const sealed = await Promise.all(
+      Array.from({ length: 200 }, () => envelope.seal(client, data(0), data(0))),
+    );
+    if (new Set(sealed.map(keyPart)).size < 200) return;
+  }
+  assert.fail('no data key was used twice');
 });
 
 test('the data keys are cleared while other calls seal', async () => {

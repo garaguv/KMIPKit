@@ -39,14 +39,20 @@ Pre-Active on the server.
 
 ```go
 func createActive(ctx context.Context, client *kmipkit.Client, name string) (kmipkit.ID, error) {
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256,
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
 		kmipkit.WithName(name),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
 	// The object of the request before: the key just made.
-	activate := batch.Add(kmipkit.NewActivateRequest(
+	activate, err := batch.Add(kmipkit.NewActivateRequest(
 		kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
 
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {

@@ -3,6 +3,8 @@
 
 import { Client } from './client.ts';
 import type { Cloud } from './constants.ts';
+import { identifier, idPointer } from './convert.ts';
+import type { Id } from './core.ts';
 import { attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { takeBuffer } from './item.ts';
@@ -23,23 +25,23 @@ import { bytes, number, text } from './values.ts';
  * What it makes in the KMS it destroys at the end, also after an error; `key` is not changed. A
  * `ConfigurationError` if the cloud does not import that key or `wrappingKey` is not one of it, and
  * nothing was made; a `ServerError` if the KMS refused, and its `hint` says what it lacks; an
- * `InvalidResponse` if it did not wrap the key as it was asked. It needs kmipkit_c 1.3.0.
+ * `InvalidResponse` if it did not wrap the key as it was asked.
  */
 export async function wrap(
   client: Client,
-  key: string,
+  key: string | Id,
   cloud: Cloud,
   wrappingKey: Uint8Array,
   kekId?: string | null,
 ): Promise<Buffer> {
-  const named = text(key, 'key');
+  const named = identifier(key, 'key');
   const to = number(cloud, 'uint32_t', 'cloud');
   // Copied before anything waits for the client.
   const wrapping = Buffer.from(bytes(wrappingKey, 'wrappingKey'));
   const kek = kekId === undefined || kekId === null ? null : text(kekId, 'kekId');
   return await Client.within(client, async (of, keep) => {
     const out = keep.struct(ffi.kmip_buffer);
-    const [k, w, wl] = [keep.text(named), keep.bytes(wrapping), wrapping.length];
+    const [k, w, wl] = [idPointer(named, keep, 'key'), keep.bytes(wrapping), wrapping.length];
     const id = kek === null ? null : keep.text(kek);
     await attemptOff(keep, (error) =>
       off().kmip_byok_wrap(of, k, to, w, wl, id, out.address, error),

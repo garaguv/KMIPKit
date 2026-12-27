@@ -3,6 +3,7 @@
 
 mod values {
     use crate::codec::*;
+    use crate::ttlv::{Limits, Ttlv};
 
     const NONE: Naming = Naming {
         vendors: Vec::new(),
@@ -74,16 +75,79 @@ mod values {
     }
 
     #[test]
-    fn enumeration_names_are_read_with_or_without_underscores() {
+    fn enumeration_names_are_read_with_or_without_underscores_and_in_any_case() {
         let tag = TagId::from(Tag::HashingAlgorithm);
         let read = |text| value_from_text(tag, ItemType::Enumeration, text, Syntax::Json, &NONE);
         let sha256 = read("SHA_256").unwrap();
         assert_eq!(value_text(tag, &sha256, Syntax::Json, &NONE), "SHA_256");
         // As Cosmian KMS writes it.
         assert_eq!(read("SHA256"), Ok(sha256.clone()));
-        assert_eq!(read("S_H_A256"), Ok(sha256));
-        assert!(read("sha256").is_err());
+        assert_eq!(read("S_H_A256"), Ok(sha256.clone()));
+        assert_eq!(read("sha256"), Ok(sha256));
+        // What a vendor gives a name to is its own first.
+        let reason = TagId::from(Tag::RevocationReasonCode);
+        let reason_named = |text, naming: &Naming| {
+            value_from_text(reason, ItemType::Enumeration, text, Syntax::Json, naming)
+        };
+        let cosmian = Naming {
+            vendors: vec![&crate::vendors::cosmian::VENDOR],
+            ..Naming::default()
+        };
+        assert_eq!(
+            reason_named("AACompromise", &cosmian),
+            Ok(Value::Enumeration(10))
+        );
+        assert_eq!(
+            reason_named("AaCompromise", &NONE),
+            Ok(Value::Enumeration(10))
+        );
+        let its = Value::Enumeration(0x8000_0003);
+        assert_eq!(reason_named("AaCompromise", &cosmian), Ok(its));
         assert!(read("SHA-256").is_err());
+    }
+
+    /// As Cosmian KMS writes those of the subject and the issuer of a certificate.
+    #[test]
+    fn tag_names_are_read_with_or_without_underscores_and_in_any_case() {
+        let strict = Naming {
+            strict_reading: true,
+            ..Naming::default()
+        };
+        let limits = Limits::default();
+        let cn = Ttlv::new(Tag::CertificateSubjectCn, Value::TextString("a".into()));
+        let right = r#"{"tag":"CertificateSubjectCN","type":"TextString","value":"a"}"#;
+        assert_eq!(json::encode(&cn).unwrap(), right);
+        assert_eq!(json::decode_naming(right, &limits, &strict).unwrap(), cn);
+        let number = tag_hex(Tag::CertificateSubjectCn.into());
+        for text in [
+            right.replace("CN", "Cn"),
+            right.replace("CN", "_cn"),
+            format!(
+                r#"{{"tag":"{number}","name":"CertificateSubjectCn","type":"TextString","value":"a"}}"#
+            ),
+        ] {
+            assert_eq!(json::decode(&text).unwrap(), cn, "{text}");
+            assert!(
+                json::decode_naming(&text, &limits, &strict).is_err(),
+                "{text}"
+            );
+        }
+        for text in [
+            r#"<CertificateSubjectCn type="TextString" value="a"/>"#,
+            r#"<TTLV name="CertificateSubjectCn" type="TextString" value="a"/>"#,
+        ] {
+            assert_eq!(xml::decode(text).unwrap(), cn, "{text}");
+            assert!(
+                xml::decode_naming(text, &limits, &strict).is_err(),
+                "{text}"
+            );
+        }
+        // The name of another tag, and one that a vendor gives to its own.
+        let beside = |tag, name| check_name(TagId::new(tag).unwrap(), "0x", name, &NONE);
+        assert!(beside(0x42_0001, "CertificateSubjectCn").is_err());
+        assert_eq!(beside(0x54_0001, "CertificateSubjectCn"), Ok(()));
+        assert!(parse_tag("CertificateSubject", &NONE).is_err());
+        assert!(parse_tag("Certificate-Subject-CN", &NONE).is_err());
     }
 
     #[test]
@@ -789,6 +853,38 @@ mod shared {
         assert!(json::decode(" {\"tag\":\"BatchItem\"}\n").is_ok());
     }
 
+    /// JSON gives no order to the members of an object, and an error says where
+    /// it is, and hides a secret, in any.
+    #[test]
+    fn json_members_are_read_in_any_order() {
+        let first = r#"{"tag":"KeyBlock","value":[{"tag":"KeyMaterial","type":"Integer","value":"hunter2"}]}"#;
+        let last = r#"{"value":[{"value":"hunter2","type":"Integer","tag":"KeyMaterial"}],"tag":"KeyBlock"}"#;
+        let short = json::decode(first).unwrap_err();
+        assert_eq!(short.path, "KeyBlock/KeyMaterial");
+        assert!(!short.message.contains("hunter2"), "{short}");
+        assert_eq!(json::decode(last).unwrap_err(), short);
+        let whole = |text: &str| json::decode(&text.replace("hunter2", "0x00000001")).unwrap();
+        assert_eq!(whole(last), whole(first));
+        // An array where no structure is, and one with something else in it.
+        for (text, path) in [
+            (r#"{"value":[],"tag":"Name","type":"TextString"}"#, "Name"),
+            (
+                r#"{"value":[{"tag":"Name"},1,{}],"tag":"BatchItem"}"#,
+                "BatchItem",
+            ),
+            (r#"{"value":[{"value":[]}],"tag":"BatchItem"}"#, "BatchItem"),
+        ] {
+            assert_eq!(json::decode(text).unwrap_err().path, path, "{text}");
+        }
+        // A second tag would say of the value what it is.
+        let twice = r#"{"tag":"BatchItem","value":[{"tag":"NameValue","type":"Integer","value":"hunter2"}],"tag":"CredentialValue"}"#;
+        let error = json::decode(twice).unwrap_err();
+        assert_eq!(error.message, "unexpected member \"tag\"");
+        // A text that is no JSON is said to be so, whatever else is wrong.
+        let error = json::decode(r#"{"tag":"NoSuchTag","value":[1,}"#).unwrap_err();
+        assert!(error.message.starts_with("invalid JSON"), "{error}");
+    }
+
     #[test]
     fn a_name_beside_a_tag_must_be_that_tags() {
         let wrong = [
@@ -898,6 +994,19 @@ mod shared {
             json::decode(r#"{"tag":"ProtocolVersionMajor","type":"Integer","value":"twelve"}"#)
                 .unwrap_err();
         assert!(error.message.contains("\"twelve\""), "{error}");
+    }
+
+    #[test]
+    fn the_shape_of_an_xml_is_looked_at_before_it_is_parsed() {
+        let began = std::time::Instant::now();
+        let numbered = |piece: &dyn Fn(usize) -> String| (0..40_000).map(piece).collect::<String>();
+        let refused = |text: &str| xml::decode(text).unwrap_err().message;
+        let deep = numbered(&|n| format!("<a xmlns:b{n}='c{n}'>"));
+        assert!(refused(&deep).contains("deeper than 64"));
+        let wide = format!("<a {}/>", numbered(&|n| format!("xmlns:b{n}='c{n}' ")));
+        assert!(refused(&wide).contains("more than 16 attributes"));
+        let took = began.elapsed();
+        assert!(took < std::time::Duration::from_secs(5), "{took:?}");
     }
 }
 

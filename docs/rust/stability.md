@@ -10,10 +10,10 @@ is what they mean for a Rust program.
 
 | | Today |
 |---|---|
-| Version | `1.4.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0 and 1.4.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
+| Version | `1.5.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
 | Changelog | [`crates/kmipkit/CHANGELOG.md`](../../crates/kmipkit/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). On `main`, between two releases, the interface can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). On `main`, between two releases, the interface can change from one commit to the next. |
 
 A program that takes the crate from crates.io has a version:
 `kmipkit = "1"` takes every later 1.x and never a 2.0, and
@@ -113,7 +113,7 @@ destructures them and what they hold is fixed:
 
 | Type | Why |
 |---|---|
-| The request and response payload structs of `kmipkit::protocol` | Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. Supporting another version is a MINOR release when the payloads stay as they are ([releases](../releases.md#what-a-version-number-says)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway. |
+| The request and response payload structs of `kmipkit::protocol` | Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](../releases.md#what-a-version-number-says)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway. |
 | `protocol::{KeyValue, AttributeReference, Enumerated<T>}` | A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways. |
 | `transport::Received`, `ttlv::Ttlv` | A tag, a type and a value: the TTLV item itself, which has no more parts. |
 | The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`) | Rows of generated tables, written as literals by the generator. |
@@ -130,7 +130,7 @@ ErrorKind::ALL`, and do not write their length in a type.
 | Feature | Default | What it adds |
 |---|---|---|
 | `tokio` | off | The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. Without it the crate has no asynchronous dependency. |
-| `profile-files` | off | Loading server profiles from files at run time (`profiles::load_file`), and the crate `saphyr-parser`. |
+| `profile-files` | off | Loading server profiles and the tables of vendors from files at run time (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`. |
 | `opentelemetry` | off | Metrics and spans of each call, `kmipkit::telemetry`, and the crate `opentelemetry`. From 1.2.0 on. |
 
 There is no other feature. The three encodings and both transports are
@@ -163,38 +163,6 @@ Nothing to change, unless a program names the type of `ErrorKind::ALL`:
 it has 15 kinds from 1.1.0 on, with `Integrity` (envelope encryption), so
 `[ErrorKind; 14]` becomes `[ErrorKind; 15]`. A `match` on `ErrorKind` or
 on `Error` already has its `_` arm: both are `#[non_exhaustive]`.
-
-### From 0.4 to 1.0
-
-Change `kmipkit = "0.4"` to `kmipkit = "1"` in `Cargo.toml` and build. What
-may stop compiling:
-
-| What changed | What to write |
-|---|---|
-| `CryptographicParameters::input_key_material` and `random`, and `ResponseHeader::server_hashed_password`, hold a `Secret<Vec<u8>>` | `.into()` where the field is assigned. The methods with those names take what they took |
-| `KeyValue::Wrapped` holds a `Secret<Vec<u8>>` | `.into()` where it is made. Where it is read, the `Secret` gives its bytes as a `&[u8]` does |
-| `ErrorKind::ALL` has 14 kinds, with `Refused` | Nothing, unless the length 13 is written somewhere |
-
-```diff
--parameters.input_key_material = Some(material);
-+parameters.input_key_material = Some(material.into());
-
--let value = KeyValue::Wrapped(wrapped);
-+let value = KeyValue::Wrapped(wrapped.into());
-```
-
-What compiles and behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers the library took are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*. The changelog lists them under *Changed*. For the batch,
-  `IdentifierCheck::Off` takes the answers by their position, as 0.4.0 did.
-- **A program that a server sends requests to** (`Client::serve`,
-  `Listener`). A batch stops at the first request that fails, unless it says
-  *Continue*, and a message with a critical *Message Extension* is refused
-  unless the handler has `on_message_extensions`.
-- **The `timeout`** bounds the whole TLS handshake, not each read and write of
-  it. If a slow network needs more, raise it.
 
 ### Any other
 

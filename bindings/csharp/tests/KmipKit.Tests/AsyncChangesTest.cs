@@ -82,7 +82,7 @@ public sealed class AsyncChangesTest
 
             // The names of a vendor are written once it is told.
             Call vendors = new Call().WithExtensionNames(ExtensionNames.ByName)
-                .WithExtension(Item.Structure(Cosmian.TagCertificateAttributes));
+                .WithExtension(Item.Structure(Cosmian.Tag.CertificateAttributes));
             Assert.DoesNotContain("CertificateAttributes", await Written(pool, vendors));
             pool.AddVendor(Vendor.Of(Cosmian.Product));
             Assert.Contains("CertificateAttributes", await Written(pool, vendors));
@@ -185,6 +185,28 @@ public sealed class AsyncChangesTest
         Assert.Equal(before, first.Events);
     }
 
+    /// <summary>
+    /// What the pool is given while a client waits is what the client has; what it is given later is not kept by the
+    /// client.
+    /// </summary>
+    [Fact]
+    public async Task AClientHasTheTraceOfWhenItWasLent()
+    {
+        await using var pool = AsyncPool.Open(TestServer.Get().Options(), 1);
+        AsyncClient one = await pool.GetAsync();
+        int seen = 0;
+        Task<AsyncClient> waiting = pool.GetAsync();
+        pool.SetTrace(_ => Interlocked.Increment(ref seen));
+        one.Dispose();
+        using AsyncClient client = await waiting;
+        var replaced = Enumerable.Range(0, 20).Select(_ => NewTrace(pool)).ToList();
+        pool.SetTrace(null);
+        await LetGo(replaced);
+        int before = seen;
+        await client.QueryAsync(new QueryRequest());
+        Assert.True(seen > before);
+    }
+
     /// <summary>Each request is judged once, whichever hook the pool had, and the replaced ones are let go.</summary>
     [Fact]
     public async Task TheHookChangesWhileRequestsRun()
@@ -282,8 +304,19 @@ public sealed class AsyncChangesTest
     }
 
     /// <summary>Answers each request as told, and counts what it is asked.</summary>
+    /// <summary>One that the library refuses to take is closed too.</summary>
+    [Fact]
+    public void ATransportThatIsRefusedIsClosed()
+    {
+        var refused = new Carried { Encoding = (Encoding)999 };
+        Assert.Throws<KmipLibraryException>(() => AsyncPool.Over(refused, KmipVersion.V2_1));
+        Assert.Equal(1, refused.Closed);
+    }
+
     private class Carried(Func<byte[], Task<byte[]>>? answer = null) : IAsyncTransport
     {
+        public Encoding Encoding { get; init; } = Encoding.Ttlv;
+
         private int _closed;
 
         internal int Closed => Volatile.Read(ref _closed);

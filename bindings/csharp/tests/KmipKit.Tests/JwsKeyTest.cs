@@ -2,7 +2,9 @@
 
 using System;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using KmipKit.Spec;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -72,6 +74,53 @@ public class JwsKeyTest
         }).GetAwaiter().GetResult().IsValid;
     }
 
+    private static string Register(Client client, uint type, Item made, uint use)
+    {
+        string identifier = client.Register(new RegisterRequest
+        {
+            ObjectType = type,
+            Object = made,
+            Attributes = new Attributes().AddMask(Tag.CryptographicUsageMask, use),
+        }).UniqueIdentifier!.Text!;
+        client.Activate(identifier).Send();
+        return identifier;
+    }
+
+    [Fact]
+    public void CommonJwtVectors()
+    {
+        using Client client = Connect();
+        int signed = 0;
+        foreach (string line in File.ReadAllLines(
+            Path.Combine(TestServer.RepositoryRoot(), "docs", "jwt", "vectors.txt")))
+        {
+            string[] words = line.Split(' ');
+            if (line.Length == 0 || line[0] == '#' || words[3] == "-")
+            {
+                continue;
+            }
+            uint kind = words[1][..2] switch
+            {
+                "RS" => CryptographicAlgorithm.Rsa,
+                "ES" => CryptographicAlgorithm.Ecdsa,
+                _ => CryptographicAlgorithm.Ed25519,
+            };
+            Item shown = Structures.PublicKey(
+                Structures.KeyBlock(KeyFormatType.X509, Cases.Unhex(words[4]), kind, 256));
+            Item kept = Structures.PrivateKey(
+                Structures.KeyBlock(KeyFormatType.Pkcs8, Cases.Unhex(words[3]), kind, 256));
+            JwsKey key = JwsKey.Read(
+                client, Register(client, ObjectType.PublicKey, shown, CryptographicUsageMask.Verify));
+            Assert.Equal((words[1], words[2]), (key.Algorithm, key.Kid));
+            string own = Register(client, ObjectType.PrivateKey, kept, CryptographicUsageMask.Sign);
+            string made = Base64UrlEncoder.Encode(key.Sign(client, own, System.Text.Encoding.ASCII.GetBytes(words[5])));
+            // ECDSA signs with a random number.
+            Assert.Equal(!words[1].StartsWith("ES", StringComparison.Ordinal), made == words[6]);
+            signed++;
+        }
+        Assert.Equal(4, signed);
+    }
+
     [Theory]
     [InlineData(CryptographicAlgorithm.Ec, 256, "ES256")]
     [InlineData(CryptographicAlgorithm.Ec, 384, "ES384")]
@@ -115,5 +164,40 @@ public class JwsKeyTest
             Assert.ThrowsAny<KmipException>(() => key.Sign(client, other.Private, "a.b"u8)).Kind);
         Assert.Throws<ArgumentNullException>(() => JwsKey.JwkSet([key, null!]));
         Assert.Equal("{\"keys\":[]}", JwsKey.JwkSet(Enumerable.Empty<JwsKey>()));
+    }
+
+    /// <summary>A server of KMIP 3.0 that names its objects by references, and takes nothing else back.</summary>
+    [Fact]
+    public async Task AReferenceTheServerGaveIsTakenBack()
+    {
+        TestServer server = TestServer.Get();
+        int port = int.Parse(server.Ask("references").Split(' ')[1], CultureInfo.InvariantCulture);
+        ClientOptions options = server.Options().WithPort(port).WithVersions(KmipVersion.V3_0);
+        Item reason = Structures.RevocationReason(RevocationReasonCode.CessationOfOperation);
+        using Pool pool = Pool.Open(options, 2);
+        using AsyncPool asynchronous = AsyncPool.Open(options, 1);
+        using Client client = pool.Get();
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
+        Id secret = pair.PrivateKeyUniqueIdentifier!;
+        Id shared = pair.PublicKeyUniqueIdentifier!;
+        Assert.Equal(IdKind.Reference, secret.Kind);
+        client.Activate(secret).Send();
+        Id key = client.CreateAesKey(256)
+            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+        client.Activate(key).Send();
+
+        JwsKey.Read(client, shared).Sign(client, secret, [1]);
+        Assert.Equal(secret, KmipECDsa.Read(pool, secret, shared).PrivateKeyId);
+        using (var envelope = new Envelope(key))
+        {
+            Assert.Equal(key, envelope.Key);
+            byte[] moved = envelope.Accept(key).Rewrap(client, envelope.Seal(client, new byte[] { 1 }, null), key);
+            Assert.Equal(new byte[] { 1 }, envelope.Open(client, moved, null));
+        }
+        Assert.Equal(ErrorKind.InvalidRequest,
+            Assert.Throws<KmipLibraryException>(() => client.Retire(Id.Placeholder(), reason).Send()).Kind);
+        Assert.Equal(key, client.Retire(key, reason).Send().UniqueIdentifier);
+        Assert.Equal(secret, (await asynchronous.Retire(secret, reason).Send()).UniqueIdentifier);
     }
 }

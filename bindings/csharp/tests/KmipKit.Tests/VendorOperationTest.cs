@@ -65,6 +65,50 @@ public sealed class VendorOperationTest
         Assert.Equal(3, transport.Sent.Count);
     }
 
+    /// <summary>ML-KEM is of KMIP 3.0.</summary>
+    [Fact]
+    public void ABatchSendsTheValuesOfALaterVersionAsGivenWhenAsked()
+    {
+        var transport = new KeepingTransport();
+        LocateRequest later = new LocateRequest().WithAttributes(
+            new Attributes().AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.MlKem768));
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        using var batch = client.Batch();
+        Assert.True(Assert.ThrowsAny<KmipException>(() => batch.Add(later)).IsNotInVersion);
+        Assert.Empty(transport.Sent);
+        batch.WithValuesAsGiven().Add(later);
+        batch.Send();
+        Assert.Single(transport.Sent);
+    }
+
+    [Fact]
+    public void ABatchIsSentOnceAndStaysAsItWasIfNothingWasSent()
+    {
+        var transport = new KeepingTransport();
+        var query = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        using var batch = client.Batch();
+        Assert.Equal(ErrorKind.InvalidRequest, Assert.ThrowsAny<KmipException>(() => batch.Send()).Kind);
+        var first = batch.Add(query);
+        var refused = Assert.ThrowsAny<KmipException>(() => batch.Add(new DeactivateRequest().WithUniqueIdentifier("any")));
+        Assert.True(refused.IsNotInVersion && refused.NothingWasSent);
+        Receipt second = batch.AddOperation(Operation.Query, []);
+        Assert.Equal((nuint)1, second.Number);
+        BatchResults results = batch.Send();
+        Assert.Equal(2, results.Count);
+        Assert.NotNull(results.Get(first));
+        Assert.NotNull(results.Payload(second));
+
+        foreach (Action again in new Action[]
+            { () => batch.Send(), () => batch.Add(query), () => batch.Ephemeral(first), () => batch.WithAnyOrder() })
+        {
+            var spent = Assert.ThrowsAny<KmipException>(again);
+            Assert.Equal(ErrorKind.InvalidRequest, spent.Kind);
+            Assert.True(spent.NothingWasSent);
+        }
+        Assert.Single(transport.Sent);
+    }
+
     [Fact]
     public void ThePayloadOfAResponseThatCannotBeRead()
     {
@@ -76,6 +120,9 @@ public sealed class VendorOperationTest
         Assert.Equal(ErrorKind.InvalidResponse, Assert.ThrowsAny<KmipException>(() => results.Get(query)).Kind);
         Assert.NotEmpty(results.Payload(query).ChildrenWith(Tag.Operation));
         Assert.True(results.Succeeded(read));
+        Assert.Equal(ErrorKind.InvalidResponse, results.Error(query)!.Kind);
+        Assert.Null(results.Error(read));
+        Assert.Throws<ArgumentException>(() => results.Error(client.Batch().Add(new DiscoverVersionsRequest())));
         Assert.Throws<ArgumentException>(() => results.Payload(read));
     }
 
@@ -115,7 +162,7 @@ public sealed class VendorOperationTest
         BatchResults results = batch.Send();
         // Those of a response are read there too.
         Assert.Equal(9, Assert.Single(results.Get(first).Extensions).IntegerValue);
-        Assert.Throws<ArgumentException>(() => batch.Extensions(first, [Field(6)]));
+        Assert.ThrowsAny<KmipException>(() => batch.Extensions(first, [Field(6)]));
 
         IReadOnlyList<Item> items = Assert.Single(transport.Messages).ChildrenWith(Tag.BatchItem);
         var fields = items.Select(item => item.Child(Tag.RequestPayload)!.ChildrenWith(0x54FFFF)
@@ -123,6 +170,83 @@ public sealed class VendorOperationTest
         Assert.Equal<int[]>([[], [1, 2, 3], [4]], fields);
         Assert.Equal([Tag.Comment, 0x54FFFFu], items[2].Child(Tag.RequestPayload)!.Children.Select(each => each.Tag));
         Assert.NotNull(items[2].Child(Tag.Ephemeral));
+    }
+
+    [Fact]
+    public async Task APayloadOfTheProgramForAnOperationOfKmip()
+    {
+        var server = TestServer.Get();
+        using var client = Client.Connect(server.Options());
+        using var pool = AsyncPool.Open(server.Options(), 1);
+        Assert.NotEmpty(client.SendOperation(Operation.DiscoverVersions, []).ChildrenWith(Tag.ProtocolVersion));
+        Item later = await pool.SendOperationAsync(Operation.DiscoverVersions, []);
+        Assert.NotEmpty(later.ChildrenWith(Tag.ProtocolVersion));
+        using var batch = client.Batch();
+        OperationReceipt asked = batch.AddOperation(Operation.DiscoverVersions, []);
+        // One the version of the connection does not have.
+        Assert.True(Assert.ThrowsAny<KmipException>(() => batch.AddOperation(Operation.Deactivate, [])).IsNotInVersion);
+        Assert.NotEmpty(batch.Send().Payload(asked).ChildrenWith(Tag.ProtocolVersion));
+    }
+
+    [Fact]
+    public async Task ThePayloadOfEveryAnswerWhenAsked()
+    {
+        using var pool = AsyncPool.Open(TestServer.Get().Options(), 1);
+        using var keeping = pool.Batch().WithKeepPayloads(true);
+        var asked = keeping.Add(new DiscoverVersionsRequest());
+        BatchResults results = await keeping.SendAsync();
+        // Sent or disposed of, it does not change.
+        Assert.ThrowsAny<KmipException>(() => keeping.WithKeepPayloads(false));
+        keeping.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => keeping.WithKeepPayloads(true));
+        Assert.Equal(
+            results.Get(asked).ProtocolVersions!.Count,
+            results.Payload(asked).ChildrenWith(Tag.ProtocolVersion).Count);
+        using var batch = pool.Batch();
+        var unasked = batch.Add(new DiscoverVersionsRequest());
+        BatchResults read = await batch.SendAsync();
+        Assert.Contains("WithKeepPayloads", Assert.Throws<ArgumentException>(() => read.Payload(unasked)).Message);
+    }
+
+    [Fact]
+    public async Task AMessageAlreadyEncoded()
+    {
+        byte[] query = Item.Structure(
+            Tag.RequestMessage,
+            [
+                Item.Structure(
+                    Tag.RequestHeader,
+                    [
+                        Item.Structure(
+                            Tag.ProtocolVersion,
+                            [Item.Integer(Tag.ProtocolVersionMajor, 2), Item.Integer(Tag.ProtocolVersionMinor, 1)]),
+                        Item.Integer(Tag.BatchCount, 1),
+                    ]),
+                Item.Structure(
+                    Tag.BatchItem,
+                    [Item.Enumeration(Tag.Operation, Operation.Query), Item.Structure(Tag.RequestPayload, [])]),
+            ]).Encode(Encoding.Ttlv);
+        var server = TestServer.Get();
+        using var client = Client.Connect(server.Options());
+        using var pool = AsyncPool.Open(server.Options(), 1);
+        Call call = new Call().WithExchangeTimeout(TimeSpan.FromSeconds(30));
+        byte[][] answers = [client.Exchange(query), client.Exchange(query, call), await pool.ExchangeAsync(query)];
+        Assert.All(answers, answer => Assert.Equal(Tag.ResponseMessage, Item.Decode(Encoding.Ttlv, answer).Tag));
+        Assert.Throws<ArgumentNullException>(() => client.Exchange(null!));
+        Assert.Equal(
+            ErrorKind.InvalidRequest,
+            Assert.ThrowsAny<KmipException>(
+                () => client.Exchange(query, new Call().WithClientCorrelationValue("order-1"))).Kind);
+        client.SetRequestHook(_ => Verdict.Refuse("nothing leaves"));
+        Assert.Equal(ErrorKind.Refused, Assert.ThrowsAny<KmipException>(() => client.Exchange(query)).Kind);
+
+        // As it is, without the credentials of the connection.
+        var transport = new KeepingTransport();
+        using var bare = Client.Over(transport, KmipVersion.V2_1);
+        bare.AddCredential(
+            new Types.CredentialUsernameAndPassword { Username = "eva", Password = "hunter2" }.ToItem());
+        bare.Exchange(query);
+        Assert.Equal(query, Assert.Single(transport.Messages).Encode(Encoding.Ttlv));
     }
 
     [Fact]
@@ -137,7 +261,7 @@ public sealed class VendorOperationTest
             Assert.Equal("hello", answer.Child(Tag.Comment)!.TextValue);
             Assert.Equal(
                 ErrorKind.InvalidRequest,
-                Assert.ThrowsAny<KmipException>(() => client.SendOperation(Operation.Get, [])).Kind);
+                Assert.ThrowsAny<KmipException>(() => client.SendOperation(0x7FFFFFFF, [])).Kind);
             // What is missing is refused, and what is empty is sent.
             Assert.Throws<ArgumentNullException>(() => client.SendOperation(VendorOperation, null!));
             Assert.Equal(

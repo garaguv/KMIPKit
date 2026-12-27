@@ -41,8 +41,8 @@ public sealed class CentralOptions(string folder)
     public string? KeyFile { get; init; }
 
     /// <summary>
-    /// The certificate, and the chain after it, in memory (PEM), with <see cref="KeyPem"/>. From 1.4.0 on, with
-    /// kmipkit_agility_c 1.3.0 or later, as the five settings after it.
+    /// The certificate, and the chain after it, in memory (PEM), with <see cref="KeyPem"/>. From 1.4.0 on, as the five
+    /// settings after it.
     /// </summary>
     public byte[]? CertificatePem { get; init; }
 
@@ -97,15 +97,13 @@ public sealed class CentralOptions(string folder)
     /// <summary>
     /// How long a whole message may take on a connection, from its first byte to its last, however its bytes are
     /// spread; 120 seconds by default. Past it the connection is closed, so that whoever sends a byte now and then
-    /// cannot hold it. From 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, which would ignore it,
-    /// <see cref="CentralServer.Start"/> throws <see cref="NotSupportedException"/>. Negative, no bound beyond
-    /// <see cref="Timeout"/> (from 1.4.0 on).
+    /// cannot hold it. From 1.2.0 on. Negative, no bound beyond <see cref="Timeout"/> (from 1.4.0 on).
     /// </summary>
     public TimeSpan? MessageTimeout { get; init; }
 
     /// <summary>
     /// How long to wait for each read and write on a connection, and so for the next request of a program; 30 seconds by
-    /// default. Negative, for ever. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later, as the three settings after it.
+    /// default. Negative, for ever. From 1.4.0 on, as the three settings after it.
     /// </summary>
     public TimeSpan? Timeout { get; init; }
 
@@ -174,26 +172,11 @@ public sealed unsafe class CentralServer : NativeObject
     public static CentralServer Start(CentralOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        if (options.MessageTimeout is not null || options.MinimumTlsVersion is not null
-            || options.CipherList is not null || options.CipherSuites is not null)
-        {
-            AgilityNative.RequireCentralSettings();
-        }
         long message = Given.Limit(options.MessageTimeout);
         long timeout = Given.Limit(options.Timeout);
         long accept = Given.Limit(options.AcceptTimeout);
         nuint size = Count(options.MaxMessageSize);
         nuint depth = Count(options.MaxDepth);
-        if (message < 0 || timeout != 0 || accept != 0 || size != 0 || depth != 0)
-        {
-            // It came with them: an older library would pass over them.
-            AgilityNative.RequireFrom130("kmip_agility_status_has_trouble");
-        }
-        if (options.CertificatePem is not null || options.KeyPem is not null || options.Pkcs12 is not null
-            || options.Pkcs12Password is not null || options.KeyPassphrase is not null || options.CaPem is not null)
-        {
-            AgilityNative.RequireCentralInMemory();
-        }
         using var arena = new MarshalArena();
         using var holds = new Holds();
         KmipAgilityCentralOptions made = default;
@@ -248,11 +231,10 @@ public sealed unsafe class CentralServer : NativeObject
     }
 
     /// <summary>
-    /// The policies it gives, by name, the deprecated ones too. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// The policies it gives, by name, the deprecated ones too. From 1.4.0 on.
     /// </summary>
     public IReadOnlyList<PublishedPolicy> Policies()
     {
-        AgilityNative.RequireFrom130("kmip_agility_central_policies");
         AgilityException.Check(
             AgilityNative.kmip_agility_central_policies(Handle, out nint names, out nint identifiers, out nint error), error);
         IReadOnlyList<string> named = AgilityNative.Strings(names);
@@ -272,20 +254,18 @@ public sealed unsafe class CentralServer : NativeObject
 
     /// <summary>
     /// What it knows of each connection, those open and the last 256 that ended, in the order they were accepted: from
-    /// where each program connects, whether it listens, and the version of each policy it was sent. From 1.4.0 on, with
-    /// kmipkit_agility_c 1.3.0 or later.
+    /// where each program connects, whether it listens, and the version of each policy it was sent. From 1.4.0 on.
     /// </summary>
     public IReadOnlyList<ClientReport> Clients()
     {
-        AgilityNative.RequireFrom130("kmip_agility_central_clients");
         AgilityException.Check(AgilityNative.kmip_agility_central_clients(Handle, out nint json, out nint error), error);
         return Json.Read(AgilityNative.Owned(json), ClientReport.All);
     }
 
     /// <summary>
     /// Asks the programs that listen, and whose Common Name matches <paramref name="cn"/>, whether the KMSs they registered
-    /// (<see cref="Store.CheckWith"/>) can make the keys of <paramref name="policy"/>. No program applies it. It returns
-    /// one answer for each program, in the order of the names.
+    /// (<see cref="Store.CheckWith(string, ServerConnection)"/>) can make the keys of <paramref name="policy"/>. No program
+    /// applies it. It returns one answer for each program, in the order of the names.
     /// </summary>
     /// <param name="policy">The text of a policy, which need not be published nor signed.</param>
     /// <param name="cn">The Common Names, where <c>*</c> stands for any text.</param>

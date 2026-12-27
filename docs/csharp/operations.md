@@ -168,6 +168,8 @@ The client answers these ([how](server-requests.md)).
 | Taking an object out of use whatever its state | `client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless compromised), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object)) |
 | Any request, with a `Call` (asynchronous indicator, vendor fields, per-request settings) | `client.Send(request, call)` / `pool.SendAsync(request, call)` ([a call](requests.md#more-than-the-fields-a-call)) |
 | A response the library does not decode into a typed response | `client.SendRaw(request)` or `SendRaw(request, call)`, and `pool.SendRawAsync(...)` ([requests](requests.md#payloads-the-library-does-not-read)) |
+| A payload you write yourself, for an operation of KMIP or of a vendor | `client.SendOperation(number, fields)`, `pool.SendOperationAsync(...)` ([requests](requests.md#a-payload-you-write-yourself)) |
+| A whole message already encoded | `client.Exchange(message)`, `pool.ExchangeAsync(...)` ([requests](requests.md#a-message-already-encoded)) |
 | A check or preview without sending | `client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |
 | The key of a managed object as bytes | `client.KeyBytes(managedObject)` ([keys](keys.md#importing-and-exporting-keys)) |
 | An identifier inside an item, typed for the connection's version | `client.UniqueIdentifier(tag, text)` ([items](requests.md#items-any-structure-of-kmip)) |

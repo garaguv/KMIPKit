@@ -11,6 +11,27 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- What TLS offers and accepts can be set: `minimum_tls_version`, `maximum_tls_version`,
+  `cipher_list`, `cipher_suites`, `groups`, `signature_algorithms`, and `crl_file`, the revocation
+  lists of the server's certificate; with their `KMIP_` variables too. A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
+- The connection can have a PKCS#12 archive (`pkcs12`, `pkcs12_password`), the path of HTTPS (`https_path`),
+  more time limits (`connect_timeout`, `exchange_timeout`), `connection = "per-request"` and the *Device*
+  credential (`device_serial_number`, `device_password`, `device_identifier`, `network_identifier`,
+  `machine_identifier`, `media_identifier`); with their `KMIP_` variables, and `KMIP_TIMEOUT` for `timeout`.
+- A wrong setting of TLS is said before connecting, by its name: a file of `ca` or `crl_file` that
+  is not what it has to be, or a name in a list that OpenSSL does not have.
+
+### Changed
+
+- Breaking: `port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 ## [1.3.1] - 2026-12-27
 
 ### Fixed
@@ -47,6 +68,7 @@ The first release.
   file per platform with the C library and OpenSSL inside: Linux (x86-64
   and arm64, Alpine too), macOS (both) and Windows (x86-64).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.3.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/terraform-v1.3.0

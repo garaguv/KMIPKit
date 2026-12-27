@@ -27,7 +27,7 @@ use openssl::x509::{X509, X509NameEntryRef, X509NameRef, X509Req};
 use crate::inventory::locate;
 use crate::migration::{Half, Ready, add_name, is_aside, link, links, names_of};
 use crate::rotation::{
-    AnyClient, Failed, date, names_in, now, public_key, search_all, state, today, unread,
+    AnyClient, Failed, date, linked, names_in, now, public_key, search_all, state, today, unread,
 };
 use crate::{InventoryOptions, KeyError, RotationProblem, RotationProblemKind};
 
@@ -375,10 +375,10 @@ impl Read {
             (Some(state), Some(value)) => Some(format!("{state}; {value}")),
             (state, value) => state.or_else(|| value.clone()),
         };
-        self.entry.public_key = public_key(&read.attributes);
-        self.entry.replaced_by = links(read, LinkType::ReplacementObjectLink)
-            .pop()
-            .map(Identifier::Id);
+        let id = &self.entry.unique_identifier;
+        let replaced_by = links(read, LinkType::ReplacementObjectLink).pop();
+        self.entry.replaced_by = replaced_by.map(|to| linked(to, id));
+        self.entry.public_key = public_key(id, &read.attributes);
     }
 
     /// Reads its attributes again.
@@ -877,7 +877,7 @@ async fn made_before(
         // One revoked since is not gone on with, as when it is found by name.
         let mut made = Vec::new();
         for one in links(&read, LinkType::CertificateLink) {
-            let its = Identifier::Id(one.clone());
+            let its = linked(one.clone(), public);
             let wanted = [Tag::ObjectType, Tag::State].map(Into::into);
             match client.attributes(&its, wanted).await {
                 Err(why) if why.lost() => return Err(why.into()),
@@ -897,7 +897,7 @@ async fn made_before(
                     made.join(", ")
                 )));
             }
-            return Ok(Some(Identifier::Id(one)));
+            return Ok(Some(linked(one, public)));
         }
     }
     let Some(waiting) = waiting(old) else {

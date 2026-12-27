@@ -206,6 +206,20 @@ jobs:
           cargo test -p kmipkit --features opentelemetry,tokio --locked
       - name: Test crypto-agility with the asynchronous client
         run: cargo test -p kmipkit-agility --features tokio --locked
+      # The verification of a server, against the test server: what it says of
+      # its settings, and every suite but kmip. Of kmip, the algorithms: what that
+      # server does not have it refuses, which is no failure; a wrong result is.
+      - name: Run the verifier against the test server
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --locked -p kmipkit-verify -p kmipkit-test-server -p kmipkit-cli -p kmipkit-probe \
+            -p kmipkit-pkcs11
+          verifications/check-options.sh target/debug/kmipkit-verify
+          verifications/check-settings.sh target/debug/kmipkit-test-server target/debug/kmipkit-verify
+          SUITES=agility,data,signing,transfer,client,vendor,security,tools \
+            verifications/check-suites.sh target/debug/kmipkit-test-server target/debug/kmipkit-verify
+          crates/kmipkit-test-server/verify.sh target/debug/kmipkit-test-server \
+            target/debug/kmipkit-verify --suite kmip:algorithms
       # What each call uses of the stack of its caller, in the build a
       # release has (docs/evaluating/stack.md); the debug one is above.
       - name: Measure the stack
@@ -256,6 +270,12 @@ jobs:
       - name: Check the options of the verifier
         if: runner.os != 'Windows'
         run: verifications/check-options.sh verifications/c/kmipkit-verify-c
+      - name: Run the verifier against the test server
+        if: runner.os == 'Linux'
+        run: |
+          cargo build -p kmipkit-test-server --locked
+          verifications/check-settings.sh target/debug/kmipkit-test-server verifications/c/kmipkit-verify-c
+          verifications/check-suites.sh target/debug/kmipkit-test-server verifications/c/kmipkit-verify-c
       # What `make install` leaves is what a program is built against.
       - name: Install the library and build a program with pkg-config
         if: runner.os != 'Windows'

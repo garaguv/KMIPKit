@@ -32,11 +32,10 @@ import (
 // public key before it is given.
 //
 // It takes a client of its pool for each call, so many goroutines use one at
-// once, and there is nothing to close but the pool. From 1.3.0 on; with a
-// kmipkit_c older than that, ReadSigningKey fails.
+// once, and there is nothing to close but the pool. From 1.3.0 on.
 type SigningKey struct {
 	pool       *Pool
-	privateKey string
+	privateKey ID
 	public     crypto.PublicKey
 	handle     *C.kmip_signing_key
 	// self is what ReadSigningKey made, which frees handle: a copy, and a view
@@ -65,14 +64,7 @@ func (k *SigningKey) WithContext(ctx context.Context) *SigningKey {
 //
 // What is not a public key, and what is not RSA of 2048 bits or more, P-256,
 // P-384, P-521 or Ed25519 fail with StatusConfiguration.
-func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, error) {
-	if C.kmipkit_go_signing_key_present() == 0 {
-		return nil, &Error{
-			Kind:           StatusConfiguration,
-			Message:        libraryPrefix + "the C library has no signing keys: it is older than kmipkit_c 1.3.0",
-			NothingWasSent: true,
-		}
-	}
+func ReadSigningKey(pool *Pool, privateKey, publicKey ID) (*SigningKey, error) {
 	if pool == nil {
 		return nil, argumentError("no pool")
 	}
@@ -85,12 +77,12 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 	err = client.with(func(c *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		private, public := a.cText(privateKey), a.cText(publicKey)
+		private, public := a.idPointer(privateKey), a.idPointer(publicKey)
 		if a.err != nil {
 			return a.err
 		}
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_signing_key_read(c, private, public, &read, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_signing_key_read(c, private, public, &read, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		return nil
@@ -100,9 +92,9 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 	}
 	k := &SigningKey{pool: original(pool.self, pool), privateKey: privateKey, handle: read}
 	k.self = k
-	runtime.AddCleanup(k, func(handle *C.kmip_signing_key) { C.kmipkit_go_signing_key_free(handle) }, read)
+	runtime.AddCleanup(k, func(handle *C.kmip_signing_key) { C.kmip_signing_key_free(handle) }, read)
 	var length C.size_t
-	der := C.kmipkit_go_signing_key_public_key(read, &length)
+	der := C.kmip_signing_key_public_key(read, &length)
 	if k.public, err = x509.ParsePKIXPublicKey(C.GoBytes(unsafe.Pointer(der), C.int(length))); err != nil {
 		return nil, signingRefused("crypto/x509 does not read the public key: " + err.Error())
 	}
@@ -111,7 +103,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 
 // PrivateKeyID is the Unique Identifier of the private key, as ReadSigningKey
 // was given it.
-func (k *SigningKey) PrivateKeyID() string { return k.privateKey }
+func (k *SigningKey) PrivateKeyID() ID { return k.privateKey }
 
 // Public is the public key: an *rsa.PublicKey, an *ecdsa.PublicKey or an
 // ed25519.PublicKey.
@@ -180,7 +172,7 @@ func (k *SigningKey) sign(data []byte, opts crypto.SignerOpts, digested bool) ([
 			}
 			out := newBuffer()
 			var failure *C.kmip_error
-			if status := C.kmipkit_go_signing_key_sign(k.handle, c, C.uint32_t(hash), C.uint32_t(padding),
+			if status := C.kmip_signing_key_sign(k.handle, c, C.uint32_t(hash), C.uint32_t(padding),
 				C.bool(digested && known), input, length, &out, &failure); status != C.KMIP_STATUS_OK {
 				return newError(status, failure)
 			}
@@ -232,9 +224,6 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	if !known || !knownMask {
 		return nil, signingRefused("RSA-OAEP with another hash than SHA-1, SHA-256, SHA-384 and SHA-512")
 	}
-	if d.key.privateKey == "" {
-		return nil, signingRefused("the private key has an empty identifier")
-	}
 	parameters := &CryptographicParameters{
 		PaddingMethod:                 PaddingMethodOAEP,
 		HashingAlgorithm:              hash,
@@ -245,7 +234,7 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	var plain []byte
 	err := d.key.with(func(client *Client) error {
 		answer, err := client.Decrypt(nil, &DecryptRequest{
-			UniqueIdentifier:        TextID(d.key.privateKey),
+			UniqueIdentifier:        d.key.privateKey,
 			CryptographicParameters: parameters.Item(),
 			Data:                    DataBytes(nonNil(ciphertext)), // nil would send no Data.
 		})

@@ -313,6 +313,8 @@ fn the_server_encrypts_and_decrypts() {
 
     let gcm = || CryptographicParameters {
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+        tag_length: Some(16),
+        random_iv: Some(true),
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         ..CryptographicParameters::default()
     };
@@ -435,7 +437,7 @@ fn cosmian_takes_and_gives_its_own_items() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs a KMIP server: see docs/interop.md"]
 async fn the_asynchronous_client_does_the_same() {
-    let pool = builder().pool_async(3);
+    let pool = builder().pool_async(3).await.unwrap();
     let mut client = pool.get().await.expect("the server accepts the connection");
     println!("connected, speaking KMIP {}", client.version());
 
@@ -477,6 +479,8 @@ async fn the_asynchronous_client_does_the_same() {
         tasks.push(tokio::spawn(async move {
             let gcm = || CryptographicParameters {
                 block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+                tag_length: Some(16),
+                random_iv: Some(true),
                 cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
                 ..CryptographicParameters::default()
             };

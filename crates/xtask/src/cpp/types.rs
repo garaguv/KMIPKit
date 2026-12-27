@@ -25,19 +25,6 @@ fn type_fields<'a>(each: &'a Type, names: &Names) -> Result<Vec<TypeField<'a>>, 
             Kind::Item => whole("Item", field.is_required()),
             Kind::Items => crossing("Vec<Ttlv>", None, names)?,
             Kind::Text if field.is_secret() => secret_text(field.is_required()),
-            // As that class has them: empty is absent.
-            Kind::Bytes if owner == BY_HAND && field.is_secret() => plain(
-                "Secret",
-                "arena.secret({v})",
-                "detail::get_secret({c})",
-                WIPED,
-            ),
-            Kind::Bytes if owner == BY_HAND => plain(
-                "std::vector<std::uint8_t>",
-                "arena.bytes({v})",
-                "detail::get_bytes({c})",
-                None,
-            ),
             _ => crossing(&field.rust_type, field.tag.as_deref(), names)?,
         };
         Ok(TypeField { field, crossing })
@@ -145,33 +132,57 @@ pub(super) fn header(types: &[Type], names: &Names) -> Result<String, String> {
          using kmipkit::{BY_HAND};\n"
     );
     for each in ffi::in_order(types) {
-        let name = &each.payload.name;
-        if name == BY_HAND {
-            continue;
+        if each.payload.name != BY_HAND && each.payload.name != ALONE {
+            structure(&mut out, each, names)?;
         }
-        out.push('\n');
-        doc_comment(&mut out, "", &each.payload.docs);
-        let _ = writeln!(out, "struct {name} {{");
-        for TypeField { field, crossing } in &type_fields(each, names)? {
-            let mut docs = field.docs.clone();
-            docs.extend(crossing.note.clone());
-            doc_comment(&mut out, "    ", &docs);
-            let _ = writeln!(out, "    {} {}{{}};", crossing.cpp_type, name_of(field));
-        }
-        let _ = writeln!(
-            out,
-            "\n    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or\n    \
-             /// `InvalidRequestError` if the fields cannot go together.\n    \
-             [[nodiscard]] Item to_item() const;\n    \
-             /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another\n    \
-             /// structure, lacks a required field or has one this one has no place for.\n    \
-             [[nodiscard]] static {name} from_item(const Item& item);\n    \
-             /// Overwrites its secrets with zeros.\n    \
-             void wipe() noexcept;\n}};"
-        );
     }
     out.push_str("\n} // namespace kmipkit::types\n");
     Ok(out)
+}
+
+/// The structure in a header of its own: `CallOptions` and `ResponseInfo`, which the other
+/// structures come after, hold it.
+const ALONE: &str = "MessageExtension";
+
+pub(super) fn alone(types: &[Type], names: &Names) -> Result<String, String> {
+    let mut out = format!(
+        "{NOTICE}\n\n\
+         #pragma once\n\n\
+         #include <string>\n\
+         #include <vector>\n\n\
+         #include \"kmipkit/item.hpp\"\n\n\
+         namespace kmipkit::types {{\n"
+    );
+    for each in types.iter().filter(|each| each.payload.name == ALONE) {
+        structure(&mut out, each, names)?;
+    }
+    out.push_str("\n} // namespace kmipkit::types\n");
+    Ok(out)
+}
+
+fn structure(out: &mut String, each: &Type, names: &Names) -> Result<(), String> {
+    let name = &each.payload.name;
+    out.push('\n');
+    doc_comment(out, "", &each.payload.docs);
+    let _ = writeln!(out, "struct {name} {{");
+    for TypeField { field, crossing } in &type_fields(each, names)? {
+        let mut docs = field.docs.clone();
+        docs.extend(crossing.note.clone());
+        doc_comment(out, "    ", &docs);
+        let _ = writeln!(out, "    {} {}{{}};", crossing.cpp_type, name_of(field));
+    }
+    let _ = writeln!(
+        out,
+        "\n    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or\n    \
+         /// `InvalidRequestError` if the fields cannot go together.\n    \
+         [[nodiscard]] Item to_item() const;\n    \
+         /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another\n    \
+         /// structure, lacks a required field or has one this one has no place for.\n    \
+         [[nodiscard]] static {name} from_item(const Item& item);\n    \
+         /// Overwrites its secrets with zeros.\n    \
+         void wipe() noexcept;\n}};"
+    );
+    Ok(())
 }
 
 /// A member with the name C has, which C++ can have too.
@@ -184,8 +195,7 @@ pub(super) fn source(types: &[Type], names: &Names) -> Result<String, String> {
         "{NOTICE}\n\n\
          #include \"kmipkit/generated/types.hpp\"\n\
          #include \"detail/arena.hpp\"\n\
-         #include \"detail/convert.hpp\"\n\
-         #include \"detail/look_up.hpp\"\n\n\
+         #include \"detail/convert.hpp\"\n\n\
          #include \"kmipkit.h\"\n\n\
          namespace kmipkit::detail {{\n\
          namespace {{\n\n"
@@ -243,7 +253,7 @@ pub(super) fn source(types: &[Type], names: &Names) -> Result<String, String> {
 }
 
 /// The members of a type. The `to_item` of the one written by hand uses the
-/// function C has for it, which a library older than 1.4.0 has too.
+/// function C has for it.
 fn members(out: &mut String, each: &Type, fields: &[TypeField<'_>]) {
     let name = &each.payload.name;
     let number = format!("KMIP_TYPE_{}", each.snake.to_uppercase());
@@ -320,7 +330,7 @@ Item type_to_item(std::uint32_t type, const T& value) {
     const auto* c = to_c(value, arena);
     kmip_item* made = nullptr;
     kmip_error* error = nullptr;
-    check(KMIPKIT_C(kmip_type_to_item)(type, c, &made, &error), &error);
+    check(kmip_type_to_item(type, c, &made, &error), &error);
     return owned_item(made, "the item");
 }
 
@@ -332,12 +342,11 @@ auto type_from_item(std::uint32_t type, const Item& item) {
         C c{};
         ~Filled() { release(type, &c); }
     };
-    const auto read = KMIPKIT_C(kmip_type_from_item);
     const ItemPtr given = to_c_item(item);
-    Filled filled{type, KMIPKIT_C(kmip_type_free)};
+    Filled filled{type, kmip_type_free};
     filled.c.size = sizeof(C);
     kmip_error* error = nullptr;
-    check(read(type, given.get(), &filled.c, &error), &error);
+    check(kmip_type_from_item(type, given.get(), &filled.c, &error), &error);
     return from_c(filled.c);
 }
 "#;

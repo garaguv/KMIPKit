@@ -28,14 +28,19 @@ constexpr int kMessages = 10;
 void work(const Pool& pool, const std::string& key, int worker) {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+    parameters.tag_length = 16; // in bytes: GCM needs it
+    parameters.random_iv = true; // the server makes the IV
     parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
     for (int message = 0; message < kMessages; ++message) {
-        // Waits here if the three connections are in use. The connection goes back to the pool when
-        // `client` goes.
-        auto client = pool.get();
         const std::string data =
             "message " + std::to_string(message) + " of worker " + std::to_string(worker);
-        (void)client.encrypt(key, examples::bytes(data)).cryptographic_parameters(parameters).send();
+        EncryptRequest request{};
+        request.unique_identifier = Id::of(key);
+        request.cryptographic_parameters = parameters.to_item();
+        request.data = OperationData::of(examples::bytes(data));
+        // The pool takes a connection for one request and has it back at the end: get() is for
+        // several in a row. Waits here if the three connections are in use.
+        (void)pool.send(request);
     }
 }
 

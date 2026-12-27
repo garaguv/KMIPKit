@@ -137,10 +137,14 @@ typedef struct crypto_parameters {
 kmip_item *kit_parameters(session *s, const crypto_parameters *parameters);
 /* The same, owned by nobody: to put inside another structure. */
 kmip_item *make_parameters(const crypto_parameters *parameters);
-/* Cryptographic parameters for a block cipher mode (`padding` 0: none). */
+/* Cryptographic parameters for a block cipher mode (`padding` 0: none). GCM
+ * has its Tag Length, which KMIP 2.1 (4.16) says SHALL be provided. */
 kmip_item *kit_mode(session *s, uint32_t algorithm, uint32_t mode, uint32_t padding);
 /* Cryptographic parameters naming an algorithm, a padding and a hash (0:
- * not given). */
+ * not given). The paddings with a mask, OAEP and PSS, name its hash too, the
+ * same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out, whatever the
+ * other is. PSS has its Salt Length too, that of the digest: one left out is
+ * the block size. */
 kmip_item *kit_padded(session *s, uint32_t algorithm, uint32_t padding, uint32_t hash);
 /* The attributes for registering a key: Cryptographic Algorithm,
  * Cryptographic Length and Cryptographic Usage Mask. Kept by the session. */
@@ -203,6 +207,13 @@ bool kit_get_bytes(session *s, const char *id, kmip_bytes *bytes);
 bool kit_get_bytes_of(session *s, const char *id, uint32_t object_type, kmip_bytes *bytes);
 /* Get in a format (0: the server's choice): the key block. */
 bool kit_get_block(session *s, const char *id, uint32_t format, const kmip_item **block);
+/* The SubjectPublicKeyInfo of a public key, by whatever name this server
+ * gives it: a check that tries something else does not fail for a format.
+ *
+ * It is the format X.509 of KMIP, whose PKCS#8 is of private keys only. A
+ * server that refuses it is asked as Cosmian KMS calls it, and then for the
+ * key as it gives it when nobody says a format. */
+bool kit_public_key_info(session *s, const char *id, kmip_bytes *der);
 
 /* The key (or secret) of an object as bytes, if its key material is a byte
  * string that is not wrapped; false, recording nothing, if it is not. */

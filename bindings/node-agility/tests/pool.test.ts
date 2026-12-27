@@ -7,8 +7,10 @@ import { after, before, test } from 'node:test';
 import type { Item, Options, Verdict } from 'kmipkit';
 import {
   AsyncPool,
+  BlockCipherMode,
   CancelledError,
   Client,
+  cryptographicParameters,
   Refused,
   State,
   StateError,
@@ -27,6 +29,7 @@ import {
   Policy,
   renewCertificate,
   SignatureState,
+  Mode,
 } from '../src/index.ts';
 import { closing, connected, failed, make, Operation, options, Server } from './helpers.ts';
 
@@ -63,6 +66,14 @@ const pooled = async (more: Partial<Options>, size = 2): Promise<AsyncPool> =>
   closing(await AsyncPool.connect(options(server, more), size));
 
 const asked = (message: Item): number => message.find(Tag.OPERATION)!.getEnumeration()!;
+
+const GCM = {
+  cryptographicParameters: cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16,
+    randomIv: true,
+  }),
+};
 
 test('the tasks of a key give the same, and no thread of the addon waits', async (t) => {
   const { guard, client } = await connected(server, POLICY);
@@ -101,14 +112,14 @@ test('a migration, an encryption and two signatures', async () => {
   const old = await make(guard, client, 'dek', 'node-pool-old');
   guard.setPolicy(Policy.fromYaml(POLICY));
   const pool = await pooled({ port, requestHook: guard.hook });
-  const kept = encryptedOf(await pool.encrypt(old, DATA));
+  const kept = encryptedOf(await pool.encrypt(old, DATA, GCM));
 
   const migrated = await guard.migrate(pool, 'dek', 'node-pool-old');
   assert.deepEqual([migrated?.problems, migrated?.replaced.uniqueIdentifier], [[], old]);
   assert.equal(await guard.migrate(pool, 'dek', 'node-pool-old'), null);
 
   // Several requests in one message.
-  const moved = await guard.reencrypt(pool, 'dek', 'node-pool-old', kept);
+  const moved = await guard.reencrypt(pool, 'dek', 'node-pool-old', kept, GCM);
   assert.equal(moved?.uniqueIdentifier, migrated?.created.uniqueIdentifier);
   const { data, ivCounterNonce, authenticatedEncryptionTag } = moved!;
   const more = { ivCounterNonce, authenticatedEncryptionTag };
@@ -120,7 +131,7 @@ test('a migration, an encryption and two signatures', async () => {
   ] as const) {
     const pair = await guard.createKey(pool, recipe, name);
     await pool.activate(pair.uniqueIdentifier);
-    await pool.activate(pair.publicKey);
+    await pool.activate(pair.publicKey!);
   }
   const signed = await guard.signDual(
     pool,
@@ -311,9 +322,9 @@ for (const over of ['client', 'pool'] as const) {
   });
 }
 
-test('a signal does not wait for the answer of what only reads', async () => {
+test('common_agility_cancelled_check_ends_its_request', async () => {
   const policy = Policy.fromYaml(POLICY);
-  const guard = new Guard(policy);
+  const guard = new Guard(policy, Mode.ENFORCE);
   const why = new Error('the program stops');
   for (const task of [
     (pool: AsyncPool, signal: AbortSignal) => guard.key(pool, 'node-pool', { signal }),

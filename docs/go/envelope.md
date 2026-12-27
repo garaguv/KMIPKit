@@ -8,16 +8,11 @@ in [the format](../envelope/format.md). This page is the Go of it.
 
 It is synchronous only: it takes no `context.Context`, and a call cannot
 be cancelled. The example is
-[`envelope`](../../bindings/go/examples/envelope/main.go). Its functions
-are not linked as the others are (weak references on Unix, looked up in
-`kmipkit_c.dll` on Windows): with an older `kmipkit_c` the program still
-loads, and what that library lacks fails with `StatusConfiguration`:
-`NewEnvelope` before 1.1.0, `RewrapFiles` before 1.2.0, and
-`ReuseDataKeyBytes`, `ClearDataKeys` and the blind index before 1.3.0.
+[`envelope`](../../bindings/go/examples/envelope/main.go).
 
 ## Sealing and opening bytes
 
-`kmipkit.NewEnvelope(key)` makes an envelope for the KMS key (its *Unique
+`kmipkit.NewEnvelope(id)` makes an envelope for the KMS key (its *Unique
 Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*).
 `Seal` seals bytes with one *Encrypt* of the client, bound to a
 *context*: bytes of yours, not stored, that must be the same to open.
@@ -27,7 +22,7 @@ on) is whether it is closed.
 
 ```go
 func sealIBAN(client *kmipkit.Client, key string, iban []byte) ([]byte, error) {
-	envelope, err := kmipkit.NewEnvelope(key)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 	if err != nil {
 		return nil, err
 	}
@@ -92,6 +87,7 @@ Each waits for the calls running.
 | `Accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `AcceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `SetSegmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
+| `SetSuite(number)` | How it encrypts what it seals, 1 or 2 ([the two suites](../envelope.md#the-two-suites)). It reads both. From 1.5.0 on, in the C library too. | 1. |
 | `ReuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `time.Duration`. | Off. |
 | `ReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `CacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `time.Duration`. | Off. |
@@ -103,7 +99,8 @@ error of kind `StatusInvalidArgument`: here it is not "for ever", as in
 
 The numbers of the table are constants: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` and `EnvelopeMaxSegmentSize` (the default size
 of a segment and its two ends), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`.
-`envelope.Key()` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
+`envelope.Key()` is the identifier of the KMS key it seals with,
+an `ID`. All are from 1.4.0 on.
 
 `Seal` seals `nil` as empty data, as any empty slice: look at the error of what
 read the data before sealing it.
@@ -117,7 +114,7 @@ else these settings cost, and how to choose the numbers, is in
 
 ```go
 func busyEnvelope(key string) (*kmipkit.Envelope, error) {
-	envelope, err := kmipkit.NewEnvelope(key)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +158,9 @@ func sealReport(client *kmipkit.Client, envelope *kmipkit.Envelope, in io.Reader
 `SealFile` and `OpenFile` take two paths. The target is written to a new
 file beside it and renamed only at the end; when opening, that file can
 be read only by its owner (on Unix), and a failure removes it and leaves
-the target as it was.
+the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ```go
 func openReport(client *kmipkit.Client, envelope *kmipkit.Envelope) error {
@@ -179,15 +178,15 @@ source). The old key must be one the envelope accepts.
 
 ```go
 func rotate(client *kmipkit.Client, sealed []byte, oldKey, newKey string) ([]byte, error) {
-	rotated, err := kmipkit.NewEnvelope(newKey)
+	rotated, err := kmipkit.NewEnvelope(kmipkit.TextID(newKey))
 	if err != nil {
 		return nil, err
 	}
 	defer rotated.Close()
-	if err := rotated.Accept(oldKey); err != nil {
+	if err := rotated.Accept(kmipkit.TextID(oldKey)); err != nil {
 		return nil, err
 	}
-	return rotated.Rewrap(client, sealed, newKey)
+	return rotated.Rewrap(client, sealed, kmipkit.TextID(newKey))
 }
 ```
 
@@ -204,12 +203,12 @@ What the file keeps, and what to check before you destroy the old key:
 
 ```go
 func rotateFiles(client *kmipkit.Client, files []string, oldKey, newKey string) error {
-	rotated, err := kmipkit.NewEnvelope(newKey)
+	rotated, err := kmipkit.NewEnvelope(kmipkit.TextID(newKey))
 	if err != nil {
 		return err
 	}
 	defer rotated.Close()
-	if err := rotated.Accept(oldKey); err != nil {
+	if err := rotated.Accept(kmipkit.TextID(oldKey)); err != nil {
 		return err
 	}
 	report, err := rotated.RewrapFiles(client, files)

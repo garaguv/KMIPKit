@@ -16,7 +16,7 @@ use super::file::Address;
 use crate::memory::{Mechanism, Output, Parameter, Rv};
 use crate::module::{Module, append};
 use crate::operation::{Job, Operation};
-use crate::process::OPENSSL;
+use crate::process::{Inside, OPENSSL};
 use crate::token::{self, Object};
 
 /// What a key is for OpenSSL.
@@ -47,10 +47,10 @@ pub enum Setting<'a> {
 
 /// The module of the provider, made when it is first used, and again in a child
 /// of the process.
-fn module() -> Rv<&'static Module> {
-    OPENSSL.current().or_else(|_| match OPENSSL.initialize() {
+fn module(inside: &Inside) -> Rv<&Module> {
+    (inside.module(&OPENSSL)).or_else(|_| match OPENSSL.initialize() {
         // Another thread was first.
-        Ok(()) | Err(CKR_CRYPTOKI_ALREADY_INITIALIZED) => OPENSSL.current(),
+        Ok(()) | Err(CKR_CRYPTOKI_ALREADY_INITIALIZED) => inside.module(&OPENSSL),
         Err(why) => Err(why),
     })
 }
@@ -70,8 +70,9 @@ pub struct Key {
 impl Key {
     /// Finds the key. The error is for whoever wrote the file.
     pub fn open(address: &Address) -> Result<Key, String> {
-        let module =
-            module().map_err(|_| "the configuration that KMIP_CONFIG names cannot be used")?;
+        let inside = Inside::enter();
+        let module = module(&inside)
+            .map_err(|_| "the configuration that KMIP_CONFIG names cannot be used")?;
         let slot = match &address.token {
             None => 0,
             Some(name) => (module.tokens.iter().position(|token| token.name == *name))
@@ -178,7 +179,8 @@ impl Key {
             ),
         };
         let signed = || {
-            let module = module()?;
+            let inside = Inside::enter();
+            let module = module(&inside)?;
             let token = module.token(self.slot as CK_SLOT_ID)?;
             let mechanism = Mechanism { kind, parameter };
             let operation = Operation::new(Job::Sign, mechanism, self.object.clone())?;

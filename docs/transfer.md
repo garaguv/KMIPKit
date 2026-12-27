@@ -126,8 +126,13 @@ with the identifiers of what was begun and what was ended, and no key. On Unix o
 If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and
 does not search by it, it depends on what it answers:
 
-- Other objects: every object of the target is read once in each run, a request for each, to find the marks.
+- Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each,
+  to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give
+  that one alone.
 - None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does.
+
+An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there
+are: any of them may be what an earlier run moved, so without the journal an object may be moved again.
 
 What was cut goes last in the next run. It may then end as "the target does not say whether it did", if nothing
 else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says.
@@ -189,9 +194,9 @@ answered in [its report](interop/README.md).
 
 | Server | As the source | As the target |
 |---|---|---|
-| Cosmian KMS 5.30.0 (KMIP 2.x) | Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](interop/cosmian-kms-5.30.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used | Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there, and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so |
+| Cosmian KMS 5.30.0 (KMIP 2.x) | Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](interop/cosmian-kms-5.31.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used | Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there ([D34](interop/cosmian-kms-5.31.0.md#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)), and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so |
 | Utimaco ESKM 8.54.9 | Works, wrapped, for symmetric keys, RSA and EC pairs, secrets and certificates, in every state. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way. A key that is not *Extractable* does not leave | **Use `--register-only`**: its *Import* gives another identifier, and what it makes of an *Active* key can never be revoked nor destroyed. Works, with the new state, names and links, and it finds an object by its *Alternative Name*. It unwraps a key that is registered wrapped, and `--check-use` says that it is the same. What it does not keep: the *Initial Date*, the *Compromise Date*, the *Revocation Reason* of a *Deactivated* key and what was left of *Usage Limits*. It refuses the *Name* of another of its objects, as KMIP says, and *Object Group*. A *Deactivated* key arrives as *Deactivated* over KMIP 2.1 and 3.0, though in 3.0 it refuses the operation *Deactivate* |
-| PQCToday KMIP 0.17.0 (KMIP 3.0) | *Export* works. What it wraps with AES is not the key: only in clear. Its own private keys do not leave it | *Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name* |
+| PQCToday KMIP 0.17.0 (KMIP 3.0) | *Export* works. What it wraps with AES is always in TTLV, and not the *No Encoding* that a transfer asks for: only in clear. Its own private keys do not leave it | *Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name* |
 
 For another server, or another version, run [the verifications](../verifications/README.md#moving-keys-from-another-server)
 against a test one: they say what it does of what a transfer needs.
@@ -212,6 +217,7 @@ some thousands of objects take.
 | A *Sensitive* key without a wrapping key | Give a wrapping key: KMIP lets it leave wrapped |
 | An *Opaque Object* without `--allow-clear-material` | KMIP cannot wrap it. Allow it for those alone, with `--only` |
 | **A target without *Import*, with a wrapping key**: the keys stay wrapped there | See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key |
+| **A server of KMIP 3.0 that takes back only a *Reference*** | The journal, the report and `--only` keep each identifier as a text, and the transfer sends it as an *Identifier*: such a server does not find the object, and nothing is moved. Use KMIP 2.1 with it, if it speaks it |
 | Objects your user cannot see | They are not listed, so the report cannot name them. Run it as a user who sees all |
 | A source that does not list all of its objects: it says that it has more, or gives the same page again | What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only` |
 | More than 1,048,576 objects in a server: the list is taken for one that does not end | Name those to move with `--only` |

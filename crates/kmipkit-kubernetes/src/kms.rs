@@ -4,8 +4,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+use std::time::Duration;
 
-use kmipkit::client::UnreadableAttributes;
+use kmipkit::client::{Connection, UnreadableAttributes};
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
@@ -14,15 +15,15 @@ use kmipkit::protocol::attributes::{
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{self, KeyBlock, ManagedObject};
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, ObjectType,
+    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, ObjectType, QueryFunction,
     RecommendedCurve, ResultReason, RevocationReasonCode, SecretDataType, State, Tag,
 };
 use kmipkit::transport::Encoding;
-use kmipkit::transport::tls::TlsConfig;
+use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::vendors::{self, Product};
 use kmipkit::{Client, Error, Secret, Version, profiles};
 
-use crate::api::{KmipConnectionSpec, KmipObjectSpec, Transport};
+use crate::api::{Kept, KmipConnectionSpec, KmipObjectSpec, Transport};
 
 /// Why something is not as it was declared: a condition of a resource, or
 /// the error of a volume.
@@ -52,8 +53,17 @@ impl fmt::Display for Failure {
 
 /// An error of the library or of the server: `KmipTls`, `KmipServer`... after
 /// its kind. Its text never quotes a secret (docs/secrets.md).
+/// `AuthenticationFailed`, if the server does not take who the client is: without
+/// the words of the server, which may repeat what it was given.
 impl From<Error> for Failure {
     fn from(error: Error) -> Failure {
+        if refused_with(&error, ResultReason::AuthenticationNotSuccessful) {
+            return Failure::new(
+                "AuthenticationFailed",
+                "the server refused who the client is: look at the certificate, and at the user name, \
+                 the password or the device, of the Secret of the connection",
+            );
+        }
         let mut message = error.to_string();
         if let Some(detail) = error.detail() {
             message = format!("{message} ({detail})");
@@ -62,16 +72,23 @@ impl From<Error> for Failure {
     }
 }
 
+/// Whether the server refused a request, and for this reason.
+fn refused_with(error: &Error, why: ResultReason) -> bool {
+    matches!(error, Error::Server { reason: Some(reason), .. } if *reason == why)
+}
+
 /// Who the client is: what the Secret of a connection has.
 pub struct Credentials {
     identity: Option<(Vec<u8>, Secret<Vec<u8>>)>,
     ca: Option<Vec<u8>>,
+    crl: Option<Vec<u8>>,
     user: Option<(String, Option<Secret<String>>)>,
+    device: Option<Credential>,
 }
 
 impl Credentials {
-    /// Takes `tls.crt`, `tls.key`, `ca.crt`, `username` and `password` out of
-    /// the contents of a Secret, and erases the rest.
+    /// Takes `tls.crt`, `tls.key`, `ca.crt`, `ca.crl`, `username`, `password` and the
+    /// fields of the device out of the contents of a Secret, and erases the rest.
     pub fn new(data: BTreeMap<String, Vec<u8>>) -> Result<Credentials, Failure> {
         let mut data: BTreeMap<String, Secret<Vec<u8>>> = data
             .into_iter()
@@ -85,9 +102,40 @@ impl Credentials {
                 )
             })
         };
+        let mut any = false;
+        let fields = [
+            "device-serial-number",
+            "device-identifier",
+            "network-identifier",
+            "machine-identifier",
+            "media-identifier",
+        ];
+        let mut device = [const { None }; 5];
+        for (field, key) in device.iter_mut().zip(fields) {
+            *field = data.get(key).map(|value| text(key, value)).transpose()?;
+            any |= field.is_some();
+        }
+        let password = data.get("device-password");
+        if password.is_some() && !any {
+            return Err(Failure::new(
+                "InvalidSecret",
+                "the Secret of the connection has device-password and not device-serial-number or another field of the device",
+            ));
+        }
+        let [serial, identifier, network, machine, media] = device;
+        let device = any.then_some(Credential::Device {
+            device_serial_number: serial,
+            password: password
+                .map(|value| text("device-password", value).map(Secret::new))
+                .transpose()?,
+            device_identifier: identifier,
+            network_identifier: network,
+            machine_identifier: machine,
+            media_identifier: media,
+        });
         let identity = match (data.remove("tls.crt"), data.remove("tls.key")) {
             (Some(certificate), Some(key)) => Some((certificate.to_vec(), key)),
-            (None, None) if data.contains_key("username") => None,
+            (None, None) if data.contains_key("username") || any => None,
             _ => {
                 return Err(Failure::new(
                     "InvalidSecret",
@@ -113,7 +161,9 @@ impl Credentials {
         Ok(Credentials {
             identity,
             ca: data.get("ca.crt").map(|ca| ca.to_vec()),
+            crl: data.get("ca.crl").map(|crl| crl.to_vec()),
             user,
+            device,
         })
     }
 }
@@ -170,8 +220,25 @@ fn invalid(message: impl Into<String>) -> Failure {
     Failure::new("InvalidSpec", message)
 }
 
-/// Connects as `spec` says.
-pub fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failure> {
+fn tls_version(name: &str, text: Option<&str>) -> Result<Option<TlsVersion>, Failure> {
+    match text {
+        None => Ok(None),
+        Some("1.2") => Ok(Some(TlsVersion::Tls12)),
+        Some("1.3") => Ok(Some(TlsVersion::Tls13)),
+        Some(other) => Err(invalid(format!("{name} {other:?}: 1.2 or 1.3"))),
+    }
+}
+
+/// Runs `work` with a client connected as `spec` says, and closes it.
+pub fn with<T>(
+    spec: &KmipConnectionSpec,
+    who: Credentials,
+    work: impl FnOnce(&mut Client) -> Result<T, Failure>,
+) -> Result<T, Failure> {
+    work(&mut connect(spec, who)?)
+}
+
+fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failure> {
     let ca = spec
         .ca
         .as_ref()
@@ -188,15 +255,57 @@ pub fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Fa
     if let Some(name) = &spec.server_name {
         tls = tls.server_name(name);
     }
+    if let Some(version) = tls_version("minimumTlsVersion", spec.minimum_tls_version.as_deref())? {
+        tls = tls.minimum_version(version);
+    }
+    if let Some(version) = tls_version("maximumTlsVersion", spec.maximum_tls_version.as_deref())? {
+        tls = tls.maximum_version(version);
+    }
+    if let Some(list) = &spec.cipher_list {
+        tls = tls.cipher_list(list);
+    }
+    if let Some(suites) = &spec.cipher_suites {
+        tls = tls.cipher_suites(suites);
+    }
+    if let Some(groups) = &spec.groups {
+        tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = &spec.signature_algorithms {
+        tls = tls.signature_algorithms(algorithms);
+    }
+    if let Some(lists) = spec.crl.clone().map(String::into_bytes).or(who.crl) {
+        tls = tls.crl_pem(lists);
+    }
     let mut builder = Client::builder(&spec.host).tls(tls);
     builder = match spec.transport {
-        Transport::TtlvTls => builder.port(5696),
-        Transport::TtlvHttps => builder.https().port(9998),
-        Transport::JsonHttps => builder.https().port(9998).encoding(Encoding::Json),
-        Transport::XmlHttps => builder.https().port(9998).encoding(Encoding::Xml),
+        Transport::TtlvTls => builder,
+        Transport::TtlvHttps => builder.https(),
+        Transport::JsonHttps => builder.https().encoding(Encoding::Json),
+        Transport::XmlHttps => builder.https().encoding(Encoding::Xml),
     };
     if let Some(port) = spec.port {
         builder = builder.port(port);
+    }
+    if let Some(path) = &spec.https_path {
+        if spec.transport == Transport::TtlvTls {
+            return Err(invalid(
+                "httpsPath: the transport is not ttlv-https, json-https or xml-https",
+            ));
+        }
+        builder = builder.https_path(path);
+    }
+    let seconds = |of: u32| Some(Duration::from_secs(of.into()));
+    if let Some(limit) = spec.timeout_seconds {
+        builder = builder.timeout(seconds(limit));
+    }
+    if let Some(limit) = spec.connect_timeout_seconds {
+        builder = builder.connect_timeout(seconds(limit));
+    }
+    if let Some(limit) = spec.exchange_timeout_seconds {
+        builder = builder.exchange_timeout(seconds(limit));
+    }
+    if spec.connection == Kept::PerRequest {
+        builder = builder.connection(Connection::PerRequest);
     }
     if let Some(text) = &spec.kmip_version {
         let version = Version::ALL
@@ -217,7 +326,33 @@ pub fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Fa
     if let Some((username, password)) = who.user {
         builder = builder.credential(Credential::UsernameAndPassword { username, password });
     }
+    if let Some(device) = who.device {
+        builder = builder.credential(device);
+    }
     Ok(builder.connect()?)
+}
+
+/// Asks a *Query* of the server, and gives the KMIP version and what there is to
+/// say of the answer. A connection that opened does not say that the server takes
+/// the credential, nor does *Discover Versions*, which some answer to anybody.
+pub fn check(client: &mut Client) -> Result<(Version, &'static str), Failure> {
+    let answer = client.query([QueryFunction::QueryOperations]).send();
+    Ok((client.version(), note(answer.map(drop))?))
+}
+
+/// What to say of the answer to a *Query*. A server that does not have it, or
+/// denies it to this client, has taken who the client is.
+fn note(answer: Result<(), Error>) -> Result<&'static str, Failure> {
+    match answer {
+        Ok(()) => Ok(""),
+        Err(error) if refused_with(&error, ResultReason::PermissionDenied) => {
+            Ok("; it does not let this client ask it what it does (Query: Permission Denied)")
+        }
+        Err(error) if refused_with(&error, ResultReason::OperationNotSupported) => {
+            Ok("; it cannot be asked what it does (Query: Operation Not Supported)")
+        }
+        Err(error) => Err(error.into()),
+    }
 }
 
 /// What the server says of an object. What it does not say is `None`.
@@ -742,8 +877,7 @@ fn not_retired(error: Error, version: Version) -> Failure {
     // Standard: KMIP 3.0, 6.1.14, has Permission Denied among the errors of
     //           Deactivate; who may do it is for the server to say.
     // Tested:   a_destroy_refused_over_kmip_3_0; docs/interop.md.
-    let denied = matches!(&error, Error::Server { reason: Some(reason), .. }
-        if *reason == ResultReason::PermissionDenied);
+    let denied = refused_with(&error, ResultReason::PermissionDenied);
     let mut failure = Failure::from(error);
     if denied && version == Version::V3_0 {
         failure.message += ". The connection speaks KMIP 3.0, and some servers let nobody do \
@@ -853,6 +987,8 @@ pub fn fetch(
 
 #[cfg(test)]
 mod tests {
+    use kmipkit::spec::ResultStatus;
+
     use super::*;
 
     /// What is made of the pages of `size` of a server that says it has `located`,
@@ -894,6 +1030,26 @@ mod tests {
         let twice = ["a", "a", "b", "b"];
         let both = Ok(vec!["a".to_string(), "b".to_string()]);
         assert_eq!(paged(&twice, 9, Some(4), true), both);
+    }
+
+    #[test]
+    fn what_the_answer_to_a_query_says() {
+        let refused = |reason: ResultReason| {
+            note(Err(Error::Server {
+                status: ResultStatus::OperationFailed.into(),
+                reason: Some(reason.into()),
+                message: Some("not with hunter2".into()),
+                sent: None,
+            }))
+        };
+        assert_eq!(note(Ok(())), Ok(""));
+        let without = refused(ResultReason::OperationNotSupported).unwrap();
+        assert!(without.contains("Not Supported"), "{without}");
+        let failure = refused(ResultReason::AuthenticationNotSuccessful).unwrap_err();
+        assert_eq!(failure.reason, "AuthenticationFailed");
+        assert!(!failure.message.contains("hunter2"), "{failure}");
+        let failure = refused(ResultReason::GeneralFailure).unwrap_err();
+        assert_eq!(failure.reason, "KmipServer");
     }
 
     #[test]

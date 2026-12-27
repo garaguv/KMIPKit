@@ -9,7 +9,7 @@ needs only the C++20 standard library and `kmipkit_c`.
 ```cpp
 #include <kmipkit/kmipkit.hpp>
 
-kmipkit::Secret encrypt_with_new_key(
+kmipkit::EncryptResponse encrypt_with_new_key(
     const kmipkit::ClientOptions& options,
     std::span<const std::uint8_t> data)
 {
@@ -21,7 +21,12 @@ kmipkit::Secret encrypt_with_new_key(
         .send()
         .unique_identifier;
     client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
-    return client.encrypt(key, data).send().data.value();
+    CryptographicParameters gcm{};
+    gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
+    gcm.tag_length = 16;  // in bytes: GCM needs it
+    gcm.random_iv = true; // the server makes the IV
+    // The ciphertext, and the IV and the tag that decrypting it needs.
+    return client.encrypt(key, data).cryptographic_parameters(gcm).send();
 }
 ```
 
@@ -36,7 +41,7 @@ kmipkit::Secret encrypt_with_new_key(
 | **Systems** | Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
 | **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](cpp/envelope.md) and the check of a signature, which run in the program. Not a KMIP server. |
-| **State** | Version 1.4.0 (the first stable release was 1.0.0), tagged [`cpp-v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
+| **State** | Version 1.5.0 (the first stable release was 1.0.0), tagged [`cpp-v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -51,10 +56,10 @@ and checks it against the release's checksums, when it is not installed.
 On Linux x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.4.0/kmipkit-cpp-1.4.0.tar.gz
-tar -xzf kmipkit-cpp-1.4.0.tar.gz
-cmake -S kmipkit-cpp-1.4.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
-cmake --build build --parallel
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/kmipkit-cpp-1.5.0.tar.gz
+tar -xzf kmipkit-cpp-1.5.0.tar.gz
+cmake -S kmipkit-cpp-1.5.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
+cmake --build build --parallel 4
 cmake --install build --prefix "$HOME/.local"
 ```
 
@@ -64,7 +69,15 @@ Without the option, the library is found installed, or named with
 Other platforms, and building from a clone, are in
 [installing and building](cpp/install.md).
 
-Then consume it in your own `CMakeLists.txt`:
+`cmake --install` does not install the C library. Copy the one it downloaded
+next to the binding, where the package looks for it:
+
+```bash
+cp build/_kmipkit/kmipkit_c-1.5.0-linux-x86_64/lib/libkmipkit_c.so* "$HOME/.local/lib/"
+```
+
+Then consume it in your own `CMakeLists.txt`, configured with
+`-DCMAKE_PREFIX_PATH="$HOME/.local"`:
 
 ```cmake
 find_package(kmipkit-cpp CONFIG REQUIRED)
@@ -252,10 +265,10 @@ auto created2 = client.create(req);
   `kmipkit::Secret` (zeroed on destruction); every request and response also
   exposes `.wipe() noexcept`.
 - **Errors** throw `kmipkit::Error` (subclass of `std::runtime_error`), with
-  a typed subclass for every `ErrorKind` (`ServerError`, `PendingError`,
-  `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`,
-  `InvalidRequestError`, `InvalidResponseError`, `RefusedError`, `IntegrityError`, ...) and
-  `LibraryError` for those of the binding itself
+  two families: `ServerError`, the server answered and refused, and
+  `LibraryError`, every other. Under them there is a class for each
+  `ErrorKind` (`PendingError`, `ConfigurationError`, `ConnectionError`,
+  `TlsError`, `TimeoutError`, `InvalidRequestError`, ...)
   ([errors](cpp/errors.md)).
 - **Protocol constants** live in `kmipkit::spec` (`spec::Tag`, `spec::ObjectType`,
   `spec::CryptographicUsageMask`, ...). Bitmasks support `|`, `&`, `^`, `~`,

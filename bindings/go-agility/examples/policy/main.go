@@ -37,7 +37,7 @@ func example(ctx context.Context, client *kmipkit.Client, guard *agility.Guard) 
 		return nil
 	}
 	if err == nil {
-		common.Retire(ctx, client, made.UniqueIdentifier.Text)
+		common.Retire(ctx, client, made.UniqueIdentifier)
 		return fmt.Errorf("the policy did not refuse a DES key")
 	}
 	return err

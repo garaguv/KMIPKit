@@ -39,13 +39,19 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    are those the shortcuts build (NewAESKeyRequest is what
 	//    client.CreateAESKey sends). The second names no object but the ID
 	//    Placeholder: it acts on the one the first made.
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256,
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
 		kmipkit.WithName(common.UniqueName("batch")),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
-	get := batch.Add(kmipkit.NewGetRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &fetched)
+	if err != nil {
+		return err
+	}
+	get, err := batch.Add(kmipkit.NewGetRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &fetched)
+	if err != nil {
+		return err
+	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		return err
@@ -73,10 +79,16 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    message could not be exchanged; a request the server refuses is
 	//    an error of that request alone. By default the server stops at
 	//    the first failure; Continue asks it to go on.
-	batch = kmipkit.NewBatch()
+	batch = client.NewBatch()
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
-	destroy := batch.Add(kmipkit.NewDestroyRequest(key), nil)
-	getAgain := batch.Add(kmipkit.NewGetRequest(key), nil)
+	destroy, err := batch.Add(kmipkit.NewDestroyRequest(key), nil)
+	if err != nil {
+		return err
+	}
+	getAgain, err := batch.Add(kmipkit.NewGetRequest(key), nil)
+	if err != nil {
+		return err
+	}
 	results, err = client.SendBatch(ctx, batch)
 	if err != nil {
 		common.Retire(ctx, client, key.Text)
@@ -117,19 +129,22 @@ Against the test server of the repository, with the variables of
 ```text
 one message created fake-1 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1 is destroyed")
 ```
 
-- **`kmipkit.NewBatch()`** makes an empty batch: Go values only, read when
-  it is sent. It can be sent again, through any client, and is for one
-  goroutine at a time.
+- **`client.NewBatch()`** makes an empty batch, for one goroutine at a time, sent
+  once ([below](#a-batch-is-sent-once)). An `AsyncPool` has it too. If the client
+  is closed, using the batch says it (`ErrClosed`).
 - **`batch.Add(request, response)`** adds a request with the response it is
   to fill (`nil` when only success matters, as for the *Destroy* above), and
-  returns a `Receipt`, the place of the request in this batch: with the results
-  of another one it gives those of the request in the same place, and that is
-  not detected. The request is one a [shortcut](shortcuts.md)
+  returns a `Receipt`, which is of this batch: any other refuses it. The request
+  is read here: what you change in it afterwards is not sent, and a `[]byte` of
+  it can be erased at once. One that the KMIP version of the connection does not
+  have, or that cannot be written, is an error here, and the batch keeps the
+  others. The request is one a [shortcut](shortcuts.md)
   builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's
-  `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation.
+  `client.create_aes_key(256).into_request()`) or one written whole. The response
+  must be of the request's operation.
   `batch.Len()` is how many it has; printing a batch names its operations
   and nothing of what they hold.
 - **`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** is the
@@ -137,36 +152,26 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   one. The server keeps it; the client never sees the identifier in
   between. Other values of `UniqueIdentifier` name other objects the
   server remembers, and `kmipkit.IndexID(n)` is the nth identifier of the
-  batch.
+  batch, counting from 0; a negative number counts back.
 - **Data, too.** `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` in place of
   `DataBytes` is the output of an earlier *Encrypt* of the batch, and
-  `kmipkit.DataIndex(n)` the data of the request at position `n`. The
+  `kmipkit.DataIndex(n)` the nth data the batch produced, counting from 0 (a
+  request that gives no data does not count); a negative number counts back. The
   shortcuts take data as bytes: set `Data` on the request one built
   ([how](shortcuts.md#a-field-no-shortcut-covers)).
-- **`client.SendBatch(ctx, batch)`** sends it and waits, as any request.
-  A request the connection's KMIP version does not have is refused before
-  anything is sent: `SendBatch` returns the error.
+- **`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch
+  is of that client.
 
-### A batch sent again, a request used again
+### A batch is sent once
 
-Sending a batch again repeats every request it has, also those that worked (a
-second key, a second destruction): for more requests, make another batch. And since a request is read when the batch is
-sent, not when it is added, each `Add` needs a request of its own:
+Sending a batch again would repeat every request it has, also those that worked
+(a second key, a second destruction). So after it is sent, adding to it and sending
+it again are an error of kind `StatusInvalidRequest`, and another has to be made. If
+the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with
+no request, a request hook that refused, a server that cannot be reached), or is that
+of a context that had ended, the batch stays as it was, and can be sent again.
 
-```go
-func threeKeys(batch *kmipkit.Batch) {
-	// Wrong: one request, added three times. The three keys get the three names.
-	//
-	//	request := kmipkit.NewAESKeyRequest(256)
-	//	for _, name := range []string{"a", "b", "c"} {
-	//		request.Attributes.AddName(name)
-	//		batch.Add(request, nil)
-	//	}
-	for _, name := range []string{"a", "b", "c"} {
-		batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName(name)), nil)
-	}
-}
-```
+A batch with no request fails with `StatusInvalidRequest`, and nothing is sent.
 
 ### Each request has its own outcome
 
@@ -176,11 +181,12 @@ error is what `results.Err(receipt)` returns for that request, the same
 `*Error` it would have been alone.
 
 **`results.Payload(receipt)`** is the payload of an answer that could not be
-read, as an `Item` with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). For a request the server refused it returns
-its error; for a response that was read, an error of kind
-`StatusInvalidArgument`: to see the payload of that request, send it alone with
-`client.SendRaw` (from 1.4.0 on).
+read, as an item with every field the server sent, and of the answer to a
+request of `AddOperation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). For a request the server
+refused it returns its error. For a response that was read it is an error of
+kind `StatusInvalidArgument`, unless the batch said `KeepPayloads` before it was
+sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 
 | `results.Err(receipt)` | Meaning |
 |---|---|
@@ -210,8 +216,8 @@ server to undo those already performed, where it can.
   [`CallOptions`](settings.md#a-batch) how the message is written and its
   response read, before what the connection and its profile say. A batch
   that says nothing is written as the connection says (an example
-  [below](#a-batchs-own-settings)). It has no `ValuesAsGiven`: a request
-  that needs it is sent alone.
+  [below](#a-batchs-own-settings)). `batch.ValuesAsGiven`, from 1.5.0 on, is
+  for the requests added after it is set.
 - **Vendor fields** are given to one request:
   `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the
   fields of that request, and of no other. Called again, it adds. From 1.4.0
@@ -243,13 +249,15 @@ A batch is one message, and says how that message is written with the same
 fields `CallOptions` has ([settings](settings.md#a-batch)):
 
 ```go
-func batchWithMasksAsNumbers(requests ...kmipkit.Request) *kmipkit.Batch {
-	batch := kmipkit.NewBatch()
+func batchWithMasksAsNumbers(client *kmipkit.Client, requests ...kmipkit.Request) (*kmipkit.Batch, error) {
+	batch := client.NewBatch()
 	batch.MaskNames = kmipkit.MaskNamesNumber // for this message only
 	for _, request := range requests {
-		batch.Add(request, nil)
+		if _, err := batch.Add(request, nil); err != nil {
+			return nil, err
+		}
 	}
-	return batch
+	return batch, nil
 }
 ```
 
@@ -272,16 +280,23 @@ it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a
 new algorithm, without the plaintext ever reaching the program:
 
 ```go
-func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID, stored *kmipkit.EncryptResponse) (*kmipkit.EncryptResponse, error) {
-	batch := kmipkit.NewBatch()
+func reencryptOnce(ctx context.Context, client *kmipkit.Client, gcm *kmipkit.Item, oldKey, newKey kmipkit.ID, stored *kmipkit.EncryptResponse) (*kmipkit.EncryptResponse, error) {
+	batch := client.NewBatch()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
-	decrypt := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data,
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data, kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(stored.IVCounterNonce), kmipkit.WithTag(stored.AuthenticatedEncryptionTag)), &decrypted)
-	encrypt := batch.Add(&kmipkit.EncryptRequest{
-		UniqueIdentifier: newKey,
-		Data:             kmipkit.DataOutputOf(kmipkit.DataDecrypt), // what the Decrypt produced
+	if err != nil {
+		return nil, err
+	}
+	encrypt, err := batch.Add(&kmipkit.EncryptRequest{
+		UniqueIdentifier:        newKey,
+		CryptographicParameters: gcm,
+		Data:                    kmipkit.DataOutputOf(kmipkit.DataDecrypt), // what the Decrypt produced
 	}, &encrypted)
+	if err != nil {
+		return nil, err
+	}
 	if err := batch.Ephemeral(decrypt); err != nil { // its output stays on the server
 		return nil, err
 	}
@@ -297,8 +312,10 @@ func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey k
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
-returned (AES-GCM, the usual default, has both), and the new ciphertext is
-kept with its own: without them neither opens.
+returned (AES-GCM has both), and the new ciphertext is
+kept with its own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.Ephemeral(receipt)`** marks a request already added; a receipt
   the batch does not have is an error of the kind `StatusInvalidArgument`.
@@ -310,7 +327,7 @@ kept with its own: without them neither opens.
   *Ephemeral* returns the plaintext anyway, one that does not keep outputs
   may refuse the *Encrypt*, and one may encrypt something else, as Cosmian
   KMS 5.30.0 does
-  ([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
+  ([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
   Try it once against each server with a test key before relying on it. The
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
@@ -359,7 +376,7 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 		polled, err := client.Poll(ctx, &kmipkit.PollRequest{
 			AsynchronousCorrelationValue: pending.CorrelationValue})
 		if err == nil {
-			return &created, polled.Into(&created)
+			return &created, polled.Into(&created, client.Version())
 		}
 		if !errors.Is(err, kmipkit.StatusPending) {
 			return nil, err
@@ -375,7 +392,7 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 | `AsynchronousIndicatorMandatory` | must perform it asynchronously. |
 
 With the correlation value: `client.Poll` asks for the result, which
-`PollResponse.Into` reads as the response of the operation (from 1.4.0 on),
+`PollResponse.Into` reads as the response of the operation,
 `client.Cancel` asks the server to stop, and, from KMIP 2.1,
 `client.Process` asks it to start without waiting and
 `client.QueryAsynchronousRequests` lists what is pending.

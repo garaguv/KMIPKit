@@ -11,6 +11,71 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
+  `--cipher-list`, `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the
+  revocation lists of the server's certificate; with their `KMIP_` variables and in the
+  configuration file (docs/cli.md). A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
+- `kmipkit config check` says the version, the cipher suite and the group TLS agreed on; `tls`
+  with `--json`.
+- The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
+  `pkcs12-password-file`), the path of HTTPS (`https-path`), the time limits (`timeout`,
+  `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the
+  *Device* credential (`device-serial-number`, `device-password-file`, `device-identifier`,
+  `network-identifier`, `machine-identifier`, `media-identifier`): as flags, as `KMIP_` variables
+  and in the configuration file. `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`
+  have the secrets themselves (docs/cli.md).
+- `kmipkit fips-state`: whether OpenSSL's FIPS module is in use by the command line, and which
+  ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `kmipkit encrypt --suite 2`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
+
+### Changed
+
+- `timeout` of the configuration file, which was for the PKCS#11 module alone, is of the command line
+  too: in a file that both read, what was written for the module now bounds the command line.
+- A wrong setting of TLS is said before connecting, by the name it was given with: `--ca`,
+  `KMIP_CRL_FILE`, or that of the configuration file. A wrong file was said without its option (docs/cli.md).
+- Breaking: over HTTPS the port is 5696 if it is not said, as over TLS. It was 9998: for
+  Cosmian KMS write `--port 9998`, `KMIP_PORT=9998` or `port: 9998`.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- The policies for CNSA 2.0, NIST SP 800-57 and PCI DSS of the archives (`policies/`) say what they
+  were checked against on 2026-12-26, and have the next serial: 2 that for CNSA 2.0, and 3 the other
+  two. **They refuse and report the same as in 1.4.0.** That for CNSA 2.0 now rests on two drafts of
+  the NSA, and says that the edition of the NSA's FAQ, given before as 2.2, was not confirmed
+  (docs/agility/packs/cnsa-2.0.md).
+
+### Fixed
+
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
+- In JSON and XML, the program also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. What is written does not change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- `kmipkit decrypt` with an OpenSSL that cannot decrypt says so. It said that the data had been
+  changed.
+- When `encrypt`, `decrypt` or `rewrap-all` replaced a file and only writing the rename to the disk
+  fails (Unix), the error says that the file was replaced. It said that it cannot be written.
+- If OpenSSL fails to make a SHA-256 that tells one policy from another, the `policy` commands say
+  so. The failure was ignored, and a new version could pass for the old one.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -148,7 +213,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.2.0

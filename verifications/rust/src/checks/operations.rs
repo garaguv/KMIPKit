@@ -5,7 +5,7 @@
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{
     AlternativeName, ApplicationSpecificInformation, Attribute, CryptographicParameters, Link,
-    Name, RevocationReason, UsageLimits,
+    Name, RevocationReason, UsageLimits, VendorAttribute,
 };
 use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
@@ -17,20 +17,23 @@ use kmipkit::protocol::operations::{
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     AdjustmentType, AlternativeNameType, BlockCipherMode, CertificateRequestType, CertificateType,
-    CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, EXTENSION_TAGS, EndpointRole,
-    Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType, PaddingMethod,
-    PutFunction, QueryFunction, RevocationReasonCode, SplitKeyMethod, State, Tag, UsageLimitsUnit,
+    CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, EndpointRole, Enumeration,
+    HashingAlgorithm, InteropFunction, LinkType, ObjectType, PaddingMethod, PutFunction,
+    QueryFunction, RevocationReasonCode, SplitKeyMethod, State, Tag, UsageLimitsUnit,
     ValidityIndicator,
 };
-use kmipkit::ttlv::{TagId, Ttlv, Value};
+use kmipkit::ttlv::Value;
+use kmipkit::vendors::cosmian;
+use kmipkit::{Client, Error};
 use openssl::nid::Nid;
 use openssl::pkey::{HasPublic, PKeyRef};
 use openssl::x509::{X509, X509Req};
 
 use super::objects::public_of;
-use crate::harness::{Area, Checked, Fail, Outcome, Reach, Session, ensure};
+use crate::harness::{Area, Checked, Fail, Outcome, Reach, Session, Way, ensure};
 use crate::kit::{self, cipher_usage, mac_usage};
 use crate::local;
+use crate::settings;
 
 const OP: Area = Area::Operation;
 
@@ -241,7 +244,12 @@ fn discovery(s: &mut Session) {
                     QueryFunction::QueryProfiles => answer.profile_information.len(),
                     _ => answer.capability_information.len(),
                 };
-                ensure(count > 0, || format!("the response has no {base_object}"))
+                if count == 0 {
+                    // It has none to tell of, which is an answer.
+                    let why = format!("the server offers no {base_object}");
+                    return Err(Fail(Outcome::NotRun(why)));
+                }
+                Ok(())
             },
         );
     }
@@ -279,10 +287,14 @@ fn life_cycle(s: &mut Session) {
         OP,
         "Get",
         "a Deactivated key",
-        "Create; Activate; Revoke (Cessation of Operation); Get",
+        "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
         |s| {
             let id = kit::active_aes(s, 256, cipher_usage())?;
-            kit::revoke(s, &id, RevocationReasonCode::CessationOfOperation)?;
+            if s.version() >= Version::V3_0 {
+                s.go("Deactivate", |c| c.deactivate(&id))?;
+            } else {
+                kit::revoke(s, &id, RevocationReasonCode::CessationOfOperation)?;
+            }
             kit::expect_state(s, &id, State::Deactivated)?;
             let key = kit::get_bytes(s, &id)?;
             ensure(key.len() == 32, || {
@@ -326,7 +338,13 @@ fn life_cycle(s: &mut Session) {
         |s| {
             let id = kit::active_aes(s, 256, cipher_usage())?;
             kit::revoke(s, &id, RevocationReasonCode::CessationOfOperation)?;
-            kit::expect_state(s, &id, State::Deactivated)
+            // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+            let state = if s.version() >= Version::V3_0 {
+                State::Compromised
+            } else {
+                State::Deactivated
+            };
+            kit::expect_state(s, &id, state)
         },
     );
     s.check(
@@ -1150,7 +1168,7 @@ fn cryptography(s: &mut Session) {
             let material = kit::bytes(6, 32);
             let id =
                 kit::register_symmetric(s, CryptographicAlgorithm::Aes, &material, cipher_usage())?;
-            let plaintext = b"interoperability with Cosmian KMS";
+            let plaintext = b"a message for one reader";
             let encrypted = s.go("Encrypt", |c| {
                 // Random IV is how a client asks the server for the IV
                 // (KMIP 2.1, section 4.16): without it a server may refuse.
@@ -1188,7 +1206,7 @@ fn cryptography(s: &mut Session) {
             let material = kit::bytes(7, 32);
             let id =
                 kit::register_symmetric(s, CryptographicAlgorithm::Aes, &material, cipher_usage())?;
-            let plaintext = b"interoperability with Cosmian KMS";
+            let plaintext = b"a message for one reader";
             let iv = kit::bytes(8, 12);
             let (ciphertext, tag) = local::ok(local::seal(
                 local::aes_gcm(&material),
@@ -1228,7 +1246,7 @@ fn cryptography(s: &mut Session) {
             );
             let signed = s.go("Sign", |c| c.sign(&private, &data[..]).parameters(parameters))?;
             let signature = signed.signature_data.ok_or_else(|| Fail::wrong("no Signature Data"))?;
-            let spki = kit::block_bytes(&kit::get_block(s, &public, Some(kmipkit::spec::KeyFormatType::Pkcs8))?)?;
+            let spki = kit::public_key_info(s, &public)?;
             let key = local::ok(openssl::pkey::PKey::public_key_from_der(&spki))?;
             let valid = local::ok(local::verify(
                 &key,
@@ -1706,52 +1724,38 @@ fn subject_attributes(common_name: &str) -> Vec<Attribute> {
     ]
 }
 
-/// The same subject inside the structure Cosmian KMS reads: *Certificate
-/// Attributes*, with the first extension tag after the reserved one.
+/// The same subject inside the structure Cosmian KMS reads, *Certificate
+/// Attributes*.
 fn cosmian_subject(common_name: &str) -> Attribute {
-    let text = |tag: Tag, value: &str| Ttlv::new(tag, Value::TextString(value.into()));
-    // Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-    // tag for the structure, the second of the extension range.
-    let tag = TagId::new(EXTENSION_TAGS.start() + 1).expect("an extension tag");
-    let mut fields = vec![
-        text(Tag::CertificateSubjectCn, common_name),
-        text(Tag::CertificateSubjectO, "KMIPKit interoperability"),
-        text(Tag::CertificateSubjectOu, ""),
-        text(Tag::CertificateSubjectEmail, ""),
-        text(Tag::CertificateSubjectC, "ES"),
-        text(Tag::CertificateSubjectSt, ""),
-        text(Tag::CertificateSubjectL, ""),
-        text(Tag::CertificateSubjectUid, ""),
-        text(Tag::CertificateSubjectSerialNumber, ""),
-        text(Tag::CertificateSubjectTitle, ""),
-        text(Tag::CertificateSubjectDc, ""),
-        text(Tag::CertificateSubjectDnQualifier, ""),
-    ];
-    for tag in [
-        Tag::CertificateIssuerCn,
-        Tag::CertificateIssuerO,
-        Tag::CertificateIssuerOu,
-        Tag::CertificateIssuerEmail,
-        Tag::CertificateIssuerC,
-        Tag::CertificateIssuerSt,
-        Tag::CertificateIssuerL,
-        Tag::CertificateIssuerUid,
-        Tag::CertificateIssuerSerialNumber,
-        Tag::CertificateIssuerTitle,
-        Tag::CertificateIssuerDc,
-        Tag::CertificateIssuerDnQualifier,
-    ] {
-        fields.push(text(tag, ""));
+    cosmian::CertificateAttributes {
+        subject_cn: common_name.into(),
+        subject_o: "KMIPKit interoperability".into(),
+        subject_c: "ES".into(),
+        ..Default::default()
     }
-    Attribute::Other(Ttlv::structure(tag, fields))
+    .into()
 }
 
 /// *Certify* a new RSA public key, self-signed. The subject is given as the
-/// attributes KMIP defines, or, against Cosmian KMS (`--vendor cosmian`), the
-/// way it reads it. Returns the certificate, the private and the public key.
+/// attributes KMIP defines, or, the flexible way against Cosmian KMS, in the
+/// structure it reads. Returns the certificate, the private and the public
+/// key.
 pub fn self_signed(
     s: &mut Session,
     common_name: &str,
+) -> Checked<(Identifier, Identifier, Identifier)> {
+    let subject = if s.flexible() && s.server_is("cosmian") {
+        s.note("the subject is in the structure of the vendor");
+        vec![cosmian_subject(common_name)]
+    } else {
+        subject_attributes(common_name)
+    };
+    certified_with(s, subject)
+}
+
+fn certified_with(
+    s: &mut Session,
+    subject: Vec<Attribute>,
 ) -> Checked<(Identifier, Identifier, Identifier)> {
     let (private, public) = kit::key_pair(
         s,
@@ -1761,11 +1765,6 @@ pub fn self_signed(
         CryptographicUsageMask::SIGN | CryptographicUsageMask::CERTIFICATE_SIGN,
         CryptographicUsageMask::VERIFY,
     )?;
-    let subject = if s.server_is("cosmian") {
-        vec![cosmian_subject(common_name)]
-    } else {
-        subject_attributes(common_name)
-    };
     let certified = s.go("Certify", |c| {
         let mut call = c
             .certify(&public)
@@ -1778,6 +1777,28 @@ pub fn self_signed(
     let certificate = certifying(s, certified)?.unique_identifier;
     s.track(&certificate);
     Ok((certificate, private, public))
+}
+
+/// *Basic Constraints* in DER: critical, an authority, with a path length of 0.
+const BASIC_CONSTRAINTS: &[u8] = &[
+    0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF, 0x04, 0x08, 0x30, 0x06, 0x01, 0x01,
+    0xFF, 0x02, 0x01, 0x00,
+];
+
+/// The certificate that *Certify* of a new public key makes with one of
+/// Cosmian's vendor attributes.
+fn certified_by_vendor(
+    s: &mut Session,
+    name: cosmian::Attribute,
+    value: impl Into<Value>,
+) -> Checked<X509> {
+    let common_name = s.name();
+    let asked = vec![
+        cosmian_subject(&common_name),
+        VendorAttribute::new(name, value).into(),
+    ];
+    let (certificate, _private, _public) = certified_with(s, asked)?;
+    get_certificate(s, &certificate)
 }
 
 /// A certificate the server issued, for a check that needs one and does not
@@ -1977,22 +1998,48 @@ fn certificates(s: &mut Session) {
             expect_link(s, &public, LinkType::CertificateLink, &certificate)
         },
     );
-    // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-    if s.server_is("cosmian") {
-        s.check(
-        OP,
-        "Certify",
-        "a public key, subject in Cosmian's Certificate Attributes structure",
+    s.check(
+        Area::VendorCosmian,
+        "Certify: the subject in its Certificate Attributes",
+        "a public key",
         "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension tag); Get of the certificate and of the public key; compare the subject and the key",
         |s| {
             let common_name = s.name();
-            let (certificate, _private, public) = self_signed(s, &common_name)?;
+            let subject = vec![cosmian_subject(&common_name)];
+            let (certificate, _private, public) = certified_with(s, subject)?;
             expect_certificate_of(s, &certificate, &common_name, &public)?;
             expect_link(s, &certificate, LinkType::PublicKeyLink, &public)?;
             expect_link(s, &public, LinkType::CertificateLink, &certificate)
         },
     );
-    }
+    s.check(
+        Area::VendorCosmian,
+        "Vendor Attribute: requested_validity_days",
+        "7 days",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of the certificate, which must last 7 days",
+        |s| {
+            let certificate = certified_by_vendor(s, cosmian::Attribute::RequestedValidityDays, 7)?;
+            let lasts = local::ok(certificate.not_before().diff(certificate.not_after()))?;
+            ensure(lasts.days == 7, || {
+                format!("the certificate lasts {} days", lasts.days)
+            })
+        },
+    );
+    s.check(
+        Area::VendorCosmian,
+        "Vendor Attribute: x509-extension",
+        "Basic Constraints",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a Basic Constraints that is critical and has a path length of 0); Get of the certificate, which must have it",
+        |s| {
+            let asked = b"[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n";
+            let certificate =
+                certified_by_vendor(s, cosmian::Attribute::X509Extension, asked.to_vec())?;
+            let der = local::ok(certificate.to_der())?;
+            ensure(der.windows(BASIC_CONSTRAINTS.len()).any(|at| at == BASIC_CONSTRAINTS), || {
+                "the certificate does not have the Basic Constraints asked for".into()
+            })
+        },
+    );
     s.check(
         OP,
         "Certify",
@@ -2308,20 +2355,94 @@ fn create_split_key(
 
 // --- Login, Logout, constraints, defaults -------------------------------------------
 
-/// *Set Constraints* with none, so that the server does not keep those of a
-/// check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-/// server refuses that, with an empty Constraints (2.1 Table 325 has the
-/// field REQUIRED).
-pub(super) fn clear_constraints(s: &mut Session) -> Checked {
-    if s.go("Set Constraints (none)", |c| c.set_constraints(None))
-        .is_ok()
-    {
-        return Ok(());
+/// What a check that changes the settings of the whole server needs: nobody
+/// runs it by accident where there are other clients.
+pub(super) const OF_THE_SERVER: &[&str] = &["--server-settings"];
+
+/// Runs `body`, which changes a setting of the whole server, and leaves the
+/// server with the one it had, whatever happened in between.
+///
+/// It is read and compared the standard way, always: the flexible one reads an
+/// answer without what it does not understand, and that would be put back
+/// without it. What cannot be read cannot be put back, and then nothing is
+/// changed. It is put back on a connection of its own, since the one of the
+/// check may be what failed.
+fn keeping<K: PartialEq, T>(
+    s: &mut Session,
+    what: &str,
+    read: impl Fn(&mut Client) -> Result<Option<K>, Error>,
+    write: impl Fn(&mut Client, &Option<K>) -> Result<(), Error>,
+    body: impl FnOnce(&mut Session) -> Checked<T>,
+) -> Checked<T> {
+    let had = s
+        .another_client(Way::Standard)
+        .and_then(|mut c| read(&mut c));
+    let had = had.map_err(|error| {
+        let Fail(outcome) = Session::fail(&format!("read the {what}"), error);
+        match outcome {
+            Outcome::NotInVersion(_) => Fail(outcome),
+            _ => Fail(Outcome::NotRun(format!(
+                "the {what} of the server cannot be read, so they could not be put back ({outcome})"
+            ))),
+        }
+    })?;
+    let done = body(s);
+    let mut left = String::new();
+    // The second time, in case the server takes only that.
+    for way in [Way::Standard, Way::Flexible] {
+        let back = s.another_client(way).and_then(|mut c| write(&mut c, &had));
+        let now = s
+            .another_client(Way::Standard)
+            .and_then(|mut c| read(&mut c));
+        match (back, now) {
+            (_, Ok(now)) if now == had => return done,
+            (Err(error), _) | (_, Err(error)) => left = error.to_string(),
+            _ => left = "the server says others".into(),
+        }
     }
-    s.go("Set Constraints (empty)", |c| {
-        c.set_constraints(Some(Constraints::default()))
-    })
-    .map(|_| ())
+    // Said even if the body failed: somebody has to look at the server.
+    s.left_behind
+        .push(format!("the {what} of before, not put back ({left})"));
+    done.and(Err(Fail::wrong(format!(
+        "the {what} of before were not put back: {left}"
+    ))))
+}
+
+/// [`keeping`] the constraints. With none, they are taken away as the test cases
+/// TC-MD-22 to 24 do (no Constraints) and, if a server refuses that, with an
+/// empty Constraints (2.1 Table 325 has the field REQUIRED).
+pub(super) fn keeping_constraints<T>(
+    s: &mut Session,
+    body: impl FnOnce(&mut Session) -> Checked<T>,
+) -> Checked<T> {
+    keeping(
+        s,
+        "constraints",
+        settings::constraints,
+        |c, had| {
+            let set = c.set_constraints(had.clone()).send();
+            let set = match had {
+                None => set.or_else(|_| c.set_constraints(Some(Constraints::default())).send()),
+                Some(_) => set,
+            };
+            set.map(|_| ())
+        },
+        body,
+    )
+}
+
+/// [`keeping`] the defaults, which *Query* says.
+pub(super) fn keeping_defaults<T>(
+    s: &mut Session,
+    body: impl FnOnce(&mut Session) -> Checked<T>,
+) -> Checked<T> {
+    keeping(
+        s,
+        "defaults",
+        settings::defaults,
+        |c, had| c.set_defaults(had.clone()).send().map(|_| ()),
+        body,
+    )
 }
 
 /// *Create* on a new connection whose requests carry `ticket` and not the
@@ -2407,11 +2528,12 @@ fn sessions(s: &mut Session) {
         },
     );
 
-    s.check(
+    s.check_if(
         OP,
         "Set Constraints",
-        "a constraint every object of this suite satisfies, then none",
-        "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (none, or else empty); Get Constraints",
+        "a constraint every object of this suite satisfies, then those of before",
+        "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (those of before, none or else empty); Get Constraints",
+        OF_THE_SERVER,
         |s| {
             let constraints = Constraints {
                 constraints: vec![Constraint {
@@ -2434,18 +2556,12 @@ fn sessions(s: &mut Session) {
                     attributes: None,
                 }],
             };
-            s.go("Set Constraints", |c| c.set_constraints(Some(constraints.clone())))?;
-            let set = s.go("Get Constraints", |c| c.get_constraints());
-            // Whatever happened, the server must not keep the constraints.
-            let cleared = clear_constraints(s);
-            let set = set?;
-            cleared?;
+            let set = keeping_constraints(s, |s| {
+                s.go("Set Constraints", |c| c.set_constraints(Some(constraints.clone())))?;
+                s.go("Get Constraints", |c| c.get_constraints())
+            })?;
             ensure(set.constraints.as_ref() == Some(&constraints), || {
                 format!("Get Constraints returned {:?}", set.constraints)
-            })?;
-            let none = s.go("Get Constraints", |c| c.get_constraints())?;
-            ensure(none.constraints.as_ref().is_none_or(|c| c.constraints.is_empty()), || {
-                format!("after clearing, Get Constraints returned {:?}", none.constraints)
             })
         },
     );
@@ -2468,11 +2584,12 @@ fn sessions(s: &mut Session) {
         },
     );
 
-    s.check(
+    s.check_if(
         OP,
         "Set Defaults",
         "a default Cryptographic Length for symmetric keys",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
+        OF_THE_SERVER,
         |s| {
             let defaults = DefaultsInformation {
                 object_defaults: vec![ObjectDefaults {
@@ -2482,10 +2599,10 @@ fn sessions(s: &mut Session) {
                     object_groups: None,
                 }],
             };
-            let set = s.go("Set Defaults", |c| c.set_defaults(Some(defaults)));
-            set?;
-            s.go("Set Defaults (none)", |c| c.set_defaults(None))
-                .map(|_| ())
+            keeping_defaults(s, |s| {
+                s.go("Set Defaults", |c| c.set_defaults(Some(defaults)))
+            })
+            .map(|_| ())
         },
     );
 }
@@ -2661,25 +2778,13 @@ fn unsupported(s: &mut Session) {
             .map(|_| ())
         },
     );
-    s.check(
+    // Never sent, whatever the options: the server that does it makes invalid
+    // the credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+    s.not_run(
         OP,
         "Re-Provision",
-        "with a certificate request",
-        "Re-Provision (Certificate Request: PKCS#10)",
-        |s| {
-            let request = local::ok(local::certificate_request(
-                local::rsa(),
-                "kmipkit-interop-client",
-            ))?;
-            s.go("Re-Provision", |c| {
-                c.re_provision().with(|r| {
-                    r.certificate_request = Some(kmipkit::protocol::objects::CertificateRequest {
-                        certificate_request_type: CertificateRequestType::Pkcs10.into(),
-                        certificate_request_value: request,
-                    });
-                })
-            })
-            .map(|_| ())
-        },
+        "never sent",
+        "nothing",
+        "it would make the credential of this run invalid",
     );
 }

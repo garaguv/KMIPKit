@@ -10,17 +10,16 @@ is what they mean for a Go program.
 
 | | Today |
 |---|---|
-| Version | `1.4.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.4.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0`: [install](install.md#the-package-with-go-get)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.4.0` today) and its ABI (`kmipkit.ABIVersion()`, `1`). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0 and 1.4.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](../releases.md#go)). |
+| Version | `1.5.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0`: [install](install.md#the-package-with-go-get)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0 and 1.5.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](../releases.md#go)). |
 | Changelog | [`bindings/go/CHANGELOG.md`](../../bindings/go/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing. |
-| The package and the native library | Compiled against the C headers, for their ABI (`kmipkit.ABI`, `1`). When the program starts, a library of another ABI stops it ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). They work together when they have the same ABI and the library is the release of the headers or newer. With an older one, from 1.0.0 on, the program still runs, and what that library lacks returns an error ([below](#how-the-interface-grows-without-breaking)); one older than 1.0.0 is a link error (a function that is not there). |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing. |
+| The package and the native library | Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). They work together when they have the same ABI and the library is the release of the headers or newer. |
 
 A program that uses a release has its version in `go.mod`
-(`github.com/garaguv/KMIPKit/bindings/go v1.4.0`; up to 0.4.0 the path
-started with `github.com/NeverWe1come`), and runs with a
-`kmipkit_c` of its ABI: the C release its notes name (`c-v1.4.0` for
-1.4.0), or a newer one of that ABI. A program that uses a commit that is
+(`github.com/garaguv/KMIPKit/bindings/go v1.5.0`), and runs with a
+`kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.0` for
+1.5.0), or a newer one of that ABI. A program that uses a commit that is
 not released has a pseudo-version in `go.mod` instead, and needs the
 native library built from that same commit:
 
@@ -95,17 +94,6 @@ func advice(err error) string {
 }
 ```
 
-
-`OpenSSLVersion` (from 1.1.0 on) looks `kmip_openssl_version` up when it is
-called instead of linking it: the module still builds and runs with a
-`kmipkit_c` older than 1.1.0, and only that call returns an error (as with
-a library linked statically, where it cannot be looked up). What came later
-is referenced so that it may be missing too: with an older library the
-[envelope](envelope.md), `RewrapFiles` and what came with 1.3.0 (transfers,
-`BYOKWrap`, the keys that sign, `BlindIndex`) and the `ToItem` and `FromItem`
-of the structures and `PollResponse.Into`, of 1.4.0, return an error, and
-`Pool.InUse` and `AsyncPool.InUse`, of 1.2.0, are -1.
-
 ## Go itself
 
 | | |
@@ -115,44 +103,6 @@ of the structures and `PollResponse.Into`, of 1.4.0, return an error, and
 | Raising the minimum | Not decided: there is no policy, such as "the two newest Go releases" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so. |
 
 ## Upgrading from one version to another
-
-### From 0.4 to 1.0
-
-The path of the module changed, because the GitHub account `NeverWe1come` is
-now `garaguv`. `go get -u` on the old path finds nothing newer than 0.4.0, so
-take the new one, and change the path in the imports:
-
-```sh
-go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0
-grep -rl --include='*.go' NeverWe1come/KMIPKit . |
-  xargs sed -i 's|github.com/NeverWe1come/KMIPKit|github.com/garaguv/KMIPKit|'
-go mod tidy      # removes the old path from go.mod
-```
-
-(On macOS, `sed -i ''`.) Take the native library 1.4.0 (`c-v1.4.0`) or newer
-with it: the module does not compile against the headers of an older one. What
-else may stop compiling:
-
-| What changed | What to write |
-|---|---|
-| `CryptographicParameters.Random` is a `Secret`, not a `[]byte` | Nothing in most programs: each is assigned to the other as it is. Where the exact type counts (a `*[]byte`, a `[][]byte`), convert it: `[]byte(parameters.Random)` |
-| A request is no longer a `Response`, nor a response a `Request` | The response of the operation: the other never worked |
-
-What compiles and behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers that were taken are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*: they are under *Changed* in the changelog of
-  [the C library](../../crates/kmipkit-ffi/CHANGELOG.md). For the batch,
-  `IdentifierCheckOff` takes the answers by their position, as 0.4.0 did.
-- **A trace, a transport or a handler that uses the client that is calling
-  it** gets an error (`StatusInvalidArgument`). It waited for ever.
-- **A program that a server sends requests to** (`Client.Serve`, `Listener`).
-  A batch stops at the first request that fails, unless it says *Continue*,
-  and a message with a critical *Message Extension* is refused.
-- **`Timeout`** bounds the whole TLS handshake, not each read and write of it.
-
-### Any other
 
 The changelog of each release says what it changed or removed, under
 *Changed* and *Removed*. To move:

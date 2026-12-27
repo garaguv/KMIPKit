@@ -105,14 +105,18 @@ pub struct Options {
     pub versions: Vec<Version>,
     /// The port of KMIP over TLS: 5696.
     pub tls_port: u16,
-    /// The port of KMIP over HTTPS: 9998.
+    /// The port of KMIP over HTTPS: 5696, as over TLS.
     pub https_port: u16,
     /// The path of KMIP over HTTPS: `/kmip`.
     pub https_path: String,
     /// TLS: the CA, the client's identity, the timeouts.
     pub tls: TlsConfig,
-    /// A credential for every request, if the server wants one.
-    pub credential: Option<Credential>,
+    /// The credentials of every request, in this order, if the server wants
+    /// them.
+    pub credentials: Vec<Credential>,
+    /// Open a connection for each request, for a server that closes it after
+    /// its answer: with one kept, the next request would be measured as failed.
+    pub per_request: bool,
     /// The vendor tables of the product, by the name of their directory in
     /// `vendors/` (`cosmian`): its items are declared on every connection,
     /// `extension_names` is measured with them when the probe knows how,
@@ -161,10 +165,11 @@ impl Options {
             channels: Channel::ALL.to_vec(),
             versions: Vec::new(),
             tls_port: 5696,
-            https_port: 9998,
+            https_port: 5696,
             https_path: "/kmip".into(),
             tls: TlsConfig::new().timeout(Some(Duration::from_secs(30))),
-            credential: None,
+            credentials: Vec::new(),
+            per_request: false,
             vendor: None,
             read_only: false,
             product: None,
@@ -410,12 +415,16 @@ pub fn run(options: &Options) -> Probe {
     let link = link(options);
     let mut session = Session::new(
         link.clone(),
-        options.credential.clone(),
+        options.credentials.clone(),
         vendor,
         options.stop.clone(),
         options.progress.clone(),
     );
-    let server = server_text(&address(options));
+    session.per_request = options.per_request;
+    let server = server_text(&address(options)).unwrap_or_else(|problem| {
+        problems.push(format!("nothing was measured: {problem}"));
+        String::new()
+    });
     // A run that makes nothing needs none, and one played back has nothing on
     // the server.
     let file = options
@@ -1145,7 +1154,10 @@ fn negotiation(reached: &Reached) -> Finding {
 /// change nothing ([`Options::read_only`]) or to play a transcript back
 /// ([`Options::replay`]).
 pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
-    let here = server_text(&address(options));
+    let (here, unknown) = match server_text(&address(options)) {
+        Ok(here) => (here, None),
+        Err(problem) => (String::new(), Some(problem)),
+    };
     // Compared as what they say, not as they are written.
     let same = |one: &str, other: &str| {
         let read = |text| serde_json::from_str::<serde_json::Value>(text).ok();
@@ -1170,7 +1182,7 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
     } else if options.replay.is_some() {
         Some("a cleanup cannot be played back from a transcript".to_string())
     } else {
-        refused
+        unknown.or(refused)
     };
     let vendor = options.vendor.as_deref().map(vendor_table).transpose();
     if let Some(why) = refused.or(vendor.clone().err()) {
@@ -1184,14 +1196,14 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
             problems: vec![problem],
         };
     }
-    let credential = options.credential.clone();
     let mut session = Session::new(
         link(options),
-        credential,
+        options.credentials.clone(),
         vendor.unwrap_or(None),
         None,
         None,
     );
+    session.per_request = options.per_request;
     let mut tried = Vec::new();
     // Each place of the ledger as it is reached now.
     let mut places: Vec<(Option<Place>, Option<Place>)> = Vec::new();

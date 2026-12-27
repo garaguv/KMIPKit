@@ -9,15 +9,16 @@ import "unsafe"
 
 // Into reads the answer of a *Poll* as the response of the operation
 // polled, into response: a *CreateResponse if a *Create* was left pending.
-// It is what the server would have answered at once. It fails with
-// StatusInvalidArgument if the answer is that of another operation, and
-// response is then as it was.
-func (r *PollResponse) Into(response Response) error {
+// It is what the server would have answered at once. version is that of the
+// connection (Client.Version, AsyncPool.Version). It fails with
+// StatusInvalidArgument if the answer is that of another operation, or not as
+// that version writes it, and response is then as it was.
+func (r *PollResponse) Into(response Response, version Version) error {
 	if r == nil || isNil(response) {
 		return argumentError("Into needs an answer and a response to read it into")
 	}
-	if C.kmipkit_go_from_poll_present() == 0 {
-		return typesMissing()
+	if version == 0 {
+		return argumentError("Into needs a version")
 	}
 	a := newArena()
 	defer a.free()
@@ -30,7 +31,8 @@ func (r *PollResponse) Into(response Response) error {
 	}
 	out := response.newC(a)
 	var failure *C.kmip_error
-	status := C.kmipkit_go_from_poll(unsafe.Pointer(polled), C.uint32_t(response.responseOf()), out, &failure)
+	status := C.kmip_from_poll(unsafe.Pointer(polled), C.uint32_t(response.responseOf()),
+		C.uint32_t(version), out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return newError(status, failure)
 	}

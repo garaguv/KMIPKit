@@ -32,9 +32,9 @@ Creates a key and activates it in one message instead of two.
 program does not know yet. Each request of the batch has its own result.
 
 ```ts
-import { Batch, CryptographicUsageMask, Id } from 'kmipkit';
+import { CryptographicUsageMask, Id } from 'kmipkit';
 
-const batch = new Batch();
+const batch = client.batch();
 const created = batch.createAesKey(256, {
   name: 'sessions-2026',
   usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,

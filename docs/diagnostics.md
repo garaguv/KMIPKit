@@ -278,8 +278,8 @@ the server answered:
 
 - **Off by default, in every language**, and no profile turns it on. One
   call can ask for it alone, a batch too, and a call can turn it off over
-  the connection: with 0 in Rust, Java, C# and C++, with a negative number in
-  C, Python, Go and Node.js, where 0 leaves it as the connection says
+  the connection: with 0, and in C and Go with a negative number, as 0 there
+  leaves it as the connection says
   ([configuration.md](configuration.md#tracing-and-diagnostics)).
 - **Capped**: at most the limit given, and never more than 1 MiB. A longer
   answer is kept truncated, says so, and gives the whole answer's length;

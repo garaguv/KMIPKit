@@ -69,12 +69,10 @@ type CentralOptions struct {
 	// from its first byte to its last, however its bytes are spread; 0: 120
 	// seconds. Past it the connection is closed, so that whoever sends a
 	// byte now and then cannot hold it. Negative: no bound beyond Timeout
-	// (from 1.3.0 on). From 1.1.0 on: with an older kmipkit_agility_c, which
-	// would ignore it, StartCentral fails.
+	// (from 1.3.0 on). From 1.1.0 on.
 	MessageTimeout time.Duration
 	// CertificatePEM and KeyPEM are its certificate and key, in memory. From
-	// 1.3.0 on, with kmipkit_agility_c 1.3.0 or later, as the fields after
-	// them.
+	// 1.3.0 on, as the fields after them.
 	CertificatePEM []byte
 	KeyPEM         kmipkit.Secret
 	// PKCS12 is its certificate, the chain and the key as a PKCS#12 archive,
@@ -114,25 +112,6 @@ type CentralServer struct {
 func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	if options == nil {
 		return nil, argument("the options are nil")
-	}
-	if (options.MinimumTLSVersion != 0 || options.CipherList != "" || options.CipherSuites != "" ||
-		options.MessageTimeout != 0) && !from110() {
-		return nil, &Error{Kind: StatusConfiguration,
-			Message: "the kmipkit_agility_c library is older than MinimumTLSVersion, CipherList, " +
-				"CipherSuites and MessageTimeout of a central server, and would ignore them: use 1.1.0 or later"}
-	}
-	// It would start without the authorities, or the passphrase, it was given.
-	if (len(options.CertificatePEM) != 0 || len(options.KeyPEM) != 0 || len(options.PKCS12) != 0 ||
-		options.PKCS12Password != "" || options.KeyPassphrase != "" || len(options.CAPEM) != 0) && !from110() {
-		return nil, &Error{Kind: StatusConfiguration,
-			Message: "the kmipkit_agility_c library is older than CertificatePEM, KeyPEM, PKCS12, PKCS12Password, " +
-				"KeyPassphrase and CAPEM of a central server, and would ignore them: use 1.3.0 or later"}
-	}
-	if (options.Timeout != 0 || options.AcceptTimeout != 0 || options.MaxMessageSize != 0 || options.MaxDepth != 0 ||
-		options.MessageTimeout < 0) && C.kmipkit_agility_go_from_130() == 0 {
-		return nil, &Error{Kind: StatusConfiguration,
-			Message: "the kmipkit_agility_c library is older than Timeout, AcceptTimeout, MaxMessageSize, MaxDepth and " +
-				"a negative MessageTimeout of a central server, and would ignore them: use 1.3.0 or later"}
 	}
 	messageSize, err := count("MaxMessageSize", options.MaxMessageSize)
 	if err != nil {
@@ -245,11 +224,8 @@ type PublishedPolicy struct {
 }
 
 // Policies are those it gives, by name, the deprecated ones too. From 1.3.0
-// on, with kmipkit_agility_c 1.3.0 or later.
+// on.
 func (s *CentralServer) Policies() ([]PublishedPolicy, error) {
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return nil, before130()
-	}
 	pointer, err := s.get()
 	if err != nil {
 		return nil, err
@@ -257,7 +233,7 @@ func (s *CentralServer) Policies() ([]PublishedPolicy, error) {
 	defer s.done()
 	var named, versions *C.kmip_agility_strings
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_central_policies(pointer, &named, &versions, e)
+		return C.kmip_agility_central_policies(pointer, &named, &versions, e)
 	}); err != nil {
 		return nil, err
 	}
@@ -395,11 +371,8 @@ const (
 
 // CentralStatusOf reads the JSON of CentralServer.Status, or the text of a
 // status.json. A text that is not one is an *Error of StatusInvalidArgument.
-// From 1.3.0 on, with kmipkit_agility_c 1.3.0 or later.
+// From 1.3.0 on.
 func CentralStatusOf(status string) (*CentralStatus, error) {
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return nil, before130()
-	}
 	var texts cstrings
 	defer texts.free()
 	c := texts.text(status)
@@ -408,7 +381,7 @@ func CentralStatusOf(status string) (*CentralStatus, error) {
 	}
 	var trouble C.bool
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_status_has_trouble(c, &trouble, e)
+		return C.kmip_agility_status_has_trouble(c, &trouble, e)
 	}); err != nil {
 		return nil, err
 	}
@@ -476,18 +449,15 @@ const (
 // Clients is what it knows of each connection, those open and the last 256
 // that ended, in the order they were accepted: from where each program
 // connects, whether it listens, and the version of each policy it was sent.
-// From 1.3.0 on, with kmipkit_agility_c 1.3.0 or later.
+// From 1.3.0 on.
 func (s *CentralServer) Clients() ([]ClientReport, error) {
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return nil, before130()
-	}
 	pointer, err := s.get()
 	if err != nil {
 		return nil, err
 	}
 	defer s.done()
 	return checked[[]ClientReport](func(out **C.char, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_central_clients(pointer, out, e)
+		return C.kmip_agility_central_clients(pointer, out, e)
 	})
 }
 

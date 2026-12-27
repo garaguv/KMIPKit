@@ -58,8 +58,8 @@ static kmip_status example(kmip_client *client, kmip_error **error)
                                                &key, error);
     if (status == KMIP_STATUS_OK) {
         kmip_buffer wrapped = KMIP_BUFFER_INIT;
-        status = kmip_byok_wrap(client, key, KMIP_CLOUD_AWS, wrapping_key, length, NULL, &wrapped,
-                                error);
+        status = kmip_byok_wrap(client, &(kmip_id){.text = key}, KMIP_CLOUD_AWS, wrapping_key,
+                                length, NULL, &wrapped, error);
         if (status == KMIP_STATUS_OK) {
             write_wrapped(path, &wrapped);
         }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import os
+import threading
 from collections.abc import Callable, Iterator, Sequence
 from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof
 from dataclasses import KW_ONLY, dataclass
@@ -14,15 +15,15 @@ from typing import Any
 
 from kmipkit import Item, Options
 from kmipkit._convert import Keep
-from kmipkit.client import options_to_c
+from kmipkit.client import options_to_c, reason_of
 from kmipkit.constants import Tag, Version
 
 from . import _ffi
 from ._ffi import lib
-from ._owned import Listening, Owned, expect, known, made, tell, whole
+from ._owned import Called, Listening, Owned, called, expect, known, made, tell, whole
 from ._owned import c_text as _c
-from .errors import check
-from .guard import Guard, Mode, fits
+from .errors import INVALID_ARGUMENT, AgilityError, check
+from .guard import Guard, Mode, _text
 from .policy import Policy, TrustedKey, keys_array
 
 
@@ -89,9 +90,65 @@ class Connection:
         )
 
 
+#: What says a connection: itself, or a function called for each connection the
+#: store opens, which gives the one of that moment. For a password, a certificate
+#: in memory or a host that changes while the store lives.
+#:
+#: The function runs on the thread that opens the connection: the program's
+#: (`refresh()`, the first `guard()`) or the store's, maybe two at once. If it
+#: raises, the store does not connect, and says why with the text of the exception,
+#: in its error and in the logs: it must hold no password. The store waits for it,
+#: also to close: give a limit to what it waits for. Inside it, its store cannot be
+#: read nor closed (`AgilityError` with `INVALID_ARGUMENT`). From 1.5.0 on.
+Reached = Connection | Options | Callable[[], Connection | Options]
+
+
+#: Whether this thread is in a function that gives a connection: `now`.
+_asking = threading.local()
+
+
+def _ask(number: int | None, connecting: int) -> None:
+    """Answers the library, which is about to connect."""
+    try:
+        function = called(number)
+        if function is None or function.call is None:
+            return  # No answer is no connection.
+        _asking.now, outer = True, getattr(_asking, "now", False)
+        try:
+            with function.running():
+                connection: Any = function.call()
+        finally:
+            _asking.now = outer
+        with _described(connection) as given:
+            check(lambda error: lib().kmip_agility_connecting_use(connecting, given, error))
+    except BaseException as error:
+        # Nothing may cross back into C.
+        why = b"the function that gives the connection failed: " + reason_of(error)
+        lib().kmip_agility_connecting_fail(connecting, why, None)
+        if not isinstance(error, Exception):
+            raise
+
+
+#: The function every source and store gives the library, alive as long as the module.
+_ASK = _ffi.ConnectFunction(_ask)
+
+
 @contextlib.contextmanager
-def _reached(connection: Connection | Options) -> Iterator[Any]:
-    """The `kmip_agility_connection` of `connection`, which lives until the end of the block."""
+def _reached(connection: Reached) -> Iterator[tuple[Any, Called | None]]:
+    """The `kmip_agility_connection` of `connection`, which lives until the end
+    of the block, and the function to keep while the library may call it."""
+    if isinstance(connection, (Connection, Options)) or not callable(connection):
+        with _described(connection) as given:
+            yield given, None
+        return
+    function = Called(connection, threading.local())
+    c = _ffi.Connection(size=sizeof(_ffi.Connection), connect=_ASK, connect_user=function.number)
+    yield byref(c), function
+
+
+@contextlib.contextmanager
+def _described(connection: Connection | Options) -> Iterator[Any]:
+    """The same of one that is not a function."""
     if isinstance(connection, Connection):
         yield byref(connection._c())
         return
@@ -133,12 +190,16 @@ def load_profile_text(text: str) -> None:
 class Source(Owned):
     """Where a store reads its policies. A store takes it: it is used once."""
 
+    #: The function that gives its connections, which its store keeps.
+    _asked: Called | None
+
     def __init__(self) -> None:
         raise TypeError("a Source is made with Source.folder(), kmip() or central()")
 
     @classmethod
-    def _own(cls, handle: int) -> Source:
+    def _own(cls, handle: int, asked: Called | None = None) -> Source:
         source = cls.__new__(cls)
+        source._asked = asked
         Owned.__init__(source, handle, "kmip_agility_source_free")
         return source
 
@@ -148,19 +209,23 @@ class Source(Owned):
         return cls._own(made(lib().kmip_agility_source_folder, _c(path)))
 
     @classmethod
-    def kmip(cls, connection: Connection | Options, names: Sequence[str]) -> Source:
-        """The policies `names`, kept as Opaque Objects of that name in a KMS."""
+    def kmip(cls, connection: Reached, names: Sequence[str]) -> Source:
+        """The policies `names`, kept as Opaque Objects of that name in a KMS.
+        `connection` may be a function that gives it each time
+        (docs/python/agility.md)."""
         texts = [_c(name) for name in names]
         array = (c_char_p * len(texts))(*texts)
-        with _reached(connection) as kms:
-            return cls._own(made(lib().kmip_agility_source_kmip, kms, array, len(texts)))
+        with _reached(connection) as (kms, asked):
+            return cls._own(made(lib().kmip_agility_source_kmip, kms, array, len(texts)), asked)
 
     @classmethod
-    def central(cls, connection: Connection | Options) -> Source:
+    def central(cls, connection: Reached) -> Source:
         """The policies a central server gives this program's certificate,
-        pushed to it as they change (docs/agility/central-server.md)."""
-        with _reached(connection) as server:
-            return cls._own(made(lib().kmip_agility_source_central, server))
+        pushed to it as they change (docs/agility/central-server.md).
+        `connection` may be a function that gives it each time
+        (docs/python/agility.md)."""
+        with _reached(connection) as (server, asked):
+            return cls._own(made(lib().kmip_agility_source_central, server), asked)
 
 
 class Unavailable(IntEnum):
@@ -212,13 +277,10 @@ class Stored:
 
 
 def _change(change: _ffi.Change) -> Change:
-    # Only the fields that fit in the library's structure are there.
-    policy = change.policy if fits(change, "policy") else None
-    message = change.message if fits(change, "message") else None
     return Change(
-        (policy or b"").decode("utf-8", "replace"),
-        known(ChangeKind, change.kind if fits(change, "kind") else 0),
-        (message or b"").decode("utf-8", "replace"),
+        _text(change.policy),
+        known(ChangeKind, change.kind),
+        _text(change.message),
     )
 
 
@@ -242,7 +304,7 @@ class Store(Owned):
     one whose listener refers to it, and its thread, would otherwise last
     until the garbage collector finds them.
 
-        with Store(Source.folder("policies")) as store, store.guard() as guard:
+        with Store(Source.folder("policies")) as store, store.guard(Mode.ENFORCE) as guard:
             ...
     """
 
@@ -272,6 +334,15 @@ class Store(Owned):
         Nothing is read yet: the first `guard()` raises `AgilityError` with
         `UNAVAILABLE` if the source cannot give its policies."""
         expect(Source, source, "source")
+        self._listening = Listening()
+        # Whether this thread is in a function that gives one of its connections.
+        self._connecting = threading.local()
+        # Kept as long as the library may call them.
+        self._asked = source._asked
+        self._checks: dict[str, Called] = {}
+        self._changing = threading.Lock()
+        if self._asked is not None:
+            self._asked.inside = self._connecting
         # Closing the source does nothing once the library has it.
         with source:
             if floor is not None:
@@ -288,7 +359,6 @@ class Store(Owned):
             super().__init__(
                 self._made(source, options, floor, signed_by), "kmip_agility_store_free"
             )
-        self._listening = Listening()
 
     @staticmethod
     def _made(
@@ -310,9 +380,8 @@ class Store(Owned):
             )
             return out.value
 
-    def guard(self, mode: Mode = Mode.ENFORCE) -> Guard:
-        """A guard of every policy of the store, in `mode`, which follows it.
-        Without a mode it enforces; the other languages ask for it: give it."""
+    def guard(self, mode: Mode) -> Guard:
+        """A guard of every policy of the store, in `mode`, which follows it."""
         number = whole(mode, "mode")
         with self._use() as handle:
             return Guard._of(made(lib().kmip_agility_store_guard, handle, number), self)
@@ -344,23 +413,40 @@ class Store(Owned):
         finally:
             lib().kmip_agility_changes_free(changes)
 
-    def check_with(self, name: str, connection: Connection | Options) -> None:
+    def check_with(self, name: str, connection: Reached) -> None:
         """Lets a central server ask whether the KMS of `connection` can make
         the keys of a policy (`CentralServer.check`). The store opens the
         connection for each check; the server is told `name`, what the KMS
         says it is and what it can do. The same name again replaces it. Only
-        a store of `Source.central` is ever asked."""
+        a store of `Source.central` is ever asked. `connection` may be a
+        function that gives it each time: to replace it waits for a call of it
+        in progress, so it cannot be done inside one."""
         given = _c(name)
-        with _reached(connection) as kms, self._use() as handle:
-            check(lambda error: lib().kmip_agility_store_check_with(handle, given, kms, error))
+        with _reached(connection) as (kms, asked), self._use() as handle:
+            if asked is not None:
+                asked.inside = self._connecting
+            # The library refuses it too, but the lock may be of a thread that
+            # waits there for this function to end.
+            if getattr(_asking, "now", False):
+                raise AgilityError(
+                    INVALID_ARGUMENT,
+                    "kmipkit-agility: a function that gives a connection cannot register one",
+                )
+            # One at a time: the function kept is the one the library has.
+            with self._changing:
+                check(lambda error: lib().kmip_agility_store_check_with(handle, given, kms, error))
+                if asked is not None:
+                    self._checks[name] = asked
+                else:
+                    self._checks.pop(name, None)
 
     def on_change(self, listener: Callable[[Change], None] | None) -> None:
         """Calls `listener(change)` with every change from now on, on the
         store's thread (or the one that calls `refresh`); None stops it, and
         once that returns it is called no more. What it raises is logged. It
-        may use its store (a refresh tells its changes on the same thread),
-        but not change any listener, its own or another's, nor close the
-        store (`AgilityError` with `INVALID_ARGUMENT`)."""
+        may use its store (a refresh tells its changes on the same thread) and
+        close it, but not change any listener, its own or another's
+        (`AgilityError` with `INVALID_ARGUMENT`)."""
 
         def give(number: int) -> None:
             with self._use() as handle:
@@ -373,7 +459,18 @@ class Store(Owned):
     def close(self) -> None:
         """Stops it and frees it, once the calls in progress on it end; its
         listener is called no more. Its guards keep the policies they had.
-        From inside its listener, `AgilityError` with `INVALID_ARGUMENT`."""
-        self._listening.refuse_inside()
-        if self._held.free("Store"):
-            self._listening.forget()
+        From inside its listener, from 1.5.0 on, nothing is waited for. From
+        inside a function that gives one of its connections, `AgilityError`
+        with `INVALID_ARGUMENT`."""
+        if getattr(self._connecting, "depth", 0):
+            raise AgilityError(
+                INVALID_ARGUMENT,
+                "kmipkit-agility: a function that gives a connection cannot close its store",
+            )
+        if self._listening.is_inside():
+            self._held.leave()
+        elif not self._held.free("Store"):
+            return
+        self._listening.forget()
+        self._asked = None
+        self._checks.clear()

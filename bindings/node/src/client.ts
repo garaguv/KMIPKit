@@ -2,16 +2,17 @@
 
 import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
 import { Encoding, TlsDetail, Version } from './constants.ts';
-import type { Call, Request, Response, Settings } from './core.ts';
+import type { Call, Id, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import type { Batch, BatchResults } from './batch.ts';
-import { batchOf, fillBatch, readBatch } from './batch.ts';
+import type { BatchOptions, BatchResults } from './batch.ts';
+import { Batch, batchOf, readBatch } from './batch.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
+  identifier,
+  idPointer,
   keeping,
   loose,
-  needs,
   requestToC,
   settingsToC,
   specificationOf,
@@ -19,9 +20,9 @@ import {
   vendorPayload,
   vendorPayloadToC,
 } from './convert.ts';
-import { attempt, attemptOff } from './errors.ts';
+import { attempt, attemptOff, ConfigurationError, LIBRARY_PREFIX } from './errors.ts';
 import * as ffi from './ffi.ts';
-import { Item, takeText } from './item.ts';
+import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
@@ -32,7 +33,7 @@ import type { DetectedProfile } from './profiles.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
-import { bytes, callable, fields, kindOf, number, text } from './values.ts';
+import { bytes, callable, fields, kindOf, number, spoken } from './values.ts';
 
 /** What TLS agreed on for a connection (`Client.tlsDetails`, `AsyncPool.tlsDetails`): a program checks with it that a server
  * accepted what was asked of it, such as a post-quantum group (`Options.groups`). */
@@ -64,7 +65,9 @@ export function tlsDetailsOf(texts: (Pointer | null)[]): TlsDetails | null {
 export interface Transport {
   /** Sends one request message (TTLV, or `encoding`) and returns the response message, in the same,
    * or a promise of it. What it throws says there is none; its text is the reason. One runs at a
-   * time.
+   * time. A `ConfigurationError` says that nothing was sent, for what the transport finds before it
+   * writes anything: the call fails with one whose `nothingWasSent` is true, and the next one uses the
+   * transport. From 1.5.0 on.
    *
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
@@ -78,17 +81,24 @@ export interface Transport {
   close?(): unknown;
   /** What the messages are written in: `Encoding.TTLV` if it is not said. With JSON or XML, `exchange`
    * is given that text, and what it returns is read as it: the library translates. Read once, by
-   * `over`. From 1.4.0 on: with an older kmipkit_c, another than TTLV is a `LibraryError`. */
+   * `over`. From 1.4.0 on. */
   readonly encoding?: Encoding;
   /** What TLS agreed on for the connection the messages travel on, for the `tlsDetails` of the client
-   * or the pool. Read once, by `over`. From 1.4.0 on; an older kmipkit_c does not keep it. */
+   * or the pool. Read each time that is. */
   readonly tlsDetails?: TlsDetails | null;
   /** Called before `exchange` for a call of a `Client` with an `exchangeTimeoutMs` of its own, with
    * what the next exchange, and only that one, may take, in milliseconds; negative is no limit. The
    * transport keeps it: the library cannot interrupt `exchange`. False, or no such method: the call
-   * is a `ConfigurationError` and nothing is sent. An `AsyncPool` keeps the time itself and does not
-   * call it. From 1.4.0 on. */
+   * is a `ConfigurationError` and nothing is sent. An `AsyncPool` keeps the time itself (120 seconds,
+   * without a limit of the call): there it is only told, whatever it returns. From 1.4.0 on; an
+   * `AsyncPool`, from 1.5.0. */
   limitNextExchange?(timeoutMs: number): boolean | Promise<boolean>;
+  /** The largest message `receive` may give, in bytes: a larger one ends `serve`. Read once, by
+   * `over`. Not given, or 0: 16 MiB. From 1.5.0 on. */
+  readonly maxMessageSize?: number;
+  /** The deepest nesting of what `receive` gives. Not given, or 0: 64 levels. As
+   * `maxMessageSize`. */
+  readonly maxDepth?: number;
   /** Waits for the next request message of the server, for `Client.serve`; null if it closed the
    * connection. `serve` needs this and `reply`, and is a `ConfigurationError` without them; what
    * either throws ends it with a `ConnectionFailure` that says its text. From 1.4.0 on. */
@@ -109,12 +119,12 @@ export function settingsStruct(settings: Settings, keep: Keep): Pointer {
 
 /** The arguments of `retire` as C takes them. */
 export function retireToC(
-  uniqueIdentifier: string,
+  uniqueIdentifier: string | Id,
   reason: Item,
   state: State | null | undefined,
   keep: Keep,
 ): [Pointer, Pointer, number] {
-  const identifier = text(uniqueIdentifier, 'uniqueIdentifier');
+  const named = identifier(uniqueIdentifier, 'uniqueIdentifier');
   if (!(reason instanceof Item)) {
     throw new TypeError(`reason is an Item (a Revocation Reason), not ${kindOf(reason)}`);
   }
@@ -122,7 +132,7 @@ export function retireToC(
   if (known === 0 && typeof state === 'number') {
     throw new RangeError('state is a State, not 0: leave it out to read it from the server');
   }
-  return [keep.text(identifier), keep.item(reason), known];
+  return [idPointer(named, keep, 'uniqueIdentifier'), keep.item(reason), known];
 }
 
 /** `transport`, or an error if it cannot be one. */
@@ -141,7 +151,11 @@ export async function exchangeWith(
   request: Buffer,
   signal: AbortSignal,
   keep: Keep,
-  give: { set(at: Pointer, length: number): void; fail(reason: Pointer): void },
+  give: {
+    set(at: Pointer, length: number): void;
+    fail(reason: Pointer): void;
+    failUnsent(reason: Pointer): void;
+  },
 ): Promise<void> {
   try {
     const answer = bytes(
@@ -150,23 +164,29 @@ export async function exchangeWith(
     );
     give.set(keep.bytes(answer), answer.length);
   } catch (error) {
-    give.fail(keep.text(reasonOf(error)));
+    if (error instanceof ConfigurationError) {
+      const said = reasonOf(error);
+      give.failUnsent(
+        keep.text(said.startsWith(LIBRARY_PREFIX) ? said.slice(LIBRARY_PREFIX.length) : said),
+      );
+    } else {
+      give.fail(keep.text(reasonOf(error)));
+    }
   }
 }
 
 /** What a transport says of itself, in its C structure. */
-export function sayCarried(transport: Transport, keep: Keep, c: ReturnType<typeof loose>): void {
-  const { encoding = Encoding.TTLV, tlsDetails } = transport;
+export function sayCarried(transport: Transport, c: ReturnType<typeof loose>): void {
+  const { encoding = Encoding.TTLV } = transport;
   if (encoding !== Encoding.TTLV) {
-    needs('1.4.0', 'the encoding of a transport');
     c.set('encoding', number(encoding, 'uint32_t', 'Transport.encoding'));
   }
-  if (tlsDetails === undefined || tlsDetails === null) return;
-  const { version, cipherSuite, group } = tlsDetails;
-  const said = { tls_version: version, tls_cipher_suite: cipherSuite, tls_group: group };
-  for (const [name, value] of Object.entries(said)) {
-    if (value !== null) c.set(name, keep.text(text(value, 'a text of TlsDetails')));
-  }
+}
+
+/** What a transport says of its TLS, until it is closed. Asked here: C would ask on the thread that
+ * waits for it. */
+export function tlsOf(transport: Transport, closed: AbortSignal): () => TlsDetails | null {
+  return () => (closed.aborted ? null : (transport.tlsDetails ?? null));
 }
 
 /** Closes a transport: nothing waits for it. */
@@ -202,6 +222,8 @@ export class Client extends Operations<'client'> {
   readonly #life: Life;
   readonly #turns = new Turns();
   readonly #version: Version;
+  /** What the transport of the program says, if it has one. */
+  readonly #tls: (() => TlsDetails | null) | undefined;
   // The trace and the hook set since it was made.
   readonly #callbacks = new Map<'trace' | 'hook', Callback>();
   readonly #releases: Map<'trace' | 'hook', () => void>;
@@ -212,9 +234,11 @@ export class Client extends Operations<'client'> {
     given: {
       callbacks?: readonly { readonly release: () => void }[];
       free?: (handle: Pointer) => Promise<unknown>;
+      tls?: () => TlsDetails | null;
     } = {},
   ) {
     super();
+    this.#tls = given.tls;
     const made = given.callbacks ?? [];
     const releases = new Map<'trace' | 'hook', () => void>();
     const first = made.map((each) => each.release);
@@ -252,14 +276,14 @@ export class Client extends Operations<'client'> {
   }
 
   /** A client that carries its messages through `transport` instead of TLS. `version` is the KMIP
-   * version to speak, or 0 to ask the server which.
+   * version to speak; not given, the server is asked which.
    *
    * The client cannot open the transport again and sends nothing twice: once an exchange has failed,
    * the transport is closed (its `close`, if it has one) and every later call fails with
    * `ConnectionFailure` without sending anything. Make a new client over a new transport then. */
-  static async over(transport: Transport, version: Version = 0): Promise<Client> {
+  static async over(transport: Transport, version?: Version | null): Promise<Client> {
     transportOf(transport);
-    const of = number(version, 'uint32_t', 'version');
+    const of = spoken(version, 'version');
     return await keeping(async (keep) => {
       const c = keep.struct(ffi.kmip_transport);
       const closed = new AbortController();
@@ -270,6 +294,7 @@ export class Client extends Operations<'client'> {
             await exchangeWith(transport, request, closed.signal, answer, {
               set: (at, size) => lib().kmip_reply_set(reply, at, size),
               fail: (reason) => lib().kmip_reply_fail(reply, reason),
+              failUnsent: (reason) => lib().kmip_reply_fail_unsent(reply, reason),
             });
           }),
         'kmip_transport.close': () => {
@@ -317,7 +342,13 @@ export class Client extends Operations<'client'> {
       }
       const out = keep.cell('p');
       try {
-        sayCarried(transport, keep, loose(c));
+        sayCarried(transport, loose(c));
+        for (const [name, field] of [
+          ['maxMessageSize', 'max_message_size'],
+          ['maxDepth', 'max_depth'],
+        ] as const) {
+          c.set(field, number(transport[name] ?? 0, 'size_t', `Transport.${name}`));
+        }
         await attemptOff(keep, (error) =>
           off().kmip_client_over(c.address, of, out.address, error),
         );
@@ -325,7 +356,10 @@ export class Client extends Operations<'client'> {
         called.release();
         throw error;
       }
-      return new Client(out.get('value')!, { callbacks: [called] });
+      return new Client(out.get('value')!, {
+        callbacks: [called],
+        tls: tlsOf(transport, closed.signal),
+      });
     });
   }
 
@@ -346,7 +380,8 @@ export class Client extends Operations<'client'> {
     return this.#life.closed;
   }
 
-  /** The KMIP version the client speaks: `versionName` writes it as people do (`'2.1'`). */
+  /** The KMIP version the client speaks: `versionName` writes it as people do (`'2.1'`).
+   * Also after the client is closed. */
   get version(): Version {
     return this.#version;
   }
@@ -377,6 +412,8 @@ export class Client extends Operations<'client'> {
    * each request, those of the last one closed after its request. Null when no connection is open
    * (after a failure, until the next request opens another). */
   tlsDetails(): Promise<TlsDetails | null> {
+    const tls = this.#tls;
+    if (tls !== undefined) return this.#call(tls);
     return this.#call((handle) =>
       tlsDetailsOf(
         [TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP].map((detail) =>
@@ -510,16 +547,30 @@ export class Client extends Operations<'client'> {
 
   /** Sends a request and gives its response, or a `KmipError`. `call` says what it is sent with
    * besides its fields. */
-  async send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+  send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+    return Client.sending(request, call, (body) => this.#call(body));
+  }
+
+  /** Sends a request with the client that `run` gives, the one of a pool when there is one.
+   * @internal */
+  static async sending<R extends Response>(
+    request: Request<R>,
+    call: Call | null | undefined,
+    run: (body: (handle: Pointer) => Promise<R>) => Promise<R>,
+  ): Promise<R> {
     const { operation, response } = specificationOf(request);
-    // Read now, not when its turn comes: the program may change it after.
-    return await this.#given(request, call, async (handle, c, given, keep) => {
-      const Class = response() as unknown as new (values: object) => R;
-      const answer = keep.struct((Class as unknown as typeof Response).SPECIFICATION.struct);
-      await attemptOff(keep, (error) =>
-        off().kmip_send_with(handle, operation, c, given, answer.address, error),
-      );
-      return takeResponse(Class, answer);
+    return await keeping(async (keep) => {
+      // Read now, not when its turn comes: the program may change it after.
+      const c = requestToC(request, keep).address;
+      const given = callToC(call, keep);
+      return await run(async (handle) => {
+        const Class = response() as unknown as new (values: object) => R;
+        const answer = keep.struct((Class as unknown as typeof Response).SPECIFICATION.struct);
+        await attemptOff(keep, (error) =>
+          off().kmip_send_with(handle, operation, c, given, answer.address, error),
+        );
+        return takeResponse(Class, answer);
+      });
     });
   }
 
@@ -554,21 +605,24 @@ export class Client extends Operations<'client'> {
     });
   }
 
-  /** Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
-   * 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order. Gives the
-   * payload of the response as the server wrote it, a *Response Payload* item.
+  /** Asks for an operation by its number, with a payload the program writes itself: `operation` is
+   * one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP does not define, or, from 1.5.0 on,
+   * one of KMIP (`Operation.GET`), for a field that its own method does not have; `payload` has the
+   * fields of its *Request Payload*, in order. Gives the payload of the response as the server wrote
+   * it, a *Response Payload* item.
    *
    * It is a call as any other: the version, the credentials and the header of the connection, with
-   * what `call` says, its errors, its trace. The library cannot know what the operation does, so the
-   * request is only sent again (`Options.retry`) if nothing of it had been sent. An operation of KMIP
-   * is not asked for here but with its own method or `sendRaw`: another number is an
-   * `InvalidRequest`, and nothing is sent. It needs kmipkit_c 1.4.0. */
+   * what `call` says, its errors, its trace. The fields are sent as given: the library checks none of
+   * them. An operation of KMIP is sent again (`Options.retry`), and its answer compared with the
+   * object it named (`identifierCheck`), as its own method does. The library cannot know what one of
+   * a vendor does, so that is only sent again if nothing of it had been sent. A number of neither, or
+   * an operation the version of the connection does not have, is an `InvalidRequest`, and nothing is
+   * sent. */
   async sendOperation(
     operation: number,
     payload: readonly Item[] = [],
     call?: Call | null,
   ): Promise<Item> {
-    needs('1.4.0', 'Client.sendOperation');
     const code = number(operation, 'uint32_t', 'operation');
     const given = vendorPayload(payload);
     return await keeping(async (keep) => {
@@ -580,6 +634,34 @@ export class Client extends Operations<'client'> {
           off().kmip_send_operation(handle, code, c, of, answer.address, error),
         );
         return Item.own(answer.get('value'));
+      });
+    });
+  }
+
+  /** Sends a whole request message that the program encoded itself, in TTLV, through the connection
+   * of the client, and gives the answer in TTLV, whatever it says: to send again a message that was
+   * kept, or to see what a server does with one that is not valid.
+   *
+   * **The credentials of the client are not added**, nor anything of its header: the message is sent
+   * as it is, and the library does not check it. A refusal of the server is an answer as any other. A
+   * connection in JSON or XML translates both. The limits of time and size of the connection hold, a
+   * lost one is opened again, and the trace is told. The message is never sent again once it may have
+   * reached the server. The request hook is shown it, and lets it go or refuses it: with one that
+   * would add fields it is not sent (`Refused`). Of `call`, only the time limit and the settings of
+   * JSON and XML are for it: anything else is an `InvalidRequest`, and nothing is sent. From 1.5.0
+   * on. */
+  async exchange(message: Uint8Array, call?: Call | null): Promise<Buffer> {
+    const given = bytes(message, 'message');
+    return await keeping(async (keep) => {
+      // The length of the copy: the view may be of a buffer that changes its size.
+      const [c, size] = [keep.bytes(given), given.length];
+      const of = callToC(call, keep);
+      return await this.#call(async (handle) => {
+        const answer = keep.struct(ffi.kmip_buffer);
+        await attemptOff(keep, (error) =>
+          off().kmip_client_exchange(handle, c, size, of, answer.address, error),
+        );
+        return takeBuffer(answer);
       });
     });
   }
@@ -606,14 +688,19 @@ export class Client extends Operations<'client'> {
     });
   }
 
-  /** Sends the requests of a batch in one message. Each result is read from what this gives. */
+  /** An empty batch, for `sendBatch`: several requests in one message. */
+  batch(options?: BatchOptions): Batch {
+    const c = lib().kmip_batch_new(this.#life.handle);
+    if (c === null) throw new Error('no batch could be made for the client');
+    return new Batch(c, this, options);
+  }
+
+  /** Sends the requests of a batch of this client in one message. Each result is read from what this
+   * gives. */
   async sendBatch(batch: Batch): Promise<BatchResults> {
     batchOf(batch);
-    return this.#call(async (handle, keep) => {
-      const c = lib().kmip_batch_new(handle);
-      if (c === null) throw new Error('no batch could be made for the client');
-      try {
-        const given = fillBatch(batch, c);
+    return this.#call((_, keep) =>
+      Batch.send(batch, this, async (c, given) => {
         const results = keep.cell('p');
         await attemptOff(keep, (error) => off().kmip_batch_send(c, results.address, error));
         const answered = results.get('value')!;
@@ -622,10 +709,8 @@ export class Client extends Operations<'client'> {
         } finally {
           lib().kmip_batch_results_free(answered);
         }
-      } finally {
-        lib().kmip_batch_free(c);
-      }
-    });
+      }),
+    );
   }
 
   /**
@@ -647,12 +732,15 @@ export class Client extends Operations<'client'> {
    *    compromise, with the message of `reason` or the name of its code;
    * 3. *Destroy*, whose response it gives.
    *
+   * The object is any string or, in KMIP 3.0, an `Id` that is a *Reference* or a *Name*. A place in a
+   * batch (`Id.placeholder()`, `Id.index(n)`) names nothing here, and is an `InvalidRequest`.
+   *
    * An object whose state the server does not give is destroyed without revoking it. The first request
    * that fails is the error, and what was done stays done: an object revoked and not destroyed is
    * Deactivated (or Compromised, as `reason` says).
    */
   async retire(
-    uniqueIdentifier: string,
+    uniqueIdentifier: string | Id,
     reason: Item,
     state?: State | null,
   ): Promise<DestroyResponse> {

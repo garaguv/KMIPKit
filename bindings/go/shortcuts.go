@@ -25,7 +25,7 @@ import "context"
 type CreateOption interface{ applyCreate(*CreateRequest) }
 
 // CreateKeyPairOption refines the request of NewCreateKeyPairRequest:
-// WithName and WithAttribute (both keys), WithKeyPairUsage,
+// WithAttribute (both keys), WithKeyPairName, WithKeyPairUsage,
 // WithPrivateKeyAttribute, WithPublicKeyAttribute.
 type CreateKeyPairOption interface{ applyCreateKeyPair(*CreateKeyPairRequest) }
 
@@ -94,19 +94,30 @@ type MACVerifyOption interface{ applyMACVerify(*MACVerifyRequest) }
 // ---------------------------------------------------------------------------
 
 // AttributeOption is an attribute for the new object, or for the objects
-// to find: what WithName and WithAttribute return. It refines Create (and
+// to find: what WithAttribute returns. It refines Create (and
 // its shortcuts), Create Key Pair (for both keys: the common attributes),
 // Register, Locate, Re-key and Certify.
 type AttributeOption struct{ add func(*Attributes) }
 
 // WithName gives the new object a Name of type Uninterpreted Text String,
-// as Attributes.AddName writes it; for Locate, the name to look for; for a
-// key pair, in the common attributes.
+// as Attributes.AddName writes it; for Locate, the name to look for. A key
+// pair, which is two objects, takes WithKeyPairName.
 //
 // Rust: `.name(text)`.
-func WithName(text string) AttributeOption {
-	return AttributeOption{func(list *Attributes) { list.AddName(text, NameTypeUninterpretedTextString) }}
+func WithName(text string) NameOption {
+	return NameOption{AttributeOption{func(list *Attributes) { list.AddName(text, NameTypeUninterpretedTextString) }}}
 }
+
+// NameOption is the name of an object: what WithName returns. It refines what
+// AttributeOption does, but for Create Key Pair: in KMIP a name is of one
+// object only.
+type NameOption struct{ name AttributeOption }
+
+func (o NameOption) applyCreate(r *CreateRequest)     { o.name.applyCreate(r) }
+func (o NameOption) applyRegister(r *RegisterRequest) { o.name.applyRegister(r) }
+func (o NameOption) applyLocate(r *LocateRequest)     { o.name.applyLocate(r) }
+func (o NameOption) applyReKey(r *ReKeyRequest)       { o.name.applyReKey(r) }
+func (o NameOption) applyCertify(r *CertifyRequest)   { o.name.applyCertify(r) }
 
 // WithAttribute adds one more attribute: any item Attributes.Add takes; for
 // a key pair, in the common attributes.
@@ -274,6 +285,18 @@ type createKeyPairOption func(*CreateKeyPairRequest)
 
 func (f createKeyPairOption) applyCreateKeyPair(r *CreateKeyPairRequest) { f(r) }
 
+// WithKeyPairName gives each key of the pair a Name of its own, in the private
+// key attributes and in the public key attributes: in KMIP a name is of one
+// object only.
+//
+// Rust: `.name(private, public)` of `create_key_pair`.
+func WithKeyPairName(private, public string) CreateKeyPairOption {
+	return createKeyPairOption(func(r *CreateKeyPairRequest) {
+		grown(&r.PrivateKeyAttributes).AddName(private, NameTypeUninterpretedTextString)
+		grown(&r.PublicKeyAttributes).AddName(public, NameTypeUninterpretedTextString)
+	})
+}
+
 // WithKeyPairUsage says what each key of the pair may be used for: a
 // Cryptographic Usage Mask in the private key attributes and one in the
 // public key attributes, CryptographicUsageMaskSign and
@@ -359,9 +382,9 @@ type getAttributesOption func(*GetAttributesRequest)
 func (f getAttributesOption) applyGetAttributes(r *GetAttributesRequest) { f(r) }
 
 // WithAttributeReference asks for one more attribute: by its tag
-// (TagState, TagName..., or a tag of a vendor), or by an Attribute
-// Reference item, sent as it is (see AttributeReference). Without any, Get
-// Attributes returns them all. A nil reference is refused when the request
+// (TagState, TagName..., or a tag of a vendor), by the name of a vendor
+// attribute, or by an Attribute Reference item, sent as it is (see
+// AttributeReference). Without any, Get Attributes returns them all. A nil reference is refused when the request
 // is sent.
 //
 // Rust: `.attribute(tag)` of `get_attributes`.
@@ -586,8 +609,8 @@ func NewModifyAttributeRequest(id ID, attribute *Item, options ...ModifyAttribut
 
 // NewDeleteAttributeRequest is a Delete Attribute of attribute from the
 // object id: an attribute by its tag (TagContactInformation..., or a tag of
-// a vendor), or by an Attribute Reference item, sent as it is (see
-// AttributeReference).
+// a vendor), by the name of a vendor attribute, or by an Attribute Reference
+// item, sent as it is (see AttributeReference).
 //
 // Rust: `client.delete_attribute(id, tag)`.
 func NewDeleteAttributeRequest(id ID, attribute AttributeReference) *DeleteAttributeRequest {
@@ -759,19 +782,23 @@ func ptrTo[T any](value T) *T { return &value }
 // Attribute take an Attribute Reference (WithAttributeReference,
 // NewDeleteAttributeRequest). It is a Tag, the attribute of that tag (a
 // standard one, TagState, or one with a tag of a vendor,
-// CosmianTagCertificateAttributes), or an *Item, the Attribute Reference
-// itself, sent as it is. A vendor's attribute named by its vendor and name,
-// as KMIP writes a Vendor Attribute, is this structure:
+// cosmian.TagCertificateAttributes), or an *Item, the Attribute Reference
+// itself, sent as it is, or a VendorAttributeName, the vendor attribute with
+// that name:
 //
-//	kmipkit.Structure(kmipkit.TagAttributeReference,
-//		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-//		kmipkit.Text(kmipkit.TagAttributeName, "tier"))
+//	kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
 //
 // No other type is one. A number written without a type is not a Tag
 // here: write kmipkit.Tag(0x540001).
 //
 // Rust: `impl Into<AttributeReference>`, a `Tag` or an `AttributeReference`.
 type AttributeReference interface{ attributeReferenceItem() *Item }
+
+// NewAttributeReference is the Attribute Reference to an attribute: what
+// Adjust Attribute takes. The attribute is its Tag (TagState...), of KMIP or
+// of a vendor, or a VendorAttributeName. A number that is not a tag is
+// refused when the request is sent. From 1.5.0 on.
+func NewAttributeReference(attribute AttributeReference) *Item { return referenceOf(attribute) }
 
 func (tag Tag) attributeReferenceItem() *Item    { return attributeReference(tag) }
 func (item *Item) attributeReferenceItem() *Item { return item }

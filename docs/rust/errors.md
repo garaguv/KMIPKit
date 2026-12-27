@@ -145,7 +145,8 @@ can be added without breaking programs.
 
 | `Error::` | Kind | It means |
 |---|---|---|
-| `Transport(transport::Error::Configuration(_))` | `Configuration` | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). |
+| `Transport(transport::Error::Setting { setting, reason })` | `Configuration` | A setting of TLS cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses. `setting` says which, by [a word that is the same in every language](../tls-recipes.md#which-setting-is-wrong). From 1.5.0 on. |
+| `Transport(transport::Error::Configuration(_))` | `Configuration` | Another setting cannot be used: a host that is not a name or an address alone (`kms.example.com:5696`). |
 | `Transport(transport::Error::Io(_))` | `Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock` | The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, also inside `Byok`, and for no other. |
 | `Transport(transport::Error::Handshake(_))` | `Tls` | The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. |
 | `Transport(transport::Error::Framing(_))` | `InvalidResponse` | What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit. |
@@ -171,9 +172,10 @@ can be added without breaking programs.
 | `Pending(correlation_value)` | `Pending` | The server will perform the request later: not a failure ([batches](batches.md#asynchronous-operations)). |
 | `NotPerformed` | `NotPerformed` | A request of a batch the server skipped after an earlier one failed. |
 | `PoolTimeout { waited }` | `PoolTimeout` | Every connection of the pool was in use for as long as `pool_wait` allows. |
+| `PoolClosed` | `Configuration` | The pool, or the one that lent the client, was closed with `Pool::close`. From 1.5.0 on. |
 | `NoCommonVersion { server }` | `NoCommonVersion` | The server offers none of the KMIP versions the client may speak. `server` is what it offers. |
 
-The text in `Configuration`, `Handshake` and `Encoding` is one line with
+The text in `Configuration`, `Setting`, `Handshake` and `Encoding` is one line with
 everything there is to say: what failed and, after `: error:`, its technical
 detail, which for a handshake is what OpenSSL said
 (`...: error:0A000086:SSL routines:...`). A client's error gives the two

@@ -20,7 +20,7 @@ use kmipkit_probe::{
 };
 
 use crate::client::{
-    credentials_of, host_of, kmip_options, tls_of, version_number, versions_of, wait,
+    credentials_of, host_of, kmip_options, limits, tls_of, version_number, versions_said, wait,
 };
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_pointer, guard_value, guard_void};
@@ -105,17 +105,18 @@ pub struct kmip_probe_options {
     /// The server and how to reach it, as for `kmip_connect`: `host`, TLS
     /// (`ca_*`, `certificate_*`, `key_*`, `pkcs12*`, `server_name`,
     /// `insecure_skip_verification`, `cipher_*`, `groups`,
-    /// `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
-    /// `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
-    /// `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
-    /// measure (none: every one the server answers in). The probe opens
+    /// `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
+    /// `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
+    /// `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`, and in
+    /// `versions` the versions of KMIP to measure (none: every one the server answers in), or
+    /// in `version` the only one, whatever `versions` says. The probe opens
     /// every connection and tries every setting itself, so any other field
     /// that is set is refused
     /// (`KMIP_STATUS_INVALID_ARGUMENT`).
     pub connection: *const kmip_options,
     /// The port of KMIP over TLS. 0: 5696.
     pub tls_port: u16,
-    /// The port of KMIP over HTTPS. 0: 9998.
+    /// The port of KMIP over HTTPS. 0: 5696.
     pub https_port: u16,
     /// The ways of talking to the server to measure (`KMIP_PROBE_TRANSPORT_TTLV_TLS`
     /// and the three after it). None: the four. One the server does not
@@ -388,8 +389,6 @@ fn not_of_a_probe(options: &kmip_options) -> Option<&'static str> {
         (options.port != 0, "port"),
         (options.https, "https"),
         (options.encoding != 0, "encoding"),
-        (options.max_message_size != 0, "max_message_size"),
-        (options.max_depth != 0, "max_depth"),
         (options.pool_wait_ms != 0, "pool_wait_ms"),
         (options.vendors.count != 0, "vendors"),
         (options.extension_names != 0, "extension_names"),
@@ -462,17 +461,11 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     // SAFETY: the caller's promise, of every one of these.
     let mut read = Options::new(unsafe { host_of(&connection) }?);
     // SAFETY: the same.
-    read.tls = waiting(unsafe { tls_of(&connection) }?, &connection);
+    read.tls = bounded(unsafe { tls_of(&connection) }?, &connection);
     // SAFETY: the same.
-    let mut credentials = unsafe { credentials_of(&connection) }?;
-    if credentials.len() > 1 {
-        return Err(Failure::argument(
-            "connection.credentials: a probe takes one credential, that of username included",
-        ));
-    }
-    read.credential = credentials.pop();
+    read.credentials = unsafe { credentials_of(&connection) }?;
     // SAFETY: the same.
-    read.versions = unsafe { versions_of(&connection.versions) }?;
+    read.versions = unsafe { versions_said(&connection) }?;
     // SAFETY: the same.
     if let Some(path) = unsafe { text_at(connection.https_path, "https_path") }? {
         read.https_path = path;
@@ -538,8 +531,8 @@ unsafe fn read(options: *const kmip_probe_options) -> Result<Options, Failure> {
     Ok(read)
 }
 
-/// The waiting of the options, on a TLS configuration.
-fn waiting(mut tls: TlsConfig, options: &kmip_options) -> TlsConfig {
+/// The waiting and the limits of the options, on a TLS configuration.
+fn bounded(mut tls: TlsConfig, options: &kmip_options) -> TlsConfig {
     if let Some(timeout) = wait(options.timeout_ms) {
         tls = tls.timeout(timeout);
     }
@@ -548,6 +541,9 @@ fn waiting(mut tls: TlsConfig, options: &kmip_options) -> TlsConfig {
     }
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         tls = tls.exchange_timeout(timeout);
+    }
+    if options.max_message_size != 0 || options.max_depth != 0 {
+        tls = tls.limits(limits(options.max_message_size, options.max_depth));
     }
     tls
 }

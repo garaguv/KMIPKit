@@ -66,7 +66,7 @@ Pre-Active key unless the reason is a compromise, leaves the old key of a
 *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a
 *Get* of a Deactivated key with *Permission Denied*: `client.export({
 uniqueIdentifier: key })` gives it
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ### Other key types
 
@@ -86,16 +86,15 @@ import {
 const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
 const ec = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
   commonAttributes: new Attributes(curve),
-  privateKeyAttributes: new Attributes().addName('signing-2026'),
-  publicKeyAttributes: new Attributes().addName('signing-2026-public'),
+  name: ['signing-2026', 'signing-2026-public'],
   usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
 });
 console.log('private key', ec.privateKeyUniqueIdentifier);
 ```
 
-`privateKeyAttributes` and `publicKeyAttributes` are for one key only: a name
-goes there, since KMIP gives a name to one object only (Utimaco ESKM 8.54.9
-holds to it, `NOT_UNIQUE`), and `name` gives the same to both;
+`name` and `usage` say what each key gets, the private one first: in KMIP a name
+is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for
+any other attribute of one key;
 `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another
 is *[Derive Key](operations/derive-key.md)*, and a split key *[Create Split
 Key](operations/create-split-key.md)*. A secret that is not a key (a
@@ -276,15 +275,18 @@ import { type Client, State, Tag } from 'kmipkit';
  * not exactly one, if it was revoked, if its state cannot be read, if it is empty or if it is not
  * text; no message has the value. */
 export async function secret(client: Client, reference: string): Promise<string> {
-  let ids = [reference];
+  let id: string | Id = reference;
   if (reference.startsWith('name=')) {
-    const found = await client.locate({ name: reference.slice('name='.length) });
-    ids = (found.uniqueIdentifiers ?? []).map(String);
+    const located = await client.locate({ name: reference.slice('name='.length) });
+    const found = located.uniqueIdentifiers ?? [];
+    // A server may give the first alone, and say how many there are.
+    const count = found.length === 1 ? Math.max(1, located.locatedItems ?? 1) : found.length;
+    if (count !== 1) {
+      throw new Error(`${reference}: the KMS has ${String(count)} objects with that name`);
+    }
+    id = found[0]!;
   }
-  if (ids.length !== 1) {
-    throw new Error(`${reference}: the KMS has ${String(ids.length)} objects with that name`);
-  }
-  const read = await client.getAttributes(ids[0]!, { attributeReferences: [Tag.STATE] });
+  const read = await client.getAttributes(id, { attributeReferences: [Tag.STATE] });
   // Set apart, and not an error, with UnreadableAttributes.KEEP or a profile that has it.
   if (read.unreadAttributes.some((item) => item.tag === Tag.STATE)) {
     throw new Error(`${reference}: its state cannot be read`);
@@ -293,7 +295,7 @@ export async function secret(client: Client, reference: string): Promise<string>
   if (state !== undefined && state !== State.PRE_ACTIVE && state !== State.ACTIVE) {
     throw new Error(`${reference}: it was revoked or destroyed`);
   }
-  const { object } = await client.get(ids[0]!);
+  const { object } = await client.get(id);
   if (object.tag !== Tag.SECRET_DATA) throw new Error(`${reference}: it is not a Secret Data`);
   const value = object.keyBytes(client.version);
   try {

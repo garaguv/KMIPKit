@@ -38,26 +38,17 @@ value, and *Locate* can find keys by it.
 
 ```python
 from kmipkit import Attributes, Item, ServerError
-from kmipkit.constants import ResultReason, Tag
+from kmipkit.constants import ResultReason
 
-
-def cost_center(code: str) -> Item:
-    return Item.structure(
-        Tag.ATTRIBUTE,
-        Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-        Item.text(Tag.ATTRIBUTE_NAME, "Cost Center"),
-        Item.text(Tag.ATTRIBUTE_VALUE, code),
-    )
-
-
+cost_center = Item.vendor_attribute(("example", "Cost Center"), "ES-204")
 try:
-    client.add_attribute(key, cost_center("ES-204"))
+    client.add_attribute(key, cost_center)
 except ServerError as refused:
     if refused.result_reason != ResultReason.UNSUPPORTED_ATTRIBUTE:
         raise
     print("this server does not store attributes of others")
 else:
-    found = client.locate(attributes=Attributes(cost_center("ES-204")))
+    found = client.locate(attributes=Attributes(cost_center))
     print(len(found.unique_identifiers or ()), "keys of ES-204")
 ```
 

@@ -18,8 +18,10 @@ bindings/java/
     *Request.java, *Response.java, Operations.java, AsyncOperations.java,
     Native.java, Structs.java, Abi.java, ErrorKind.java   generated
     types/, CryptographicParameters.java                 generated: the structures of KMIP
-    spec/, vendors/                                      generated, but for
-                                                         vendors/CosmianCertificateAttributes.java
+    spec/, vendors/                                      generated; the structures of a
+                                                         vendor are written by hand in
+                                                         src/main/structures/<Vendor>.java,
+                                                         which go inside its class
     Client.java, ClientOptions.java, Item.java, ...      written by hand
     Probe.java, ProbeOptions.java, ProbeResult.java, ...  written by hand: the probe
                                                          and its command
@@ -116,6 +118,7 @@ builds; the tests that need it are skipped when neither is there.
 | Test | What it checks |
 |---|---|
 | `ClientTest`, `AsyncPoolTest`, `ServeTest`, `NamesAndItemsTest` | What `crates/kmipkit-ffi/tests/c/abi.c` checks in C, in Java: names and statuses, items in the three encodings, attributes, a key's life with its errors, KMIP 3.0 over HTTPS and JSON, batches, a pool shared by threads, the asynchronous pool, a transport of the test's own, a handler and a listener; and that every object created was destroyed. |
+| `AsyncClientTest` | `AsyncClient`: several requests over one connection, one cancelled on its way or lost goes back, closing it on the library's thread and with its pool. |
 | `AsyncChangesTest` | What changes on an `AsyncPool` while it is used, read back from the echo server; a trace and a request hook replaced while requests run, called by those that had them and let go after; `AsyncPool.over` with a transport that answers at once, later, too late, with null, or fails in every way: closed once, its request erased. |
 | `DeepAnswersTest` | Answers of 64 levels, in JSON, XML and TTLV, read in a JVM of their own in threads with a trace function: what ended the process on Windows before [decision 0034](../decisions/0034-the-stack-of-the-callers-thread.md). |
 | `OriginAndLogsTest` | Where each kind of error comes from, the messages and the detail; the library's logs: off by default, on from the program, the property and the environment, a logger that throws, and no secret in them at `TRACE`. |
@@ -133,7 +136,7 @@ builds; the tests that need it are skipped when neither is there.
 | `CNamesTest` | The table of C names is the header's. |
 | `HintNamesTest` | Every hint of the library, as C writes it (`crates/kmipkit-ffi/tests/hints.txt`), read with the names of Java: no `kmip_`, `KMIP_`, `::`, assignment or snake_case name is left, and every `Class.member` it names is public in the jar. |
 | `TypesTest` | The classes of `io.github.kmipkit.types`: every one is built from `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back field by field; what has no place is an error that names it; a password is not shown. |
-| `StructuresTest` | The builders of structures (`CryptographicParameters`, `Structures`, `ProtocolVersion`) and `CosmianCertificateAttributes`, which gives the same item as C's `kmip_item_cosmian_certificate_attributes`; a required field is refused before sending, and a value no version defines is sent as given. |
+| `StructuresTest` | The builders of structures (`CryptographicParameters`, `Structures`, `ProtocolVersion`) and `Cosmian.CertificateAttributes`, which gives the same item as C's `kmip_item_cosmian_certificate_attributes`; a required field is refused before sending, and a value no version defines is sent as given. |
 | `ShortcutsTest` | Every start and refinement of the [shortcuts](shortcuts.md), from a `Client` and from an `AsyncPool`: the request it builds, its preview and what the echo server receives are those of the same request in the request form; that the 24 starts of [shortcuts.md](../shortcuts.md) are here under their Rust names; a round trip with each the test server carries out (the life of a key, its attributes, *Locate*, *Encrypt* and *Decrypt*), alone and in a batch, and the others refused by name; that a `null` literal does not compile where a start and the request form share a name; what every shortcut has (`with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`). |
 | `RequestHookTest` | The [request hook](request-hook.md): it sees each request without its credentials; what it refuses, or fails on, is not sent, what it fills is; every client of a pool and the asynchronous pool ask it. |
 | `EnvelopeTest`, `BlindIndexTest` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads. |
@@ -169,7 +172,7 @@ repository, so the checks say the same on Windows.
 |---|---|
 | A block of Java | `GuideTest` compiles it, with every warning an error. A block that declares a class is compiled as it is; one that starts with `static` goes into a class of its page; any other is the body of a method that has what the guide takes as given (`client`, `options`, `key`, `data`... [the list](../java.md#how-calls-work)). |
 | A program of `examples/`, marked `<!-- java-example: path -->` | `GuideTest`: the block is the file, to the letter. |
-| What a program prints, marked `<!-- output: Name -->` | `ExamplesTest` runs the program in a JVM of its own against the test server, as a reader would run it, and compares (identifiers and ports aside). Today: `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the test server's HTTPS port as its second server), `ListenerExample`. It compares `PostQuantumExample`, `JwtExample` and `TlsKeyExample` with the pages for every language (the first only if OpenSSL has ML-DSA), and runs `EnvelopeExample`, `ByokExample`, `TransferExample` and `ProbeExample` too, looking for what each must say. |
+| What a program prints, marked `<!-- output: Name -->` | `ExamplesTest` runs the program in a JVM of its own against the test server, as a reader would run it, and compares (identifiers and ports aside). Today: `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the test server's HTTPS port as its second server), `ListenerExample`. It compares `PostQuantumExample`, `JwtExample` and `TlsKeyExample` with the pages for every language (the first only if OpenSSL has ML-DSA), and runs `EnvelopeExample`, `ByokExample`, `TransferExample`, `ProbeExample` and `ConfigSecret` too, looking for what each must say. |
 | An error and its hint, marked `<!-- error: case -->` or `<!-- error-hint: case -->` | `GuideTest` reproduces the case against the test server and compares the hint, and with `error:` the message too. A message with the text of OpenSSL or of the system is marked `error-hint`. |
 | The list of every operation, setting and kind of error | `GuideTest`: [operations](operations.md), [settings](settings.md) and [exceptions](errors.md) name every method of `Operations`, every setter of `ClientOptions`, `ListenerOptions` and `Call`, and every `ErrorKind`. |
 | The list of every shortcut | `GuideTest`: [shortcuts](shortcuts.md) names every start of `Shortcuts` with its Rust name, every public method of the classes they return, and those classes. |

@@ -7,8 +7,12 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -45,18 +49,23 @@ import java.util.function.Function;
  *
  * <p>Cancelling the future of a request cancels the request: one that waits for
  * a connection is not sent; one already sent is abandoned, its connection
- * closed, and the server may have done it. With a kmipkit_c older than 1.4.0 it
- * goes on, and only its answer is dropped. {@code thenApply} and its like give
- * another future, whose {@code cancel} does not reach the request.
+ * closed, and the server may have done it. {@code thenApply} and its like give another future,
+ * whose {@code cancel} does not reach the request.
  *
  * <p>What the options said can be changed while it is used
  * ({@link #addCredential}, {@link #setSettings}, {@link #setTrace},
  * {@link #setRequestHook}...), and {@link #over} makes one over a transport of
- * the caller.
+ * the caller. {@link #get} takes one of its connections for several requests.
  */
 @SuppressWarnings("restricted")
-public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCloseable {
+public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCloseable permits AsyncClient {
     private final Handle handle;
+    /** What the functions of C are given: until {@link #handle} is freed. */
+    private final MemorySegment pointer;
+    /** The pool that has the requests in flight: this one, or the one a client was taken from. */
+    private final MemorySegment requests;
+    /** The clients taken and not given back. */
+    private final Set<AsyncClient> kept = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private final Executor executor;
     /**
      * Sending shares the pool; marking it closed does not. The pool is freed
@@ -70,13 +79,18 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     /** The functions it has: the cleaner of the pool must not, for they may refer to it. */
     private final Functions functions;
 
-    private static final class Functions {
+    static final class Functions {
         private volatile Registered trace;
         private volatile Registered hook;
 
         Functions(Registered trace, Registered hook) {
             this.trace = trace;
             this.hook = hook;
+        }
+
+        /** For a client taken from the pool by a request that had those: what replaces them there is of the client alone. */
+        synchronized Functions since(Registered trace, Registered hook) {
+            return new Functions(trace.shared(), hook.shared());
         }
 
         void release() {
@@ -99,14 +113,36 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         private final Upcalls.Given function;
         private final MemorySegment user;
         private final Cleaner.Cleanable registration;
+        /** Those a connection may have, each registered until nothing refers to it: they do not refer to {@link #next}. */
         @SuppressWarnings("unused")
+        private final List<Upcalls.Given> kept;
         private Registered next;
 
         Registered(Object function) {
             this.function = new Upcalls.Given(function);
             MemorySegment registered = this.function.user();
             this.user = registered;
-            this.registration = Handle.CLEANER.register(this, () -> Upcalls.unregister(registered));
+            this.kept = List.of(this.function);
+            this.registration = Handle.CLEANER.register(this.function, () -> Upcalls.unregister(registered));
+        }
+
+        /** What a client has that was asked for with this one: the last of those that replaced it until now. */
+        Registered shared() {
+            List<Upcalls.Given> those = new ArrayList<>(kept);
+            Registered last = this;
+            while (last.next != null) {
+                last = last.next;
+                those.addAll(last.kept);
+            }
+            return new Registered(last.function, List.copyOf(those));
+        }
+
+        private Registered(Upcalls.Given function, List<Upcalls.Given> kept) {
+            this.function = function;
+            this.user = function.user();
+            this.kept = kept;
+            // The pool ends them.
+            this.registration = () -> { };
         }
 
         void release() {
@@ -114,10 +150,25 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         }
     }
 
+    private final KmipVersion version;
+
     private AsyncPool(MemorySegment pointer, Functions given, Executor executor) {
         this.executor = executor;
         this.functions = given;
         this.handle = new Handle(this, pointer, Native::kmip_async_pool_free, null);
+        this.pointer = pointer;
+        this.requests = pointer;
+        this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
+    }
+
+    /** The one connection a client taken from {@code pool} is. */
+    AsyncPool(AsyncPool pool, MemorySegment client, Functions given) {
+        this.executor = pool.executor;
+        this.functions = given;
+        this.handle = new Handle(this, client, Native::kmip_async_client_free, pool);
+        this.pointer = Native.kmip_async_client_pool(client);
+        this.requests = pool.pointer;
+        this.version = pool.version;
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -127,6 +178,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         private MemorySegment user;
         /** What was current where the request was made: it ends with that current too, and then lets it go. */
         private Upcalls.Made made = Upcalls.Made.NOTHING;
+        /** What {@link #wasSent} says, once the library does. */
+        private final CompletableFuture<Boolean> sent = new CompletableFuture<>();
 
         synchronized void given(MemorySegment pool, MemorySegment user) {
             this.pool = pool;
@@ -138,7 +191,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             // The library first: what is chained to this future runs in
             // super.cancel, and may wait for the request (closing the pool).
             synchronized (this) {
-                if (!isDone() && pool != null && Library.has("kmip_async_pool_cancel")) {
+                if (!isDone() && pool != null) {
                     Native.kmip_async_pool_cancel(pool, user);
                 }
             }
@@ -253,13 +306,16 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
                 Upcalls.Carrier.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "close"), Upcalls.Carrier.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "encoding"),
-                Library.encodingOfTransport(transport.encoding()));
-            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_ASYNC_TRANSPORT);
+                transport.encoding().number());
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "tls_details"),
+                Upcalls.Carrier.TLS_DETAILS);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "limit_next_exchange"),
+                Upcalls.Carrier.LIMIT);
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);
             KmipException.check(status, error);
-            return new AsyncPool(out.get(ADDRESS, 0), new Functions(new Registered(null), new Registered(null)), executor);
+            return new AsyncPool(out.get(ADDRESS, 0), new Functions(new Registered((Object) null), new Registered((Object) null)), executor);
         } catch (Throwable failure) {
             Upcalls.unregister(user);
             throw failure;
@@ -274,7 +330,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             if (closing) {
                 throw new IllegalStateException("the asynchronous pool is closed");
             }
-            return body.apply(handle.get("asynchronous pool"));
+            return body.apply(pointer);
         } finally {
             lock.readLock().unlock();
             // Until here the cleaner must not free what the call uses.
@@ -291,14 +347,17 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     private <T> void deliver(InFlight<T> future, T value, Throwable failure) {
         Upcalls.Made made = future.made;
         future.made = Upcalls.Made.NOTHING;
+        boolean sent = !(failure instanceof KmipException ended && ended.nothingWasSent());
         Runnable complete = () -> made.run(() -> {
+            future.sent.complete(sent);
             if (failure instanceof KmipException refused && refused.kind() == ErrorKind.CANCELLED) {
                 // The library may say it before cancel ends the future.
                 future.completeExceptionally(new CancellationException());
             } else if (failure != null) {
                 future.completeExceptionally(failure);
-            } else {
-                future.complete(value);
+            } else if (!future.complete(value) && value instanceof AsyncClient unwanted) {
+                // Cancelled when the client was on its way.
+                unwanted.close();
             }
         });
         for (Executor each : List.of(executor, ForkJoinPool.commonPool(), (Executor) Runnable::run)) {
@@ -379,7 +438,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      *     refused it
      */
     public CompletableFuture<Item> sendRaw(Request<?> request, Call call) {
-        return payload((pool, marshal, user, error) ->
+        return asking(Item::read, (pool, marshal, user, error) ->
             Native.kmip_async_send_raw(pool, request.operation(), request.write(marshal),
                 Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
     }
@@ -387,7 +446,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     /**
      * {@link #sendOperation(int, List, Call)} without a call.
      *
-     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param operation its number, of a vendor or of KMIP
      * @param payload the fields of its <em>Request Payload</em>, in order
      * @return the payload, when it arrives
      */
@@ -397,10 +456,11 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
 
     /**
      * {@link Client#sendOperation(int, List, Call)} without waiting: asks for
-     * an operation of a vendor and gives the payload of the response as the
-     * server sent it. From 1.4.0 on.
+     * an operation by its number, with a payload the program writes, and gives
+     * the payload of the response as the server sent it. From 1.4.0 on; the
+     * number of an operation of KMIP, from 1.5.0 on.
      *
-     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param operation its number: of a vendor, 0x80000000 to 0x8FFFFFFF, or of KMIP
      * @param payload the fields of its <em>Request Payload</em>, in order
      * @param call what it is sent with, or null
      * @return the payload, when it arrives; a future that failed with a
@@ -408,26 +468,95 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      *     refused it
      */
     public CompletableFuture<Item> sendOperation(int operation, List<Item> payload, Call call) {
-        return payload((pool, marshal, user, error) ->
+        return asking(Item::read, (pool, marshal, user, error) ->
             Native.kmip_async_send_operation(pool, operation, VendorRequest.payload(marshal, payload),
                 Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
     }
 
-    /** Starts a request whose answer is its payload, as an item. */
+    /**
+     * {@link #exchange(byte[], Call)} without a call.
+     *
+     * @param message the request message, in TTLV
+     * @return the answer, in TTLV, when it arrives
+     */
+    public CompletableFuture<byte[]> exchange(byte[] message) {
+        return exchange(message, null);
+    }
+
+    /**
+     * {@link Client#exchange(byte[], Call)} without waiting: sends a message
+     * the program encoded itself, as it is, and gives the answer as it is.
+     * <strong>The credentials of the pool are not added.</strong> From 1.5.0
+     * on.
+     *
+     * @param message the request message, in TTLV; it is copied
+     * @param call its time limit and the settings of JSON and XML, or null
+     * @return the answer, in TTLV, when it arrives; a future that failed with a
+     *     {@link KmipException} if it could not be sent or nothing came back
+     */
+    public CompletableFuture<byte[]> exchange(byte[] message, Call call) {
+        Objects.requireNonNull(message, "message");
+        return asking(answer -> Read.bytes(answer.reinterpret(Structs.KMIP_BYTES.byteSize()), 0),
+            (pool, marshal, user, error) -> Native.kmip_async_exchange(pool, marshal.cBytes(message),
+                message.length, Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /**
+     * Takes a connection of the pool for several requests that go over the
+     * same one, such as those of a session the server ties to its connection.
+     * If all are in use it waits for one, as long as
+     * {@link ClientOptions#poolWait} says. From 1.5.0 on.
+     *
+     * <pre>{@code
+     * try (AsyncClient client = pool.get().join()) {
+     *     client.send(first).join();
+     *     client.send(second).join();
+     * }
+     * }</pre>
+     *
+     * <p>Cancelling the future gives the client back if it is already on its
+     * way: only one that the future gave is to be closed.
+     *
+     * @return the client, to close to give it back; a future that failed with a
+     *     {@link KmipException} if none could be had
+     *     ({@link ErrorKind#POOL_TIMEOUT}), or if this is a client itself
+     *     ({@link ErrorKind#INVALID_ARGUMENT})
+     */
+    public CompletableFuture<AsyncClient> get() {
+        // Those the connection may have, or those that replace them.
+        Registered trace = functions.trace;
+        Registered hook = functions.hook;
+        return asking(
+            client -> keep(new AsyncClient(this, client, functions.since(trace, hook))),
+            (pool, marshal, user, error) ->
+                Native.kmip_async_pool_get(pool, Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    private AsyncClient keep(AsyncClient client) {
+        kept.add(client);
+        // It waited when the pool began to close.
+        if (isClosed()) {
+            client.close();
+            throw new IllegalStateException("the asynchronous pool is closed");
+        }
+        return client;
+    }
+
+    /** Starts a request whose answer is not a response structure. */
     @FunctionalInterface
-    private interface AskingPayload {
+    private interface Asking {
         int start(MemorySegment pool, Marshal marshal, MemorySegment user, MemorySegment error);
     }
 
-    private CompletableFuture<Item> payload(AskingPayload asking) {
-        InFlight<Item> future = new InFlight<>();
-        MemorySegment user = pending(future, (status, payload, error) -> {
-            // The payload lives only during this call: read now, deliver later.
-            Item value = null;
+    private <T> CompletableFuture<T> asking(Function<MemorySegment, T> read, Asking asking) {
+        InFlight<T> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, answer, error) -> {
+            // The answer lives only during this call: read now, deliver later.
+            T value = null;
             Throwable failure = null;
             try {
                 if (status == 0) {
-                    value = Item.read(payload);
+                    value = read.apply(answer);
                 } else {
                     failure = KmipException.lent(status, error);
                 }
@@ -462,24 +591,25 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * @return the call, sent by {@link RetireCall#send()}
      */
     public RetireCall<CompletableFuture<DestroyResponse>> retire(String id, Item reason) {
-        return new RetireCall<>(this::sendRetire, id, reason);
+        return retire(Id.of(id), reason);
     }
 
     /**
-     * {@link #retire(String, Item)} with an {@link Id}, which must be the text
-     * a server returned.
+     * {@link #retire(String, Item)} with an {@link Id}: in KMIP 3.0, also a
+     * <em>Reference</em> or a <em>Name</em>.
      *
-     * @param id the object
+     * @param id the object; a place in a batch ({@link Id#placeholder(int)},
+     *     {@link Id#index(int)}) names nothing here, and the call fails with
+     *     {@link ErrorKind#INVALID_REQUEST}
      * @param reason a <em>Revocation Reason</em>
      * @return the call
-     * @throws IllegalArgumentException if {@code id} is not a text
      */
     public RetireCall<CompletableFuture<DestroyResponse>> retire(Id id, Item reason) {
-        return retire(Id.serverText(id, "retire"), reason);
+        return new RetireCall<>(this::sendRetire, id, reason);
     }
 
     /** What {@link RetireCall#send()} does on this pool. */
-    private CompletableFuture<DestroyResponse> sendRetire(String id, Item reason, int state) {
+    private CompletableFuture<DestroyResponse> sendRetire(Id id, Item reason, int state) {
         DestroyRequest destroy = new DestroyRequest();
         InFlight<DestroyResponse> future = new InFlight<>();
         MemorySegment user = pending(future, (status, response, error) -> {
@@ -498,23 +628,22 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             deliver(future, value, failure);
         });
         start(future, user, (pool, marshal, error) ->
-            Native.kmip_async_retire(pool, marshal.cText(id, "id"), marshal.cItem(reason),
+            Native.kmip_async_retire(pool, marshal.cId(id, "id"), marshal.cItem(reason),
                 state, Upcalls.Completions.FUNCTION, user, error));
         return future;
     }
 
     /**
-     * Sends {@code batch}, whose requests' receipts are {@code receipts};
-     * {@code taken} runs once the library has taken the requests out of it.
+     * Sends {@code batch}, whose requests' receipts are {@code receipts}.
      */
-    CompletableFuture<BatchResults> sendBatch(MemorySegment batch, List<Receipt<?>> receipts, Runnable taken) {
+    CompletableFuture<BatchResults> sendBatch(MemorySegment batch, List<Receipt<?>> receipts, boolean keepPayloads) {
         InFlight<BatchResults> future = new InFlight<>();
         MemorySegment user = pending(future, (status, results, error) -> {
             BatchResults value = null;
             Throwable failure = null;
             try {
                 if (status == 0) {
-                    value = BatchResults.read(results, receipts);
+                    value = BatchResults.read(results, receipts, keepPayloads);
                 } else {
                     failure = KmipException.lent(status, error);
                 }
@@ -523,14 +652,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             }
             deliver(future, value, failure);
         });
-        start(future, user, (pool, marshal, error) -> {
-            int status = Native.kmip_async_batch_send(pool, batch, Upcalls.Completions.BATCH, user, error);
-            if (status == 0) {
-                // The library took the requests and left the batch empty.
-                taken.run();
-            }
-            return status;
-        });
+        start(future, user, (pool, marshal, error) ->
+            Native.kmip_async_batch_send(pool, batch, Upcalls.Completions.BATCH, user, error));
         return future;
     }
 
@@ -643,7 +766,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     private void start(InFlight<?> future, MemorySegment user, Change call) {
         try {
             change((pool, marshal, error) -> {
-                future.given(pool, user);
+                future.given(requests, user);
                 return call.call(pool, marshal, error);
             });
         } catch (Throwable failure) {
@@ -654,8 +777,32 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             if (failure instanceof Error serious) {
                 throw serious;
             }
+            future.sent.complete(false);
             future.completeExceptionally(failure);
         }
+    }
+
+    /**
+     * Whether anything of a request had been sent: for one that was cancelled.
+     * A future that is cancelled is complete at once, before the library knows
+     * it, and its {@link CancellationException} does not say it; the one this
+     * gives completes soon after, when the request has ended, and does not
+     * fail. False: the server received nothing of it. True: the server may
+     * have done it. From 1.5.0 on.
+     *
+     * @param request the future that a method of an asynchronous pool, of one
+     *     of its clients or of a batch gave
+     * @return whether anything of it had been sent
+     * @throws IllegalArgumentException if it is another future, as the one of
+     *     {@code thenApply}
+     */
+    public static CompletableFuture<Boolean> wasSent(CompletableFuture<?> request) {
+        if (request instanceof InFlight<?> future) {
+            // On another thread if it is still to come: a stage of it may wait for the request, which the
+            // thread that completes this one completes next.
+            return future.sent.isDone() ? future.sent.copy() : future.sent.thenApplyAsync(Function.identity());
+        }
+        throw new IllegalArgumentException("not the future of a request of an asynchronous pool");
     }
 
     private interface Change {
@@ -834,12 +981,12 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     }
 
     /**
-     * The version of KMIP the pool speaks.
+     * The version of KMIP the pool speaks, also after it is closed.
      *
      * @return the version
      */
     public KmipVersion version() {
-        return shared(pool -> KmipVersion.of(Native.kmip_async_pool_version(pool)));
+        return version;
     }
 
     /**
@@ -916,7 +1063,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     }
 
     /**
-     * Waits until every request given has been answered, closes the
+     * Gives back the clients taken from the pool ({@link #get}), waits until
+     * every request given has been answered, closes the
      * connections and stops the library's thread. From the moment it starts,
      * a request sent (also from what is chained to a future of the pool)
      * fails with {@link IllegalStateException}. Closing twice does nothing;
@@ -930,19 +1078,38 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      */
     @Override
     public void close() {
-        if (lock.getReadHoldCount() > 0 || Upcalls.onLibraryThread()) {
+        if (inCall() || Upcalls.onLibraryThread()) {
             throw new IllegalStateException("an asynchronous pool cannot be closed from the thread of one, "
                 + "nor by its own request hook");
         }
+        shut();
+        List<AsyncClient> outstanding;
+        synchronized (kept) {
+            outstanding = List.copyOf(kept);
+        }
+        // What they have in flight is waited for with the rest.
+        outstanding.forEach(AsyncClient::close);
+        free();
+        functions.release();
+    }
+
+    /** From here on no call of the library holds the pool, and none will start. */
+    void shut() {
         lock.writeLock().lock();
         try {
             closing = true;
         } finally {
             lock.writeLock().unlock();
         }
-        // No call of the library holds the pool now, and none will start.
+    }
+
+    /** Whether this thread is in a call of this pool: in its own request hook. */
+    boolean inCall() {
+        return lock.getReadHoldCount() > 0;
+    }
+
+    void free() {
         handle.close();
-        functions.release();
     }
 
     @Override
@@ -950,15 +1117,19 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         lock.readLock().lock();
         try {
             if (closing || handle.isClosed()) {
-                return "AsyncPool[closed]";
+                return name() + "[closed]";
             }
         } finally {
             lock.readLock().unlock();
         }
         try {
-            return "AsyncPool[" + version() + ", size=" + size() + ", in flight=" + inFlight() + "]";
+            return name() + "[" + version() + ", size=" + size() + ", in flight=" + inFlight() + "]";
         } catch (IllegalStateException closedMeanwhile) {
-            return "AsyncPool[closed]";
+            return name() + "[closed]";
         }
+    }
+
+    private String name() {
+        return getClass().getSimpleName();
     }
 }

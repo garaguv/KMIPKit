@@ -135,12 +135,13 @@ bytes a move left behind on its stack, are the caller's to erase.
   cleanses its own buffers when it frees them.
 - **The copy the `openssl` crate makes of a PKCS#12 password**: it turns it
   into a `CString` to give it to OpenSSL, and frees it without erasing it.
-  Avoiding it would need `unsafe` code in the library, which the library
+  Avoiding it would need `unsafe` code that handles a password, which the library
   does not have ([security](evaluating/security.md)). The passphrase of a
   PEM key has no such copy: the library writes it straight into OpenSSL's
   buffer, which OpenSSL cleanses.
 - **JSON and XML**: the text is built in strings that grow, and parsed by
-  `serde_json` and `roxmltree`, which keep their own copies. The final text
+  `serde_json`, which copies a text that has escapes, and `roxmltree`, which
+  keeps copies of its own. The final text
   is erased; those intermediate copies are not. Use TTLV where this matters.
 - **HTTPS**: the buffer of the HTTP reader (`BufReader`, up to 8 KiB of the
   last message read). The body itself is erased.

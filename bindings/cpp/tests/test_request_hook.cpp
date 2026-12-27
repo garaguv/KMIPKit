@@ -254,7 +254,7 @@ int main() {
             KMIP_CHECK(closing.is_open());
         }},
         {"a_message_of_any_size_can_be_judged", [&] {
-            auto client = Client::over(std::make_unique<LoopBack>());
+            auto client = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
             std::size_t seen = 0;
             client.set_request_hook([&](const Item& message) {
                 seen = message.find(Tag::Data)->as_bytes()->size();

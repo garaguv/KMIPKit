@@ -49,10 +49,13 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_request_hook", "-1"),
     ("kmip_completion", "0"),
     ("kmip_batch_completion", "0"),
+    ("kmip_async_client_completion", "0"),
     ("kmip_transport.exchange", "0"),
     ("kmip_transport.limit_next_exchange", "0"),
     ("kmip_transport.receive", "0"),
     ("kmip_transport.reply", "0"),
+    ("kmip_transport.tls_details", "0"),
+    ("kmip_async_transport.tls_details", "0"),
     ("kmip_handler.on_put", "KMIP_RESULT_REASON_GENERAL_FAILURE"),
     (
         "kmip_handler.on_notify",
@@ -63,13 +66,15 @@ const ASKED: &[(&str, &str)] = &[
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
     (
-        "kmip_handler.on_message_extension",
+        "kmip_handler.on_message_extensions",
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
     ("kmip_read_function", "1"),
     ("kmip_write_function", "1"),
     // What it is told may stop the run before that request.
     ("kmip_probe_progress", "0"),
+    // With no answer, the connection it was asked for is not opened.
+    ("kmip_agility_connect_function", "0"),
 ];
 
 /// Generates the files, or with `check` fails if any is out of date.
@@ -632,6 +637,8 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                         'p' | 's' => "Memory",
                         'b' => "boolean",
                         'l' | 'U' => "bigint",
+                        // The receipt of a batch may be above 2^53.
+                        'z' => "number | bigint",
                         _ => "number",
                     };
                     // A word of the language with `_` after it, as Python has it.
@@ -657,29 +664,8 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                     function.name,
                     parameters.join(", ")
                 );
-                let later = if agility {
-                    match function.name.as_str() {
-                        "kmip_agility_inventory_export" => Some("1.1.0"),
-                        "kmip_agility_certificates_start" | "kmip_agility_renewal_start" => {
-                            Some("1.2.0")
-                        }
-                        "kmip_agility_central_clients"
-                        | "kmip_agility_central_policies"
-                        | "kmip_agility_inventory_cbom"
-                        | "kmip_agility_inventory_start"
-                        | "kmip_agility_policy_recipe"
-                        | "kmip_agility_policy_under"
-                        | "kmip_agility_signing_key_sign_with"
-                        | "kmip_agility_status_has_trouble"
-                        | "kmip_agility_step_identifier_kind" => Some("1.3.0"),
-                        _ => None,
-                    }
-                } else {
-                    python::added_after_1_0(&function.name)
-                };
-                let needs: Vec<&str> = [function.feature, later].into_iter().flatten().collect();
-                if !needs.is_empty() {
-                    let _ = writeln!(optional, "  {}: '{}',", function.name, needs.join(" "));
+                if let Some(feature) = function.feature {
+                    let _ = writeln!(optional, "  {}: '{feature}',", function.name);
                 }
             }
             Declaration::Number { name, value, .. }
@@ -696,12 +682,17 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
     let _ = write!(
         out,
         "/** Every function the library exports. */\n\
-         export interface Functions {{\n{functions}}}\n\n\
-         /** The functions a library may lack: the feature it was built without, or the\n \
-         * release that added it. */\n\
-         export const OPTIONAL: Readonly<Record<string, string>> = {{\n{optional}}};\n\n\
-         {numbers}"
+         export interface Functions {{\n{functions}}}\n\n"
     );
+    if !optional.is_empty() {
+        let _ = write!(
+            out,
+            "/** The functions a library built without one of its features lacks, and the\n \
+             * feature. */\n\
+             export const OPTIONAL: Readonly<Record<string, string>> = {{\n{optional}}};\n\n"
+        );
+    }
+    out.push_str(&numbers);
     Ok(out)
 }
 
@@ -729,7 +720,7 @@ fn node_names(python: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     python
         .iter()
         // `fromPoll` is of each response, which have no class in common here.
-        .filter(|(c, _)| *c != "kmip_from_poll")
+        .filter(|(c, _)| !c.starts_with("kmip_from_poll"))
         .map(|(c, python)| (c.clone(), node_name(c, python)))
         // Which Python has in asyncio, not in the package.
         .chain([("kmip_async_pool_cancel".into(), "Call.signal".into())])
@@ -750,6 +741,7 @@ fn node_name(c: &str, python: &str) -> String {
             return "AbortController".into();
         }
         "kmip_probe_stop_now" => return "AbortController.abort".into(),
+        "kmip_options_check_tls" => return "checkTls".into(),
         "kmip_connect" => return "Client.connect".into(),
         "kmip_pool_new" => return "Pool.connect".into(),
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
@@ -1069,6 +1061,27 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
             }
             body.push_str("  },\n");
         }
+        if !vendor.attributes.is_empty() {
+            let _ = writeln!(
+                body,
+                "  /** The names of the *Vendor Attributes* of {}, each with its vendor. */\n  \
+                 Attribute: {{\n    /** The *Vendor Identification* of these attributes. For a \
+                 server that was given another:\n     * `['other', name[1]]`. */\n    \
+                 VENDOR_IDENTIFICATION: '{}',",
+                vendor.product, vendor.vendor_identification
+            );
+            for one in &vendor.attributes {
+                let _ = writeln!(
+                    body,
+                    "    /** {} */\n    {}: ['{}', '{}'],",
+                    one.doc,
+                    python::screaming(&one.name),
+                    vendor.vendor_identification,
+                    one.attribute_name
+                );
+            }
+            body.push_str("  },\n");
+        }
         body.push_str("} as const;\n\n");
     }
     let imports = if imports.is_empty() {
@@ -1148,14 +1161,14 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage)" => {
             "shortcuts.attributes(attributes, {\n      algorithm: CryptographicAlgorithm.AES,\n      length,\n      name,\n      usage,\n    })"
         }
-        "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name)" => {
-            "shortcuts.attributes(commonAttributes, { algorithm, length, name })"
+        "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length)" => {
+            "shortcuts.attributes(commonAttributes, { algorithm, length })"
         }
-        "_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0))" => {
-            "shortcuts.attributes(privateKeyAttributes, {\n      usage: shortcuts.usageOf(usage, 0),\n    })"
+        "_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))" => {
+            "shortcuts.attributes(privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n    })"
         }
-        "_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1))" => {
-            "shortcuts.attributes(publicKeyAttributes, {\n      usage: shortcuts.usageOf(usage, 1),\n    })"
+        "_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))" => {
+            "shortcuts.attributes(publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n    })"
         }
         "_shortcuts.object_type(object_type, object)" => "shortcuts.objectType(objectType, object)",
         "_shortcuts.references(attribute_references)" => {
@@ -1172,8 +1185,11 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
         "int | None" => "number | null",
         "int" => "number",
         "tuple[int, int] | None" => "readonly [number, number] | null",
-        "Sequence[Item | int] | None" => "readonly (Item | number)[] | null",
-        "Item | int | None" => "Item | number | null",
+        "tuple[str, str] | None" => "readonly [string, string] | null",
+        "Sequence[Item | int | tuple[str, str]] | None" => {
+            "readonly (Item | number | VendorAttributeName)[] | null"
+        }
+        "Item | int | tuple[str, str] | None" => "Item | number | VendorAttributeName | null",
         other => return Err(format!("the type `{other}` has no form in Node")),
     })
 }
@@ -1230,7 +1246,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          // C ABI, which is generated from the declarations of the payloads in Rust: the\n\
          // same fields, names and documentation.\n\n\
          import type {{ Attributes }} from './attributes.ts';\n\
-         import type {{ Open }} from './constants.ts';\n\
+         import type {{ Open, Version }} from './constants.ts';\n\
          import {{\n"
     );
     for table in &tables {
@@ -1243,7 +1259,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          import {{ responseFromPoll }} from './convert.ts';\n\
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
-         import type {{ Item }} from './item.ts';\n\
+         import type {{ Item, VendorAttributeName }} from './item.ts';\n\
          import * as shortcuts from './shortcuts.ts';\n\n\
          {body}\
          /** The class of the request of each operation. */\n\
@@ -1333,9 +1349,10 @@ fn response_class(out: &mut String, operation: &Operation) -> Result<(), String>
     if snake != "poll" {
         let _ = writeln!(
             out,
-            "\n  /** The answer of a *Poll*, read as this response: that of the operation polled. */\n  \
-             static fromPoll(polled: PollResponse): {v}Response {{\n    \
-             return responseFromPoll({v}Response, Operation.{}, polled);\n  }}",
+            "\n  /** The answer of a *Poll*, read as this response: that of the operation polled.\n   \
+             * `version` is that of the connection (`client.version`). */\n  \
+             static fromPoll(polled: PollResponse, version: Version): {v}Response {{\n    \
+             return responseFromPoll({v}Response, Operation.{}, polled, version);\n  }}",
             operation.member
         );
     }
@@ -1382,8 +1399,13 @@ fn shortcut_code(
         let kind = match accepted(name)? {
             Some(kind) => kind.to_string(),
             None => match field_type(field, false)? {
-                (kind, true) => format!("{kind} | null"),
-                (kind, false) => kind,
+                (kind, true)
+                    if python::refused_if_missing(name, fields)
+                        .is_none_or(|(_, instead)| !instead.is_empty()) =>
+                {
+                    format!("{kind} | null")
+                }
+                (kind, _) => kind,
             },
         };
         given.push(((*name).to_string(), kind));
@@ -1533,6 +1555,7 @@ fn shortcut_code(
 /// writes it: `name=` is the option `name`.
 fn node_doc(line: &str) -> String {
     line.replace("`usage=(private, public)`", "`usage: [private, public]`")
+        .replace("`name=(private, public)`", "`name: [private, public]`")
         .split('`')
         .enumerate()
         .map(|(index, part)| {

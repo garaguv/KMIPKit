@@ -11,10 +11,10 @@ below, a version this page names or its count of the packages of
 
 | Question | Answer |
 |---|---|
-| How many crates does the Rust library bring? | 20 on Linux: 5 chosen, 15 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more. |
+| How many crates does the Rust library bring? | 20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more. |
 | And the native library every other language loads? | Those 26, the 5 of [profile files](#with-profile-files) and, on Linux and macOS, `nix`, which the probe uses: 32, and nothing else. |
 | What does each binding add? | Nothing beyond its language's standard library. |
-| What native code? | Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](../releases.md#openssl-in-the-prebuilt-libraries)). |
+| What native code? | Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](../releases.md#openssl-in-the-prebuilt-libraries)). |
 | Where do dependencies come from? | crates.io only. A git or other registry source fails the build of the policy. |
 | Are versions pinned? | `Cargo.lock` is committed and CI builds with `--locked`. The Python package's build backend and test tools are pinned with their SHA-256, and the release workflow builds with a Rust of a fixed version ([below](#the-policy-and-who-enforces-it)). |
 | Who watches for vulnerabilities in them? | `cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](#automated-updates)). |
@@ -27,13 +27,14 @@ cargo tree -p kmipkit -e normal --locked
 ```
 
 ```text
-kmipkit v1.4.0
+kmipkit v1.5.0
+├── foreign-types v0.3.2
+│   └── foreign-types-shared v0.1.1
 ├── log v0.4.35
 ├── openssl v0.10.82
 │   ├── bitflags v2.13.2
 │   ├── cfg-if v1.0.5
-│   ├── foreign-types v0.3.2
-│   │   └── foreign-types-shared v0.1.1
+│   ├── foreign-types v0.3.2 (*)
 │   ├── libc v0.2.191
 │   ├── openssl-macros v0.1.1 (proc-macro)
 │   │   ├── proc-macro2 v1.0.107
@@ -46,8 +47,10 @@ kmipkit v1.4.0
 │   │       └── unicode-ident v1.0.27
 │   └── openssl-sys v0.9.118
 │       └── libc v0.2.191
+├── openssl-sys v0.9.118 (*)
 ├── roxmltree v0.21.3
 │   └── memchr v2.8.4
+├── serde_core v1.0.230
 ├── serde_json v1.0.157
 │   ├── itoa v1.0.19
 │   ├── memchr v2.8.4
@@ -56,13 +59,15 @@ kmipkit v1.4.0
 └── zeroize v1.9.2
 ```
 
-### The five that were chosen
+### The eight that were chosen
 
 | Crate | What KMIPKit uses it for | Why this one | What it pulls in |
 |---|---|---|---|
 | [`log`](https://crates.io/crates/log) | The library's own logs ([diagnostics](../diagnostics.md#the-librarys-logs)): the lines it writes, which a program sends where it wants with the logger of its choice. KMIPKit never installs a logger; the C library installs its own, which the other languages reach ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). | The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own. | Nothing. |
 | [`openssl`](https://crates.io/crates/openssl) | TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](licensing.md#cryptography-for-an-export-or-compliance-review)). | The KMIP profiles require TLS 1.2 cipher suites that rustls does not implement ([decision 0008](../decisions/0008-tls-with-openssl.md)). It is the Rust interface to OpenSSL: the system's, or one built into the library ([native code](#native-code)). | `openssl-sys` (the C declarations), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`; and `openssl-macros`, a procedural macro, with `proc-macro2`, `quote`, `syn` and `unicode-ident`. |
+| [`openssl-sys`](https://crates.io/crates/openssl-sys) and [`foreign-types`](https://crates.io/crates/foreign-types) (named from 1.5.0 on) | The two functions of OpenSSL that the crate `openssl` does not offer and [suite 2](../envelope.md#the-two-suites) of the envelope needs, and the one that adds a revocation list from memory, in one file ([security](security.md#unsafe-and-the-boundary-with-other-languages)). | `openssl` is made on both and already brought them: no crate is added. | Nothing more than `openssl`. |
 | [`roxmltree`](https://crates.io/crates/roxmltree) | Reading the XML encoding. | Read-only, small, and it refuses DTDs and never fetches external entities. XML is written by KMIPKit's own code. | `memchr` |
+| [`serde_core`](https://crates.io/crates/serde_core) | The traits through which `serde_json` hands over what it reads, one value at a time: the items of a message are made as their JSON is read, with no tree in between. | It is what `serde_json` is written with, so it brings nothing new. | Nothing. |
 | [`serde_json`](https://crates.io/crates/serde_json) | Reading the JSON encoding. | The JSON parser most Rust programs already have. JSON is written by KMIPKit's own code. | `itoa`, `memchr`, `serde_core`, `zmij` |
 | [`zeroize`](https://crates.io/crates/zeroize) | Overwriting keys, passwords and plaintext in memory before it is freed ([secrets.md](../secrets.md)). | Small, and what RustCrypto and rustls use ([decision 0011](../decisions/0011-erase-secrets-with-zeroize.md)). | Nothing. |
 
@@ -111,6 +116,7 @@ The feature `profile-files` is off by default. Turned on, it lets a
 program load server profiles from YAML files at run time
 ([format](../profiles/format.md),
 [decision 0031](../decisions/0031-discovering-and-loading-server-profiles.md)),
+and the tables of a vendor ([format](../../vendors/README.md)),
 and adds the YAML parser and what it brings: 5 crates.
 
 ```bash
@@ -174,14 +180,15 @@ cargo tree -p kmipkit-ffi -e normal --locked --target x86_64-unknown-linux-gnu
 ```
 
 ```text
-kmipkit-ffi v1.4.0
-├── kmipkit v1.4.0
+kmipkit-ffi v1.5.0
+├── kmipkit v1.5.0
+│   ├── foreign-types v0.3.2
+│   │   └── foreign-types-shared v0.1.1
 │   ├── log v0.4.35
 │   ├── openssl v0.10.82
 │   │   ├── bitflags v2.13.2
 │   │   ├── cfg-if v1.0.5
-│   │   ├── foreign-types v0.3.2
-│   │   │   └── foreign-types-shared v0.1.1
+│   │   ├── foreign-types v0.3.2 (*)
 │   │   ├── libc v0.2.191
 │   │   ├── openssl-macros v0.1.1 (proc-macro)
 │   │   │   ├── proc-macro2 v1.0.107
@@ -194,6 +201,7 @@ kmipkit-ffi v1.4.0
 │   │   │       └── unicode-ident v1.0.27
 │   │   └── openssl-sys v0.9.118
 │   │       └── libc v0.2.191
+│   ├── openssl-sys v0.9.118 (*)
 │   ├── roxmltree v0.21.3
 │   │   └── memchr v2.8.4
 │   ├── saphyr-parser v0.4.1
@@ -206,6 +214,7 @@ kmipkit-ffi v1.4.0
 │   │               ├── proc-macro2 v1.0.107 (*)
 │   │               ├── quote v1.0.47 (*)
 │   │               └── unicode-ident v1.0.27
+│   ├── serde_core v1.0.230
 │   ├── serde_json v1.0.157
 │   │   ├── itoa v1.0.19
 │   │   ├── memchr v2.8.4
@@ -224,8 +233,8 @@ kmipkit-ffi v1.4.0
 │   │   ├── openssl-sys v0.9.118 (*)
 │   │   └── tokio v1.54.2 (*)
 │   └── zeroize v1.9.2
-├── kmipkit-probe v1.1.1
-│   ├── kmipkit v1.4.0
+├── kmipkit-probe v1.5.0
+│   ├── kmipkit v1.5.0
 │   ├── log v0.4.35
 │   ├── nix v0.32.0
 │   │   ├── bitflags v2.13.2
@@ -413,8 +422,13 @@ SHA-256; both are in `crates/xtask/src/site.rs`
 ([the website](../website/README.md#the-versions-of-its-tools)). They make
 the site only: nothing of either is in a package.
 
-The [Terraform provider](../terraform.md) is the one package of Go with
-dependencies: HashiCorp's `terraform-plugin-framework` and
+Three packages beside the bindings have dependencies that these do not. The Go module
+of [OpenTelemetry](../go/telemetry.md) needs those of OpenTelemetry
+(`bindings/go/otel/go.mod`); the [Spring Boot starter](../java/spring-boot.md), Spring Boot
+(`bindings/java-spring-boot/pom.xml`); and `KmipKit.AspNetCore`, the framework of ASP.NET
+Core. A program that does not use them gets none of it.
+
+The [Terraform provider](../terraform.md) has dependencies too: HashiCorp's `terraform-plugin-framework` and
 `terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more
 (`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`).
 They are in its program, which its SBOM lists, and in no other package; most
@@ -438,13 +452,16 @@ repository, and is in no package.
 
 ### What is in the PKCS#11 module
 
-The [module](../pkcs11.md) has the library, OpenSSL and one crate more, `cryptoki-sys`:
+The [module](../pkcs11.md) has the library, OpenSSL (but for the archives `-system-openssl`, which link the
+system's) and one crate more, `cryptoki-sys`:
 the types and numbers of PKCS#11, generated from its headers, with `libloading` (ISC, an exception of the
 policy), which the module does not use and the linker leaves out. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors
 (the project Parallaxsecond). They are in the workspace's `Cargo.lock` and in no other
 package. The workflow that tries it takes `pkcs11-tool`, nginx, SSH, Java and the
 provider of OpenSSL from the packages of Debian, in an image named by its digest, and on
 macOS and Windows the Python and the Node.js that the actions `setup-python` and `setup-node` install.
+It also compiles OpenSSL's FIPS provider, from the archive of its release, named by its hash, to try the module with it. That
+provider is in no package.
 
 ### Automated updates
 
@@ -476,7 +493,7 @@ git rev-parse HEAD
 ```
 
 Record that commit (or check out the tag of a release, such as
-`c-v1.4.0`): it is the version you reviewed. Then, with the
+`c-v1.5.0`): it is the version you reviewed. Then, with the
 dependencies exactly as locked:
 
 ```bash
@@ -486,7 +503,7 @@ cargo build --release --locked -p kmipkit-ffi
 leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and
 `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step:
 it depends on the crate (from crates.io, whose `.crate` file is the one
-of the release `v1.4.0`; or as a `git` dependency, the commit in its
+of the release `v1.5.0`; or as a `git` dependency, the commit in its
 `Cargo.lock`; or on a clone by path), and cargo builds it with the
 program.
 

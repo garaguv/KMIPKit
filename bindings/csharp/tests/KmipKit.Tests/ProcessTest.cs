@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -40,53 +41,38 @@ public sealed class ProcessTest
         Assert.StartsWith("OpenSSL ", Kmip.OpenSslVersion);
     }
 
-    /// <summary>An older library: a copy of this one that has the function that came with the options by another name.</summary>
-    [Theory]
-    [InlineData("kmip_client_set_request_hook", "older-library", 2)]
-    [InlineData("kmip_connection_close", "older-listener", 4)]
-    public void AnOlderLibraryDoesNotIgnoreAnOption(string function, string program, int options) =>
-        OlderLibrarySays("older than the options", program, options, function);
-
     [Fact]
-    public void ALibraryWithoutEnvelopesSaysWhichReleaseHasThem() =>
-        OlderLibrarySays("older than kmipkit_c 1.1.0", "older-envelope", 3,
-            "kmip_envelope_new", "kmip_envelope_info", "kmip_envelope_info_file");
-
-    /// <summary>What <paramref name="program"/> prints with a library that lacks <paramref name="functions"/>.</summary>
-    private static void OlderLibrarySays(string expected, string program, int count, params string[] functions)
+    public void TheStateOfTheFipsModuleIsWhatOpenSslSays()
     {
-        if (!OperatingSystem.IsLinux())
-        {
-            return; // The names are looked for in another way.
-        }
         TestServer.EnsureLibraryLoaded();
-        string loaded = File.ReadLines("/proc/self/maps").First(line => line.Contains("libkmipkit_c", StringComparison.Ordinal));
-        byte[] bytes = File.ReadAllBytes(loaded[loaded.IndexOf('/', StringComparison.Ordinal)..]);
-        foreach (string function in functions)
-        {
-            byte[] name = System.Text.Encoding.ASCII.GetBytes($"\0{function}\0");
-            int found = 0;
-            for (int at = bytes.AsSpan().IndexOf(name); at >= 0; at = bytes.AsSpan().IndexOf(name))
-            {
-                bytes[at + name.Length - 2] = (byte)'X';
-                found++;
-            }
-            Assert.True(found > 0);
-        }
-        string older = Path.Combine(Path.GetTempPath(), $"libkmipkit_c-{Guid.NewGuid():N}.so");
-        File.WriteAllBytes(older, bytes);
+        var state = Kmip.FipsState();
+        Assert.Equal(state.FipsByDefault && state.ProviderLoaded, state.InUse);
+        Assert.Equal(state.ProviderLoaded, state.ProviderVersion is not null);
+        // The properties alone are not the module.
+        string configuration = Path.GetTempFileName();
         try
         {
-            var (code, output) = ChildProgram.Run(program, older);
-            Assert.True(code == 0, output);
-            string[] lines = output.ReplaceLineEndings("\n").Trim().Split('\n');
-            Assert.Equal(count, lines.Length);
-            Assert.All(lines, line => Assert.Contains(expected, line));
+            File.WriteAllText(configuration, "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n");
+            using var process = ChildProgram.Start(
+                new Dictionary<string, string?> { ["OPENSSL_CONF"] = configuration }, "fips-state");
+            string output = process.StandardOutput.ReadToEnd().Trim();
+            process.WaitForExit();
+            Assert.Equal(new FipsState(false, Kmip.OpenSslVersion, true, false, null, null).ToString(), output);
         }
         finally
         {
-            File.Delete(older);
+            File.Delete(configuration);
         }
+    }
+
+    [Fact]
+    public void ALibraryOfAnotherAbiIsRefused()
+    {
+        Assert.Null(Library.AbiProblem("here", Abi.AbiVersion));
+        Assert.Equal(
+            "here: KMIPKit C library has ABI version 1, but this C# binding was generated for ABI version 2: "
+            + "use a release of kmipkit_c with ABI 2 (docs/releases.md)",
+            Library.AbiProblem("here", 1));
     }
 
     [Fact]
@@ -150,8 +136,14 @@ public sealed class ProcessTest
         Assert.Equal(0, server.Stored());
     }
 
+    [DllImport("libc", EntryPoint = "signal")]
+    private static extern IntPtr SetSignal(int number, IntPtr handler);
+
     private static Process ProbeWithAnObject(TestServer server, string handler)
     {
+        // What a shell starts in the background ignores SIGINT (2), and so do its children:
+        // here it is as it was, SIG_DFL (0).
+        SetSignal(2, IntPtr.Zero);
         var probe = ChildProgram.Start(
             new Dictionary<string, string?>(),
             "probe", server.Port.ToString(CultureInfo.InvariantCulture), server.DirectoryPath, handler);

@@ -11,8 +11,10 @@ use std::ffi::{CString, c_char};
 use kmipkit::jws::{self, JwsKey};
 
 use crate::client::{hand_over, kmip_client, place_for};
+use crate::convert::get::given_id;
+use crate::convert::kmip_id;
 use crate::envelope::lent;
-use crate::memory::{c_string, kmip_buffer, owned_text, required_text, text};
+use crate::memory::{c_string, kmip_buffer, owned_text, text};
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
 
 /// The public key of a pair of the KMS that signs tokens. Freed with
@@ -44,12 +46,12 @@ fn known<'a>(key: *const kmip_jws_key) -> Option<&'a kmip_jws_key> {
 /// of less than 2048 bits fail with `KMIP_STATUS_CONFIGURATION`.
 ///
 /// # Safety
-/// `client` is of this library; `public_key` C text; `algorithm` null or C
+/// `client` is of this library; `public_key` an identifier; `algorithm` null or C
 /// text; `key` a place for a pointer.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_jws_key_read(
     client: *mut kmip_client,
-    public_key: *const c_char,
+    public_key: *const kmip_id,
     algorithm: *const c_char,
     key: *mut *mut kmip_jws_key,
     error: *mut *mut kmip_error,
@@ -58,13 +60,9 @@ pub unsafe extern "C" fn kmip_jws_key_read(
         place_for(key)?;
         // SAFETY: the caller's promises.
         let client = unsafe { kmip_client::of(client) }?;
-        let (public_key, algorithm) = unsafe {
-            (
-                required_text(public_key).map_err(|failure| failure.at("public_key"))?,
-                text(algorithm).map_err(|failure| failure.at("algorithm"))?,
-            )
-        };
-        let read = JwsKey::read(client, &public_key, algorithm.as_deref())?;
+        let public_key = given_id(public_key, "public_key")?;
+        let algorithm = unsafe { text(algorithm) }.map_err(|failure| failure.at("algorithm"))?;
+        let read = JwsKey::read(client, public_key, algorithm.as_deref())?;
         hand_over(
             key,
             kmip_jws_key {
@@ -117,14 +115,14 @@ pub unsafe extern "C" fn kmip_jws_key_jwk(key: *const kmip_jws_key) -> *const c_
 /// is of another pair, or the server signs in another way.
 ///
 /// # Safety
-/// `key` and `client` are of this library; `private_key` C text;
+/// `key` and `client` are of this library; `private_key` an identifier;
 /// `signing_input` null (with a length of 0) or as long as its length says;
 /// `signature` a buffer of the caller (`KMIP_BUFFER_INIT`).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_jws_key_sign(
     key: *const kmip_jws_key,
     client: *mut kmip_client,
-    private_key: *const c_char,
+    private_key: *const kmip_id,
     signing_input: *const u8,
     signing_input_len: usize,
     signature: *mut kmip_buffer,
@@ -136,13 +134,9 @@ pub unsafe extern "C" fn kmip_jws_key_sign(
         let key = known(key).ok_or_else(|| Failure::argument("key is required"))?;
         // SAFETY: the caller's promises.
         let client = unsafe { kmip_client::of(client) }?;
-        let (private_key, input) = unsafe {
-            (
-                required_text(private_key).map_err(|failure| failure.at("private_key"))?,
-                lent(signing_input, signing_input_len, "signing_input")?,
-            )
-        };
-        let made = key.key.sign(client, &private_key, input)?;
+        let private_key = given_id(private_key, "private_key")?;
+        let input = unsafe { lent(signing_input, signing_input_len, "signing_input") }?;
+        let made = key.key.sign(client, private_key, input)?;
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(signature, made) }
     })

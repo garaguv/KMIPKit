@@ -22,6 +22,7 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
 )
+from kmipkit.operations import EncryptRequest
 
 THREADS = 8
 CONNECTIONS = 3
@@ -31,14 +32,18 @@ MESSAGES = 10
 def work(pool: Pool, key: str, number: int) -> None:
     parameters = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
+        random_iv=True,  # the server makes the IV
         cryptographic_algorithm=CryptographicAlgorithm.AES,
     ).to_item()
     for message in range(MESSAGES):
-        # Waits here if the three connections are in use. Leaving the
-        # `with` block gives the connection back.
-        with pool.get() as client:
-            data = f"message {message} of worker {number}".encode()
-            client.encrypt(key, data, cryptographic_parameters=parameters)
+        # The pool takes a connection for one request and has it back at the
+        # end: `get` is for several in a row. Waits here if the three
+        # connections are in use.
+        data = f"message {message} of worker {number}".encode()
+        pool.send(
+            EncryptRequest(unique_identifier=key, cryptographic_parameters=parameters, data=data)
+        )
 
 
 def example() -> None:

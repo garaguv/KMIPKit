@@ -1,16 +1,16 @@
 //! The options of the command: flags on the command line, or the same
 //! names in the environment (`--tls-port` is `KMIPKIT_PROBE_TLS_PORT`); a
 //! flag wins. Those of a connection are those of `kmipkit-verify`. One
-//! parser for every way the probe is started ([`parse`]): it reads, it
-//! does not open files or connect.
+//! parser for every way the probe is started ([`parse`]): it reads and
+//! checks the settings of TLS with their files, and does not connect.
 
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::time::Duration;
 
 use kmipkit::protocol::credential::Credential;
-use kmipkit::transport::tls::TlsConfig;
-use kmipkit::{Secret, Version};
+use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+use kmipkit::{Secret, Version, transport};
 
 use crate::ledger::{RUN_ID_RULE, is_run_id};
 use crate::{Channel, Options};
@@ -54,7 +54,7 @@ pub const FLAGS: &[Flag] = &[
     flag(
         "https-port",
         "PORT",
-        "The port of KMIP over HTTPS. Default: 9998.",
+        "The port of KMIP over HTTPS. Default: 5696.",
     ),
     flag(
         "https-path",
@@ -68,6 +68,11 @@ pub const FLAGS: &[Flag] = &[
     ),
     flag("cert", "FILE", "The client certificate (PEM), with --key."),
     flag("key", "FILE", "The client private key (PEM), with --cert."),
+    flag(
+        "key-passphrase",
+        "",
+        "The passphrase of the private key, only in the environment.",
+    ),
     flag(
         "pkcs12",
         "FILE",
@@ -88,11 +93,53 @@ pub const FLAGS: &[Flag] = &[
         "LIST",
         "The TLS 1.2 cipher suites, as OpenSSL names them.",
     ),
+    flag("cipher-suites", "LIST", "The TLS 1.3 cipher suites."),
+    flag(
+        "groups",
+        "LIST",
+        "The key exchange groups of TLS, separated by colons, the first preferred.",
+    ),
+    flag(
+        "signature-algorithms",
+        "LIST",
+        "The signature algorithms of the TLS handshake, separated by colons.",
+    ),
+    flag(
+        "minimum-tls-version",
+        "1.2|1.3",
+        "The oldest TLS accepted. Default: 1.2.",
+    ),
+    flag(
+        "maximum-tls-version",
+        "1.2|1.3",
+        "The newest TLS offered. Default: the newest of OpenSSL.",
+    ),
+    flag(
+        "crl-file",
+        "FILE",
+        "The revocation lists (PEM) the server certificate and its chain are looked for in.",
+    ),
     flag("insecure", "", "Do not verify the server certificate."),
     flag(
         "timeout",
         "SECONDS",
         "How long to wait for the server in each read and write, at least 1. Default: 30.",
+    ),
+    flag(
+        "connect-timeout",
+        "SECONDS",
+        "How long to wait for the connection to open, at least 1. Default: that of --timeout.",
+    ),
+    flag(
+        "exchange-timeout",
+        "SECONDS",
+        "How long a request and its whole answer may take, at least 1. Default: 120.",
+    ),
+    flag(
+        "connection",
+        "persistent|per-request",
+        "per-request opens one for each request, for a server that closes it after its answer. \
+         Default: persistent.",
     ),
     flag(
         "username",
@@ -104,6 +151,20 @@ pub const FLAGS: &[Flag] = &[
         "TEXT",
         "Its password. Better in the environment than as a flag.",
     ),
+    flag(
+        "device-serial-number",
+        "TEXT",
+        "A Device credential for every request, with --username or without. Any of its fields sends it.",
+    ),
+    flag(
+        "device-password",
+        "TEXT",
+        "Its password. Better in the environment than as a flag.",
+    ),
+    flag("device-identifier", "TEXT", "Its device identifier."),
+    flag("network-identifier", "TEXT", "Its network identifier."),
+    flag("machine-identifier", "TEXT", "Its machine identifier."),
+    flag("media-identifier", "TEXT", "Its media identifier."),
     flag(
         "vendor",
         "NAME",
@@ -206,6 +267,9 @@ pub struct Cli {
 /// What the names of the variables of the command begin with.
 const VARIABLES: &str = "KMIPKIT_PROBE_";
 
+/// The one that is only a variable.
+const PASSPHRASE: &str = "key-passphrase";
+
 /// The variable of the option `name`.
 fn variable(name: &str) -> String {
     format!("{VARIABLES}{}", name.replace('-', "_").to_uppercase())
@@ -254,6 +318,12 @@ pub fn parse(
         let Some(flag) = FLAGS.iter().find(|flag| flag.name == name) else {
             return Err(format!("--{name}: no such option (--help lists them)"));
         };
+        if name == PASSPHRASE {
+            return Err(format!(
+                "--{name}: only in the environment, {}: the command line is seen by every user of the machine",
+                variable(name)
+            ));
+        }
         let value = if flag.value.is_empty() {
             if inline.is_some() {
                 return Err(format!("--{name} takes no value"));
@@ -346,19 +416,27 @@ pub fn parse(
         })
     };
     options.tls_port = port("tls-port", 5696)?;
-    options.https_port = port("https-port", 9998)?;
+    options.https_port = port("https-port", 5696)?;
     if let Some(path) = option("https-path") {
         options.https_path = path;
     }
-    let seconds = match option("timeout") {
-        Some(text) => text
-            .parse::<u64>()
-            .ok()
+    let seconds = |name: &str| match option(name) {
+        Some(text) => (text.parse::<u64>().ok())
             .filter(|seconds| *seconds != 0)
-            .ok_or_else(|| format!("--timeout {text}: a number of seconds, at least 1"))?,
-        None => 30,
+            .map(|seconds| Some(Duration::from_secs(seconds)))
+            .ok_or_else(|| format!("--{name} {text}: a number of seconds, at least 1")),
+        None => Ok(None),
     };
-    let mut tls = TlsConfig::new().timeout(Some(Duration::from_secs(seconds)));
+    let mut tls = TlsConfig::new();
+    if let Some(limit) = seconds("timeout")? {
+        tls = tls.timeout(Some(limit));
+    }
+    if let Some(limit) = seconds("connect-timeout")? {
+        tls = tls.connect_timeout(Some(limit));
+    }
+    if let Some(limit) = seconds("exchange-timeout")? {
+        tls = tls.exchange_timeout(Some(limit));
+    }
     if let Some(ca) = option("ca") {
         tls = tls.ca_file(ca);
     }
@@ -367,7 +445,15 @@ pub fn parse(
         (None, None) => {}
         _ => return Err("--cert and --key go together".into()),
     }
+    if let Some(passphrase) = secret(PASSPHRASE) {
+        tls = tls.key_passphrase(passphrase.as_str());
+    }
     if let Some(archive) = option("pkcs12") {
+        if option("cert").is_some() {
+            return Err(
+                "--pkcs12 has the certificate and the key: it goes without --cert and --key".into(),
+            );
+        }
         let bytes =
             std::fs::read(&archive).map_err(|error| format!("--pkcs12 {archive}: {error}"))?;
         tls = tls.identity_pkcs12(
@@ -378,18 +464,62 @@ pub fn parse(
     if let Some(name) = option("server-name") {
         tls = tls.server_name(name);
     }
-    if let Some(ciphers) = option("cipher-list") {
-        tls = tls.cipher_list(ciphers);
-    }
+    // As it was written, with its value unless it is a secret.
+    let written = |name: &str| {
+        let by_flag = given.iter().any(|(known, _)| *known == name);
+        let name_of = match by_flag || (option(name).is_none() && name != PASSPHRASE) {
+            true => format!("--{name}"),
+            false => variable(name),
+        };
+        match option(name).filter(|_| ![PASSPHRASE, "pkcs12-password"].contains(&name)) {
+            Some(value) => format!("{name_of} {value}"),
+            None => name_of,
+        }
+    };
+    tls = algorithms(tls, option, written)?;
     if switch("insecure")? {
         tls = tls.insecure_skip_verification();
     }
+    // A run played back connects to nothing.
+    if option("replay").is_none() {
+        check_tls(&tls, written)?;
+    }
     options.tls = tls;
+    options.per_request = match option("connection").as_deref() {
+        None | Some("persistent") => false,
+        Some("per-request") => true,
+        Some(other) => {
+            return Err(format!("--connection {other}: persistent or per-request"));
+        }
+    };
     if let Some(username) = option("username") {
-        options.credential = Some(Credential::UsernameAndPassword {
+        options.credentials.push(Credential::UsernameAndPassword {
             username,
             password: secret("password"),
         });
+    }
+    let fields = [
+        "device-serial-number",
+        "device-identifier",
+        "network-identifier",
+        "machine-identifier",
+        "media-identifier",
+    ];
+    let [serial, device, network, machine, media] = fields.map(option);
+    let device = Credential::Device {
+        device_serial_number: serial,
+        password: secret("device-password"),
+        device_identifier: device,
+        network_identifier: network,
+        machine_identifier: machine,
+        media_identifier: media,
+    };
+    if fields.iter().any(|name| option(name).is_some()) {
+        options.credentials.push(device);
+    } else if option("device-password").is_some() {
+        return Err(
+            "--device-password needs --device-serial-number or another option of the device".into(),
+        );
     }
     if let Some(vendor) = option("vendor") {
         crate::vendor_table(&vendor).map_err(|error| format!("--{error}"))?;
@@ -444,6 +574,63 @@ pub fn parse(
     Ok(Command::Probe(cli))
 }
 
+/// The TLS versions, algorithms and revocation lists.
+fn algorithms(
+    mut tls: TlsConfig,
+    option: impl Fn(&str) -> Option<String>,
+    written: impl Fn(&str) -> String,
+) -> Result<TlsConfig, String> {
+    let version = |name: &str| match option(name).as_deref() {
+        None => Ok(None),
+        Some("1.2") => Ok(Some(TlsVersion::Tls12)),
+        Some("1.3") => Ok(Some(TlsVersion::Tls13)),
+        Some(_) => Err(format!("{}: 1.2 or 1.3", written(name))),
+    };
+    if let Some(minimum) = version("minimum-tls-version")? {
+        tls = tls.minimum_version(minimum);
+    }
+    if let Some(maximum) = version("maximum-tls-version")? {
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(list) = option("cipher-list") {
+        tls = tls.cipher_list(list);
+    }
+    if let Some(suites) = option("cipher-suites") {
+        tls = tls.cipher_suites(suites);
+    }
+    if let Some(groups) = option("groups") {
+        tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = option("signature-algorithms") {
+        tls = tls.signature_algorithms(algorithms);
+    }
+    if let Some(path) = option("crl-file") {
+        tls = tls.crl_file(path);
+    }
+    Ok(tls)
+}
+
+/// Checks the settings of TLS, so that a wrong one is said before the run, by
+/// the name of its option, and is not found as a server that does not answer.
+/// A key in a device is asked for once more than the run does, which opens
+/// many connections: a wrong PIN is tried once, and not for each of them.
+fn check_tls(tls: &TlsConfig, written: impl Fn(&str) -> String) -> Result<(), String> {
+    match tls.check() {
+        Ok(()) => Ok(()),
+        Err(transport::Error::Setting { setting, reason }) => {
+            let name = match setting {
+                "ca_file" => "ca".into(),
+                "certificate_file" => "cert".into(),
+                "key_file" => "key".into(),
+                "key_passphrase" => PASSPHRASE.into(),
+                other => other.replace('_', "-"),
+            };
+            Err(format!("{}: {reason}", written(&name)))
+        }
+        Err(error) => Err(error.to_string()),
+    }
+}
+
 /// The options that say what was measured, as a command line: no files and
 /// no secrets (the query of a path may be one), so that the report can show
 /// it.
@@ -495,7 +682,9 @@ pub fn usage() -> String {
          used.\n\n",
     );
     for flag in FLAGS {
-        let left = if flag.value.is_empty() {
+        let left = if flag.name == PASSPHRASE {
+            variable(flag.name)
+        } else if flag.value.is_empty() {
             format!("--{}", flag.name)
         } else {
             format!("--{} {}", flag.name, flag.value)
@@ -531,6 +720,53 @@ mod tests {
             cli.options.command,
             "kmipkit-probe --host kms --transports json-https,ttlv-tls --tls-port 15696 --vendor cosmian"
         );
+    }
+
+    #[test]
+    fn one_identity_of_the_client() {
+        let both = "--host kms --cert a.pem --key a.key --pkcs12 b.p12";
+        let refused = parse(args(both), |_| None).err().unwrap();
+        assert!(refused.contains("goes without --cert"), "{refused}");
+    }
+
+    #[test]
+    fn a_device_and_a_passphrase() {
+        let with = |text: &str| {
+            parse(args(&format!("--host kms {text}")), |name| {
+                (name == "KMIPKIT_PROBE_DEVICE_PASSWORD").then(|| "hunter2".to_string())
+            })
+        };
+        let Ok(Command::Probe(cli)) = with("--device-serial-number 1 --media-identifier m") else {
+            panic!("a probe");
+        };
+        let sent = cli.options.credentials;
+        let expected = Credential::Device {
+            device_serial_number: Some("1".into()),
+            password: Some("hunter2".into()),
+            device_identifier: None,
+            network_identifier: None,
+            machine_identifier: None,
+            media_identifier: Some("m".into()),
+        };
+        assert_eq!(sent, [expected]);
+        // With a user too, both go, as a client sends them.
+        let Ok(Command::Probe(cli)) = with("--username a --machine-identifier m") else {
+            panic!("a probe");
+        };
+        assert_eq!(cli.options.credentials.len(), 2);
+        for (wrong, says) in [
+            ("", "--device-password needs"),
+            (
+                "--key-passphrase x",
+                "only in the environment, KMIPKIT_PROBE_KEY_PASSPHRASE",
+            ),
+            ("--connect-timeout 0", "--connect-timeout 0"),
+            ("--exchange-timeout no", "--exchange-timeout no"),
+            ("--connection none", "--connection none"),
+        ] {
+            let error = with(wrong).unwrap_err();
+            assert!(error.contains(says), "{error}");
+        }
     }
 
     /// A switch in the environment says which: `0` is not yes, and what is
@@ -584,7 +820,7 @@ mod tests {
         let Ok(Command::Probe(cli)) = parse(args(password), |_| None) else {
             panic!("a probe");
         };
-        assert!(cli.options.read_only && cli.options.credential.is_some());
+        assert!(cli.options.read_only && !cli.options.credentials.is_empty());
     }
 
     /// A variable with a name of no option, or that is not a text, is said,
@@ -647,7 +883,7 @@ mod tests {
             panic!("a probe");
         };
         assert!(!cli.options.command.contains("hunter2"));
-        assert!(!format!("{:?}", cli.options.credential).contains("hunter2"));
+        assert!(!format!("{:?}", cli.options.credentials).contains("hunter2"));
     }
 
     #[test]

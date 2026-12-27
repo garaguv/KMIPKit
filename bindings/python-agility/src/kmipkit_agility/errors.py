@@ -6,9 +6,12 @@ from collections.abc import Callable, Sequence
 from ctypes import byref, c_void_p
 from dataclasses import dataclass
 from enum import Enum
-from itertools import count
+from itertools import count, takewhile
+from typing import Any
 
-from ._ffi import lib
+from kmipkit import Id
+
+from ._ffi import identifier_of, lib
 
 #: A server profile that does not exist, or a setting that cannot be used.
 CONFIGURATION = 1
@@ -66,11 +69,12 @@ class Unfinished:
     """The keys of a migration `Guard.migrate` does not go on with: the one
     `named`, *Active* (None if no key has the name); those `replaced`, which
     **have the data and are not to be destroyed** (empty if they are not
-    known); and the new ones, `waiting` for the name."""
+    known); and the new ones, `waiting` for the name. Each is as the server
+    wrote it: an `Id.reference` if as a *Reference* of KMIP 3.0."""
 
-    named: str | None
-    replaced: list[str]
-    waiting: list[str]
+    named: str | Id | None
+    replaced: list[str | Id]
+    waiting: list[str | Id]
 
 
 class SignatureState(Enum):
@@ -155,13 +159,13 @@ def check(call: Callable[[c_void_p], int]) -> None:
 
 
 def _unfinished(error: c_void_p) -> Unfinished:
-    def keys(function: Callable[[c_void_p, int], bytes | None]) -> list[str]:
-        found = (function(error, index) for index in count())
-        return [_text(key) for key in iter(lambda: next(found), None)]
+    def keys(at: Callable[[c_void_p, int], Any]) -> list[str | Id]:
+        found = takewhile(bool, (at(error, index) for index in count()))
+        return [identifier_of(key.contents) or "" for key in found]
 
     named = lib().kmip_agility_error_named(error)
     return Unfinished(
-        None if named is None else _text(named),
+        identifier_of(named.contents) if named else None,
         keys(lib().kmip_agility_error_replaced),
         keys(lib().kmip_agility_error_waiting),
     )

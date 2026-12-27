@@ -48,34 +48,63 @@ client
   not to the request structure: a request put in a `Batch` with
   `into_request()` does not carry it. There, `Batch::extensions(&receipt,
   fields)` gives it to one request.
+- `.values_as_given()` of a call, of `CallOptions` or of a `Batch` (from 1.5.0
+  on) sends the values of enumerations as the numbers given, without checking
+  that the KMIP version of the connection defines them: a value of KMIP 3.0 on
+  a 2.1 connection, to a server that accepts it. Everything else is checked as
+  always. A vendor's value never needs it. In a batch, say it before adding the
+  requests.
 
 ## Vendor attributes by vendor and name
 
-A *Vendor Attribute* names itself by its *Vendor Identification* and
-*Attribute Name* ([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)).
-In Rust it is `Attribute::Vendor`, and its *Attribute Reference* is
-`AttributeReference::Vendor`, which `get_attributes(..).attribute(..)` and
-`delete_attribute` take as they take a tag:
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). The pair
+is the name wherever one is taken:
 
 ```rust
-use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
-use kmipkit::protocol::operations::AttributeReference;
-use kmipkit::ttlv::Value;
+use kmipkit::protocol::attributes::VendorAttribute;
 
-let tier = VendorAttribute {
-    vendor_identification: "example".into(),
-    attribute_name: "tier".into(),
-    attribute_value: Some(Value::TextString("gold".into())),
-};
-client.add_attribute(&key, Attribute::Vendor(tier)).send()?;
+let tier = ("example", "tier");
+client.add_attribute(&key, VendorAttribute::new(tier, "gold")).send()?;
 
-let reference = AttributeReference::Vendor {
-    vendor_identification: "example".into(),
-    attribute_name: "tier".into(),
-};
-let read = client.get_attributes(&key).attribute(reference.clone()).send()?;
-client.delete_attribute(&key, reference).send()?;
+let read = client.get_attributes(&key).attribute(tier).send()?;
+println!("{:?}", VendorAttribute::find(&read.attributes, tier));
+
+client.delete_attribute(&key, tier).send()?;
 ```
+
+`VendorAttribute::find` gives the *Attribute Value*, or `None` if the
+attribute is not there. A request with a list of attributes takes one with
+`.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is
+valid for a year:
+
+```rust
+use kmipkit::protocol::attributes::WithAttributes;
+use kmipkit::vendors::cosmian;
+
+client
+    .certify(&public_key)
+    .vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)
+    .send()?;
+```
+
+The value is a `ttlv::Value`, which these convert into:
+
+| Value | Type of KMIP |
+|---|---|
+| `&str`, `String` | Text String |
+| `i32` | Integer |
+| `i64` | Long Integer |
+| `bool` | Boolean |
+| `SystemTime` | Date Time, to the second |
+| `&[u8]`, `Vec<u8>` | Byte String |
+
+A constant is of an enum, `cosmian::Attribute`: `name()` is the *Attribute
+Name*, and `cosmian::Attribute::VENDOR_IDENTIFICATION` the vendor. For a
+server that was given another vendor, write the pair:
+`("other", cosmian::Attribute::Tag.name())`.
 
 ## Cosmian KMS: the subject of a certificate
 
@@ -179,6 +208,31 @@ static MINE: Vendor = Vendor { product: "My KMS", tags: &TAGS, values: &[] };
 let client = Client::builder(host).vendor(&MINE).connect()?;
 ```
 
+Or it reads the description from a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), with the
+feature `profile-files`: the way the other seven languages have.
+
+```rust
+use kmipkit::spec::Tag;
+use kmipkit::vendors::{self, Product, ProductVersion};
+
+let acme = vendors::load_file("vendor.yaml")?; // or `load_str`, from its text
+let client = Client::builder(host)
+    .vendor(Product::at(acme, ProductVersion::new(2, 1, 0)))
+    .connect()?;
+let rack = acme.tag_named("RackPosition").map(|tag| tag.id());
+let tokenize = acme.value_named(Tag::Operation, "Tokenize").map(|value| value.value);
+```
+
+The file is loaded for the rest of the program, and `vendors::find` and
+`vendors::all` have it too. The same file loaded again changes nothing. One that
+is not in the format, or that says something else than the tables the library has
+of that product, is refused with the reason, and the line of what is not in the format: a `vendors::LoadError`.
+Its vendor attributes are checked and not kept: they need no table
+([by vendor and name](#vendor-attributes-by-vendor-and-name)). From 1.5.0 on. To
+have the types of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to
@@ -202,9 +256,43 @@ for field in answer.children() {
 It is a call as any other: the version, the credentials and the header of the
 connection, its errors and its trace. The library cannot know what the
 operation does, so the request is sent again only if nothing of it had been
-sent. Any other number is an `Error::InvalidRequest` and nothing is sent: an
-operation of KMIP has its own request. In a batch it is `Batch::add_operation`,
-whose answer `BatchResults::payload` gives. From 1.4.0 on.
+sent. In a batch it is `Batch::add_operation`, whose answer
+`BatchResults::payload` gives. From 1.4.0 on. The same two take the number of
+an operation of KMIP, for a payload of the program's own
+([requests](requests.md#a-payload-you-write-yourself)).
+
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the whole message, and may go
+on without one that is not critical.
+
+```rust
+use kmipkit::protocol::message::MessageExtension;
+use kmipkit::ttlv::{TagId, Ttlv, Value};
+
+// 0x540001 stands for a tag the vendor documents.
+let field = Ttlv::new(TagId::new(0x54_0001)?, Value::TextString("gold".into()));
+let answer = client
+    .get("an-id")
+    .message_extension(MessageExtension {
+        vendor_identification: "example".into(),
+        criticality_indicator: false,
+        vendor_extension: vec![field],
+    })
+    .send()?;
+for extension in &answer.message_extensions {
+    println!("{}", extension.vendor_identification);
+}
+```
+
+The extensions of the answer that are not critical come in `message_extensions`
+of the response, for the program to look at. The library knows none, so an
+answer with a critical one is an error, as KMIP says. In a batch,
+`Batch::message_extensions` gives them to one request. `send_raw` and
+`send_operation` send them and give only the payload of the answer. From 1.5.0
+on.
 
 ## Limits
 

@@ -12,7 +12,8 @@ added here first.
 
 ## Running it
 
-From anywhere in the repository; it needs what the library needs
+With the published crates: [the page of the eight](../README.md#with-the-published-packages).
+With the sources, from anywhere in the repository; it needs what the library needs
 ([platforms](../../docs/platforms.md)):
 
 ```bash
@@ -44,15 +45,17 @@ KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=verify.log \
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ## With a profile
 
@@ -87,23 +90,31 @@ interface, and nothing in it names a server
 | `checks/connection.rs` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6. |
 | `checks/versions.rs` | What each KMIP version defines of its own. |
 | `checks/agility.rs` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*). |
-| `checks/policies.rs` | The package of crypto-agility, `kmipkit-agility`, against the server ([what these rows are](../README.md#the-package-of-crypto-agility)). |
-| `checks/envelope.rs` | Envelope encryption, `kmipkit::envelope`, against the server ([what these rows are](../README.md#envelope-encryption)). |
+| `checks/policies.rs`, `checks/policy_places.rs` | [The package of crypto-agility](../README.md#the-package-of-crypto-agility), and where its policies are: a folder, the KMS and a central server. |
+| `checks/envelope.rs`, `checks/data.rs` | [Envelope encryption](../README.md#envelope-encryption), and what is built on it. |
+| `checks/signing.rs`, `checks/transfer.rs`, `checks/client.rs` | The suites of those names. |
+| `checks/vendor.rs` | What a product adds to KMIP, and [the cases in files](../../docs/vendor-cases.md). |
+| `checks/oasis.rs` | [The test cases of OASIS](../README.md#the-test-cases-of-oasis), and the guard that sends nothing that is of others. Only here. |
+| `checks/security.rs` | [What a server must refuse](../README.md#security). Only here. |
+| `checks/load.rs` | [Load](../README.md#load), with the clock of `kmipkit-bench`. Only here. |
+| `checks/tools.rs` | [The programs of KMIPKit](../README.md#the-programs-of-kmipkit). Only here. |
+| `settings.rs` | What constraints and defaults the server has, before and after. |
 | `harness.rs` | Connecting, running one check without letting it stop the run, the standard way and then the flexible way, recording, cleaning up. |
 | `kit.rs` | Steps most checks share: making keys on the server, reading attributes, building parameters. |
 | `local.rs` | Cryptography done on this side with OpenSSL, to compare with what the server computes: a round trip through the server alone does not show that both ends mean the same algorithm. |
 | `claims.rs` | Reading a claims file ([`../claims/`](../README.md#claims)). |
 | `report.rs` | Writing the report. |
 
-Its only dependencies are `kmipkit`, `kmipkit-agility`, `openssl` (for
-`local.rs`) and `log` (for `KMIPKIT_LOG`).
+Its dependencies are the crates of KMIPKit, `openssl` (for `local.rs`), `rustls` (the TLS server of
+`signing`), `cryptoki` (a program that uses the PKCS#11 module), `tokio` (the asynchronous pool) and
+`log` (for `KMIPKIT_LOG`).
 
 ## Adding a check
 
 A check goes in the file of `src/checks/` for its part of KMIP, and its row
 in `src/catalogue.rs` if it is new. It is about KMIP, not about a server:
-what only one product does is tried only when `--vendor` names it
-(`Session::server_is`). Try it alone with `--only TEXT`, which runs the
+what only one product does is a row of the suite `vendor`, in the table of
+that product, and runs only when `--vendor` names it. Try it alone with `--only TEXT`, which runs the
 rows whose name contains the text and writes no report.
 
 Then add it to the programs of the other languages

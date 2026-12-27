@@ -40,6 +40,11 @@ use std::time::Duration;
 use crate::codec::{self, Naming};
 use crate::ttlv;
 
+/// What the reason of an [`Error::Configuration`] starts with when it is of a
+/// transport of a program, in the other languages. Not part of the API.
+#[doc(hidden)]
+pub const NOTHING_SENT: &str = "the transport sent nothing";
+
 /// A way of exchanging messages with one server.
 ///
 /// A transport can be moved to another thread (`Send`), so that a
@@ -145,7 +150,9 @@ pub trait Responder {
     /// connection instead of sending one.
     fn receive(&mut self) -> Result<Option<Vec<u8>>, Error>;
 
-    /// Sends the response to the request just received.
+    /// Sends the response to the request just received. After
+    /// [`Error::Encoding`] nothing was sent, and another can be: XML has no way
+    /// to write some characters.
     fn reply(&mut self, response: &[u8]) -> Result<(), Error>;
 
     /// The limits the requests received are read within: those the
@@ -205,7 +212,7 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
 /// A failure to exchange a message.
 ///
 /// The text of [`Configuration`](Error::Configuration),
-/// [`Handshake`](Error::Handshake) and [`Encoding`](Error::Encoding) is one
+/// [`Setting`](Error::Setting), [`Handshake`](Error::Handshake) and [`Encoding`](Error::Encoding) is one
 /// line that says everything: what is wrong, for a person, and after
 /// `: error:` the technical detail, if there is any (OpenSSL's errors, what
 /// the system said, where in the message). `Display` writes it whole, and
@@ -217,10 +224,24 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum Error {
-    /// A setting is not usable: an unreadable or invalid certificate or key
-    /// file, a rejected cipher list, a host that is not a name or an address
-    /// alone (one with a port)... Nothing was sent.
+    /// What the program asked for is not usable: a host that is not a name
+    /// or an address alone (one with a port), an HTTP path that is not one...
+    /// Nothing was sent. A setting of TLS is [`Setting`](Error::Setting).
     Configuration(String),
+    /// A setting of TLS is not usable: a certificate or key file that cannot
+    /// be read, a key of another certificate, a rejected cipher list...
+    /// Nothing was sent. Its kind is the one of
+    /// [`Configuration`](Error::Configuration).
+    /// [`TlsConfig::check`](tls::TlsConfig::check) finds it without
+    /// connecting. From 1.5.0 on.
+    Setting {
+        /// Which: the name the setting has in the languages that give every
+        /// one a name, such as `"key_passphrase"`, `"certificate_file"` or
+        /// `"certificate_pem"`. The list is in `docs/tls-recipes.md`.
+        setting: &'static str,
+        /// What is wrong with it. Never a secret.
+        reason: String,
+    },
     /// The connection could not be opened, or failed or timed out while in
     /// use.
     Io(io::Error),
@@ -274,7 +295,10 @@ impl fmt::Display for Error {
         // Everything, on one line: a client's error has the sentence and
         // the technical detail apart.
         let reason = match self {
-            Error::Configuration(reason) | Error::Handshake(reason) | Error::Encoding(reason) => {
+            Error::Configuration(reason)
+            | Error::Setting { reason, .. }
+            | Error::Handshake(reason)
+            | Error::Encoding(reason) => {
                 return write!(f, "{}: {}", self.what_failed(), codec::OneLine(reason));
             }
             _ => self.detail(),
@@ -287,12 +311,20 @@ impl fmt::Display for Error {
 }
 
 impl Error {
+    fn setting(setting: &'static str, reason: String) -> Error {
+        debug_assert!(tls::SETTINGS.contains(&setting), "{setting}");
+        Error::Setting { setting, reason }
+    }
+
     /// What went wrong, as one sentence for a person, without the technical
     /// detail ([`Error::detail`]): what the client's error says after
     /// `KMIPKit: `.
     pub(crate) fn summary(&self) -> String {
         let summary = match self {
-            Error::Configuration(reason) | Error::Handshake(reason) | Error::Encoding(reason) => {
+            Error::Configuration(reason)
+            | Error::Setting { reason, .. }
+            | Error::Handshake(reason)
+            | Error::Encoding(reason) => {
                 format!("{}: {}", self.what_failed(), apart(reason).0)
             }
             Error::Io(error) => io_summary(error),
@@ -308,7 +340,7 @@ impl Error {
     /// What the message of the error starts with.
     fn what_failed(&self) -> &'static str {
         match self {
-            Error::Configuration(_) => "a setting cannot be used",
+            Error::Configuration(_) | Error::Setting { .. } => "a setting cannot be used",
             Error::Io(_) => "the connection failed",
             Error::Handshake(_) => "the TLS handshake failed",
             Error::Framing(_) | Error::DecodeText { .. } => "the answer is not a KMIP message",
@@ -322,9 +354,10 @@ impl Error {
     /// errors, what the system said, where in the message. Never a secret.
     pub(crate) fn detail(&self) -> Option<String> {
         let detail = match self {
-            Error::Configuration(reason) | Error::Handshake(reason) | Error::Encoding(reason) => {
-                apart(reason).1.map(str::to_string)
-            }
+            Error::Configuration(reason)
+            | Error::Setting { reason, .. }
+            | Error::Handshake(reason)
+            | Error::Encoding(reason) => apart(reason).1.map(str::to_string),
             Error::Io(error)
                 if crate::client::is_closed_client(error) || listener::is_closed_here_io(error) =>
             {
@@ -344,7 +377,8 @@ impl Error {
 const DETAIL: &str = "error:";
 
 /// `summary` and its technical `detail` on one line, the text of
-/// [`Error::Configuration`], [`Error::Handshake`] and [`Error::Encoding`]:
+/// [`Error::Configuration`], [`Error::Setting`], [`Error::Handshake`] and
+/// [`Error::Encoding`]:
 /// `<summary>: error:<detail>`. [`apart`] gives the two back: a summary that
 /// has the separator in it (a file's name can) has its colon escaped.
 pub(crate) fn with_detail(summary: impl fmt::Display, detail: impl fmt::Display) -> String {
@@ -386,6 +420,9 @@ fn io_summary(error: &io::Error) -> String {
     }
     if listener::is_message_too_slow(error) {
         return "a message did not pass whole in time".to_string();
+    }
+    if listener::is_not_before_tls(error) {
+        return "what comes before the TLS handshake did not arrive whole".to_string();
     }
     if listener::is_accept_timeout_io(error) {
         return "no server connected to the listener in time".to_string();
@@ -498,6 +535,7 @@ impl std::error::Error for Error {
             Error::Framing(error) => Some(error),
             Error::DecodeText { error, .. } => Some(error),
             Error::Configuration(_)
+            | Error::Setting { .. }
             | Error::Handshake(_)
             | Error::Encoding(_)
             | Error::Http(_)

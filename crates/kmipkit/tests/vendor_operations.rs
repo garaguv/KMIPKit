@@ -10,7 +10,7 @@ use kmipkit::protocol::message::RequestMessage;
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::Payload;
 use kmipkit::protocol::{Enumerated, Identifier};
-use kmipkit::spec::{AttestationType, Operation, ResultReason, Tag};
+use kmipkit::spec::{AttestationType, Enumeration, Operation, ResultReason, Tag};
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
@@ -80,15 +80,74 @@ fn an_operation_of_a_vendor_is_a_call_as_any_other() {
 }
 
 #[test]
-fn a_number_that_is_not_of_a_vendor_is_not_sent() {
+fn a_number_of_no_operation_is_not_sent() {
     let (mut client, server) = connected(Version::V2_1);
-    for number in [0, 0x0A, 0x7FFF_FFFF, 0x9000_0000, u32::MAX] {
+    for number in [0, 0x7FFF_FFFF, 0x9000_0000, u32::MAX] {
         let refused = client.send_operation(number, Vec::new(), &CallOptions::new());
         assert!(matches!(refused, Err(Error::InvalidRequest(_))), "{number}");
         let refused = client.batch().add_operation(number, Vec::new());
         assert!(matches!(refused, Err(Error::InvalidRequest(_))), "{number}");
     }
     assert_eq!(received(&server), 0);
+}
+
+/// The payload is the program's: the library sends it as it is, with a field
+/// *Get* does not have, and reads nothing of the answer.
+#[test]
+fn an_operation_of_kmip_takes_a_payload_of_the_program() {
+    let get = Operation::Get.value();
+    for version in VERSIONS {
+        let (mut client, server) = connected(version);
+        let key = client.create_aes_key(256).send().unwrap().unique_identifier;
+        let named = client.get(&key).into_request().encode(version).unwrap();
+        let options = CallOptions::new();
+        let answer = client.send_operation(get, named.clone(), &options);
+        let asked = client.get(&key).into_request();
+        assert_eq!(answer.unwrap(), client.send_raw(&asked, &options).unwrap());
+
+        let field = Ttlv::new(TagId::new(0x54_FFFF).unwrap(), Value::Integer(1));
+        let own = [&named[..], std::slice::from_ref(&field)].concat();
+        let refused = client.send_operation(get, own.clone(), &options);
+        // The server of the tests has no such field.
+        let refused = refused.unwrap_err().to_string();
+        assert!(refused.contains("0x54FFFF"), "{refused}");
+        assert_eq!(last(&server).batch_items[0].payload, own);
+
+        let mut batch = client.batch();
+        let got = batch.add_operation(get, named).unwrap();
+        let results = batch.send().unwrap();
+        let payload = results.payload(&got).unwrap();
+        assert!(payload.child(Tag::SymmetricKey).is_some(), "{version}");
+    }
+
+    // One the version of the connection does not have is not sent.
+    let (mut client, server) = connected(Version::V2_1);
+    let later = Operation::Deactivate.value();
+    let refused = client.send_operation(later, Vec::new(), &CallOptions::new());
+    assert!(matches!(refused, Err(Error::InvalidRequest(_))));
+    let mut batch = client.batch();
+    assert!(matches!(
+        batch.add_operation(later, Vec::new()),
+        Err(Error::InvalidRequest(_))
+    ));
+    assert!(matches!(batch.send(), Err(Error::InvalidRequest(_))));
+    assert_eq!(received(&server), 0);
+}
+
+/// Its answer is compared with the object the payload names, as that of the
+/// operation's own call.
+#[test]
+fn an_answer_about_another_object_is_refused_there_too() {
+    let version = Version::V2_1;
+    let server = Shared::new(&[version]);
+    let mut client = Client::over(fake::AboutAnotherObject(server), version);
+    let key = client.create_aes_key(256).send().unwrap().unique_identifier;
+    let named = client.get(&key).into_request().encode(version).unwrap();
+    let get = Operation::Get.value();
+    let answer = client.send_operation(get, named.clone(), &CallOptions::new());
+    assert!(matches!(answer, Err(Error::IdentifierMismatch { .. })));
+    let off = CallOptions::new().identifier_check(kmipkit::client::IdentifierCheck::Off);
+    client.send_operation(get, named, &off).unwrap();
 }
 
 #[test]
@@ -179,7 +238,8 @@ fn the_nearest_that_says_a_field_of_the_header_is_heard() {
     let pool = Client::builder("localhost")
         .version(Version::V2_1)
         .header_fields(everywhere)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let request = Client::over(Shared::new(&[Version::V2_1]), Version::V2_1)
         .get("1")
         .into_request();

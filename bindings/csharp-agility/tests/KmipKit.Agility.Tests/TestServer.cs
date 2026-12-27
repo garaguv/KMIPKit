@@ -241,7 +241,7 @@ internal sealed class Connected : IDisposable
     }
 
     /// <summary>An Active key, or pair, of <paramref name="recipe"/>: its identifier.</summary>
-    internal string Make(string recipe, string name)
+    internal Id Make(string recipe, string name)
     {
         Created made = Guard.CreateKey(Client, recipe, name);
         Client.Activate(made.UniqueIdentifier).Send();

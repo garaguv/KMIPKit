@@ -105,6 +105,8 @@ let attributes = Ttlv::structure(Tag::Attributes, vec![description]);
 
 // Reading: the first child with a tag, or every one.
 let found = attributes.child(Tag::Description);
+// The first with a tag at any depth, itself or inside what is inside it.
+let found = attributes.find(Tag::Description);
 for item in attributes.children() {
     println!("{}", item.tag);
 }
@@ -169,3 +171,59 @@ for field in payload.children() {
     println!("{}", field.tag);
 }
 ```
+
+## A payload you write yourself
+
+`Client::send_operation` takes the number of an operation of KMIP, from 1.5.0
+on, and the fields of its *Request Payload* as you write them: for a field
+that its own request does not have. The payload of the answer comes back as an
+item, unread:
+
+```rust
+use kmipkit::client::CallOptions;
+use kmipkit::spec::{Enumeration, Operation, Tag};
+use kmipkit::ttlv::{Ttlv, Value};
+
+let named = Ttlv::new(Tag::UniqueIdentifier, Value::TextString(key.to_string()));
+let answer =
+    client.send_operation(Operation::Get.value(), vec![named], &CallOptions::new())?;
+let object = answer.child(Tag::SymmetricKey);
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own call: the
+credentials, the request hook, whether it is sent again, and that the answer
+is about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are an
+`Error::InvalidRequest`, and nothing is sent. In a batch it is
+`Batch::add_operation`; the asynchronous client has the same method.
+
+## A message already encoded
+
+`Client::exchange_message` sends a whole request message that the program
+encoded, in TTLV, through the connection of the client, and gives the answer in
+TTLV: to send again a message that was kept, or to see what a server does with
+one that is not valid. From 1.5.0 on.
+
+```rust
+use kmipkit::client::CallOptions;
+use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+use kmipkit::spec::Operation;
+use kmipkit::ttlv;
+
+let query = RequestBatchItem::new(Operation::Query, vec![]);
+let message = RequestMessage::new(client.version(), vec![query]).encode()?;
+let answer = client.exchange_message(&ttlv::encode(&message)?, &CallOptions::new())?;
+let answer = ttlv::decode(&answer)?;
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an error. What is of the connection holds: its limits
+of size, its time limits (`CallOptions::timeout` for this message), its
+encoding (a connection in JSON or XML translates the two), opening it again
+when it was lost, and the trace. A message that may have reached the server is
+never sent again. The [request hook](request-hook.md) is shown it, and lets it
+go or refuses it. `aio::Client` has the same method; without a client,
+`Transport::exchange` does it over a connection the program opened.

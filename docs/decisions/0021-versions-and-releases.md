@@ -10,6 +10,9 @@ in the other packages it stays a MINOR
 ([releases](../releases.md#what-a-version-number-says)). Since KMIPKit 1.4.0 the
 files of every package are in one GitHub release, by
 [0078](0078-one-release-for-every-package.md); the tags stay one per package.
+Since 1.1.0 the jar and the NuGet package carry the C library, by
+[0042](0042-the-c-library-inside-the-packages.md): a fix of the core or of OpenSSL is a
+PATCH of them too.
 
 ## Context
 
@@ -37,7 +40,8 @@ interface, and it changes far less often than the library.
   that uses the package has to change (its API or its behaviour); MINOR
   when something is added: an operation, a setting, **the support of
   another KMIP version** (that is a MINOR, never a MAJOR); PATCH for a
-  fix. While a package is 0.x, a MINOR may break and a PATCH does not. The
+  fix. While a package is 0.x, a MINOR may break and a PATCH does not. 1.5.0 is
+  the one other MINOR that breaks ([0084](0084-one-way-in-the-eight-languages.md)). The
   KMIP versions a release supports are in a compatibility table of the
   documentation ([releases](../releases.md)), not in its number.
 - **One version line per published package**, each with its own tag:

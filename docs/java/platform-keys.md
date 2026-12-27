@@ -7,7 +7,7 @@ From 1.3.0 on. What it signs with, who hashes and what does not work are on the
 
 A `KmipKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey`
 without material (`getEncoded()` is `null`), and `KmipProvider` is the provider of
-the JCA that signs, and decrypts, with it. `privateKeyId()` is the identifier of the private key, and
+the JCA that signs, and decrypts, with it. `privateKeyId()` is the `Id` of the private key, and
 `publicKey()` the `java.security.PublicKey` of the pair. Register the provider once:
 
 ```java

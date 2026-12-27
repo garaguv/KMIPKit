@@ -5,16 +5,16 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from ctypes import addressof, byref, c_bool, c_size_t, c_void_p, sizeof
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any
 
 from . import _ffi
-from ._ffi import lib, needs_130
+from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from .checks import CheckAnswer, answers_of, asked, wait_ms
@@ -45,11 +45,131 @@ class DeliveryAnswer(Enum):
         return cls.OTHER
 
 
+class StandingState(Enum):
+    """Where a program stands with a policy."""
+
+    #: The version published is in force there.
+    APPLIED = "applied"
+    #: The version published says `deprecated: true`, and the policy is no
+    #: longer applied there.
+    DEPRECATED = "deprecated"
+    #: It refused the version published.
+    REFUSED = "refused"
+    #: It is no longer given it, and keeps it: signatures, or another policy
+    #: needs it.
+    KEPT = "kept"
+    #: It has not answered for the version published yet.
+    PENDING = "pending"
+    #: A state of a newer library that this package does not know.
+    OTHER = "other"
+
+    @classmethod
+    def _missing_(cls, value: object) -> StandingState:
+        del value
+        return cls.OTHER
+
+
+@dataclass(frozen=True)
+class PolicyStanding:
+    """Where a program stands with the policy `policy`, and `why`, None unless
+    it is `REFUSED` or `KEPT`."""
+
+    policy: str
+    state: StandingState
+    why: str | None
+
+
+@dataclass(frozen=True)
+class PolicyStatus:
+    """A policy published: its `name`, the *Unique Identifier* of the version
+    published (`version`), its `serial`, whether it says `deprecated: true`, and
+    `since` when it is published."""
+
+    name: str
+    version: str
+    serial: int
+    deprecated: bool
+    since: datetime
+
+
+@dataclass(frozen=True)
+class ClientStatus:
+    """A program, as one of its connections shows it: the `number` of the
+    connection, the subject of its certificate (`identity`) and its Common Name
+    (`cn`, or None), the `line` of `clients.yaml` that decides for it (None if none
+    matches: it is refused), whether it is `connected`, `since` when it is connected
+    or gone, and where it stands with each of its `policies`."""
+
+    number: int
+    identity: str
+    cn: str | None
+    line: int | None
+    connected: bool
+    since: datetime
+    policies: list[PolicyStanding]
+
+
+@dataclass(frozen=True)
+class CentralStatus:
+    """What a central server knows, read from the JSON of
+    `CentralServer.status` or of its `status.json` (`of`): each of its `policies`,
+    each program that listens or listened, or is refused (`clients`), what is
+    wrong now (`problems`), and `has_trouble`, whether something needs a person: a
+    problem, a program that no line of `clients.yaml` names, or a policy that a
+    program refused. From 1.5.0 on."""
+
+    policies: list[PolicyStatus]
+    clients: list[ClientStatus]
+    problems: list[str]
+    has_trouble: bool
+
+    @staticmethod
+    def of(text: str) -> CentralStatus:
+        """The status that `text` says: what `CentralServer.status` gave, or what
+        is in a `status.json`. `AgilityError` if it is not a status."""
+        given, trouble = _c(text), c_bool()
+        check(lambda error: lib().kmip_agility_status_has_trouble(given, byref(trouble), error))
+        status = json.loads(text)
+        return CentralStatus(
+            [
+                PolicyStatus(
+                    policy["name"],
+                    policy["version"],
+                    policy["serial"],
+                    policy["state"] == "deprecated",
+                    _since(policy),
+                )
+                for policy in status["policies"]
+            ],
+            [
+                ClientStatus(
+                    client["number"],
+                    client["identity"],
+                    client["cn"],
+                    client["line"],
+                    client["connected"],
+                    _since(client),
+                    [
+                        PolicyStanding(one["policy"], StandingState(one["state"]), one.get("why"))
+                        for one in client["policies"]
+                    ],
+                )
+                for client in status["clients"]
+            ],
+            status["problems"],
+            trouble.value,
+        )
+
+
+def _since(value: dict[str, Any]) -> datetime:
+    return datetime.fromtimestamp(value["since"], timezone.utc)
+
+
 @dataclass(frozen=True)
 class Delivery:
     """The last version of the policy `policy` that a central server sent to
     a program: its *Unique Identifier* (`object`, the `version` of that
-    policy in `CentralServer.status`), the `answer`, and `why`, None if it
+    policy in `CentralStatus`), the `answer`, and `why`, None if it
     is `APPLIED`."""
 
     policy: str
@@ -151,16 +271,14 @@ class CentralServer(Owned):
         ever; negative: no bound beyond `timeout`, from 1.4.0 on): past it the
         connection is closed, so
         that whoever sends a byte now and then cannot hold it. The last four
-        are from 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, it
-        raises `NotImplementedError`.
+        are from 1.2.0 on.
 
         The certificate is required, in one of three ways: `certificate_file`
         and `key_file`; the same in memory, `certificate_pem` and `key_pem`;
         or `pkcs12`, an archive, with its `pkcs12_password`. So are the
         authorities of the clients: `ca_file`, `ca_pem` or both.
         `key_passphrase` is that of an encrypted key: without it, one is an
-        error. All but the files are from 1.4.0 on, with kmipkit_agility_c
-        1.3.0 or later.
+        error. All but the files are from 1.4.0 on.
 
         So are the rest of its listener's: `timeout`, how long to wait for
         each read and write, and so for a client's next request (None: 30
@@ -174,8 +292,6 @@ class CentralServer(Owned):
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
         whole_message = _ms(message_timeout, for_ever=True)
-        if whole_message < 0 or timeout or accept_timeout or max_message_size or max_depth:
-            needs_130("kmip_agility_status_has_trouble")
         options = _ffi.CentralOptions(
             size=sizeof(_ffi.CentralOptions),
             folder=_c(folder),
@@ -200,24 +316,6 @@ class CentralServer(Owned):
             max_message_size=whole(max_message_size, "max_message_size", size_t),
             max_depth=whole(max_depth, "max_depth", size_t),
         )
-        ciphers = cipher_list is not None or cipher_suites is not None
-        newer = ciphers or minimum_tls_version or message_timeout
-        if newer and not hasattr(lib(), "kmip_agility_inventory_export"):
-            # An older library would accept the TLS they forbid, without a word.
-            raise NotImplementedError(
-                "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
-                "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later"
-            )
-        in_memory = (certificate_pem, key_pem, pkcs12, pkcs12_password, key_passphrase, ca_pem)
-        if any(one is not None for one in in_memory) and not hasattr(
-            lib(), "kmip_agility_inventory_export"
-        ):
-            # It would start without the authorities, or the passphrase, it was given.
-            raise NotImplementedError(
-                "the kmipkit_agility_c library is older than certificate_pem, key_pem, pkcs12, "
-                "pkcs12_password, key_passphrase and ca_pem, and would ignore them: "
-                "use 1.3.0 or later"
-            )
         options.pkcs12_password = _c(pkcs12_password)
         options.key_passphrase = _c(key_passphrase)
         copies = []
@@ -261,20 +359,17 @@ class CentralServer(Owned):
         with self._use() as handle:
             return strings(c_void_p(made(lib().kmip_agility_central_refresh, handle)))
 
-    def status(self) -> dict[str, Any]:
-        """What it publishes and who is connected, as `kmip_agility_central_status`
-        says it (docs/c/agility.md). `status_has_trouble` says whether
-        something in it needs a person."""
+    def status(self) -> str:
+        """What it publishes and who is connected: the JSON of its `status.json`,
+        which `CentralStatus.of` reads."""
         out = c_void_p()
         with self._use() as handle:
             check(lambda error: lib().kmip_agility_central_status(handle, byref(out), error))
-        result: dict[str, Any] = json.loads(owned_text(out))
-        return result
+        return owned_text(out)
 
     def policies(self) -> list[PublishedPolicy]:
         """The policies it gives, by name, the deprecated ones too. From 1.4.0
-        on, with kmipkit_agility_c 1.3.0 or later."""
-        needs_130("kmip_agility_central_policies")
+        on."""
         names, versions = c_void_p(), c_void_p()
         with self._use() as handle:
             check(
@@ -288,9 +383,7 @@ class CentralServer(Owned):
     def clients(self) -> list[ClientReport]:
         """What it knows of each connection, those open and the last 256 that
         ended: from where each program connects, whether it listens, and the
-        version of each policy it was sent. From 1.4.0 on, with
-        kmipkit_agility_c 1.3.0 or later."""
-        needs_130("kmip_agility_central_clients")
+        version of each policy it was sent. From 1.4.0 on."""
         with self._use() as handle:
             clients = asked(lib().kmip_agility_central_clients, handle)
         return [
@@ -327,18 +420,6 @@ class CentralServer(Owned):
     def close(self) -> None:
         """Stops it: it closes its connections and stops reading."""
         super().close()
-
-
-def status_has_trouble(status: Mapping[str, Any] | str) -> bool:
-    """Whether something in `status`, what `CentralServer.status` gave or the
-    text of a `status.json`, needs a person: a problem, a program that no line
-    of `clients.yaml` names, or a policy that a program refused. From 1.4.0
-    on, with kmipkit_agility_c 1.3.0 or later."""
-    needs_130("kmip_agility_status_has_trouble")
-    text = _c(status if isinstance(status, str) else json.dumps(status))
-    trouble = c_bool()
-    check(lambda error: lib().kmip_agility_status_has_trouble(text, byref(trouble), error))
-    return trouble.value
 
 
 def validate(

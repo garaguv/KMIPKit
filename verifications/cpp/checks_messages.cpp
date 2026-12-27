@@ -353,6 +353,42 @@ void maximum_response_size(Session& s) {
     ensure(false, "the server answered with more bytes than the Maximum Response Size of the request");
 }
 
+/// The server logs it, which nobody sees from here: what is tried is that it is no obstacle.
+void client_correlation_value(Session& s) {
+    CallOptions call{};
+    call.client_correlation_value = "kmipkit-interop";
+    const QueryResponse answer =
+        s.go("Query", QueryRequest{.query_functions = {QueryFunction::QueryOperations}}, call);
+    ensure(!answer.operations.empty(), "the answer has no operations");
+}
+
+/// A Message Extension of a vendor that no server knows. If it is critical the server has to
+/// reject the whole message; if it is not, KMIP says that it may go on as if it were not there,
+/// and does not oblige it (2.1, 9.13).
+void message_extension(Session& s, bool critical) {
+    CallOptions call{};
+    call.message_extensions = {
+        {.vendor_identification = "kmipkit.interop",
+         .criticality_indicator = critical,
+         .vendor_extension = {Item::text(static_cast<Tag>(0x54F001), "kmipkit-interop")}}};
+    const QueryRequest request{.query_functions = {QueryFunction::QueryOperations}};
+    Client& client = s.client();
+    const auto found = answer_of([&] { return client.send(request, call); });
+    if (found.refused()) {
+        const auto reason = found.error->result_reason();
+        s.note(
+            "the server refused the message: " +
+            (reason ? to_string(*reason) : std::string("no Result Reason")));
+        return;
+    }
+    response_of(s, "Query", found);
+    ensure(
+        !critical,
+        "the server did what was asked, and did not refuse a critical extension that it does not "
+        "know");
+    s.note("the server passed over the extension");
+}
+
 // ---- The Asynchronous Indicator
 
 void asynchronous_create(Session& s, AsynchronousIndicator indicator) {
@@ -414,4 +450,17 @@ void checks_messages(session* raw) {
         "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
         "it must be refused with Response Too Large",
         maximum_response_size);
+    s.check(
+        AREA, "Client Correlation Value", "on a Query",
+        "Query (Query Operations) with a Client Correlation Value", client_correlation_value);
+    s.check(
+        AREA, "Message Extension", "not critical",
+        "Query (Query Operations) with a Message Extension of an unknown vendor, which "
+        "is not critical: the server may pass over it",
+        [](Session& x) { message_extension(x, false); });
+    s.check(
+        AREA, "Message Extension", "critical",
+        "Query (Query Operations) with a Message Extension of an unknown vendor, which "
+        "is critical: the server must refuse the message",
+        [](Session& x) { message_extension(x, true); });
 }

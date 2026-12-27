@@ -122,6 +122,7 @@ Once, when the client opens its first connection. The connections it opens
 later, and the others of a pool, use what was read. A certificate renewed on
 disk is used by the clients and pools connected after
 ([performance](../performance.md#connections)).
+With [`crlFile`](#revoked-certificates) they are read for each connection.
 
 ## TLS versions and cipher suites
 
@@ -167,6 +168,62 @@ closed after its request.
 An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.
 
+### Signature algorithms
+
+`signatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```ts
+options.signatureAlgorithms = 'ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256';
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is `ConfigurationError` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `crlFile` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```ts
+options.crlFile = 'ca.crl';
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`TlsError`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `insecureSkipVerification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
+
+`crlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```ts
+import { checkTls, ConfigurationError } from 'kmipkit';
+
+try {
+  await checkTls(options);
+} catch (error) {
+  // key_file: KMIPKit: a setting cannot be used: cannot read the file ...
+  if (error instanceof ConfigurationError) console.error(error.values?.setting, error.message);
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may take KMIP
@@ -175,8 +232,10 @@ in HTTPS requests too, perhaps on another port, and in JSON or XML:
 | Option | Default | Meaning |
 |---|---|---|
 | `https` | `false` | Send each message in an HTTPS POST request |
-| `httpsPath` | `/kmip` | The path of those requests |
+| `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML` |
+
+The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:
 
 ```ts
 import { Client, Encoding } from 'kmipkit';
@@ -319,7 +378,7 @@ await acme.close();
 
 `username` and `password` make a *Username and Password* credential, sent in
 the header of every request, besides the client certificate. A trace or a
-preview shows the size of the password, not its value. Any other credential
+preview shows `(hidden)` in the place of the password. Any other credential
 is a *Credential* structure, given in `credentials` (from 1.4.0 on):
 
 ```ts
@@ -415,6 +474,9 @@ const client = await Client.connect({
 await client.close();
 ```
 
+Do not name in `also` an operation that the program sends in parts: a part sent
+twice gives another result.
+
 `retry: { attempts: 0 }` never sends anything twice. How the waits add up is
 the same in every language: [connections.md](../connections.md). A call of an
 `AsyncPool` takes an `AbortSignal` too
@@ -480,6 +542,11 @@ await overTunnel.close();
   fails, the transport is closed and every later call is a
   `ConnectionFailure`: a late answer must not be read as the answer to the
   next request. Make a new client then.
+- A transport that finds, before it writes anything, that it cannot send (a
+  message too large for the tunnel, a tunnel that is not up yet) says so with
+  `throw new ConfigurationError(why)`. The call fails with one too, whose
+  `nothingWasSent` is true. The transport is not closed: the next call uses it.
+  From 1.5.0 on.
 - `exchange` cannot use the client that called it: a `StateError`.
 - `request` is the whole message, key material included: the transport owns
   it, and can erase it.
@@ -488,10 +555,11 @@ A transport may have more than `exchange` and `close`. From 1.4.0 on.
 
 | Member | What it says | Without it |
 |---|---|---|
-| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `LibraryError`. | TTLV |
-| `tlsDetails` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read once, by `over`. | Null |
-| `limitNextExchange(timeoutMs)` | Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself. | Such a call is a `ConfigurationError`, nothing sent |
+| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
+| `tlsDetails` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is. | Null |
+| `limitNextExchange(timeoutMs)` | Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it. | Such a call is a `ConfigurationError`, nothing sent |
 | `receive()` and `reply(response)` | The next request of the server (null: it closed the connection) and the response to it, or promises of them, for [`client.serve`](server-requests.md). | `serve` is a `ConfigurationError`, nothing sent |
+| `maxMessageSize` and `maxDepth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on. | 16 MiB and 64 levels |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is

@@ -31,7 +31,7 @@ Completion of commands and options in your shell:
 
 ```bash
 kmipkit completions bash > ~/.local/share/bash-completion/completions/kmipkit
-kmipkit completions zsh  > ~/.zfunc/_kmipkit        # with bashcompinit
+kmipkit completions zsh  > ~/.kmipkit.zsh           # and `source ~/.kmipkit.zsh` in ~/.zshrc, after compinit
 kmipkit completions fish > ~/.config/fish/completions/kmipkit.fish
 kmipkit completions powershell >> $PROFILE
 ```
@@ -46,11 +46,13 @@ kmipkit completions powershell >> $PROFILE
    ```
 
    ```text
-   host: kms.example.com (variable)
    ca: ca.pem (variable)
+   cert: me.pem (variable)
+   host: kms.example.com (variable)
    ...
    connected.
-   server: Cosmian KMS 5.30.0 (vendor Cosmian)
+   TLS: TLSv1.3, TLS_AES_256_GCM_SHA384, X25519MLKEM768
+   server: the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0
    KMIP versions: 2.1, 2.0 (this connection: 2.1)
    operations: Create, Create Key Pair, Register, ...
    profile: Cosmian KMS 5.30.0 (--profile "Cosmian KMS 5.30.0")
@@ -85,16 +87,33 @@ configuration file. The first that says it wins.
 | Flag | Variable | In the file | What it is |
 |---|---|---|---|
 | `--host HOST` | `KMIP_HOST` | `host` | The server. Required. |
-| `--port PORT` | `KMIP_PORT` | `port` | Default 5696, or 9998 over HTTPS. |
+| `--port PORT` | `KMIP_PORT` | `port` | Default 5696, also over HTTPS, which Cosmian KMS has on 9998. |
 | `--ca FILE` | `KMIP_CA` | `ca` | The CA certificates (PEM) the server is verified with. Default: the system's. |
 | `--cert FILE`, `--key FILE` | `KMIP_CERT`, `KMIP_KEY` | `cert`, `key` | The client certificate and its key (PEM), together. |
+| `--key-passphrase-file FILE` | `KMIP_KEY_PASSPHRASE_FILE` | `key-passphrase-file` | The file of the passphrase of the key, when it is encrypted. |
+| `--pkcs12 FILE` | `KMIP_PKCS12` | `pkcs12` | The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`. |
+| `--pkcs12-password-file FILE` | `KMIP_PKCS12_PASSWORD_FILE` | `pkcs12-password-file` | The file of the password of the archive. |
 | `--server-name NAME` | `KMIP_SERVER_NAME` | `server-name` | The name the server's certificate is checked against, when it is not the host. |
+| `--minimum-tls-version`, `--maximum-tls-version` | `KMIP_MINIMUM_TLS_VERSION`, `KMIP_MAXIMUM_TLS_VERSION` | `minimum-tls-version`, `maximum-tls-version` | `1.2` or `1.3`: the oldest TLS accepted (default 1.2) and the newest offered (default: the newest there is). |
+| `--cipher-list LIST` | `KMIP_CIPHER_LIST` | `cipher-list` | The cipher suites of TLS 1.2. This and the next three are lists separated by colons, with the names of OpenSSL and its own by default ([lists of a policy](tls-recipes.md)). |
+| `--cipher-suites LIST` | `KMIP_CIPHER_SUITES` | `cipher-suites` | Those of TLS 1.3. |
+| `--groups LIST` | `KMIP_GROUPS` | `groups` | The key exchange groups, the first preferred. |
+| `--signature-algorithms LIST` | `KMIP_SIGNATURE_ALGORITHMS` | `signature-algorithms` | The signature algorithms of the handshake. |
+| `--crl-file FILE` | `KMIP_CRL_FILE` | `crl-file` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection. |
 | `--kmip-version X.Y` | `KMIP_VERSION` | `kmip-version` | 2.0, 2.1 or 3.0. Default: negotiated. |
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |
 | `--transport NAME` | `KMIP_TRANSPORT` | `transport` | `ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`. |
+| `--https-path PATH` | `KMIP_HTTPS_PATH` | `https-path` | The path of the requests over HTTPS. Default `/kmip`. |
+| `--timeout SECONDS` | `KMIP_TIMEOUT` | `timeout` | The longest that connecting, a read or a write may take. Default 30, [that of the library](configuration.md#timeouts). |
+| `--connect-timeout SECONDS` | `KMIP_CONNECT_TIMEOUT` | `connect-timeout` | The longest that connecting may take, when it is not `timeout`. |
+| `--exchange-timeout SECONDS` | `KMIP_EXCHANGE_TIMEOUT` | `exchange-timeout` | The longest that a request and its whole answer may take. Default 120. |
+| `--connection MODE` | `KMIP_CONNECTION` | `connection` | `persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. |
 | `--username NAME` | `KMIP_USERNAME` | `username` | A user name sent with every request. |
 | `--password-file FILE` | `KMIP_PASSWORD_FILE` | `password-file` | The file of its password. Without a user name it is an error. |
+| `--device-serial-number TEXT` | `KMIP_DEVICE_SERIAL_NUMBER` | `device-serial-number` | The *Device* credential, for a server that knows its clients by it: the serial number. Any of its fields is enough to send it, with every request. |
+| `--device-password-file FILE` | `KMIP_DEVICE_PASSWORD_FILE` | `device-password-file` | The file of its password. |
+| `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier` | `KMIP_DEVICE_IDENTIFIER`, `KMIP_NETWORK_IDENTIFIER`, `KMIP_MACHINE_IDENTIFIER`, `KMIP_MEDIA_IDENTIFIER` | `device-identifier`, `network-identifier`, `machine-identifier`, `media-identifier` | Its other fields. |
 | `--insecure` | | `insecure: true` | Do not verify the server's certificate. For tests only. |
 
 **The password** is never a flag and never in the configuration file: a flag
@@ -104,6 +123,16 @@ file, which must be readable by its owner only (`chmod 600`; the tool refuses
 it otherwise), else it is asked on the terminal without echo (on Windows the
 prompt echoes it: use the variable or the file there). Without a terminal
 and without those, no password is sent.
+
+The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`,
+`KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files.
+
+From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to
+`--crl-file`, the path, the time limits, `--connection` and the device.
+
+A wrong setting of TLS is said before anything is sent, by the name it was given with, `--crl-file` or
+`KMIP_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a
+list with a name that OpenSSL does not have. From 1.5.0 on.
 
 ### The configuration file
 
@@ -134,17 +163,18 @@ servers:
 It is the YAML subset of the profiles, and no more: `key: value` lines,
 two spaces deeper at each level, comments after `#`, values quoted or not (a
 value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the
-start of a value is the home folder. A key it does not know, or a
-`password:`, is an error with its line. Its JSON Schema,
+start of a value is the home folder (the variable `HOME`: on Windows, where it is
+usually not set, write the whole path). A key it does not know, or a
+secret (`password:`), is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
 editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
 [PKCS#11 module](pkcs11.md#configure) reads this file too, and `pool` and
-`timeout`, which are for it alone.
+`pool-wait`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it.
 
 ### `kmipkit config check`
 
-Says where each setting came from, then connects and says what it found. On
-a failure it says what to check.
+Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0
+on) and what it found. On a failure it says what to check.
 
 ```text
 $ kmipkit config check --server lab --port 1
@@ -171,7 +201,7 @@ there is none for its version, it names the nearest one, to try with care.
 
 ```text
 $ kmipkit info
-server: Cosmian KMS 5.30.0 (vendor Cosmian)
+server: the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0
 KMIP versions: 2.1, 2.0 (this connection: 2.1)
 operations: Create, Create Key Pair, Register, Re-key, ...
 object types: Certificate, Symmetric Key, Public Key, Private Key, ...
@@ -183,11 +213,11 @@ profile: Cosmian KMS 5.30.0 (--profile "Cosmian KMS 5.30.0")
 Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or
 `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made
 with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`,
-`--length BITS` (256 for AES and EC, 3072 for RSA; of an EC pair, 256, 384 and 521
+`--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521
 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST`
 (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default
 `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other
-half: `verify`), `--group NAME` (its *Object Group*), `--activate` (a key
+half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key
 is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the
 one the policy's recipe says, named `--name`.
 Of a pair, the private key is called NAME and the public key NAME`-public`, because
@@ -202,10 +232,12 @@ private key 77a0... and public key 77a1... (Pre-Active)
 
 ### `kmipkit key list`
 
-The keys of the server (*Locate*), one line each: identifier, type,
+The objects of the server (*Locate*), one line each: not only keys, but also
+certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it
+before a script revokes or destroys what is listed. Each line has identifier, type,
 algorithm and length, state, names. Filters: `--name NAME`, `--state NAME`
 (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...),
-`--algorithm NAME`, `--group NAME`; `--limit N` (default 100). If the server has
+`--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has
 more than are shown, it says so on standard error; or that it may have more, if the
 server gives the same page again and does not say how many there are.
 
@@ -217,7 +249,7 @@ $ kmipkit key list --state active --algorithm aes
 ### `kmipkit key show ID`
 
 The attributes of one key, as `key list` shows them; with `--json`, its usage and
-its *Object Group* too. Never its material.
+its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material.
 
 ### `kmipkit key activate ID`
 
@@ -231,8 +263,12 @@ Revokes a key. `--reason` is required: `compromise`, `superseded`,
 `--message TEXT` adds a message. It asks first (below, [Safety](#safety)), and
 its answer says the state the key is left in.
 
+> [!WARNING]
+> **A revoked key is not activated again**, whatever the reason. It protects nothing new, and
+> whether it still decrypts what it encrypted is for the server to say.
+
 With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes
-*Compromised*, which cannot be undone; with any other reason, *Deactivated*.
+*Compromised*; with any other reason, *Deactivated*.
 In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so
 there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on;
 1.1.0 sent *Revoke*).
@@ -248,6 +284,9 @@ Type yes to go on: yes
 
 Destroys a key. A server destroys no *Active* key: revoke it first. It asks
 first.
+
+> [!WARNING]
+> **It cannot be undone**: what only that key opens is lost for ever, backups included.
 
 ### `kmipkit key rotate ID`
 
@@ -364,13 +403,18 @@ $ kmipkit certificate renew 5b2e90
 
 Seals a file with [envelope encryption](envelope.md): the KMS key
 `--key-id ID` encrypts a data key, the data key encrypts the file here.
-`--out FILE` is written whole or not at all. `--context TEXT` binds the data
+`--out FILE` is written whole or not at all, and **replaces a file of that name**
+without asking. `--context TEXT` binds the data
 to a text that must be given again to open it (a file name, a tenant).
+`--suite 2` (from 1.5.0 on) writes the [suite](envelope.md#the-two-suites) for programs that must use
+approved cryptography; versions before 1.5.0 do not open it. The others
+need no option: they read the suite from the file, and `rewrap` keeps it.
 
 ### `kmipkit decrypt FILE`
 
-Opens a sealed file into `--out FILE`, a new file only its owner can read,
-written only once the whole file is verified. To the terminal only with
+Opens a sealed file into `--out FILE`, which only its owner can read,
+written only once the whole file is verified. It **replaces a file of that name**
+without asking. To the terminal only with
 `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to
 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the
 file, and a line on standard error says so. With `--key-id ID` it opens only
@@ -394,7 +438,9 @@ the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the
 next run leaves out and you can delete. A file keeps its permissions, its
 owner and its group; one whose owner or group you may not set fails and is
 left as it was: run the command as root or as the owner of the files
-([more](envelope.md#files)).
+([more](envelope.md#files)). An error that says that the file was replaced means
+that it moved, and that only a power cut could undo it: the next run finds it done
+or moves it again.
 
 The exit status is 1 if anything may still be under the old key, and the
 output says what:
@@ -427,10 +473,12 @@ The whole rotation, without stopping the programs that use the key:
 5. `kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it
    becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs
    stop accepting it.
-6. **Before `kmipkit key destroy OLD`, repeat step 4**: a file put back from a
-   backup since then is under `OLD` again. Backups are not rewrapped, so keep
-   `OLD` while you may need one: what it sealed never opens again once it is
-   destroyed.
+6. Before `kmipkit key destroy OLD`, repeat step 4: a file put back from a
+   backup since then is under `OLD` again.
+
+> [!WARNING]
+> **What `OLD` sealed never opens again once it is destroyed.** Backups are not rewrapped: keep
+> `OLD` while you may need one.
 
 ### `kmipkit transfer NAME`
 
@@ -579,13 +627,31 @@ root while the program runs (`/proc/PID/environ`, `ps e`), every process the
 program starts inherits it, and many tools print it: error pages, crash reports,
 `env` in a script. It does not change until the program restarts. Prefer that the
 program reads the secret [itself](config-secrets.md), or a file only it can read
-(`kmipkit key export ID --out FILE`); use this for a program you cannot change
+(`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an
+*Opaque Object* or a certificate); use this for a program you cannot change
 that takes only variables. The variables `KMIP_...` go to the program too: for the
 password of the connection, use `--password-file`.
 
+### `kmipkit fips-state`
+
+Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the
+configuration it finds, and which version. From 1.5.0 on. It needs no server.
+
+```text
+$ kmipkit fips-state
+FIPS module in use: no
+OpenSSL: OpenSSL 3.5.5 27 Jan 2026
+fips=yes in the default properties: no
+provider "fips" loaded: no
+```
+
+It is a fact, not a certificate, and speaks of this program, not of yours: [how to read
+it](fips.md#asking-the-library). The exit status is 0 whatever the answer; a script looks at
+`in_use` of `--json`.
+
 ### `kmipkit --version`
 
-The version of the program, `kmipkit 1.4.0`, and nothing else. Also `-V`. From 1.4.0 on.
+The version of the program, `kmipkit 1.5.0`, and nothing else. Also `-V`. From 1.4.0 on.
 
 ### `kmipkit completions SHELL`
 
@@ -601,7 +667,7 @@ later version; none is removed or changed (a MAJOR version would).
 | Command | Shape |
 |---|---|
 | `info` | `{"versions": ["2.1", ...], "version": "2.1", "vendor", "server_name", "product_name", "server_version", "operations": [...], "object_types": [...], "profile": "Cosmian KMS 5.30.0" or null, "profile_exact": bool}` |
-| `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "server": (as info), "error": {"kind", "message", "hint"}}` |
+| `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "tls": {"version", "cipher_suite", "group"} (from 1.5.0 on), "server": (as info), "error": {"kind", "message", "hint"}}` |
 | `key create` | `{"id", "activated"}`, or for a pair `{"private_key", "public_key", "activated"}` |
 | `key list` | `{"keys": [KEY, ...], "more": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{"id", "error"}` |
 | `key show` | `KEY`: `{"id", "type", "names": [...], "state", "algorithm", "length", "usage": [...], "group"}`, null where the server does not say |
@@ -619,11 +685,12 @@ later version; none is removed or changed (a MAJOR version would).
 | `rewrap` | `{"file", "out", "from", "to"}` |
 | `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |
+| `fips-state` | `{"in_use", "openssl_version", "fips_by_default", "provider_loaded", "provider_name", "provider_version"}`; the last two null when it is not loaded |
 | `transfer` | `{"source", "dry_run", "complete", "stopped": why it did not get to the end, or null, "notes": [...], "objects": [{"source_id", "target_id", "object_type", "name", "outcome": "moved"/"already_there"/"would_move"/"differs"/"not_moved", "reason", "way": "import"/"register", "material": "wrapped"/"as_stored"/"public"/"clear", "lost": [...], "compared": [...], "not_compared": [...]}]}`; exit status 1 if not `complete` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
-| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}` |
+| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
 | `run` | None: the output is the program's |
 | an error | `{"error": {"kind", "message", "hint"}}` on standard error |
 
@@ -637,7 +704,7 @@ later version; none is removed or changed (a MAJOR version would).
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
 | 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
-| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). |
+| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0. |
 
 ## In scripts and CI
 
@@ -669,7 +736,8 @@ and a password comes from `KMIP_PASSWORD` or a password file.
   `key export --show`, plaintext only with `decrypt --show`. The password is
   never printed, nor in `config check`.
 - **Files only their owner reads**: `key export` and `decrypt` write new
-  files with mode 600 on Unix, and `key export` does not overwrite one. On
+  files with mode 600 on Unix. `key export` does not overwrite one; `decrypt` and
+  `encrypt` do. On
   Windows they get the folder's permissions.
 - **No password on the command line or in the configuration file**
   ([above](#the-connection)).

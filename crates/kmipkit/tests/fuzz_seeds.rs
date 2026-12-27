@@ -137,8 +137,10 @@ fn write_the_seeds_of_the_fuzzers() {
         }
     }
     // The test vectors of envelope encryption (docs/envelope/format.md).
-    let mut vectors: Vec<_> = fs::read_dir(repository.join("docs/envelope/vectors"))
-        .unwrap()
+    let vectors = repository.join("docs/envelope/vectors");
+    let mut vectors: Vec<_> = [vectors.join("suite-2"), vectors]
+        .iter()
+        .flat_map(|directory| fs::read_dir(directory).unwrap())
         .map(|entry| entry.unwrap().path())
         .filter(|path| path.extension().is_some_and(|e| e == "sealed"))
         .collect();

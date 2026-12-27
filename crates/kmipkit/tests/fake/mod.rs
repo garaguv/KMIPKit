@@ -24,15 +24,30 @@
 //! with *Query Operations*: what the tests of detecting a server's profile
 //! set.
 //!
-//! It is a test server, not a key manager: it checks no permission, and of
-//! the rules of the states only one: Encrypt and Decrypt need an Active key
-//! (*Wrong Key Lifecycle State* otherwise; a key is destroyed whatever its
-//! state), and
-//! its Encrypt and Decrypt are the same reversible transformation, each
+//! It is a test server, not a key manager: it checks no permission. What it
+//! does check is as strict as KMIP, so that a request that only a lenient
+//! server takes fails here first:
+//!
+//! - of the states (2.1 §4.57): Encrypt and Decrypt need an *Active* key, only
+//!   a *Pre-Active* one is activated, and an *Active* one is not destroyed
+//!   (§6.1.15): *Wrong Key Lifecycle State* otherwise. A destroyed one leaves
+//!   its record: its attributes, and nothing to get (*Object Destroyed*);
+//! - two objects do not have the same *Name* (§4.32), nor do the two keys of a
+//!   pair;
+//! - GCM has a *Tag Length* (§4.16), and a mode with an IV has one, or *Random
+//!   IV* (§6.1.17), in the request or in the attributes of the key;
+//! - a wrapped key is given in the format it has, if it is asked for (§4.26).
+//!
+//! What a product does otherwise is a field of the server, off by default, that
+//! says whose it is ([`FakeServer::repeats_names`],
+//! [`FakeServer::assumes_tag_length`], [`FakeServer::makes_ivs`],
+//! [`FakeServer::refuses_wrapped_raw`]...): a test that is about it turns it on.
+//!
+//! Its Encrypt and Decrypt are the same reversible transformation, each
 //! byte of the data XOR the byte of the key at the same position (the key
-//! repeated): what decrypts what it encrypted, and nothing more. The
-//! cryptographic parameters, the IV, the additional data and the tag are
-//! read and ignored. Their *Data* may be the output of the last Encrypt or
+//! repeated): what decrypts what it encrypted, and nothing more. But for what
+//! is said above, the cryptographic parameters, the IV, the additional data and
+//! the tag are not looked at. Their *Data* may be the output of the last Encrypt or
 //! Decrypt earlier in the batch (`Data::OutputOf`), and a request marked
 //! *Ephemeral* is answered without what it asked to leave out: the *Data*,
 //! everything (*Empty*) or all but the *Unique Identifier*.
@@ -60,9 +75,9 @@
 //! *Attribute Reference*: by tag, or a *Vendor Attribute* by its vendor and
 //! name.
 //!
-//! Three fields change that, for the server that departs from KMIP on
-//! purpose (`deviant/mod.rs`): [`FakeServer::sends_unreadable_attribute`],
-//! [`FakeServer::keeps_records`] and [`FakeServer::active_keys`].
+//! Two fields change that, for the server that departs from KMIP on
+//! purpose (`deviant/mod.rs`): [`FakeServer::sends_unreadable_attribute`]
+//! and [`FakeServer::active_keys`].
 //!
 //! Locate finds the objects that have every attribute of the request, equal
 //! (a *Name*, an *Object Type*, a *State*...), in the order they were made.
@@ -86,11 +101,12 @@ mod real;
 pub mod wrapping;
 
 use std::collections::HashMap;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
 
 use kmipkit::Secret;
 use kmipkit::Version;
-use kmipkit::protocol::attributes::{Attribute, Link, RngParameters};
+use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, Link, RngParameters};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
     EphemeralSetting, RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader,
@@ -114,9 +130,9 @@ use kmipkit::protocol::operations::{
 use kmipkit::protocol::{Enumerated, Error, Identifier};
 use kmipkit::spec;
 use kmipkit::spec::{
-    BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, LinkType, ObjectType,
-    Operation, QueryFunction, ResultReason, ResultStatus, RevocationReasonCode, RngAlgorithm,
-    State, Tag,
+    BatchErrorContinuationOption, BlockCipherMode, CertificateType, CryptographicAlgorithm,
+    KeyWrapType, LinkType, ObjectType, Operation, QueryFunction, ResultReason, ResultStatus,
+    RevocationReasonCode, RngAlgorithm, State, Tag,
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, TagId, Ttlv, Value};
@@ -154,16 +170,8 @@ pub struct FakeServer {
     /// none), each successful payload ends with an item of a vendor
     /// ([`nested`]) that reaches them.
     pub levels: usize,
-    /// Whether a destroyed object leaves a record: its attributes, in the
-    /// state *Destroyed*, and nothing to get (*Object Destroyed*). False by
-    /// default: nothing is left of it.
-    pub keeps_records: bool,
-    /// Whether it makes its keys *Active*, and refuses to destroy one
-    /// before it is revoked (*Wrong Key Lifecycle State*). False by
-    /// default.
+    /// Whether it makes its keys *Active*. False by default.
     pub active_keys: bool,
-    /// Whether Activate refuses a key that is *Active* already, as KMIP says.
-    pub refuses_active: bool,
     /// What *Locate* does with the *Name* it is asked for.
     pub locates_names: NameSearch,
     /// Whether *Locate* does not look at the *Object Type* it is asked for.
@@ -235,9 +243,19 @@ pub struct FakeServer {
     pub ignores: Vec<Operation>,
     /// The length of the keys Create makes, whatever it is asked.
     pub makes_length: Option<i32>,
-    /// Whether it refuses a name another object has, as KMIP says. False by
-    /// default, as Cosmian KMS 5.30.0.
-    pub unique_names: bool,
+    /// Whether two objects may have the same name, against KMIP 2.1 §4.32, as
+    /// in Cosmian KMS 5.30.0.
+    pub repeats_names: bool,
+    /// Whether the *Tag Length* that KMIP 2.1 §4.16 asks of GCM may be left
+    /// out, and is 16, as in Cosmian KMS 5.30.0.
+    pub assumes_tag_length: bool,
+    /// Whether *Encrypt* makes the IV of a request that neither gives one nor
+    /// asks for *Random IV* (KMIP 2.1 §6.1.17), as Cosmian KMS 5.30.0 does.
+    pub makes_ivs: bool,
+    /// Whether a *Get* of a wrapped symmetric key refuses every *Key Format
+    /// Type*, also *Raw*, its own (KMIP 2.1 §4.26), as Cosmian KMS 5.30.0
+    /// does.
+    pub refuses_wrapped_raw: bool,
     /// Whether an object without a name is said to have one with nothing in
     /// it, as Cosmian KMS 5.30.0 says of one whose name was deleted.
     pub empty_names: bool,
@@ -258,8 +276,8 @@ pub struct FakeServer {
     pub hides: Vec<Tag>,
     /// Attributes it says with a value of a type they do not have.
     pub garbles: Vec<Tag>,
-    /// Whether *Locate* writes its identifiers as references, as KMIP 3.0
-    /// lets it, and *Get Attributes* wants them back so. False by default.
+    /// Whether it names every object by a reference, as KMIP 3.0 lets it, and
+    /// wants it back so. False by default.
     pub refers: bool,
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
@@ -309,15 +327,27 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at an *Alternative Name* and gives those
     /// that do not have it, as Cosmian KMS 5.30.0 does.
     pub ignores_alternative_names: bool,
+    /// Whether it gives an *Alternative Name* to who asks only for that. True by
+    /// default.
+    pub gives_names_alone: bool,
+    /// The objects whose answer to *Get Attributes* is not KMIP.
+    pub unreadable: Vec<String>,
+    /// The same, when all their attributes are asked for.
+    pub unreadable_whole: Vec<String>,
     /// Whether *Register* refuses a date that is past, as KMIP lets it.
     pub refuses_past_dates: bool,
     /// The attributes it does not let a client add.
     pub refuses_attributes: Vec<Tag>,
     /// The objects it says are archived.
     pub archived: Vec<String>,
+    /// Its constraints and defaults, if it has *Set Constraints*, *Get
+    /// Constraints* and *Set Defaults*. Not by default. It enforces neither.
+    pub settings: Option<Settings>,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
+    /// The one of [`FakeServer::stock_authority`].
+    authority: Option<authority::Authority>,
     /// How many objects were made (created or registered): each one's
     /// identifier, and the byte the key of a created one repeats.
     created: u64,
@@ -386,6 +416,28 @@ impl NameSearch {
     }
 }
 
+/// Whether an object in `state` has nothing but its record.
+fn is_destroyed(state: State) -> bool {
+    matches!(state, State::Destroyed | State::DestroyedCompromised)
+}
+
+fn mode(parameters: &CryptographicParameters) -> Option<BlockCipherMode> {
+    parameters.block_cipher_mode.and_then(|mode| mode.known())
+}
+
+/// Whether the mode takes an IV.
+fn needs_iv(parameters: &CryptographicParameters) -> bool {
+    use BlockCipherMode as Mode;
+    let without = [Mode::Ecb, Mode::NISTKeyWrap, Mode::AESKeyWrapPadding];
+    mode(parameters).is_some_and(|mode| !without.contains(&mode))
+}
+
+/// Why *Encrypt* refuses a request with a mode that needs an IV.
+fn no_iv() -> Failure {
+    let why = "no IV/Counter/Nonce, and Random IV not asked for (KMIP 2.1, 6.1.17)";
+    (ResultReason::InvalidField, why.into())
+}
+
 /// Why a batch item failed: reason and message.
 type Failure = (ResultReason, String);
 
@@ -437,9 +489,7 @@ impl FakeServer {
             server_information: None,
             sends_unreadable_attribute: true,
             levels: 0,
-            keeps_records: false,
             active_keys: false,
-            refuses_active: false,
             locates_names: NameSearch::Exact,
             ignores_types: false,
             locates_twice: false,
@@ -448,6 +498,7 @@ impl FakeServer {
             issues: false,
             issued_days: 365,
             certified_keys: HashMap::new(),
+            authority: None,
             misnames: None,
             names_certificates: true,
             signs: false,
@@ -468,7 +519,10 @@ impl FakeServer {
             spoils: false,
             ignores: Vec::new(),
             makes_length: None,
-            unique_names: false,
+            repeats_names: false,
+            assumes_tag_length: false,
+            makes_ivs: false,
+            refuses_wrapped_raw: false,
             empty_names: false,
             refuses: Vec::new(),
             numbers_refusals: false,
@@ -497,9 +551,13 @@ impl FakeServer {
             keeps_alternative_names: true,
             locates_alternative_names: true,
             ignores_alternative_names: false,
+            gives_names_alone: true,
+            unreadable: Vec::new(),
+            unreadable_whole: Vec::new(),
             refuses_past_dates: false,
             refuses_attributes: Vec::new(),
             archived: Vec::new(),
+            settings: None,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -529,13 +587,13 @@ impl FakeServer {
     /// Every object that can be used, oldest first: its identifier, its
     /// state and its attributes, as text two of which can be compared.
     pub fn live(&self) -> Vec<String> {
-        self.described(|state| state != State::Destroyed)
+        self.described(|state| !is_destroyed(state))
     }
 
-    /// The record of every destroyed object ([`FakeServer::keeps_records`]),
-    /// as [`FakeServer::live`] says those that are not.
+    /// The record of every destroyed object, as [`FakeServer::live`] says
+    /// those that are not.
     pub fn records(&self) -> Vec<String> {
-        self.described(|state| state == State::Destroyed)
+        self.described(is_destroyed)
     }
 
     /// Gives the object `id` the identifier `to`, as a client of some servers
@@ -575,7 +633,13 @@ impl FakeServer {
                     // KMIP lets anybody ask for the versions.
                     let anybody = item.operation == Operation::DiscoverVersions;
                     let mut result = match known || anybody {
-                        true => self.result(item, version),
+                        // Whatever a request does to it, the server answers.
+                        true => catch_unwind(AssertUnwindSafe(|| self.result(item, version)))
+                            .unwrap_or_else(|_| {
+                                let why = "the test server panicked: what it wrote says where";
+                                let why = (ResultReason::GeneralFailure, why.into());
+                                failure(item.operation.known(), why)
+                            }),
                         false => failure(
                             item.operation.known(),
                             (
@@ -638,6 +702,22 @@ impl FakeServer {
     }
 
     fn result(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
+        if !self.refers {
+            return self.answer_to(item, version);
+        }
+        let mut item = item.clone();
+        let asked: Result<Vec<_>, _> = item.payload.into_iter().map(dereferred).collect();
+        item.payload = match asked {
+            Ok(asked) => asked,
+            Err(why) => return failure(item.operation.known(), why),
+        };
+        let mut result = self.answer_to(&item, version);
+        let payload = result.payload.take();
+        result.payload = payload.map(|all| all.into_iter().map(referred).collect());
+        result
+    }
+
+    fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
         let fields = &item.payload;
         let payload = match item.operation.known() {
             Some(operation) if self.refuses.contains(&operation) => Err((
@@ -657,6 +737,9 @@ impl FakeServer {
                 self.jose_create_key_pair(fields, version)
             }
             Some(Operation::Sign) if self.signs_tokens => self.jose_sign(fields, version),
+            Some(Operation::SignatureVerify) if self.signs_tokens && self.signs => {
+                self.jose_signature_verify(fields, version)
+            }
             Some(Operation::Decrypt) if self.signs_tokens => self.jose_decrypt(fields, version),
             Some(Operation::Encrypt) if self.signs_tokens => self.jose_encrypt(fields, version),
             Some(Operation::CreateKeyPair) if self.post_quantum => {
@@ -676,7 +759,7 @@ impl FakeServer {
             Some(Operation::Encrypt) if self.post_quantum => self.pq_encrypt(fields, version),
             Some(Operation::Decrypt) if self.post_quantum => self.pq_decrypt(fields, version),
             Some(Operation::Sign) if self.signs || self.computes => self.sign(fields, version),
-            Some(Operation::SignatureVerify) if self.signs => {
+            Some(Operation::SignatureVerify) if self.signs || self.computes => {
                 self.signature_verify(fields, version)
             }
             Some(Operation::Create) => self.create(fields, version),
@@ -694,15 +777,7 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
-            Some(Operation::GetAttributes) if self.refers => {
-                let asked = fields.iter().cloned().map(dereferred).collect();
-                let asked: Result<Vec<_>, _> = asked;
-                asked.and_then(|fields| self.get_attributes(&fields, version))
-            }
             Some(Operation::GetAttributes) => self.get_attributes(fields, version),
-            Some(Operation::Locate) if self.refers => self
-                .locate(fields, version)
-                .map(|found| found.into_iter().map(referred).collect()),
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),
@@ -718,6 +793,11 @@ impl FakeServer {
             Some(Operation::Decrypt) => self.decrypt(fields, version),
             Some(Operation::DiscoverVersions) => self.discover_versions(fields, version),
             Some(Operation::Query) => self.query(fields, version),
+            Some(
+                operation @ (Operation::GetConstraints
+                | Operation::SetConstraints
+                | Operation::SetDefaults),
+            ) if self.settings.is_some() => self.settings(operation, fields),
             None if item.operation.value() == VENDOR_OPERATION => Ok(fields.clone()),
             _ => Err((
                 ResultReason::OperationNotSupported,
@@ -740,13 +820,19 @@ impl FakeServer {
                 "Create needs a Cryptographic Length".into(),
             ));
         };
-        self.free(&request.attributes)?;
+        self.free(&request.attributes, "")?;
         let length = self.makes_length.unwrap_or(length);
+        let algorithm = algorithm_of(&request.attributes).unwrap_or(CryptographicAlgorithm::Aes);
+        // Of the 64 bits of each part of a 3DES key, 56 are counted.
+        let length = match algorithm {
+            CryptographicAlgorithm::TripleDes if length % 56 == 0 => length / 7 * 8,
+            _ => length,
+        };
         let key = match self.computes {
             true => real::random_key(length),
             false => vec![(self.created + 1).to_le_bytes()[0]; length as usize / 8],
         };
-        let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, length);
+        let key = KeyBlock::raw(key, algorithm, length);
         let mut attributes = request.attributes;
         let says = |attribute: &Attribute| matches!(attribute, Attribute::Extractable(_));
         if self.keeps_keys == KeepsKeys::Always {
@@ -765,6 +851,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -779,20 +866,42 @@ impl FakeServer {
         oldest.map_or(id, |(oldest, _)| oldest.clone())
     }
 
-    /// Refuses the names among `attributes` that an object has, if names are
-    /// unique.
-    fn free(&self, attributes: &[Attribute]) -> Result<(), Failure> {
+    /// Refuses the names among `attributes` that another object than `but`
+    /// has. That of a destroyed one is free: a server may keep it or not.
+    fn free(&self, attributes: &[Attribute], but: &str) -> Result<(), Failure> {
         let taken = |wanted: &&Attribute| {
             matches!(wanted, Attribute::Name(_))
-                && self
-                    .objects
-                    .values()
-                    .any(|stored| stored.attributes.contains(wanted))
+                && self.objects.iter().any(|(id, stored)| {
+                    id != but && !is_destroyed(stored.state) && stored.attributes.contains(wanted)
+                })
         };
         match attributes.iter().find(taken) {
-            Some(name) if self.unique_names => Err((
+            Some(name) if !self.repeats_names => Err((
                 ResultReason::NonUniqueNameAttribute,
                 format!("{name:?} is of another object"),
+            )),
+            _ => Ok(()),
+        }
+    }
+
+    /// Refuses the names of a pair that an object has, or that would be of both.
+    fn free_for_two(&self, request: &CreateKeyPairRequest) -> Result<(), Failure> {
+        let [common, private, public] = [
+            &request.common_attributes,
+            &request.private_key_attributes,
+            &request.public_key_attributes,
+        ]
+        .map(|own| own.as_deref().unwrap_or_default());
+        for own in [common, private, public] {
+            self.free(own, "")?;
+        }
+        let twice = |name: &&Attribute| {
+            matches!(name, Attribute::Name(_)) && (common.contains(name) || public.contains(name))
+        };
+        match common.iter().chain(private).find(twice) {
+            Some(name) if !self.repeats_names => Err((
+                ResultReason::NonUniqueNameAttribute,
+                format!("{name:?} is of the two keys"),
             )),
             _ => Ok(()),
         }
@@ -802,12 +911,7 @@ impl FakeServer {
     /// at is their attributes.
     fn create_key_pair(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = CreateKeyPairRequest::decode(fields, version).map_err(invalid)?;
-        for own in [
-            &request.private_key_attributes,
-            &request.public_key_attributes,
-        ] {
-            self.free(own.as_deref().unwrap_or_default())?;
-        }
+        self.free_for_two(&request)?;
         let pair = match self.computes {
             true => Some(real::key_pair(
                 request.common_attributes.as_deref().unwrap_or_default(),
@@ -844,6 +948,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -967,6 +1072,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1005,6 +1111,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1048,6 +1155,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1056,24 +1164,42 @@ impl FakeServer {
         let request = GetRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
         let stored = self.object(&id)?;
-        if stored.state == State::Destroyed {
+        if is_destroyed(stored.state) {
             return Err(destroyed(&id));
         }
         if self.moves() {
             self.may_leave(&id, request.key_wrapping_specification.is_some())?;
         }
         let mut object = stored.object.clone();
+        let wrapped = |block: &KeyBlock| block.key_wrapping_data.is_some();
+        if request.key_wrap_type == Some(KeyWrapType::NotWrapped.into())
+            && object.key_block().is_some_and(wrapped)
+        {
+            return Err((
+                ResultReason::KeyWrapTypeNotSupported,
+                format!("{id} is kept wrapped, and this server does not unwrap it"),
+            ));
+        }
         if let Some(wrapping) = request.key_wrapping_specification {
             let its = object.key_block().map(|block| block.key_format_type);
-            // A symmetric key takes none, as in Cosmian KMS 5.30.0.
-            let symmetric = matches!(object, ManagedObject::SymmetricKey(_));
-            if request.key_format_type.is_some() && (symmetric || request.key_format_type != its) {
+            let refuses =
+                self.refuses_wrapped_raw && matches!(object, ManagedObject::SymmetricKey(_));
+            if request.key_format_type.is_some() && (refuses || request.key_format_type != its) {
                 return Err((
                     ResultReason::KeyFormatTypeNotSupported,
                     format!("{id} is not in that format"),
                 ));
             }
             object = self.wrapped(&id, object, wrapping, version)?;
+        } else if self.post_quantum {
+            object = post_quantum::in_format(object, &stored.attributes, request.key_format_type)?;
+        }
+        let its = object.key_block().map(|block| block.key_format_type);
+        if request.key_format_type.is_some() && its.is_some() && request.key_format_type != its {
+            return Err((
+                ResultReason::KeyFormatTypeNotSupported,
+                format!("{id} is not in that format"),
+            ));
         }
         let response = GetResponse {
             object_type: object.object_type().into(),
@@ -1084,6 +1210,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1094,6 +1221,13 @@ impl FakeServer {
         let request = GetAttributesRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
         let stored = self.object(&id)?;
+        let whole = request.attribute_references.is_empty();
+        if self.unreadable.contains(&id) || whole && self.unreadable_whole.contains(&id) {
+            return Ok(vec![Ttlv::new(
+                Tag::UniqueIdentifier,
+                Value::LongInteger(0),
+            )]);
+        }
         let name = AttributeReference::Standard(Tag::Name.into());
         if self.refuses_names && request.attribute_references.contains(&name) {
             return Err((
@@ -1103,9 +1237,17 @@ impl FakeServer {
         }
         let length = stored.object.key_bytes().map_or(0, |key| key.len() * 8);
         let length = i32::try_from(length).unwrap_or(i32::MAX);
-        // The bytes of a private key are not only the key.
+        let algorithm = stored.object.key_block();
+        let algorithm = algorithm.and_then(|block| block.cryptographic_algorithm);
+        let length = match algorithm.and_then(|of| of.known()) {
+            Some(CryptographicAlgorithm::TripleDes) => length / 8 * 7,
+            _ => length,
+        };
+        // The bytes of a key of a pair are not only the key.
         let length = match &stored.object {
-            ManagedObject::PrivateKey(_) => length_of(&stored.attributes).unwrap_or(length),
+            ManagedObject::PrivateKey(_) | ManagedObject::PublicKey(_) => {
+                length_of(&stored.attributes).unwrap_or(length)
+            }
             _ => length,
         };
         let mut attributes = vec![Attribute::CryptographicLength(length)];
@@ -1115,7 +1257,10 @@ impl FakeServer {
         if self.sends_unreadable_attribute {
             attributes.push(Attribute::Other(unreadable_attribute(&id)));
         }
-        let mut all = stored.all_attributes();
+        let mut all = match self.moves() {
+            true => self.says(&id)?,
+            false => stored.all_attributes(),
+        };
         if !self.says_states {
             all.retain(|attribute| !matches!(attribute, Attribute::State(_)));
         }
@@ -1137,6 +1282,9 @@ impl FakeServer {
                 .filter(|attribute| refers_to(reference, attribute));
             attributes.extend(asked.cloned());
         }
+        if !whole && !self.gives_names_alone {
+            attributes.retain(|attribute| !matches!(attribute, Attribute::AlternativeName(_)));
+        }
         if self.sends_names && !request.attribute_references.contains(&name) {
             attributes.extend(all.iter().filter(|one| has_name(one)).cloned());
         }
@@ -1155,6 +1303,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1162,19 +1311,18 @@ impl FakeServer {
     fn destroy(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = DestroyRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
-        match self.object(&id)?.state {
-            State::Destroyed => return Err(destroyed(&id)),
-            State::Active if self.active_keys => {
+        let state = match self.object(&id)?.state {
+            State::Destroyed | State::DestroyedCompromised => return Err(destroyed(&id)),
+            State::Active => {
                 return Err((
                     ResultReason::WrongKeyLifecycleState,
                     format!("{id} is active"),
                 ));
             }
-            _ if self.keeps_records => self.object_mut(&id)?.state = State::Destroyed,
-            _ => {
-                self.objects.remove(&id);
-            }
-        }
+            State::Compromised => State::DestroyedCompromised,
+            _ => State::Destroyed,
+        };
+        self.object_mut(&id)?.state = state;
         let response = DestroyResponse {
             unique_identifier: id.into(),
             raw_ttlv: Default::default(),
@@ -1182,6 +1330,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1191,6 +1340,7 @@ impl FakeServer {
         let id = if self.moves() {
             self.register_moved(request.object, request.attributes, version)?
         } else {
+            self.free(&request.attributes, "")?;
             self.store(request.object, request.attributes)
         };
         let response = RegisterResponse {
@@ -1200,6 +1350,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1211,7 +1362,7 @@ impl FakeServer {
         let mut found: Vec<(u64, &String)> = self
             .objects
             .iter()
-            .filter(|(_, stored)| stored.state != State::Destroyed)
+            .filter(|(_, stored)| !is_destroyed(stored.state))
             .filter(|(id, _)| {
                 let archived = self.archived.contains(id);
                 moving::is_asked(request.storage_status_mask, archived)
@@ -1261,11 +1412,10 @@ impl FakeServer {
     fn activate(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = ActivateRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
-        let refuses = self.refuses_active;
         let stored = self.object_mut(&id)?;
-        if refuses && stored.state == State::Active {
+        if stored.state != State::PreActive {
             let reason = ResultReason::WrongKeyLifecycleState;
-            return Err((reason, format!("{id} is active")));
+            return Err((reason, format!("{id} is not Pre-Active")));
         }
         stored.state = State::Active;
         self.note(&id, vec![Attribute::ActivationDate(today())]);
@@ -1276,6 +1426,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1317,6 +1468,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1336,6 +1488,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1343,7 +1496,7 @@ impl FakeServer {
     fn add_attribute(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = AddAttributeRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
-        self.free(std::slice::from_ref(&request.new_attribute))?;
+        self.free(std::slice::from_ref(&request.new_attribute), &id)?;
         let tag = request.new_attribute.tag();
         if self
             .refuses_attributes
@@ -1361,6 +1514,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1369,6 +1523,7 @@ impl FakeServer {
     fn set_attribute(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = SetAttributeRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
+        self.free(std::slice::from_ref(&request.new_attribute), &id)?;
         let attributes = &mut self.object_mut(&id)?.attributes;
         let tag = request.new_attribute.tag();
         attributes.retain(|attribute| attribute.tag() != tag);
@@ -1380,6 +1535,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1393,7 +1549,7 @@ impl FakeServer {
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = ModifyAttributeRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
-        self.free(std::slice::from_ref(&request.new_attribute))?;
+        self.free(std::slice::from_ref(&request.new_attribute), &id)?;
         let attributes = &mut self.object_mut(&id)?.attributes;
         let tag = request.new_attribute.tag();
         let position = match &request.current_attribute {
@@ -1413,6 +1569,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -1456,19 +1613,36 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
 
     fn encrypt(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = EncryptRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = EncryptRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier.clone())?;
+        let parameters = self.parameters(&id, request.cryptographic_parameters.take())?;
+        let random = parameters.random_iv == Some(true) || self.makes_ivs;
+        let needs = self.authenticates || self.computes || needs_iv(&parameters);
+        if needs && request.iv_counter_nonce.is_none() && !random {
+            return Err(no_iv());
+        }
+        request.cryptographic_parameters = Some(parameters);
         if self.computes {
-            let (data, tag) = real::encrypt(self.active(&id)?, &request)?;
+            // The server says the IV that it makes.
+            let made = request.iv_counter_nonce.is_none().then(real::random_iv);
+            request.iv_counter_nonce = request.iv_counter_nonce.or_else(|| made.clone());
+            request.data = Some(Data::Bytes(self.given(request.data)?.into()));
+            let (data, tag) = real::encrypt(
+                self.algorithm(&id, &request.cryptographic_parameters),
+                self.active(&id)?,
+                &request,
+            )?;
+            self.outputs.insert(spec::Data::Encrypt, data.clone());
             let response = EncryptResponse {
                 unique_identifier: Some(id.into()),
                 data: Some(Secret::new(data)),
-                iv_counter_nonce: self.own_iv.clone(),
+                iv_counter_nonce: self.own_iv.clone().or(made),
                 authenticated_encryption_tag: tag,
                 ..Default::default()
             };
@@ -1507,12 +1681,21 @@ impl FakeServer {
     }
 
     fn decrypt(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = DecryptRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = DecryptRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier.clone())?;
+        let parameters = self.parameters(&id, request.cryptographic_parameters.take())?;
+        request.cryptographic_parameters = Some(parameters);
         if self.computes {
+            request.data = Some(Data::Bytes(self.given(request.data)?.into()));
+            let data = real::decrypt(
+                self.algorithm(&id, &request.cryptographic_parameters),
+                self.active(&id)?,
+                &request,
+            )?;
+            self.outputs.insert(spec::Data::Decrypt, data.clone());
             let response = DecryptResponse {
                 unique_identifier: Some(id.clone().into()),
-                data: Some(Secret::new(real::decrypt(self.active(&id)?, &request)?)),
+                data: Some(Secret::new(data)),
                 ..Default::default()
             };
             return response.encode(version).map_err(invalid);
@@ -1568,7 +1751,7 @@ impl FakeServer {
         version: Version,
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = SignatureVerifyRequest::decode(fields, version).map_err(invalid)?;
-        let id = self.target(request.unique_identifier)?;
+        let id = self.target(request.unique_identifier.clone())?;
         let linked = |attribute: &Attribute| match attribute {
             Attribute::Link(link) if link.link_type == LinkType::PrivateKeyLink => {
                 Some(link.linked_object.to_string())
@@ -1576,10 +1759,20 @@ impl FakeServer {
             Attribute::PrivateKeyLink(id) => Some(id.to_string()),
             _ => None,
         };
-        let private = self.object(&id)?.attributes.iter().find_map(linked);
-        let private = private.ok_or_else(|| not_found("that signed"))?;
-        let valid =
-            request.signature_data == Some(signature_of(&self.known_as(&private), request.data));
+        let stored = self.object(&id)?;
+        let valid = if self.computes {
+            if !matches!(stored.object, ManagedObject::PublicKey(_)) {
+                return Err((
+                    ResultReason::InvalidObjectType,
+                    format!("{id} does not verify"),
+                ));
+            }
+            real::verify(stored.object.key_bytes().unwrap_or_default(), &request)?
+        } else {
+            let private = stored.attributes.iter().find_map(linked);
+            let private = private.ok_or_else(|| not_found("that signed"))?;
+            request.signature_data == Some(signature_of(&self.known_as(&private), request.data))
+        };
         let validity = match valid {
             true => spec::ValidityIndicator::Valid,
             false => spec::ValidityIndicator::Invalid,
@@ -1616,12 +1809,51 @@ impl FakeServer {
         }
     }
 
-    /// What Encrypt and Decrypt both answer (see the module): each byte of
-    /// `data` XOR the byte of the key of `id` at the same position.
-    fn transform(&self, id: &str, data: Option<Data>) -> Result<Vec<u8>, Failure> {
-        let key = self.active(id)?;
-        let data = match data {
-            Some(Data::Bytes(data)) => data.to_vec(),
+    /// The *Cryptographic Algorithm* of the key `id`, or else that of the
+    /// parameters: never what its length seems to say.
+    fn algorithm(
+        &self,
+        id: &str,
+        parameters: &Option<CryptographicParameters>,
+    ) -> Option<CryptographicAlgorithm> {
+        let stored = self.object(id).ok()?;
+        let block = stored.object.key_block();
+        algorithm_of(&stored.attributes)
+            .or_else(|| block?.cryptographic_algorithm?.known())
+            .or_else(|| parameters.as_ref()?.cryptographic_algorithm?.known())
+    }
+
+    /// The *Cryptographic Parameters* of a request, or else those of the key
+    /// `id` (KMIP 2.1 §6.1.17), if they say what KMIP asks of their mode.
+    // shortcut: not the IV Length that KMIP 2.1 alone asks for as well: the
+    // cases of OASIS leave it out; when a server refuses that.
+    fn parameters(
+        &self,
+        id: &str,
+        asked: Option<CryptographicParameters>,
+    ) -> Result<CryptographicParameters, Failure> {
+        let its = || {
+            let attributes = &self.object(id).ok()?.attributes;
+            attributes.iter().find_map(|attribute| match attribute {
+                Attribute::CryptographicParameters(its) => Some(its.clone()),
+                _ => None,
+            })
+        };
+        let mut parameters = asked.or_else(its).unwrap_or_default();
+        if mode(&parameters) == Some(BlockCipherMode::Gcm) && parameters.tag_length.is_none() {
+            if !self.assumes_tag_length {
+                let why = "GCM needs a Tag Length (KMIP 2.1, 4.16)";
+                return Err((ResultReason::InvalidField, why.into()));
+            }
+            parameters.tag_length = Some(16);
+        }
+        Ok(parameters)
+    }
+
+    /// The data of a request, which may be the output of another of its batch.
+    fn given(&self, data: Option<Data>) -> Result<Vec<u8>, Failure> {
+        match data {
+            Some(Data::Bytes(data)) => Ok(data.to_vec()),
             Some(Data::OutputOf(operation)) => operation
                 .known()
                 .and_then(|operation| self.outputs.get(&operation))
@@ -1631,9 +1863,16 @@ impl FakeServer {
                         ResultReason::InvalidField,
                         format!("no output of {operation} earlier in the batch"),
                     )
-                })?,
-            _ => return Err((ResultReason::InvalidField, "the Data is missing".into())),
-        };
+                }),
+            _ => Err((ResultReason::InvalidField, "the Data is missing".into())),
+        }
+    }
+
+    /// What Encrypt and Decrypt both answer (see the module): each byte of
+    /// `data` XOR the byte of the key of `id` at the same position.
+    fn transform(&self, id: &str, data: Option<Data>) -> Result<Vec<u8>, Failure> {
+        let key = self.active(id)?;
+        let data = self.given(data)?;
         Ok(data
             .iter()
             .zip(key.iter().cycle())
@@ -1651,12 +1890,16 @@ impl FakeServer {
         {
             attributes.push(Attribute::InitialDate(today()));
         }
+        // KMIP 2.1 §4.57: one whose Activation Date was reached is Active.
+        let begun = attributes.iter().any(
+            |attribute| matches!(attribute, Attribute::ActivationDate(date) if *date <= today()),
+        );
         let id = format!("fake-{}", self.created);
         let stored = Stored {
             number: self.created,
             object,
             attributes,
-            state: if self.active_keys {
+            state: if self.active_keys || begun {
                 State::Active
             } else {
                 State::PreActive
@@ -1691,38 +1934,95 @@ impl FakeServer {
         }
     }
 
+    /// The items of a request for its settings: kept as they came.
+    fn settings(&mut self, operation: Operation, fields: &[Ttlv]) -> Result<Vec<Ttlv>, Failure> {
+        let settings = self.settings.as_mut().expect("asked before");
+        match operation {
+            Operation::GetConstraints if settings.refuses => {
+                let why = "the constraints are not for you";
+                return Err((ResultReason::PermissionDenied, why.into()));
+            }
+            Operation::GetConstraints if settings.drifts => {
+                return Ok(std::mem::take(&mut settings.constraints));
+            }
+            Operation::GetConstraints => return Ok(settings.constraints.clone()),
+            Operation::SetConstraints => settings.constraints = fields.to_vec(),
+            _ => settings.defaults = fields.to_vec(),
+        }
+        settings.changes += 1;
+        if settings.fails && !settings.kept() {
+            let why = "it was changed, and then something failed";
+            return Err((ResultReason::GeneralFailure, why.into()));
+        }
+        Ok(Vec::new())
+    }
+
+    /// The operations it does as it is now, and what its *Query* lists: all
+    /// that `perform` has an answer for but the vendor's.
+    pub fn does(&self, version: Version) -> Vec<Operation> {
+        let real = self.post_quantum;
+        let export = self.moves == moving::Moves::ExportAndImport;
+        let certifies = self.issues || self.certifies;
+        let pairs = self.signs_tokens || real || certifies || self.computes;
+        let settings = self.settings.is_some();
+        [
+            (Operation::Create, true),
+            (Operation::CreateKeyPair, pairs),
+            (Operation::Register, true),
+            (Operation::ReKey, true),
+            (Operation::ReKeyKeyPair, true),
+            (Operation::DeriveKey, real),
+            (Operation::Certify, certifies),
+            (Operation::ReCertify, self.issues),
+            (Operation::Locate, true),
+            (Operation::Get, true),
+            (Operation::GetAttributes, true),
+            (Operation::AddAttribute, true),
+            (Operation::SetAttribute, true),
+            (Operation::ModifyAttribute, true),
+            (Operation::DeleteAttribute, true),
+            (Operation::Activate, true),
+            (Operation::Deactivate, true),
+            (Operation::Revoke, true),
+            (Operation::Destroy, true),
+            (Operation::Query, true),
+            (Operation::DiscoverVersions, true),
+            (Operation::Encrypt, true),
+            (Operation::Decrypt, true),
+            (
+                Operation::Sign,
+                self.signs_tokens || real || self.signs || self.computes,
+            ),
+            (
+                Operation::SignatureVerify,
+                real || self.signs || self.computes,
+            ),
+            (Operation::Export, export),
+            (Operation::Import, export),
+            (Operation::GetConstraints, settings),
+            (Operation::SetConstraints, settings),
+            (Operation::SetDefaults, settings),
+            (Operation::Encapsulate, real),
+            (Operation::Decapsulate, real),
+        ]
+        .into_iter()
+        .filter(|(operation, does)| {
+            *does
+                && spec::Enumeration::entry(*operation)
+                    .versions
+                    .contains(version)
+        })
+        .map(|(operation, _)| operation)
+        .collect()
+    }
+
     fn query(&self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = QueryRequest::decode(fields, version).map_err(invalid)?;
         let asked = |function: QueryFunction| request.query_functions.contains(&function.into());
         let mut response = QueryResponse::default();
         if asked(QueryFunction::QueryOperations) {
-            response.operations = [
-                Operation::Create,
-                Operation::Register,
-                Operation::Get,
-                Operation::GetAttributes,
-                Operation::Locate,
-                Operation::Activate,
-                Operation::Revoke,
-                Operation::Destroy,
-                Operation::AddAttribute,
-                Operation::SetAttribute,
-                Operation::ModifyAttribute,
-                Operation::DeleteAttribute,
-                Operation::ReKey,
-                Operation::ReKeyKeyPair,
-                Operation::Encrypt,
-                Operation::Decrypt,
-                Operation::DiscoverVersions,
-                Operation::Query,
-            ]
-            .into_iter()
-            .map(Into::into)
-            .collect();
-            if self.moves == moving::Moves::ExportAndImport {
-                let both = [Operation::Export, Operation::Import];
-                response.operations.extend(both.map(Enumerated::Known));
-            }
+            let all = self.does(version).into_iter();
+            response.operations = all.map(Enumerated::Known).collect();
         }
         if asked(QueryFunction::QueryObjects) {
             response.object_types = vec![
@@ -1752,7 +2052,17 @@ impl FakeServer {
             response.vendor_identification = self.vendor_identification.clone();
             response.server_information = self.server_information.clone();
         }
-        response.encode(version).map_err(invalid)
+        let mut payload = response.encode(version).map_err(invalid)?;
+        if let Some(settings) = &self.settings
+            && asked(QueryFunction::QueryDefaultsInformation)
+        {
+            if settings.refuses {
+                let why = "the defaults are not for you";
+                return Err((ResultReason::PermissionDenied, why.into()));
+            }
+            payload.extend(settings.defaults.iter().cloned());
+        }
+        Ok(payload)
     }
 
     fn discover_versions(&self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
@@ -1774,8 +2084,70 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
+    }
+}
+
+/// What a server applies to every client: the payloads of the last *Set
+/// Constraints* and *Set Defaults*.
+#[derive(Debug, Clone, Default)]
+pub struct Settings {
+    constraints: Vec<Ttlv>,
+    defaults: Vec<Ttlv>,
+    /// Those it had at the start.
+    first: [Vec<Ttlv>; 2],
+    /// How many times they were changed.
+    pub changes: usize,
+    /// Whether it says that a change failed, and has made it, unless it is to
+    /// what there was at the start: a client whose work ends halfway.
+    pub fails: bool,
+    /// Whether it does not let a client read them.
+    pub refuses: bool,
+    /// Whether they are taken away as soon as they are read: what somebody else
+    /// does during a run.
+    pub drifts: bool,
+}
+
+impl Settings {
+    /// Some of each: symmetric keys only, and of 192 bits if nothing is said,
+    /// with an attribute whose value nobody has to show.
+    pub fn some() -> Settings {
+        let symmetric = Ttlv::new(
+            Tag::ObjectType,
+            Value::Enumeration(spec::Enumeration::value(ObjectType::SymmetricKey)),
+        );
+        let types = Ttlv::structure(Tag::ObjectTypes, vec![symmetric.clone()]);
+        let constraint = Ttlv::structure(Tag::Constraint, vec![types]);
+        let length = Ttlv::new(Tag::CryptographicLength, Value::Integer(192));
+        let contact = Value::TextString("hunter2".into());
+        let contact = Ttlv::new(Tag::ContactInformation, contact);
+        let attributes = Ttlv::structure(Tag::Attributes, vec![length, contact]);
+        let defaults = Ttlv::structure(Tag::ObjectDefaults, vec![symmetric, attributes]);
+        let constraints = vec![Ttlv::structure(Tag::Constraints, vec![constraint])];
+        let defaults = vec![Ttlv::structure(Tag::DefaultsInformation, vec![defaults])];
+        Settings {
+            first: [constraints.clone(), defaults.clone()],
+            constraints,
+            defaults,
+            ..Settings::default()
+        }
+    }
+
+    /// With no constraints, or no defaults, from the start.
+    pub fn without(mut self, operation: Operation) -> Settings {
+        match operation {
+            Operation::SetConstraints => self.constraints.clear(),
+            _ => self.defaults.clear(),
+        }
+        self.first = [self.constraints.clone(), self.defaults.clone()];
+        self
+    }
+
+    /// Whether they are those of the start.
+    pub fn kept(&self) -> bool {
+        self.first == [self.constraints.clone(), self.defaults.clone()]
     }
 }
 
@@ -1829,7 +2201,8 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
 }
 
 /// `field` with its identifier as a reference, and the other way round, which
-/// refuses what is not one: what [`FakeServer::refers`] says.
+/// refuses what is not one: what [`FakeServer::refers`] says. The identifiers
+/// among the *Attributes* are as KMIP writes them.
 fn referred(field: Ttlv) -> Ttlv {
     match &field.value {
         Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
@@ -1840,7 +2213,11 @@ fn referred(field: Ttlv) -> Ttlv {
 fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
     match &field.value {
         Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),
-        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => Err((
+        Value::Structure(fields) if field.tag != Tag::Attributes => {
+            let fields: Result<Vec<_>, _> = fields.iter().cloned().map(dereferred).collect();
+            Ok(Ttlv::new(field.tag, Value::Structure(fields?)))
+        }
+        Value::Identifier(_) => Err((
             ResultReason::ItemNotFound,
             "it was given as a reference".into(),
         )),
@@ -1866,6 +2243,13 @@ fn refers_to(reference: &AttributeReference, attribute: &Attribute) -> bool {
         }
         (AttributeReference::Vendor { .. }, _) => false,
     }
+}
+
+fn algorithm_of(attributes: &[Attribute]) -> Option<CryptographicAlgorithm> {
+    attributes.iter().find_map(|attribute| match attribute {
+        Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
+        _ => None,
+    })
 }
 
 fn length_of(attributes: &[Attribute]) -> Option<i32> {

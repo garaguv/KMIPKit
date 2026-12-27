@@ -1,7 +1,7 @@
 # Building, installing and linking
 
 Part of the [C guide](../c-abi.md). Each release of the C library
-(`c-vX.Y.Z`, the latest `c-v1.4.0`) carries a prebuilt archive per platform
+(`c-vX.Y.Z`, the latest `c-v1.5.0`) carries a prebuilt archive per platform
 with what `make dist` makes: unpacked, it needs no build
 ([from a release archive](#from-a-release-archive)). This page is also how
 to build the library from a clone of the repository, with cargo, and how a
@@ -66,7 +66,7 @@ It installs:
 |---|---|
 | `include/kmipkit.h`, `kmipkit_operations.h`, `kmipkit_constants.h` | The headers. |
 | `include/kmipkit_otel.h` | The optional [adapter for OpenTelemetry](telemetry.md#opentelemetry), with its source. From 1.4.0 on. |
-| `lib/libkmipkit_c.so.1` | The shared library, named for its ABI (`KMIP_ABI_VERSION`, `1`), not its version. It is also its soname: what programs look for when they run. On macOS, `libkmipkit_c.1.dylib`, whose install name is `$(LIBDIR)/libkmipkit_c.1.dylib`. |
+| `lib/libkmipkit_c.so.2` | The shared library, named for its ABI (`KMIP_ABI_VERSION`, `2`), not its version. It is also its soname: what programs look for when they run. On macOS, `libkmipkit_c.2.dylib`, whose install name is `$(LIBDIR)/libkmipkit_c.2.dylib`. |
 | `lib/libkmipkit_c.so` | A link to it, which the linker looks for. On macOS, `libkmipkit_c.dylib`. |
 | `lib/libkmipkit_c.a` | The static library. |
 | `lib/pkgconfig/kmipkit.pc` | What pkg-config reads. |
@@ -120,7 +120,7 @@ make -C crates/kmipkit-ffi dist DISTDIR=$PWD/dist/kmipkit_c
 installs the same files under `DISTDIR`, as a tree that can be moved or
 unpacked anywhere: its `kmipkit.pc` finds the rest from where it is
 (pkg-config's `${pcfiledir}`), and on macOS the library's install name is
-`@rpath/libkmipkit_c.1.dylib`, so a program finds it through its rpath.
+`@rpath/libkmipkit_c.2.dylib`, so a program finds it through its rpath.
 It is what the archive of a release holds.
 
 ### From a release archive
@@ -144,17 +144,17 @@ differs, in [OpenSSL in the prebuilt libraries](../releases.md#openssl-in-the-pr
 Unpack it anywhere and point pkg-config at it:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.4.0/kmipkit_c-1.4.0-linux-x86_64.tar.gz
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.4.0/SHA256SUMS-c-1.4.0
-sha256sum --check --ignore-missing SHA256SUMS-c-1.4.0      # on macOS: shasum -a 256 -c --ignore-missing SHA256SUMS-c-1.4.0
-tar -xzf kmipkit_c-1.4.0-linux-x86_64.tar.gz       # into kmipkit_c-1.4.0-linux-x86_64/
-KMIPKIT=$PWD/kmipkit_c-1.4.0-linux-x86_64
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/kmipkit_c-1.5.0-linux-x86_64.tar.gz
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/SHA256SUMS-c-1.5.0
+sha256sum --check --ignore-missing SHA256SUMS-c-1.5.0      # on macOS: shasum -a 256 -c --ignore-missing SHA256SUMS-c-1.5.0
+tar -xzf kmipkit_c-1.5.0-linux-x86_64.tar.gz       # into kmipkit_c-1.5.0-linux-x86_64/
+KMIPKIT=$PWD/kmipkit_c-1.5.0-linux-x86_64
 export PKG_CONFIG_PATH=$KMIPKIT/lib/pkgconfig
 cc -std=c11 program.c $(pkg-config --cflags --libs kmipkit) -Wl,-rpath,$KMIPKIT/lib -o program
 ```
 
-`gh release download v1.4.0 --repo garaguv/KMIPKit --pattern
-'kmipkit_c-1.4.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.4.0` fetches the
+`gh release download v1.5.0 --repo garaguv/KMIPKit --pattern
+'kmipkit_c-1.5.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.0` fetches the
 same two files; `gh attestation verify` says which workflow run built the
 archive ([checking a download](../releases.md#checking-a-download)).
 
@@ -170,11 +170,11 @@ it where the system's loader looks.
 ### Finding the shared library when the program runs
 
 Linking is not enough: when it starts, the program looks for
-`libkmipkit_c.so.1`, the library of the ABI it was built for. If the
+`libkmipkit_c.so.2`, the library of the ABI it was built for. If the
 prefix is not where the system's loader looks, the program stops with
 
 ```text
-./program: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
 Any of these fixes it:
@@ -206,7 +206,7 @@ CoreFoundation`.
 |---|---|---|
 | The program needs the library at run time | Yes | No |
 | A fix in KMIPKit reaches the program by | Installing the new library | Linking the program again |
-| Built by the continuous integration | Yes | No: the command above was run by hand on Linux |
+| Built by the continuous integration | Yes | Yes. A test links a program with it and runs it on Linux; on macOS and Windows no test links it |
 
 Either way OpenSSL is the system's shared library, unless the library was
 built with it inside ([below](#openssl-built-into-the-library)): the static
@@ -223,7 +223,7 @@ cc -std=c11 program.c -I crates/kmipkit-ffi/include \
 
 This is how the examples and the tests are built. Use `cargo build` for
 this, not the `Makefile`: the library `make` builds is named to be
-installed (`libkmipkit_c.so.1`), and a program linked to it in `target/`
+installed (`libkmipkit_c.so.2`), and a program linked to it in `target/`
 does not find it there.
 
 ## OpenSSL built into the library
@@ -351,9 +351,9 @@ each object as its deleter.
 printf("KMIPKit %s\n", kmip_library_version());
 ```
 
-prints `KMIPKit 1.4.0`. The version is the C library's own
+prints `KMIPKit 1.5.0`. The version is the C library's own
 (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`);
-`kmip_abi_version()` gives the number of its binary interface, `1`, which
+`kmip_abi_version()` gives the number of its binary interface, `2`, which
 a program can compare with `KMIP_ABI_VERSION` of the header it was
 compiled with. A build from a clone of what is not released is
 identified by the commit of the clone ([stability](stability.md),

@@ -116,26 +116,6 @@ package kmipkit
 #include <string.h>
 #include "kmipkit.h"
 #include "shim.h"
-
-// kmip_openssl_version is looked up when it is called, not linked: a
-// kmipkit_c older than 1.1.0 lacks it, and the package still builds and
-// runs with that library.
-#ifdef _WIN32
-#include <windows.h>
-static const char *kmipkit_openssl_version(void)
-{
-	HMODULE library = GetModuleHandleA("kmipkit_c.dll");
-	FARPROC function = library ? GetProcAddress(library, "kmip_openssl_version") : NULL;
-	return function ? ((const char *(*)(void))function)() : NULL;
-}
-#else
-#include <dlfcn.h>
-static const char *kmipkit_openssl_version(void)
-{
-	void *function = dlsym(RTLD_DEFAULT, "kmip_openssl_version");
-	return function ? ((const char *(*)(void))function)() : NULL;
-}
-#endif
 */
 import "C"
 
@@ -314,10 +294,13 @@ type Error struct {
 	// NotInVersion is true when the request was refused because something
 	// it uses does not exist in the version of KMIP the connection speaks.
 	NotInVersion bool
+	// ClosedHere is true when the Connection of a listener ended because
+	// this program closed it (Connection.Close), and not because it was
+	// lost: the end that was asked for. From 1.5.0 on.
+	ClosedHere bool
 	// Values is what the error knows as values, apart from its text: the
 	// identifiers of an answer about another object, the versions the server
-	// offered, where a profile is wrong... Nil if it has none of them, or if
-	// kmipkit_c is older than 1.4.0.
+	// offered, where a profile is wrong... Nil if it has none of them.
 	Values *ErrorValues
 
 	// unread is what UnreadAnswer gives: unexported, so that no verb of
@@ -327,6 +310,8 @@ type Error struct {
 	detail string
 	// closed is whether the object had been closed: ErrClosed.
 	closed bool
+	// cause is what Unwrap gives.
+	cause error
 }
 
 // ErrorValues is what an error knows as values, apart from its text
@@ -344,7 +329,8 @@ type ErrorValues struct {
 	// server offered, as "1.4".
 	ServerVersions []string
 	// Waited is how long the call waited for a pool whose connections were
-	// all in use (StatusPoolTimeout).
+	// all in use (StatusPoolTimeout), in whole milliseconds: 0 if it was less
+	// than one. -1 for any other failure.
 	Waited time.Duration
 	// ItemName: the version of KMIP (KMIPVersion), or that of the vendor's
 	// product (ProductVersion), lacks something of the request: the name
@@ -406,6 +392,10 @@ type ErrorValues struct {
 	// Unexpected is whether the item Tag does not belong in the structure
 	// ParentTag, or is in it more times than KMIP allows.
 	Unexpected bool
+	// Setting is, when a setting of TLS cannot be used, which: the name of its
+	// field in C ("key_passphrase"), the same word in every language. From
+	// 1.5.0 on.
+	Setting string
 }
 
 // TTLVProblem is what is wrong with the TTLV of a message
@@ -440,7 +430,7 @@ const (
 
 // getErrorValues copies the values an error has, or nil if it has none.
 func getErrorValues(failure *C.kmip_error) *ErrorValues {
-	v := C.kmipkit_go_error_get_values(failure)
+	v := C.kmip_error_get_values(failure)
 	if v == nil {
 		return nil
 	}
@@ -470,8 +460,10 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 		ProfileKey:          goText(v.profile_key),
 		Missing:             bool(v.missing),
 		Unexpected:          bool(v.unexpected),
+		Setting:             goText(v.setting),
+		Waited:              -1,
 	}
-	if v.waited_ms > 0 {
+	if v.waited_ms >= 0 {
 		values.Waited = time.Duration(v.waited_ms) * time.Millisecond
 	}
 	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
@@ -591,6 +583,11 @@ func (e *Error) Error() string {
 	return messageOf(e.Origin(), e.Kind.String())
 }
 
+// Unwrap is the error of the context that ended, for a call that it made
+// fail with this one: errors.Is(err, context.Canceled) is true then. Nil for
+// any other. From 1.5.0 on.
+func (e *Error) Unwrap() error { return e.cause }
+
 // Is reports whether target is the Status of the error, or the one of
 // [ErrServer] and [ErrLibrary] that says where it comes from, or [ErrClosed]
 // for an object used after its Close.
@@ -663,6 +660,7 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		NothingWasSent:    bool(C.kmip_error_nothing_was_sent(failure)),
 		ConnectionFailure: bool(C.kmip_error_is_connection_failure(failure)),
 		NotInVersion:      bool(C.kmip_error_is_not_in_version(failure)),
+		ClosedHere:        bool(C.kmip_error_closed_here(failure)),
 		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
 		detail:            goText(C.kmip_error_detail(failure)),
@@ -715,7 +713,7 @@ func takeBuffer(buffer *C.kmip_buffer) []byte {
 	return goBytes(unsafe.Pointer(buffer.data), buffer.len)
 }
 
-// LibraryVersion is the version of the C library ("1.4.0"), for
+// LibraryVersion is the version of the C library ("1.5.0"), for
 // information: which release of kmipkit_c the program runs with. Whether this
 // package can use it is [ABIVersion].
 func LibraryVersion() string { return goText(C.kmip_library_version()) }
@@ -723,14 +721,51 @@ func LibraryVersion() string { return goText(C.kmip_library_version()) }
 // OpenSSLVersion is the OpenSSL the C library runs with, as OpenSSL names
 // itself ("OpenSSL 3.5.4 30 Sep 2025"): the system's or the one built into
 // the library, read at run time. Whether a vulnerability of OpenSSL reaches
-// the program is a question of this version. It fails with a library older
-// than kmipkit_c 1.1.0, or one linked statically, where the function cannot
-// be looked up.
-func OpenSSLVersion() (string, error) {
-	text := C.kmipkit_openssl_version()
-	if text == nil {
-		return "", errors.New("kmipkit: the C library does not say which OpenSSL it runs with: " +
-			"it is older than kmipkit_c 1.1.0, or linked statically")
+// the program is a question of this version.
+func OpenSSLVersion() string { return goText(C.kmip_openssl_version()) }
+
+// FIPSDetails is whether OpenSSL's FIPS module is in use by the library, and
+// which ([FIPSState]): facts that OpenSSL gives. It does not say that the
+// program complies with FIPS 140, which no program can know of itself: a
+// certificate is of one version of a module, on the platforms it was tested
+// on (docs/fips.md).
+type FIPSDetails struct {
+	// InUse is whether what the library asks of OpenSSL goes to the FIPS
+	// module: both FIPSByDefault and ProviderLoaded.
+	InUse bool
+	// OpenSSLVersion is the OpenSSL that this is about ([OpenSSLVersion]). Its
+	// version is not that of the module.
+	OpenSSLVersion string
+	// FIPSByDefault is whether the default properties of OpenSSL ask for
+	// fips=yes.
+	FIPSByDefault bool
+	// ProviderLoaded is whether a provider with the name fips is loaded and
+	// active.
+	ProviderLoaded bool
+	// ProviderName is the name that provider gives itself ("OpenSSL FIPS
+	// Provider"); empty if it is not loaded, or does not say.
+	ProviderName string
+	// ProviderVersion is the version that provider gives itself ("3.5.9"), the
+	// one to look for in a certificate; empty if it is not loaded, or does not
+	// say.
+	ProviderVersion string
+}
+
+// FIPSState is whether OpenSSL's FIPS module is in use by the C library, and
+// which: to write it in a log when a program starts, to refuse to start
+// without it, or to show it to an auditor. It is about the OpenSSL of the
+// library, not about the cryptography of Go, and it is read each time. From
+// 1.5.0 on.
+func FIPSState() FIPSDetails {
+	var byDefault, loaded C.bool
+	var name, version *C.char
+	inUse := C.kmip_copy_fips_state(&byDefault, &loaded, &name, &version)
+	return FIPSDetails{
+		InUse:           bool(inUse),
+		OpenSSLVersion:  OpenSSLVersion(),
+		FIPSByDefault:   bool(byDefault),
+		ProviderLoaded:  bool(loaded),
+		ProviderName:    takeText(name),
+		ProviderVersion: takeText(version),
 	}
-	return goText(text), nil
 }

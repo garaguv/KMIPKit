@@ -37,10 +37,10 @@ a commit that is not released, build it from the repository, as the
 | `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotateEverySeconds`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or `null` for a key that signs the text itself, from 1.4.0 on), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it. |
 | `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `await store.guard(mode)`; `hook` for the client, `createKey`, `keyRequest`, `onFinding`, `setPolicy`, `mode`, `tag`, `policies()`, `decide(message)`, and what the next sections have. |
-| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. `new Guard(policy)` and `store.guard()` without a mode enforce, as they always did; every other language but Python asks for the mode, so give it, as the examples here do. |
+| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. A guard always asks for it: there is no mode by default. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding`, `FindingKind` | What a rule did or found: `policy`, `rule`, `kind` (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`), `operation`, `message`, `enforced`. |
-| `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. |
+| `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. Each identifier that these results have (also those below) is an `Identifier`: the text or, if a server of KMIP 3.0 names its keys with a *Reference*, an `Id.reference` (from 1.5.0 on). A request takes it as it is; `String(identifier)` is its text. |
 | `Source`, `Connection`, `OptionsConnection`, `Store`, `StoreOptions`, `Change`, `ChangeKind`, `Stored`, `Unavailable` | [Policies kept outside the program](#policies-kept-outside-the-program-the-store). |
 | `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
 | `inventory`, `Inventory` | The keys a client sees, [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on) or [against those of a guard](#keys-by-name-rotation-and-the-inventory). |
@@ -98,7 +98,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   // 1. A key made as the recipe "payments-dek" says: AES, 256 bits, to encrypt
   //    and decrypt. The program names no algorithm.
   const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-  console.log(`made ${key.uniqueIdentifier} as the recipe payments-dek says`);
+  console.log(`made ${String(key.uniqueIdentifier)} as the recipe payments-dek says`);
   try {
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     const made = await client.send(symmetricKey(CryptographicAlgorithm.DES, 64));
@@ -142,7 +142,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.rotateIfDue(client, recipe, name, offset?)` | The same if the key is older than the `rotate_every` of its recipe; if not, `null`. |
 | `guard.inventory(client, pageSize?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `publicState`, `replacedState` and `replacedPublicState`, read afterwards (`null` if one could not be); and `problems`. |
-| `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`... ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
+| `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`, `'not as recipe'` ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory)): the `keys` there are, so `new Inventory(some, complete)` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `uniqueIdentifier`, `objectType`, `names`, `state`, `algorithm`, `length`, `quantumSafe`, `madeUnder`, `policies` and `recipe` (those its mark names), `today`, `due` and `error`, why it could not be read. What is not known is `null`. |
 | `MadeUnder` | `'in force'`, `'other'`, `'unmarked'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies). |
 | `RulesToday` | Whether the rules would allow the key today: `rules` (`'allowed'`, `'refused'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
@@ -178,6 +178,7 @@ const key = await guard.key(client, name);
 const order = Buffer.from('order 1: 3 pens');
 const gcm = {
   blockCipherMode: BlockCipherMode.GCM,
+  tagLength: 16, // in bytes: GCM needs it
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
 };
 // To encrypt, the server makes the IV, and returns it.
@@ -222,7 +223,7 @@ The inventory:
 const inventory = await guard.inventory(client);
 console.log(`every page was read: ${String(inventory.complete)}`);
 for (const found of inventory.keys) {
-  if (!mine.includes(found.uniqueIdentifier)) continue;
+  if (!mine.some((key) => String(key) === String(found.uniqueIdentifier))) continue;
   const { rules, rule, why } = found.today;
   console.log(
     `${found.names.length > 0 ? 'the new key' : 'the old key'}, ${shown(found.state)}: ` +
@@ -250,10 +251,10 @@ From 1.4.0 on, all of them take the `signal` of an `AbortController`, which stop
 them: in their options, or in an object as last argument.
 
 ```ts
-import type { AsyncPool } from 'kmipkit';
+import type { AsyncPool, Identifier } from 'kmipkit';
 import type { Guard } from 'kmipkit-agility';
 
-async function rotateOver(pool: AsyncPool, guard: Guard): Promise<string> {
+async function rotateOver(pool: AsyncPool, guard: Guard): Promise<Identifier> {
   const signal = AbortSignal.timeout(30_000);
   const rotated = await guard.rotate(pool, 'orders-dek', 'orders', null, { signal });
   for (const { kind, message } of rotated.problems) console.warn(kind, message);
@@ -292,8 +293,7 @@ What a renewal fails with, before there is a new certificate, is
 an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate or its *State* cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
 or what the request failed with, as it is.
-Once there is one it does not fail: look at the problems before you install it. Both need a
-`kmipkit_agility_c` of 1.2.0 or later: with an older one they are a `LibraryError`.
+Once there is one it does not fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
 example does with `inspect` of `node:util`
@@ -335,21 +335,21 @@ async function renew(client: Client, identifier: string): Promise<void> {
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `inventory(client, pageSize?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
-| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `TypeError` if one of the two has no `json`, as one your program made or copied. |
+| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. It writes the keys and the certificates there are now, also those of a copy that your program changed. |
 
-With an older library both throw an error whose `code` is `ERR_KMIP_LIBRARY_TOO_OLD`.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`kms-cbom.ts`](../../bindings/node-agility/examples/kms-cbom.ts) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`kms-cbom.ts`](../../bindings/node-agility/examples/kms-cbom.ts) prints the
+CBOM of a KMS and changes nothing:
 
 <!-- node-example: bindings/node-agility/examples/kms-cbom.ts#cbom -->
 ```ts
@@ -366,6 +366,10 @@ async function cbom(client: Client): Promise<string> {
 
 ## Migration, re-encryption and two signatures
 
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
+
 What each does, and what to be careful with, in every language:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
 
@@ -375,7 +379,7 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data, options?)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), and `throughTheClient`. |
 | `guard.signDual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. |
 | `guard.verifyDual(client, data, signatures, options?)` | Gives what each is, two `SignatureCheck`, only if the two are what was asked for. `VerifyDualOptions`: `oneIsEnough`, `acceptDenied`, `withoutPrivateKey`. |
-| `Encrypted`, `EncryptedFields` | All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData`, `cryptographicParameters` (an `Item`) and `reference` (as in `KeySignature`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted`, `EncryptedFields` | All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData`, `cryptographicParameters` (an `Item`) and `reference` (as in `KeySignature`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographicParameters` if needed. |
 | `KeySignature` | `publicKey`, `signature`, `cryptographicParameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `signDual` gives from a server that names its keys so; not there if it is not one (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(publicKey)`. |
 | `SignatureCheck`, `SignatureState` | The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`. |
@@ -396,8 +400,8 @@ They fail as a rotation does, and with four statuses more:
 | `WRONG_DATA` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `NOT_VERIFIED` | The signatures are not what was asked for. `error.checks` is what each is; `null` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
 
-A migration may have three more kinds of problem, `'not as recipe'`,
-`'not linked'` and `'other names'`
+A migration may have two more kinds of problem, `'not linked'` and
+`'other names'`
 ([what to do with each](../agility.md#replacing-a-key)). With
 `'name not moved'` it stopped before its end: call it again. If the request
 that makes the key fails without an answer, the server may have made it: the
@@ -565,7 +569,7 @@ Reading the mark:
 ```ts
 /** The mark of a key, as the server keeps it; null if it has none. A key may have several Application
  * Specific Information, each of a namespace: the guard's is one. */
-async function markOf(client: Client, key: string): Promise<string | null> {
+async function markOf(client: Client, key: Identifier): Promise<string | null> {
   const { attributes } = await client.getAttributes(key, {
     attributeReferences: [Tag.APPLICATION_SPECIFIC_INFORMATION],
   });
@@ -592,7 +596,7 @@ const located = await client.locate({ attributes: new Attributes(information) })
 const found = (located.uniqueIdentifiers ?? []).map(String);
 console.log(
   `a Locate by it finds ${String(found.length)} key(s), ` +
-    `${key} among them: ${String(found.includes(key))}`,
+    `${String(key)} among them: ${String(found.includes(String(key)))}`,
 );
 ```
 
@@ -637,7 +641,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     'payments-dek',
     uniqueName('async-dek'),
   );
-  console.log(`made ${key} as the recipe payments-dek says`);
+  console.log(`made ${String(key)} as the recipe payments-dek says`);
   try {
     // Another request, on any connection of the pool: the same policy refuses a
     // DES key, and nothing is sent.
@@ -647,7 +651,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     if (!(error instanceof Refused)) throw error;
     console.log(`refused: ${error.message}`);
   } finally {
-    await pool.retire(key, reason());
+    await pool.retire(String(key), reason());
   }
 }
 ```
@@ -691,8 +695,7 @@ connection, over HTTPS, in JSON or XML, with a certificate from memory or in
 PKCS#12, credentials, a profile. The store reads the policies with it, and
 `store.checkWith` checks a KMS with it. A trace and a request hook are of a
 client, and are refused here. A profile is one that the crypto-agility
-library knows. A central server speaks TTLV over TLS only. From 1.4.0 on; it
-needs `kmipkit_agility_c` 1.3.0.
+library knows. A central server speaks TTLV over TLS only. From 1.4.0 on.
 
 ```ts
 import { Encoding } from 'kmipkit';
@@ -711,6 +714,54 @@ const kms = {
 };
 const store = new Store(Source.kmip(kms, ['payments']));
 ```
+
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function (`ConnectionFunction`) that returns the
+`Connection` or the `OptionsConnection`, or a promise of one. `Source.kmip`,
+`Source.central` and `store.checkWith` take it (`AnyConnection` is the type of
+the three). The store calls it for each connection it opens. From 1.5.0 on.
+
+```ts
+import { readFile } from 'node:fs/promises';
+import { Source, Store } from 'kmipkit-agility';
+import type { ConnectionFunction } from 'kmipkit-agility';
+
+// The password that is in the file when the store connects.
+const ofNow: ConnectionFunction = async () => ({
+  options: {
+    host: 'kms.example.com',
+    caFile: 'ca.pem',
+    certificateFile: 'client.pem',
+    keyFile: 'client.key',
+    username: 'payments',
+    password: (await readFile('/run/secrets/kms-password', 'utf8')).trim(),
+  },
+});
+const store = new Store(Source.kmip(ofNow, ['payments']));
+```
+
+- **It is not called when the source is made**, but by the first `guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **It runs on the event loop**, and the thread that connects waits for its
+  answer, so a loop that is busy for long makes the store wait. Two calls may
+  be in progress at once.
+- **If it throws or rejects**, or gives something else, it is as if the server
+  could not be reached: the first `guard()` fails with `UNAVAILABLE`, and later
+  `whenUnavailable` says what happens. The text of the error is in that error
+  and in the logs, so it must have no password. A central server is never told
+  it.
+- **It has to answer.** The store waits for it, and so do `refresh()`,
+  `close()` and the `checkWith` that replaces it. The `timeoutMs` of the
+  connection does not count it: give a limit to what it waits for. Once
+  `close()` began it is not called any more.
+- **It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()`
+  and `close()` fail with `ERR_KMIP_REENTRANT`.
+- The copies the library makes of a password are wiped. A text of JavaScript
+  cannot be ([secrets](../secrets.md)).
 
 A folder, changed while the program runs
 ([`store.ts`](../../bindings/node-agility/examples/store.ts)):
@@ -848,7 +899,7 @@ try {
   const guard = await store.guard(Mode.ENFORCE);
   client = await Client.connect(options(guard.hook));
   const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-  console.log(`made ${key.uniqueIdentifier} as the signed recipe says`);
+  console.log(`made ${String(key.uniqueIdentifier)} as the signed recipe says`);
   await retire(client, key.uniqueIdentifier);
 
   // 3. Someone changes the file without the private key, to let 128-bit AES
@@ -911,14 +962,18 @@ The [central server](../agility/central-server.md) serves the policies of its
 folder to the programs `clients.yaml` names, and pushes each new version.
 `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be
 published. It **keeps the process running** until `close()`; one started in a
-worker (`node:worker_threads`) ends with it. It has `address`,
+worker (`node:worker_threads`) ends with it, once no call of that worker is in progress: a
+`Listener.accept` without a limit keeps it. It has `address`,
 `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()`
 (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
 its version; from 1.4.0 on), `status()`
-(its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
-`statusHasTrouble(status)` says whether something in it, or in the text of a
-`status.json`, needs a person: a problem, a program that no line of
-`clients.yaml` names, or a policy that a program refused (from 1.4.0 on).
+(the JSON of its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
+`CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies`
+(a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding`
+and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a
+person: a problem, a program that no line of `clients.yaml` names (its `line` is
+`null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would
+round a `serial` over 2^53: there it is a `bigint`.
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.
 
@@ -931,15 +986,14 @@ its commands.
 | `signedBy` | None | The keys every policy must be signed by |
 | `clients`, `state` | `clients.yaml` and `.state`, in the folder | The assignments; where it keeps the serials it published |
 | `handshakes`, `handshakeTimeoutMs`, `maxConnections` | `[64, 8]`, 5 s, 2048 | TLS handshakes at once in all and from one address, how long one may take, and connections open |
-| `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the two rows below |
+| `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below |
 | `acceptTimeoutMs` | 5 min | How long each wait for a connection lasts before the server waits again; negative, for as long as it takes |
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |
 
-Zero is the default of each. The last four of the table need a `kmipkit_agility_c` of 1.1.0 or later: with an older one
-of yours, giving one is a `LibraryError`.
+Zero is the default of each.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -947,7 +1001,7 @@ the clients, in one of two or in both:
 | Fields | What they are |
 |---|---|
 | `certificateFile`, `keyFile` | The certificate, and the chain after it, and its key: PEM files. |
-| `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one). |
 | `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -958,7 +1012,7 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 A central server and a program of the same process that listens to it
 ([`central.ts`](../../bindings/node-agility/examples/central.ts)):
@@ -1077,6 +1131,10 @@ given: payments
 
 ### Deprecating a policy, and restoring it
 
+> [!WARNING]
+> **It is for every program that has the policy**: each one that listens stops applying it, and
+> then nothing it refused is refused.
+
 `deprecate` writes a new version of the policy's file, with `deprecated: true`
 and its serial raised by one; its rules and recipes stay in it, and `restore`
 takes it back. A signed one is signed again, with the `SigningKey` of the third
@@ -1100,8 +1158,7 @@ try {
 // Where the program stands, once its answer is there.
 await setTimeout(500);
 console.log('what the server knows:');
-const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? String(each) : each);
-console.log(JSON.stringify(await central.status(), plain, 2));
+process.stdout.write(await central.status());
 
 // Restored: the next version, as it was.
 await restore(folder, 'payments');
@@ -1151,7 +1208,7 @@ and the server:
 // The program says which of its KMSs may be checked: here two names for one
 // KMS.
 for (const name of ['main', 'backup']) await store.checkWith(name, kms);
-const guard = await store.guard();
+const guard = await store.guard(Mode.ENFORCE);
 // The server asks every program, for 30 seconds at most. Just started, the
 // program may not listen yet: asked again, for 10 seconds.
 let answers: CheckAnswer[] = [];

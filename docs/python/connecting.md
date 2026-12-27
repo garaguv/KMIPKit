@@ -163,6 +163,7 @@ each request, the others of a pool) use that context, without reading the
 files or the system's authorities again
 ([performance](../performance.md#connections)). A certificate renewed on
 disk is used by the clients and pools connected after.
+With [`crl_file`](#revoked-certificates) they are read for each connection.
 
 ## TLS versions and cipher suites
 
@@ -234,17 +235,74 @@ numbers the three as the C ABI asks for them; a program has no use for it.)
 
 An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made. It is
-`None` for a pool over a transport of the program's own.
+`None` for a pool over a transport of the program's own that does not say its
+`tls_details` ([custom transports](#custom-transports)).
+
+### Signature algorithms
+
+`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```python
+options.signature_algorithms = "ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256"
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is `ConfigurationError` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```python
+options.crl_file = "ca.crl"
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`TlsError`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `insecure_skip_verification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
+
+`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```python
+from kmipkit import ConfigurationError
+
+try:
+    options.check_tls()
+except ConfigurationError as error:
+    # key_file: KMIPKit: a setting cannot be used: cannot read the file ...
+    print(error.values and error.values.setting, error)
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
 
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may offer
-KMIP in HTTPS requests too (its port may be another), and in JSON or XML:
+KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as
+over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):
 
 | Option | Default | Meaning |
 |---|---|---|
 | `https` | `False` | Send each message in an HTTPS POST request. |
-| `https_path` | `/kmip` | The path of those requests. Only used when `https` is `True`. |
+| `https_path` | `/kmip` | The path of those requests. It turns `https` on by itself. |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML`. |
 
 <!-- python-example: bindings/python/tests/guide.py#https-json -->
@@ -631,7 +689,7 @@ everything and writes what it found.
 |---|---|---|
 | `timeout_ms` | 30 000 | How long to wait for each read and write (a request, each read of its answer) and for the whole TLS handshake, in milliseconds; also for the connection to open when `connect_timeout_ms` is not set. Negative: forever. |
 | `connect_timeout_ms` | `timeout_ms` | How long to wait for the connection to open (TCP, for each address of the host). When set, it is what opening waits, and `timeout_ms` what everything after it waits ([which wins](settings.md#timeouts)). |
-| `exchange_timeout_ms` | `0`: 120 seconds | The longest a whole exchange may take (a request and its whole answer), against a server that answers a few bytes at a time; `TimeoutFailure` when it passes. Negative: no bound beyond `timeout_ms`. |
+| `exchange_timeout_ms` | `None`: 120 seconds | The longest a whole exchange may take (a request and its whole answer), against a server that answers a few bytes at a time; `TimeoutFailure` when it passes. Negative: no bound beyond `timeout_ms`. |
 | `retry` | one more try, at once, of what only reads | When to send a request again after the connection failed (`Retry`). |
 | `connect_retry` | `None`: one attempt | How many more times `Client(options)` (and a pool, when it opens a connection) tries to open the first connection, and the waits (`Retry`; its `also` means nothing here): for a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`). |
@@ -707,7 +765,7 @@ def through(send: Callable[[bytes], bytes]) -> Client:
   ([what is erased](safety.md#what-is-erased)).
 - `close()` is optional. It is called once: when the client is closed, or
   as soon as an exchange fails.
-- `version` is the KMIP version to speak, or `0` to ask the server with a
+- `version` is the KMIP version to speak, or `None` to ask the server with a
   first exchange.
 - Such a client reconnects nothing and sends nothing twice: the transport
   is what it was given. Once an exchange fails (`exchange` raises, or
@@ -718,15 +776,21 @@ def through(send: Callable[[bytes], bytes]) -> Client:
   new transport then. Bytes that come back keep the transport, even bytes
   that cannot be read as a response (the call raises `InvalidResponse`).
 - `exchange` cannot use the client that called it (`RuntimeError`).
+- A transport that finds, before it writes anything, that it cannot send (a
+  message too large for the tunnel, a tunnel that is not up yet) says so with
+  `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose
+  `nothing_was_sent` is true. The transport is not closed: the next call uses
+  it. From 1.5.0 on.
 
 A transport may have more than `exchange` and `close`. From 1.4.0 on.
 
 | Attribute or method | What it says | Without it |
 |---|---|---|
-| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotImplementedError`. | TTLV |
-| `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details()`. Read once, by `over`. | None |
+| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
+| `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details`. Read each time that is. | None |
 | `limit_next_exchange(timeout_ms)` | Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True. | Such a call raises `ConfigurationError`, nothing sent |
 | `receive()` and `reply(response)` | The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](server-requests.md). | `serve` raises `ConfigurationError`, nothing sent |
+| `max_message_size` and `max_depth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on. | 16 MiB and 64 levels |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is
@@ -734,5 +798,6 @@ not the start of a KMIP message, or if the message is larger than the limit it i
 given (16 MiB without one). From 1.4.0 on.
 
 For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a
-coroutine, with the same `encoding` and `tls_details`; the pool keeps the time
-of each call itself: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
+coroutine, with the same `encoding` and `tls_details`. The pool keeps the time
+of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which
+returns nothing here: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
