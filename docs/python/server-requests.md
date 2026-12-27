@@ -378,6 +378,48 @@ def serve_next(listener: Listener, handler: Handler) -> None:
 `incoming` fails as `accept` does, but for the handshake. `close` of an
 `Incoming` whose handshake was not made closes its connection.
 
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `incoming.read_exactly(length)` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```python
+from kmipkit import Connection, Listener
+
+SIGNATURE = b"\r\n\r\n\0\r\nQUIT\n"
+
+
+def balanced(listener: Listener) -> Connection | None:
+    """The next server, or None if it did not come through the balancer."""
+    incoming = listener.incoming()
+    try:
+        start = incoming.read_exactly(16)
+        length = int.from_bytes(start[14:], "big")
+        if start[:12] != SIGNATURE or length > 512:
+            return None
+        rest = incoming.read_exactly(length)  # the addresses are here
+        return incoming.handshake()
+    finally:
+        incoming.close()
+```
+
+The first of these reads starts the time of the handshake (`handshake_timeout_ms`),
+which is for all of them and the handshake together. Past it, the read fails
+with a
+`TimeoutFailure`; if the other end closes the connection before, with
+a `ConnectionFailure`. After either the connection is of no use: close it.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
 **Stopping**: `listener.close()`, from any thread, interrupts an `accept`
 that waits within a few milliseconds (the library looks every 10 ms),
 whatever `accept_timeout_ms` says: that `accept` raises `ListenerClosed`,

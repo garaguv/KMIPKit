@@ -107,6 +107,7 @@ var noWrapper = map[string]string{
 	"kmip_listener_options_verifies_clients": "ListenerOptions.VerifiesClients reads its field",
 	"kmip_listener_incoming":                 "called by shim.c through a reference that may be null",
 	"kmip_incoming_peer":                     "called by shim.c through a reference that may be null",
+	"kmip_incoming_read_exactly":             "called by shim.c through a reference that may be null",
 	"kmip_incoming_handshake":                "called by shim.c through a reference that may be null",
 	"kmip_incoming_free":                     "called by shim.c through a reference that may be null",
 	"kmip_error_get_values":                  "called by shim.c through a reference that may be null",

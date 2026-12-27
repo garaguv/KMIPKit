@@ -898,6 +898,12 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
              connection was closed. `ListenerConfig::message_timeout` sets how long a whole \
              message may take (120 seconds unless told otherwise)."
         }
+        transport::Error::Io(error) if listener::is_not_before_tls(error) => {
+            "whoever connected did not send all the bytes that `Incoming::read_exact` asked \
+             for, in the time of the handshake (`ListenerConfig::handshake_timeout`). It may \
+             not come through the balancer that sends that header, or the header may be \
+             shorter: the program asks for as many bytes as it has."
+        }
         transport::Error::Io(error) if core::is_connection_lost(error) => {
             "an earlier call failed and closed the connection, and a client made over a \
              transport (`Client::over`) cannot open another: make a new client over a new \

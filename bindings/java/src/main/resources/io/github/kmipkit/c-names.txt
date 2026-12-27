@@ -1999,6 +1999,7 @@ kmip_import_request	ImportRequest
 kmip_import_response	ImportResponse
 kmip_incoming_handshake	Incoming.handshake()
 kmip_incoming_peer	Incoming.peer()
+kmip_incoming_read_exactly	Incoming.readExactly
 kmip_interop	Client.interop
 kmip_interop_request	InteropRequest
 kmip_interop_response	InteropResponse

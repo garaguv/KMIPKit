@@ -6971,6 +6971,33 @@ mod docs_rust_server_requests_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::transport::Error;
+        use kmipkit::transport::listener::{Connection, Listener};
+
+        /// The next server, and the header that the balancer sent.
+        fn balanced(listener: &Listener) -> Result<Option<(Connection, Vec<u8>)>, Error> {
+            let mut incoming = listener.incoming()?;
+            let mut start = [0; 16];
+            incoming.read_exact(&mut start)?;
+            let length = usize::from(u16::from_be_bytes([start[14], start[15]]));
+            if start[..12] != *b"\r\n\r\n\0\r\nQUIT\n" || length > 512 {
+                return Ok(None); // not the balancer: the connection is closed
+            }
+            let mut rest = vec![0; length];
+            incoming.read_exact(&mut rest)?;
+            Ok(Some((incoming.handshake()?, rest)))
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_server_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let error: kmipkit::Error = todo!();
@@ -7008,9 +7035,9 @@ mod docs_rust_server_requests_5 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 6.
+/// `docs/rust/server-requests.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_server_requests_6 {
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7036,9 +7063,9 @@ mod docs_rust_server_requests_6 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 7.
+/// `docs/rust/server-requests.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_server_requests_7 {
+mod docs_rust_server_requests_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

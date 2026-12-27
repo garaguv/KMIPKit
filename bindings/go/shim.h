@@ -277,7 +277,8 @@ int64_t kmipkit_go_pool_in_use(const kmip_pool *pool);
 const kmip_error_values *kmipkit_go_error_get_values(const kmip_error *error);
 /* Whether the library is 1.4.0 or newer. */
 int kmipkit_go_since_1_4(void);
-/* Whether the library is 1.5.0 or newer, and so has the three that follow. */
+/* Whether the library is 1.5.0 or newer, and so has the three that follow and
+ * kmipkit_go_incoming_read_exactly. */
 int kmipkit_go_since_1_5(void);
 uint32_t kmipkit_go_connection_encoding(const kmip_connection *connection);
 kmip_status kmipkit_go_connection_receive(kmip_connection *connection, kmip_buffer *request,
@@ -318,6 +319,8 @@ char *kmipkit_go_incoming_peer(const kmip_incoming *incoming);
 kmip_status kmipkit_go_incoming_handshake(kmip_incoming *incoming, kmip_connection **connection,
                                           kmip_error **error);
 void kmipkit_go_incoming_free(kmip_incoming *incoming);
+kmip_status kmipkit_go_incoming_read_exactly(kmip_incoming *incoming, uint8_t *data, size_t length,
+                                             kmip_error **error);
 /* Nothing, if the library is older than 1.2.0. */
 void kmipkit_go_connection_close(const kmip_connection *connection);
 /* Whether the library has it, and so the options of a listener of 1.2.0. */

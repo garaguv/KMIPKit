@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
 use kmipkit::spec::Tag;
+use kmipkit::transport::Encoding;
 use kmipkit::transport::listener::{Connection, Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport};
 use kmipkit::transport::{Error, Responder};
@@ -428,4 +429,68 @@ fn a_run_that_plays_nothing_is_not_a_success() {
     let (status, error) = run(&["--host", "localhost", "--cases", cases, "--loud", "yes"]);
     assert_eq!(status, Some(2));
     assert!(error.contains("unknown option --loud"), "{error}");
+}
+
+/// The three cases of the encodings, each as its profile has it.
+#[test]
+fn the_program_plays_over_https_in_each_encoding() {
+    let mandatory = stage_1()[0].parent().unwrap().to_path_buf();
+    let certificates = certificates::Certificates::new();
+    let config = ListenerConfig::new()
+        .identity_pem(
+            certificates.server.certificate_pem(),
+            certificates.server.key_pem(),
+        )
+        .ca_pem(certificates.authority.certificate_pem())
+        .https_path("/here");
+    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join("over-https");
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = |name: &str, contents: Vec<u8>| {
+        std::fs::write(folder.join(name), contents).unwrap();
+        folder.join(name)
+    };
+    let client = &certificates.client;
+    let files = [
+        (
+            "--ca",
+            file("ca.pem", certificates.authority.certificate_pem()),
+        ),
+        ("--cert", file("client.pem", client.certificate_pem())),
+        ("--key", file("client.key", client.key_pem())),
+        ("--cases", mandatory.clone()),
+    ];
+    let run = |arguments: &[&str]| {
+        let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_kmipkit-oasis-player"));
+        command.args(["--host", "localhost", "--port", &port]);
+        for (name, file) in &files {
+            command.arg(name).arg(file);
+        }
+        command.args(arguments).output().unwrap()
+    };
+    for (name, encoding) in [
+        ("MSGENC-HTTPS-M-1-21", Encoding::Ttlv),
+        ("MSGENC-JSON-M-1-21", Encoding::Json),
+        ("MSGENC-XML-M-1-21", Encoding::Xml),
+    ] {
+        let case = Case::load(&mandatory.join(name).with_extension("txt")).unwrap();
+        thread::scope(|scope| {
+            let double = scope.spawn(|| {
+                let mut connection = listener.accept().unwrap();
+                replay(&case, &mut connection).map(|()| connection.encoding())
+            });
+            let written = format!("{encoding:?}").to_lowercase();
+            let over = ["--https", "--https-path", "/here", "--encoding", &written];
+            let output = run(&[&over[..], &["--only", name]].concat());
+            let report = String::from_utf8(output.stdout).unwrap();
+            assert!(report.starts_with(&format!("PASS {name}\n")), "{report}");
+            assert_eq!(double.join().unwrap(), Ok(encoding));
+        });
+    }
+    // JSON straight over TLS has no profile.
+    let output = run(&["--encoding", "json"]);
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(error.contains("go with --https"), "{error}");
+    assert_eq!(output.status.code(), Some(2));
 }

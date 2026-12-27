@@ -216,6 +216,7 @@ language have a type as objects.
 | Reading the *Message Extensions* of one of them, all at once | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Reading what comes before the TLS handshake, for the header of a balancer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Receiving and answering them one by one; the time and the limits of an answer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a connection from its own handler, and whether it ended because the program closed it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a listener was closed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -330,6 +331,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - A transport of the program's own: `transport_that_throws`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
 - Measuring what a server needs: `probe_scenarios`.
+- The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
+- Reading what comes before the TLS handshake: `listener_behind_a_balancer`.
 - The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.

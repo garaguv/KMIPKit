@@ -152,6 +152,19 @@ public:
     /// after the handshake.
     [[nodiscard]] const std::string& peer() const noexcept { return peer_; }
 
+    /// Reads the next `length` bytes of what comes before the TLS handshake: the header by which a
+    /// balancer tells who connected (the PROXY protocol). It takes that many from the connection,
+    /// and none beyond. Call it as many times as the header needs, and ask for no byte that is not
+    /// of it: ONE BYTE TOO MANY AND THE HANDSHAKE FAILS. A length that comes in the header is of
+    /// whoever sent it: put a bound on it first.
+    ///
+    /// The first of these reads starts the time of the handshake
+    /// (`ListenerOptions::handshake_timeout`), which is for all of them and the handshake together:
+    /// past it, this throws `TimeoutError`. If the other end closes the connection before, it throws
+    /// `ConnectionError`. After either the connection is of no use. For one thread at a time. From
+    /// 1.5.0 on.
+    [[nodiscard]] std::vector<std::uint8_t> read_exactly(std::size_t length);
+
     /// Makes the TLS handshake, within `ListenerOptions::handshake_timeout`; the listener may be
     /// closed meanwhile. It can be made once, whether it fails or not: again, it throws
     /// `LibraryError`. Throws `TlsError` if the server is not accepted, or not in time.

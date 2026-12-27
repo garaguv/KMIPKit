@@ -166,7 +166,8 @@
 //!
 //! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
-//! `large`, `servers::post_to`), and is answered, once the listener has answered
+//! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
+//! `slow`, `servers::post_to`), and is answered, once the listener has answered
 //! or closed the connection, with `posts <status>:<Content-Type>...`.
 //!
 //! Three more lines on its standard input are for the tests of the probe

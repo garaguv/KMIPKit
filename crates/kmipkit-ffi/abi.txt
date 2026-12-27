@@ -1233,6 +1233,7 @@ opaque kmip_incoming
 function kmip_incoming_free(kmip_incoming *) -> void
 function kmip_incoming_handshake(kmip_incoming *, kmip_connection **, kmip_error **) -> kmip_status
 function kmip_incoming_peer(const kmip_incoming *) -> char *
+function kmip_incoming_read_exactly(kmip_incoming *, uint8_t *, size_t, kmip_error **) -> kmip_status
 struct-sized kmip_interop_request
     size_t size
     uint32_t interop_function

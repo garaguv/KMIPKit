@@ -1042,6 +1042,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         "kmip_from_poll"
         | "kmip_connection_encoding"
         | "kmip_connection_receive"
+        | "kmip_incoming_read_exactly"
         | "kmip_connection_reply"
         | "kmip_error_closed_here"
         | "kmip_pool_close"

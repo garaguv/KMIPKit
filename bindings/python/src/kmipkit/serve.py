@@ -31,7 +31,18 @@ import logging
 import os
 import weakref
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from ctypes import addressof, byref, c_int64, c_size_t, c_uint32, c_void_p, memset, pointer, sizeof
+from ctypes import (
+    addressof,
+    byref,
+    c_int64,
+    c_size_t,
+    c_uint32,
+    c_void_p,
+    create_string_buffer,
+    memset,
+    pointer,
+    sizeof,
+)
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
@@ -708,6 +719,32 @@ class Incoming(Uncopied):
         incoming._listener = listener
         incoming.peer = _take_string(_lib().kmip_incoming_peer(handle))
         return incoming
+
+    def read_exactly(self, length: int) -> bytes:
+        """The next `length` bytes of what comes before the TLS handshake: the
+        header by which a balancer tells who connected (the PROXY protocol).
+        It takes that many from the connection, and none beyond. Call it as
+        many times as the header needs, and ask for no byte that is not of it:
+        ONE BYTE TOO MANY AND THE HANDSHAKE FAILS. A length that comes in the
+        header is of whoever sent it: put a bound on it first.
+
+        The first of these reads starts the time of the handshake
+        (`ListenerOptions.handshake_timeout_ms`), which is for all of them and
+        the handshake together. For one thread at a time; `close` in another
+        waits for the read. From 1.5.0 on.
+
+        Raises `TimeoutFailure` if the bytes do not come in time and
+        `ConnectionFailure` if the other end closes the connection before:
+        after either the connection is of no use. `ClosedError` if this is
+        closed."""
+        lib = _library.lib_since("1.5.0")
+        size = _convert._number(length, c_size_t, "length")
+        data = create_string_buffer(length)
+        error = c_void_p()
+        with self._life.call() as handle:
+            status = lib.kmip_incoming_read_exactly(handle, data, size, byref(error))
+        check(status, error)
+        return data.raw
 
     def handshake(self) -> Connection:
         """Makes the TLS handshake, within `ListenerOptions.handshake_timeout_ms`;

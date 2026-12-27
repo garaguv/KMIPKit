@@ -686,8 +686,10 @@ mod json {
 /// the limits allow, check the name given beside a tag, and never quote a
 /// value that can be a key in an error.
 mod shared {
+    use crate::Version;
     use crate::codec::{Naming, json, xml};
-    use crate::spec::Tag;
+    use crate::protocol::message::{RequestBatchItem, RequestMessage};
+    use crate::spec::{Operation, Tag};
     use crate::ttlv::{self, Limits, TagId, Ttlv, Value};
     use crate::vendors::cosmian;
 
@@ -794,6 +796,44 @@ mod shared {
         assert!(json::decode_with(&text, &limits).is_err());
     }
 
+    /// A request of each version, as deep as the limits allow, with all that
+    /// may be in a document beside its elements.
+    #[test]
+    fn the_deepest_message_of_each_version_is_read_whatever_is_around_its_elements() {
+        let limits = Limits::default();
+        let naming = Naming {
+            xml_namespace: true,
+            ..Naming::default()
+        };
+        for version in Version::ALL {
+            // The message and its item are two levels, and the payload a third.
+            let payload = vec![empty_chain(limits.max_depth - 3)];
+            let item = RequestBatchItem::new(Operation::Query, payload);
+            let message = RequestMessage::new(version, vec![item]).encode().unwrap();
+            let text = xml::encode_naming(&message, &naming).unwrap();
+            assert!(text.contains("xmlns="), "{text}");
+            let around = "<!-- <a><a b='> --><?p <a>?>\n";
+            let text = format!(
+                "{around}{}{around}",
+                text.replace('>', &format!(">{around}"))
+            );
+            // Not after the declaration, if there is one: it has to be first.
+            assert!(!text.contains("<?xml"), "{text}");
+            assert_eq!(xml::decode_with(&text, &limits).unwrap(), message);
+            let deeper = format!("<ProtocolVersion>{text}</ProtocolVersion>");
+            let error = xml::decode_with(&deeper, &limits).unwrap_err();
+            assert!(error.message.contains("deeper than 64"), "{error}");
+        }
+        // A CDATA is text, which no element of KMIP has: that is why it is
+        // refused, and not for the elements it seems to have.
+        let cdata = format!("<Name><![CDATA[{}]]></Name>", "<a>".repeat(200));
+        let error = xml::decode(&cdata).unwrap_err();
+        assert!(error.message.contains("unexpected text"), "{error}");
+        let many: String = (0..17).map(|n| format!(" a{n}=''")).collect();
+        let error = xml::decode(&format!("<Name{many}/>")).unwrap_err();
+        assert!(error.message.contains("more than 16 attributes"), "{error}");
+    }
+
     #[test]
     fn json_nesting_is_checked_before_parsing_and_strings_do_not_count() {
         // Far deeper than any stack: refused on the text, without parsing.
@@ -811,6 +851,34 @@ mod shared {
         assert!(json::decode(r#"{"tag":"BatchItem"} {"tag":"BatchItem"}"#).is_err());
         assert!(json::decode(r#"{"tag":"BatchItem"} x"#).is_err());
         assert!(json::decode(" {\"tag\":\"BatchItem\"}\n").is_ok());
+    }
+
+    /// JSON gives no order to the members of an object, and an error says where
+    /// it is, and hides a secret, in any.
+    #[test]
+    fn json_members_are_read_in_any_order() {
+        let first = r#"{"tag":"KeyBlock","value":[{"tag":"KeyMaterial","type":"Integer","value":"hunter2"}]}"#;
+        let last = r#"{"value":[{"value":"hunter2","type":"Integer","tag":"KeyMaterial"}],"tag":"KeyBlock"}"#;
+        let short = json::decode(first).unwrap_err();
+        assert_eq!(short.path, "KeyBlock/KeyMaterial");
+        assert!(!short.message.contains("hunter2"), "{short}");
+        assert_eq!(json::decode(last).unwrap_err(), short);
+        let whole = |text: &str| json::decode(&text.replace("hunter2", "0x00000001")).unwrap();
+        assert_eq!(whole(last), whole(first));
+        // An array where no structure is, and one with something else in it.
+        for (text, path) in [
+            (r#"{"value":[],"tag":"Name","type":"TextString"}"#, "Name"),
+            (
+                r#"{"value":[{"tag":"Name"},1,{}],"tag":"BatchItem"}"#,
+                "BatchItem",
+            ),
+            (r#"{"value":[{"value":[]}],"tag":"BatchItem"}"#, "BatchItem"),
+        ] {
+            assert_eq!(json::decode(text).unwrap_err().path, path, "{text}");
+        }
+        // A text that is no JSON is said to be so, whatever else is wrong.
+        let error = json::decode(r#"{"tag":"NoSuchTag","value":[1,}"#).unwrap_err();
+        assert!(error.message.starts_with("invalid JSON"), "{error}");
     }
 
     #[test]

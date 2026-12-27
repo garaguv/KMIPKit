@@ -599,7 +599,7 @@ test('receive and reply, one by one', { timeout: 30_000 }, async () => {
   assert.equal(await serving, 2);
 });
 
-test('what cannot be read over HTTPS', { timeout: 60_000 }, async () => {
+test('common_listener_that_reads_what_it_cannot', { timeout: 60_000 }, async () => {
   const refused = '400:text/plain 400:text/plain 200:application/octet-stream';
   for (const [what, answers, handOverUnreadable] of [
     ['unreadable', '200:application/json 200:text/xml 200:application/octet-stream', true],
@@ -636,6 +636,38 @@ test('what cannot be read over HTTPS', { timeout: 60_000 }, async () => {
     assert.equal(await posting, answers);
     await connection.close();
     assert.throws(() => connection.encoding, k.StateError);
+  }
+});
+
+test('common_listener_behind_a_balancer', { timeout: 60_000 }, async () => {
+  const header = Buffer.from('0d0a0d0a000d0a515549540a2111000cc0000207c00002019d781640', 'hex');
+  for (const [what, answers, failure] of [
+    ['balanced', '200:application/octet-stream', undefined],
+    ['cut', 'closed', k.ConnectionFailure],
+    ['slow', 'closed', k.TimeoutFailure],
+  ] as const) {
+    const handshakeTimeoutMs = what === 'slow' ? 300 : undefined;
+    const listener = closing(await Listener.bind(listening({ https: true, handshakeTimeoutMs })));
+    const posting = server.say(`posts ${listener.port} ${what}`, 'posts');
+    const incoming = await listener.incoming();
+    assert.equal((await incoming.readExactly(0)).length, 0);
+    await assert.rejects(incoming.readExactly(-1), RangeError);
+    if (failure === undefined) {
+      const start = await incoming.readExactly(16);
+      const rest = await incoming.readExactly(start.readUInt16BE(14));
+      assert.deepEqual(Buffer.concat([start, rest]), header);
+      const connection = closing(await incoming.handshake());
+      assert.equal(await connection.serve({}), k.ServeEnd.CLOSED);
+    } else {
+      // Closed during the read: it is freed when that ends.
+      const reading = assert.rejects(incoming.readExactly(16), failure);
+      await sleep(10);
+      incoming.close();
+      assert.ok(incoming.closed);
+      await reading;
+    }
+    await assert.rejects(incoming.readExactly(1), k.StateError);
+    assert.equal(await posting, answers);
   }
 });
 

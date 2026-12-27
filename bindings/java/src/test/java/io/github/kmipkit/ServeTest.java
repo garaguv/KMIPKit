@@ -15,6 +15,8 @@ import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.MessageExtension;
+import java.time.Duration;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -415,7 +417,7 @@ class ServeTest {
 
     /** What a listener over HTTPS answers to requests that cannot be read, and what the program is told. */
     @Test
-    void whatCannotBeReadOverHttps() throws Exception {
+    void commonListenerThatReadsWhatItCannot() throws Exception {
         TestServer test = TestServer.get();
         String[][] cases = {
             {"unreadable", "200:application/json 200:text/xml 200:application/octet-stream", "handed over"},
@@ -456,6 +458,43 @@ class ServeTest {
                 assertEquals("posts " + each[1], posting.get(30, TimeUnit.SECONDS));
                 connection.close();
                 assertThrows(IllegalStateException.class, connection::encoding);
+            }
+        }
+    }
+
+    /** The header of a balancer, before the TLS handshake. */
+    @Test
+    void commonListenerBehindABalancer() throws Exception {
+        TestServer test = TestServer.get();
+        String[][] cases = {
+            {"balanced", "200:application/octet-stream"}, {"cut", "closed"}, {"slow", "closed"},
+        };
+        for (String[] each : cases) {
+            ListenerOptions options = listening(test).https(null);
+            if (each[0].equals("slow")) {
+                options.handshakeTimeout(Duration.ofMillis(300));
+            }
+            try (Listener listener = Listener.bind(options)) {
+                String command = "posts " + listener.port() + " " + each[0];
+                CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
+                Incoming incoming = listener.incoming();
+                assertEquals(0, incoming.readExactly(0).length);
+                assertThrows(IllegalArgumentException.class, () -> incoming.readExactly(-1));
+                if (each[0].equals("balanced")) {
+                    byte[] start = incoming.readExactly(16);
+                    assertEquals("0d0a0d0a000d0a515549540a2111000c", HexFormat.of().formatHex(start));
+                    byte[] rest = incoming.readExactly((start[14] & 0xff) << 8 | start[15] & 0xff);
+                    assertEquals("c0000207c00002019d781640", HexFormat.of().formatHex(rest));
+                    try (Connection connection = incoming.handshake()) {
+                        assertEquals(ServeEnd.CLOSED, connection.serve(new Handler()));
+                    }
+                } else {
+                    KmipException failed = assertThrows(KmipException.class, () -> incoming.readExactly(16));
+                    assertEquals(each[0].equals("cut") ? ErrorKind.CONNECTION : ErrorKind.TIMEOUT, failed.kind());
+                    incoming.close();
+                }
+                assertThrows(IllegalStateException.class, () -> incoming.readExactly(1));
+                assertEquals("posts " + each[1], posting.get(30, TimeUnit.SECONDS));
             }
         }
     }

@@ -302,6 +302,54 @@ class HandshakeApart {
 `Incoming` whose handshake was not made closes its connection, and
 `isClosed()` says whether the handshake can no longer be made.
 
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `incoming.readExactly(length)` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```java
+import io.github.kmipkit.Connection;
+import io.github.kmipkit.Incoming;
+import io.github.kmipkit.Listener;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+class Balanced {
+    static final byte[] SIGNATURE = "\r\n\r\n\0\r\nQUIT\n".getBytes(StandardCharsets.US_ASCII);
+
+    /** The next server, or null if it did not come through the balancer. */
+    static Connection next(Listener listener) {
+        try (Incoming incoming = listener.incoming()) {
+            byte[] start = incoming.readExactly(16);
+            int length = (start[14] & 0xff) << 8 | start[15] & 0xff;
+            if (!Arrays.equals(start, 0, 12, SIGNATURE, 0, 12) || length > 512) {
+                return null;
+            }
+            byte[] rest = incoming.readExactly(length); // the addresses are here
+            return incoming.handshake();
+        }
+    }
+}
+```
+
+The first of these reads starts the time of the handshake (`handshakeTimeout`),
+which is for all of them and the handshake together. Past it, the read fails
+with a
+`KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with
+one of kind
+`CONNECTION`. After either the connection is of no use: close it.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
 ### Stopping
 
 `listener.close()`, from any thread, stops a loop that accepts: an

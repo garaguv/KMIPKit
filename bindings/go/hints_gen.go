@@ -2605,6 +2605,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_incoming_free", "Incoming.Close"},
 	{"kmip_incoming_handshake", "Incoming.Handshake"},
 	{"kmip_incoming_peer", "Incoming.Peer"},
+	{"kmip_incoming_read_exactly", "Incoming.ReadExactly"},
 	{"kmip_interop", "Client.Interop"},
 	{"kmip_interop_request", "InteropRequest"},
 	{"kmip_interop_request.interop_function", "InteropRequest.InteropFunction"},

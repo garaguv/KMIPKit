@@ -83,6 +83,7 @@ says so, and the heading of the release gives the new number.
   for that header, or with no name, a line that goes on with the one before, a carriage
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
   reads and in the requests a listener reads.
+- The depth and the number of attributes of an XML are looked at before it is parsed.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
   Content Too Large` to a body over the limit, before it closes the connection: it was
   closed with no answer.
@@ -225,6 +226,9 @@ says so, and the heading of the release gives the new number.
   program.
 - `kmip_connection_encoding`: the encoding of the last request of a connection, which
   over HTTPS each request chooses.
+- `kmip_incoming_read_exactly`: reads what comes before the TLS handshake of a server that
+  connected, the header of a balancer that says who it is, within the time of the handshake
+  ([docs/c/server-requests.md](../../docs/c/server-requests.md#behind-a-balancer)).
 - `hand_over_unreadable` in `kmip_listener_options`: the program is told of a request
   over HTTPS whose JSON or XML cannot be read, and answers it with
   `kmip_connection_reply`.
