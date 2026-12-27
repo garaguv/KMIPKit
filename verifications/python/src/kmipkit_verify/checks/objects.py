@@ -185,14 +185,6 @@ def _ec_private(curve: local.Curve, d: bytes | None) -> ec.EllipticCurvePrivateK
         return None
 
 
-def _first_tag(der: bytes, version: int) -> int | None:
-    """The tag of what comes first inside the SEQUENCE a key in DER is, after
-    `version` bytes: what tells one structure of a key from another, which
-    the readers of `cryptography` take all alike."""
-    inside = 2 + (der[1] & 0x7F if len(der) > 1 and der[1] & 0x80 else 0) + version
-    return der[inside] if len(der) > inside else None
-
-
 # The tag after the version number of a private key: a SEQUENCE (the
 # algorithm), an INTEGER (the modulus) or an OCTET STRING (the key).
 _PRIVATE_TAGS: dict[int, int] = {
@@ -232,7 +224,7 @@ def _read_private(s: Session, block: Item | None) -> local.PrivateKey | None:
         der = material.get_bytes() or b""
         expected = _PRIVATE_TAGS.get(format_type)
         try:
-            if expected is not None and _first_tag(der, 3) != expected:
+            if expected is not None and local.first_tag(der, 3) != expected:
                 raise ValueError("it is another structure")
             return serialization.load_der_private_key(der, None)
         except (ValueError, TypeError) as error:
@@ -280,7 +272,7 @@ def public_of(s: Session, block: Item | None) -> local.PublicKey | None:
         # with a SEQUENCE.
         der = material.get_bytes() or b""
         try:
-            if _first_tag(der, 0) != (0x02 if format_type == KeyFormatType.PKCS_1 else 0x30):
+            if local.first_tag(der, 0) != (0x02 if format_type == KeyFormatType.PKCS_1 else 0x30):
                 raise ValueError("it is another structure")
             return serialization.load_der_public_key(der)
         except (ValueError, TypeError) as error:

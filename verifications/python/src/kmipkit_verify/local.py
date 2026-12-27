@@ -424,9 +424,20 @@ def rsa_public(modulus: bytes, exponent: bytes) -> rsa.RSAPublicKey | None:
         return None
 
 
+def first_tag(der: bytes, version: int) -> int | None:
+    """The tag of what comes first inside the SEQUENCE a key in DER is, after
+    `version` bytes: what tells one structure of a key from another, which
+    the readers of `cryptography` take all alike."""
+    inside = 2 + (der[1] & 0x7F if len(der) > 1 and der[1] & 0x80 else 0) + version
+    return der[inside] if len(der) > inside else None
+
+
 def public_key_from_der(der: bytes) -> PublicKey | None:
     """A public key from its SubjectPublicKeyInfo in DER."""
     try:
+        # `cryptography` takes a PKCS#1 RSAPublicKey here too.
+        if first_tag(der, 0) != 0x30:
+            raise ValueError("it is not a SubjectPublicKeyInfo")
         return serialization.load_der_public_key(der)
     except (ValueError, TypeError, UnsupportedAlgorithm) as error:
         _failed(error)
