@@ -15,7 +15,8 @@ use crate::{Done, Failure, commands, plain};
 pub struct Command {
     /// `key create`.
     pub path: &'static str,
-    /// Its operands, as `--help` shows them.
+    /// Its operands, as `--help` shows them. That of a command that also takes
+    /// identifiers from the standard input begins with [`IDS`].
     pub operands: &'static str,
     /// Its own options, besides those of [`GLOBAL`].
     pub flags: &'static [Flag],
@@ -26,6 +27,10 @@ pub struct Command {
     /// The function that does it.
     pub run: Run,
 }
+
+/// What the operands of a command begin with if it is done for each identifier
+/// of the standard input, a line for each, when it is given `-`.
+pub const IDS: &str = "ID|-";
 
 /// The function of a command, by what it needs.
 pub enum Run {
@@ -66,11 +71,29 @@ pub struct Flag {
     pub value: &'static str,
     /// What it is for.
     pub help: &'static str,
+    /// Whether it may be given several times ([`Args::every`]).
+    pub many: bool,
 }
 
 /// An option of a command, in the file of its group.
 pub const fn flag(name: &'static str, value: &'static str, help: &'static str) -> Flag {
-    Flag { name, value, help }
+    Flag {
+        name,
+        value,
+        help,
+        many: false,
+    }
+}
+
+/// An option that may be given several times.
+#[allow(dead_code)] // of the commands to come
+pub const fn many(name: &'static str, value: &'static str, help: &'static str) -> Flag {
+    Flag {
+        name,
+        value,
+        help,
+        many: true,
+    }
 }
 
 /// The options every command takes.
@@ -257,6 +280,11 @@ pub const GLOBAL: &[Flag] = &[
         "Crypto-agility policies every request follows (enforced): what the tool makes is what they allow.",
     ),
     flag(
+        "trace",
+        "",
+        "Write each message sent and received on standard error, as text without its secrets.",
+    ),
+    flag(
         "json",
         "",
         "Output as JSON, one document (docs/cli.md says each shape).",
@@ -277,24 +305,50 @@ pub fn flags() -> impl Iterator<Item = &'static Flag> {
 }
 
 /// A command line, read.
+#[derive(Clone)]
 pub struct Args {
     /// The command.
     pub command: &'static Command,
     /// Its operands.
     pub operands: Vec<String>,
-    values: BTreeMap<String, String>,
+    values: BTreeMap<String, Vec<String>>,
     switches: BTreeSet<String>,
 }
 
 impl Args {
-    /// The value of a flag.
+    /// The value of an option.
     pub fn value(&self, name: &str) -> Option<&str> {
-        self.values.get(name).map(String::as_str)
+        self.every(name).next()
+    }
+
+    /// The values of an option that may be given several times, in order.
+    pub fn every(&self, name: &str) -> impl Iterator<Item = &str> {
+        let all = self.values.get(name).into_iter().flatten();
+        all.map(String::as_str)
+    }
+
+    /// The value of an option the command cannot do without.
+    pub fn needed(&self, name: &str) -> Result<&str, Failure> {
+        let path = self.command.path;
+        self.value(name)
+            .ok_or_else(|| Failure::Usage(format!("{path} needs --{name} (kmipkit {path} --help)")))
     }
 
     /// Whether a switch is on.
     pub fn on(&self, name: &str) -> bool {
         self.switches.contains(name)
+    }
+
+    /// Whether the identifiers come from the standard input.
+    pub fn reads_ids(&self) -> bool {
+        self.command.operands.starts_with(IDS) && self.operands.first().is_some_and(|id| id == "-")
+    }
+
+    /// The same command for this identifier.
+    pub fn with_id(&self, id: &str) -> Args {
+        let mut one = self.clone();
+        one.operands[0] = id.into();
+        one
     }
 
     /// Its one operand.
@@ -318,11 +372,16 @@ fn usage(command: &Command) -> String {
         line.push(' ');
         line.push_str(command.operands);
     }
-    for Flag { name, value, .. } in command.flags {
-        line.push_str(&if value.is_empty() {
-            format!(" [--{name}]")
-        } else {
-            format!(" [--{name} {value}]")
+    for flag in command.flags {
+        line.push_str(&match flag {
+            Flag {
+                name, value: "", ..
+            } => format!(" [--{name}]"),
+            Flag {
+                name, value, many, ..
+            } => {
+                format!(" [--{name} {value}]{}", if *many { "..." } else { "" })
+            }
         });
     }
     line
@@ -330,7 +389,10 @@ fn usage(command: &Command) -> String {
 
 fn flag_lines(flags: &[Flag]) -> String {
     let mut text = String::new();
-    for Flag { name, value, help } in flags {
+    for flag in flags {
+        let Flag {
+            name, value, help, ..
+        } = flag;
         let left = if value.is_empty() {
             format!("--{name}")
         } else {
@@ -341,8 +403,9 @@ fn flag_lines(flags: &[Flag]) -> String {
     text
 }
 
-/// `kmipkit --help`, or that of one command.
-fn help(command: Option<&Command>) -> String {
+/// `kmipkit --help`: of one command, of those that begin with a word, or of
+/// all.
+fn help(command: Option<&Command>, group: Option<&str>) -> String {
     match command {
         Some(command) => format!(
             "{}\n\nusage: {}\n\n{}example:\n  {}\n\nGlobal options:\n{}",
@@ -361,7 +424,7 @@ fn help(command: Option<&Command>) -> String {
                 "kmipkit: the command line of KMIPKit, against any KMIP server.\n\n\
                  usage: kmipkit COMMAND [OPTIONS]   (kmipkit COMMAND --help for one)\n\nCommands:\n",
             );
-            for command in commands::all() {
+            for command in commands::all().filter(|command| of_group(command, group)) {
                 text.push_str(&format!("  {:<20} {}\n", command.path, command.help));
             }
             text.push_str(&format!(
@@ -374,11 +437,16 @@ fn help(command: Option<&Command>) -> String {
     }
 }
 
+/// Whether the first word of a command is `group`, if one is said.
+fn of_group(command: &Command, group: Option<&str>) -> bool {
+    group.is_none_or(|group| command.path.split(' ').next() == Some(group))
+}
+
 /// Reads the command line. `Ok(None)` is a request for help or for the
 /// version, already answered.
 pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
     let mut words = Vec::new();
-    let mut values = BTreeMap::new();
+    let mut values: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut switches = BTreeSet::new();
     let mut arguments = arguments.into_iter();
     let mut only_operands = false;
@@ -426,9 +494,11 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
                     ))
                 })?,
         };
-        if values.insert(name.clone(), value).is_some() {
-            return Err(Failure::Usage(format!("--{name} is given twice")));
+        let given = values.entry(name).or_default();
+        if !given.is_empty() && !flag.many {
+            return Err(Failure::Usage(format!("--{} is given twice", flag.name)));
         }
+        given.push(value);
     }
     if switches.contains("version") {
         println!("kmipkit {}", env!("CARGO_PKG_VERSION"));
@@ -443,8 +513,11 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         words.len() >= path.len() && words[..path.len()] == path[..]
     });
     let Some(command) = found else {
+        // `kmipkit key --help`: the commands that begin so.
+        let group = words.first().map(String::as_str);
+        let group = group.filter(|_| commands::all().any(|command| of_group(command, group)));
         if switches.contains("help") || words.is_empty() {
-            print!("{}", help(None));
+            print!("{}", help(None, group));
             return if words.is_empty() && !switches.contains("help") {
                 Err(Failure::Usage("no command".into()))
             } else {
@@ -457,7 +530,7 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         )));
     };
     if switches.contains("help") {
-        print!("{}", help(Some(command)));
+        print!("{}", help(Some(command), None));
         return Ok(None);
     }
     let allowed = |name: &String| {
@@ -484,12 +557,14 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
 }
 
 /// Asks before something that cannot be undone, saying what it touches. On
-/// a terminal it asks; otherwise it needs `--yes`.
+/// a terminal it asks; otherwise it needs `--yes`. A dry run does nothing, so
+/// it does not ask.
 pub fn confirm(args: &Args, what: &str) -> Result<(), Failure> {
-    if args.on("yes") {
+    if args.on("yes") || args.on("dry-run") {
         return Ok(());
     }
-    if !std::io::stdin().is_terminal() {
+    // Nor can it ask where the identifiers are read.
+    if args.reads_ids() || !std::io::stdin().is_terminal() {
         return Err(Failure::Usage(format!(
             "{what}\nnot done: the input is not a terminal, so --yes is required"
         )));
@@ -515,22 +590,51 @@ pub fn confirm(args: &Args, what: &str) -> Result<(), Failure> {
 mod tests {
     use super::*;
 
-    /// The guide names every command and every option.
+    /// The pages of the command line name every command, in a section of its
+    /// own, and every option, and no command that there is not.
     #[test]
     fn the_guide_names_every_command_and_flag() {
-        let guide = include_str!("../../../docs/cli.md");
+        let docs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs");
+        let mut guide = std::fs::read_to_string(docs.join("cli.md")).unwrap();
+        for page in std::fs::read_dir(docs.join("cli")).unwrap() {
+            guide.push_str(&std::fs::read_to_string(page.unwrap().path()).unwrap());
+        }
+        let named: Vec<&str> = guide
+            .lines()
+            .filter_map(|line| line.trim_start_matches('#').strip_prefix(" `kmipkit "))
+            .filter_map(|line| line.strip_suffix('`'))
+            .collect();
+        let is = |name: &str, command: &Command| {
+            name.strip_prefix(command.path)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+        };
         for command in commands::all() {
             assert!(
-                guide.contains(&format!("kmipkit {}", command.path)),
-                "docs/cli.md lacks {}",
+                named.iter().any(|name| is(name, command)),
+                "docs/cli/ has no section `kmipkit {}`",
                 command.path
+            );
+        }
+        for name in named {
+            assert!(
+                name == "--version" || commands::all().any(|command| is(name, command)),
+                "docs/cli/ has a section of no command: {name}"
             );
         }
         for Flag { name, .. } in flags() {
             assert!(
                 guide.contains(&format!("--{name}")),
-                "docs/cli.md lacks --{name}"
+                "docs/cli/ lacks --{name}"
             );
+        }
+    }
+
+    /// What asks can be tried first.
+    #[test]
+    fn a_command_that_asks_has_a_dry_run() {
+        for command in commands::all() {
+            let has = |name: &str| command.flags.iter().any(|flag| flag.name == name);
+            assert!(!has("yes") || has("dry-run"), "{}", command.path);
         }
     }
 
@@ -548,7 +652,8 @@ mod tests {
         for one in flags() {
             let mut same = flags().filter(|other| other.name == one.name);
             assert!(
-                same.all(|other| other.value.is_empty() == one.value.is_empty()),
+                same.all(|other| other.value.is_empty() == one.value.is_empty()
+                    && other.many == one.many),
                 "{}",
                 one.name
             );

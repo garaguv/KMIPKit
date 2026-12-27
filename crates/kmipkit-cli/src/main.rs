@@ -7,6 +7,10 @@ mod args;
 mod commands;
 mod completions;
 mod connection;
+mod dry_run;
+mod each;
+#[allow(dead_code)] // until each group of commands uses it
+mod items;
 mod server;
 
 use std::io::Write;
@@ -35,6 +39,21 @@ pub enum Failure {
     Kmip(kmipkit::Error),
     /// Something else failed, with a hint or none.
     Other(String, Option<String>),
+}
+
+impl Failure {
+    /// Its kind, what it says and its hint: those of an error of `--json`.
+    pub fn said(&self) -> (String, String, Option<String>) {
+        match self {
+            Failure::Usage(message) => ("usage".into(), message.clone(), None),
+            Failure::Other(message, hint) => ("failed".into(), message.clone(), hint.clone()),
+            Failure::Kmip(error) => (
+                error.kind().to_string(),
+                error.to_string(),
+                error.hint().map(|hint| hint.to_string()),
+            ),
+        }
+    }
 }
 
 impl From<kmipkit::Error> for Failure {
@@ -106,15 +125,20 @@ fn run(arguments: Vec<String>) -> u8 {
             return Ok(None);
         };
         json |= matches!(args.value("format"), Some("json" | "cbom"));
-        match args.command.run {
+        let done = match args.command.run {
             Run::Offline(function) => function(&args),
             Run::Settings(function) => function(&args, &Settings::read(&args)?),
             Run::Client(function) => {
                 let (mut client, guard) = Settings::read(&args)?.connect(&args)?;
-                function(&args, &mut client, guard.as_ref())
+                if args.reads_ids() {
+                    each::id(&args, |args| function(args, &mut client, guard.as_ref()))
+                } else {
+                    function(&args, &mut client, guard.as_ref())
+                }
             }
-        }
-        .map(Some)
+        };
+        // In a dry run a command ends where it would have changed something.
+        dry_run::told().map_or(done, Ok).map(Some)
     });
     match result {
         Ok(None) => OK,
@@ -130,16 +154,11 @@ fn run(arguments: Vec<String>) -> u8 {
             done.code
         }
         Err(failure) => {
-            let (code, kind, message, hint) = match failure {
-                Failure::Usage(message) => (USAGE, "usage".to_string(), message, None),
-                Failure::Other(message, hint) => (FAILED, "failed".to_string(), message, hint),
-                Failure::Kmip(error) => (
-                    FAILED,
-                    error.kind().to_string(),
-                    error.to_string(),
-                    error.hint().map(|hint| hint.to_string()),
-                ),
+            let code = match failure {
+                Failure::Usage(_) => USAGE,
+                _ => FAILED,
             };
+            let (kind, message, hint) = failure.said();
             if json {
                 eprintln!(
                     "{}",

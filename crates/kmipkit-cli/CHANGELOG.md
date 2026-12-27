@@ -11,6 +11,17 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `--dry-run` in every command that changes something in the server: it shows the first request that would
+  change it, without its secrets, and does not send it
+  ([docs/cli.md](../../docs/cli.md#trying-it-first---dry-run)).
+- `-` in the place of an identifier: `key show`, `activate`, `revoke`, `destroy` and `rotate` are done for
+  each line of the standard input, over one connection
+  ([docs/cli.md](../../docs/cli.md#identifiers-from-the-standard-input)).
+- `--trace`: each message sent and received, as text without its secrets, on standard error.
+- `kmipkit key --help` lists the commands that begin with `key`.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

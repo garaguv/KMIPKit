@@ -8,7 +8,9 @@ use kmipkit::spec::{CryptographicAlgorithm, Enumeration, RecommendedCurve};
 use kmipkit_agility::{Guard, PUBLIC_SUFFIX};
 use serde_json::json;
 
-use super::{ALGORITHM, GROUP, NAME, OUT, OWNER_ONLY, SHOW, fill, hex, named, owner_file, usage};
+use super::{
+    ALGORITHM, DRY_RUN, GROUP, NAME, OUT, OWNER_ONLY, SHOW, fill, hex, named, owner_file, usage,
+};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::{Done, Failure};
 
@@ -45,7 +47,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "key create",
         "",
-        &[NAME, ALGORITHM, LENGTH, USAGE, GROUP, ACTIVATE, RECIPE],
+        &[
+            NAME, ALGORITHM, LENGTH, USAGE, GROUP, ACTIVATE, RECIPE, DRY_RUN,
+        ],
         "Makes a key on the server: AES 256 by default; RSA, EC, ECDSA, ECDH or DSA make a key pair. With --policy and --recipe, the key the policy's recipe says.",
         "kmipkit key create --name payments --activate",
         Run::Client(create),
@@ -69,7 +73,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "key import",
         "FILE",
-        &[ALGORITHM, NAME, USAGE, ACTIVATE],
+        &[ALGORITHM, NAME, USAGE, ACTIVATE, DRY_RUN],
         "Registers a symmetric key from a file of its raw bytes (AES by default).",
         "kmipkit key import payments.key --name payments-restored",
         Run::Client(import),
@@ -263,15 +267,15 @@ fn export(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
 
 fn byok(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let id = args.operand()?;
-    let needed = |name: &str| {
-        args.value(name)
-            .ok_or_else(|| Failure::Usage(format!("key byok needs --{name}")))
-    };
-    let (name, wrapping_key, out) = (needed("cloud")?, needed("wrapping-key")?, needed("out")?);
+    let (name, wrapping_key, out) = (
+        args.needed("cloud")?,
+        args.needed("wrapping-key")?,
+        args.needed("out")?,
+    );
     let cloud = match name {
         "aws" => Cloud::Aws,
         "azure" => Cloud::Azure {
-            kek_id: needed("kek-id")?,
+            kek_id: args.needed("kek-id")?,
         },
         "google" => Cloud::Google,
         other => {

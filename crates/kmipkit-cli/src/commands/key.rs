@@ -9,7 +9,7 @@ use kmipkit::{Client, Version};
 use kmipkit_agility::Guard;
 use serde_json::{Value, json};
 
-use super::{ALGORITHM, GROUP, NAME, YES, describe, line, named};
+use super::{ALGORITHM, DRY_RUN, GROUP, NAME, YES, describe, line, named};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::server::every_page;
 use crate::{Done, Failure};
@@ -35,7 +35,7 @@ pub const COMMANDS: &[Command] = &[
     ),
     command(
         "key show",
-        "ID",
+        "ID|-",
         &[],
         "The attributes of one key. Never its material.",
         "kmipkit key show 1f0c2a",
@@ -43,32 +43,32 @@ pub const COMMANDS: &[Command] = &[
     ),
     command(
         "key activate",
-        "ID",
-        &[],
+        "ID|-",
+        &[DRY_RUN],
         "Makes a key Active: from then on it can be used.",
         "kmipkit key activate 1f0c2a",
         Run::Client(activate),
     ),
     command(
         "key revoke",
-        "ID",
-        &[REASON, MESSAGE, YES],
+        "ID|-",
+        &[REASON, MESSAGE, YES, DRY_RUN],
         "Revokes a key, saying why: compromise, superseded, cessation, affiliation-changed, privilege-withdrawn or unspecified. In KMIP 3.0, any but a compromise deactivates it. Asks first.",
         "kmipkit key revoke 1f0c2a --reason superseded --yes",
         Run::Client(revoke),
     ),
     command(
         "key destroy",
-        "ID",
-        &[YES],
+        "ID|-",
+        &[YES, DRY_RUN],
         "Destroys a key that is not Active (revoke it first). Asks first.",
         "kmipkit key destroy 1f0c2a --yes",
         Run::Client(destroy),
     ),
     command(
         "key rotate",
-        "ID",
-        &[],
+        "ID|-",
+        &[DRY_RUN],
         "Replaces a key with a new one of the same kind: Re-key, or Re-key Key Pair for the private key of a pair. The old one is kept.",
         "kmipkit key rotate 1f0c2a",
         Run::Client(rotate),
@@ -169,9 +169,7 @@ fn activate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done,
 
 fn revoke(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let id = Identifier::from(args.operand()?);
-    let reason = args.value("reason").ok_or_else(|| {
-        Failure::Usage("key revoke needs --reason (kmipkit key revoke --help)".into())
-    })?;
+    let reason = args.needed("reason")?;
     let full = match reason {
         "compromise" => "Key Compromise",
         "cessation" => "Cessation of Operation",

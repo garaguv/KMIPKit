@@ -6,16 +6,17 @@ use std::collections::BTreeMap;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
+use kmipkit::client::Verdict;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
 use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
-use crate::Failure;
 use crate::args::Args;
 use crate::server::{
     self, Problem, SECRETS, SETTINGS, default_config, expand, read_config, variable,
 };
+use crate::{Failure, dry_run, plain};
 
 impl From<Problem> for Failure {
     fn from(problem: Problem) -> Failure {
@@ -266,8 +267,24 @@ impl Settings {
             return Err(Failure::Usage("password-file needs username".into()));
         }
         let guard = args.value("policy").map(guard).transpose()?;
-        if let Some(guard) = &guard {
-            builder = builder.request_hook(guard.hook());
+        let dry = args.on("dry-run");
+        if guard.is_some() || dry {
+            let policies = guard.as_ref().map(Guard::hook);
+            // The general door shows what it was given, whatever it asks for.
+            let all = args.command.path == "send";
+            builder = builder.request_hook(move |message| {
+                let said = policies
+                    .as_ref()
+                    .map_or(Verdict::Send, |hook| hook(message));
+                if dry {
+                    dry_run::stop(message, said, all)
+                } else {
+                    said
+                }
+            });
+        }
+        if args.on("trace") {
+            builder = builder.trace(|event| eprintln!("{}", plain(&event.to_string())));
         }
         let client = builder.connect().map_err(|error| match error {
             Error::Transport(transport::Error::Setting { setting, reason }) => {

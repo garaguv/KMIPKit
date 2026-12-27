@@ -21,7 +21,7 @@ use kmipkit::{Client, Version};
 use serde_json::{Value, json};
 
 use crate::args::{Args, Command, Flag, flag};
-use crate::{Failure, plain};
+use crate::{Failure, items, plain};
 
 /// The commands of each group, in the order `--help` lists them.
 const GROUPS: &[&[Command]] = &[
@@ -75,19 +75,10 @@ const SHOW: Flag = flag(
 /// `--dry-run`.
 const DRY_RUN: Flag = flag("dry-run", "", "Say what would be done, change nothing.");
 
-/// An enumeration's value by its name, without minding case, spaces or
-/// hyphens: `pre-active` is *Pre-Active*.
+/// The value of an option that is one of an enumeration, by its name without
+/// minding case, spaces or hyphens: `pre-active` is *Pre-Active*.
 pub fn named<T: Enumeration>(what: &str, text: &str) -> Result<T, Failure> {
-    let plain = |text: &str| {
-        text.chars()
-            .filter(char::is_ascii_alphanumeric)
-            .collect::<String>()
-            .to_ascii_lowercase()
-    };
-    T::ENTRIES
-        .iter()
-        .find(|entry| plain(entry.name) == plain(text))
-        .map(|entry| entry.item)
+    items::find(text)
         .ok_or_else(|| Failure::Usage(format!("--{what} {text}: not a value KMIP has")))
 }
 

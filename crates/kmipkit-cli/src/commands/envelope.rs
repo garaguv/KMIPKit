@@ -78,17 +78,9 @@ pub const COMMANDS: &[Command] = &[
 fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let source = args.operand()?;
     let context = args.value("context").unwrap_or_default().as_bytes();
-    let required = |name: &str| {
-        args.value(name).ok_or_else(|| {
-            Failure::Usage(format!(
-                "{} needs --{name} (kmipkit {} --help)",
-                args.command.path, args.command.path
-            ))
-        })
-    };
     match args.command.path {
         "encrypt" => {
-            let (key, out) = (required("key-id")?, required("out")?);
+            let (key, out) = (args.needed("key-id")?, args.needed("out")?);
             let suite = match args.value("suite") {
                 None | Some("1") => 1,
                 Some("2") => 2,
@@ -145,7 +137,7 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
             }
         }
         _ => {
-            let to = required("to")?;
+            let to = args.needed("to")?;
             let out = args.value("out").unwrap_or(source);
             let info = envelope::info_file(source)?;
             Envelope::new(info.key.clone())
@@ -163,14 +155,7 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
 }
 
 fn rewrap_all(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let required = |name: &str| {
-        args.value(name).ok_or_else(|| {
-            Failure::Usage(format!(
-                "rewrap-all needs --{name} (kmipkit rewrap-all --help)"
-            ))
-        })
-    };
-    let (to, from) = (required("to")?, required("from")?);
+    let (to, from) = (args.needed("to")?, args.needed("from")?);
     if args.operands.is_empty() {
         return Err(Failure::Usage(
             "rewrap-all takes PATH...: the sealed files, or folders of them".into(),

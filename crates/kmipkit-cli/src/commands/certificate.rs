@@ -9,7 +9,7 @@ use kmipkit_agility::{
 };
 use serde_json::{Value, json};
 
-use super::number;
+use super::{DRY_RUN, number};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::{Done, FINDINGS, Failure};
 
@@ -47,7 +47,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "certificate renew",
         "ID",
-        &[PUBLIC_KEY, REQUEST, OFFSET],
+        &[PUBLIC_KEY, REQUEST, OFFSET, DRY_RUN],
         "Has the server issue the certificate again, for the same key pair (Re-certify) or for that of --public-key or --request, and gives it the names of the old one, which is kept.",
         "kmipkit certificate renew 5b2e90",
         Run::Client(renew),
