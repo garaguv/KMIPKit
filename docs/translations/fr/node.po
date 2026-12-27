@@ -3807,7 +3807,7 @@ msgstr ""
 
 #: docs/node/envelope.md
 msgid "64 KiB"
-msgstr ""
+msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"

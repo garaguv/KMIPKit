@@ -819,7 +819,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.Retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "Créer une clé, la trouver par son nom, l'activer, en faire la rotation, et la mettre hors service avec `client.Retire` (révoquée seulement si elle est Active, puis détruite)."
 
 #: bindings/go/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip (the ID Placeholder); each request's own outcome."
@@ -1091,7 +1091,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `CRLFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "Par défaut, rien ne regarde si le certificat du serveur a été révoqué. `CRLFile` est un fichier PEM avec les listes de révocation (CRL) des autorités, et active cette vérification :"
 
 #: docs/go/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`StatusTLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -1099,7 +1099,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`CRLPEM` prend les mêmes listes en mémoire, pour un programme qui n'a pas de disque où les garder. Elles ne changent pas tant que le client ou le pool vit ; avec les deux paramètres, les listes de l'un et de l'autre comptent."
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
