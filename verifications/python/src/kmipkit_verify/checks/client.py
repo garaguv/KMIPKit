@@ -537,6 +537,7 @@ def _an_event_each(s: Session) -> None:
     ensure(s, events == expected, f"the events are {events}")
 
 
+# A made-up password: the check looks for it in what is logged. SonarCloud S2068.
 PASSWORD = b"kmipkit-hunter2-hunter2"  # NOSONAR
 
 

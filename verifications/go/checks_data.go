@@ -237,6 +237,7 @@ func blindIndexMoved(s *session) bool {
 
 // ---- Secrets of the configuration --------------------------------------------------
 
+// A made-up password, kept in the server by the check. SonarCloud S2068.
 const configPassword = "contraseña de la base de datos" // NOSONAR
 
 // newSecret is a password in the server, and its name.

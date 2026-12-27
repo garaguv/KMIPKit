@@ -532,6 +532,7 @@ const anEventEach = checked(async (s) => {
   });
 });
 
+// A made-up password: the check looks for it in what is logged. SonarCloud S2068.
 const PASSWORD = 'kmipkit-hunter2-hunter2'; // NOSONAR
 
 const noSecretLogged = checked(async (s) => {

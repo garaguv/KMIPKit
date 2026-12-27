@@ -128,6 +128,7 @@ def _by_name(s: Session) -> None:
     located = need(s.go("Locate", LocateRequest(attributes=Attributes().add_name(name))))
     found = located.unique_identifiers or ()
     ensure(s, len(found) == 1, f"Locate found {len(found)} objects of a name that one has")
+    # There is one: the line above. SonarCloud S6466.
     _is_the_password(s, str(found[0]))  # NOSONAR
 
 

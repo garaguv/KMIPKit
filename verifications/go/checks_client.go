@@ -689,6 +689,7 @@ func (l *logLines) Handle(_ context.Context, line slog.Record) error {
 	return nil
 }
 
+// A made-up password: the check looks for it in what is logged. SonarCloud S2068.
 const loggedPassword = "kmipkit-hunter2-hunter2" // NOSONAR
 
 func logWithoutSecrets(s *session) bool {
