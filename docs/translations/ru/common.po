@@ -6615,7 +6615,7 @@ msgstr "Дополнительные учётные данные любого т
 
 #: docs/csharp/settings.md
 msgid "30 s"
-msgstr "30 с"
+msgstr "30 s"
 
 #: docs/csharp/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on."
