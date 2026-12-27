@@ -18,6 +18,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 - `listener::Connection::encoding`: the encoding of the request that was received, which over
   HTTPS each request chooses.
+- `listener::Incoming::stream`: the connection before its TLS handshake, to read what a balancer
+  sends first (the PROXY protocol). Rust alone has it: the other languages give no socket.
 - `ListenerConfig::hand_over_unreadable`: `receive` gives a request over HTTPS whose JSON or XML
   cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
   with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the

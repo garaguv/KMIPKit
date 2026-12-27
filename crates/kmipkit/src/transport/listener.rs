@@ -800,6 +800,15 @@ impl Incoming {
         self.tcp.peer_addr().ok()
     }
 
+    /// The connection itself, for what comes before the TLS: the header by
+    /// which a balancer tells who connected (the PROXY protocol). Read no
+    /// byte beyond that, or the handshake lacks it. Whoever sets another
+    /// timeout on it puts back the one it had, which is that of the whole
+    /// connection ([`timeout`](ListenerConfig::timeout)).
+    pub fn stream(&self) -> &TcpStream {
+        &self.tcp
+    }
+
     /// Makes the TLS handshake, within the
     /// [`handshake_timeout`](ListenerConfig::handshake_timeout) all told. A
     /// server that is not accepted, or not in time, is

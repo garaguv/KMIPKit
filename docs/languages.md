@@ -198,6 +198,7 @@ language have a type as objects.
 | Reading a *Message Extension* in them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program [(41)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The socket of a connection before its TLS handshake [(42)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Whether a listener was closed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether the options of a listener ask whoever connects for a certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -298,6 +299,7 @@ A note keeps its number when another goes, so some are missing.
 - **(39)** In Rust and Go a client that is lent goes on working after the pool is closed, until it is given back. In C the clients have to be given back before the pool is freed.
 - **(40)** In C, C++, Python, Go and Node.js a zero is one not given: 30 seconds. In Java and C# it is one millisecond. No `delay`, the default, is no wait in every language.
 - **(41)** `Connection::encoding` and `ListenerConfig::hand_over_unreadable`. In the others the answer goes in the encoding of its request all the same, and one that cannot be read is answered `400 Bad Request`.
+- **(42)** `Incoming::stream`, for the header of a balancer (the PROXY protocol). The other languages give no socket of the library.
 
 ## How it is known
 

@@ -1060,6 +1060,36 @@ impl Write for Trickling {
     }
 }
 
+/// What a balancer sends before the TLS is read from the connection, and the
+/// handshake goes on from the next byte.
+#[test]
+fn what_comes_before_the_tls_can_be_read() {
+    let certificates = Certificates::new();
+    let listener = Listener::bind("127.0.0.1:0", &listener_config(&certificates)).unwrap();
+    let mut tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let from = tcp.local_addr().unwrap();
+    let accepting = thread::spawn(move || {
+        let incoming = listener.incoming().unwrap();
+        let mut before = [0; 6];
+        incoming.stream().read_exact(&mut before).unwrap();
+        (before, incoming.handshake().unwrap())
+    });
+    tcp.write_all(b"before").unwrap();
+    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+    tls.set_verify(SslVerifyMode::NONE);
+    let certificate = X509::from_pem(&certificates.client.certificate_pem()).unwrap();
+    tls.set_certificate(&certificate).unwrap();
+    let key = PKey::private_key_from_pem(&certificates.client.key_pem()).unwrap();
+    tls.set_private_key(&key).unwrap();
+    let mut peer = tls.build().connect("localhost", tcp).unwrap();
+    let (before, mut connection) = accepting.join().unwrap();
+    assert_eq!(&before, b"before");
+    assert_eq!(connection.peer_addr().unwrap(), from);
+    let sent = notify_message(false);
+    peer.write_all(&sent).unwrap();
+    assert_eq!(connection.receive().unwrap(), Some(sent));
+}
+
 /// A connection to a listener with `config`, from both ends.
 fn connected(
     certificates: &Certificates,

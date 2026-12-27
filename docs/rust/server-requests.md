@@ -205,7 +205,9 @@ holds that thread for up to the `handshake_timeout`. To keep accepting
 meanwhile, take the connection before its handshake with
 `listener.incoming()`, which also tells where it came from
 (`incoming.peer_addr()`), and make the handshake on the connection's
-thread with `incoming.handshake()`.
+thread with `incoming.handshake()`. Behind a balancer that sends the PROXY
+protocol, read its header from `incoming.stream()` before the handshake, and
+not one byte more: the library does not read it.
 
 ### Stopping
 
