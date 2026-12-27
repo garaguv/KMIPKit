@@ -102,9 +102,11 @@
 | column, row, database | 컬럼, 행, 데이터베이스 |
 | command, command line | 명령, 명령줄 |
 | compromise (the reason of a *Revoke*) | 침해 |
+| configuration (of a program) | 구성 |
 | connection | 연결 |
 | crate | 크레이트 |
 | credential | 자격 증명 |
+| critical (a *Message Extension*) | 필수(critical) |
 | crypto-agility | 암호 민첩성 |
 | cryptography | 암호, 암호 기능 |
 | data key | 데이터 키 |
@@ -189,6 +191,7 @@
 | pool | 풀 |
 | post-quantum | 양자 내성 |
 | preview (a request) | 미리 보기 |
+| a program in production | 운영 중인 프로그램 |
 | private key, public key | 개인 키, 공개 키 |
 | probe | 프로브 |
 | program | 프로그램 |
@@ -242,7 +245,7 @@
 | tag (of KMIP; of Git) | 태그 |
 | template | 템플릿 |
 | tenant | 테넌트 |
-| test, test vector | 테스트, 테스트 벡터 |
+| test, test vector; to try (a server) | 테스트, 테스트 벡터; 시험하다 |
 | thread, thread-safe | 스레드, 스레드 안전 |
 | threat model | 위협 모델 |
 | throwaway certificates | 한 번 쓰고 버리는 인증서 |
@@ -251,7 +254,7 @@
 | to be issued again | 다시 발급되다 |
 | to keep (a record; a key) | 남기다; 보관하다 |
 | token, ticket | 토큰, 티켓 |
-| trace | 트레이스 |
+| trace; to trace, tracing | 트레이스; 추적 |
 | transcript (of the probe) | 교환 기록 |
 | transfer, to move (keys to another server) | 이전 |
 | transport | 전송 방식; 코드의 타입이면 "전송 계층" |
