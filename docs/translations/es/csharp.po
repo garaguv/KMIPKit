@@ -2635,7 +2635,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "`null`: none"
-msgstr ""
+msgstr "`null`: ninguno"
 
 #: docs/csharp/settings.md
 msgid "`Retry` builders and methods:"
@@ -2711,7 +2711,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "`null`: one of `Versions` is agreed on"
-msgstr ""
+msgstr "`null`: se acuerda una de `Versions`"
 
 #: docs/csharp/settings.md
 msgid "The KMIP version to speak, without *Discover Versions*; `Versions` does nothing then. From 1.5.0 on."
@@ -2847,7 +2847,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `Strict` reads only the Profiles' forms."
-msgstr ""
+msgstr "Si una respuesta en JSON o XML puede usar también un nombre que difiere del de KMIP solo en guiones bajos o en mayúsculas y minúsculas, o un número hexadecimal corto; `Strict` solo lee las formas de los Profiles."
 
 #: docs/csharp/settings.md
 msgid "On malformed response attributes: `Fail` or `Keep` (placed in `Response.UnreadAttributes`)."
@@ -3023,7 +3023,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La biblioteca escribe en la *Request Header* lo que le toca saber a ella: la versión, las credenciales, el número de peticiones. Estos campos solo los puede decir el programa, para una conexión (`ClientOptions.HeaderFields`), para una llamada (`Call.HeaderFields`) o para un lote (`Batch.WithHeaderFields`); campo a campo, vale el nivel más cercano que lo diga. Desde la 1.4.0."
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
@@ -3031,7 +3031,7 @@ msgstr "*Maximum Response Size*: cuántos bytes de TTLV puede recibir el program
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, o `TimeStamp.At` con `TimeStampAt`."
 
 #: docs/csharp/settings.md
 msgid "`ListenerOptions` constructor takes the bind address (`\"0.0.0.0:5696\"` or `\"127.0.0.1:0\"`):"
@@ -3095,7 +3095,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "El TLS más antiguo que se acepta de quien se conecta. Con `TlsVersion.Tls1_3`, a quien solo ofrece TLS 1.2 le falla la negociación (`ErrorKind.Tls` en `Accept`). Desde la 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -3171,7 +3171,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
-msgstr ""
+msgstr "Qué muestra `ToString()`"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"
@@ -3535,7 +3535,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `GetAsync` waits for one, as long as `WithPoolWait` says."
-msgstr ""
+msgstr "**Es una conexión menos para los demás** hasta que se cierra. Si están todas en uso, `GetAsync` espera una, durante el tiempo que diga `WithPoolWait`."
 
 #: docs/csharp/concurrency.md
 msgid "**A token that is cancelled** ends the waiting and never loses a connection: if the client was already on its way, the task gives it, to be disposed of as any other. `Task.WaitAsync` does not cancel: a client that arrives later goes back when the garbage collector finds it."
@@ -4923,7 +4923,7 @@ msgstr "El algoritmo fija los tamaños, así que la petición no lleva longitud 
 
 #: docs/csharp/post-quantum.md
 msgid "[`PostQuantumExample.cs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.cs`](1) hace todo esto, hasta un mensaje que un lado cifra y el otro descifra. Cómo se ejecuta, y sus variables, están en el [README de los ejemplos](2)."
 
 #: docs/csharp/jwt.md
 msgid "Signing JSON Web Tokens in C#"
@@ -5159,7 +5159,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`Transfer.Run` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer.Run` recibe un cliente de cada servidor, un nombre para el origen que eliges tú y conservas, el fichero del diario y las opciones, y da un informe:"
 
 #: docs/csharp/transfer.md
 msgid "`null`: all the client can see"
