@@ -831,7 +831,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "Le fichier a besoin de la liste de **chaque** autorité de la chaîne, racine comprise. Avec un certificat révoqué, la connexion ne se fait pas (`TlsError`), pas plus qu'avec un certificat dont l'autorité n'y a pas de liste, ou en a une périmée ou signée par quelqu'un d'autre. Tous les fichiers de TLS sont alors lus pour chaque connexion qui s'ouvre : une nouvelle liste ne demande donc aucun redémarrage ; une connexion déjà ouverte n'est pas vérifiée de nouveau. La bibliothèque ne télécharge jamais de liste, et avec `insecureSkipVerification` rien n'est vérifié : [comment entretenir le fichier](1). À partir de la 1.5.0."
 
 #: docs/node/connecting.md
 msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1539,7 +1539,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`client.sendOperation` prend le numéro d'une opération de KMIP, à partir de la 1.5.0, et les champs de son *Request Payload* tels que vous les écrivez : pour un champ que sa propre requête n'a pas. La charge utile de la réponse revient sous forme d'item, sans avoir été lue :"
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
@@ -2639,7 +2639,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "Ce qu'un fournisseur permet à un client de dire d'une requête en plus de sa charge utile ([vendors.md](1)). Un lot les refuse : `batch.messageExtensions` les donne à une seule requête. À partir de la 1.5.0."
 
 #: docs/node/settings.md
 msgid "the fields of [`Settings`](1)"
@@ -3215,7 +3215,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
-msgstr ""
+msgstr "120 secondes, ou `timeoutMs` s'il est plus long ; aucun si celui-ci est désactivé"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole message may take, so that who sends a byte now and then cannot hold a connection"
@@ -3507,7 +3507,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Les extensions de la réponse qui ne sont pas critiques arrivent dans `messageExtensions` de la réponse, pour que le programme les regarde. La bibliothèque n'en connaît aucune : une réponse qui en a une critique est donc une erreur, comme le dit KMIP. Dans un lot, `Batch.messageExtensions` les donne à une seule requête. `sendRaw` et `sendOperation` les envoient et ne donnent que la charge utile de la réponse. À partir de la 1.5.0."
 
 #: docs/node/vendors.md
 msgid "A vendor's field is kept in a payload and among attributes, not inside another structure of KMIP ([vendors.md](1))."
