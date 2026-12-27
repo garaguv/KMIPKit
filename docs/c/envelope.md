@@ -53,7 +53,7 @@ shared: its settings must not change while another thread uses it.
 
 | Status | When |
 |---|---|
-| `KMIP_STATUS_INTEGRITY` | The data was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. |
+| `KMIP_STATUS_INTEGRITY` | The data was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. |
 | `KMIP_STATUS_CONFIGURATION` | The data was sealed with a KMS key the envelope does not accept: it fails before anything is sent. Also a segment size out of its bounds, and a file or a stream that cannot be read or written. |
 | Any other | From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook ([every status](errors.md#every-status)). |
 

@@ -164,9 +164,9 @@ its first word. A product the library has no tables for is an error of the
 kind `StatusInvalidArgument` when the client is made.
 
 `client.AddVendor(vendor)` tells a client that is already connected. From
-then on it checks requests against that product's version and writes and
-reads the product's names in JSON and XML, as a vendor of
-`Options.Vendors` does from the start.
+then on it checks requests against that product's version, reads the
+product's names in JSON and XML, and writes them with `ExtensionNamesByName`, as
+with a vendor of `Options.Vendors` from the start.
 
 ## Receiving
 
@@ -244,7 +244,7 @@ func toAcme(options kmipkit.Options) (*kmipkit.Client, error) {
 The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
 nothing. One that is not in the format, or that says something else than the
-tables the library has of that product, is refused with the line and the key:
+tables the library has of that product, is refused with the reason, and the line of what is not in the format:
 an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
 1.5.0 on. To have the constants of the product in the library, for everybody:

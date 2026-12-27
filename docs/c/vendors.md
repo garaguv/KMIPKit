@@ -278,8 +278,9 @@ options.vendors.count = 1;
 connected. With a version, a request that uses something of that vendor
 which the version does not have fails with `KMIP_STATUS_INVALID_REQUEST`,
 before anything is sent. It also gives the names the product uses in
-JSON and XML: from then on every exchange writes and reads them so, as a
-vendor of `kmip_options` does from the start ([below](#json-and-xml)).
+JSON and XML: from then on every exchange reads them, and writes them with
+`extension_names` by name, as with a vendor of `kmip_options` from the start
+([below](#json-and-xml)).
 
 ## JSON and XML
 
@@ -414,7 +415,7 @@ printf("%06X %08X\n", rack, tokenize);
 The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
 nothing. One that is not in the format, or that says something else than the
-tables the library has of that product, is refused with the line and the key:
+tables the library has of that product, is refused with the reason, and the line of what is not in the format:
 `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
 1.5.0 on. To have the constants of the product in the library, for everybody:

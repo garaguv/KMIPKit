@@ -170,7 +170,7 @@ await client.sendOperation(tokenize, [Item.integer(rack, 7)]);
 The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
 nothing. One that is not in the format, or that says something else than the
-tables the library has of that product, is refused with the line and the key:
+tables the library has of that product, is refused with the reason, and the line of what is not in the format:
 `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
 1.5.0 on. To have the constants of the product in the library, for everybody:

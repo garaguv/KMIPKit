@@ -39,9 +39,9 @@ CertifyRequest request = new CertifyRequest()
     .attributes(new Attributes().addItem(subject));
 ```
 
-The names of the constants say whose they are: a tag is `TAG_...`, and a
-value starts with the name of the standard enumeration it extends
-(`CRYPTOGRAPHIC_ALGORITHM_...`, `KEY_FORMAT_TYPE_...`).
+The constants are inside the class of the product by their kind: a tag is in
+`Cosmian.Tag`, and a value in the class of the standard enumeration it extends
+(`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`).
 [`Certificate.java`](../../bindings/java/examples/Certificate.java) is a
 whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30.0"`).
 
@@ -202,7 +202,7 @@ static Client toAcme(ClientOptions options) {
 The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
 nothing. One that is not in the format, or that says something else than the
-tables the library has of that product, is refused with the line and the key:
+tables the library has of that product, is refused with the reason, and the line of what is not in the format:
 a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
 1.5.0 on. To have the constants of the product in the library, for everybody:

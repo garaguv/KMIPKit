@@ -189,8 +189,8 @@ changes what a request means. It is what:
   being older.
 
 `client.add_vendor(...)` does all of this from the call on, for every
-exchange: the product's names in JSON and XML are written and read as a
-vendor of `Options(vendors=[...])` has them from the start.
+exchange: the product's names in JSON and XML are read, and written with
+`ExtensionNames.BY_NAME`, as with a vendor of `Options(vendors=[...])` from the start.
 
 `vendor_products()` lists the products the library has tables of, and
 `vendor_product("cosmian")` gives the full name. `vendor_tag(product,
@@ -230,7 +230,7 @@ with Client(options) as client:
 The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
 nothing. One that is not in the format, or that says something else than the
-tables the library has of that product, is refused with the line and the key:
+tables the library has of that product, is refused with the reason, and the line of what is not in the format:
 `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
 1.5.0 on. To have the constants of the product in the library, for everybody:
