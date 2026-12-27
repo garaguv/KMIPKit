@@ -48,7 +48,7 @@ pub const SUITES: &[Suite] = &[
             ("operations", "Each operation of KMIP."),
             (
                 "messages",
-                "Batches, the Asynchronous Indicator and the fields of a header.",
+                "Batches, the Asynchronous Indicator, the fields of a header and Message Extensions.",
             ),
             ("connection", "The versions of TLS, and IPv6."),
             (
@@ -223,7 +223,7 @@ pub const SUITES: &[Suite] = &[
         parts: &[
             (
                 "cosmian",
-                "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.",
+                "Cosmian KMS: its algorithms, its attributes, its ways of wrapping a key and its own structures.",
             ),
             (
                 "cases",
@@ -422,6 +422,7 @@ pub const TABLES: &[Table] = &[
             "Asynchronous Indicator: Mandatory",
             "Maximum Response Size",
             "Client Correlation Value",
+            "Message Extension",
         ],
     },
     Table {
@@ -1213,7 +1214,10 @@ pub const TABLES: &[Table] = &[
         heading: "What it adds",
         rows: &[
             "Certify: the subject in its Certificate Attributes",
+            "Vendor Attribute: requested_validity_days",
+            "Vendor Attribute: x509-extension",
             "Import: a PKCS#12 with its password in the link",
+            "Vendor Attribute: tag",
             "Opaque Data Type: Vendor",
             "Recommended Curve: Curve Ed25519 and Curve Ed448",
             "AES-GCM-SIV",

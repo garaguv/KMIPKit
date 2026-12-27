@@ -30,9 +30,13 @@ What this says about the library, and what it does not:
   [Utimaco ESKM](utimaco-eskm-8.54.9.md).
 - The names of its vendor attributes, read in its sources, are in
   [vendors.md](../vendors.md#the-vendor-attributes-of-cosmian-kms). Three were
-  exchanged with 5.31.0 on 2026-12-27, from Python: `tag`, set, read and located
-  by; and `requested_validity_days` and `x509-extension`, in the certificate that
-  *Certify* made. Without the first of these two a certificate lasted 365 days.
+  exchanged with 5.31.0 on 2026-12-27, from the eight languages: `tag`, set, read,
+  located by and deleted; and `requested_validity_days` and `x509-extension`, in the
+  certificate that *Certify* made. Without the first of these two a certificate
+  lasted 365 days. They are rows of the suite `vendor`.
+- The same day, 5.31.0 did a *Query* with a *Message Extension* that it does not
+  know and is not critical, and refused one that is critical with *Unknown Message
+  Extension*, as KMIP says.
 - It is one server, one version, one configuration. Another server is
   another report.
 

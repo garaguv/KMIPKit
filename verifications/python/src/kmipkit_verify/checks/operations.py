@@ -18,7 +18,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.x509.oid import NameOID
-from kmipkit import Attributes, Client, Id, Item, KmipError, mask_describe, tag_name, vendor_tag
+from kmipkit import Attributes, Client, Id, Item, KmipError, mask_describe, tag_name
 from kmipkit.constants import (
     AdjustmentType,
     AlternativeNameType,
@@ -105,6 +105,7 @@ from kmipkit.operations import (
     SignRequest,
     ValidateRequest,
 )
+from kmipkit.vendors import Cosmian
 
 from .. import kit, local, settings
 from ..catalogue import Area
@@ -2119,47 +2120,12 @@ def add_subject_attributes(attributes: Attributes, common_name: str) -> None:
     attributes.add_text(Tag.CERTIFICATE_SUBJECT_C, "ES")
 
 
-def cosmian_subject(common_name: str) -> Item | None:
-    """The same subject inside the structure Cosmian KMS reads: Certificate
-    Attributes, with the first extension tag after the reserved one. None if
-    the library does not know the tag."""
-    # Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-    # tag for the structure, the second of the extension range.
-    tag = vendor_tag("Cosmian KMS", "CertificateAttributes")
-    if tag == 0:
-        return None
-    subject = Item.structure(
-        tag,
-        Item.text(Tag.CERTIFICATE_SUBJECT_CN, common_name),
-        Item.text(Tag.CERTIFICATE_SUBJECT_O, "KMIPKit interoperability"),
-        Item.text(Tag.CERTIFICATE_SUBJECT_OU, ""),
-        Item.text(Tag.CERTIFICATE_SUBJECT_EMAIL, ""),
-        Item.text(Tag.CERTIFICATE_SUBJECT_C, "ES"),
-    )
-    empty = (
-        Tag.CERTIFICATE_SUBJECT_ST,
-        Tag.CERTIFICATE_SUBJECT_L,
-        Tag.CERTIFICATE_SUBJECT_UID,
-        Tag.CERTIFICATE_SUBJECT_SERIAL_NUMBER,
-        Tag.CERTIFICATE_SUBJECT_TITLE,
-        Tag.CERTIFICATE_SUBJECT_DC,
-        Tag.CERTIFICATE_SUBJECT_DN_QUALIFIER,
-        Tag.CERTIFICATE_ISSUER_CN,
-        Tag.CERTIFICATE_ISSUER_O,
-        Tag.CERTIFICATE_ISSUER_OU,
-        Tag.CERTIFICATE_ISSUER_EMAIL,
-        Tag.CERTIFICATE_ISSUER_C,
-        Tag.CERTIFICATE_ISSUER_ST,
-        Tag.CERTIFICATE_ISSUER_L,
-        Tag.CERTIFICATE_ISSUER_UID,
-        Tag.CERTIFICATE_ISSUER_SERIAL_NUMBER,
-        Tag.CERTIFICATE_ISSUER_TITLE,
-        Tag.CERTIFICATE_ISSUER_DC,
-        Tag.CERTIFICATE_ISSUER_DN_QUALIFIER,
-    )
-    for one in empty:
-        subject.add(Item.text(one, ""))
-    return subject
+def cosmian_subject(common_name: str) -> Item:
+    """The same subject inside the structure Cosmian KMS reads, Certificate
+    Attributes."""
+    return Cosmian.CertificateAttributes(
+        subject_cn=common_name, subject_o="KMIPKit interoperability", subject_c="ES"
+    ).to_item()
 
 
 def certifying_pair(s: Session) -> tuple[str, str] | None:
@@ -2236,11 +2202,7 @@ def certified_with(s: Session, common_name: str, of_cosmian: bool) -> tuple[str,
     private_id, public_id = pair
     attributes = Attributes().add_enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509)
     if of_cosmian:
-        subject = cosmian_subject(common_name)
-        if subject is None:
-            s.fail_wrong("the library has no tag for Cosmian's Certificate Attributes")
-            return None
-        attributes.add_item(subject)
+        attributes.add_item(cosmian_subject(common_name))
     else:
         add_subject_attributes(attributes, common_name)
     certificate = certify(s, "Certify", public_id, 0, None, attributes)
@@ -2361,6 +2323,43 @@ def certify_cosmian_subject(s: Session, argument: Any) -> bool:
         expect_certificate_of(s, certificate, common_name, public_id)
         and expect_link(s, certificate, LinkType.PUBLIC_KEY_LINK, public_id)
         and expect_link(s, public_id, LinkType.CERTIFICATE_LINK, certificate)
+    )
+
+
+def certified_by_vendor(
+    s: Session, name: tuple[str, str], value: int | bytes
+) -> x509.Certificate | None:
+    """The certificate that Certify of a new public key makes with one of
+    Cosmian's vendor attributes."""
+    pair = certifying_pair(s)
+    if pair is None:
+        return None
+    attributes = (
+        Attributes()
+        .add_enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509)
+        .add_item(cosmian_subject(s.new_name()))
+        .add_vendor_attribute(name, value)
+    )
+    certificate = certify(s, "Certify", pair[1], 0, None, attributes)
+    return None if certificate is None else get_certificate(s, certificate)
+
+
+def certify_for_days(s: Session, argument: Any) -> bool:
+    made = certified_by_vendor(s, Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 7)
+    if made is None:
+        return False
+    days = (made.not_valid_after_utc - made.not_valid_before_utc).days
+    return s.ensure(days == 7, f"the certificate lasts {days} days")
+
+
+def certify_with_extension(s: Session, argument: Any) -> bool:
+    asked = b"[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n"
+    # Basic Constraints in DER: critical, an authority, with a path length of 0.
+    wanted = bytes.fromhex("30120603551D130101FF040830060101FF020100")
+    made = certified_by_vendor(s, Cosmian.Attribute.X509_EXTENSION, asked)
+    return made is not None and s.ensure(
+        wanted in made.public_bytes(serialization.Encoding.DER),
+        "the certificate does not have the Basic Constraints asked for",
     )
 
 
@@ -2622,6 +2621,23 @@ def certificates(s: Session) -> None:
         "Cosmian's extension tag); Get of the certificate and of the public key; compare "
         "the subject and the key",
         certify_cosmian_subject,
+    )
+    s.check(
+        Area.VENDOR_COSMIAN,
+        "Vendor Attribute: requested_validity_days",
+        "7 days",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get "
+        "of the certificate, which must last 7 days",
+        certify_for_days,
+    )
+    s.check(
+        Area.VENDOR_COSMIAN,
+        "Vendor Attribute: x509-extension",
+        "Basic Constraints",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with "
+        "a Basic Constraints that is critical and has a path length of 0); Get of "
+        "the certificate, which must have it",
+        certify_with_extension,
     )
     s.check(
         OP,

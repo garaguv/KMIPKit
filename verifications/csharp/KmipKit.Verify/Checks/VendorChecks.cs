@@ -1,5 +1,7 @@
 #nullable enable
 
+using System;
+using System.Collections.Generic;
 using KmipKit;
 using KmipKit.Spec;
 using KmipKit.Vendors;
@@ -15,6 +17,14 @@ internal static class VendorChecks
 {
     public static void Run(Session s)
     {
+        s.Check(Area.VendorCosmian, "Vendor Attribute: tag", "set, read and located by",
+            "Create (AES-256); Add Attribute (the Vendor Attribute); Get Attributes, by its name; "
+                + "Locate, by its value, which must find the key and nothing else",
+            TagSet);
+        s.Check(Area.VendorCosmian, "Vendor Attribute: tag", "deleted",
+            "Create (AES-256); Add Attribute (the Vendor Attribute); Delete Attribute, by its name; "
+                + "Get Attributes, by its name, and Locate, by its value, which must find nothing",
+            TagDeleted);
         s.Check(Area.VendorCosmian, "Opaque Data Type: Vendor", "100 bytes",
             "Register (Opaque Object, Opaque Data Type 0x80123456); Get",
             x => Objects.OpaqueRegisterAndGet(x, Cosmian.OpaqueDataType.Vendor));
@@ -33,6 +43,48 @@ internal static class VendorChecks
         {
             s.NotRun(Area.VendorCases, row, "every case", "the requests of the cases", "only the program in Rust");
         }
+    }
+
+    // Its value is a JSON array of texts.
+    private static string Json(string tag) => $"[\"{tag}\"]";
+
+    /// <summary>A new key with a tag that no other object has.</summary>
+    private static (string Id, string Tag) Tagged(Session s)
+    {
+        string tag = s.Name();
+        string id = Kit.CreateAes(s, 256, Kit.CipherUsage);
+        Envelopes.Step(s, "Add Attribute", c =>
+            c.AddAttribute(id, Item.VendorAttribute(Cosmian.Attribute.Tag, Json(tag))).Send());
+        return (id, tag);
+    }
+
+    /// <summary>The tag of an object as the server gives it; empty if it has none.</summary>
+    private static string TagOf(Session s, string id) =>
+        Envelopes.Step(s, "Get Attributes", c => c.GetAttributes(id).WithAttribute(Cosmian.Attribute.Tag).Send())
+            .Attributes?.VendorAttribute(Cosmian.Attribute.Tag)?.TextValue ?? string.Empty;
+
+    private static IReadOnlyList<Id> WithTheTag(Session s, string tag) =>
+        Operations.Locate(s, new KmipKit.Attributes().AddVendorAttribute(Cosmian.Attribute.Tag, Json(tag)));
+
+    private static void TagSet(Session s)
+    {
+        (string id, string tag) = Tagged(s);
+        string read = TagOf(s, id);
+        Session.Ensure(read.Contains(tag, StringComparison.Ordinal),
+            () => $"Get Attributes returned {read}, without the tag {tag}");
+        IReadOnlyList<Id> found = WithTheTag(s, tag);
+        Session.Ensure(found.Count == 1 && found[0].Text == id,
+            () => $"Locate by the tag found {found.Count} objects, and not the key alone");
+    }
+
+    private static void TagDeleted(Session s)
+    {
+        (string id, string tag) = Tagged(s);
+        Envelopes.Step(s, "Delete Attribute", c => c.DeleteAttribute(id, Cosmian.Attribute.Tag).Send());
+        string read = TagOf(s, id);
+        Session.Ensure(!read.Contains(tag, StringComparison.Ordinal),
+            () => $"Get Attributes returned {read} after Delete Attribute");
+        Session.Ensure(WithTheTag(s, tag).Count == 0, "Locate by the tag finds the key after Delete Attribute");
     }
 
     private static void CurveOf(Session s, uint algorithm, int bits, uint curve)

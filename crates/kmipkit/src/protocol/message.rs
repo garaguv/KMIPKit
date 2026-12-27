@@ -178,7 +178,7 @@ pub struct MessageExtension {
     /// *Vendor Identification*.
     pub vendor_identification: String,
     /// *Criticality Indicator*: if true, a receiver that does not understand
-    /// the extension must reject the batch item.
+    /// the extension must reject the whole message.
     pub criticality_indicator: bool,
     /// The fields of the *Vendor Extension* structure.
     pub vendor_extension: Vec<Ttlv>,

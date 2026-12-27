@@ -4905,7 +4905,7 @@ type MessageExtension struct {
 	VendorIdentification string
 
 	// *Criticality Indicator*: if true, a receiver that does not understand
-	// the extension must reject the batch item.
+	// the extension must reject the whole message.
 	CriticalityIndicator bool
 
 	// The fields of the *Vendor Extension* structure.

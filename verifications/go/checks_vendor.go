@@ -7,11 +7,21 @@ package main
 // The cases in files (docs/vendor-cases.md) are only of the program in Rust.
 
 import (
+	"strings"
+
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 func checksVendor(s *session) {
+	s.check(areaVendorCosmian, "Vendor Attribute: tag", "set, read and located by",
+		"Create (AES-256); Add Attribute (the Vendor Attribute); Get Attributes, by its name; "+
+			"Locate, by its value, which must find the key and nothing else",
+		vendorTagSet)
+	s.check(areaVendorCosmian, "Vendor Attribute: tag", "deleted",
+		"Create (AES-256); Add Attribute (the Vendor Attribute); Delete Attribute, by its name; "+
+			"Get Attributes, by its name, and Locate, by its value, which must find nothing",
+		vendorTagDeleted)
 	s.check(areaVendorCosmian, "Opaque Data Type: Vendor", "100 bytes",
 		"Register (Opaque Object, Opaque Data Type 0x80123456); Get", vendorOpaque)
 	for _, curve := range []vendorCurve{
@@ -26,6 +36,67 @@ func checksVendor(s *session) {
 	for _, row := range []string{"Those of the product", "Those of --vendor-cases"} {
 		s.notRun(areaVendorCases, row, "every case", "the requests of the cases", "only the program in Rust")
 	}
+}
+
+// jsonTag is the value of Cosmian's tag: a JSON array of texts.
+func jsonTag(tag string) string { return `["` + tag + `"]` }
+
+// tagged is a new key with a tag that no other object has, and the tag.
+func (s *session) tagged() (id, tag string, ok bool) {
+	tag = s.newName()
+	id, ok = s.createAES(256, cipherUsage)
+	if !ok {
+		return id, tag, false
+	}
+	attribute, err := kmipkit.VendorAttributeItem(cosmian.AttributeTag, jsonTag(tag))
+	if err != nil {
+		return id, tag, s.failStep("Add Attribute", err)
+	}
+	return id, tag, s.addAttribute(id, attribute)
+}
+
+// tagOf is the tag of an object as the server gives it; empty if it has none.
+func (s *session) tagOf(id string) (string, bool) {
+	answer := &kmipkit.GetAttributesResponse{}
+	if !s.send("Get Attributes", kmipkit.NewGetAttributesRequest(kmipkit.TextID(id),
+		kmipkit.WithAttributeReference(cosmian.AttributeTag)), answer) {
+		return "", false
+	}
+	value, _ := answer.Attributes.VendorAttribute(cosmian.AttributeTag).AsText()
+	return value, true
+}
+
+func (s *session) withTheTag(tag string) ([]kmipkit.ID, bool) {
+	found, ok := s.locate(kmipkit.NewAttributes().AddVendorAttribute(cosmian.AttributeTag, jsonTag(tag)), nil, nil)
+	return found.UniqueIdentifiers, ok
+}
+
+func vendorTagSet(s *session) bool {
+	id, tag, ok := s.tagged()
+	if !ok {
+		return false
+	}
+	read, ok := s.tagOf(id)
+	if !ok || !s.ensure(strings.Contains(read, tag), "Get Attributes returned %s, without the tag %s", read, tag) {
+		return false
+	}
+	found, ok := s.withTheTag(tag)
+	return ok && s.ensure(len(found) == 1 && found[0].Text == id,
+		"Locate by the tag found %d objects, and not the key alone", len(found))
+}
+
+func vendorTagDeleted(s *session) bool {
+	id, tag, ok := s.tagged()
+	if !ok || !s.send("Delete Attribute", kmipkit.NewDeleteAttributeRequest(kmipkit.TextID(id), cosmian.AttributeTag),
+		&kmipkit.DeleteAttributeResponse{}) {
+		return false
+	}
+	read, ok := s.tagOf(id)
+	if !ok || !s.ensure(!strings.Contains(read, tag), "Get Attributes returned %s after Delete Attribute", read) {
+		return false
+	}
+	found, ok := s.withTheTag(tag)
+	return ok && s.ensure(len(found) == 0, "Locate by the tag finds the key after Delete Attribute")
 }
 
 func vendorOpaque(s *session) bool {

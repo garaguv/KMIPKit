@@ -2113,49 +2113,15 @@ static void add_subject_attributes(kmip_attributes *attributes, const char *comm
     kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_C, "ES");
 }
 
-/* The same subject inside the structure Cosmian KMS reads: Certificate
- * Attributes, with the first extension tag after the reserved one. Nobody
- * owns the item; NULL if the library does not know the tag. */
+/* The same subject inside the structure Cosmian KMS reads, Certificate
+ * Attributes. Nobody owns the item. */
 static kmip_item *cosmian_subject(const char *common_name)
 {
-    /* Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-     * tag for the structure, the second of the extension range. */
-    kmip_item *subject =
-        kmip_item_structure(kmip_vendor_tag("Cosmian KMS", "CertificateAttributes"));
-    if (subject == NULL) {
-        return NULL;
-    }
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_CN, common_name));
-    kmip_item_add(subject,
-                  kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_O, "KMIPKit interoperability"));
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_OU, ""));
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_EMAIL, ""));
-    kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_C, "ES"));
-    static const uint32_t empty[] = {
-        KMIP_TAG_CERTIFICATE_SUBJECT_ST,
-        KMIP_TAG_CERTIFICATE_SUBJECT_L,
-        KMIP_TAG_CERTIFICATE_SUBJECT_UID,
-        KMIP_TAG_CERTIFICATE_SUBJECT_SERIAL_NUMBER,
-        KMIP_TAG_CERTIFICATE_SUBJECT_TITLE,
-        KMIP_TAG_CERTIFICATE_SUBJECT_DC,
-        KMIP_TAG_CERTIFICATE_SUBJECT_DN_QUALIFIER,
-        KMIP_TAG_CERTIFICATE_ISSUER_CN,
-        KMIP_TAG_CERTIFICATE_ISSUER_O,
-        KMIP_TAG_CERTIFICATE_ISSUER_OU,
-        KMIP_TAG_CERTIFICATE_ISSUER_EMAIL,
-        KMIP_TAG_CERTIFICATE_ISSUER_C,
-        KMIP_TAG_CERTIFICATE_ISSUER_ST,
-        KMIP_TAG_CERTIFICATE_ISSUER_L,
-        KMIP_TAG_CERTIFICATE_ISSUER_UID,
-        KMIP_TAG_CERTIFICATE_ISSUER_SERIAL_NUMBER,
-        KMIP_TAG_CERTIFICATE_ISSUER_TITLE,
-        KMIP_TAG_CERTIFICATE_ISSUER_DC,
-        KMIP_TAG_CERTIFICATE_ISSUER_DN_QUALIFIER,
-    };
-    for (size_t i = 0; i < sizeof empty / sizeof empty[0]; i++) {
-        kmip_item_add(subject, kmip_item_text(empty[i], ""));
-    }
-    return subject;
+    kmip_cosmian_certificate_attributes fields = KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT;
+    fields.subject_cn = common_name;
+    fields.subject_o = "KMIPKit interoperability";
+    fields.subject_c = "ES";
+    return kmip_item_cosmian_certificate_attributes(&fields);
 }
 
 /* An RSA-2048 pair that can sign certificates, both keys Active. */
@@ -2222,11 +2188,7 @@ static bool certified_with(session *s, bool cosmian, const char *common_name,
     kmip_attributes_add_enumeration(attributes, KMIP_TAG_CERTIFICATE_TYPE,
                                     KMIP_CERTIFICATE_TYPE_X_509);
     if (cosmian) {
-        kmip_item *subject = cosmian_subject(common_name);
-        if (subject == NULL) {
-            return fail_wrong(s, "the library has no tag for Cosmian's Certificate Attributes");
-        }
-        kmip_attributes_add_item(attributes, subject);
+        kmip_attributes_add_item(attributes, cosmian_subject(common_name));
     } else {
         add_subject_attributes(attributes, common_name);
     }
@@ -2362,6 +2324,62 @@ static bool certify_cosmian_subject(session *s, const void *argument)
     return expect_certificate_of(s, certificate, common_name, public_id) &&
            expect_link(s, certificate, KMIP_LINK_TYPE_PUBLIC_KEY_LINK, public_id) &&
            expect_link(s, public_id, KMIP_LINK_TYPE_CERTIFICATE_LINK, certificate);
+}
+
+/* The certificate that Certify of a new public key makes with one of Cosmian's
+ * vendor attributes, `value`, which is taken. */
+static bool certified_by_vendor(session *s, const char *name, kmip_item *value,
+                                stored_certificate *made)
+{
+    kmip_item *attribute =
+        kmip_item_vendor_attribute(KMIP_COSMIAN_VENDOR_IDENTIFICATION, name, value);
+    kmip_attributes *attributes = keep_attributes(s);
+    kmip_attributes_add_item(attributes, attribute);
+    const char *private_id = NULL, *public_id = NULL, *certificate = NULL;
+    if (!ensure(s, attribute != NULL, "the library did not make the Vendor Attribute") ||
+        !certifying_pair(s, &private_id, &public_id)) {
+        return false;
+    }
+    kmip_attributes_add_enumeration(attributes, KMIP_TAG_CERTIFICATE_TYPE,
+                                    KMIP_CERTIFICATE_TYPE_X_509);
+    kmip_attributes_add_item(attributes, cosmian_subject(new_name(s)));
+    return certify(s, "Certify", public_id, 0, (kmip_bytes){NULL, 0}, attributes, &certificate) &&
+           get_certificate(s, certificate, made);
+}
+
+static bool certify_for_days(session *s, const void *argument)
+{
+    (void)argument;
+    stored_certificate made;
+    if (!certified_by_vendor(s, KMIP_COSMIAN_ATTRIBUTE_REQUESTED_VALIDITY_DAYS,
+                             kmip_item_integer(KMIP_TAG_ATTRIBUTE_VALUE, 7), &made)) {
+        return false;
+    }
+    int days = 0, seconds = 0;
+    return local_ok(s, ASN1_TIME_diff(&days, &seconds, X509_get0_notBefore(made.parsed),
+                                      X509_get0_notAfter(made.parsed)) == 1) &&
+           ensure(s, days == 7, "the certificate lasts %d days", days);
+}
+
+static bool certify_with_extension(session *s, const void *argument)
+{
+    (void)argument;
+    static const char ASKED[] = "[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n";
+    /* Basic Constraints in DER: critical, an authority, with a path length of 0. */
+    static const uint8_t WANTED[] = {0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF,
+                                     0x04, 0x08, 0x30, 0x06, 0x01, 0x01, 0xFF, 0x02, 0x01, 0x00};
+    stored_certificate made;
+    if (!certified_by_vendor(s, KMIP_COSMIAN_ATTRIBUTE_X509_EXTENSION,
+                             kmip_item_bytes(KMIP_TAG_ATTRIBUTE_VALUE, (const uint8_t *)ASKED,
+                                             sizeof ASKED - 1),
+                             &made)) {
+        return false;
+    }
+    bool has = false;
+    for (size_t i = 0; !has && i + sizeof WANTED <= made.der.len; i++) {
+        has = memcmp(made.der.data + i, WANTED, sizeof WANTED) == 0;
+    }
+    return ensure(s, has, "the certificate does not have the Basic Constraints asked for");
 }
 
 static bool certify_request(session *s, const void *argument)
@@ -2619,6 +2637,15 @@ static void certificates(session *s)
           "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
           "subject and the key",
           certify_cosmian_subject, NULL);
+    check(s, AREA_VENDOR_COSMIAN, "Vendor Attribute: requested_validity_days", "7 days",
+          "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of "
+          "the certificate, which must last 7 days",
+          certify_for_days, NULL);
+    check(s, AREA_VENDOR_COSMIAN, "Vendor Attribute: x509-extension", "Basic Constraints",
+          "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a "
+          "Basic Constraints that is critical and has a path length of 0); Get of the "
+          "certificate, which must have it",
+          certify_with_extension, NULL);
     check(s, OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
           "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "
           "Request Value; Link to the issuer's private key); Get; the subject and the public "

@@ -10,6 +10,102 @@
 
 #include "checks.h"
 
+/* The tag of Cosmian KMS with this value: a JSON array of texts. */
+static kmip_item *tag_attribute(session *s, const char *tag)
+{
+    return keep_item(s, kmip_item_vendor_attribute(
+                            KMIP_COSMIAN_VENDOR_IDENTIFICATION, KMIP_COSMIAN_ATTRIBUTE_TAG,
+                            kmip_item_text(KMIP_TAG_ATTRIBUTE_VALUE,
+                                           keep_format(s, "[\"%s\"]", tag))));
+}
+
+static const kmip_item *tag_reference(session *s)
+{
+    return keep_item(s, kmip_item_vendor_attribute_reference(KMIP_COSMIAN_VENDOR_IDENTIFICATION,
+                                                             KMIP_COSMIAN_ATTRIBUTE_TAG));
+}
+
+/* A new key with a tag that no other object has, and the tag. */
+static bool tagged(session *s, const char **id, const char **tag)
+{
+    *tag = new_name(s);
+    if (!kit_create_aes(s, 256, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
+                                    KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT, id)) {
+        return false;
+    }
+    kmip_add_attribute_request request = KMIP_ADD_ATTRIBUTE_REQUEST_INIT;
+    request.unique_identifier.text = *id;
+    request.new_attribute = tag_attribute(s, *tag);
+    kmip_add_attribute_response added = KMIP_ADD_ATTRIBUTE_RESPONSE_INIT;
+    return GO(s, "Add Attribute", kmip_add_attribute, &request, &added);
+}
+
+/* The tag of an object as the server gives it; "" if it has none. */
+static bool tag_of(session *s, const char *id, const char **read)
+{
+    const kmip_item *reference = tag_reference(s);
+    kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    request.attribute_references.items = &reference;
+    request.attribute_references.count = 1;
+    kmip_get_attributes_response answer = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
+    if (!GO(s, "Get Attributes", kmip_get_attributes, &request, &answer)) {
+        return false;
+    }
+    kmip_bytes text = kmip_item_get_text(kmip_attributes_get_vendor_attribute(
+        answer.attributes, KMIP_COSMIAN_VENDOR_IDENTIFICATION, KMIP_COSMIAN_ATTRIBUTE_TAG));
+    *read = keep_format(s, "%.*s", (int)text.len, text.data != NULL ? (const char *)text.data : "");
+    return true;
+}
+
+static bool with_the_tag(session *s, const char *tag, kmip_locate_response *found)
+{
+    kmip_attributes *wanted = keep_attributes(s);
+    kmip_attributes_add_item(wanted, kmip_item_clone(tag_attribute(s, tag)));
+    return locate(s, wanted, NULL, NULL, found);
+}
+
+static bool tag_set(session *s, const void *argument)
+{
+    (void)argument;
+    const char *id = NULL, *tag = NULL, *read = NULL;
+    if (!tagged(s, &id, &tag) || !tag_of(s, id, &read) ||
+        !ensure(s, strstr(read, tag) != NULL, "Get Attributes returned %s, without the tag %s",
+                read, tag)) {
+        return false;
+    }
+    kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
+    return with_the_tag(s, tag, &found) &&
+           ensure(s,
+                  found.unique_identifiers.count == 1 &&
+                      strcmp(found.unique_identifiers.items[0].text, id) == 0,
+                  "Locate by the tag found %zu objects, and not the key alone",
+                  found.unique_identifiers.count);
+}
+
+static bool tag_deleted(session *s, const void *argument)
+{
+    (void)argument;
+    const char *id = NULL, *tag = NULL, *read = NULL;
+    if (!tagged(s, &id, &tag)) {
+        return false;
+    }
+    kmip_delete_attribute_request request = KMIP_DELETE_ATTRIBUTE_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    request.attribute_reference = tag_reference(s);
+    kmip_delete_attribute_response deleted = KMIP_DELETE_ATTRIBUTE_RESPONSE_INIT;
+    if (!GO(s, "Delete Attribute", kmip_delete_attribute, &request, &deleted) ||
+        !tag_of(s, id, &read) ||
+        !ensure(s, strstr(read, tag) == NULL, "Get Attributes returned %s after Delete Attribute",
+                read)) {
+        return false;
+    }
+    kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
+    return with_the_tag(s, tag, &found) &&
+           ensure(s, found.unique_identifiers.count == 0,
+                  "Locate by the tag finds the key after Delete Attribute");
+}
+
 static bool opaque_of_the_vendor(session *s, const void *argument)
 {
     (void)argument;
@@ -63,6 +159,15 @@ static bool curve_of_the_vendor(session *s, const void *argument)
 
 void checks_vendor(session *s)
 {
+    check(s, AREA_VENDOR_COSMIAN, "Vendor Attribute: tag", "set, read and located by",
+          "Create (AES-256); Add Attribute (the Vendor Attribute); Get Attributes, by its "
+          "name; Locate, by its value, which must find the key and nothing else",
+          tag_set, NULL);
+    check(s, AREA_VENDOR_COSMIAN, "Vendor Attribute: tag", "deleted",
+          "Create (AES-256); Add Attribute (the Vendor Attribute); Delete Attribute, by its "
+          "name; Get Attributes, by its name, and Locate, by its value, which must find "
+          "nothing",
+          tag_deleted, NULL);
     check(s, AREA_VENDOR_COSMIAN, "Opaque Data Type: Vendor", "100 bytes",
           "Register (Opaque Object, Opaque Data Type 0x80123456); Get", opaque_of_the_vendor,
           NULL);

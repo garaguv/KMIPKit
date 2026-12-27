@@ -265,8 +265,8 @@ a payload of the program's own
 
 A *Message Extension* is what a vendor lets a client say of a request beside its
 payload: its *Vendor Identification*, whether it is critical, and its fields. A
-server that does not know a critical one refuses the request, and ignores one
-that is not critical.
+server that does not know a critical one refuses the whole message, and may go
+on without one that is not critical.
 
 ```python
 from kmipkit import Call, Item

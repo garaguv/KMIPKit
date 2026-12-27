@@ -48,6 +48,7 @@ from kmipkit.operations import (
     LocateRequest,
     QueryRequest,
 )
+from kmipkit.structures import MessageExtension
 
 from .. import kit
 from ..catalogue import Area
@@ -472,6 +473,39 @@ def client_correlation_value(s: Session, argument: object) -> bool:
     return answer is not None and s.ensure(bool(answer.operations), "the answer has no operations")
 
 
+def message_extension(s: Session, critical: object) -> bool:
+    """A Message Extension of a vendor that no server knows. If it is critical
+    the server has to reject the whole message; if it is not, KMIP says that it
+    may go on as if it were not there, and does not oblige it (2.1, 9.13)."""
+    client = s.client()
+    if client is None:
+        return False
+    extension = MessageExtension(
+        vendor_identification="kmipkit.interop",
+        criticality_indicator=bool(critical),
+        vendor_extension=[Item.text(0x54F001, "kmipkit-interop")],
+    )
+    request = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    try:
+        client.send(request, call=Call(message_extensions=[extension]))
+    except KmipError as error:
+        if error.kind == Status.SERVER:
+            reason = error.result_reason
+            named = s.enum_name(Tag.RESULT_REASON, reason) if reason else "no Result Reason"
+            s.note(f"the server refused the message: {named}")
+            return True
+        if error.is_connection_failure:
+            s.reconnect()
+        return fail_answer(s, "Query", error)
+    if critical:
+        return s.fail_wrong(
+            "the server did what was asked, and did not refuse a critical extension that it "
+            "does not know"
+        )
+    s.note("the server passed over the extension")
+    return True
+
+
 # ---- The Asynchronous Indicator --------------------------------------------------
 
 
@@ -556,4 +590,22 @@ def run(s: Session) -> None:
         "on a Query",
         "Query (Query Operations) with a Client Correlation Value",
         client_correlation_value,
+    )
+    s.check(
+        AREA,
+        "Message Extension",
+        "not critical",
+        "Query (Query Operations) with a Message Extension of an unknown vendor, "
+        "which is not critical: the server may pass over it",
+        message_extension,
+        False,
+    )
+    s.check(
+        AREA,
+        "Message Extension",
+        "critical",
+        "Query (Query Operations) with a Message Extension of an unknown vendor, "
+        "which is critical: the server must refuse the message",
+        message_extension,
+        True,
     )

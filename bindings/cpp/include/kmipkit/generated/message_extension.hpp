@@ -14,7 +14,7 @@ struct MessageExtension {
     /// *Vendor Identification*.
     std::string vendor_identification{};
     /// *Criticality Indicator*: if true, a receiver that does not understand
-    /// the extension must reject the batch item.
+    /// the extension must reject the whole message.
     bool criticality_indicator{};
     /// The fields of the *Vendor Extension* structure.
     std::vector<Item> vendor_extension{};
