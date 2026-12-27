@@ -83,7 +83,8 @@ treatment of an unreadable answer to *Discover Versions* were always on.
   (`MaskNames::Number`). Reading accepts both.
 - **Tolerances that only read more stay on by default, as settings.**
   `TextReading::Lenient` reads a name that differs from KMIP's only in
-  underscores and a hexadecimal number shorter than its width: neither can
+  underscores (from 1.5.0 on, also in upper and lower case, and of tags too)
+  and a hexadecimal number shorter than its width: neither can
   be read as something else, and the Profiles' own example of a mask has
   the second. `Negotiation::UnreadableIsRefusal` takes an answer to
   *Discover Versions* that cannot be read as a refusal of that version, and

@@ -123,14 +123,18 @@ public static class TransportExtensions
 
     private static string HttpsPath() => Options.Option("https-path") ?? "/kmip";
 
+    /// <summary>The port of the server for this transport.</summary>
+    public static int Port(this Transport transport) =>
+        transport == Transport.TtlvTls ? Port("tls-port", 5696) : Port("https-port", 5696);
+
     /// <summary>The port and, over HTTPS, the path the transport uses in this run.</summary>
     public static string Address(this Transport transport)
     {
         if (transport == Transport.TtlvTls)
         {
-            return $"port {Port("tls-port", 5696)}";
+            return $"port {transport.Port()}";
         }
-        return $"port {Port("https-port", 5696)}, path `{HttpsPath()}`";
+        return $"port {transport.Port()}, path `{HttpsPath()}`";
     }
 
     /// <summary>
@@ -138,7 +142,14 @@ public static class TransportExtensions
     /// <paramref name="version"/> (null: the one the library negotiates), with the library
     /// behaving the <paramref name="way"/> asked.
     /// </summary>
-    public static Client Connect(this Transport transport, KmipVersion? version, Way way, Reach reach)
+    public static Client Connect(this Transport transport, KmipVersion? version, Way way, Reach reach) =>
+        Client.Connect(transport.ConnectOptions(version, way, reach));
+
+    /// <summary>
+    /// The options <see cref="Connect"/> connects with, for a check that wants a pool, or
+    /// says more of the connection.
+    /// </summary>
+    public static ClientOptions ConnectOptions(this Transport transport, KmipVersion? version, Way way, Reach reach)
     {
         string host = Options.Option("host")!;
         var options = new ClientOptions().WithHost(reach.Address ?? host);
@@ -201,13 +212,9 @@ public static class TransportExtensions
         {
             options.WithVersions(version.Value);
         }
-        if (transport == Transport.TtlvTls)
+        options.WithPort(reach.Port ?? transport.Port());
+        if (transport != Transport.TtlvTls)
         {
-            options.WithPort(Port("tls-port", 5696));
-        }
-        else
-        {
-            options.WithPort(Port("https-port", 5696));
             options.WithHttps(true);
             options.WithHttpsPath(HttpsPath());
         }
@@ -242,6 +249,6 @@ public static class TransportExtensions
         {
             options.WithCredential(username, Options.Option("password"));
         }
-        return Client.Connect(options);
+        return options;
     }
 }

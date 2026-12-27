@@ -235,8 +235,8 @@ Seventeen workflows in [`.github/workflows/`](../../.github/workflows) check
 changes: thirteen of them any change (one, `docs.yml`, also publishes the
 website; another, `branches.yml`, looks only at the branches of a pull
 request), and four only a change of what they check. `interop.yml`
-verifies Cosmian KMS every night, never on a change, and `release.yml` makes
-the releases ([all of them](../testing.md#continuous-integration)). "Every
+verifies Cosmian KMS every night, never on a change, `release.yml` makes
+the releases, and `interop-published.yml` tries what each one published ([all of them](../testing.md#continuous-integration)). "Every
 change" below is every pull request and every push to `main`, `release/*` and
 `hotfix/*`. The ones that matter here:
 

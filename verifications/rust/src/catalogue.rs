@@ -3,8 +3,7 @@
 //! object type, an attribute) or a way of using it worth telling apart (an
 //! algorithm with a mode, a key format).
 //!
-//! The rows a product adds to KMIP are here too: a server that does not have
-//! them refuses the check, and the report says so.
+//! What a product adds to KMIP is of the suite `vendor`, and of no other.
 
 use crate::harness::Area;
 
@@ -214,6 +213,22 @@ pub const SUITES: &[Suite] = &[
                 "What the server sends to the program at --listen.",
             ),
             ("profile", "Whether KMIPKit has a profile for the server."),
+        ],
+    },
+    Suite {
+        key: "vendor",
+        tries: "What a product adds to KMIP: the one that --vendor names, and no other.",
+        needs: "to be that product",
+        options: &[],
+        parts: &[
+            (
+                "cosmian",
+                "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.",
+            ),
+            (
+                "cases",
+                "Requests and right answers in files, without code. Only the program in Rust.",
+            ),
         ],
     },
     Suite {
@@ -615,7 +630,6 @@ pub const TABLES: &[Table] = &[
             "AES-OFB",
             "AES-CCM",
             "AES-XTS",
-            "AES-GCM-SIV",
             "AES Key Wrap (RFC 3394) as a mode of Encrypt",
             "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
             "ChaCha20-Poly1305",
@@ -623,9 +637,6 @@ pub const TABLES: &[Table] = &[
             "3DES-CBC",
             "RSA-OAEP",
             "RSA PKCS#1 v1.5",
-            "RSA-OAEP with AES-128-GCM (hybrid)",
-            "ECIES (NIST curves)",
-            "Salsa sealed box (X25519)",
         ],
     },
     Table {
@@ -675,7 +686,6 @@ pub const TABLES: &[Table] = &[
             "HMAC-SHA3-384",
             "HMAC-SHA3-512",
             "AES-CMAC",
-            "AES-GMAC",
         ],
     },
     Table {
@@ -737,10 +747,7 @@ pub const TABLES: &[Table] = &[
             "AES-GCM",
             "RSA-OAEP",
             "RSA PKCS#1 v1.5",
-            "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
             "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
-            "ECIES (NIST curves)",
-            "Salsa sealed box (X25519)",
             "Encoding Option: TTLV Encoding",
             "Wrapping Method: MAC/sign",
         ],
@@ -1197,6 +1204,109 @@ pub const TABLES: &[Table] = &[
         heading: "Function",
         rows: &["Profile: the one that fits", "Profile: a key with it"],
     },
+    Table {
+        area: Area::VendorCosmian,
+        suite: "vendor",
+        part: "cosmian",
+        key: "vendor-cosmian",
+        title: "What Cosmian KMS adds to KMIP",
+        heading: "What it adds",
+        rows: &[
+            "Certify: the subject in its Certificate Attributes",
+            "Import: a PKCS#12 with its password in the link",
+            "Opaque Data Type: Vendor",
+            "Recommended Curve: Curve Ed25519 and Curve Ed448",
+            "AES-GCM-SIV",
+            "AES-GMAC, the IV before the tag",
+            "RSA-OAEP with AES-128-GCM (hybrid)",
+            "ECIES (NIST curves)",
+            "Salsa sealed box (X25519)",
+            "Key wrapping: AES-GCM, the IV inside the wrapped key",
+            "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+        ],
+    },
+    Table {
+        area: Area::VendorCases,
+        suite: "vendor",
+        part: "cases",
+        key: "vendor-cases",
+        title: "The cases in files",
+        heading: "Where they are",
+        rows: &["Those of the product", "Those of --vendor-cases"],
+    },
+    Table {
+        area: Area::OasisProfiles,
+        suite: "oasis",
+        part: "profiles",
+        key: "oasis-profiles",
+        title: "OASIS: the cases of each profile",
+        heading: "Profile",
+        rows: &[
+            "BL-M: Baseline",
+            "MSGENC-HTTPS-M: HTTPS",
+            "MSGENC-XML-M: XML",
+            "MSGENC-JSON-M: JSON",
+            "SKLC-M: Symmetric Key Lifecycle",
+            "SKLC-O: Symmetric Key Lifecycle, the optional cases",
+            "SKFF-M: Symmetric Key Foundry",
+            "AKLC-M: Asymmetric Key Lifecycle",
+            "AKLC-O: Asymmetric Key Lifecycle, the optional cases",
+            "CS-BC-M: Basic Cryptographic",
+            "CS-AC-M: Advanced Cryptographic",
+            "CS-RNG-M: RNG Cryptographic",
+            "CS-RNG-O: RNG Cryptographic, the optional cases",
+            "OMOS-M: Opaque Managed Object Store",
+            "OMOS-O: Opaque Managed Object Store, the optional cases",
+            "SASED-M: Storage Array with Self-Encrypting Drives",
+            "TL-M: Tape Library",
+            "AX-M: AES XTS",
+            "QS-M: Quantum Safe",
+            "PKCS11-M: PKCS#11",
+        ],
+    },
+    Table {
+        area: Area::OasisCases,
+        suite: "oasis",
+        part: "cases",
+        key: "oasis-cases",
+        title: "OASIS: the KMIP Test Cases",
+        heading: "Cases",
+        rows: &[
+            "TC-ADJUSTATTR",
+            "TC-AESXTS",
+            "TC-ASYNC",
+            "TC-CERTATTR",
+            "TC-CREATE",
+            "TC-CREG",
+            "TC-CS",
+            "TC-DERIVEKEY",
+            "TC-DIGESTS",
+            "TC-DLOGIN",
+            "TC-ECC",
+            "TC-ECDSA",
+            "TC-EXTRACTABLE",
+            "TC-I18N",
+            "TC-IMPEXP",
+            "TC-LOGIN",
+            "TC-MD",
+            "TC-MDO",
+            "TC-OFFSET",
+            "TC-OTP",
+            "TC-PGP",
+            "TC-PING",
+            "TC-PKCS12",
+            "TC-Q",
+            "TC-REENCRYPT",
+            "TC-REKEY",
+            "TC-RNG",
+            "TC-RSA",
+            "TC-SENSITIVE",
+            "TC-SETATTR",
+            "TC-SJ",
+            "TC-STREAM",
+            "TC-WRAP",
+        ],
+    },
 ];
 
 /// The suites and parts a row counts in: its own, and `post-quantum` if it is
@@ -1245,7 +1355,7 @@ mod tests {
         }
         assert_eq!(viewed.len(), VIEWS.len(), "a view of a row no table has");
         // Those that run something else, and record what it did.
-        let others = ["oasis", "security", "load", "tools"];
+        let others = ["security", "load", "tools"];
         for suite in SUITES.iter().filter(|s| !others.contains(&s.key)) {
             for (part, _) in suite.parts {
                 let own = TABLES

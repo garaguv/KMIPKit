@@ -3,6 +3,7 @@ package io.github.kmipkit.verify;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.Tag;
 
 /**
@@ -25,7 +26,9 @@ public final class Outcome {
         /** The message could not be exchanged. */
         TRANSPORT("transport error"),
         /** The check passes only the flexible way; {@link #standard()} is the outcome of the standard way. */
-        FLEXIBLE("pass, flexible only");
+        FLEXIBLE("pass, flexible only"),
+        /** It needs an option of the run or an operation of the server that is not there. */
+        NOT_RUN("not run");
 
         private final String label;
 
@@ -67,8 +70,12 @@ public final class Outcome {
      * its Result Message ("" if none).
      */
     public static Outcome refused(String step, String reason, String message) {
-        return new Outcome(Kind.REFUSED, step, reason, message, null,
-            "server refuses " + step + ": " + reason + ": " + message);
+        String text = "server refuses " + step + ": " + reason + ": " + message;
+        // The one reason that says whose it is (KMIP 2.1, 11.48.2).
+        if (reason.equals(reasonName(ResultReason.CONSTRAINT_VIOLATION))) {
+            text += " (a constraint set in the server, and not a fault of it)";
+        }
+        return new Outcome(Kind.REFUSED, step, reason, message, null, text);
     }
 
     /** The server refused {@code step} with this Result Reason (0: none) and Result Message (may be null). */
@@ -87,6 +94,11 @@ public final class Outcome {
 
     public static Outcome notInVersion(String what) {
         return new Outcome(Kind.NOT_IN_VERSION, null, null, null, null, "not in this version: " + what);
+    }
+
+    /** It was not run, and why. */
+    public static Outcome notRun(String why) {
+        return new Outcome(Kind.NOT_RUN, null, null, null, null, "not run: " + why);
     }
 
     public static Outcome transport(String step, String error) {
@@ -176,6 +188,14 @@ public final class Outcome {
     /** The check passes with the library as it is by default. */
     public boolean isStandardPass() {
         return kind == Kind.PASS;
+    }
+
+    /**
+     * It says something of the server. Neither what was not run nor what the
+     * version of KMIP does not have is in a total.
+     */
+    public boolean counts() {
+        return kind != Kind.NOT_RUN && kind != Kind.NOT_IN_VERSION;
     }
 
     /** The server refused a request. */

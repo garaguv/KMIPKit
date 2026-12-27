@@ -319,6 +319,7 @@ What almost every program needs.
 | Create a key, find it, activate it, rotate it, retire it | [Keys: the life of a key](csharp/keys.md#the-life-of-a-key) | [`KeyLifecycle.cs`](../bindings/csharp/examples/KeyLifecycle.cs) |
 | Read and change attributes; find objects with *Locate* | [Keys: attributes](csharp/keys.md#attributes) | [`KeyLifecycle.cs`](../bindings/csharp/examples/KeyLifecycle.cs) |
 | Store a key you have; take one out, wrapped or in the clear | [Keys: getting keys in and out](csharp/keys.md#importing-and-exporting-keys) | [`WrapExport.cs`](../bindings/csharp/examples/WrapExport.cs) |
+| Take a password of the program's settings from the KMS | [Keys: a secret for the program's settings](csharp/keys.md#a-secret-for-the-programs-settings) | [`ConfigSecretExample.cs`](../bindings/csharp/examples/ConfigSecretExample.cs) |
 | Have the server issue a certificate | [Keys: certificates](csharp/keys.md#certificates) | [`Certificate.cs`](../bindings/csharp/examples/Certificate.cs) |
 | Encrypt and decrypt with a key that stays on the server | [Cryptography](csharp/cryptography.md#encrypt-and-decrypt) | [`Encrypt.cs`](../bindings/csharp/examples/Encrypt.cs) |
 | Sign and verify; MAC; hash; random bytes | [Cryptography](csharp/cryptography.md#sign-and-verify) | [`Sign.cs`](../bindings/csharp/examples/Sign.cs) |

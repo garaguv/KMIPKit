@@ -150,7 +150,7 @@ fn command() -> String {
     if option("server-settings").is_some() {
         parts.push("--server-settings".into());
     }
-    for name in ["profile", "claims"] {
+    for name in ["profile", "claims", "vendor-cases"] {
         let Some(file) = option(name) else {
             continue;
         };
@@ -257,6 +257,8 @@ fn run() -> Result<bool, String> {
         checks::signing::run(&mut session);
         checks::transfer::run(&mut session);
         checks::client::run(&mut session);
+        checks::vendor::run(&mut session);
+        checks::oasis::run(&mut session);
         for suite in report::asked_suites() {
             let tally = report::Tally::of(&session.records, suite, Some(*config));
             println!("{}, {}: {}", suite.key, config.label(), sentence(&tally));

@@ -126,8 +126,13 @@ with the identifiers of what was begun and what was ended, and no key. On Unix o
 If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and
 does not search by it, it depends on what it answers:
 
-- Other objects: every object of the target is read once in each run, a request for each, to find the marks.
+- Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each,
+  to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give
+  that one alone.
 - None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does.
+
+An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there
+are: any of them may be what an earlier run moved, so without the journal an object may be moved again.
 
 What was cut goes last in the next run. It may then end as "the target does not say whether it did", if nothing
 else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says.

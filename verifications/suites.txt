@@ -1,5 +1,6 @@
 The suites of --suite LIST, separated by commas. SUITE:PART runs one part.
-The default is kmip. all is every suite but load.
+The default is kmip, and vendor too with --vendor. all is every suite but load, and has
+vendor only with --vendor.
 
 kmip
   What KMIP defines, each thing tried by itself, in each version.
@@ -74,3 +75,9 @@ client
     calls: Requests the program writes or shows, and retiring an object.
     listener: What the server sends to the program at --listen.
     profile: Whether KMIPKit has a profile for the server.
+
+vendor
+  What a product adds to KMIP: the one that --vendor names, and no other.
+  Needs of the server: to be that product.
+    cosmian: Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.
+    cases: Requests and right answers in files, without code. Only the program in Rust.

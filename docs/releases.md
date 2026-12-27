@@ -1074,6 +1074,22 @@ Central and NuGet, also for `java-spring-boot` and `csharp-aspnetcore`.)
 - **Its summary** says what it published where, with the SHA-256 of each
   file.
 
+### What the registries serve is tried
+
+When a run of the release workflow that published something ends,
+[`interop-published.yml`](../.github/workflows/interop-published.yml) takes the eight
+[verification programs](../verifications/README.md#the-eight-with-the-published-packages) of the
+tags, installs the packages from their registries, and runs them against Cosmian KMS. It waits up to
+two hours for a registry that does not show the version yet. The crates are published by the second
+run ([crates.io](#cratesio)), and the end of that one starts it again. For an older line, by hand:
+
+```sh
+gh workflow run interop-published.yml -f version=1.4.3
+```
+
+It publishes nothing, and a failure takes nothing back: the fix is a new version
+([decision 0083](decisions/0083-the-verification-with-the-published-packages.md)).
+
 ### Environments and secrets
 
 Every secret is set by the maintainer in GitHub's interface, *Settings >

@@ -21,6 +21,7 @@ internal static class Program
         ["ByokExample"] = () => Task.FromResult(ByokExample.Run()),
         ["TransferExample"] = () => Task.FromResult(TransferExample.Run()),
         ["PostQuantumExample"] = () => Task.FromResult(PostQuantumExample.Run()),
+        ["ConfigSecretExample"] = () => Task.FromResult(ConfigSecretExample.Run()),
         ["WrapExport"] = () => Task.FromResult(WrapExport.Run()),
         ["Certificate"] = () => Task.FromResult(Certificate.Run()),
         ["PoolExample"] = () => Task.FromResult(PoolExample.Run()),

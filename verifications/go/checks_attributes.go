@@ -1207,4 +1207,100 @@ func checksAttributes(s *session) {
 	setByTheClient(s)
 	setByTheServer(s)
 	specialCases(s)
+	keyDigests(s)
+}
+
+// keyDigests are the Digest of the keys the server makes: it is calculated on
+// the Key Material (2.1 §4.21, 3.0 §4.24), and says that two copies are one key.
+func keyDigests(s *session) {
+	for _, one := range []struct {
+		variant   string
+		algorithm kmipkit.CryptographicAlgorithm
+		bits      int32
+		private   bool
+	}{
+		{"AES-256", kmipkit.CryptographicAlgorithmAES, 256, false},
+		{"RSA-2048, the private key", kmipkit.CryptographicAlgorithmRSA, 2048, true},
+		{"RSA-2048, the public key", kmipkit.CryptographicAlgorithmRSA, 2048, false},
+		{"EC P-256, the private key", kmipkit.CryptographicAlgorithmEC, 256, true},
+		{"EC P-256, the public key", kmipkit.CryptographicAlgorithmEC, 256, false},
+	} {
+		makes := "Create Key Pair"
+		if one.algorithm == kmipkit.CryptographicAlgorithmAES {
+			makes = "Create"
+		}
+		s.check(areaAttribute, "Digest: of the Key Material", one.variant,
+			makes+"; Get Attributes (Digest); Get in the format the Digest says; the hash of its Key Material with "+
+				"OpenSSL",
+			func(s *session) bool {
+				var id string
+				var ok bool
+				if one.algorithm == kmipkit.CryptographicAlgorithmAES {
+					id, ok = s.createAES(one.bits, cipherUsage)
+				} else {
+					var curve kmipkit.RecommendedCurve
+					if one.algorithm == kmipkit.CryptographicAlgorithmEC {
+						curve = kmipkit.RecommendedCurveP256
+					}
+					var private, public string
+					private, public, ok = s.createKeyPair(one.algorithm, one.bits, curve, signUsage, verifyUsage)
+					id = public
+					if one.private {
+						id = private
+					}
+				}
+				return ok && s.digestsAreOfTheKey(id)
+			})
+	}
+}
+
+func (s *session) digestsAreOfTheKey(id string) bool {
+	digests, ok := s.attributes(id, kmipkit.TagDigest)
+	if !ok {
+		return false
+	}
+	compared := 0
+	for _, digest := range digests {
+		if digest.Tag != kmipkit.TagDigest || digest.Child(kmipkit.TagDigestValue) == nil {
+			continue
+		}
+		said := childEnumeration(digest, kmipkit.TagKeyFormatType)
+		got := &kmipkit.GetResponse{}
+		if !s.send("Get", &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id),
+			KeyFormatType: kmipkit.KeyFormatType(said)}, got) {
+			return false
+		}
+		block := got.Object.Child(kmipkit.TagKeyBlock)
+		material := block.Child(kmipkit.TagKeyValue).Child(kmipkit.TagKeyMaterial)
+		if !s.ensure(material != nil, "Get returned no Key Material") {
+			return false
+		}
+		bytes, isBytes := material.AsBytes()
+		if !isBytes {
+			// A structure: what is hashed is its TTLV.
+			var err error
+			if bytes, err = kmipkit.Encode(material, kmipkit.EncodingTTLV); err != nil {
+				return s.failWrong("%v", err)
+			}
+		}
+		hash := childEnumeration(digest, kmipkit.TagHashingAlgorithm)
+		right, known := localHashed(kmipkit.HashingAlgorithm(hash), bytes)
+		if !known {
+			continue
+		}
+		format := func(value uint32) string {
+			if value == 0 {
+				return "no format"
+			}
+			return enumName(kmipkit.TagKeyFormatType, value)
+		}
+		if !s.ensure(bytesEqual(childBytes(digest, kmipkit.TagDigestValue), right),
+			"the Digest is not the %s of the Key Material in %s, and says that it is of %s",
+			enumName(kmipkit.TagHashingAlgorithm, hash), format(childEnumeration(block, kmipkit.TagKeyFormatType)),
+			format(said)) {
+			return false
+		}
+		compared++
+	}
+	return compared > 0 || s.failNotRun("the server gives no Digest that can be compared")
 }

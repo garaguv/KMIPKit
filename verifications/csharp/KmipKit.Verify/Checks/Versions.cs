@@ -370,30 +370,12 @@ public static class Versions
         Item defaults = Item.Structure(Tag.DefaultsInformation, Item.Structure(Tag.ObjectDefaults,
             Item.Enumeration(Tag.ObjectType, ObjectType.SymmetricKey),
             Item.Structure(Tag.Attributes, Item.Integer(Tag.CryptographicLength, 256))));
-        s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults));
-        QueryResponse? answer = null;
-        Fail? failure = null;
-        try
+        QueryResponse answer = Setting.Defaults.Keeping(s, () =>
         {
-            answer = Operations.Query(s, "Query", QueryFunction.QueryDefaultsInformation);
-        }
-        catch (Fail f)
-        {
-            failure = f;
-        }
-        try
-        {
-            s.Go("Set Defaults (none)", new SetDefaultsRequest());
-        }
-        catch (Fail f)
-        {
-            failure ??= f;
-        }
-        if (failure is not null)
-        {
-            throw failure;
-        }
-        Session.Ensure(HasDefaultLength(answer!.DefaultsInformation),
+            s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults));
+            return Operations.Query(s, "Query", QueryFunction.QueryDefaultsInformation);
+        });
+        Session.Ensure(HasDefaultLength(answer.DefaultsInformation),
             "Query Defaults Information does not return the default that was set");
     }
 
@@ -421,10 +403,11 @@ public static class Versions
             "Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of the Create, "
                 + "and not Operation Pending",
             ProcessPendingCreate);
-        s.Check(Area.Operation, "Set Defaults", "Query Defaults Information returns them",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults "
-                + "Information); Set Defaults (none)",
-            DefaultsAreReturned);
+        s.CheckIf(Area.Operation, "Set Defaults", "Query Defaults Information returns them",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Query (Query Defaults Information); Set Defaults (those of before, or none); Query (Query "
+                + "Defaults Information)",
+            Operations.OfTheServer, DefaultsAreReturned);
         s.Check(Area.Attribute, "Rotate Latest", "not true on the key that was replaced",
             "Create (AES-256); Activate; Re-key; Get Attributes (Rotate Latest) of each key",
             RotateLatestOfTheReplaced);
@@ -746,10 +729,19 @@ public static class Versions
     private static void NistSecurityCategory(Session s)
     {
         Since(s, KmipVersion.V3_0, "NIST Security Category");
-        Kit.Pair pair = Kit.CreateKeyPair(s, CryptographicAlgorithm.MlDsa65, 0, 0, SignUsage, VerifyUsage);
-        Item? found = Kit.GetAttribute(s, pair.PrivateId, Tag.NistSecurityCategory);
-        Session.Ensure(found is not null && found.IntegerValue == 3,
-            "Get Attributes does not return the category 3");
+        // The client says it: KMIP 3.0, 4.39 lets a server that was not told have none.
+        CreateKeyPairResponse pair = s.Go("Create Key Pair", new CreateKeyPairRequest()
+            .WithCommonAttributes(new KmipAttributes()
+                .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.MlDsa65))
+            .WithPrivateKeyAttributes(new KmipAttributes().AddName(s.Name())
+                .AddMask(Tag.CryptographicUsageMask, SignUsage).AddInteger(Tag.NistSecurityCategory, 3))
+            .WithPublicKeyAttributes(new KmipAttributes().AddName(s.Name())
+                .AddMask(Tag.CryptographicUsageMask, VerifyUsage)));
+        s.Track(pair.PublicKeyUniqueIdentifier);
+        s.Track(pair.PrivateKeyUniqueIdentifier);
+        Item? found = Kit.GetAttribute(s, Kit.TextOf(pair.PrivateKeyUniqueIdentifier)!, Tag.NistSecurityCategory);
+        Session.Ensure(found is not null && found.IntegerValue == 3, () => "Get Attributes returns "
+            + (found is null ? "None" : $"Some(NistSecurityCategory({found.IntegerValue}))") + ", not the category 3");
     }
 
     private static void VersionAttributes(Session s)
@@ -773,7 +765,8 @@ public static class Versions
             "Create Key Pair (RSA-2048); Get Attributes (Certify Counter) of the public key",
             CertifyCounter);
         s.Check(Area.Attribute, "NIST Security Category", "3, for ML-DSA-65",
-            "Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the private key",
+            "Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get Attributes "
+                + "(NIST Security Category) of the private key",
             NistSecurityCategory);
     }
 
@@ -841,27 +834,206 @@ public static class Versions
     private static void DecapsulateSame(Session s, Mechanism how)
     {
         Since(s, KmipVersion.V3_0, "Decapsulate");
-        Kit.Pair pair = KemPair(s, how.Algorithm, how.Bits);
-        Encapsulated made = Encapsulate(s, pair.PublicId, how.Kem);
+        Decapsulates(s, KemPair(s, how.Algorithm, how.Bits), how.Kem);
+    }
+
+    /// <summary>Encapsulate and Decapsulate with the keys of a pair: the same secret.</summary>
+    private static void Decapsulates(Session s, Kit.Pair pair, uint kem)
+    {
+        Encapsulated made = Encapsulate(s, pair.PublicId, kem);
         string received = Kit.TextOf(s.Go("Decapsulate", new DecapsulateRequest()
             .WithUniqueIdentifier(pair.PrivateId)
             .WithData(made.Data)
-            .WithCryptographicParameters(KemParameters(how.Kem))).UniqueIdentifier)!;
+            .WithCryptographicParameters(KemParameters(kem))).UniqueIdentifier)!;
         s.Track(received);
         Session.Ensure(made.Secret != received, "Decapsulate answers with the object Encapsulate made");
-        byte[] sent = SharedSecret(s, made.Secret, how.Kem);
-        Session.Ensure(sent.AsSpan().SequenceEqual(SharedSecret(s, received, how.Kem)),
+        byte[] sent = SharedSecret(s, made.Secret, kem);
+        Session.Ensure(sent.AsSpan().SequenceEqual(SharedSecret(s, received, kem)),
             "Decapsulate recovers another secret than Encapsulate made");
     }
 
-    private static void SeedPrivateKey(Session s)
+    /// <summary>
+    /// An algorithm with its sizes in bytes, and a key pair of it that everybody has, for
+    /// Register (verifications/post-quantum/README.md).
+    /// </summary>
+    private sealed record PostQuantum(string Family, uint Algorithm, string Name, int Length, int SeedLength,
+        uint PrivateUsage, uint PublicUsage)
     {
-        Since(s, KmipVersion.V3_0, "Seed Private Key");
-        Kit.Pair pair = KemPair(s, CryptographicAlgorithm.MlKem768, 0);
-        Item block = Kit.GetBlock(s, pair.PrivateId, KeyFormatType.SeedPrivateKey);
+        /// <summary>PKCS#8, with the seed and the key.</summary>
+        private readonly byte[] _private = Common.PostQuantum(Name.ToLowerInvariant() + ".key.der");
+
+        /// <summary>SubjectPublicKeyInfo.</summary>
+        private readonly byte[] _public = Common.PostQuantum(Name.ToLowerInvariant() + ".pub.der");
+
+        private byte[] Seed => _private[30..(30 + SeedLength)];
+
+        private byte[] Key => _private[(30 + SeedLength + 4)..];
+
+        /// <summary>The sizes of FIPS 203 and 204, in bits.</summary>
+        public int Bits(bool isPrivate) => 8 * (isPrivate ? Key.Length : Length);
+
+        public Item Block(uint format, bool isPrivate)
+        {
+            if (format == KeyFormatType.SeedPrivateKey)
+            {
+                // KMIP 3.0, 3.4: with both, more servers take it.
+                return Kit.MakeTransparentBlock(format, Item.Structure(Tag.KeyMaterial, Item.Bytes(Tag.Seed, Seed),
+                    Item.Bytes(Tag.Key, Key)), Algorithm, Bits(isPrivate));
+            }
+            byte[] bytes = isPrivate ? _private : format == KeyFormatType.Raw ? _public[^Length..] : _public;
+            return Kit.MakeKeyBlock(format, bytes, Algorithm, Bits(isPrivate));
+        }
+
+        /// <summary>
+        /// Whether what came back is this key: a server may write it in another of the ways its
+        /// format has, with the seed, the key or both.
+        /// </summary>
+        public bool Is(Item block, bool isPrivate)
+        {
+            Item? material = Kit.KeyMaterial(block);
+            if (material is { IsStructure: true })
+            {
+                return (Kit.ChildBytes(material, Tag.Seed) ?? Seed).AsSpan().SequenceEqual(Seed)
+                    && (Kit.ChildBytes(material, Tag.Key) ?? Key).AsSpan().SequenceEqual(Key);
+            }
+            return material?.BytesValue is byte[] der && (isPrivate
+                ? der.AsSpan().IndexOf(Seed) >= 0 || der.AsSpan().IndexOf(Key) >= 0
+                : der.AsSpan().SequenceEqual(_public));
+        }
+    }
+
+    private static readonly PostQuantum[] PostQuantumPairs = [
+        new("ML-KEM", CryptographicAlgorithm.MlKem768, "ML-KEM-768", 1184, 64, KemPrivateUsage, KemPublicUsage),
+        new("ML-DSA", CryptographicAlgorithm.MlDsa65, "ML-DSA-65", 1952, 32, SignUsage, VerifyUsage),
+    ];
+
+    /// <summary>
+    /// The keys of a post-quantum pair in the formats of KMIP 3.0: as the server gives those it
+    /// made, and one it is given.
+    /// </summary>
+    private static void PostQuantumFormats(Session s)
+    {
+        foreach (PostQuantum one in PostQuantumPairs)
+        {
+            foreach ((bool isPrivate, uint format, string title) in new[]
+            {
+                (true, KeyFormatType.SeedPrivateKey, "Seed Private Key"),
+                (true, KeyFormatType.Pkcs8, "PKCS#8"),
+                (false, KeyFormatType.X509, "X.509"),
+            })
+            {
+                string of = isPrivate ? "private" : "public";
+                string row = $"{one.Family} {(isPrivate ? "Private" : "Public")} Key: {title}";
+                s.Check(Area.KeyFormat, row, "generated by the server",
+                    $"Create Key Pair ({one.Name}); Get the {of} key (Key Format Type: {title})",
+                    s1 => Generated(s1, one, isPrivate, format));
+                string otherwise = !isPrivate ? "" : "; if it does not leave the server, " + (one.Family == "ML-KEM"
+                    ? "Encapsulate with its public key and Decapsulate with it"
+                    : "Sign with it and Signature Verify with its public key");
+                s.Check(Area.KeyFormat, row, "registered",
+                    $"Register (a {of} key of {one.Name}, {title}); Get (the same){otherwise}",
+                    s1 => Registered(s1, one, isPrivate, format));
+            }
+        }
+    }
+
+    private static void ExpectFormat(Item block, uint expected)
+    {
         uint format = Kit.ChildEnumeration(block, Tag.KeyFormatType);
-        Session.Ensure(format == KeyFormatType.SeedPrivateKey,
-            () => $"the key came as {Kit.EnumName(Tag.KeyFormatType, format)}");
+        Session.Ensure(format == expected, () => $"the key came as {Kit.EnumName(Tag.KeyFormatType, format)}");
+    }
+
+    private static void Generated(Session s, PostQuantum one, bool isPrivate, uint format)
+    {
+        Since(s, KmipVersion.V3_0, one.Name);
+        Kit.Pair pair = Kit.KeyPair(s, one.Algorithm, 0, 0, one.PrivateUsage, one.PublicUsage);
+        Item block = Kit.GetBlock(s, isPrivate ? pair.PrivateId : pair.PublicId, format);
+        ExpectFormat(block, format);
+        IsThatKey(block, one, isPrivate);
+    }
+
+    private static void Registered(Session s, PostQuantum one, bool isPrivate, uint format)
+    {
+        Since(s, KmipVersion.V3_0, one.Name);
+        string id = RegisterKnown(s, one, format, isPrivate);
+        Item block;
+        try
+        {
+            block = Kit.GetBlock(s, id, format);
+        }
+        catch (Fail f) when (isPrivate && f.RefusalReason == "Not Extractable")
+        {
+            // What a server may do, and says nothing of the format: that it read the key is told
+            // by using it.
+            Used(s, one, id);
+            s.Note("the key does not leave the server: proved by its use");
+            return;
+        }
+        ExpectFormat(block, format);
+        Session.Ensure(one.Is(block, isPrivate), "Get returned another key than the one registered");
+    }
+
+    /// <summary>Registers one key of a known pair, for what it is for.</summary>
+    private static string RegisterKnown(Session s, PostQuantum one, uint format, bool isPrivate) =>
+        Kit.Register(s, Kit.MakeKey(isPrivate ? Tag.PrivateKey : Tag.PublicKey, one.Block(format, isPrivate)),
+            Kit.KeyAttributes(one.Algorithm, one.Bits(isPrivate), isPrivate ? one.PrivateUsage : one.PublicUsage));
+
+    /// <summary>
+    /// Uses a registered private key of a known pair with its public key, which is registered
+    /// apart: only the right one fits.
+    /// </summary>
+    private static void Used(Session s, PostQuantum one, string privateId)
+    {
+        string publicId;
+        try
+        {
+            publicId = RegisterKnown(s, one, KeyFormatType.X509, false);
+        }
+        catch (Fail f) when (f.WasRefused)
+        {
+            publicId = RegisterKnown(s, one, KeyFormatType.Raw, false);
+        }
+        Kit.Activate(s, privateId);
+        Kit.Activate(s, publicId);
+        var pair = new Kit.Pair(privateId, publicId);
+        if (one.Family == "ML-KEM")
+        {
+            Decapsulates(s, pair, KemAlgorithm.Mlkem);
+        }
+        else
+        {
+            Algorithms.ServerSignature(s, pair, null, false);
+        }
+    }
+
+    /// <summary>
+    /// Whether a key block has a key of this kind: the Seed or the Key of a Seed Private Key
+    /// (FIPS 203 and 204 say how long the seed is), a PrivateKeyInfo of the algorithm, or its
+    /// SubjectPublicKeyInfo.
+    /// </summary>
+    private static void IsThatKey(Item block, PostQuantum one, bool isPrivate)
+    {
+        if (Kit.KeyMaterial(block) is { IsStructure: true } material)
+        {
+            Session.Ensure(Kit.ChildBytes(material, Tag.Seed) is byte[] seed
+                    ? seed.Length == one.SeedLength
+                    : Kit.ChildBytes(material, Tag.Key) is { Length: > 0 },
+                "the Seed Private Key has neither a Seed as long as the standard says nor a Key");
+            return;
+        }
+        byte[] start = Algorithms.SpkiStart(one.Algorithm);
+        byte[] der = Kit.BlockBytes(block);
+        if (!isPrivate)
+        {
+            Session.Ensure(der.AsSpan().StartsWith(start) && der.Length == start.Length + one.Length,
+                "it is not a SubjectPublicKeyInfo of the algorithm");
+            return;
+        }
+        // SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in the public key.
+        byte[] algorithm = start[4..17];
+        Session.Ensure(der.Length > 0 && der[0] == 0x30
+                && der.AsSpan(0, Math.Min(der.Length, 15 + algorithm.Length)).IndexOf(algorithm) >= 0,
+            "it is not a PrivateKeyInfo of the algorithm");
     }
 
     private static Item WithContext(string context) =>
@@ -898,9 +1070,7 @@ public static class Versions
                     + "Get both Secret Data, which must be two objects with the same secret",
                 x => DecapsulateSame(x, m));
         }
-        s.Check(Area.KeyFormat, "ML-KEM Private Key: Seed Private Key", "generated by the server",
-            "Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)",
-            SeedPrivateKey);
+        PostQuantumFormats(s);
         s.Check(Area.Signature, "ML-DSA-65", "with a Context String",
             "Create Key Pair (ML-DSA-65); Activate; Sign (Context String); Signature Verify with the same Context "
                 + "String (valid), then with another",
