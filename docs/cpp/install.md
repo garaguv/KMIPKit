@@ -28,8 +28,8 @@ the archive's directory, and unpacks it under the build directory
 rpath to it. With the C++ source archive:
 
 ```bash
-tar -xzf kmipkit-cpp-1.4.0.tar.gz
-cmake -S kmipkit-cpp-1.4.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
+tar -xzf kmipkit-cpp-1.5.0.tar.gz
+cmake -S kmipkit-cpp-1.5.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
 cmake --build build --parallel 4
 ```
 
@@ -50,20 +50,20 @@ prefix (from `build/_kmipkit/`, or from the archive below), or name it with
 ## From a release archive
 
 Download the C library archive for your platform from the GitHub release
-[`v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0) and the C++ source archive `kmipkit-cpp-1.4.0.tar.gz` from
+[`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0) and the C++ source archive `kmipkit-cpp-1.5.0.tar.gz` from
 the same one:
 
 ```bash
-tar -xzf kmipkit_c-1.4.0-linux-x86_64.tar.gz
-tar -xzf kmipkit-cpp-1.4.0.tar.gz
+tar -xzf kmipkit_c-1.5.0-linux-x86_64.tar.gz
+tar -xzf kmipkit-cpp-1.5.0.tar.gz
 
-cmake -S kmipkit-cpp-1.4.0 -B build \
+cmake -S kmipkit-cpp-1.5.0 -B build \
     -DCMAKE_BUILD_TYPE=Release \
-    -DKMIPKIT_C_INCLUDE_DIR="$PWD/kmipkit_c-1.4.0-linux-x86_64/include" \
-    -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.4.0-linux-x86_64/lib/libkmipkit_c.so"
+    -DKMIPKIT_C_INCLUDE_DIR="$PWD/kmipkit_c-1.5.0-linux-x86_64/include" \
+    -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.5.0-linux-x86_64/lib/libkmipkit_c.so"
 cmake --build build --parallel 4
 cmake --install build --prefix /usr/local
-cp kmipkit_c-1.4.0-linux-x86_64/lib/libkmipkit_c.so* /usr/local/lib/   # not installed by the line above
+cp kmipkit_c-1.5.0-linux-x86_64/lib/libkmipkit_c.so* /usr/local/lib/   # not installed by the line above
 ```
 
 Verify downloads against their checksums as described in

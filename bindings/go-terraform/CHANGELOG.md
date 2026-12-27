@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - What TLS offers and accepts can be set: `minimum_tls_version`, `maximum_tls_version`,
@@ -66,6 +68,7 @@ The first release.
   file per platform with the C library and OpenSSL inside: Linux (x86-64
   and arm64, Alpine too), macOS (both) and Windows (x86-64).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.3.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/terraform-v1.3.0

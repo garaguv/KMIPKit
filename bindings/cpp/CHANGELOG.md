@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - *Message Extensions*: `.message_extension` of a call and `CallOptions::message_extensions`
@@ -571,7 +573,8 @@ have. It is a source package for CMake, and needs the library `kmipkit_c` 1.0.0
 - `find_package(kmipkit-cpp)`, the target `kmipkit::cpp` and a `pkg-config`
   file.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0

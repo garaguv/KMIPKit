@@ -16,6 +16,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - *Message Extensions*: `Call.WithMessageExtension`
@@ -571,7 +573,8 @@ or a newer one of that ABI, which the package does not carry
 - No dependency on another package, and nothing that keeps a program from
   native AOT.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.2.0

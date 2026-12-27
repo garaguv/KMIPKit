@@ -7,6 +7,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - `Item.attributeReference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
@@ -405,6 +407,7 @@ The first release.
   Windows (x86-64). With an older one of yours, what it lacks is a `LibraryError`, and the
   rest works.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-v1.3.0

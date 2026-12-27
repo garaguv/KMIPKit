@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - A policy store takes a function that gives its connection: `Source.kmip`,
@@ -264,7 +266,8 @@ library.
   `Policy.check`, `Store.check_with` and `CentralServer.check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.2.0

@@ -19,6 +19,8 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - *Message Extensions*: `message_extensions` of `kmip_call`
@@ -1161,7 +1163,8 @@ server, Cosmian KMS 5.30.0.
   rpath, so the program is linked with `-Wl,-rpath,<archive>/lib`
   (docs/c/building.md).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0

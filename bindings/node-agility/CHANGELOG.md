@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - A policy store takes a function that gives its connection: `Source.kmip`,
@@ -162,6 +164,7 @@ The first release.
 - It needs `kmipkit` of the same minor version, and has its own native library inside, for
   the same systems.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-agility-v1.3.0

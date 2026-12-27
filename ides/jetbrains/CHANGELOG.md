@@ -10,6 +10,8 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - The settings of TLS of the command line's configuration file: `minimum-tls-version`,
@@ -57,7 +59,8 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
   validate`, with the tool's path in *Settings | Tools | KMIPKit*. Nothing
   runs in a project that is not trusted.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.2.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.2.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.1.0

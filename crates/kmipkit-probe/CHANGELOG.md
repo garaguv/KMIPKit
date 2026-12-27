@@ -10,6 +10,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
@@ -204,7 +206,8 @@ script that runs the command, is a MAJOR version. The breaking changes since
   program over the C library: off by default, to the standard error or to a
   file ([guide](../../docs/probe.md#running-it)).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.1.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v1.0.0

@@ -19,6 +19,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - `Structures.attributeReference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
@@ -1104,7 +1106,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   one, and otherwise build it with cargo; they delete the directories they
   make in the system's temporary directory.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.2.0

@@ -11,6 +11,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - What TLS offers and accepts can be set in the configuration file: `minimum-tls-version`,
@@ -99,6 +101,7 @@ The first release.
   made, changed or destroyed. What a child of `fork` keeps of its parent is in
   docs/pkcs11.md, *Safety*.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/pkcs11-v1.3.0

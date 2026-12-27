@@ -14,6 +14,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - *Message Extensions*: `Call::message_extension` and `CallOptions::message_extensions`
@@ -1190,7 +1192,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.2.0

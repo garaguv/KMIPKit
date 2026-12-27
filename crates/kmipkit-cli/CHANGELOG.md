@@ -11,6 +11,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
@@ -211,7 +213,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.4.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.0...HEAD
+[1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.2.0
