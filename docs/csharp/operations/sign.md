@@ -49,6 +49,9 @@ static byte[] SignFile(Client client, string privateKey, string file)
         .WithCryptographicAlgorithm(CryptographicAlgorithm.Rsa)
         .WithPaddingMethod(PaddingMethod.Pss)
         .WithHashingAlgorithm(HashingAlgorithm.Sha256)
+        .WithSaltLength(32) // that of the digest
+        .WithMaskGenerator(MaskGenerator.Mgf1)
+        .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
         .ToItem();
     return client.Sign(new SignRequest()
         .WithUniqueIdentifier(privateKey)

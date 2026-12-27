@@ -35,15 +35,18 @@ bool valid = res.validity_indicator
 
 ## Advanced example
 
-Verify a signature over a pre-computed digest using `SignatureVerifyRequest`:
+Verify an RSA-PSS signature over a pre-computed digest using `SignatureVerifyRequest`:
 
 ```cpp
 kmipkit::SignatureVerifyRequest req{};
 req.unique_identifier = kmipkit::Id::of(public_key);
-req.cryptographic_parameters = kmipkit::Structures::cryptographic_parameters(
-    kmipkit::CryptographicParameters{
-        .hashing_algorithm = kmipkit::spec::HashingAlgorithm::SHA256,
-    });
+kmipkit::CryptographicParameters pss{};
+pss.padding_method = kmipkit::spec::PaddingMethod::PSS;
+pss.hashing_algorithm = kmipkit::spec::HashingAlgorithm::SHA256;
+pss.salt_length = 32; // that of the digest
+pss.mask_generator = kmipkit::spec::MaskGenerator::MGF1;
+pss.mask_generator_hashing_algorithm = kmipkit::spec::HashingAlgorithm::SHA256;
+req.cryptographic_parameters = kmipkit::Structures::cryptographic_parameters(pss);
 req.digested_data = digest;
 req.signature_data = signature;
 auto res = client.signature_verify(req);

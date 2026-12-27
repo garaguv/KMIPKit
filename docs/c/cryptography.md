@@ -96,10 +96,14 @@ field holds.
 The whole program is [`sign.c`](../../crates/kmipkit-ffi/examples/sign.c).
 
 ```c
-/* RSASSA-PSS with SHA-256. */
+/* RSASSA-PSS with SHA-256, with its mask and its salt. */
+const int32_t salt = 32; /* that of the digest */
 kmip_cryptographic_parameters pss = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 pss.padding_method = KMIP_PADDING_METHOD_PSS;
 pss.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
+pss.salt_length = &salt;
+pss.mask_generator = KMIP_MASK_GENERATOR_MGF1;
+pss.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
 pss.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA;
 kmip_item *parameters = kmip_item_cryptographic_parameters(&pss);
 bool built = parameters != NULL;
@@ -128,6 +132,11 @@ kmip_response_free(&verified);
 kmip_response_free(&signature);
 kmip_item_free(parameters);
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+A `kmip_signing_key` says them by itself
+([keys of the platform](platform-keys.md)).
 
 A signature that does not match is **not an error**: the call succeeds
 and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it.

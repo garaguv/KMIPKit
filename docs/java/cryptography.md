@@ -85,6 +85,9 @@ Program: [`Sign.java`](../../bindings/java/examples/Sign.java).
 Item pss = new CryptographicParameters()
     .paddingMethod(PaddingMethod.PSS)
     .hashingAlgorithm(HashingAlgorithm.SHA_256)
+    .saltLength(32) // that of the digest
+    .maskGenerator(MaskGenerator.MGF1)
+    .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
     .cryptographicAlgorithm(CryptographicAlgorithm.RSA)
     .item();
 byte[] document = "pay 100 to Ana".getBytes(StandardCharsets.UTF_8);
@@ -96,6 +99,11 @@ SignatureVerifyResponse verified = client.signatureVerify(publicKey, document, s
     .send();
 boolean valid = verified.validityIndicator() == ValidityIndicator.VALID;
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+The JCA provider says them by itself
+([keys of the platform](platform-keys.md)).
 
 A signature that does not match is **not an exception**: the call succeeds
 and `validityIndicator()` is `ValidityIndicator.INVALID`. Check it. The

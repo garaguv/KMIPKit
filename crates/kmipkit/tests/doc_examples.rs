@@ -1055,12 +1055,17 @@ mod docs_rust_cryptography_2 {
         let signature: Vec<u8> = todo!();
         let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::protocol::attributes::CryptographicParameters;
-        use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, ValidityIndicator};
+        use kmipkit::spec::{
+            CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
+        };
 
         let pss = || CryptographicParameters {
             cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
             padding_method: Some(PaddingMethod::Pss.into()),
             hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+            salt_length: Some(32), // that of the digest
+            mask_generator: Some(MaskGenerator::Mgf1.into()),
+            mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
             ..CryptographicParameters::default()
         };
         let document = b"pay 100 to Ana";
@@ -6106,7 +6111,7 @@ mod docs_rust_operations_sign_2 {
 
         use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::protocol::operations::SignRequest;
-        use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod};
+        use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod};
         use openssl::sha::Sha256;
 
         let mut file = File::open("release.tar.gz")?;
@@ -6126,7 +6131,10 @@ mod docs_rust_operations_sign_2 {
                 CryptographicParameters::new()
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
-                    .hashing_algorithm(HashingAlgorithm::Sha256),
+                    .hashing_algorithm(HashingAlgorithm::Sha256)
+                    .salt_length(32) // that of the digest
+                    .mask_generator(MaskGenerator::Mgf1)
+                    .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
             ),
             digested_data: Some(hasher.finish().to_vec()),
             ..SignRequest::default()
@@ -6177,7 +6185,7 @@ mod docs_rust_operations_signature_verify_2 {
         use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::protocol::operations::SignatureVerifyRequest;
         use kmipkit::spec::{
-            CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, ValidityIndicator,
+            CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
         };
 
         let digest = openssl::sha::sha256(&std::fs::read("release.tar.gz")?);
@@ -6187,7 +6195,10 @@ mod docs_rust_operations_signature_verify_2 {
                 CryptographicParameters::new()
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
-                    .hashing_algorithm(HashingAlgorithm::Sha256),
+                    .hashing_algorithm(HashingAlgorithm::Sha256)
+                    .salt_length(32) // that of the digest
+                    .mask_generator(MaskGenerator::Mgf1)
+                    .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
             ),
             digested_data: Some(digest.to_vec()),
             signature_data: Some(std::fs::read("release.tar.gz.sig")?),

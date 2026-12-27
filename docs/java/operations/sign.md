@@ -52,6 +52,9 @@ static byte[] signFile(Client client, String privateKey, Path file)
         .cryptographicAlgorithm(CryptographicAlgorithm.RSA)
         .paddingMethod(PaddingMethod.PSS)
         .hashingAlgorithm(HashingAlgorithm.SHA_256)
+        .saltLength(32) // that of the digest
+        .maskGenerator(MaskGenerator.MGF1)
+        .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
         .item();
     return client.sign(new SignRequest()
         .uniqueIdentifier(privateKey)

@@ -184,7 +184,10 @@ items) holding no native memory between calls:
 ```csharp
 Item pss = Item.Structure(Tag.CryptographicParameters,
     Item.Enumeration(Tag.PaddingMethod, PaddingMethod.Pss),
-    Item.Integer(Tag.SaltLength, 32));
+    Item.Enumeration(Tag.HashingAlgorithm, HashingAlgorithm.Sha256),
+    Item.Integer(Tag.SaltLength, 32),
+    Item.Enumeration(Tag.MaskGenerator, MaskGenerator.Mgf1),
+    Item.Enumeration(Tag.MaskGeneratorHashingAlgorithm, HashingAlgorithm.Sha256));
 
 Item? salt = pss.Child(Tag.SaltLength);
 Console.WriteLine($"{salt?.IntegerValue} {salt?.Type == ItemType.Integer}");

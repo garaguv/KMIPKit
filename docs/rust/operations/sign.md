@@ -46,7 +46,7 @@ use std::io::Read;
 
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::SignRequest;
-use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod};
+use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod};
 use openssl::sha::Sha256;
 
 let mut file = File::open("release.tar.gz")?;
@@ -66,7 +66,10 @@ let request = SignRequest {
         CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
             .padding_method(PaddingMethod::Pss)
-            .hashing_algorithm(HashingAlgorithm::Sha256),
+            .hashing_algorithm(HashingAlgorithm::Sha256)
+            .salt_length(32) // that of the digest
+            .mask_generator(MaskGenerator::Mgf1)
+            .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
     ),
     digested_data: Some(hasher.finish().to_vec()),
     ..SignRequest::default()

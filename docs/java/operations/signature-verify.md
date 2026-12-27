@@ -50,6 +50,9 @@ static String verifyDigest(Client client, String publicKey, byte[] sha256, byte[
         .cryptographicAlgorithm(CryptographicAlgorithm.RSA)
         .paddingMethod(PaddingMethod.PSS)
         .hashingAlgorithm(HashingAlgorithm.SHA_256)
+        .saltLength(32) // that of the digest
+        .maskGenerator(MaskGenerator.MGF1)
+        .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
         .item();
     int validity;
     try {

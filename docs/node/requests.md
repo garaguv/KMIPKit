@@ -150,7 +150,10 @@ the specification defines.
 const parameters = Item.structure(
   Tag.CRYPTOGRAPHIC_PARAMETERS,
   Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
+  Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
   Item.integer(Tag.SALT_LENGTH, 32),
+  Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+  Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
 );
 console.log(parameters.child(Tag.SALT_LENGTH)?.getInteger());
 for (const child of parameters) console.log(child.tag === Tag.PADDING_METHOD, child.value);
@@ -164,9 +167,12 @@ console.log(Item.decode(json, Encoding.JSON).equals(parameters));
 ```text
 32
 true 10
+false 6
 false 32
-<Item CryptographicParameters={PaddingMethod=PSS, SaltLength=32}>
-{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"SaltLength","type":"Integer","value":32}]}
+false 1
+false 6
+<Item CryptographicParameters={PaddingMethod=PSS, HashingAlgorithm=SHA_256, SaltLength=32, MaskGenerator=MGF1, MaskGeneratorHashingAlgorithm=SHA_256}>
+{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"HashingAlgorithm","type":"Enumeration","value":"SHA_256"},{"tag":"SaltLength","type":"Integer","value":32},{"tag":"MaskGenerator","type":"Enumeration","value":"MGF1"},{"tag":"MaskGeneratorHashingAlgorithm","type":"Enumeration","value":"SHA_256"}]}
 true
 ```
 
@@ -227,6 +233,8 @@ const parameters = cryptographicParameters({
   paddingMethod: PaddingMethod.PSS,
   hashingAlgorithm: HashingAlgorithm.SHA_256,
   saltLength: 32,
+  maskGenerator: MaskGenerator.MGF1,
+  maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
 });
 console.log(parameters.describe());
 console.log(revocationReason(RevocationReasonCode.KEY_COMPROMISE, 'laptop lost'));
@@ -245,6 +253,8 @@ CryptographicParameters
   PaddingMethod: PSS
   HashingAlgorithm: SHA_256
   SaltLength: 32
+  MaskGenerator: MGF1
+  MaskGeneratorHashingAlgorithm: SHA_256
 
 <Item RevocationReason={RevocationReasonCode=KeyCompromise, RevocationMessage=laptop lost}>
 SymmetricKey

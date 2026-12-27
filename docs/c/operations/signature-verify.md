@@ -67,6 +67,8 @@ static enum verdict verify_digest(kmip_client *client, const char *public_key,
     pss.padding_method = KMIP_PADDING_METHOD_PSS;
     pss.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
     pss.salt_length = &salt;
+    pss.mask_generator = KMIP_MASK_GENERATOR_MGF1;
+    pss.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&pss);
 
     kmip_signature_verify_request request = KMIP_SIGNATURE_VERIFY_REQUEST_INIT;

@@ -88,10 +88,15 @@ server's.
 ## Sign and verify
 
 ```go
+var saltLength = int32(32) // that of the digest
+
 var pss = kmipkit.WithParameters(kmipkit.CryptographicParameters{
-	PaddingMethod:          kmipkit.PaddingMethodPSS,
-	HashingAlgorithm:       kmipkit.HashingAlgorithmSHA256,
-	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA,
+	PaddingMethod:                 kmipkit.PaddingMethodPSS,
+	HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+	SaltLength:                    &saltLength,
+	MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+	MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+	CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
 }.Item())
 
 func signAndVerify(ctx context.Context, client *kmipkit.Client, private, public kmipkit.ID, document []byte) (bool, error) {
@@ -107,6 +112,11 @@ func signAndVerify(ctx context.Context, client *kmipkit.Client, private, public 
 	return verified.ValidityIndicator == kmipkit.ValidityIndicatorValid, nil
 }
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+The `crypto.Signer` of the library says them by itself
+([keys of the platform](platform-keys.md)).
 
 A signature that does not match is not an error: the server answers, and
 `ValidityIndicator` says `ValidityIndicatorInvalid`. The key pair is the

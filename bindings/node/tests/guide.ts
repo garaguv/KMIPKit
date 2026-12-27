@@ -27,6 +27,7 @@ import {
   KmipServerError,
   libraryVersion,
   loadLibrary,
+  MaskGenerator,
   Pool,
   Profile,
   PutFunction,
@@ -120,7 +121,10 @@ const PARTS: Record<string, () => Promise<void> | void> = {
     const parameters = Item.structure(
       Tag.CRYPTOGRAPHIC_PARAMETERS,
       Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
+      Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
       Item.integer(Tag.SALT_LENGTH, 32),
+      Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+      Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
     );
     console.log(parameters.child(Tag.SALT_LENGTH)?.getInteger());
     for (const child of parameters) console.log(child.tag === Tag.PADDING_METHOD, child.value);
@@ -137,6 +141,8 @@ const PARTS: Record<string, () => Promise<void> | void> = {
       paddingMethod: PaddingMethod.PSS,
       hashingAlgorithm: HashingAlgorithm.SHA_256,
       saltLength: 32,
+      maskGenerator: MaskGenerator.MGF1,
+      maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
     });
     console.log(parameters.describe());
     console.log(revocationReason(RevocationReasonCode.KEY_COMPROMISE, 'laptop lost'));

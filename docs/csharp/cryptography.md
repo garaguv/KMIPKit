@@ -81,6 +81,9 @@ Program: [`Sign.cs`](../../bindings/csharp/examples/Sign.cs).
 var pss = new CryptographicParameters()
     .WithPaddingMethod(PaddingMethod.Pss)
     .WithHashingAlgorithm(HashingAlgorithm.Sha256)
+    .WithSaltLength(32) // that of the digest
+    .WithMaskGenerator(MaskGenerator.Mgf1)
+    .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Rsa);
 
 byte[] document = System.Text.Encoding.UTF8.GetBytes("pay 100 to Ana");
@@ -94,6 +97,11 @@ SignatureVerifyResponse verified = client.SignatureVerify(publicKey, document, s
     .Send();
 bool valid = verified.ValidityIndicator == ValidityIndicator.Valid;
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+A `KmipRsa` says them by itself
+([keys of the platform](platform-keys.md)).
 
 An invalid signature is **not an exception**: the call succeeds with
 `ValidityIndicator == ValidityIndicator.Invalid`. Always check it. The private

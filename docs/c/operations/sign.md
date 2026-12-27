@@ -60,6 +60,8 @@ static kmip_status sign_digest(kmip_client *client, const char *private_key,
     pss.padding_method = KMIP_PADDING_METHOD_PSS;
     pss.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256; /* what made the digest */
     pss.salt_length = &salt;
+    pss.mask_generator = KMIP_MASK_GENERATOR_MGF1;
+    pss.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&pss);
 
     kmip_sign_request request = KMIP_SIGN_REQUEST_INIT;

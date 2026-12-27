@@ -187,7 +187,10 @@ type.
 parameters = Item.structure(
     Tag.CRYPTOGRAPHIC_PARAMETERS,
     Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
+    Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
     Item.integer(Tag.SALT_LENGTH, 32),
+    Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+    Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
 )
 salt = parameters.child(Tag.SALT_LENGTH)
 print(salt.get_integer() if salt is not None else None)  # 32
@@ -204,12 +207,18 @@ print(mask_describe(Tag.CRYPTOGRAPHIC_USAGE_MASK, 12))
 ```text
 32
 PADDING_METHOD 10
+HASHING_ALGORITHM 6
 SALT_LENGTH 32
+MASK_GENERATOR 1
+MASK_GENERATOR_HASHING_ALGORITHM 6
 CryptographicParameters
   PaddingMethod: PSS
+  HashingAlgorithm: SHA_256
   SaltLength: 32
+  MaskGenerator: MGF1
+  MaskGeneratorHashingAlgorithm: SHA_256
 
-{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"SaltLength","type":"Integer","value":32}]}
+{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"HashingAlgorithm","type":"Enumeration","value":"SHA_256"},{"tag":"SaltLength","type":"Integer","value":32},{"tag":"MaskGenerator","type":"Enumeration","value":"MGF1"},{"tag":"MaskGeneratorHashingAlgorithm","type":"Enumeration","value":"SHA_256"}]}
 Encrypt | Decrypt
 ```
 
@@ -276,7 +285,7 @@ keyword arguments; `to_item()` gives the item a request takes, the same
 <!-- python-example: bindings/python/tests/guide.py#structures -->
 ```python
 from kmipkit import RevocationReason
-from kmipkit.constants import HashingAlgorithm, RevocationReasonCode
+from kmipkit.constants import HashingAlgorithm, MaskGenerator, RevocationReasonCode
 
 # The structures built most, from named fields: each gives the item a
 # request takes, the one Item.structure would make by hand.
@@ -284,6 +293,8 @@ parameters = CryptographicParameters(
     padding_method=PaddingMethod.PSS,
     hashing_algorithm=HashingAlgorithm.SHA_256,
     salt_length=32,
+    mask_generator=MaskGenerator.MGF1,
+    mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
 )
 print(parameters.to_item().describe())
 reason = RevocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost")
@@ -299,6 +310,8 @@ CryptographicParameters
   PaddingMethod: PSS
   HashingAlgorithm: SHA_256
   SaltLength: 32
+  MaskGenerator: MGF1
+  MaskGeneratorHashingAlgorithm: SHA_256
 
 RevocationReason
   RevocationReasonCode: KeyCompromise

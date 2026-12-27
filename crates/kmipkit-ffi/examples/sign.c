@@ -15,9 +15,13 @@
  */
 static kmip_item *pss(void)
 {
+    static const int32_t salt = 32; /* that of the digest */
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.padding_method = KMIP_PADDING_METHOD_PSS;
     fields.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
+    fields.salt_length = &salt;
+    fields.mask_generator = KMIP_MASK_GENERATOR_MGF1;
+    fields.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&fields);
     if (parameters == NULL) {

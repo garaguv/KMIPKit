@@ -113,9 +113,13 @@ func ExampleNewCreateKeyPairRequest() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	saltLength := int32(32) // that of the digest
 	pss := kmipkit.WithParameters(kmipkit.CryptographicParameters{
-		PaddingMethod:    kmipkit.PaddingMethodPSS,
-		HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+		PaddingMethod:                 kmipkit.PaddingMethodPSS,
+		HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+		SaltLength:                    &saltLength,
+		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	}.Item())
 	document := []byte("the contract")
 	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(pair.PrivateKeyUniqueIdentifier, document, pss))
