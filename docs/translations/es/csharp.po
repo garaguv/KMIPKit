@@ -3779,7 +3779,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`Accept()` hace dos cosas: espera a que se conecte un servidor, y hace con él la negociación TLS. Un servidor que se conecta y no dice nada retiene esa llamada todo el tiempo que puede durar la negociación (`HandshakeTimeout`). Desde la 1.4.0, `Incoming()` solo espera, y da un `Incoming`: su `Peer` es la dirección del servidor, y su `Handshake()`, en un hilo aparte, da el `Connection`:"
 
 #: docs/csharp/server-requests.md
 msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing an `Incoming` whose handshake was not made closes its connection, and `IsClosed` says whether the handshake can no longer be made."
@@ -4583,7 +4583,7 @@ msgstr "`Item` con el tag `Tag.AttributeValue`"
 
 #: docs/csharp/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
-msgstr ""
+msgstr "Para un servidor al que se le dio otro fabricante, escribe la pareja: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
 
 #: docs/csharp/vendors.md
 msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
@@ -4615,7 +4615,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.LoadVendor` reads for the rest of the program (`Kmip.LoadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un producto que la biblioteca no tiene se describe en un fichero, un `vendor.yaml` en [el formato de las tablas de la propia biblioteca](1), que `Kmip.LoadVendor` lee para el resto del programa (`Kmip.LoadVendorText`, su texto). A partir de ahí la biblioteca admite el nombre del producto allí donde admite uno:"
 
 #: docs/csharp/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: a `KmipException` of the kind `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
@@ -4627,7 +4627,7 @@ msgstr "Una operación que KMIP no define, cuyo número va de `0x80000000` a `0x
 
 #: docs/csharp/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "Es una llamada como cualquier otra: la versión, las credenciales y la cabecera de la conexión, sus errores y su traza. La biblioteca no puede saber qué hace la operación, así que la petición solo se envía otra vez si no se había enviado nada de ella. En un lote es `Batch.AddOperation`, cuya respuesta da `BatchResults.Payload`. Desde la 1.4.0. Los tres aceptan también el número de una operación de KMIP, para un contenido del propio programa ([peticiones](1))."
 
 #: docs/csharp/vendors.md
 msgid "All limits in [vendors.md](1) apply. In C#, vendor constants are `uint` values, so the compiler does not prevent passing one vendor's constant to a connection targeting another vendor; the runtime validates active vendors before sending."
@@ -5163,7 +5163,7 @@ msgstr "`Transfer.Run` recibe un cliente de cada servidor, un nombre para el ori
 
 #: docs/csharp/transfer.md
 msgid "`null`: all the client can see"
-msgstr ""
+msgstr "`null`: todo lo que puede ver el cliente"
 
 #: docs/csharp/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way (`WithWrappingKey`)"
@@ -5187,7 +5187,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `Compared` say that it is the same key"
-msgstr ""
+msgstr "En qué dicen lo mismo los dos servidores, y qué no se pudo comparar. Solo `Digest` y `Use` en `Compared` dicen que es la misma clave"
 
 #: docs/csharp/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long, and has no asynchronous version: use `Task.Run`. [The example](1) rehearses and moves a key:"

@@ -4015,7 +4015,7 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "`accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshakeTimeout`). From 1.4.0 on `incoming()` only waits, and gives an `Incoming`: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`accept()` hace dos cosas: espera a que se conecte un servidor, y hace con él la negociación TLS. Un servidor que se conecta y no dice nada retiene esa llamada todo el tiempo que puede durar la negociación (`handshakeTimeout`). Desde la 1.4.0, `incoming()` solo espera, y da un `Incoming`: su `peer()` es la dirección del servidor, y su `handshake()`, en un hilo aparte, da el `Connection`:"
 
 #: docs/java/server-requests.md
 msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an `Incoming` whose handshake was not made closes its connection, and `isClosed()` says whether the handshake can no longer be made."
@@ -4099,7 +4099,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`ProbeExample.java`](1) is a whole program."
-msgstr ""
+msgstr "Abre sus propias conexiones, así que recibe opciones y no un `Client`, y dura desde unos segundos hasta minutos. [`ProbeExample.java`](1) es un programa completo."
 
 #: docs/java/probe.md
 msgid "**What is an exception.** Only options that cannot be: a `KmipException` of kind `INVALID_ARGUMENT`, before anything is sent. A setting the server refuses, a server that does not answer and a run that was interrupted are results: `exit()` says how it ended and `problems()` why."
@@ -4131,7 +4131,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "Keep every exchange, without credentials or key material, in `transcript()`."
-msgstr ""
+msgstr "Guardar cada intercambio, sin credenciales ni material de clave, en `transcript()`."
 
 #: docs/java/probe.md
 msgid "A `ProbeOptions.Progress`, told each request before it is sent: its number and what it asks. The thread that measures (`kmipkit-probe`) calls it, not the one that called `Probe.run`; what it throws is dropped. It must not call `System.exit`, which would wait for the run, and the run for it."
@@ -4151,7 +4151,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
-msgstr ""
+msgstr "`ProbeObject` tiene el `uniqueIdentifier`, el `name` y el `kind` del objeto, lo que respondió el servidor a *Destroy* (`destroyed`), y lo que queda de él (`remains`), con palabras en `remainsText`:"
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."
@@ -4231,7 +4231,7 @@ msgstr ""
 
 #: docs/java/vendors.md
 msgid "For a server that was given another vendor, write the pair: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
-msgstr ""
+msgstr "Para un servidor al que se le dio otro fabricante, escribe la pareja: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
 
 #: docs/java/vendors.md
 msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
@@ -4259,7 +4259,7 @@ msgstr ""
 
 #: docs/java/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.loadVendor` reads for the rest of the program (`Kmip.loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un producto que la biblioteca no tiene se describe en un fichero, un `vendor.yaml` en [el formato de las tablas de la propia biblioteca](1), que `Kmip.loadVendor` lee para el resto del programa (`Kmip.loadVendorText`, su texto). A partir de ahí la biblioteca admite el nombre del producto allí donde admite uno:"
 
 #: docs/java/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
@@ -4267,7 +4267,7 @@ msgstr ""
 
 #: docs/java/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "Es una llamada como cualquier otra: la versión, las credenciales y la cabecera de la conexión, sus errores y su traza. La biblioteca no puede saber qué hace la operación, así que la petición solo se envía otra vez si no se había enviado nada de ella. En un lote es `Batch.addOperation`, cuya respuesta da `BatchResults.payload`. Desde la 1.4.0. Los tres aceptan también el número de una operación de KMIP, para un contenido del propio programa ([peticiones](1))."
 
 #: docs/java/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions()` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -4675,7 +4675,7 @@ msgstr ""
 
 #: docs/java/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared()` say that it is the same key"
-msgstr ""
+msgstr "En qué dicen lo mismo los dos servidores, y qué no se pudo comparar. Solo `Digest` y `Use` en `compared()` dicen que es la misma clave"
 
 #: docs/java/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long: call it in a thread of its own. [The example](1) rehearses and moves a key; it needs the wrapping key of each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`, and the second server in `KMIP_TARGET_HOST` ([the variables](2))."
