@@ -211,7 +211,7 @@ let tls = TlsConfig::new().ca_file("ca.pem").crl_file("ca.crl");
 ```
 
 The file needs the list of **every** authority of the chain, the root's included. A certificate that was
-revoked does not connect (`TlsHandshake`), and neither does one whose authority has no list
+revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list
 there, or one out of date or signed by somebody else. All the files of TLS are then read for each
 connection that is opened, so a new list needs no restart; a connection already open is not
 checked again. The library never downloads a list, and with `insecure_skip_verification`
@@ -637,7 +637,9 @@ drops the transport, and every later call fails at once with kind
 `Connection` and nothing sent: make a new client. A refusal of the server,
 a request that could not be written, or a JSON or XML answer that arrived
 whole but is not KMIP leaves the connection as it was, and the client keeps
-it. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to
+it. So does an `Error::Configuration` of the transport itself, which says that it sent
+nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous
+counterpart is `kmipkit::aio::AsyncTransport`, given to
 `aio::Client::over` or, for several tasks, to
 [`aio::Pool::over`](concurrency.md#a-pool-over-a-transport-of-your-own).
 

@@ -31,7 +31,7 @@ made, before anything is sent ([values](safety.md#values)).
 | Field | Default | Meaning |
 |---|---|---|
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`ConfigurationError`). |
-| `port` | `0`: 5696 | Its port (KMIP's). |
+| `port` | `None`: 5696 | Its port (KMIP's). A 0 is refused (`ValueError`). |
 | `ca_file` | `None` | A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's. |
 | `ca_files` | none | A list of more such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `ca_pem` | `None` | The same, as `bytes`. |
@@ -154,8 +154,8 @@ the error, as `KmipError.unread_answer`
 
 | Value | Keeps |
 |---|---|
-| `0`, the default | What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing. |
-| negative | Nothing: a call turns off what the connection keeps. `Client.settings()` reads it back as `-1`. |
+| `None`, the default | What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing. |
+| `0` | Nothing: a call turns off what the connection keeps. A negative number is refused (`ValueError`). |
 | positive | Up to that many bytes; a larger number keeps `UnreadAnswer.MAX` (1 MiB). |
 
 It is off by default because the answer can hold secrets: a key, a

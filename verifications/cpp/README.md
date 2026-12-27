@@ -54,7 +54,7 @@ compiler, CMake 3.21+, the KMIPKit C libraries (`kmipkit_c` and
 C=/path/to/certs
 verifications/cpp/build/kmipkit-verify-cpp \
     --host localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
-    --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
+    --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian \
     --claims verifications/claims/cosmian-kms-5.30.0.claims \
     --name cosmian-kms-5.30.0 --output reports

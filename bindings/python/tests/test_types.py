@@ -217,7 +217,7 @@ def test_the_fields_are_checked() -> None:
         ).to_item()
 
 
-def test_a_zero_is_told_from_absent() -> None:
+def test_common_structure_with_a_zero() -> None:
     block = KeyBlock(KeyFormatType.RAW, b"k")
     assert block.to_item().find(Tag.CRYPTOGRAPHIC_LENGTH) is None
     zero = KeyBlock(KeyFormatType.RAW, b"k", cryptographic_length=0)
@@ -230,3 +230,4 @@ def test_a_zero_is_told_from_absent() -> None:
     domain = CryptographicDomainParameters(qlength=0)
     assert CryptographicDomainParameters.from_item(domain.to_item()) == domain
     assert domain != CryptographicDomainParameters()
+    assert CryptographicDomainParameters().to_item().find(Tag.QLENGTH) is None

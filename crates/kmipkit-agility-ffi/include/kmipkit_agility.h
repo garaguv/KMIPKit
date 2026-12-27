@@ -2633,7 +2633,7 @@ typedef void (*kmip_agility_change_listener)(void *user, const kmip_agility_chan
  * it. Once this returns, and once kmip_agility_store_free returns, the old
  * listener is called no more, on any thread: `user` may then be freed. So
  * no listener can call this function, for its own store or another
- * (KMIP_STATUS_INVALID_ARGUMENT), and it must not free its store.
+ * (KMIP_STATUS_INVALID_ARGUMENT).
  */
 kmip_status kmip_agility_store_on_change(
     const kmip_agility_store *store,

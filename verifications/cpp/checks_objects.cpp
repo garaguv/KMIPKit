@@ -607,7 +607,7 @@ void credential_in_header(Session& s) {
         {Item::enumeration(Tag::CredentialType, CredentialType::UsernameAndPassword),
          Item::structure(
              Tag::CredentialValue,
-             {Item::text(Tag::Username, "kmipkit"),
+             {Item::text(Tag::Username, "kmipkit-interop-user"),
               Item::text(Tag::Password, "not checked by a server that trusts the certificate")})});
     s.with_credential(credential);
     s.go("Query", QueryRequest{.query_functions = {QueryFunction::QueryServerInformation}});

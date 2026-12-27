@@ -141,6 +141,25 @@ server none
 do Sends, over a transport of the program, a batch of KMIP 2.1 with a Destroy whose identifier is an empty text, and another made without an identifier, written field by field.
 then In the message that was sent, the first has a Unique Identifier that is an empty text, and the second has none.
 
+case request_with_an_empty_text
+row An optional text that is given and empty is sent empty
+server none
+do Sends, over a transport of the program, a Destroy with a Client Correlation Value that is an empty text, and another that gives none.
+then The header of the first has a Client Correlation Value that is an empty text, and that of the second has none.
+
+case request_with_limits_of_zero
+row A *Maximum Response Size* of zero, which no answer has, is never sent
+row A time limit of zero for one call never sends a request that has no time for its answer
+server none
+do Sends, over a transport of the program, a Destroy with a Maximum Response Size of 0, and another whose exchange may take no time.
+then Both are an error of the program and nothing is sent; or, where a zero is one not given (C and Go), both are sent and neither has a Maximum Response Size.
+
+case structure_with_a_zero
+row A 0 told from a value that is not there, in the length of a *Key Block*
+server none
+do Makes the item of a Key Block and of the Cryptographic Domain Parameters, with a Cryptographic Length and a Qlength of 0, and without them, and reads each back with its type.
+then With a 0 the item has it and it is read as a 0; without it the item has no such field, and it is read as one not given.
+
 case request_with_a_zero_in_a_text
 row An item whose text has a zero character
 server none

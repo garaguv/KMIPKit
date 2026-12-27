@@ -10,6 +10,10 @@ cargo run -p kmipkit-verify -- --host kms.example.com --suite vendor --vendor-ca
     --ca ca.pem --cert client-cert.pem --key client-key.pem
 ```
 
+> [!WARNING]
+> **The cases make objects on the server, and destroy those they made.** Run them on a server
+> for tests ([what is destroyed](#what-is-destroyed-after)).
+
 `my-cases` is a folder of yours, with folders inside if you want, and nothing of it has to be
 published. Without `--suite`, the suite `kmip` runs too, and its result is apart. The files are
 read before anything is sent: one that is wrong ends the program, and it says which and where.
@@ -47,7 +51,7 @@ and after it its `ResponseMessage`, as many times as needed, in the XML of the K
 
 - **The version** is that of the requests. In a run of another one, the case is "not in this
   version". For two versions, write two files.
-- **Its name** is the name of the row. The cases are played in the order of their names, and
+- **Its name** is that of the check in the report. The cases are played in the order of their names, and
   the numbers in them count as numbers: `WRAP-2` goes before `WRAP-10`. One that ends in
   `-SETUP` goes before the others of its name, and one in `-CLEANUP` after. The version at the
   end (`-20`, `-21`, `-30`) is not shown.
@@ -97,7 +101,8 @@ Your server may have objects of others, so some requests are never sent, and the
 
 - one that names an object the cases did not make, or that works with what a *Locate* finds if that
   is not only of the cases;
-- *Set Defaults* and *Set Constraints*, without `--server-settings`;
+- *Set Defaults* and *Set Constraints*, without `--server-settings`, which goes with the suite
+  `kmip` (`--suite kmip,vendor`);
 - *Re-Provision*, *PKCS#11*, *Interop* but its *Begin* and *End*, and an operation that KMIP does not
   have: nobody knows here what it would change. To try one of these, see
   [the third way](verifying-your-server.md#what-your-product-adds-to-kmip).

@@ -227,7 +227,7 @@ let tokenize = acme.value_named(Tag::Operation, "Tokenize").map(|value| value.va
 The file is loaded for the rest of the program, and `vendors::find` and
 `vendors::all` have it too. The same file loaded again changes nothing. One that
 is not in the format, or that says something else than the tables the library has
-of that product, is refused with the line and the key: a `vendors::LoadError`.
+of that product, is refused with the reason, and the line of what is not in the format: a `vendors::LoadError`.
 Its vendor attributes are checked and not kept: they need no table
 ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From 1.5.0 on. To
 have the types of the product in the library, for everybody:

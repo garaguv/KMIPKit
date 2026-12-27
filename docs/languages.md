@@ -281,7 +281,7 @@ language have a type as objects.
 | Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its status, field by field, and whether something in it needs a person [(23)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A time, a number or a size of zero is the default, as if it were not given | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -305,11 +305,11 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 
 | What | In which languages | What to do |
 |---|---|---|
-| A mistake of the program: a value that cannot be, or an object that is closed | Java, C#, Python and Node.js use the exceptions of the platform, which are no `KmipException` or `KmipError`. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`. In Rust most do not compile. | Do not count on the class of the library's errors to catch them |
+| A mistake of the program: a value that cannot be, or an object that is closed | Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile. | Do not count on one class to catch them: the page of errors of each language has the list |
 | Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
-| A text with a zero byte, as an identifier, in a link or in an option | Rust takes it. The rest refuse it, and the *text* of an answer that cannot be read ends there. | Make the item, and read the bytes of that answer |
-| Whether two items are equal | Python and Node.js compare them as TTLV writes them: a *Big Integer* `01` is equal to `00 01`, and an item that cannot be written is equal to no other. Rust, Java, C# and C++ compare the values as they are. | For a *Big Integer*, compare the numbers |
-| How many connections a pool has, after closing it | Rust still says its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
+| A text with a zero byte, as an identifier, in a link or in an option | Rust takes it, but for the key of an envelope and the settings of TLS. In C the text ends there. The rest refuse it, and the *text* of an answer that cannot be read ends there. | Make the item, and read the bytes of that answer |
+| Whether two items are equal | Python and Node.js compare them as TTLV writes them: a *Big Integer* `01` is equal to `00 01`, and an item that cannot be written is equal to no other. Rust, Java, C# and C++ compare the values as they are. C and Go have no function for it. | For a *Big Integer*, compare the numbers |
+| How many connections a pool has, after closing it | Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
 | The encoding of an answer that cannot be read | Rust always says it. The rest, only if the answer is kept. | Set `keep_unread_answer` |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
@@ -319,6 +319,7 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 <!-- Written by `cargo xtask common-tests` from tests/common/cases.txt. -->
 
 The [common tests](testing.md#the-common-tests) are the same in the eight languages, under the same name.
+Those that any server will do for are checks of the eight [verification programs](../verifications/README.md).
 These hold these rows; what the others say, each language tests in its own way.
 
 - One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`.
@@ -329,9 +330,13 @@ These hold these rows; what the others say, each language tests in its own way.
 - A batch has its requests as they were when they were added: `batch_with_the_request_as_it_was_added`.
 - A batch is sent once: `batch_is_sent_once`.
 - An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
+- An optional text that is given and empty is sent empty: `request_with_an_empty_text`.
+- A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
+- A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
 - A Message Extension of a request, and those of its answer: `message_extensions`.
 - An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.
 - The same with no limit given: `item_read_within_limits`.
+- A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
@@ -375,21 +380,21 @@ These hold these rows; what the others say, each language tests in its own way.
 ## Notes
 
 - **(1)** It takes a client, sends, and gives it back, also after an error. In C it is `kmip_pool_send_with`, with the number of the operation, as `kmip_send_with`. In Go the pool also has a method for each operation. For several requests in a row, take a client.
-- **(2)** In the others there is a method for each, on the client. In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](c/shortcuts.md)).
+- **(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](go/shortcuts.md)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](c/shortcuts.md)).
 - **(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does.
-- **(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which made a batch up to 17 % slower.
+- **(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which takes longer.
 - **(5)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
-- **(6)** In C one not given is null. In Go it is "", so an empty one is `kmipkit.EmptyText`.
-- **(7)** It is refused before anything is sent. In C and Go a zero is one not given: the request goes without one.
+- **(6)** In C one not given is null. In Go it is "" in the options and in the header, so an empty one there is `kmipkit.EmptyText`; in the fields of a request that are a `*string`, one not given is nil.
+- **(7)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the one of the connection, or none.
 - **(8)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the time that the connection says.
 - **(9)** A text that is not Unicode is refused in every language, and never changed for another. In Rust it cannot be made: a `String` is always UTF-8.
-- **(10)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C there is nothing to say it, but for the pool: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program.
+- **(10)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C a pool, a listener and a connection say it, and for the rest there is nothing to say it: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program.
 - **(11)** With no `delay`, which is the default. A longest wait of zero says the same, but in C and Go, where a zero is one not given: 30 seconds.
 - **(12)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone.
-- **(13)** Rust: the program that cancels drops the future, and the trace is told: `sent` of `Event::Cancelled`. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go `Pending.Cancel` says it, and so does the error of a context that ended. In Python it is the `__cause__` of the `CancelledError`.
+- **(13)** Rust: the program that cancels drops the future, and the trace is told: `sent` of `Event::Cancelled`. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go it is `NothingWasSent` of the error: that of the `Pending` that `Cancel` ended, or that of a context that ended. In Python it is the `__cause__` of the `CancelledError`.
 - **(14)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call.
 - **(15)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract.
-- **(16)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds; in the others one under a millisecond is rounded up, and never down to zero, which is off.
+- **(16)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds, and in Rust it is as given; in the others one under a millisecond is rounded up, and never down to zero, which is off.
 - **(17)** .NET has no class for such a key, so in C# it is a type of KMIPKit. It signs data, certificates and revocation lists, and from .NET 10 on the requests and certificates of its own key; what takes an `RSA` or an `ECDsa` by its type, as `CmsSigner` and `SignedXml` do, has no place for it. For a JWT, `JwsKey`. [More](csharp/platform-keys.md#ed25519).
 - **(18)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module.
 - **(19)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](pkcs11.md#as-a-provider-of-openssl)).
@@ -402,6 +407,8 @@ These hold these rows; what the others say, each language tests in its own way.
 
 Checked whole on 2026-12-24 against the code of `main` (`a15f260f`), not against the
 documentation. What changed after was checked in the pull request that changed its row.
+On 2026-12-27 a second reader followed the rows that 1.5.0 added or changed, half of the others
+and every note to the function, its test and its page in each language.
 
 - **The operations, their fields, the tags and the values**: a script took them
   from the tables of [`spec/`](../spec/README.md) and from the Rust types, and
@@ -412,7 +419,8 @@ documentation. What changed after was checked in the pull request that changed i
   that kept the bytes. Each had the number of its operation. The other
   languages were not run for this.
 - **The behaviour of the rows [above](#the-tests-of-each-row)**: tests of the same
-  name in the eight languages ([the common tests](testing.md#the-common-tests)).
+  name in the eight languages, or the same check in the eight verification programs
+  ([the common tests](testing.md#the-common-tests)).
 - **The rest**: each row was looked for by name in the public source of each
   language, and what was not found was read by hand.
 - **The tasks of crypto-agility over the asynchronous pool, in Node.js**: on

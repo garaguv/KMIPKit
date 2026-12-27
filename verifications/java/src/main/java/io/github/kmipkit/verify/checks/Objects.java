@@ -532,7 +532,7 @@ public final class Objects {
     private static void credentialInHeader(Session s) throws Fail {
         Item credential = Item.structure(Tag.CREDENTIAL,
             Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.USERNAME_AND_PASSWORD),
-            Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.USERNAME, "kmipkit"),
+            Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.USERNAME, "kmipkit-interop-user"),
                 Item.text(Tag.PASSWORD, "not checked by a server that trusts the certificate")));
         try {
             s.withCredential(credential);

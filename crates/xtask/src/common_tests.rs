@@ -440,8 +440,9 @@ fn with_section(page: &str, cases: &[Case]) -> Result<String, String> {
     let mut section = format!(
         "{TITLE}\n<!-- Written by `cargo xtask common-tests` from tests/common/cases.txt. -->\n\n\
          The [common tests](testing.md#the-common-tests) are the same in the eight languages, \
-         under the same name.\nThese hold these rows; what the others say, each language tests \
-         in its own way.\n\n"
+         under the same name.\nThose that any server will do for are checks of the eight \
+         [verification programs](../verifications/README.md).\nThese hold these rows; what the \
+         others say, each language tests in its own way.\n\n"
     );
     for (_, row, names) in rows {
         section += &format!("- {row}: {}.\n", names.join(", "));

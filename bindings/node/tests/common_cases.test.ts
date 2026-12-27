@@ -216,6 +216,42 @@ test('common_request_with_an_empty_identifier', async () => {
   await client.close();
 });
 
+test('common_request_with_an_empty_text', async () => {
+  const { client, sent } = await inMemory();
+  for (const call of [{ clientCorrelationValue: '' }, {}]) {
+    await assert.rejects(client.destroy('a-key', { call }), k.KmipServerError);
+  }
+  const values = sent.map(
+    (each) => each.child(Tag.REQUEST_HEADER)!.child(Tag.CLIENT_CORRELATION_VALUE)?.value,
+  );
+  assert.deepEqual(values, ['', undefined]);
+  await client.close();
+});
+
+test('common_request_with_limits_of_zero', async () => {
+  const { client, sent } = await inMemory();
+  for (const call of [{ headerFields: { maximumResponseSize: 0 } }, { exchangeTimeoutMs: 0 }]) {
+    await assert.rejects(client.destroy('a-key', { call }), RangeError);
+  }
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_structure_with_a_zero', () => {
+  for (const length of [0, undefined]) {
+    const block = k.types.keyBlock.toItem({
+      keyFormatType: k.KeyFormatType.RAW,
+      keyMaterial: Buffer.from('k'),
+      cryptographicLength: length,
+    });
+    assert.equal(block.child(Tag.CRYPTOGRAPHIC_LENGTH)?.value, length);
+    assert.equal(k.types.keyBlock.fromItem(block).cryptographicLength, length ?? null);
+    const domain = k.types.cryptographicDomainParameters.toItem({ qlength: length });
+    assert.equal(domain.child(Tag.QLENGTH)?.value, length);
+    assert.equal(k.types.cryptographicDomainParameters.fromItem(domain).qlength, length ?? null);
+  }
+});
+
 test('common_request_with_a_zero_in_a_text', async () => {
   const { client, sent } = await inMemory();
   await assert.rejects(client.destroy('a\0b'), RangeError);

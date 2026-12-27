@@ -736,7 +736,7 @@ fn base_objects(s: &mut Session) {
         "Query with a Credential (Username and Password)",
         |s| {
             s.with_credential(Credential::UsernameAndPassword {
-                username: "kmipkit".into(),
+                username: "kmipkit-interop-user".into(),
                 password: Some("not checked by a server that trusts the certificate".into()),
             })?;
             let result = s.go("Query", |c| {

@@ -314,9 +314,17 @@ fn has_suites(program: &Command) -> bool {
 /// The options with `all` of `--suite` written as the suites every program has.
 fn shared_suites(options: Vec<String>) -> Vec<String> {
     let mut value = false;
+    // `all` has the suite of a product if one is named, as in each program.
+    let has_vendor = options
+        .iter()
+        .any(|option| option == "--vendor" || option.starts_with("--vendor="));
+    let all = match has_vendor {
+        true => format!("{SHARED_SUITES},vendor"),
+        false => SHARED_SUITES.to_owned(),
+    };
     let shared = |list: &str| {
         let suites = list.split(',').map(|suite| match suite.trim() {
-            "all" => SHARED_SUITES,
+            "all" => &all,
             other => other,
         });
         suites.collect::<Vec<_>>().join(",")
@@ -944,6 +952,9 @@ mod tests {
         assert_eq!(shared_suites(words("--suite all --only all")), words(&all));
         let joined = format!("--suite=load,{SHARED_SUITES}");
         assert_eq!(shared_suites(words("--suite=load,all")), [joined]);
+        let vendor = format!("--vendor cosmian --suite {SHARED_SUITES},vendor");
+        let asked = words("--vendor cosmian --suite all");
+        assert_eq!(shared_suites(asked), words(&vendor));
     }
 
     #[test]

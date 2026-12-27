@@ -20,7 +20,7 @@ invalid the credential of whoever asks for it (KMIP 2.1, *Re-Provision*).
 
 ## Decision
 
-- **Eleven suites, chosen with `--suite`**, in the one project of each language.
+- **Twelve suites, chosen with `--suite`**, in the one project of each language.
   A suite has parts (`kmip:algorithms`). The default is `kmip`, which is what the
   programs did. `all` is every suite but `load`, which has to be named.
 - **One result for each suite, and never a sum of all.** "KMIP: 420 of 455" says

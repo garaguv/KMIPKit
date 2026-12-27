@@ -61,13 +61,14 @@ crate and the C battery OpenSSL for the same. No other package is needed.
 C=/path/to/certs
 node src/main.ts \
     --host localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
-    --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
+    --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian \
     --claims ../claims/cosmian-kms-5.30.0.claims \
     --name cosmian-kms-5.30.0 --output reports
 ```
 
-`--help` lists every option; they are those of the Rust battery, and each one
+`--help` lists every option; they are those of the Rust battery but for what
+only it has, and each one
 can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is
 written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran,
 whatever the server answered, and with 1 when it could not run (wrong

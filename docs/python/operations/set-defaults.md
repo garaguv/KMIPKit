@@ -9,6 +9,10 @@ The request has all of them, by object type; without any, there are no
 defaults. *Query* reads them (*Query Defaults Information*). It is new
 in KMIP 2.1.
 
+> [!WARNING]
+> **It is for the whole server**, not for this client, and it replaces them all:
+> those not in the request are gone. Read the current ones first with *Query*.
+
 | | |
 |---|---|
 | KMIP | 2.1, 3.0 |
@@ -91,8 +95,7 @@ No fields.
 
 ## What can go wrong
 
-- **It is for the whole server**, not for this client: expect to need an administrator's permission.
-- **It replaces them all**: those not in the request are gone.
+- **The server refuses**: expect to need an administrator's permission.
 - **The connection is in 2.0**: the library refuses it before sending anything.
 
 ## Related

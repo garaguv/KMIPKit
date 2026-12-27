@@ -972,7 +972,7 @@ async function credentialInHeader(s: Session): Promise<boolean> {
     Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.USERNAME_AND_PASSWORD),
     Item.structure(
       Tag.CREDENTIAL_VALUE,
-      Item.text(Tag.USERNAME, 'kmipkit'),
+      Item.text(Tag.USERNAME, 'kmipkit-interop-user'),
       Item.text(Tag.PASSWORD, 'not checked by a server that trusts the certificate'),
     ),
   );

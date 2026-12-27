@@ -755,7 +755,7 @@ static bool credential_in_header(session *s, const void *argument)
     kmip_item_add(credential, kmip_item_enumeration(KMIP_TAG_CREDENTIAL_TYPE,
                                                     KMIP_CREDENTIAL_TYPE_USERNAME_AND_PASSWORD));
     kmip_item *value = kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE);
-    kmip_item_add(value, kmip_item_text(KMIP_TAG_USERNAME, "kmipkit"));
+    kmip_item_add(value, kmip_item_text(KMIP_TAG_USERNAME, "kmipkit-interop-user"));
     kmip_item_add(value,
                   kmip_item_text(KMIP_TAG_PASSWORD,
                                  "not checked by a server that trusts the certificate"));

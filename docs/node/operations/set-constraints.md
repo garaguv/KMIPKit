@@ -9,6 +9,11 @@ length that is not allowed, for example. The request has all of them,
 not only the ones that change; without any, there are no constraints.
 It is new in KMIP 2.1.
 
+> [!WARNING]
+> **It is for the whole server**, not for this client, and it replaces them all:
+> those not in the request are gone. Read the current ones first with
+> *Get Constraints*.
+
 | | |
 |---|---|
 | KMIP | 2.1, 3.0 |
@@ -96,8 +101,7 @@ No fields.
 
 ## What can go wrong
 
-- **It is for the whole server**, not for this client: read the current ones first with *Get Constraints*, and expect to need an administrator's permission.
-- **It replaces them all**: those not in the request are gone.
+- **The server refuses**: expect to need an administrator's permission.
 - **The connection is in 2.0**: the library refuses it before sending anything.
 
 ## Related

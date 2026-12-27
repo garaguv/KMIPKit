@@ -5,6 +5,7 @@
 # by hand in each page. docs/adding-an-operation.md says how.
 #
 # Each operation: `short`, one line for the index; `about`, what it is for;
+# `warning`, only if it can destroy a key, lose data or change the whole server;
 # `wrong`, what can go wrong, a point each; `related`, what to read next. The
 # text is Markdown, in the words of KMIP: no name of one language. The order
 # here is the order of the indexes and of the sidebar.
@@ -66,6 +67,8 @@ Making and storing objects:
 
       With *Replace Existing* an object with the same identifier is replaced;
       without it, the server refuses if there is one.
+    warning: |
+      **With *Replace Existing* the object that was there is lost**, its key with it.
     wrong:
       - "**The object already exists**: *Replace Existing* was not given, or the server does not allow it."
       - "**The state comes with it**: an object exported Active is Active here at once. One exported Destroyed has no key."
@@ -191,10 +194,12 @@ Life of an object:
 
       A key that is Deactivated or Compromised protects nothing new. Whether
       it still decrypts or verifies what it protected is the server's policy.
+    warning: |
+      **There is no way back**: a revoked object is not activated again, and what it
+      encrypted may stop being readable. Check the server's policy, and encrypt
+      again with the new key before revoking the old one.
     wrong:
-      - "**There is no way back**: a revoked object is not activated again."
       - "**The reason is required in 2.x** and optional in 3.0."
-      - "**What was encrypted may stop being readable**: check the server's policy, and encrypt again with the new key before revoking the old one."
     related: [deactivate, destroy, re_key, activate]
   deactivate:
     short: Ends the use of an object that is not compromised.
@@ -215,9 +220,10 @@ Life of an object:
 
       Only an object that is not Active is destroyed: a new one, or one that
       was deactivated or revoked before.
+    warning: |
+      **It cannot be undone**: what only that key could decrypt is lost.
     wrong:
       - "**It is still Active**: revoke it first (*Revoke*, or *Deactivate* in 3.0)."
-      - "**It cannot be undone**: what only that key could decrypt is lost."
       - "**A pair is two objects**: each key is destroyed with a request of its own."
       - "**The name may stay taken** by the record of the destroyed object."
     related: [revoke, deactivate, obliterate, archive]
@@ -227,10 +233,12 @@ Life of an object:
       Where *Destroy* leaves the attributes as a record, this removes them
       too: the server then answers *Object Not Found* to that identifier, and
       another object may use it. It is new in KMIP 3.0.
+    warning: |
+      **It cannot be undone, and leaves no record** of the object: what only that
+      key could decrypt is lost.
     wrong:
       - "**The connection is in 2.0 or 2.1**: the library refuses it before sending anything."
       - "**The server refuses**: KMIP asks for a special permission, and Utimaco ESKM 8.54.9 denies the operation."
-      - "**It cannot be undone, and leaves no record** of the object."
     related: [destroy, deactivate]
   archive:
     short: Tells the server that an object may be moved to slower storage.
@@ -537,8 +545,10 @@ Certificates:
       the one it will use from now on. It sends a certificate request to be
       signed, or a certificate it already has, or nothing: then the server
       makes the key too, and its private key is read with *Get*.
+    warning: |
+      **The old certificate stops working**, for every program that uses it: the new
+      one, with its key, has to be stored before closing the connection.
     wrong:
-      - "**The old certificate stops working**: the new one, with its key, has to be stored before closing the connection."
       - "**It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired."
       - "**None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it."
     related: [certify, get]
@@ -641,9 +651,12 @@ The server and the session:
       length that is not allowed, for example. The request has all of them,
       not only the ones that change; without any, there are no constraints.
       It is new in KMIP 2.1.
+    warning: |
+      **It is for the whole server**, not for this client, and it replaces them all:
+      those not in the request are gone. Read the current ones first with
+      *Get Constraints*.
     wrong:
-      - "**It is for the whole server**, not for this client: read the current ones first with *Get Constraints*, and expect to need an administrator's permission."
-      - "**It replaces them all**: those not in the request are gone."
+      - "**The server refuses**: expect to need an administrator's permission."
       - "**The connection is in 2.0**: the library refuses it before sending anything."
     related: [get_constraints, set_defaults]
   set_defaults:
@@ -653,9 +666,11 @@ The server and the session:
       The request has all of them, by object type; without any, there are no
       defaults. *Query* reads them (*Query Defaults Information*). It is new
       in KMIP 2.1.
+    warning: |
+      **It is for the whole server**, not for this client, and it replaces them all:
+      those not in the request are gone. Read the current ones first with *Query*.
     wrong:
-      - "**It is for the whole server**, not for this client: expect to need an administrator's permission."
-      - "**It replaces them all**: those not in the request are gone."
+      - "**The server refuses**: expect to need an administrator's permission."
       - "**The connection is in 2.0**: the library refuses it before sending anything."
     related: [set_constraints, query]
   pkcs11:
@@ -677,9 +692,10 @@ The server and the session:
       For the interoperability tests of OASIS: the client says that a test
       case begins or has ended, and *Reset* takes the server back to the state
       it had when the tests began. A server in production must not have it.
+    warning: |
+      ***Reset* may empty the server**: never send it to one with keys that matter.
     wrong:
       - "**The server refuses it**: that is how it should be outside a test."
-      - "***Reset* may empty the server**: never send it to one with keys that matter."
     related: [query, log]
 
 Requests answered later:

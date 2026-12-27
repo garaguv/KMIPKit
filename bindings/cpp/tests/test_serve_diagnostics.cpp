@@ -6,6 +6,7 @@
 #include <chrono>
 #include <future>
 #include <mutex>
+#include <array>
 #include <span>
 #include <thread>
 #include <vector>
@@ -417,6 +418,13 @@ int main() {
             }
         }},
 #endif
+        {"the_length_of_a_message_from_its_header", [] {
+            const std::array<std::uint8_t, 8> header{0x42, 0x00, 0x78, 0x01, 0, 0, 0, 0x10};
+            KMIP_CHECK_EQ(message_length(header), 24u);
+            KMIP_CHECK_EQ(message_length(header, 24), 24u);
+            (void)error_of([&] { (void)message_length(header, 23); });
+            (void)error_of([&] { (void)message_length(std::span(header).first(7)); });
+        }},
         {"closing_a_connection_ends_a_serve_that_waits", [&] {
             ListenerOptions opts{};
             opts.address = "127.0.0.1:0";

@@ -126,8 +126,8 @@ public sealed class ClientTest
             client.DiscoverVersions(new DiscoverVersionsRequest());
         }
 
-        string p12Path = server.FilePath("client.p12");
-        if (File.Exists(p12Path))
+        // The certificate of the server, which its authority signed too.
+        string p12Path = server.FilePath("server.p12");
         {
             using var client = Client.Connect(new ClientOptions("localhost")
                 .WithPort(server.Port)

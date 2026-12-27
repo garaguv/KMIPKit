@@ -11,9 +11,10 @@ TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of
 those both speak, a connection that stays open and is opened again when lost, a
 30-second timeout, and one retry of the requests that only read.
 
-A field that is an empty `std::optional`, an empty vector or an empty `Secret` is
-"not set": the default of the table holds. So is a 0 in `port`,
-`max_message_size` and `max_depth`. In the others, the table says what 0 does.
+A field that is an empty `std::optional`, or a list with nothing in it, is
+"not set": the default of the table holds. So is a 0 in
+`max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`).
+In the others, the table says what 0 does.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -98,7 +99,7 @@ connection, then its profile, then the standard
 | `text_reading` | `TextReading::Lenient` | `Strict` |
 | `unreadable_attributes` | `UnreadableAttributes::Fail` | `Keep`: they are in `info.unread_attributes` of the response |
 | `identifier_check` | `IdentifierCheck::Match`: a response about another object than the request named throws `InvalidResponseError` | `Off` |
-| `keep_unread_answer` | nothing is kept | A number of bytes, at most `UnreadAnswer::kMaxBytes` (1 MiB): the start of an answer that cannot be read is kept in the error ([diagnostics](diagnostics.md#keeping-unreadable-responses)). 0 or negative: nothing, to turn it off for one call. It can hold secrets: only while diagnosing. |
+| `keep_unread_answer` | nothing is kept | A number of bytes, at most `UnreadAnswer::kMaxBytes` (1 MiB): the start of an answer that cannot be read is kept in the error ([diagnostics](diagnostics.md#keeping-unreadable-responses)). 0: nothing, to turn it off for one call; a negative one is refused. It can hold secrets: only while diagnosing. |
 | `negotiation` (`ClientOptions` only) | `Negotiation::UnreadableIsRefusal` | `OnlyRefusals` |
 
 `set_settings` changes them on a connected `Client` or an `AsyncPool`
@@ -153,7 +154,7 @@ const auto got = client.get("payroll").header_fields(fields).send();
 ## `ListenerOptions`
 
 Given to `Listener::bind` ([answering the server](server-requests.md)). Zero in
-any of its four timeouts is refused (`InvalidArgumentError`). `lopts.wipe()`
+`timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()`
 overwrites its secrets with zeros.
 
 | Field | Type | Default | Meaning |

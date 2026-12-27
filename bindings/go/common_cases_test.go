@@ -332,6 +332,28 @@ func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	expect(t, len(sent) == 2 && sent[0] != nil && sent[0].Text == "" && sent[1] == nil, fmt.Sprint(sent))
 }
 
+func TestCommonRequestWithAnEmptyText(t *testing.T) {
+	client, transport := commonInMemory(t)
+	for _, value := range []string{kmipkit.EmptyText, ""} {
+		call := &kmipkit.CallOptions{ClientCorrelationValue: value}
+		err := client.SendWith(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")), nil, call)
+		expect(t, kindOf(err) == kmipkit.StatusServer, fmt.Sprint(err))
+		header := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)).Child(kmipkit.TagRequestHeader)
+		found := header.Child(kmipkit.TagClientCorrelationValue)
+		expect(t, (found != nil) == (value != "") && (found == nil || found.Text == ""), fmt.Sprint(found))
+	}
+}
+
+// A zero is one not given here.
+func TestCommonRequestWithLimitsOfZero(t *testing.T) {
+	client, transport := commonInMemory(t)
+	call := &kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 0}, ExchangeTimeout: 0}
+	err := client.SendWith(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")), nil, call)
+	expect(t, kindOf(err) == kmipkit.StatusServer, fmt.Sprint(err))
+	header := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)).Child(kmipkit.TagRequestHeader)
+	expect(t, header.Child(kmipkit.TagMaximumResponseSize) == nil, "a zero is not sent")
+}
+
 func TestCommonRequestWithAZeroInAText(t *testing.T) {
 	client, transport := commonInMemory(t)
 	_, err := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a\x00b")))

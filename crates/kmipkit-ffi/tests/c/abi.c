@@ -3861,6 +3861,13 @@ static void on_refused(void *user, kmip_status status, const void *response,
     pthread_mutex_unlock(&state->lock);
 }
 
+static void on_located(void *user, kmip_status status, const void *response,
+                       const kmip_error *error)
+{
+    (void)user;
+    CHECK(status == KMIP_STATUS_OK && response != NULL && error == NULL);
+}
+
 /* The hook refused the batch: nothing was sent, and it can be sent again. */
 static void on_nothing_sent(void *user, kmip_status status, const kmip_batch_results *results,
                      const kmip_error *error)
@@ -4045,6 +4052,22 @@ static void test_async(void)
     kmip_error_free(retire_error);
     /* The reason was read: it can go before the answers arrive. */
     kmip_item_free(reason);
+
+    /* A value of KMIP 3.0 is refused in 2.1, and sent if the call says so. */
+    kmip_locate_request newer = KMIP_LOCATE_REQUEST_INIT;
+    kmip_attributes *of_3_0 = kmip_attributes_new();
+    kmip_attributes_add_enumeration(of_3_0, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                    KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768);
+    newer.attributes = of_3_0;
+    kmip_error *in_no_version = NULL;
+    CHECK(kmip_async_request_validate(pool, KMIP_OPERATION_LOCATE, &newer, NULL, &in_no_version) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    kmip_error_free(in_no_version);
+    kmip_call as_given = KMIP_CALL_INIT;
+    as_given.values_as_given = true;
+    OK(kmip_async_send_with(pool, KMIP_OPERATION_LOCATE, &newer, &as_given, on_located, &state,
+                            &error));
+    kmip_attributes_free(of_3_0);
 
     /* A request the library cannot read fails here, and no function is called. */
     kmip_get_request wrong = KMIP_GET_REQUEST_INIT;

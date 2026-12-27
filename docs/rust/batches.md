@@ -66,6 +66,9 @@ answer is not valid KMIP. A request the server refuses is not a failure of
 | `Err(Error::IdentifierMismatch { .. })` | The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare. |
 | `Err(Error::Pending(value))` | The server will perform it later ([below](#asynchronous-operations)). |
 
+`results.payload(&receipt)` is the payload of the answer as the server sent it, with every
+field it has, also when `get` cannot read it.
+
 What the server does with the rest of a batch when a request fails is said
 on the batch:
 

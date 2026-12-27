@@ -11,6 +11,9 @@ also those only a server sets in any other case (dates, state).
 With *Replace Existing* an object with the same identifier is replaced;
 without it, the server refuses if there is one.
 
+> [!WARNING]
+> **With *Replace Existing* the object that was there is lost**, its key with it.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

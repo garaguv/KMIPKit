@@ -9,6 +9,10 @@ the one it will use from now on. It sends a certificate request to be
 signed, or a certificate it already has, or nothing: then the server
 makes the key too, and its private key is read with *Get*.
 
+> [!WARNING]
+> **The old certificate stops working**, for every program that uses it: the new
+> one, with its key, has to be stored before closing the connection.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |
@@ -66,7 +70,6 @@ if (res.unique_identifier) {
 
 ## What can go wrong
 
-- **The old certificate stops working**: the new one, with its key, has to be stored before closing the connection.
 - **It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired.
 - **None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it.
 

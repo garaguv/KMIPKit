@@ -256,7 +256,7 @@ test's.
 
 ### The handler
 
-A `kmip_handler` is four functions and a `user` pointer given to each.
+A `kmip_handler` is five functions and a `user` pointer given to each.
 It starts from `KMIP_HANDLER_INIT`, which sets its `size`, as every
 structure does. A function that is null is answered by the library: *Put* and *Notify*
 are refused as not supported, *Query* gets the library's own answer.

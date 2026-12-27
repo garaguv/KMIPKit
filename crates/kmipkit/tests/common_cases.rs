@@ -7,12 +7,14 @@ use std::fs;
 use std::io;
 
 use fake::Shared;
-use kmipkit::client::CallOptions;
+use kmipkit::client::{CallOptions, HeaderFields};
 #[cfg(feature = "profile-files")]
 use kmipkit::codec::{Naming, json};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::{Attribute, Name, VendorAttribute, WithAttributes};
+use kmipkit::protocol::attributes::{
+    Attribute, CryptographicDomainParameters, Name, VendorAttribute, WithAttributes,
+};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
@@ -287,6 +289,69 @@ fn common_request_with_an_empty_identifier() {
         })
         .collect();
     assert_eq!(identifiers, [Some(Value::TextString(String::new())), None]);
+}
+
+#[test]
+fn common_request_with_an_empty_text() {
+    let (mut client, shared) = in_memory();
+    let empty = CallOptions::new().client_correlation_value("");
+    for call in [empty, CallOptions::new()] {
+        client.send_with(&destroy("a-key"), &call).unwrap_err();
+    }
+    let values: Vec<Option<String>> = received(&shared)
+        .into_iter()
+        .map(|sent| sent.header.client_correlation_value)
+        .collect();
+    assert_eq!(values, [Some(String::new()), None]);
+}
+
+#[test]
+fn common_request_with_limits_of_zero() {
+    let (mut client, shared) = in_memory();
+    let size = HeaderFields::new().maximum_response_size(0);
+    let options = CallOptions::new();
+    for call in [
+        options.clone().header_fields(size),
+        options.timeout(Some(Duration::ZERO)),
+    ] {
+        let refused = client.send_with(&destroy("a-key"), &call).unwrap_err();
+        assert!(refused.nothing_was_sent(), "{refused}");
+    }
+    assert!(received(&shared).is_empty());
+}
+
+#[test]
+fn common_structure_with_a_zero() {
+    for length in [Some(0), None] {
+        let mut block = KeyBlock::opaque(vec![1]);
+        block.cryptographic_length = length;
+        let item = block.encode(Tag::KeyBlock, Version::V2_1).unwrap();
+        assert_eq!(field(&item, Tag::CryptographicLength), length);
+        let read = KeyBlock::decode(&item, Tag::KeyBlock, Version::V2_1).unwrap();
+        assert_eq!(read.cryptographic_length, length);
+
+        let domain = CryptographicDomainParameters {
+            qlength: length,
+            recommended_curve: None,
+        };
+        let tag = Tag::CryptographicDomainParameters;
+        let item = domain.encode(tag, Version::V2_1).unwrap();
+        assert_eq!(field(&item, Tag::Qlength), length);
+        let read = CryptographicDomainParameters::decode(&item, tag, Version::V2_1).unwrap();
+        assert_eq!(read.qlength, length);
+    }
+}
+
+/// The Integer `tag` of a structure.
+fn field(item: &Ttlv, tag: Tag) -> Option<i32> {
+    let Value::Structure(fields) = &item.value else {
+        panic!("{item:?}");
+    };
+    let found = fields.iter().find(|field| field.tag == tag)?;
+    match found.value {
+        Value::Integer(value) => Some(value),
+        ref other => panic!("{other:?}"),
+    }
 }
 
 #[test]

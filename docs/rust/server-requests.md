@@ -190,6 +190,7 @@ loop {
     let mut connection = match listener.accept() {
         Ok(connection) => connection,
         Err(error) if is_accept_timeout(&error) => continue,
+        Err(Error::Handshake(_)) => continue, // a peer not accepted
         Err(Error::ListenerClosed) => break,
         Err(error) => return Err(error.into()),
     };
@@ -307,7 +308,8 @@ Closing the listener leaves the connections it accepted. To end one that
 another thread serves, from 1.2.0 on, take its `Closer` before serving it.
 What the connection is doing, reading or writing, fails at once with an
 error that `is_closed_here` tells from the others; a handler that is
-running finishes first:
+running finishes first. A handler closes its own connection the same way, with a
+`Closer` it was given: what it answers is not sent.
 
 ```rust
 use kmipkit::s2c;

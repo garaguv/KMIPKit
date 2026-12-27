@@ -104,6 +104,9 @@ KMIP. It sends, each in a message of its own:
    reason or the name of its code (`Superseded`);
 3. *Destroy*, whose response it returns.
 
+> [!WARNING]
+> **The object is destroyed, and that cannot be undone**: what only that key opens is lost.
+
 An object whose state the server does not give is destroyed without
 revoking it. The first request that fails ends the call with its error,
 and what was done stays done.

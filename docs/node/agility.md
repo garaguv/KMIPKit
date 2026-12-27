@@ -142,7 +142,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.rotateIfDue(client, recipe, name, offset?)` | The same if the key is older than the `rotate_every` of its recipe; if not, `null`. |
 | `guard.inventory(client, pageSize?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `publicState`, `replacedState` and `replacedPublicState`, read afterwards (`null` if one could not be); and `problems`. |
-| `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`... ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
+| `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`, `'not as recipe'` ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory)): the `keys` there are, so `new Inventory(some, complete)` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `uniqueIdentifier`, `objectType`, `names`, `state`, `algorithm`, `length`, `quantumSafe`, `madeUnder`, `policies` and `recipe` (those its mark names), `today`, `due` and `error`, why it could not be read. What is not known is `null`. |
 | `MadeUnder` | `'in force'`, `'other'`, `'unmarked'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies). |
 | `RulesToday` | Whether the rules would allow the key today: `rules` (`'allowed'`, `'refused'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
@@ -366,6 +366,10 @@ async function cbom(client: Client): Promise<string> {
 
 ## Migration, re-encryption and two signatures
 
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
+
 What each does, and what to be careful with, in every language:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
 
@@ -396,8 +400,8 @@ They fail as a rotation does, and with four statuses more:
 | `WRONG_DATA` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `NOT_VERIFIED` | The signatures are not what was asked for. `error.checks` is what each is; `null` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
 
-A migration may have three more kinds of problem, `'not as recipe'`,
-`'not linked'` and `'other names'`
+A migration may have two more kinds of problem, `'not linked'` and
+`'other names'`
 ([what to do with each](../agility.md#replacing-a-key)). With
 `'name not moved'` it stopped before its end: call it again. If the request
 that makes the key fails without an answer, the server may have made it: the
@@ -1125,6 +1129,10 @@ given: payments
 ```
 
 ### Deprecating a policy, and restoring it
+
+> [!WARNING]
+> **It is for every program that has the policy**: each one that listens stops applying it, and
+> then nothing it refused is refused.
 
 `deprecate` writes a new version of the policy's file, with `deprecated: true`
 and its serial raised by one; its rules and recipes stay in it, and `restore`

@@ -75,8 +75,6 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   ([batches](../../docs/node/batches.md)).
 - The addon answers `kmip_agility_connect_function`, with which a store of
   `kmipkit-agility` 1.5.0 asks for each connection.
-- `new Batch({ once: true })`: a batch that is sent once. The second time `sendBatch` rejects with an
-  `InvalidArgument`, and nothing is sent.
 - `fipsState()`: whether OpenSSL's FIPS module is in use by the native library, and which: the
   version of OpenSSL, whether `fips=yes` is asked for by default, and the name and version that the
   provider gives itself. It needs `kmipkit_c` 1.5.0 ([docs/fips.md](../../docs/fips.md#asking-the-library)).

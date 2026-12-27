@@ -7,6 +7,7 @@ OpenTofu, 1.11.1 or later. It is a program of its own
 the [Go package](go.md), with the C library and OpenSSL inside. Why it is as it
 is: [decision 0050](decisions/0050-terraform-provider.md).
 
+> [!WARNING]
 > **`terraform destroy` destroys the keys on the server, for ever**, and so does
 > a change that replaces one: what they encrypted can never be opened again.
 > Put `prevent_destroy` on every key that protects data

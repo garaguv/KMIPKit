@@ -11,6 +11,9 @@ record that it existed.
 Only an object that is not Active is destroyed: a new one, or one that
 was deactivated or revoked before.
 
+> [!WARNING]
+> **It cannot be undone**: what only that key could decrypt is lost.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |
@@ -57,7 +60,6 @@ std::cout << "Destroyed " << res.unique_identifier.text << '\n';
 ## What can go wrong
 
 - **It is still Active**: revoke it first (*Revoke*, or *Deactivate* in 3.0).
-- **It cannot be undone**: what only that key could decrypt is lost.
 - **A pair is two objects**: each key is destroyed with a request of its own.
 - **The name may stay taken** by the record of the destroyed object.
 

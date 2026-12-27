@@ -307,8 +307,8 @@ turns it on. A new field is written the same way: the default is the standard.
 A request that is wrong is always answered: a cipher, a length or an IV that it
 does not take is a refusal, and the server goes on.
 
-`ci.yml` also runs the Rust verification program against it: every suite but `kmip`
-with `verifications/check-suites.sh`, where each check that runs has to pass, and the part
+`ci.yml` also runs the Rust verification program against it: every suite but `kmip`,
+`post-quantum`, `oasis` and `load` with `verifications/check-suites.sh`, where each check that runs has to pass, and the part
 `algorithms` of `kmip` with a script that allows a refusal:
 
 ```bash
@@ -650,7 +650,7 @@ checksums and the attestations
 
 No job that checks a change has a real KMIP server: the tests run against the
 fake servers, and so do the verification programs: of the suite `kmip`, the algorithms
-in Rust, and every other suite. Those servers
+in Rust, and every other suite but `post-quantum`, `oasis` and `load`. Those servers
 are [strict](#a-strict-server), so the workflows of the eight languages (`ci.yml` for
 Rust and C) try every change against KMIP as it is written, and not as one product
 takes it. Cosmian
