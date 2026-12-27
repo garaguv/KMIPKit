@@ -220,6 +220,16 @@ test('a message already encoded', async () => {
       const answer = await each.exchange(message, call);
       assert.equal(Item.decode(answer).tag, Tag.RESPONSE_MESSAGE);
     }
+    // What the program does to it after the call changes nothing, also if it waits its turn.
+    const buffer = new ArrayBuffer(message.length, { maxByteLength: 4096 });
+    const view = new Uint8Array(buffer);
+    view.set(message);
+    const [, answer] = await Promise.all([
+      each.send(QUERY),
+      each.exchange(view),
+      Promise.resolve(buffer.resize(8)),
+    ]);
+    assert.equal(Item.decode(answer).tag, Tag.RESPONSE_MESSAGE);
     await assert.rejects(each.exchange(message, { clientCorrelationValue: 'a' }), k.InvalidRequest);
     await assert.rejects(each.exchange('no' as never), TypeError);
     await each.setRequestHook(REFUSES);

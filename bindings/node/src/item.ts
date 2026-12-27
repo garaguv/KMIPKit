@@ -431,8 +431,9 @@ export class Item {
     const depth = number(within.maxDepth ?? 0, 'size_t', 'maxDepth');
     return withArena((arena) => {
       const out = arena.cell('p');
-      const at = arena.bytes(given);
+      // First: what the program's object does may change the data.
       const names = naming === undefined ? null : namingToC(naming, arena);
+      const at = arena.bytes(given);
       attempt(arena, (error) => {
         if (limits) {
           return lib().kmip_item_decode_with(

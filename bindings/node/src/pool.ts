@@ -873,10 +873,11 @@ export class AsyncPool extends Operations<'client'> {
     return await this.#submit(
       'kmip_completion',
       (keep) => {
-        const c = keep.bytes(given);
+        // As in `Client.exchange`.
+        const [c, size] = [keep.bytes(given), given.length];
         const of = callToC(call, keep, true);
         return (pool, completion, user, error) =>
-          lib().kmip_async_exchange(pool, c, given.length, of, completion, user, error);
+          lib().kmip_async_exchange(pool, c, size, of, completion, user, error);
       },
       (lent) => {
         const answer = readStruct(ffi.kmip_bytes, lent);
