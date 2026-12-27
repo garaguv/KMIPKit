@@ -78,7 +78,8 @@ Each server of the file is a token, whose label is its name. The one that
 `default:` names (without that line, the one called `default`) is the first slot,
 and the others follow by name. If `default:` names none of them, the module does not
 start. Every setting of the command line works here, `profile`,
-`profile-file`, `transport` and `kmip-version` too. Two more are only for the module:
+`profile-file`, `transport` and `kmip-version` too. The port is 5696 if it is not said, also
+over HTTPS, which Cosmian KMS has on 9998. Two more settings are only for the module:
 
 | | Default | |
 |---|---|---|

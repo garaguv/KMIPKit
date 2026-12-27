@@ -20,6 +20,13 @@ A change to the module adds a line under **Unreleased** in the same commit.
   provider of OpenSSL reads the public half from it, and without it .NET takes no EC key
   of the module for TLS. TLS with a key of the KMS is tried with Python, Node.js and .NET.
 
+### Changed
+
+- Breaking: over HTTPS the port of a server is 5696 if the configuration does not say it, as
+  over TLS. It was 9998: write `port: 9998` for Cosmian KMS, and the token keeps its serial
+  number. KMIP's *Profiles* say 5696 for both.
+
+
 ### Fixed
 
 - A `default:` of the configuration that names no server of it is an error, as in the

@@ -253,11 +253,10 @@ fn a_token_is_the_same_with_its_port_written() {
         assert_eq!(call!(world, C_Finalize(null_mut())), CKR_OK);
         info.serialNumber
     };
-    let https = "    transport: json-https\n";
     assert_eq!(serial(""), serial("    port: 5696\n"));
-    let written = format!("{https}    port: 9998\n");
-    assert_eq!(serial(https), serial(&written));
-    assert_ne!(serial(""), serial(https));
+    // Over HTTPS the port is the same.
+    assert_eq!(serial(""), serial("    transport: json-https\n"));
+    assert_ne!(serial(""), serial("    port: 9998\n"));
 }
 
 #[test]
