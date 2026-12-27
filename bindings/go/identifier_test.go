@@ -22,7 +22,7 @@ import (
 func otherOptions(s *testServer) *kmipkit.Options {
 	options := s.options()
 	options.Port = s.otherPort
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	return options
 }
 

@@ -84,7 +84,7 @@ func TestFailedTraceEventSaysGoNames(t *testing.T) {
 	options := s.options()
 	// TTLV over TLS to the HTTPS port: the server cannot read it.
 	options.Port = s.httpsPort
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	options.Timeout = time.Second
 	options.Trace = func(event kmipkit.Event) {
 		if event.Kind == kmipkit.EventFailed {

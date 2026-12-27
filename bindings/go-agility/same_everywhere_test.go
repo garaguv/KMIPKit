@@ -5,6 +5,7 @@ package agility_test
 // silence.
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -83,7 +84,7 @@ func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
 func TestAReferenceStaysOne(t *testing.T) {
 	s := needServer(t)
 	options := s.options(nil)
-	options.Port, options.Versions = s.another(t, "references"), []kmipkit.Version{kmipkit.Version30}
+	options.Port, options.Version = s.another(t, "references"), kmipkit.Version30
 	client := must(kmipkit.Connect(options))
 	defer client.Close()
 	guard := must(agility.NewGuard(must(agility.PolicyFromYAML(asked)), agility.ModeEnforce))
@@ -131,11 +132,12 @@ func TestAClosedObjectSaysWhatItWas(t *testing.T) {
 	check(t, guard.SetTag(agility.TagDescription))
 	check(t, guard.Close())
 	check(t, guard.Close())
-	if guard.Mode() != agility.ModeWarn || guard.Tag() != agility.TagDescription {
-		t.Errorf("mode %v, tag %v", guard.Mode(), guard.Tag())
-	}
-	if none := (&agility.Guard{}); none.Mode() != agility.ModeOff || none.Tag() != agility.TagOff {
-		t.Errorf("one of nobody: mode %v, tag %v", none.Mode(), none.Tag())
+	for _, closed := range []*agility.Guard{guard, {}} {
+		_, mode := closed.Mode()
+		_, tag := closed.Tag()
+		if !errors.Is(mode, agility.ErrClosed) || !errors.Is(tag, agility.ErrClosed) {
+			t.Errorf("mode %v, tag %v", mode, tag)
+		}
 	}
 
 	folder := t.TempDir()

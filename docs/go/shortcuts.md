@@ -304,9 +304,7 @@ func checkFirst(client *kmipkit.Client) error {
 ```
 
 `ValidateRequest` and `PreviewRequest` are methods of a `Pool` and of an
-`AsyncPool` too, with the same arguments: a `Pool`'s take one of its
-connections for the check (its `ValidateRequestOffline` and
-`PreviewRequestOffline` do not), an `AsyncPool`'s need none, and none sends
+`AsyncPool` too, with the same arguments: they need no connection, and none sends
 anything ([pools](concurrency.md#several-goroutines-a-pool)). An `AsyncPool` has
 the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, ...)`
 waits for the answer while the pool's thread carries the request

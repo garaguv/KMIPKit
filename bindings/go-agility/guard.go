@@ -8,7 +8,6 @@ import (
 	"context"
 	"fmt"
 	"runtime/cgo"
-	"sync/atomic"
 	"unsafe"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
@@ -112,24 +111,11 @@ type Guard struct {
 	owned[*C.kmip_agility_guard]
 	listener *slot
 	store    *Store
-	last     *lastSettings
-}
-
-// lastSettings are the Mode and the Tag a guard had when it was closed. Apart
-// from it, for its copies to be the same guard.
-type lastSettings struct{ mode, tag atomic.Uint32 }
-
-// was is what a closed guard had; of one NewGuard did not make, off.
-func (g *Guard) was() (Mode, PolicyTag) {
-	if g.last == nil {
-		return ModeOff, TagOff
-	}
-	return Mode(g.last.mode.Load()), PolicyTag(g.last.tag.Load())
 }
 
 func newGuard(pointer *C.kmip_agility_guard, store *Store) *Guard {
 	listener := &slot{}
-	g := &Guard{listener: listener, store: store, last: &lastSettings{}}
+	g := &Guard{listener: listener, store: store}
 	own(g, &g.owned, pointer, func(q *C.kmip_agility_guard) {
 		C.kmip_agility_guard_free(q)
 		listener.forget()
@@ -188,15 +174,14 @@ func (g *Guard) SetMode(mode Mode) error {
 	})
 }
 
-// Mode is its mode; of a closed one, that it had: it refuses every request.
-func (g *Guard) Mode() Mode {
+// Mode is its mode; of a closed one, ErrClosed: it refuses every request.
+func (g *Guard) Mode() (Mode, error) {
 	pointer, err := g.get()
 	if err != nil {
-		mode, _ := g.was()
-		return mode
+		return ModeOff, err
 	}
 	defer g.done()
-	return Mode(C.kmip_agility_guard_mode(pointer))
+	return Mode(C.kmip_agility_guard_mode(pointer)), nil
 }
 
 // SetTag changes where it writes the mark of the policies.
@@ -211,16 +196,15 @@ func (g *Guard) SetTag(tag PolicyTag) error {
 	})
 }
 
-// Tag is where it writes the mark of the policies; of a closed one, where it
-// did.
-func (g *Guard) Tag() PolicyTag {
+// Tag is where it writes the mark of the policies; of a closed one,
+// ErrClosed.
+func (g *Guard) Tag() (PolicyTag, error) {
 	pointer, err := g.get()
 	if err != nil {
-		_, tag := g.was()
-		return tag
+		return TagOff, err
 	}
 	defer g.done()
-	return PolicyTag(C.kmip_agility_guard_tag(pointer))
+	return PolicyTag(C.kmip_agility_guard_tag(pointer)), nil
 }
 
 // Policies are the policies in force, by name: copies, for the caller to close.
@@ -471,10 +455,5 @@ func made(id kmipkit.ID) (string, error) {
 // called no more. From inside its listener it is an *Error of
 // StatusInvalidArgument, and the guard stays open.
 func (g *Guard) Close() error {
-	if pointer, err := g.get(); err == nil {
-		g.last.mode.Store(uint32(C.kmip_agility_guard_mode(pointer)))
-		g.last.tag.Store(uint32(C.kmip_agility_guard_tag(pointer)))
-		g.done()
-	}
 	return g.closeListened(g.OnFinding(nil))
 }

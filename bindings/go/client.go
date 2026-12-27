@@ -158,6 +158,10 @@ func (s callSettings) write(a *arena, c *C.kmip_call) {
 	c.keep_unread_answer = C.int64_t(s.keepUnreadAnswer)
 	c.identifier_check = C.uint32_t(s.identifierCheck)
 	c.exchange_timeout_ms = milliseconds(s.exchangeTimeout)
+	if s.clientCorrelation != "" && C.kmipkit_go_connection_close_present() == 0 {
+		a.fail(&Error{Kind: StatusConfiguration,
+			Message: libraryPrefix + "the kmipkit_c library is older than ClientCorrelationValue, and would not send it: use 1.2.0 or later"})
+	}
 	c.client_correlation_value = a.cTextOrNil(s.clientCorrelation)
 	c.header_fields = a.headerFields(s.headerFields)
 }
@@ -601,7 +605,7 @@ func isNil(value any) bool {
 // check looks at what every sending function is given before it sends.
 func check(ctx context.Context, request Request, response Response) error {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil {
+		if err := ended(ctx); err != nil {
 			return err
 		}
 	}

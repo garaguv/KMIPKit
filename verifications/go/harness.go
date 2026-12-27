@@ -192,7 +192,7 @@ func connect(t transport, version kmipkit.Version, w way, r reach) (*kmipkit.Cli
 	}
 	options.Connection = connectionOption()
 	if version != 0 {
-		options.Versions = []kmipkit.Version{version}
+		options.Version = version
 	}
 	if t == transportTTLVTLS {
 		options.Port = portOption("tls-port", 5696)

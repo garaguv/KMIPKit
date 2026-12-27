@@ -34,7 +34,7 @@ func unreadableOptions(s *testServer, encoding kmipkit.Encoding) *kmipkit.Option
 	options := s.options()
 	options.Port = s.unreadablePort
 	options.Encoding = encoding
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	return options
 }
 
@@ -136,7 +136,7 @@ func TestAnUnreadAnswerIsKeptOnlyWhenAsked(t *testing.T) {
 func TestAConnectThatCannotReadTheAnswerKeepsIt(t *testing.T) {
 	s := needServer(t)
 	options := unreadableOptions(s, kmipkit.EncodingJSON)
-	options.Versions = nil
+	options.Version = 0
 	options.Negotiation = kmipkit.NegotiationOnlyRefusals
 	options.KeepUnreadAnswer = 12
 	_, err := kmipkit.Connect(options)

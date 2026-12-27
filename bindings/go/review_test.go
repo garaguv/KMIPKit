@@ -268,7 +268,7 @@ func TestLongServeDoesNotGrow(t *testing.T) {
 	}()
 	options := s.options()
 	options.Port = listener.Port()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	server, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
@@ -319,7 +319,7 @@ func TestServeEndsAfterTheTimeout(t *testing.T) {
 	}()
 	options := s.options()
 	options.Port = listener.Port()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	silent, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
@@ -536,7 +536,7 @@ func TestACopyIsTheOriginal(t *testing.T) {
 	other := copied(listener)
 	listener.Close()
 	_, err = other.Accept()
-	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && other.Port() == 0, fmt.Sprint("a copy of a closed listener: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && other.Port() == listener.Port() && other.Port() != 0, fmt.Sprint("a copy of a closed listener: ", err))
 	other.Close()
 }
 

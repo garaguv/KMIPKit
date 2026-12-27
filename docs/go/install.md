@@ -103,7 +103,7 @@ Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its
 no rpath, so the program must also be told where the library is when it
 runs: with an rpath written into it when it is linked, or, on Linux, with
 `LD_LIBRARY_PATH` each time it runs. On macOS the library is named
-`@rpath/libkmipkit_c.1.dylib`, so the rpath is the way. With `<archive>`
+`@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>`
 the directory it was unpacked into:
 
 ```bash
@@ -142,8 +142,8 @@ make -C KMIPKit/crates/kmipkit-ffi install PREFIX=$HOME/.local
 ```
 
 `make install` builds the library for release with cargo and installs the
-headers, the shared library named for its ABI (`libkmipkit_c.so.1`, and
-the link `libkmipkit_c.so`; macOS `libkmipkit_c.1.dylib` and
+headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and
+the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and
 `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc`
 ([the C guide](../c/building.md) has the details). With the default
 `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader
@@ -299,7 +299,7 @@ A program linked with the shared library loads `libkmipkit_c.so`
 it does not start:
 
 ```text
-./app: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./app: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
 The `1` is the library's ABI: the program asks the loader for a library of
@@ -324,10 +324,10 @@ To ship the library next to the program, link with an rpath of `$ORIGIN`:
 export CGO_CFLAGS="-I$HOME/.local/include"
 export CGO_LDFLAGS="-L$HOME/.local/lib -lkmipkit_c -Wl,-rpath,\$ORIGIN"
 go build -tags kmipkit_manual -o dist/app .
-cp $HOME/.local/lib/libkmipkit_c.so.1 dist/
+cp $HOME/.local/lib/libkmipkit_c.so.2 dist/
 ```
 
-The program then finds `libkmipkit_c.so.1` in its own directory wherever
+The program then finds `libkmipkit_c.so.2` in its own directory wherever
 `dist/` is copied (`readelf -d dist/app` shows `RUNPATH [$ORIGIN]`). On
 macOS the install name decides instead (`otool -L app` shows it); moving
 the library next to the program there means changing it
@@ -453,7 +453,7 @@ OpenSSL stays a shared library of the system.
 A program built against the shared library needs, on the machine where it
 runs:
 
-- `libkmipkit_c.so.1` (macOS: `libkmipkit_c.1.dylib`; Windows:
+- `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`; Windows:
   `kmipkit_c.dll`), of the ABI the program was built for and as new as the
   headers it was built against, found as [above](#when-running), or
   nothing if it was [linked statically](#static-linking);

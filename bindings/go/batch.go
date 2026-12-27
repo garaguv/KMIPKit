@@ -488,7 +488,7 @@ func (s sentBatch) read(results *C.kmip_batch_results) *BatchResults {
 // BatchResults.Err.
 func (c *Client) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil {
+		if err := ended(ctx); err != nil {
 			return nil, err
 		}
 	}

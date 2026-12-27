@@ -18,13 +18,6 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
-### Deprecated
-
-- No identifier (`ID{}`) in a request that a constructor makes. It is
-  sent as before, with a warning in the log (`log/slog`): in a batch the server takes
-  the object of the request before. The next MAJOR refuses it. Write
-  `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
-
 ### Fixed
 
 - `TextID("")` is an identifier that is an empty text, and is sent as it is, for the server to
@@ -108,8 +101,6 @@ its shared library: the notes of each release say which release of
 ### Added
 
 - `Batch.ValuesAsGiven`: that of `CallOptions`, for every request of a batch.
-- `PollResponse.IntoVersion`: `Into` in the KMIP version of the connection and
-  in no other.
 - `EmptyText`: an empty text that is given, where "" means "not given".
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
@@ -134,8 +125,6 @@ its shared library: the notes of each release say which release of
   batch, as `CallOptions.Extensions` gives them to one sent alone.
 - `ErrClosed`: what `errors.Is` finds in the error of an object used after its
   `Close`.
-- `TransferOptions.OnlyThese`: `Only` is the whole list, even if it is empty. Without
-  it a `nil` list still moves all the client can see.
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
   no tag
@@ -189,6 +178,10 @@ its shared library: the notes of each release say which release of
   command looks there for the C libraries.
 - `ErrorValues.Missing` and `Unexpected`: whether the item `Tag` is what the structure
   `ParentTag` lacks, or what does not belong in it.
+- `Options.Version`: the KMIP version to speak, without asking the server.
+- `NoWait`: with it `Options.PoolWait` does not wait for a connection.
+- `Options.CAFiles` and `ListenerOptions.CAFiles`: more files of authorities, beside
+  `CAFile` ([settings](../../docs/go/settings.md)). They need `kmipkit_c` 1.5.0.
 
 ### Changed
 
@@ -215,6 +208,38 @@ its shared library: the notes of each release say which release of
   program that wrote `results.Err(0)` keeps the receipt that `Add` returned.
 - Breaking: a batch with no request is a `StatusInvalidRequest`, and no longer a
   `StatusInvalidArgument`; `GoBatch` returns it at once.
+- Breaking: a call whose context ends fails with an `*Error` of kind `StatusCancelled`
+  that says whether the request was sent (`NothingWasSent`), and not with the error of
+  the context. `errors.Is(err, context.Canceled)` is true as before; `err ==
+  context.Canceled` is not.
+- Breaking: `KeyBlock.CryptographicLength` and `CryptographicDomainParameters.QLength`
+  are `*int32`: nil is absent, and a 0 is sent and read as a 0. Write a pointer to the
+  number.
+- Breaking: a list of one version in `Options.Versions` asks the server whether it has
+  it, as a longer one does. To speak a version without asking, write `Version:
+  kmipkit.Version21`.
+- Breaking: a `Retry` with `Attempts` at 0 that says anything else is refused
+  (`StatusInvalidArgument`).
+- Breaking: `CallOptions.ClientCorrelationValue` with a kmipkit_c older than 1.2.0,
+  which would not send it, is an error of kind `StatusConfiguration`.
+- Breaking: `Pool.Close` closes the clients the pool lent, waiting for the call each is
+  in. They went on working. Close the pool when their work is done.
+- `Pool.ValidateRequest` and `PreviewRequest` need no connection: they neither open one
+  nor wait for one.
+- `Listener.Port` and `Address` are given after closing too.
+- Breaking: no identifier (`ID{}`) in a request that a constructor makes
+  (`NewDestroyRequest(ID{})`) is a `StatusInvalidArgument` when it is sent or added to a
+  batch: it was sent without it, with a warning in the log, and in a batch the server
+  took the object of the request before. Write
+  `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
+- Breaking: `Transfer` moves nothing without `TransferOptions.Only`: a `nil` list, as
+  one nothing was appended to, moved all that the client can see. Set `Everything` for
+  that. `OnlyThese` is gone.
+- Breaking: `PollResponse.Into` takes the version of the connection too, and reads the
+  answer of a *Poll* in that version and in no other: write `answer.Into(&created,
+  client.Version())`. It needs `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. Take the library of the same release, or a newer one.
 
 ## [1.3.0] - 2026-12-24
 

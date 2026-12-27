@@ -28,11 +28,11 @@ import (
 // and returns at once, as net/rpc's Client.Go does: the Pending it returns
 // is sent on a channel when the answer arrives.
 //
-// A Send whose context ends returns the context's error, leaves its
-// response as it was and abandons the request: one that waits for a
-// connection is not sent; the connection of one already sent is closed, and
-// the server may have done it. Options.CancelledError makes that error say
-// which of the two it was. What Go gave is abandoned with Pending.Cancel. With a kmipkit_c older than 1.4.0 the request goes on, and
+// A Send whose context ends fails with an *Error of kind StatusCancelled,
+// leaves its response as it was and abandons the request: one that waits for a
+// connection is not sent, and Error.NothingWasSent says so; the connection of
+// one already sent is closed, and the server may have done it. errors.Is finds
+// the error of the context in it. What Go gave is abandoned with Pending.Cancel. With a kmipkit_c older than 1.4.0 the request goes on, and
 // only its answer is dropped.
 //
 // What the Options said can be changed while the pool is used
@@ -60,8 +60,6 @@ type AsyncPool struct {
 	// AsyncClient was taken from.
 	lent lentClients
 	from *AsyncPool
-	// cancelledError is Options.CancelledError.
-	cancelledError bool
 }
 
 // asyncHeld is what an asynchronous pool holds outside Go.
@@ -136,7 +134,6 @@ func NewAsyncPool(options *Options, size int) (*AsyncPool, error) {
 		return nil, newError(status, failure)
 	}
 	p := newAsyncPool(pool, handles)
-	p.cancelledError = options != nil && options.CancelledError
 	return p, nil
 }
 
@@ -493,16 +490,7 @@ func (p *AsyncPool) start(pending *Pending, options *CallOptions) (*Pending, err
 
 // contextOf is the context of a call of the pool, as the function of that name.
 func (p *AsyncPool) contextOf(given context.Context) (context.Context, error) {
-	ctx, err := contextOf(given, p.ctx)
-	if err != nil && original(p.self, p).cancelledError {
-		err = &Error{
-			Kind:           StatusCancelled,
-			Message:        libraryPrefix + "the request was cancelled",
-			NothingWasSent: true,
-			cause:          err,
-		}
-	}
-	return ctx, err
+	return contextOf(given, p.ctx)
 }
 
 // wait waits for the Pending, or for the end of the context.
@@ -514,7 +502,7 @@ func (p *AsyncPool) wait(ctx context.Context, pending *Pending) error {
 	case <-pending.Done:
 		return pending.Err
 	case <-ctx.Done():
-		if original(p.self, p).cancelledError && C.kmipkit_go_send_operation_present() != 0 {
+		if C.kmipkit_go_send_operation_present() != 0 {
 			// Its completion is called at once then, and knows what was sent.
 			pending.Cancel()
 			<-pending.Done
@@ -529,8 +517,12 @@ func (p *AsyncPool) wait(ctx context.Context, pending *Pending) error {
 			// reported as abandoned.
 			return pending.Err
 		}
-		pending.Cancel()
-		return ctx.Err()
+		// An older library goes on with it, and does not say whether it was sent.
+		return &Error{
+			Kind:    StatusCancelled,
+			Message: libraryPrefix + "the request was abandoned: " + ctx.Err().Error(),
+			cause:   ctx.Err(),
+		}
 	}
 }
 

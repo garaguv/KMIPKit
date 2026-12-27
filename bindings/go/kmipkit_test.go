@@ -664,8 +664,7 @@ func TestPool(t *testing.T) {
 	three, err3 := pool.TryAcquire()
 	expect(t, err1 == nil && err2 == nil && err3 == nil && one != nil && two != nil && three == nil, "try")
 	one.Close()
-	// Closing the pool while a client is lent: the C pool goes when it is
-	// given back.
+	// Closing the pool closes the client that is lent.
 	pool.Close()
 	_, err = pool.Acquire(ctx)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "closed pool")
@@ -696,9 +695,7 @@ func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	expect(t, !pool.Closed() && !held.Closed(), "open")
 	pool.Close()
-	expect(t, pool.Closed() && !held.Closed(), "the pool is closed, and the client it lent is not")
-	held.Close()
-	expect(t, held.Closed(), "the client is closed")
+	expect(t, pool.Closed() && held.Closed(), "the pool is closed, and the client it lent too")
 	expect(t, (&kmipkit.Client{}).Closed() && (&kmipkit.Pool{}).Closed(), "what was never open")
 	for range 3 {
 		err := <-failures
@@ -735,6 +732,10 @@ func TestConnectionErrors(t *testing.T) {
 	_, err = kmipkit.Connect(untrusting)
 	var failure *kmipkit.Error
 	expect(t, errors.As(err, &failure) && failure.Kind == kmipkit.StatusTLS && failure.NothingWasSent && failure.Hint != "", "untrusted")
+	// It may be in any of several files.
+	untrusting.CAFiles = []string{s.file("client.pem"), s.file("ca.pem")}
+	trusting, err := kmipkit.Connect(untrusting)
+	expect(t, err == nil && trusting.Close() == nil, fmt.Sprint("several files: ", err))
 
 	closed := s.options()
 	closed.Port = 1
@@ -1037,7 +1038,7 @@ func TestIncoming(t *testing.T) {
 		Address:         "127.0.0.1:0",
 		CertificateFile: s.file("server.pem"),
 		KeyFile:         s.file("server.key"),
-		CAFile:          s.file("ca.pem"),
+		CAFiles:         []string{s.file("ca.pem")},
 		Timeout:         10 * time.Second,
 	})
 	if err != nil {
@@ -1063,7 +1064,7 @@ func TestIncoming(t *testing.T) {
 	go func() {
 		options := s.options()
 		options.Port = listener.Port()
-		options.Versions = []kmipkit.Version{kmipkit.Version21}
+		options.Version = kmipkit.Version21
 		server, err := kmipkit.Connect(options)
 		connected <- connecting{server, err}
 	}()
@@ -1092,7 +1093,7 @@ func TestIncoming(t *testing.T) {
 	}
 	listener.Close()
 	_, err = listener.Incoming()
-	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && listener.Address() == "", fmt.Sprint("closed: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && listener.Address() != "", fmt.Sprint("closed: ", err))
 }
 
 func TestListener(t *testing.T) {
@@ -1131,7 +1132,7 @@ func TestListener(t *testing.T) {
 	}()
 	options := s.options()
 	options.Port = port
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	server, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)
@@ -1213,7 +1214,7 @@ func TestListenerMinimumTLSVersionAndCiphers(t *testing.T) {
 		// One version of KMIP: connecting is the TLS handshake and no more.
 		connecting := s.options()
 		connecting.Port = listener.Port()
-		connecting.Versions = []kmipkit.Version{kmipkit.Version21}
+		connecting.Version = kmipkit.Version21
 		client(connecting)
 		server, connectErr := kmipkit.Connect(connecting)
 		// The client stays until the listener has accepted. In TLS 1.3 its
@@ -1363,7 +1364,7 @@ func connected(t *testing.T, s *testServer, listener *kmipkit.Listener, port uin
 	}()
 	options := s.options()
 	options.Port = port
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	options.Retry = &kmipkit.Retry{}
 	client, err := kmipkit.Connect(options)
 	if err != nil {
@@ -1803,7 +1804,7 @@ func TestListenerServingLoop(t *testing.T) {
 	expect(t, timeouts.Load() >= 3, fmt.Sprint("timeouts: ", timeouts.Load()))
 	options := s.options()
 	options.Port = listener.Port()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	server, err := kmipkit.Connect(options)
 	if err != nil {
 		t.Fatalf("connect to the listener: %v", err)

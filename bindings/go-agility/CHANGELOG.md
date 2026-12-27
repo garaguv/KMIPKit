@@ -56,6 +56,14 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `RenewOptions.PublicKeyReference` and `CertificateReference`), and what a task gives says
   whether it is one. It needs `kmipkit_agility_c` 1.3.0.
 
+### Changed
+
+- Breaking: `Guard.SignDual` with nil data, and `Guard.VerifyDual` with nil data or a
+  nil `Signature`, are a `StatusInvalidArgument`: they were taken as no bytes. Write
+  `[]byte{}` for no bytes.
+- Breaking: `Guard.Mode` and `Guard.Tag` give an error too, `ErrClosed` for a closed
+  guard, as its other methods: write `mode, err := guard.Mode()`.
+
 ### Fixed
 
 - A migration or a renewal whose `ctx` ends once the new key or certificate was made does
@@ -91,9 +99,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - An empty recipe, name of a key, name of a policy in a KMS or folder is an empty text and not a
   missing one, as in the other languages: `KeyRequest` and the tasks of a recipe `""` fail with
   `StatusRefused` and not with `StatusInvalidArgument`.
-- `Guard.Mode` and `Guard.Tag` of a closed guard are those it had, and not off, which is a mode
-  of a guard that lets everything through; `CentralServer.Address` and `CentralServer.Port` too,
-  and not empty.
+- `CentralServer.Address` and `CentralServer.Port` of a closed server are those it had, and not
+  empty.
 - `InventoryOptions.PageSize` takes what the C library does, up to 4,294,967,295: one above
   2,147,483,647 was refused.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not

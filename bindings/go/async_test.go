@@ -71,15 +71,6 @@ func TestAsync(t *testing.T) {
 	soon, cancel := context.WithCancel(ctx)
 	cancel()
 	_, err = pool.Get(soon, ask)
-	expect(t, err == context.Canceled, "cancelled")
-	options := s.options()
-	options.CancelledError = true
-	another, err := kmipkit.NewAsyncPool(options, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer another.Close()
-	_, err = another.Get(soon, ask)
 	expect(t, errors.As(err, &failure) && failure.NothingWasSent && errors.Is(err, context.Canceled), "cancelled, and says so")
 
 	_, err = pool.SendBatch(ctx, batch)

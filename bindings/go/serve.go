@@ -233,7 +233,10 @@ type ListenerOptions struct {
 	KeyPassphrase SecretText
 	// CAFile is a file with the CAs whose servers are accepted, PEM.
 	CAFile string
-	// CAPEM is the same, in memory.
+	// CAFiles are more files like it: those of all of them are accepted. It
+	// needs kmipkit_c 1.5.0.
+	CAFiles []string
+	// CAPEM is the same as CAFile, in memory.
 	CAPEM []byte
 	// InsecureAcceptAnyone accepts whoever connects, with or without a
 	// certificate. For tests.
@@ -327,6 +330,8 @@ type Listener struct {
 	mu       sync.RWMutex
 	listener *C.kmip_listener
 	cleanup  runtime.Cleanup
+	port     uint16
+	address  string
 }
 
 // VerifiesClients is whether a listener with these options asks whoever
@@ -365,6 +370,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.pkcs12_password = a.cTextOrNil(string(options.PKCS12Password))
 	c.key_passphrase = a.cTextOrNil(string(options.KeyPassphrase))
 	c.ca_file = a.cTextOrNil(options.CAFile)
+	c.ca_files = a.texts(options.CAFiles)
 	c.ca_pem = a.bytes(options.CAPEM)
 	c.insecure_accept_anyone = C.bool(options.InsecureAcceptAnyone)
 	c.encoding = C.uint32_t(options.Encoding)
@@ -388,40 +394,23 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	if status := C.kmip_listener_bind(c, &listener, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
-	l := &Listener{listener: listener}
+	l := &Listener{listener: listener, port: uint16(C.kmip_listener_port(listener))}
+	if address := C.kmipkit_go_listener_address(listener); address != nil {
+		l.address = takeText(address)
+	}
 	l.self = l
 	l.cleanup = runtime.AddCleanup(l, func(listener *C.kmip_listener) { C.kmip_listener_free(listener) }, listener)
 	return l, nil
 }
 
-// Port is the port it listens at (useful when the address asked for port
-// 0); 0 if it cannot be known.
-func (l *Listener) Port() uint16 {
-	l = original(l.self, l)
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-	if l.listener == nil {
-		return 0
-	}
-	return uint16(C.kmip_listener_port(l.listener))
-}
+// Port is the port it listens at (useful when the address asked for port 0).
+// It answers also once the listener is closed.
+func (l *Listener) Port() uint16 { return original(l.self, l).port }
 
 // Address is the whole address it listens at ("127.0.0.1:5697"), with the
-// port the system chose if the options asked for port 0; "" if the listener
-// is closed or kmipkit_c is older than 1.4.0.
-func (l *Listener) Address() string {
-	l = original(l.self, l)
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-	if l.listener == nil {
-		return ""
-	}
-	text := C.kmipkit_go_listener_address(l.listener)
-	if text == nil {
-		return ""
-	}
-	return takeText(text)
-}
+// port the system chose if the options asked for port 0; "" if kmipkit_c is
+// older than 1.4.0. It answers also once the listener is closed.
+func (l *Listener) Address() string { return original(l.self, l).address }
 
 // Incoming waits for a server to connect, as Accept does, and gives it
 // before the TLS handshake: look at who connected (Incoming.Peer) and make

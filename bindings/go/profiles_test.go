@@ -36,7 +36,7 @@ func echoOptions(s *testServer, encoding kmipkit.Encoding) *kmipkit.Options {
 	options := s.options()
 	options.Port = s.echoPort
 	options.Encoding = encoding
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	return options
 }
 
@@ -392,7 +392,7 @@ func TestAListenerWritesAsItsNamingSays(t *testing.T) {
 	options := s.options()
 	options.Port = listener.Port()
 	options.Encoding = kmipkit.EncodingJSON
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	server := s.connect(t, options)
 	answer, err := server.Notify(ctx, &kmipkit.NotifyRequest{UniqueIdentifier: kmipkit.TextID("changed-key"),
 		Attributes: kmipkit.NewAttributes().Add(kmipkit.Enumeration(kmipkit.TagState, kmipkit.StateActive))})

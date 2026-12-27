@@ -328,11 +328,12 @@ func ExampleCryptographicParameters() {
 
 // The object Register takes for a key the program has.
 func ExampleSymmetricKey() {
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}}.Item()
 	fmt.Println(key)
 	// Output:

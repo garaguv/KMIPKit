@@ -362,7 +362,6 @@ const kmip_error *kmipkit_go_rewrap_report_failed_error(const kmip_rewrap_report
 void kmipkit_go_rewrap_report_free(kmip_rewrap_report *report);
 
 /* The structures of KMIP (types.go), of 1.4.0. */
-int kmipkit_go_from_poll_present(void);
 int kmipkit_go_from_poll_version_present(void);
 kmip_status kmipkit_go_from_poll(const void *polled, uint32_t operation, uint32_t version,
                                  void *response, kmip_error **error);

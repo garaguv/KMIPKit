@@ -44,6 +44,7 @@ made, and one `Options` can make several.
 | `Host` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`. |
 | `Port` | 5696 | The server's port. |
 | `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. |
+| `CAFiles` | `nil`: none | More such files: the authorities of all of them are trusted. It needs `kmipkit_c` 1.5.0. |
 | `CAPEM` | | The same, in memory. |
 | `CertificateFile` | none | The certificate the client presents (with its chain), a PEM file. |
 | `KeyFile` | none | Its private key, a PEM file. |
@@ -67,7 +68,7 @@ How to use each: [Connecting](connecting.md).
 | `Timeout` | 30 seconds | How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](#which-timeout-applies-where)). |
 | `ConnectTimeout` | the timeout | How long to wait for the TCP connection to open, to each address of the host. |
 | `ExchangeTimeout` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says. |
-| `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. |
+| `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. `kmipkit.NoWait`: it does not wait. |
 | `Retry` | once, at once, the requests that only read | When a request is sent again after the connection failed: a `*Retry`, below. |
 | `ConnectRetry` | `nil`: one attempt | How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `HeaderFields` | `nil`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -106,7 +107,7 @@ waits, in Rust and C: [connections.md](../connections.md#timeouts).
 
 | `Retry` | Default | What it decides |
 |---|---|---|
-| `Attempts` | 0: never | How many more times, at most. Left at 0, the other fields do nothing: the log warns of it ([logs](diagnostics.md#the-librarys-logs)). |
+| `Attempts` | 0: never | How many more times, at most. Left at 0 with another field given, it is refused with `StatusInvalidArgument`. |
 | `Delay` | 0: none | The wait before the first repetition. |
 | `Backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
 | `MaxDelay` | 0, which means 30 seconds | The longest wait, however much it has grown. |
@@ -133,7 +134,8 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 
 | `Options` | Default | What it decides |
 |---|---|---|
-| `Versions` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. One version alone: that one, without asking the server. |
+| `Versions` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server, which is asked, also if there is one: the first of the server's list, its order of preference, that is one of them. |
+| `Version` | 0: one is agreed on | The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest response read, in bytes. Negative is refused. |
 | `MaxDepth` | 64 levels | The most deeply nested response read. Negative is refused. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it. |
 | `MinimumTLSVersion` | `TLS12` | The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`. |
@@ -277,7 +279,6 @@ A `Vendor`:
 | `Trace` | `nil`: nothing | A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](diagnostics.md#tracing-every-exchange)). |
 | `RequestHook` | `nil`: nothing | A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](request-hook.md)). |
 | `KeepUnreadAnswer` | 0: nothing kept | How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](#an-answer-that-cannot-be-read)). |
-| `CancelledError` | false: the context's own error | Whether a call of an `AsyncPool` whose context ends fails with an `*Error` that says if the request had been sent ([contexts](concurrency.md#whether-it-had-been-sent)). From 1.5.0 on. |
 
 Unless its logs are turned on
 ([from the program or with `KMIPKIT_LOG`](diagnostics.md#the-librarys-logs)),
@@ -482,6 +483,7 @@ Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
 | `PKCS12Password` | | The archive's password. |
 | `KeyPassphrase` | none: an encrypted key is `StatusConfiguration` from `Listen` | The passphrase of the PEM private key, if it is encrypted. |
 | `CAFile` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. |
+| `CAFiles` | `nil`: none | More such files. It needs `kmipkit_c` 1.5.0. |
 | `CAPEM` | | The same, in memory. |
 | `Encoding` | `EncodingTTLV` | The encoding of the messages, straight over TLS. |
 | `HTTPS` | false: straight over TLS | Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says. |

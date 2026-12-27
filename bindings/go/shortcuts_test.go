@@ -80,11 +80,12 @@ func shortcutCases() []shortcutCase {
 		HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	}.Item()
 	group := kmipkit.Text(kmipkit.TagObjectGroup, "group")
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}}.Item()
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise, Message: "lost"}.Item()
 	contact := kmipkit.Text(kmipkit.TagContactInformation, "security@example.com")
@@ -358,9 +359,10 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	contact := func(text string) *kmipkit.Item { return kmipkit.Text(kmipkit.TagContactInformation, text) }
 
 	// register(object).name(...), then locate().name(...).
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw,
 		KeyMaterial: bytes.Repeat([]byte{0x5A}, 32), CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength: 256}}.Item()
+		CryptographicLength: &bits}}.Item()
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key, kmipkit.WithName("go-registered"),
 		kmipkit.WithUsage(encryptDecrypt)))
 	if err != nil {
@@ -475,7 +477,9 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 		"the batch's objects")
 
 	// Through a pool, whose methods lend a connection for the call.
-	pool, err := kmipkit.NewPool(s.options(), 1)
+	ofPool := s.options()
+	ofPool.Version = kmipkit.Version21
+	pool, err := kmipkit.NewPool(ofPool, 1)
 	if err != nil {
 		t.Fatalf("pool: %v", err)
 	}
@@ -490,7 +494,7 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	expect(t, errors.As(err, &failure) && failure.NothingWasSent, fmt.Sprint("a name is KMIP 3.0: ", err))
 	_, err = pool.PreviewRequest(nil, nil)
 	expect(t, err != nil, "no request")
-	expect(t, pool.Idle() == 1, "the connection is given back")
+	expect(t, pool.Idle() == 0, "no connection was opened")
 	pooled, err := pool.CreateAESKey(ctx, 192, kmipkit.WithName("go-shortcut-pool"))
 	expect(t, err == nil, fmt.Sprint("pool.CreateAESKey: ", err))
 	if err == nil {

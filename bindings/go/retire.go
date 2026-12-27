@@ -103,7 +103,7 @@ func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...Ret
 func retireArguments(ctx context.Context, id ID, reason *Item, options []RetireOption) (retirement, error) {
 	var told retirement
 	if ctx != nil {
-		if err := ctx.Err(); err != nil {
+		if err := ended(ctx); err != nil {
 			return told, err
 		}
 	}

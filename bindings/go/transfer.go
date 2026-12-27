@@ -94,19 +94,18 @@ func named[T ~uint32](value T, names map[T]string) string {
 }
 
 // TransferOptions is how a [Transfer] is done (kmip_transfer_options in C). The
-// zero value moves all that the client of the source can see, and no secret
-// material: say how it may travel with the wrapping key or AllowClearMaterial.
+// zero value moves nothing: say what with Everything or Only, and how secret
+// material may travel with the wrapping key or AllowClearMaterial.
 type TransferOptions struct {
 	// DryRun is a rehearsal: it asks both servers and says what would happen to
 	// each object. Nothing is written in either, nor is the journal written.
 	DryRun bool
-	// Only these objects, by their Unique Identifier in the source. Nil moves
-	// everything the client can see, and a slice nothing was appended to is
-	// nil: with a list that is found or filtered, set OnlyThese.
+	// Everything moves all that the client of the source can see. Not
+	// together with Only.
+	Everything bool
+	// Only these objects, by their Unique Identifier in the source: none, if
+	// it is nil or empty.
 	Only []string
-	// OnlyThese says that Only is the whole list, even if it is empty: nil
-	// then moves none. From 1.4.0 on.
-	OnlyThese bool
 	// WrappingKeyInSource is the key that wraps the others on the way: an AES
 	// key Active in both servers, by its Unique Identifier in the source. With
 	// WrappingKeyInTarget.
@@ -221,7 +220,10 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		options = &TransferOptions{}
 	}
 	only := options.Only
-	if options.OnlyThese && only == nil {
+	switch {
+	case options.Everything && only != nil:
+		return nil, argumentError("Everything and Only do not go together")
+	case !options.Everything && only == nil:
 		only = []string{}
 	}
 	a := newArena()

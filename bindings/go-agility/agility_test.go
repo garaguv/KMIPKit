@@ -302,7 +302,7 @@ func TestTheGuard(t *testing.T) {
 		defer mu.Unlock()
 		return len(findings)
 	}
-	if guard.Mode() != agility.ModeEnforce || guard.Tag() != agility.TagApplicationSpecificInformation {
+	if must(guard.Mode()) != agility.ModeEnforce || must(guard.Tag()) != agility.TagApplicationSpecificInformation {
 		t.Fatal("mode or tag")
 	}
 
@@ -384,7 +384,7 @@ func TestTheGuard(t *testing.T) {
 	if err := client.Send(ctx, aes(256), &unmarked); err != nil {
 		t.Fatal(err)
 	}
-	if guard.Tag() != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier.Text) {
+	if must(guard.Tag()) != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier.Text) {
 		t.Fatal("marked with the mark off")
 	}
 }
@@ -1146,7 +1146,7 @@ func TestEachPlaceOfTheMarkAndEachFinding(t *testing.T) {
 	} {
 		check(t, guard.SetTag(place.tag))
 		written := create()
-		if guard.Tag() != place.tag || !strings.Contains(written, `"name":"each"`) || !strings.Contains(written, "payments") ||
+		if must(guard.Tag()) != place.tag || !strings.Contains(written, `"name":"each"`) || !strings.Contains(written, "payments") ||
 			strings.Contains(written, agility.TagNamespace) != place.namespace ||
 			strings.Contains(written, agility.TagAttribute) != place.vendor {
 			t.Fatalf("the mark in %v: %q", place.tag, written)
@@ -1171,7 +1171,7 @@ func TestEachPlaceOfTheMarkAndEachFinding(t *testing.T) {
 	// Off: sent as written, and nothing is told.
 	check(t, guard.SetMode(agility.ModeOff))
 	findings = nil
-	if written := create(); guard.Mode() != agility.ModeOff || strings.Contains(written, "each") || strings.Contains(written, "payments") || findings != nil {
+	if written := create(); must(guard.Mode()) != agility.ModeOff || strings.Contains(written, "each") || strings.Contains(written, "payments") || findings != nil {
 		t.Fatalf("off: %q, %v", written, findings)
 	}
 }
@@ -1232,7 +1232,7 @@ func TestAPolicyKeptInAKMS(t *testing.T) {
 		CertificatePEM: must(os.ReadFile(s.file("client.pem"))),
 		KeyPEM:         must(os.ReadFile(s.file("client.key"))),
 		Username:       "alice", Password: "secret",
-		Versions: []kmipkit.Version{kmipkit.Version21},
+		Version: kmipkit.Version21,
 		Credentials: []*kmipkit.Item{kmipkit.Structure(kmipkit.TagCredential,
 			kmipkit.Enumeration(kmipkit.TagCredentialType, uint32(kmipkit.CredentialTypeDevice)),
 			kmipkit.Structure(kmipkit.TagCredentialValue,

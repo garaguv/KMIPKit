@@ -2,6 +2,8 @@ package kmipkit_test
 
 import (
 	"errors"
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -88,20 +90,20 @@ func TestAPoolChecksARequestWithoutAConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	ask := &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("a-key")}
-	expect(t, errors.Is(pool.ValidateRequest(ask, nil), kmipkit.StatusPoolTimeout), "no connection is free")
-	expect(t, pool.ValidateRequestOffline(ask, nil) == nil, "validate")
-	text, err := pool.PreviewRequestOffline(ask, nil)
+	// The only connection is taken, and nobody waits for it.
+	expect(t, pool.ValidateRequest(ask, nil) == nil, "validate")
+	text, err := pool.PreviewRequest(ask, nil)
 	expect(t, err == nil, "preview")
 	contains(t, text, "a-key")
 	var failure *kmipkit.Error
-	err = pool.ValidateRequestOffline(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.NameID("a-key")}, nil)
+	err = pool.ValidateRequest(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.NameID("a-key")}, nil)
 	expect(t, errors.As(err, &failure) && failure.NotInVersion, "not in the version the pool agreed on")
 	client.Close()
 	pool.Close()
-	expect(t, errors.Is(pool.ValidateRequestOffline(ask, nil), kmipkit.ErrClosed), "a closed pool")
+	expect(t, errors.Is(pool.ValidateRequest(ask, nil), kmipkit.ErrClosed), "a closed pool")
 }
 
-func TestCloseAllClosesTheClientsLent(t *testing.T) {
+func TestAClosedPoolClosesTheClientsLent(t *testing.T) {
 	s := needServer(t)
 	pool, err := kmipkit.NewPool(s.options(), 2)
 	if err != nil {
@@ -111,29 +113,84 @@ func TestCloseAllClosesTheClientsLent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expect(t, pool.Close() == nil, "close")
-	_, err = client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{})
-	expect(t, err == nil, "Close leaves it working")
-	expect(t, pool.CloseAll() == nil && pool.Closed() && client.Closed(), "close all")
+	expect(t, pool.Close() == nil && pool.Closed() && client.Closed(), "close")
 	_, err = client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{})
 	expect(t, errors.Is(err, kmipkit.ErrClosed), "a client lent")
-	expect(t, pool.CloseAll() == nil, "twice")
+	expect(t, pool.Close() == nil, "twice")
+}
+
+func TestNoWaitDoesNotWait(t *testing.T) {
+	s := needServer(t)
+	options := s.options()
+	options.PoolWait = kmipkit.NoWait
+	pool, err := kmipkit.NewPool(options, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	client, err := pool.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	started := time.Now()
+	_, err = pool.Acquire(ctx)
+	expect(t, errors.Is(err, kmipkit.StatusPoolTimeout) && time.Since(started) < time.Second, "taken")
+	client.Close()
+	client, err = pool.Acquire(ctx)
+	expect(t, err == nil && client.Close() == nil, "free")
+}
+
+func TestOneVersionInTheListIsAskedFor(t *testing.T) {
+	s := needServer(t)
+	options := s.options()
+	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	client, err := kmipkit.Connect(options)
+	expect(t, err == nil && client.Close() == nil, fmt.Sprint("one in the list: ", err))
+	expect(t, client.Version() == kmipkit.Version21, "the version, also after closing")
+	// The echo server refuses Discover Versions.
+	options = echoOptions(s, kmipkit.EncodingJSON)
+	options.Version, options.Versions = 0, []kmipkit.Version{kmipkit.Version21}
+	_, err = kmipkit.Connect(options)
+	expect(t, err != nil, "it was not asked")
+	options.Version, options.Versions = kmipkit.Version21, []kmipkit.Version{kmipkit.Version20}
+	client, err = kmipkit.Connect(options)
+	expect(t, err == nil && client.Close() == nil, fmt.Sprint("the version: ", err))
+}
+
+func TestARetryWithoutAttemptsIsRefused(t *testing.T) {
+	options := needServer(t).options()
+	options.Retry = &kmipkit.Retry{Delay: time.Second}
+	_, err := kmipkit.Connect(options)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, "refused")
+	options.Retry = &kmipkit.Retry{}
+	client, err := kmipkit.Connect(options)
+	expect(t, err == nil && client.Close() == nil, "never")
+}
+
+func TestAListenerSaysItsAddressAfterClosing(t *testing.T) {
+	listener, err := kmipkit.Listen(listening(needServer(t), 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := listener.Port()
+	listener.Close()
+	expect(t, port != 0 && listener.Port() == port && strings.HasSuffix(listener.Address(), fmt.Sprint(":", port)), "after closing")
 }
 
 func TestAZeroIsToldFromAbsent(t *testing.T) {
 	block := kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: []byte{1}}
 	expect(t, block.Item().Find(kmipkit.TagCryptographicLength) == nil, "absent")
-	block.CryptographicLengthIsZero = true
+	block.CryptographicLength = new(int32)
 	item := block.Item()
 	length := item.Find(kmipkit.TagCryptographicLength)
 	expect(t, length != nil && length.Number == 0, "zero")
 	var read kmipkit.KeyBlock
-	expect(t, read.FromItem(item) == nil && read.CryptographicLengthIsZero, "read back")
+	expect(t, read.FromItem(item) == nil && read.CryptographicLength != nil && *read.CryptographicLength == 0, "read back")
 
-	domain := kmipkit.CryptographicDomainParameters{QLengthIsZero: true}
+	domain := kmipkit.CryptographicDomainParameters{QLength: new(int32)}
 	item = domain.Item()
 	length = item.Find(kmipkit.TagQlength)
 	expect(t, length != nil && length.Number == 0, "zero")
 	var back kmipkit.CryptographicDomainParameters
-	expect(t, back.FromItem(item) == nil && back == domain, "read back")
+	expect(t, back.FromItem(item) == nil && back.QLength != nil && *back.QLength == 0, "read back")
 }

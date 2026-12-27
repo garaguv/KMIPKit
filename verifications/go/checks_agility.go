@@ -272,21 +272,21 @@ func batchEphemeralReEncrypt(s *session) bool {
 	if !ok {
 		return false
 	}
-	batch := kmipkit.NewBatch()
+	client := s.connection()
+	if client == nil {
+		return false
+	}
+	batch := client.NewBatch()
 	decrypted := &kmipkit.DecryptResponse{}
 	encrypted := &kmipkit.EncryptResponse{}
-	decryptReceipt := batch.Add(ciphertext.decryptRequest(old), decrypted)
-	encryptReceipt := batch.Add(&kmipkit.EncryptRequest{
+	decryptReceipt := s.addTo(batch, ciphertext.decryptRequest(old), decrypted)
+	encryptReceipt := s.addTo(batch, &kmipkit.EncryptRequest{
 		UniqueIdentifier:        kmipkit.TextID(replacement),
 		CryptographicParameters: gcmRandomIV(),
 		Data:                    kmipkit.DataOutputOf(kmipkit.DataDecrypt),
 	}, encrypted)
 	if err := batch.Ephemeral(decryptReceipt); err != nil {
 		return s.failStep("Batch", err)
-	}
-	client := s.connection()
-	if client == nil {
-		return false
 	}
 	// Settled as send settles a request: a failure of the transport makes
 	// the next request open another connection.

@@ -372,7 +372,7 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 		polled, err := client.Poll(ctx, &kmipkit.PollRequest{
 			AsynchronousCorrelationValue: pending.CorrelationValue})
 		if err == nil {
-			return &created, polled.Into(&created)
+			return &created, polled.Into(&created, client.Version())
 		}
 		if !errors.Is(err, kmipkit.StatusPending) {
 			return nil, err
@@ -388,7 +388,7 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 | `AsynchronousIndicatorMandatory` | must perform it asynchronously. |
 
 With the correlation value: `client.Poll` asks for the result, which
-`PollResponse.Into` reads as the response of the operation (from 1.4.0 on),
+`PollResponse.Into` reads as the response of the operation,
 `client.Cancel` asks the server to stop, and, from KMIP 2.1,
 `client.Process` asks it to start without waiting and
 `client.QueryAsynchronousRequests` lists what is pending.

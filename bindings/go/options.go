@@ -299,8 +299,8 @@ const (
 // Retry says when a request is sent again after the connection failed
 // (Options.Retry), or when connecting is tried again (Options.ConnectRetry).
 type Retry struct {
-	// Attempts is how many times more, at most. 0: never, whatever the other
-	// fields say: if one is given, the library's logs warn of it.
+	// Attempts is how many times more, at most. 0: never, and then another
+	// field given is refused.
 	Attempts uint32
 	// Delay is how long to wait before the first. Under a millisecond
 	// counts as one; negative is refused.
@@ -401,7 +401,10 @@ type Options struct {
 	Port uint16
 	// CAFile is a file with the CA certificates to trust, in PEM.
 	CAFile string
-	// CAPEM is the same, in memory.
+	// CAFiles are more files like it: those of all of them are trusted. It
+	// needs kmipkit_c 1.5.0.
+	CAFiles []string
+	// CAPEM is the same as CAFile, in memory.
 	CAPEM []byte
 	// CertificateFile is the client's certificate (and its chain), a PEM file.
 	CertificateFile string
@@ -470,9 +473,14 @@ type Options struct {
 	HTTPSPath string
 	// Encoding is TTLV, JSON or XML. 0: TTLV.
 	Encoding Encoding
-	// Versions are the versions of KMIP to accept. One: that one, without
-	// asking the server. None: the one the server prefers.
+	// Versions are the versions of KMIP to agree on with the server, which is
+	// asked which of them it has, also if there is one. None: every one of the
+	// library. Version asks nothing.
 	Versions []Version
+	// Version is the version of KMIP to speak, without asking the server
+	// whether it has it: one that does not refuses the first request. Versions
+	// does nothing then. 0: one is agreed on. From 1.5.0 on.
+	Version Version
 	// Timeout is how long to wait for each read and each write on the
 	// connection, and for the TLS handshake as a whole: not for a request
 	// as a whole, which has ExchangeTimeout.
@@ -498,7 +506,7 @@ type Options struct {
 	// message can overflow the stack of the thread that reads it.
 	MaxDepth int
 	// PoolWait is how long a pool makes a caller wait for a connection. 0:
-	// the default; negative: for ever.
+	// for ever, as a negative one. NoWait: it does not wait.
 	PoolWait time.Duration
 	// Username is the Username of a credential sent with every request.
 	Username string
@@ -586,14 +594,6 @@ type Options struct {
 	// client of a pool made with these options asks it. Nil, the default:
 	// nothing is asked, and what the program wrote is sent.
 	RequestHook RequestHook
-	// CancelledError makes a call of an AsyncPool whose context ends fail with
-	// an *Error of kind StatusCancelled, whose NothingWasSent says whether the
-	// request can be sent again without doing anything twice. errors.Is still
-	// finds context.Canceled or context.DeadlineExceeded in it; comparing with
-	// == does not. The call waits for the library to let the request go, which
-	// is at once. False, the default: the error is that of the context. It
-	// needs kmipkit_c 1.4.0. From 1.5.0 on.
-	CancelledError bool
 }
 
 // optionHandles are the handles of the functions of Options given to the
@@ -701,6 +701,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.host = a.cTextOrNil(options.Host)
 	c.port = C.uint16_t(options.Port)
 	c.ca_file = a.cTextOrNil(options.CAFile)
+	c.ca_files = a.texts(options.CAFiles)
 	c.ca_pem = a.bytes(options.CAPEM)
 	c.certificate_file = a.cTextOrNil(options.CertificateFile)
 	c.key_file = a.cTextOrNil(options.KeyFile)
@@ -714,13 +715,13 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.cipher_list = a.cTextOrNil(options.CipherList)
 	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.groups = a.cTextOrNil(options.Groups)
-	if (options.SignatureAlgorithms != "" || options.CRLFile != "") &&
+	if (options.SignatureAlgorithms != "" || options.CRLFile != "" || len(options.CAFiles) != 0) &&
 		C.kmipkit_go_connection_close_present() == 0 {
 		// It passes over what it does not know, and says nothing.
 		a.fail(&Error{
 			Kind: StatusConfiguration,
-			Message: libraryPrefix + "the C library is older than Options.SignatureAlgorithms and " +
-				"Options.CRLFile, and would ignore them: use kmipkit_c 1.5.0 or later",
+			Message: libraryPrefix + "the C library is older than Options.SignatureAlgorithms, " +
+				"Options.CRLFile and Options.CAFiles, and would ignore them: use kmipkit_c 1.5.0 or later",
 			NothingWasSent: true,
 		})
 	}
@@ -731,6 +732,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.https = C.bool(options.HTTPS)
 	c.https_path = a.cTextOrNil(options.HTTPSPath)
 	c.encoding = C.uint32_t(options.Encoding)
+	c.version = C.uint32_t(options.Version)
 	c.versions = u32List(a, options.Versions)
 	c.timeout_ms = milliseconds(options.Timeout)
 	c.connect_timeout_ms = milliseconds(options.ConnectTimeout)

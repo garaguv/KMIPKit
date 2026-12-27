@@ -23,7 +23,7 @@ func TestTheAnswerOfPoll(t *testing.T) {
 		},
 	}
 	var created kmipkit.CreateResponse
-	if err := polled.Into(&created); err != nil {
+	if err := polled.Into(&created, kmipkit.Version21); err != nil {
 		t.Fatal(err)
 	}
 	if created.UniqueIdentifier.Text != "made-1" || len(created.RawTTLV) != 2 || len(created.RawJSON) != 0 {
@@ -37,20 +37,17 @@ func TestTheAnswerOfPoll(t *testing.T) {
 	}
 
 	var destroyed kmipkit.DestroyResponse
-	err := polled.Into(&destroyed)
+	err := polled.Into(&destroyed, kmipkit.Version21)
 	if !errors.Is(err, kmipkit.StatusInvalidArgument) || !strings.Contains(err.Error(), "Object Type") {
 		t.Errorf("read as the answer of a Destroy: %v", err)
 	}
 	// KMIP 3.0 writes an identifier in another way.
-	if err := polled.IntoVersion(&created, kmipkit.Version21); err != nil {
-		t.Error(err)
-	}
 	for _, version := range []kmipkit.Version{kmipkit.Version30, 0, 7} {
-		if err := polled.IntoVersion(&created, version); !errors.Is(err, kmipkit.StatusInvalidArgument) {
+		if err := polled.Into(&created, version); !errors.Is(err, kmipkit.StatusInvalidArgument) {
 			t.Errorf("read in version %v: %v", version, err)
 		}
 	}
-	if polled.Into(nil) == nil || polled.Into((*kmipkit.DestroyResponse)(nil)) == nil {
+	if polled.Into(nil, kmipkit.Version21) == nil || polled.Into((*kmipkit.DestroyResponse)(nil), kmipkit.Version21) == nil {
 		t.Error("read into nothing")
 	}
 }

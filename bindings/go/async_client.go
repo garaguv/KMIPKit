@@ -118,7 +118,6 @@ func goClientCompletion(user C.uintptr_t, status C.kmip_status, taken *C.kmip_as
 	if status == C.KMIP_STATUS_OK {
 		client = &AsyncClient{}
 		client.from = pending.from
-		client.cancelledError = pending.from.cancelledError
 		client.hold(&asyncHeld{
 			pool:     C.kmipkit_go_async_client_pool(taken),
 			requests: requests,

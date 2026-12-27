@@ -15,26 +15,20 @@ import (
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
-// A constructor that is given no identifier makes a request that is sent
-// without one, as in 1.3.0, and the log says that it is deprecated: a server
-// takes the object an earlier request of the batch left.
+// A constructor that is given no identifier makes a request that is an error
+// when it is sent: a server would take the object an earlier request of the
+// batch left.
 func TestAConstructorNeedsAnIdentifier(t *testing.T) {
-	before := slog.Default()
-	lines := &lineHandler{level: slog.LevelWarn}
-	slog.SetDefault(slog.New(lines))
-	defer slog.SetDefault(before)
 	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
 	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer client.Close()
-	warned := func(what any, times int) {
+	refused := func(what any, err error) {
 		t.Helper()
-		levels, text := lines.take()
-		expect(t, levels[slog.LevelWarn] == times && len(levels) <= 1 &&
-			strings.Count(text, "is deprecated, and the next major version refuses it") == times &&
-			strings.Count(text, "PlaceholderID") == times, fmt.Sprint(what, ": ", text))
+		expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && strings.Contains(err.Error(), "PlaceholderID"),
+			fmt.Sprintf("%T: %v", what, err))
 	}
 	preview := func(request kmipkit.Request) string {
 		t.Helper()
@@ -53,19 +47,17 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 		kmipkit.NewEncryptRequest(none, []byte("data")), kmipkit.NewDecryptRequest(none, []byte("data")),
 		kmipkit.NewSignRequest(none, []byte("data")), kmipkit.NewMACRequest(none, []byte("data")),
 	} {
-		text := preview(request)
-		expect(t, !strings.Contains(text, "UniqueIdentifier"), text)
-		warned(fmt.Sprintf("%T", request), 1)
+		_, err := client.PreviewRequest(request, nil)
+		refused(request, err)
 	}
 
 	exchanges := transport.exchanges
 	batch := client.NewBatch()
 	added(batch.Add(kmipkit.NewAESKeyRequest(256), nil))
-	added(batch.Add(kmipkit.NewDestroyRequest(none), nil))
-	warned("a batch", 1)
-	_, err = client.SendBatch(context.Background(), batch)
-	expect(t, err == nil && transport.exchanges == exchanges+1, fmt.Sprint("the batch is sent: ", err))
-	warned("said when it was added", 0)
+	_, err = batch.Add(kmipkit.NewDestroyRequest(none), nil)
+	refused("a batch", err)
+	refused("alone", client.Send(context.Background(), kmipkit.NewDestroyRequest(none), &kmipkit.DestroyResponse{}))
+	expect(t, transport.exchanges == exchanges, "nothing was sent")
 
 	// Filled in later, asked for, or left out by who writes the fields.
 	later := kmipkit.NewDestroyRequest(none)
@@ -79,7 +71,6 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 	certify.CertificateRequestType = kmipkit.CertificateRequestTypePKCS10
 	certify.CertificateRequestValue = []byte("a certificate request")
 	preview(certify)
-	warned("what is right", 0)
 }
 
 // integerOperations answers a Query with an Operation that is an Integer.

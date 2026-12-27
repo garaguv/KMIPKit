@@ -83,7 +83,7 @@ reference of every type and function.
 ## Installing
 
 Two parts: the Go package, which `go get` fetches, and the native library
-`kmipkit_c`, of ABI 1: the archive of a release of the C library
+`kmipkit_c`, of ABI 2: the archive of a release of the C library
 (`c-v1.3.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and
 Windows x86-64), or built from a clone of the repository (Rust 1.94 and
 OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`),

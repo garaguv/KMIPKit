@@ -272,12 +272,15 @@ func (g *Guard) reencryptWith(ctx context.Context, client sender, recipe, name s
 // SignDual signs data with the keys in use of two recipes, of different
 // kinds (algorithm or length): two signatures, in the order of keys, for the
 // program to keep both. If either fails it fails, and gives none. A nil data
-// is no bytes, as everywhere in Go, and they are signed.
+// is an error: []byte{} signs no bytes.
 func (g *Guard) SignDual(ctx context.Context, client *kmipkit.Client, keys [2]SignWith, data []byte) ([2]KeySignature, error) {
 	return g.signDualWith(ctx, byClient(client), keys, data)
 }
 
 func (g *Guard) signDualWith(ctx context.Context, client sender, keys [2]SignWith, data []byte) ([2]KeySignature, error) {
+	if data == nil {
+		return [2]KeySignature{}, argument("there is no data to sign: it is nil")
+	}
 	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_SIGN_DUAL, "", "", func(task *C.kmip_agility_task, texts *cstrings) {
 		task.data = texts.given(data)
 		for index, key := range keys {
@@ -291,9 +294,8 @@ func (g *Guard) signDualWith(ctx context.Context, client sender, keys [2]SignWit
 	return done.signatures, err
 }
 
-// VerifyDual verifies the two signatures of data (nil is no bytes, as in
-// SignDual, and a nil Signature an empty one). The error is nil only if
-// they are what was asked for, by default both valid; otherwise it is
+// VerifyDual verifies the two signatures of data; a nil data, or a nil
+// Signature, is an error. The error is nil only if they are what was asked for, by default both valid; otherwise it is
 // StatusNotVerified, and what each is in Error.Checks. What it returns says,
 // with OneIsEnough, which is valid; with an error, both are unknown. options
 // may be nil.
@@ -305,6 +307,9 @@ func (g *Guard) VerifyDual(ctx context.Context, client *kmipkit.Client, data []b
 }
 
 func (g *Guard) verifyDualWith(ctx context.Context, client sender, data []byte, signatures [2]KeySignature, options *VerifyOptions) ([2]SignatureCheck, error) {
+	if data == nil || signatures[0].Signature == nil || signatures[1].Signature == nil {
+		return [2]SignatureCheck{}, argument("there is nothing to verify: the data, or a signature, is nil")
+	}
 	if options == nil {
 		options = &VerifyOptions{}
 	}

@@ -777,12 +777,12 @@ Versions*) and uses the first of its list that the client has too. The program c
 
 ```go
 func versions() []*kmipkit.Options {
-	// One of these two only, the one the server lists first.
+	// One of these two only, the one the server lists first; one alone is asked for too.
 	narrowed := &kmipkit.Options{Host: "kms.example.com",
 		Versions: []kmipkit.Version{kmipkit.Version20, kmipkit.Version21}}
 	// This one, without asking.
 	fixed := &kmipkit.Options{Host: "kms.example.com",
-		Versions: []kmipkit.Version{kmipkit.Version21}}
+		Version: kmipkit.Version21}
 	return []*kmipkit.Options{narrowed, fixed}
 }
 ```

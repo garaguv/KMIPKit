@@ -126,10 +126,10 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	if version := text(s.KMIPVersion, "KMIP_VERSION"); version != "" {
 		for _, known := range []kmipkit.Version{kmipkit.Version20, kmipkit.Version21, kmipkit.Version30} {
 			if known.String() == version {
-				options.Versions = []kmipkit.Version{known}
+				options.Version = known
 			}
 		}
-		if options.Versions == nil {
+		if options.Version == 0 {
 			wrong("kmip_version", fmt.Sprintf("%q is not one of 2.0, 2.1, 3.0.", version))
 		}
 	}
