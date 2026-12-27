@@ -228,12 +228,16 @@ public final class Store extends Owned {
                 MemorySegment out = arena.allocate(ADDRESS);
                 List<Owned> used = new ArrayList<>(signedBy);
                 used.add(floor);
-                MemorySegment taken = source.giveAway();
+                boolean[] given = {false};
                 try {
-                    Native.check(arena, error -> (int) Native.STORE_NEW.invokeExact(taken, options, out, error),
-                        used.toArray(Owned[]::new));
+                    Native.check(arena, error -> {
+                        // Not before the policies and the keys are held: until then it is of the caller.
+                        MemorySegment taken = source.giveAway();
+                        given[0] = true;
+                        return (int) Native.STORE_NEW.invokeExact(taken, options, out, error);
+                    }, used.toArray(Owned[]::new));
                 } catch (RuntimeException | Error failed) {
-                    if (source.asking != null) {
+                    if (given[0] && source.asking != null) {
                         Asking.forget(source.asking.number);
                     }
                     throw failed;
@@ -382,9 +386,9 @@ public final class Store extends Owned {
      * the first {@link #guard}), or the connection to a central server,
      * maybe two at once. Null stops it; once this returns, or once the store
      * is freed, the old listener is called no more. It may use its store
-     * (a refresh tells its changes on the same thread), but not change any
-     * listener, its own or another's ({@link AgilityException#INVALID_ARGUMENT}) nor close
-     * the store; what it throws is logged, and the store goes on.
+     * (a refresh tells its changes on the same thread) and close it, but not
+     * change any listener, its own or another's
+     * ({@link AgilityException#INVALID_ARGUMENT}); what it throws is logged, and the store goes on.
      *
      * @param listener the listener, or null
      */

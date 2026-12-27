@@ -331,7 +331,8 @@ public final class Batch implements AutoCloseable {
      * @return this batch
      */
     public synchronized Batch keepPayloads(boolean keep) {
-        refuseReentry();
+        // Nothing to set, but refused as any other setting of one that is closed or was sent.
+        with(new Call());
         keepPayloads = keep;
         return this;
     }

@@ -12,11 +12,13 @@ import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
 import java.lang.ref.WeakReference;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 
 /** A client kept from an asynchronous pool (tests/c/abi.c, test_async_client). */
@@ -76,6 +78,69 @@ class AsyncClientTest {
             pool.query(QUERY).join();
             assertEquals(before, traced.get());
             allBack(pool);
+        }
+    }
+
+    /** A trace that is asked what is current, and whose scope fails to close. */
+    private static final class Failing implements Consumer<Event>, TraceContext {
+        final AtomicInteger asked = new AtomicInteger();
+
+        @Override
+        public void accept(Event event) { }
+
+        @Override
+        public Object current() {
+            return asked.incrementAndGet();
+        }
+
+        @Override
+        public Scope enter(Object made) {
+            return () -> {
+                throw new IllegalStateException("close");
+            };
+        }
+    }
+
+    @Test
+    void aTraceThatFailsClosesNoClient() throws Exception {
+        try (AsyncPool pool = AsyncPool.open(TestServer.get().options().trace(new Failing()), 1, Runnable::run);
+                AsyncClient client = pool.get().join()) {
+            assertFalse(client.isClosed());
+            assertFalse(client.query(QUERY).join().operations().isEmpty());
+        }
+    }
+
+    /** What the pool is given while a client waits is what the client has, and what it is given later is not kept by it. */
+    @Test
+    void aClientHasTheTraceOfWhenItWasLent() throws Exception {
+        Failing first = new Failing();
+        Failing second = new Failing();
+        try (AsyncPool pool = AsyncPool.open(TestServer.get().options().trace(first), 1)) {
+            AsyncClient one = pool.get().join();
+            CompletableFuture<AsyncClient> waiting = pool.get();
+            pool.setTrace(second);
+            one.close();
+            try (AsyncClient client = waiting.join()) {
+                int before = first.asked.get();
+                int asked = second.asked.get();
+                client.query(QUERY).join();
+                assertEquals(before, first.asked.get());
+                assertEquals(asked + 1, second.asked.get());
+                List<WeakReference<Object>> replaced = new ArrayList<>();
+                for (int i = 0; i < 20; i++) {
+                    Failing trace = new Failing();
+                    pool.setTrace(trace);
+                    replaced.add(new WeakReference<>(trace));
+                }
+                pool.setTrace(null);
+                for (int i = 0; i < 200 && replaced.stream().anyMatch(each -> each.get() != null); i++) {
+                    System.gc();
+                    Thread.sleep(20);
+                }
+                assertTrue(replaced.stream().allMatch(each -> each.get() == null));
+                client.query(QUERY).join();
+                assertEquals(asked + 2, second.asked.get());
+            }
         }
     }
 

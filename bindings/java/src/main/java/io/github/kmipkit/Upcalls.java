@@ -249,7 +249,11 @@ final class Upcalls {
                 body.run();
             } finally {
                 if (scope != null) {
-                    scope.close();
+                    try {
+                        scope.close();
+                    } catch (RuntimeException | Error ignored) {
+                        // As in now: what the body did is done.
+                    }
                 }
             }
         }
