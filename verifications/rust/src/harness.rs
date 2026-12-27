@@ -23,7 +23,7 @@ use crate::options::{self, asks_in, option};
 pub enum Transport {
     /// TTLV straight over TLS (`--tls-port`, 5696).
     TtlvTls,
-    /// TTLV in HTTPS requests (`--https-port`, 9998, at `--https-path`).
+    /// TTLV in HTTPS requests (`--https-port`, 5696, at `--https-path`).
     TtlvHttps,
     /// JSON in HTTPS requests (the same port and path).
     JsonHttps,
@@ -99,7 +99,7 @@ impl Transport {
     pub fn address(self) -> String {
         match self {
             Transport::TtlvTls => format!("port {}", port("tls-port", 5696)),
-            _ => format!("port {}, path `{}`", port("https-port", 9998), https_path()),
+            _ => format!("port {}, path `{}`", port("https-port", 5696), https_path()),
         }
     }
 
@@ -203,7 +203,7 @@ impl Transport {
     pub fn port(self) -> u16 {
         match self {
             Transport::TtlvTls => port("tls-port", 5696),
-            _ => port("https-port", 9998),
+            _ => port("https-port", 5696),
         }
     }
 }

@@ -77,7 +77,7 @@ jobs:
           certs="$RUNNER_TEMP/certs"
           cargo xtask verify --output "$RUNNER_TEMP/verify" \
             --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
-            --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --server-settings \
+            --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --server-settings \
             --vendor cosmian --name cosmian-kms-5.30.0 \
             --claims verifications/claims/cosmian-kms-5.30.0.claims
       - name: The summary is the one published

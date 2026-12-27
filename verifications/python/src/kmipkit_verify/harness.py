@@ -108,7 +108,7 @@ class Transport(Enum):
         """The port the transport uses in this run."""
         if self is Transport.TTLV_TLS:
             return _port_option("tls-port", 5696)
-        return _port_option("https-port", 9998)
+        return _port_option("https-port", 5696)
 
     def address(self) -> str:
         """The port and, over HTTPS, the path the transport uses in this run."""

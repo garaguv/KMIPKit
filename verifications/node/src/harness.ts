@@ -86,7 +86,7 @@ export const TRANSPORTS: readonly Transport[] = [TTLV_TLS, TTLV_HTTPS, JSON_HTTP
 /** The port the transport uses in this run. */
 export function portOf(transport: Transport): number {
   if (transport === TTLV_TLS) return numberOption('tls-port', 5696);
-  return numberOption('https-port', 9998);
+  return numberOption('https-port', 5696);
 }
 
 /** The port and, over HTTPS, the path the transport uses in this run. */

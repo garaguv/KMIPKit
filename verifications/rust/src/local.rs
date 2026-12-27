@@ -343,7 +343,18 @@ pub fn rsa_public(modulus: &[u8], exponent: &[u8]) -> Result<PKey<Public>, Error
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RsaScheme {
     Pkcs1,
+    /// With the hash of the message in the mask.
     Pss,
+    /// With this hash in the mask.
+    PssMasked(HashingAlgorithm),
+}
+
+/// The hash of the mask, if it is said.
+fn mask_of(scheme: RsaScheme) -> Option<MessageDigest> {
+    match scheme {
+        RsaScheme::PssMasked(mask) => digest(mask),
+        _ => None,
+    }
 }
 
 /// Verifies a signature over `data` hashed with `algorithm`. For ECDSA the
@@ -362,9 +373,12 @@ pub fn verify<T: openssl::pkey::HasPublic>(
     if let Some(scheme) = scheme {
         match scheme {
             RsaScheme::Pkcs1 => verifier.set_rsa_padding(Padding::PKCS1)?,
-            RsaScheme::Pss => {
+            RsaScheme::Pss | RsaScheme::PssMasked(_) => {
                 verifier.set_rsa_padding(Padding::PKCS1_PSS)?;
                 verifier.set_rsa_pss_saltlen(RsaPssSaltlen::custom(-2))?; // any length
+                if let Some(mask) = mask_of(scheme) {
+                    verifier.set_rsa_mgf1_md(mask)?;
+                }
             }
         }
     }
@@ -385,19 +399,33 @@ pub fn sign(
     if let Some(scheme) = scheme {
         match scheme {
             RsaScheme::Pkcs1 => signer.set_rsa_padding(Padding::PKCS1)?,
-            RsaScheme::Pss => {
+            RsaScheme::Pss | RsaScheme::PssMasked(_) => {
                 signer.set_rsa_padding(Padding::PKCS1_PSS)?;
                 signer.set_rsa_pss_saltlen(RsaPssSaltlen::DIGEST_LENGTH)?;
+                if let Some(mask) = mask_of(scheme) {
+                    signer.set_rsa_mgf1_md(mask)?;
+                }
             }
         }
     }
     signer.sign_oneshot_to_vec(data)
 }
 
-/// RSA encryption with OAEP (`hash` given) or PKCS#1 v1.5.
+/// RSA encryption with OAEP (`hash` given, that of the mask too) or PKCS#1
+/// v1.5.
 pub fn rsa_encrypt<T: openssl::pkey::HasPublic>(
     key: &PKey<T>,
     hash: Option<HashingAlgorithm>,
+    data: &[u8],
+) -> Result<Vec<u8>, ErrorStack> {
+    rsa_encrypt_masked(key, hash, hash, data)
+}
+
+/// The same with another hash in the mask.
+pub fn rsa_encrypt_masked<T: openssl::pkey::HasPublic>(
+    key: &PKey<T>,
+    hash: Option<HashingAlgorithm>,
+    mask: Option<HashingAlgorithm>,
     data: &[u8],
 ) -> Result<Vec<u8>, ErrorStack> {
     let mut encrypter = Encrypter::new(key)?;
@@ -405,7 +433,7 @@ pub fn rsa_encrypt<T: openssl::pkey::HasPublic>(
         Some(md) => {
             encrypter.set_rsa_padding(Padding::PKCS1_OAEP)?;
             encrypter.set_rsa_oaep_md(md)?;
-            encrypter.set_rsa_mgf1_md(md)?;
+            encrypter.set_rsa_mgf1_md(mask.and_then(digest).unwrap_or(md))?;
         }
         None => encrypter.set_rsa_padding(Padding::PKCS1)?,
     }
@@ -415,10 +443,21 @@ pub fn rsa_encrypt<T: openssl::pkey::HasPublic>(
     Ok(out)
 }
 
-/// RSA decryption with OAEP (`hash` given) or PKCS#1 v1.5.
+/// RSA decryption with OAEP (`hash` given, that of the mask too) or PKCS#1
+/// v1.5.
 pub fn rsa_decrypt(
     key: &PKey<Private>,
     hash: Option<HashingAlgorithm>,
+    data: &[u8],
+) -> Result<Vec<u8>, ErrorStack> {
+    rsa_decrypt_masked(key, hash, hash, data)
+}
+
+/// The same with another hash in the mask.
+pub fn rsa_decrypt_masked(
+    key: &PKey<Private>,
+    hash: Option<HashingAlgorithm>,
+    mask: Option<HashingAlgorithm>,
     data: &[u8],
 ) -> Result<Vec<u8>, ErrorStack> {
     let mut decrypter = Decrypter::new(key)?;
@@ -426,7 +465,7 @@ pub fn rsa_decrypt(
         Some(md) => {
             decrypter.set_rsa_padding(Padding::PKCS1_OAEP)?;
             decrypter.set_rsa_oaep_md(md)?;
-            decrypter.set_rsa_mgf1_md(md)?;
+            decrypter.set_rsa_mgf1_md(mask.and_then(digest).unwrap_or(md))?;
         }
         None => decrypter.set_rsa_padding(Padding::PKCS1)?,
     }
