@@ -903,7 +903,7 @@ msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `kmip_retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "Criar uma chave, encontrá-la pelo nome, ativá-la, rotacioná-la e aposentá-la com `kmip_retire` (revogada só se estiver Active, e depois destruída)."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The asynchronous pool: requests that do not block, answered through a function."
@@ -4615,7 +4615,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`username` and `password`"
-msgstr ""
+msgstr "`username` e `password`"
 
 #: docs/c/options.md
 msgid "No credential"
@@ -4743,7 +4743,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`profile_product` and `profile_version`"
-msgstr ""
+msgstr "`profile_product` e `profile_version`"
 
 #: docs/c/options.md
 msgid "Null: no profile"
@@ -7079,7 +7079,7 @@ msgstr ""
 
 #: docs/c/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `kmip_create_key_pair_request_set_algorithm` is not used:"
-msgstr ""
+msgstr "O algoritmo fixa os tamanhos, então a requisição não tem tamanho e `kmip_create_key_pair_request_set_algorithm` não é usado:"
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -7099,7 +7099,7 @@ msgstr ""
 
 #: docs/c/jwt.md
 msgid "`kmip_jws_key_sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`kmip_jws_key_sign` recebe o que o JWS assina, `base64url(header) + \".\" + base64url(claims)`, e o *Unique Identifier* da chave privada. A resposta é a terceira parte do token, antes do base64url:"
 
 #: docs/c/jwt.md
 msgid "Free the signature with `kmip_buffer_free`."

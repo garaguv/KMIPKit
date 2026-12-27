@@ -1519,7 +1519,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "**3.3 µs**"
-msgstr ""
+msgstr "**3.3 µs**"
 
 #: docs/performance.md
 msgid "*Get* from Cosmian KMS, one connection, one request after another"
@@ -1579,7 +1579,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "3.3 µs"
-msgstr ""
+msgstr "3.3 µs"
 
 #: docs/performance.md
 msgid "*Create* of an AES-256 key"
@@ -1587,7 +1587,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "2.6 µs"
-msgstr ""
+msgstr "2.6 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 1 KiB"
@@ -1595,7 +1595,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "4.1 µs"
-msgstr ""
+msgstr "4.1 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 64 KiB"
@@ -1603,7 +1603,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "127 µs"
-msgstr ""
+msgstr "127 µs"
 
 #: docs/performance.md
 msgid "A batch of 100 *Get*"
@@ -1643,11 +1643,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "120 µs"
-msgstr ""
+msgstr "120 µs"
 
 #: docs/performance.md
 msgid "294 µs"
-msgstr ""
+msgstr "294 µs"
 
 #: docs/performance.md
 msgid "TTLV over HTTPS"
@@ -1655,11 +1655,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "146 µs"
-msgstr ""
+msgstr "146 µs"
 
 #: docs/performance.md
 msgid "327 µs"
-msgstr ""
+msgstr "327 µs"
 
 #: docs/performance.md
 msgid "JSON over HTTPS"
@@ -1667,11 +1667,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "150 µs"
-msgstr ""
+msgstr "150 µs"
 
 #: docs/performance.md
 msgid "397 µs"
-msgstr ""
+msgstr "397 µs"
 
 #: docs/performance.md
 msgid "XML over HTTPS"
@@ -1679,7 +1679,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "148 µs"
-msgstr ""
+msgstr "148 µs"
 
 #: docs/performance.md
 msgid "(Cosmian has no XML)"
@@ -1711,11 +1711,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "116 µs"
-msgstr ""
+msgstr "116 µs"
 
 #: docs/performance.md
 msgid "287 µs"
-msgstr ""
+msgstr "287 µs"
 
 #: docs/performance.md
 msgid "A new connection for each request (`Connection::PerRequest`)"
@@ -1723,11 +1723,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "2.37 ms"
-msgstr ""
+msgstr "2.37 ms"
 
 #: docs/performance.md
 msgid "2.51 ms"
-msgstr ""
+msgstr "2.51 ms"
 
 #: docs/performance.md
 msgid "A new connection costs a TCP connection and a TLS handshake, two more round trips and the server's and client's cryptography. OpenSSL's context (the authorities, the client's certificate and key) is made once, on a client's first connection, and kept: until 2026-12-12 it was made again for each connection, reading the system's authorities each time, which cost about 3 ms more. **Keep the connection open** (the default), or use a pool; open one per request only when the network or the server does not keep idle connections."
@@ -1751,11 +1751,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "125 µs"
-msgstr ""
+msgstr "125 µs"
 
 #: docs/performance.md
 msgid "295 µs"
-msgstr ""
+msgstr "295 µs"
 
 #: docs/performance.md
 msgid "10 per message"
@@ -1763,11 +1763,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "151 µs"
-msgstr ""
+msgstr "151 µs"
 
 #: docs/performance.md
 msgid "1.06 ms"
-msgstr ""
+msgstr "1.06 ms"
 
 #: docs/performance.md
 msgid "100 per message"
@@ -1775,11 +1775,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "465 µs"
-msgstr ""
+msgstr "465 µs"
 
 #: docs/performance.md
 msgid "8.49 ms"
-msgstr ""
+msgstr "8.49 ms"
 
 #: docs/performance.md
 msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
@@ -1799,11 +1799,11 @@ msgstr ""
 
 #: docs/performance.md
 msgid "p50"
-msgstr ""
+msgstr "p50"
 
 #: docs/performance.md
 msgid "p99"
-msgstr ""
+msgstr "p99"
 
 #: docs/performance.md
 msgid "Synchronous pool, threads"
@@ -1811,67 +1811,67 @@ msgstr ""
 
 #: docs/performance.md
 msgid "118 µs"
-msgstr ""
+msgstr "118 µs"
 
 #: docs/performance.md
 msgid "363 µs"
-msgstr ""
+msgstr "363 µs"
 
 #: docs/performance.md
 msgid "297 µs"
-msgstr ""
+msgstr "297 µs"
 
 #: docs/performance.md
 msgid "638 µs"
-msgstr ""
+msgstr "638 µs"
 
 #: docs/performance.md
 msgid "147 µs"
-msgstr ""
+msgstr "147 µs"
 
 #: docs/performance.md
 msgid "259 µs"
-msgstr ""
+msgstr "259 µs"
 
 #: docs/performance.md
 msgid "597 µs"
-msgstr ""
+msgstr "597 µs"
 
 #: docs/performance.md
 msgid "1.09 ms"
-msgstr ""
+msgstr "1.09 ms"
 
 #: docs/performance.md
 msgid "192 µs"
-msgstr ""
+msgstr "192 µs"
 
 #: docs/performance.md
 msgid "328 µs"
-msgstr ""
+msgstr "328 µs"
 
 #: docs/performance.md
 msgid "2.13 ms"
-msgstr ""
+msgstr "2.13 ms"
 
 #: docs/performance.md
 msgid "7.09 ms"
-msgstr ""
+msgstr "7.09 ms"
 
 #: docs/performance.md
 msgid "613 µs"
-msgstr ""
+msgstr "613 µs"
 
 #: docs/performance.md
 msgid "1.76 ms"
-msgstr ""
+msgstr "1.76 ms"
 
 #: docs/performance.md
 msgid "8.54 ms"
-msgstr ""
+msgstr "8.54 ms"
 
 #: docs/performance.md
 msgid "40.3 ms"
-msgstr ""
+msgstr "40.3 ms"
 
 #: docs/performance.md
 msgid "Asynchronous pool, tokio tasks"
@@ -1879,55 +1879,55 @@ msgstr ""
 
 #: docs/performance.md
 msgid "356 µs"
-msgstr ""
+msgstr "356 µs"
 
 #: docs/performance.md
 msgid "288 µs"
-msgstr ""
+msgstr "288 µs"
 
 #: docs/performance.md
 msgid "625 µs"
-msgstr ""
+msgstr "625 µs"
 
 #: docs/performance.md
 msgid "242 µs"
-msgstr ""
+msgstr "242 µs"
 
 #: docs/performance.md
 msgid "594 µs"
-msgstr ""
+msgstr "594 µs"
 
 #: docs/performance.md
 msgid "1.07 ms"
-msgstr ""
+msgstr "1.07 ms"
 
 #: docs/performance.md
 msgid "301 µs"
-msgstr ""
+msgstr "301 µs"
 
 #: docs/performance.md
 msgid "1.97 ms"
-msgstr ""
+msgstr "1.97 ms"
 
 #: docs/performance.md
 msgid "8.09 ms"
-msgstr ""
+msgstr "8.09 ms"
 
 #: docs/performance.md
 msgid "699 µs"
-msgstr ""
+msgstr "699 µs"
 
 #: docs/performance.md
 msgid "1.11 ms"
-msgstr ""
+msgstr "1.11 ms"
 
 #: docs/performance.md
 msgid "8.50 ms"
-msgstr ""
+msgstr "8.50 ms"
 
 #: docs/performance.md
 msgid "43.2 ms"
-msgstr ""
+msgstr "43.2 ms"
 
 #: docs/performance.md
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
@@ -2099,7 +2099,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "3.7 GB"
-msgstr ""
+msgstr "3.7 GB"
 
 #: docs/performance/aws-codec.md
 msgid "Ubuntu 24.04.5 LTS, kernel 7.0.0-1021-aws"
@@ -2143,7 +2143,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "3.31 µs"
-msgstr ""
+msgstr "3.31 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB"
@@ -2151,7 +2151,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "4.13 µs"
-msgstr ""
+msgstr "4.13 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB"
@@ -2159,7 +2159,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "126.8 µs"
-msgstr ""
+msgstr "126.8 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Create (AES-256 key)"
@@ -2167,7 +2167,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "2.63 µs"
-msgstr ""
+msgstr "2.63 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get"
@@ -2175,7 +2175,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "298.4 µs"
-msgstr ""
+msgstr "298.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Steps"
@@ -2195,7 +2195,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "120 B"
-msgstr ""
+msgstr "120 B"
 
 #: docs/performance/aws-codec.md
 msgid "typed message to tree"
@@ -2203,11 +2203,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "0.20 µs"
-msgstr ""
+msgstr "0.20 µs"
 
 #: docs/performance/aws-codec.md
 msgid "591 MB/s"
-msgstr ""
+msgstr "591 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to TTLV bytes"
@@ -2215,11 +2215,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "0.11 µs"
-msgstr ""
+msgstr "0.11 µs"
 
 #: docs/performance/aws-codec.md
 msgid "1101 MB/s"
-msgstr ""
+msgstr "1101 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to JSON text"
@@ -2227,11 +2227,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "1.91 µs"
-msgstr ""
+msgstr "1.91 µs"
 
 #: docs/performance/aws-codec.md
 msgid "63 MB/s"
-msgstr ""
+msgstr "63 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to XML text"
@@ -2239,11 +2239,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "2.30 µs"
-msgstr ""
+msgstr "2.30 µs"
 
 #: docs/performance/aws-codec.md
 msgid "52 MB/s"
-msgstr ""
+msgstr "52 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Get, response"
@@ -2251,7 +2251,7 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "280 B"
-msgstr ""
+msgstr "280 B"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV bytes to tree"
@@ -2259,11 +2259,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "0.64 µs"
-msgstr ""
+msgstr "0.64 µs"
 
 #: docs/performance/aws-codec.md
 msgid "436 MB/s"
-msgstr ""
+msgstr "436 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "JSON text to tree"
@@ -2271,11 +2271,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "11.9 µs"
-msgstr ""
+msgstr "11.9 µs"
 
 #: docs/performance/aws-codec.md
 msgid "24 MB/s"
-msgstr ""
+msgstr "24 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "XML text to tree"
@@ -2283,11 +2283,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "10.0 µs"
-msgstr ""
+msgstr "10.0 µs"
 
 #: docs/performance/aws-codec.md
 msgid "28 MB/s"
-msgstr ""
+msgstr "28 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to typed message"
@@ -2295,11 +2295,11 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "0.45 µs"
-msgstr ""
+msgstr "0.45 µs"
 
 #: docs/performance/aws-codec.md
 msgid "621 MB/s"
-msgstr ""
+msgstr "621 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, request"
@@ -2307,39 +2307,39 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "1152 B"
-msgstr ""
+msgstr "1152 B"
 
 #: docs/performance/aws-codec.md
 msgid "0.38 µs"
-msgstr ""
+msgstr "0.38 µs"
 
 #: docs/performance/aws-codec.md
 msgid "3040 MB/s"
-msgstr ""
+msgstr "3040 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "0.14 µs"
-msgstr ""
+msgstr "0.14 µs"
 
 #: docs/performance/aws-codec.md
 msgid "8113 MB/s"
-msgstr ""
+msgstr "8113 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "4.30 µs"
-msgstr ""
+msgstr "4.30 µs"
 
 #: docs/performance/aws-codec.md
 msgid "268 MB/s"
-msgstr ""
+msgstr "268 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "7.58 µs"
-msgstr ""
+msgstr "7.58 µs"
 
 #: docs/performance/aws-codec.md
 msgid "152 MB/s"
-msgstr ""
+msgstr "152 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, response"
@@ -2347,39 +2347,39 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "1184 B"
-msgstr ""
+msgstr "1184 B"
 
 #: docs/performance/aws-codec.md
 msgid "0.57 µs"
-msgstr ""
+msgstr "0.57 µs"
 
 #: docs/performance/aws-codec.md
 msgid "2077 MB/s"
-msgstr ""
+msgstr "2077 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "12.2 µs"
-msgstr ""
+msgstr "12.2 µs"
 
 #: docs/performance/aws-codec.md
 msgid "97 MB/s"
-msgstr ""
+msgstr "97 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "9.36 µs"
-msgstr ""
+msgstr "9.36 µs"
 
 #: docs/performance/aws-codec.md
 msgid "127 MB/s"
-msgstr ""
+msgstr "127 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "0.49 µs"
-msgstr ""
+msgstr "0.49 µs"
 
 #: docs/performance/aws-codec.md
 msgid "2431 MB/s"
-msgstr ""
+msgstr "2431 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, request"
@@ -2387,39 +2387,39 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "65664 B"
-msgstr ""
+msgstr "65664 B"
 
 #: docs/performance/aws-codec.md
 msgid "13.5 µs"
-msgstr ""
+msgstr "13.5 µs"
 
 #: docs/performance/aws-codec.md
 msgid "4861 MB/s"
-msgstr ""
+msgstr "4861 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "1.59 µs"
-msgstr ""
+msgstr "1.59 µs"
 
 #: docs/performance/aws-codec.md
 msgid "41298 MB/s"
-msgstr ""
+msgstr "41298 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "137.1 µs"
-msgstr ""
+msgstr "137.1 µs"
 
 #: docs/performance/aws-codec.md
 msgid "479 MB/s"
-msgstr ""
+msgstr "479 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "332.6 µs"
-msgstr ""
+msgstr "332.6 µs"
 
 #: docs/performance/aws-codec.md
 msgid "197 MB/s"
-msgstr ""
+msgstr "197 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, response"
@@ -2427,31 +2427,31 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "65696 B"
-msgstr ""
+msgstr "65696 B"
 
 #: docs/performance/aws-codec.md
 msgid "261.0 µs"
-msgstr ""
+msgstr "261.0 µs"
 
 #: docs/performance/aws-codec.md
 msgid "252 MB/s"
-msgstr ""
+msgstr "252 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "174.0 µs"
-msgstr ""
+msgstr "174.0 µs"
 
 #: docs/performance/aws-codec.md
 msgid "378 MB/s"
-msgstr ""
+msgstr "378 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "13.4 µs"
-msgstr ""
+msgstr "13.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "4911 MB/s"
-msgstr ""
+msgstr "4911 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, request"
@@ -2459,39 +2459,39 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "6472 B"
-msgstr ""
+msgstr "6472 B"
 
 #: docs/performance/aws-codec.md
 msgid "19.8 µs"
-msgstr ""
+msgstr "19.8 µs"
 
 #: docs/performance/aws-codec.md
 msgid "327 MB/s"
-msgstr ""
+msgstr "327 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "5.64 µs"
-msgstr ""
+msgstr "5.64 µs"
 
 #: docs/performance/aws-codec.md
 msgid "1147 MB/s"
-msgstr ""
+msgstr "1147 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "95.4 µs"
-msgstr ""
+msgstr "95.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "68 MB/s"
-msgstr ""
+msgstr "68 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "111.6 µs"
-msgstr ""
+msgstr "111.6 µs"
 
 #: docs/performance/aws-codec.md
 msgid "58 MB/s"
-msgstr ""
+msgstr "58 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, response"
@@ -2499,39 +2499,39 @@ msgstr ""
 
 #: docs/performance/aws-codec.md
 msgid "20888 B"
-msgstr ""
+msgstr "20888 B"
 
 #: docs/performance/aws-codec.md
 msgid "58.6 µs"
-msgstr ""
+msgstr "58.6 µs"
 
 #: docs/performance/aws-codec.md
 msgid "357 MB/s"
-msgstr ""
+msgstr "357 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "1.02 ms"
-msgstr ""
+msgstr "1.02 ms"
 
 #: docs/performance/aws-codec.md
 msgid "21 MB/s"
-msgstr ""
+msgstr "21 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "659.7 µs"
-msgstr ""
+msgstr "659.7 µs"
 
 #: docs/performance/aws-codec.md
 msgid "32 MB/s"
-msgstr ""
+msgstr "32 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "49.7 µs"
-msgstr ""
+msgstr "49.7 µs"
 
 #: docs/performance/aws-codec.md
 msgid "420 MB/s"
-msgstr ""
+msgstr "420 MB/s"
 
 #: docs/performance/aws-local.md
 msgid "KMIPKit performance against a server"
@@ -2559,7 +2559,7 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "p95"
-msgstr ""
+msgstr "p95"
 
 #: docs/performance/aws-local.md
 msgid "Longest"
@@ -2575,19 +2575,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "33.0 µs"
-msgstr ""
+msgstr "33.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "37.1 µs"
-msgstr ""
+msgstr "37.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "43.9 µs"
-msgstr ""
+msgstr "43.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "450.0 µs"
-msgstr ""
+msgstr "450.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 bytes (AES-GCM)"
@@ -2595,19 +2595,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "32.0 µs"
-msgstr ""
+msgstr "32.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "35.7 µs"
-msgstr ""
+msgstr "35.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "42.5 µs"
-msgstr ""
+msgstr "42.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "550.7 µs"
-msgstr ""
+msgstr "550.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 1 KiB (AES-GCM)"
@@ -2615,19 +2615,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "34.1 µs"
-msgstr ""
+msgstr "34.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "39.1 µs"
-msgstr ""
+msgstr "39.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "46.0 µs"
-msgstr ""
+msgstr "46.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "524.8 µs"
-msgstr ""
+msgstr "524.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 KiB (AES-GCM)"
@@ -2635,51 +2635,51 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "214.3 µs"
-msgstr ""
+msgstr "214.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "230.4 µs"
-msgstr ""
+msgstr "230.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "237.5 µs"
-msgstr ""
+msgstr "237.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "1.24 ms"
-msgstr ""
+msgstr "1.24 ms"
 
 #: docs/performance/aws-local.md
 msgid "31.7 µs"
-msgstr ""
+msgstr "31.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "35.4 µs"
-msgstr ""
+msgstr "35.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "42.3 µs"
-msgstr ""
+msgstr "42.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "1.10 ms"
-msgstr ""
+msgstr "1.10 ms"
 
 #: docs/performance/aws-local.md
 msgid "32.9 µs"
-msgstr ""
+msgstr "32.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "36.5 µs"
-msgstr ""
+msgstr "36.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "43.3 µs"
-msgstr ""
+msgstr "43.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "500.7 µs"
-msgstr ""
+msgstr "500.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/HTTPS"
@@ -2687,19 +2687,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "40.4 µs"
-msgstr ""
+msgstr "40.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "45.5 µs"
-msgstr ""
+msgstr "45.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "51.8 µs"
-msgstr ""
+msgstr "51.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "473.1 µs"
-msgstr ""
+msgstr "473.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "JSON/HTTPS"
@@ -2707,19 +2707,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "63.4 µs"
-msgstr ""
+msgstr "63.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "71.5 µs"
-msgstr ""
+msgstr "71.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "77.6 µs"
-msgstr ""
+msgstr "77.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "806.1 µs"
-msgstr ""
+msgstr "806.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "XML/HTTPS"
@@ -2727,19 +2727,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "59.3 µs"
-msgstr ""
+msgstr "59.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "67.2 µs"
-msgstr ""
+msgstr "67.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "73.3 µs"
-msgstr ""
+msgstr "73.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "791.2 µs"
-msgstr ""
+msgstr "791.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, standard KMIP (no profile)"
@@ -2747,19 +2747,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "33.2 µs"
-msgstr ""
+msgstr "33.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "37.3 µs"
-msgstr ""
+msgstr "37.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "44.3 µs"
-msgstr ""
+msgstr "44.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "609.9 µs"
-msgstr ""
+msgstr "609.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, profile Cosmian KMS 5.30.0"
@@ -2767,111 +2767,111 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "33.7 µs"
-msgstr ""
+msgstr "33.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "37.7 µs"
-msgstr ""
+msgstr "37.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "44.5 µs"
-msgstr ""
+msgstr "44.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "469.2 µs"
-msgstr ""
+msgstr "469.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "45.3 µs"
-msgstr ""
+msgstr "45.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "51.7 µs"
-msgstr ""
+msgstr "51.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "631.0 µs"
-msgstr ""
+msgstr "631.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "41.4 µs"
-msgstr ""
+msgstr "41.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "46.6 µs"
-msgstr ""
+msgstr "46.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "53.0 µs"
-msgstr ""
+msgstr "53.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "1.73 ms"
-msgstr ""
+msgstr "1.73 ms"
 
 #: docs/performance/aws-local.md
 msgid "63.2 µs"
-msgstr ""
+msgstr "63.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "71.3 µs"
-msgstr ""
+msgstr "71.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "77.7 µs"
-msgstr ""
+msgstr "77.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "776.3 µs"
-msgstr ""
+msgstr "776.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "64.4 µs"
-msgstr ""
+msgstr "64.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "72.8 µs"
-msgstr ""
+msgstr "72.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "79.0 µs"
-msgstr ""
+msgstr "79.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "590.4 µs"
-msgstr ""
+msgstr "590.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "58.3 µs"
-msgstr ""
+msgstr "58.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "66.1 µs"
-msgstr ""
+msgstr "66.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "72.4 µs"
-msgstr ""
+msgstr "72.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "724.9 µs"
-msgstr ""
+msgstr "724.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "59.8 µs"
-msgstr ""
+msgstr "59.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "67.3 µs"
-msgstr ""
+msgstr "67.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "73.4 µs"
-msgstr ""
+msgstr "73.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "462.1 µs"
-msgstr ""
+msgstr "462.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, connection kept open"
@@ -2879,15 +2879,15 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "36.9 µs"
-msgstr ""
+msgstr "36.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "43.6 µs"
-msgstr ""
+msgstr "43.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "475.7 µs"
-msgstr ""
+msgstr "475.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, a new connection per request"
@@ -2895,19 +2895,19 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "2.14 ms"
-msgstr ""
+msgstr "2.14 ms"
 
 #: docs/performance/aws-local.md
 msgid "2.24 ms"
-msgstr ""
+msgstr "2.24 ms"
 
 #: docs/performance/aws-local.md
 msgid "2.27 ms"
-msgstr ""
+msgstr "2.27 ms"
 
 #: docs/performance/aws-local.md
 msgid "2.61 ms"
-msgstr ""
+msgstr "2.61 ms"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 1 Get"
@@ -2915,15 +2915,15 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "33.5 µs"
-msgstr ""
+msgstr "33.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "44.4 µs"
-msgstr ""
+msgstr "44.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "581.6 µs"
-msgstr ""
+msgstr "581.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 10 Get"
@@ -2931,35 +2931,35 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "59.6 µs"
-msgstr ""
+msgstr "59.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "66.9 µs"
-msgstr ""
+msgstr "66.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "73.1 µs"
-msgstr ""
+msgstr "73.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "644.7 µs"
-msgstr ""
+msgstr "644.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "368.1 µs"
-msgstr ""
+msgstr "368.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "396.1 µs"
-msgstr ""
+msgstr "396.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "403.1 µs"
-msgstr ""
+msgstr "403.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "688.4 µs"
-msgstr ""
+msgstr "688.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, synchronous pool (threads)"
@@ -2967,15 +2967,15 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "33.9 µs"
-msgstr ""
+msgstr "33.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "37.8 µs"
-msgstr ""
+msgstr "37.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "546.2 µs"
-msgstr ""
+msgstr "546.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, asynchronous pool (tokio tasks)"
@@ -2983,111 +2983,111 @@ msgstr ""
 
 #: docs/performance/aws-local.md
 msgid "35.8 µs"
-msgstr ""
+msgstr "35.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "40.2 µs"
-msgstr ""
+msgstr "40.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "46.4 µs"
-msgstr ""
+msgstr "46.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "574.4 µs"
-msgstr ""
+msgstr "574.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "57.3 µs"
-msgstr ""
+msgstr "57.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "82.3 µs"
-msgstr ""
+msgstr "82.3 µs"
 
 #: docs/performance/aws-local.md
 msgid "97.0 µs"
-msgstr ""
+msgstr "97.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "656.8 µs"
-msgstr ""
+msgstr "656.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "27.5 µs"
-msgstr ""
+msgstr "27.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "56.9 µs"
-msgstr ""
+msgstr "56.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "956.5 µs"
-msgstr ""
+msgstr "956.5 µs"
 
 #: docs/performance/aws-local.md
 msgid "2.67 ms"
-msgstr ""
+msgstr "2.67 ms"
 
 #: docs/performance/aws-local.md
 msgid "223.1 µs"
-msgstr ""
+msgstr "223.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "342.8 µs"
-msgstr ""
+msgstr "342.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "424.0 µs"
-msgstr ""
+msgstr "424.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "1.27 ms"
-msgstr ""
+msgstr "1.27 ms"
 
 #: docs/performance/aws-local.md
 msgid "26.8 µs"
-msgstr ""
+msgstr "26.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "1.08 ms"
-msgstr ""
+msgstr "1.08 ms"
 
 #: docs/performance/aws-local.md
 msgid "5.11 ms"
-msgstr ""
+msgstr "5.11 ms"
 
 #: docs/performance/aws-local.md
 msgid "14.75 ms"
-msgstr ""
+msgstr "14.75 ms"
 
 #: docs/performance/aws-local.md
 msgid "1.68 ms"
-msgstr ""
+msgstr "1.68 ms"
 
 #: docs/performance/aws-local.md
 msgid "2.12 ms"
-msgstr ""
+msgstr "2.12 ms"
 
 #: docs/performance/aws-local.md
 msgid "62.35 ms"
-msgstr ""
+msgstr "62.35 ms"
 
 #: docs/performance/aws-local.md
 msgid "27.6 µs"
-msgstr ""
+msgstr "27.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "8.03 ms"
-msgstr ""
+msgstr "8.03 ms"
 
 #: docs/performance/aws-local.md
 msgid "17.65 ms"
-msgstr ""
+msgstr "17.65 ms"
 
 #: docs/performance/aws-local.md
 msgid "44.44 ms"
-msgstr ""
+msgstr "44.44 ms"
 
 #: docs/performance/aws-instant.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:44 UTC. Run it again rather than edit it."
@@ -3099,459 +3099,459 @@ msgstr ""
 
 #: docs/performance/aws-instant.md
 msgid "122.0 µs"
-msgstr ""
+msgstr "122.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "166.7 µs"
-msgstr ""
+msgstr "166.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "375.0 µs"
-msgstr ""
+msgstr "375.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "874.0 µs"
-msgstr ""
+msgstr "874.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "121.5 µs"
-msgstr ""
+msgstr "121.5 µs"
 
 #: docs/performance/aws-instant.md
 msgid "178.2 µs"
-msgstr ""
+msgstr "178.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "372.7 µs"
-msgstr ""
+msgstr "372.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "902.3 µs"
-msgstr ""
+msgstr "902.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "122.3 µs"
-msgstr ""
+msgstr "122.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "188.8 µs"
-msgstr ""
+msgstr "188.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "362.1 µs"
-msgstr ""
+msgstr "362.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "801.0 µs"
-msgstr ""
+msgstr "801.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "393.2 µs"
-msgstr ""
+msgstr "393.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "477.6 µs"
-msgstr ""
+msgstr "477.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "647.7 µs"
-msgstr ""
+msgstr "647.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.04 ms"
-msgstr ""
+msgstr "1.04 ms"
 
 #: docs/performance/aws-instant.md
 msgid "116.3 µs"
-msgstr ""
+msgstr "116.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "159.4 µs"
-msgstr ""
+msgstr "159.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "345.8 µs"
-msgstr ""
+msgstr "345.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.90 ms"
-msgstr ""
+msgstr "1.90 ms"
 
 #: docs/performance/aws-instant.md
 msgid "119.9 µs"
-msgstr ""
+msgstr "119.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "180.7 µs"
-msgstr ""
+msgstr "180.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "359.1 µs"
-msgstr ""
+msgstr "359.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "795.1 µs"
-msgstr ""
+msgstr "795.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "145.7 µs"
-msgstr ""
+msgstr "145.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "198.4 µs"
-msgstr ""
+msgstr "198.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "341.3 µs"
-msgstr ""
+msgstr "341.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.26 ms"
-msgstr ""
+msgstr "1.26 ms"
 
 #: docs/performance/aws-instant.md
 msgid "149.7 µs"
-msgstr ""
+msgstr "149.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "205.1 µs"
-msgstr ""
+msgstr "205.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "381.6 µs"
-msgstr ""
+msgstr "381.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "781.9 µs"
-msgstr ""
+msgstr "781.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "147.8 µs"
-msgstr ""
+msgstr "147.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "204.7 µs"
-msgstr ""
+msgstr "204.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "348.0 µs"
-msgstr ""
+msgstr "348.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.19 ms"
-msgstr ""
+msgstr "1.19 ms"
 
 #: docs/performance/aws-instant.md
 msgid "116.0 µs"
-msgstr ""
+msgstr "116.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "151.1 µs"
-msgstr ""
+msgstr "151.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "348.6 µs"
-msgstr ""
+msgstr "348.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "971.0 µs"
-msgstr ""
+msgstr "971.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "114.9 µs"
-msgstr ""
+msgstr "114.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "151.7 µs"
-msgstr ""
+msgstr "151.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "353.4 µs"
-msgstr ""
+msgstr "353.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.46 ms"
-msgstr ""
+msgstr "1.46 ms"
 
 #: docs/performance/aws-instant.md
 msgid "147.2 µs"
-msgstr ""
+msgstr "147.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "198.3 µs"
-msgstr ""
+msgstr "198.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "329.8 µs"
-msgstr ""
+msgstr "329.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "903.2 µs"
-msgstr ""
+msgstr "903.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "148.1 µs"
-msgstr ""
+msgstr "148.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "218.1 µs"
-msgstr ""
+msgstr "218.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "373.3 µs"
-msgstr ""
+msgstr "373.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.72 ms"
-msgstr ""
+msgstr "1.72 ms"
 
 #: docs/performance/aws-instant.md
 msgid "148.0 µs"
-msgstr ""
+msgstr "148.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "209.9 µs"
-msgstr ""
+msgstr "209.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "410.8 µs"
-msgstr ""
+msgstr "410.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "832.2 µs"
-msgstr ""
+msgstr "832.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "147.6 µs"
-msgstr ""
+msgstr "147.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "202.7 µs"
-msgstr ""
+msgstr "202.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "402.9 µs"
-msgstr ""
+msgstr "402.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.15 ms"
-msgstr ""
+msgstr "1.15 ms"
 
 #: docs/performance/aws-instant.md
 msgid "146.6 µs"
-msgstr ""
+msgstr "146.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "201.8 µs"
-msgstr ""
+msgstr "201.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "388.4 µs"
-msgstr ""
+msgstr "388.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "968.4 µs"
-msgstr ""
+msgstr "968.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "146.5 µs"
-msgstr ""
+msgstr "146.5 µs"
 
 #: docs/performance/aws-instant.md
 msgid "202.4 µs"
-msgstr ""
+msgstr "202.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "405.2 µs"
-msgstr ""
+msgstr "405.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "116.1 µs"
-msgstr ""
+msgstr "116.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "152.7 µs"
-msgstr ""
+msgstr "152.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "344.9 µs"
-msgstr ""
+msgstr "344.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "998.0 µs"
-msgstr ""
+msgstr "998.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "2.80 ms"
-msgstr ""
+msgstr "2.80 ms"
 
 #: docs/performance/aws-instant.md
 msgid "4.68 ms"
-msgstr ""
+msgstr "4.68 ms"
 
 #: docs/performance/aws-instant.md
 msgid "124.7 µs"
-msgstr ""
+msgstr "124.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "186.2 µs"
-msgstr ""
+msgstr "186.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "380.1 µs"
-msgstr ""
+msgstr "380.1 µs"
 
 #: docs/performance/aws-instant.md
 msgid "835.2 µs"
-msgstr ""
+msgstr "835.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "151.4 µs"
-msgstr ""
+msgstr "151.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "223.3 µs"
-msgstr ""
+msgstr "223.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "438.2 µs"
-msgstr ""
+msgstr "438.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "947.5 µs"
-msgstr ""
+msgstr "947.5 µs"
 
 #: docs/performance/aws-instant.md
 msgid "464.6 µs"
-msgstr ""
+msgstr "464.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "586.2 µs"
-msgstr ""
+msgstr "586.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "797.0 µs"
-msgstr ""
+msgstr "797.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.51 ms"
-msgstr ""
+msgstr "1.51 ms"
 
 #: docs/performance/aws-instant.md
 msgid "117.9 µs"
-msgstr ""
+msgstr "117.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "180.2 µs"
-msgstr ""
+msgstr "180.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "363.3 µs"
-msgstr ""
+msgstr "363.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "836.4 µs"
-msgstr ""
+msgstr "836.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "126.7 µs"
-msgstr ""
+msgstr "126.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "176.4 µs"
-msgstr ""
+msgstr "176.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "355.7 µs"
-msgstr ""
+msgstr "355.7 µs"
 
 #: docs/performance/aws-instant.md
 msgid "966.2 µs"
-msgstr ""
+msgstr "966.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "146.9 µs"
-msgstr ""
+msgstr "146.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "180.8 µs"
-msgstr ""
+msgstr "180.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "258.6 µs"
-msgstr ""
+msgstr "258.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.01 ms"
-msgstr ""
+msgstr "1.01 ms"
 
 #: docs/performance/aws-instant.md
 msgid "146.3 µs"
-msgstr ""
+msgstr "146.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "184.5 µs"
-msgstr ""
+msgstr "184.5 µs"
 
 #: docs/performance/aws-instant.md
 msgid "242.0 µs"
-msgstr ""
+msgstr "242.0 µs"
 
 #: docs/performance/aws-instant.md
 msgid "869.5 µs"
-msgstr ""
+msgstr "869.5 µs"
 
 #: docs/performance/aws-instant.md
 msgid "191.6 µs"
-msgstr ""
+msgstr "191.6 µs"
 
 #: docs/performance/aws-instant.md
 msgid "256.8 µs"
-msgstr ""
+msgstr "256.8 µs"
 
 #: docs/performance/aws-instant.md
 msgid "328.4 µs"
-msgstr ""
+msgstr "328.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.21 ms"
-msgstr ""
+msgstr "1.21 ms"
 
 #: docs/performance/aws-instant.md
 msgid "192.2 µs"
-msgstr ""
+msgstr "192.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "254.3 µs"
-msgstr ""
+msgstr "254.3 µs"
 
 #: docs/performance/aws-instant.md
 msgid "301.2 µs"
-msgstr ""
+msgstr "301.2 µs"
 
 #: docs/performance/aws-instant.md
 msgid "1.29 ms"
-msgstr ""
+msgstr "1.29 ms"
 
 #: docs/performance/aws-instant.md
 msgid "612.5 µs"
-msgstr ""
+msgstr "612.5 µs"
 
 #: docs/performance/aws-instant.md
 msgid "25.40 ms"
-msgstr ""
+msgstr "25.40 ms"
 
 #: docs/performance/aws-instant.md
 msgid "698.9 µs"
-msgstr ""
+msgstr "698.9 µs"
 
 #: docs/performance/aws-instant.md
 msgid "994.4 µs"
-msgstr ""
+msgstr "994.4 µs"
 
 #: docs/performance/aws-instant.md
 msgid "3.81 ms"
-msgstr ""
+msgstr "3.81 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:41 UTC. Run it again rather than edit it."
@@ -3563,347 +3563,347 @@ msgstr ""
 
 #: docs/performance/aws-cosmian.md
 msgid "283.9 µs"
-msgstr ""
+msgstr "283.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "396.7 µs"
-msgstr ""
+msgstr "396.7 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "612.7 µs"
-msgstr ""
+msgstr "612.7 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.41 ms"
-msgstr ""
+msgstr "1.41 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "208.4 µs"
-msgstr ""
+msgstr "208.4 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "292.9 µs"
-msgstr ""
+msgstr "292.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "513.3 µs"
-msgstr ""
+msgstr "513.3 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "234.4 µs"
-msgstr ""
+msgstr "234.4 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "379.9 µs"
-msgstr ""
+msgstr "379.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "568.5 µs"
-msgstr ""
+msgstr "568.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.25 ms"
-msgstr ""
+msgstr "1.25 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.49 ms"
-msgstr ""
+msgstr "1.49 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.93 ms"
-msgstr ""
+msgstr "1.93 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "2.22 ms"
-msgstr ""
+msgstr "2.22 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "462.5 µs"
-msgstr ""
+msgstr "462.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "785.4 µs"
-msgstr ""
+msgstr "785.4 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "17.55 ms"
-msgstr ""
+msgstr "17.55 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "293.8 µs"
-msgstr ""
+msgstr "293.8 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "472.9 µs"
-msgstr ""
+msgstr "472.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "632.2 µs"
-msgstr ""
+msgstr "632.2 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "326.8 µs"
-msgstr ""
+msgstr "326.8 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "388.2 µs"
-msgstr ""
+msgstr "388.2 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "668.6 µs"
-msgstr ""
+msgstr "668.6 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "397.1 µs"
-msgstr ""
+msgstr "397.1 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "473.6 µs"
-msgstr ""
+msgstr "473.6 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "709.8 µs"
-msgstr ""
+msgstr "709.8 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.05 ms"
-msgstr ""
+msgstr "1.05 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "288.2 µs"
-msgstr ""
+msgstr "288.2 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "465.2 µs"
-msgstr ""
+msgstr "465.2 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "629.4 µs"
-msgstr ""
+msgstr "629.4 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "286.8 µs"
-msgstr ""
+msgstr "286.8 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "374.6 µs"
-msgstr ""
+msgstr "374.6 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "606.7 µs"
-msgstr ""
+msgstr "606.7 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.20 ms"
-msgstr ""
+msgstr "1.20 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "325.7 µs"
-msgstr ""
+msgstr "325.7 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "376.8 µs"
-msgstr ""
+msgstr "376.8 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "626.4 µs"
-msgstr ""
+msgstr "626.4 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.36 ms"
-msgstr ""
+msgstr "1.36 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "335.5 µs"
-msgstr ""
+msgstr "335.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "387.9 µs"
-msgstr ""
+msgstr "387.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "636.0 µs"
-msgstr ""
+msgstr "636.0 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.12 ms"
-msgstr ""
+msgstr "1.12 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "388.5 µs"
-msgstr ""
+msgstr "388.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "455.1 µs"
-msgstr ""
+msgstr "455.1 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "704.0 µs"
-msgstr ""
+msgstr "704.0 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "404.9 µs"
-msgstr ""
+msgstr "404.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "527.7 µs"
-msgstr ""
+msgstr "527.7 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "759.4 µs"
-msgstr ""
+msgstr "759.4 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.47 ms"
-msgstr ""
+msgstr "1.47 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "286.7 µs"
-msgstr ""
+msgstr "286.7 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "474.0 µs"
-msgstr ""
+msgstr "474.0 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "645.1 µs"
-msgstr ""
+msgstr "645.1 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "2.97 ms"
-msgstr ""
+msgstr "2.97 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "3.85 ms"
-msgstr ""
+msgstr "3.85 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "294.5 µs"
-msgstr ""
+msgstr "294.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "503.5 µs"
-msgstr ""
+msgstr "503.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "640.4 µs"
-msgstr ""
+msgstr "640.4 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.38 ms"
-msgstr ""
+msgstr "1.38 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.58 ms"
-msgstr ""
+msgstr "1.58 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "3.00 ms"
-msgstr ""
+msgstr "3.00 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "8.93 ms"
-msgstr ""
+msgstr "8.93 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "9.12 ms"
-msgstr ""
+msgstr "9.12 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "9.61 ms"
-msgstr ""
+msgstr "9.61 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "296.6 µs"
-msgstr ""
+msgstr "296.6 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "482.9 µs"
-msgstr ""
+msgstr "482.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "638.3 µs"
-msgstr ""
+msgstr "638.3 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "2.08 ms"
-msgstr ""
+msgstr "2.08 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "288.0 µs"
-msgstr ""
+msgstr "288.0 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "432.5 µs"
-msgstr ""
+msgstr "432.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "624.9 µs"
-msgstr ""
+msgstr "624.9 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "1.33 ms"
-msgstr ""
+msgstr "1.33 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "597.2 µs"
-msgstr ""
+msgstr "597.2 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "916.5 µs"
-msgstr ""
+msgstr "916.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "594.2 µs"
-msgstr ""
+msgstr "594.2 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "904.5 µs"
-msgstr ""
+msgstr "904.5 µs"
 
 #: docs/performance/aws-cosmian.md
 msgid "2.93 ms"
-msgstr ""
+msgstr "2.93 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "5.31 ms"
-msgstr ""
+msgstr "5.31 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "14.90 ms"
-msgstr ""
+msgstr "14.90 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "5.77 ms"
-msgstr ""
+msgstr "5.77 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "17.46 ms"
-msgstr ""
+msgstr "17.46 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "28.59 ms"
-msgstr ""
+msgstr "28.59 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "40.30 ms"
-msgstr ""
+msgstr "40.30 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "87.52 ms"
-msgstr ""
+msgstr "87.52 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "30.50 ms"
-msgstr ""
+msgstr "30.50 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "43.18 ms"
-msgstr ""
+msgstr "43.18 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "101.58 ms"
-msgstr ""
+msgstr "101.58 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:27 UTC. Run it again rather than edit it."
@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/performance/laptop-without-network.md
 msgid "7.6 GB"
-msgstr ""
+msgstr "7.6 GB"
 
 #: docs/performance/laptop-without-network.md
 msgid "Ubuntu 26.04.1 LTS, kernel 6.18.58.1-microsoft-standard-WSL2"
@@ -3927,259 +3927,259 @@ msgstr ""
 
 #: docs/performance/laptop-without-network.md
 msgid "2.19 µs"
-msgstr ""
+msgstr "2.19 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "2.94 µs"
-msgstr ""
+msgstr "2.94 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "111.3 µs"
-msgstr ""
+msgstr "111.3 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "1.71 µs"
-msgstr ""
+msgstr "1.71 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "212.8 µs"
-msgstr ""
+msgstr "212.8 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.16 µs"
-msgstr ""
+msgstr "0.16 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "750 MB/s"
-msgstr ""
+msgstr "750 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.09 µs"
-msgstr ""
+msgstr "0.09 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "1304 MB/s"
-msgstr ""
+msgstr "1304 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "1.55 µs"
-msgstr ""
+msgstr "1.55 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "77 MB/s"
-msgstr ""
+msgstr "77 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "2.04 µs"
-msgstr ""
+msgstr "2.04 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "59 MB/s"
-msgstr ""
+msgstr "59 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.53 µs"
-msgstr ""
+msgstr "0.53 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "525 MB/s"
-msgstr ""
+msgstr "525 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "10.8 µs"
-msgstr ""
+msgstr "10.8 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "26 MB/s"
-msgstr ""
+msgstr "26 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "9.25 µs"
-msgstr ""
+msgstr "9.25 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "30 MB/s"
-msgstr ""
+msgstr "30 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.36 µs"
-msgstr ""
+msgstr "0.36 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "778 MB/s"
-msgstr ""
+msgstr "778 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.33 µs"
-msgstr ""
+msgstr "0.33 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "3534 MB/s"
-msgstr ""
+msgstr "3534 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.13 µs"
-msgstr ""
+msgstr "0.13 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "8930 MB/s"
-msgstr ""
+msgstr "8930 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "3.61 µs"
-msgstr ""
+msgstr "3.61 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "319 MB/s"
-msgstr ""
+msgstr "319 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "5.45 µs"
-msgstr ""
+msgstr "5.45 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "211 MB/s"
-msgstr ""
+msgstr "211 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.48 µs"
-msgstr ""
+msgstr "0.48 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "2446 MB/s"
-msgstr ""
+msgstr "2446 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "9.95 µs"
-msgstr ""
+msgstr "9.95 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "119 MB/s"
-msgstr ""
+msgstr "119 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "8.00 µs"
-msgstr ""
+msgstr "8.00 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "148 MB/s"
-msgstr ""
+msgstr "148 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "0.41 µs"
-msgstr ""
+msgstr "0.41 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "2902 MB/s"
-msgstr ""
+msgstr "2902 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "11.3 µs"
-msgstr ""
+msgstr "11.3 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "5798 MB/s"
-msgstr ""
+msgstr "5798 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "1.33 µs"
-msgstr ""
+msgstr "1.33 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "49187 MB/s"
-msgstr ""
+msgstr "49187 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "115.4 µs"
-msgstr ""
+msgstr "115.4 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "569 MB/s"
-msgstr ""
+msgstr "569 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "211.5 µs"
-msgstr ""
+msgstr "211.5 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "311 MB/s"
-msgstr ""
+msgstr "311 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "5796 MB/s"
-msgstr ""
+msgstr "5796 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "189.5 µs"
-msgstr ""
+msgstr "189.5 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "347 MB/s"
-msgstr ""
+msgstr "347 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "123.0 µs"
-msgstr ""
+msgstr "123.0 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "534 MB/s"
-msgstr ""
+msgstr "534 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "5797 MB/s"
-msgstr ""
+msgstr "5797 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "15.7 µs"
-msgstr ""
+msgstr "15.7 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "413 MB/s"
-msgstr ""
+msgstr "413 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "4.71 µs"
-msgstr ""
+msgstr "4.71 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "1374 MB/s"
-msgstr ""
+msgstr "1374 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "80.0 µs"
-msgstr ""
+msgstr "80.0 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "81 MB/s"
-msgstr ""
+msgstr "81 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "102.4 µs"
-msgstr ""
+msgstr "102.4 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "50.0 µs"
-msgstr ""
+msgstr "50.0 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "417 MB/s"
-msgstr ""
+msgstr "417 MB/s"
 
 #: docs/performance/laptop-without-network.md
 msgid "806.4 µs"
-msgstr ""
+msgstr "806.4 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "694.7 µs"
-msgstr ""
+msgstr "694.7 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "38.0 µs"
-msgstr ""
+msgstr "38.0 µs"
 
 #: docs/performance/laptop-without-network.md
 msgid "550 MB/s"
-msgstr ""
+msgstr "550 MB/s"
 
 #: docs/performance/laptop-instant-server.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:52 UTC. Run it again rather than edit it."
@@ -4187,427 +4187,427 @@ msgstr ""
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.2 µs"
-msgstr ""
+msgstr "47.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "83.5 µs"
-msgstr ""
+msgstr "83.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "120.4 µs"
-msgstr ""
+msgstr "120.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "690.7 µs"
-msgstr ""
+msgstr "690.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "76.1 µs"
-msgstr ""
+msgstr "76.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "124.5 µs"
-msgstr ""
+msgstr "124.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "824.4 µs"
-msgstr ""
+msgstr "824.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "50.5 µs"
-msgstr ""
+msgstr "50.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "110.0 µs"
-msgstr ""
+msgstr "110.0 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "181.1 µs"
-msgstr ""
+msgstr "181.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "202.3 µs"
-msgstr ""
+msgstr "202.3 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "285.9 µs"
-msgstr ""
+msgstr "285.9 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "360.0 µs"
-msgstr ""
+msgstr "360.0 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "858.8 µs"
-msgstr ""
+msgstr "858.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "63.7 µs"
-msgstr ""
+msgstr "63.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "105.5 µs"
-msgstr ""
+msgstr "105.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "2.06 ms"
-msgstr ""
+msgstr "2.06 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.5 µs"
-msgstr ""
+msgstr "47.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "93.2 µs"
-msgstr ""
+msgstr "93.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "142.5 µs"
-msgstr ""
+msgstr "142.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "1.23 ms"
-msgstr ""
+msgstr "1.23 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "53.4 µs"
-msgstr ""
+msgstr "53.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "94.4 µs"
-msgstr ""
+msgstr "94.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "141.7 µs"
-msgstr ""
+msgstr "141.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "762.0 µs"
-msgstr ""
+msgstr "762.0 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "79.8 µs"
-msgstr ""
+msgstr "79.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "146.4 µs"
-msgstr ""
+msgstr "146.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "209.3 µs"
-msgstr ""
+msgstr "209.3 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "855.2 µs"
-msgstr ""
+msgstr "855.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "75.3 µs"
-msgstr ""
+msgstr "75.3 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "135.9 µs"
-msgstr ""
+msgstr "135.9 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "194.8 µs"
-msgstr ""
+msgstr "194.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "732.6 µs"
-msgstr ""
+msgstr "732.6 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "48.1 µs"
-msgstr ""
+msgstr "48.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "105.0 µs"
-msgstr ""
+msgstr "105.0 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "175.8 µs"
-msgstr ""
+msgstr "175.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "2.72 ms"
-msgstr ""
+msgstr "2.72 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "48.3 µs"
-msgstr ""
+msgstr "48.3 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "99.8 µs"
-msgstr ""
+msgstr "99.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "152.5 µs"
-msgstr ""
+msgstr "152.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "54.7 µs"
-msgstr ""
+msgstr "54.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "119.7 µs"
-msgstr ""
+msgstr "119.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "189.9 µs"
-msgstr ""
+msgstr "189.9 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "1.16 ms"
-msgstr ""
+msgstr "1.16 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "54.8 µs"
-msgstr ""
+msgstr "54.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "109.2 µs"
-msgstr ""
+msgstr "109.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "162.7 µs"
-msgstr ""
+msgstr "162.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "1.62 ms"
-msgstr ""
+msgstr "1.62 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "80.7 µs"
-msgstr ""
+msgstr "80.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "212.2 µs"
-msgstr ""
+msgstr "212.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "80.6 µs"
-msgstr ""
+msgstr "80.6 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "143.1 µs"
-msgstr ""
+msgstr "143.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "252.7 µs"
-msgstr ""
+msgstr "252.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "75.1 µs"
-msgstr ""
+msgstr "75.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "133.5 µs"
-msgstr ""
+msgstr "133.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "217.5 µs"
-msgstr ""
+msgstr "217.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "898.6 µs"
-msgstr ""
+msgstr "898.6 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "132.7 µs"
-msgstr ""
+msgstr "132.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "209.8 µs"
-msgstr ""
+msgstr "209.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "852.0 µs"
-msgstr ""
+msgstr "852.0 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "46.9 µs"
-msgstr ""
+msgstr "46.9 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "84.8 µs"
-msgstr ""
+msgstr "84.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "137.4 µs"
-msgstr ""
+msgstr "137.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "801.8 µs"
-msgstr ""
+msgstr "801.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "1.64 ms"
-msgstr ""
+msgstr "1.64 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "2.65 ms"
-msgstr ""
+msgstr "2.65 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "7.80 ms"
-msgstr ""
+msgstr "7.80 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.1 µs"
-msgstr ""
+msgstr "47.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "65.4 µs"
-msgstr ""
+msgstr "65.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "111.7 µs"
-msgstr ""
+msgstr "111.7 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "823.2 µs"
-msgstr ""
+msgstr "823.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "101.4 µs"
-msgstr ""
+msgstr "101.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "150.8 µs"
-msgstr ""
+msgstr "150.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "816.1 µs"
-msgstr ""
+msgstr "816.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "325.2 µs"
-msgstr ""
+msgstr "325.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "398.1 µs"
-msgstr ""
+msgstr "398.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "487.5 µs"
-msgstr ""
+msgstr "487.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "1.13 ms"
-msgstr ""
+msgstr "1.13 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "62.6 µs"
-msgstr ""
+msgstr "62.6 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "104.1 µs"
-msgstr ""
+msgstr "104.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "667.2 µs"
-msgstr ""
+msgstr "667.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "65.3 µs"
-msgstr ""
+msgstr "65.3 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "108.5 µs"
-msgstr ""
+msgstr "108.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "702.4 µs"
-msgstr ""
+msgstr "702.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "61.0 µs"
-msgstr ""
+msgstr "61.0 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "89.0 µs"
-msgstr ""
+msgstr "89.0 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "2.03 ms"
-msgstr ""
+msgstr "2.03 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "105.9 µs"
-msgstr ""
+msgstr "105.9 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "137.9 µs"
-msgstr ""
+msgstr "137.9 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "1.82 ms"
-msgstr ""
+msgstr "1.82 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "69.8 µs"
-msgstr ""
+msgstr "69.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "161.8 µs"
-msgstr ""
+msgstr "161.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "217.2 µs"
-msgstr ""
+msgstr "217.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "7.64 ms"
-msgstr ""
+msgstr "7.64 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "127.1 µs"
-msgstr ""
+msgstr "127.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "276.3 µs"
-msgstr ""
+msgstr "276.3 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "501.8 µs"
-msgstr ""
+msgstr "501.8 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "10.99 ms"
-msgstr ""
+msgstr "10.99 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "118.5 µs"
-msgstr ""
+msgstr "118.5 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "315.4 µs"
-msgstr ""
+msgstr "315.4 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "561.1 µs"
-msgstr ""
+msgstr "561.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "12.79 ms"
-msgstr ""
+msgstr "12.79 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "307.2 µs"
-msgstr ""
+msgstr "307.2 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "761.1 µs"
-msgstr ""
+msgstr "761.1 µs"
 
 #: docs/performance/laptop-instant-server.md
 msgid "1.84 ms"
-msgstr ""
+msgstr "1.84 ms"
 
 #: docs/performance/laptop-instant-server.md
 msgid "8.48 ms"
-msgstr ""
+msgstr "8.48 ms"
 
 #: docs/evaluating/security.md
 msgid "What KMIPKit is trusted with, who it defends against and how, what it reads from the network, where its `unsafe` code is, and what checks run on every change. To report a vulnerability, see [`SECURITY.md`](1)."

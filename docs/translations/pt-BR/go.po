@@ -819,7 +819,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.Retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "Criar uma chave, encontrá-la pelo nome, ativá-la, rotacioná-la e aposentá-la com `client.Retire` (revogada só se estiver Active, e depois destruída)."
 
 #: bindings/go/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip (the ID Placeholder); each request's own outcome."
@@ -1071,7 +1071,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`CRLFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Um cliente lê os arquivos das autoridades certificadoras e os de seu certificado e chave uma vez, quando abre sua primeira conexão, e cria a partir deles o contexto do OpenSSL; as conexões que abre depois (de novo após perder uma, uma para cada requisição, as outras de um pool) usam esse contexto, sem ler de novo os arquivos nem as autoridades certificadoras do sistema ([desempenho](1)). Um certificado renovado em disco é usado pelos clientes e pools conectados depois. Com [`CRLFile`](2), eles são lidos para cada conexão."
 
 #: docs/go/connecting.md
 msgid "Both lists are in OpenSSL's format, not `crypto/tls`'s constants. The library leaves the default choice to OpenSSL ([decision 0008](1))."
@@ -1091,7 +1091,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `CRLFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "Por padrão, nada verifica se o certificado do servidor foi revogado. `CRLFile` é um arquivo PEM com as listas de revogação (CRL) das autoridades certificadoras, e ativa isso:"
 
 #: docs/go/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`StatusTLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -1099,7 +1099,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`CRLPEM` recebe as mesmas listas a partir da memória, para um programa que não tem disco onde guardá-las. Elas não mudam enquanto o cliente ou o pool vive; com as duas configurações, valem as listas de ambas."
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -3679,7 +3679,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
-msgstr ""
+msgstr "Quanto tempo pode levar o handshake TLS inteiro com um servidor que se conectou, seja como for que suas leituras e escritas se distribuam: passado esse tempo, o handshake falha e a conexão é fechada, para que quem envia um byte de vez em quando não possa segurá-la. Negativo: nenhum limite além de `Timeout` para cada leitura e escrita."
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
@@ -3847,7 +3847,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
-msgstr ""
+msgstr "**Novas tentativas.** Depois de uma conexão perdida, um lote só é enviado de novo se cada requisição dele apenas lê, ou é de uma operação que `Retry` nomeia (`Also`) ([connections.md](1))."
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
@@ -3911,7 +3911,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
-msgstr ""
+msgstr "`0`, ou `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
@@ -4575,7 +4575,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
-msgstr ""
+msgstr "Uma transcrição para reproduzir em vez de falar com um servidor, com o `Run` e o `Date` de sua execução."
 
 #: docs/go/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The goroutine that called `Probe` calls it; a panic of it is dropped."
@@ -4603,11 +4603,11 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "The profile, as text; `\"\"` if it could not be written."
-msgstr ""
+msgstr "O perfil, como texto; `\"\"` se não pôde ser escrito."
 
 #: docs/go/probe.md
 msgid "The exchanges, if `Record` asked for them."
-msgstr ""
+msgstr "As trocas, se `Record` as pediu."
 
 #: docs/go/probe.md
 msgid "`ProbeFinding` has the `Setting` by its name in a profile, the `Outcome`, `Text` (the outcome in words), `Evidence` (the numbers of the requests that show it in the report) and `Details` (what happened on each transport and version):"
@@ -4615,15 +4615,15 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "The server needs `Value`."
-msgstr ""
+msgstr "O servidor precisa de `Value`."
 
 #: docs/go/probe.md
 msgid "Not measured: `Why`."
-msgstr ""
+msgstr "Não medido: `Why`."
 
 #: docs/go/probe.md
 msgid "One transport or version needs what another refuses: `Why`."
-msgstr ""
+msgstr "Um transporte ou uma versão precisa do que outro recusa: `Why`."
 
 #: docs/go/probe.md
 msgid "`ProbeObservation` is [something else it looked at](1): the `Subject` by its name in KMIP (`Query Extension Map`), the `Transport` and the `Version` it was seen in, what was seen in `Text`, the requests that show it in `Evidence`, and the `Verdict`, a `ProbeVerdict`:"
@@ -4999,7 +4999,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `NewCreateKeyPairRequest(algorithm, length)` is not used:"
-msgstr ""
+msgstr "O algoritmo fixa os tamanhos, então a requisição não tem tamanho e `NewCreateKeyPairRequest(algorithm, length)` não é usado:"
 
 #: docs/go/post-quantum.md
 msgid "Then activate each secret; each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."

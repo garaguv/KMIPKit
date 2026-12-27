@@ -903,7 +903,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Um cliente lê os arquivos das autoridades certificadoras e os de seu certificado e chave uma vez, quando abre sua primeira conexão, e cria a partir deles o contexto do OpenSSL; as conexões que abre depois (de novo após perder uma, uma para cada requisição, as outras de um pool) usam esse contexto, sem ler de novo os arquivos nem as autoridades certificadoras do sistema ([desempenho](1)). Um certificado renovado em disco é usado pelos clientes e pools conectados depois. Com [`crlFile`](2), eles são lidos para cada conexão."
 
 #: docs/java/connecting.md
 msgid "Both lists are in OpenSSL's format, not the JDK's names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
@@ -1667,7 +1667,7 @@ msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "`.compromisedAt(seconds)`, or `.compromisedAt(instant)`"
-msgstr ""
+msgstr "`.compromisedAt(seconds)`, ou `.compromisedAt(instant)`"
 
 #: docs/java/shortcuts.md
 msgid "`.replacing(item)`: *Current Attribute*"
@@ -2399,7 +2399,7 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "`cannot copy /native/... out of the jar`, or `failed to map segment from shared object`"
-msgstr ""
+msgstr "`cannot copy /native/... out of the jar`, ou `failed to map segment from shared object`"
 
 #: docs/java/troubleshooting.md
 msgid "The temporary directory is not writable, or is mounted `noexec`: name another with `-Dkmipkit.library.extractDir=<directory>`."
@@ -4447,7 +4447,7 @@ msgstr ""
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "A partir da 1.5.0, `Kmip.fipsState()` pergunta ao OpenSSL com que a biblioteca é executada: para o log de um programa quando ele inicia, ou para se recusar a iniciar sem o módulo."
 
 #: docs/java/telemetry.md
 msgid "Metrics and traces in Java"
@@ -4499,7 +4499,7 @@ msgstr ""
 
 #: docs/java/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.createKeyPair(algorithm, length)` is not used:"
-msgstr ""
+msgstr "O algoritmo fixa os tamanhos, então a requisição não tem tamanho e `client.createKeyPair(algorithm, length)` não é usado:"
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -5431,7 +5431,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "`AsyncTransport.exchange` and `close`"
-msgstr ""
+msgstr "`AsyncTransport.exchange` e `close`"
 
 #: docs/java/safety.md
 msgid "Any request of the pool made with `AsyncPool.over`."
