@@ -28,6 +28,8 @@ static kmip_status open_sealed(kmip_client *client, const char *key, kmip_bytes 
 {
     kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    gcm.tag_length = &tag_length;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 
     kmip_decrypt_request request = KMIP_DECRYPT_REQUEST_INIT;
@@ -64,6 +66,8 @@ static enum opened open_record(kmip_client *client, const char *key, const char 
 {
     kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    gcm.tag_length = &tag_length;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 
     kmip_decrypt_request request = KMIP_DECRYPT_REQUEST_INIT;

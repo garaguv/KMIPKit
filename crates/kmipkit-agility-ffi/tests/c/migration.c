@@ -123,7 +123,7 @@ static void refused(kmip_status status, kmip_status expected, kmip_agility_error
 static bool leads(const char *name, const char *id)
 {
     char *key = NULL;
-    const kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, NULL);
+    const kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, NULL, NULL);
     const bool it = status == KMIP_STATUS_OK && strcmp(key, id) == 0;
     kmip_agility_string_free(key);
     return it;
@@ -175,6 +175,7 @@ static void stopped(const char *recipe)
                 CHECK(strcmp(kmip_agility_error_named(why), old.unique_identifier) == 0);
                 CHECK(strcmp(kmip_agility_error_replaced(why, 0), old.unique_identifier) == 0);
                 CHECK(kmip_agility_error_replaced(why, 1) == NULL);
+                CHECK(kmip_agility_error_replaced_kind(why, 0) == KMIP_ID_TEXT);
                 CHECK(strcmp(kmip_agility_error_waiting(why, 0), migrated.unique_identifier) == 0);
                 CHECK(kmip_agility_error_waiting(why, 1) == NULL);
                 CHECK(kmip_agility_error_check(why, 0) == 0);
@@ -212,8 +213,12 @@ static void stopped(const char *recipe)
 
 static kmip_item *gcm(void)
 {
+    static const int32_t tag_length = 16;
+    static const bool random_iv = true;
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    fields.tag_length = &tag_length;
+    fields.random_iv = &random_iv;
     return kmip_item_cryptographic_parameters(&fields);
 }
 
@@ -243,7 +248,9 @@ static void reencryption(bool forgets)
     encrypt.unique_identifier.text = old.unique_identifier;
     encrypt.data.data = (const uint8_t *)order;
     encrypt.data.len = strlen(order);
+    kmip_item *parameters = forgets ? NULL : gcm();
     if (!forgets) {
+        encrypt.cryptographic_parameters = parameters;
         encrypt.authenticated_encryption_additional_data = bytes_of("shelf 7");
     }
     kmip_encrypt_response response = KMIP_ENCRYPT_RESPONSE_INIT;
@@ -269,7 +276,6 @@ static void reencryption(bool forgets)
 
     why = NULL;
     uint32_t options = 0;
-    kmip_item *parameters = forgets ? NULL : gcm();
     if (forgets) {
         status = kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, NULL, 0, &moved,
                                         &why, &error);
@@ -582,9 +588,17 @@ static void together(void)
     task.recipe = "dek";
     task.name = "together";
     task.encrypted = &old;
+    kmip_item *parameters = gcm();
+    kmip_buffer encoded = KMIP_BUFFER_INIT;
+    CHECK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &encoded, NULL)
+          == KMIP_STATUS_OK);
+    task.cryptographic_parameters.data = encoded.data;
+    task.cryptographic_parameters.len = encoded.len;
     kmip_agility_steps *steps = NULL;
     CHECK(kmip_agility_guard_start(guard, &task, kmip_client_version(client), &steps, NULL)
           == KMIP_STATUS_OK);
+    kmip_buffer_free(&encoded);
+    kmip_item_free(parameters);
     kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
     /* A program of a later header, whose step is larger: it keeps its size,
      * and those the library makes have their own. */

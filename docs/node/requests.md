@@ -60,17 +60,14 @@ forms:
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 
 `null` or `undefined` as the identifier of a [shortcut](shortcuts.md)
-(`client.destroy(null)`, `batch.get(null)`) leaves it out, and in a batch the
-server then uses the placeholder: the object of the request before is
-destroyed. It is a `DeprecationWarning` of the process (`KMIPKIT_DEP0001`), and
-the next MAJOR version refuses it: look at an identifier that may be missing
-before giving it, and write `Id.placeholder()` when it is what you mean. An
+(`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a
+batch, the server takes the object of the request before. Write `Id.placeholder()` when it
+is what you mean. An
 empty text is sent as it is, and the server says that there is no such object.
 `certify` takes `null` with a `certificateRequestValue`, which has the key in
 it. A request object is sent as written, and so is an operation whose fields are
 all optional (`client.archive()`): without an identifier, the server uses the
-placeholder. `null` as the data is a `DeprecationWarning` too
-(`KMIPKIT_DEP0002`), and an empty `Uint8Array` is no data. It is right where the
+placeholder. `null` as the data is a `TypeError` too, and an empty `Uint8Array` is no data. It is right where the
 call gives a digest (`digestedData`) or says that it is a part of a longer
 operation (`correlationValue`, `initIndicator`, `finalIndicator`).
 
@@ -542,7 +539,11 @@ const nowhere: Transport = {
 };
 const client = await Client.over(nowhere, Version.V2_1);
 const request = encryptRequest('key-1', Buffer.from('the data'), {
-  cryptographicParameters: cryptographicParameters({ blockCipherMode: BlockCipherMode.GCM }),
+  cryptographicParameters: cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
+  }),
 });
 await client.validateRequest(request);
 console.log(await client.previewRequest(request));
@@ -563,5 +564,7 @@ RequestMessage
       UniqueIdentifier: key-1
       CryptographicParameters
         BlockCipherMode: GCM
+        RandomIV: true
+        TagLength: 16
       Data: (8 bytes, hidden)
 ```

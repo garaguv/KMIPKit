@@ -151,9 +151,9 @@ to continue; one that asks to undo is refused whole.
 | `address` | required | Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on) |
 | `certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password` | required | The certificate the listener presents |
 | `keyPassphrase` | none | The passphrase of the private key |
-| `caFile` or `caPem` | required | The authorities whose servers are accepted |
+| `caFile`, `caFiles` (a list) or `caPem` | required | The authorities whose servers are accepted |
 | `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on). |
-| `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak |
+| `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak. A path turns `https` on by itself |
 | `timeoutMs` | 30 seconds | How long to wait for a server to speak |
 | `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again. 0 does not wait: it takes a server that has already connected |
 | `handshakeTimeoutMs` | `timeoutMs` | The longest a whole TLS handshake may take |
@@ -164,8 +164,8 @@ to continue; one that asks to undo is refused whole.
 | `naming` | the standard's forms | How the answers are written in JSON and XML ([`Naming`](settings.md#naming)) |
 | `handOverUnreadable` | `false` | Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request`. From 1.5.0 on. |
 
-A negative time is no limit. A time of 0 is one not given, its default, but in
-`acceptTimeoutMs`.
+A negative time is no limit. A time of 0 is refused, but in `acceptTimeoutMs`,
+where it does not wait.
 
 ## Answering on the client's connection
 

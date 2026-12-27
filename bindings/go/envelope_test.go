@@ -579,7 +579,8 @@ func TestEnvelopeDataKeysAreKeptUpToTheirBytesAndUntilCleared(t *testing.T) {
 	if _, err := envelope.Open(client, sealed[0], envelopeContext); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.Destroy(context.Background(), kmipkit.NewDestroyRequest(kmipkit.TextID(key))); err != nil {
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	if _, err := client.Retire(context.Background(), kmipkit.TextID(key), reason); err != nil {
 		t.Fatal(err)
 	}
 	// The window docs/envelope.md warns of: until it is cleared.

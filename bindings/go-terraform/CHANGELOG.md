@@ -11,6 +11,21 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+### Added
+
+- What TLS offers and accepts can be set: `minimum_tls_version`, `maximum_tls_version`,
+  `cipher_list`, `cipher_suites`, `groups`, `signature_algorithms`, and `crl_file`, the revocation
+  lists of the server's certificate; with their `KMIP_` variables too.
+- The connection can have a PKCS#12 archive (`pkcs12`, `pkcs12_password`), the path of HTTPS (`https_path`),
+  more time limits (`connect_timeout`, `exchange_timeout`), `connection = "per-request"` and the *Device*
+  credential (`device_serial_number`, `device_password`, `device_identifier`, `network_identifier`,
+  `machine_identifier`, `media_identifier`); with their `KMIP_` variables, and `KMIP_TIMEOUT` for `timeout`.
+
 ### Fixed
 
 - The zip has `LICENSE-third-party.txt`: the licence of each Go module inside the program and

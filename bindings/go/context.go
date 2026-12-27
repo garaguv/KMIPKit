@@ -50,7 +50,21 @@ func contextOf(given, view context.Context) (context.Context, error) {
 	if given == nil {
 		return nil, nil
 	}
-	return given, given.Err()
+	return given, ended(given)
+}
+
+// ended is the error of a call whose context had ended before it was sent, or
+// nil.
+func ended(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return &Error{
+			Kind:           StatusCancelled,
+			Message:        libraryPrefix + "the request was cancelled: " + err.Error(),
+			NothingWasSent: true,
+			cause:          err,
+		}
+	}
+	return nil
 }
 
 // WithContext is the client for the calls that belong to ctx: a view of the

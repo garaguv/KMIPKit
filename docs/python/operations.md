@@ -182,7 +182,8 @@ used most, also take the first ones by position ([shortcuts](shortcuts.md)):
 *Create* has two more methods: `create_symmetric_key(algorithm, length)` and
 `create_aes_key(length)`. These two, `create`, `create_key_pair`, `register`,
 `re_key`, `certify` and `locate` take `name=`; the ones that create or
-register take `usage=` too ([what they fill](shortcuts.md#what-a-shortcut-fills)).
+register take `usage=` too, and for `create_key_pair` each of the two is a
+pair, private then public ([what they fill](shortcuts.md#what-a-shortcut-fills)).
 
 Every other argument is optional in Python, and one that is not given is
 `None`, or `0` for an enumeration. What KMIP requires is checked by the

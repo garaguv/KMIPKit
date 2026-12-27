@@ -14,6 +14,52 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption and the blind index, and the check of use of a transfer, tell the
+  server the *Tag Length* and the *IV Length* of AES-GCM, as KMIP 2.1 §4.16 says. A server
+  that held to it refused the request. What was sealed before opens as before.
+- Breaking: `.name(...)` of `create_key_pair` takes a name for each key:
+  `.name("signing", "verifying")`. Before, with the trait `WithAttributes`, it took one for both.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+
+- Breaking: `Batch::send`, of the client and of the asynchronous one, takes `&mut self`:
+  write `let mut batch`. The batch is still sent once, and a second `send` is
+  `Error::InvalidRequest`. If nothing was sent (`Error::nothing_was_sent`), it stays as
+  it was and can be sent again: it was lost before.
+- Breaking: `PollResponse::payload` gives the fields of a vendor too, as the other
+  languages do: a program that compares it with a payload it expects has to expect them.
+- Breaking: `ClientBuilder::pool` gives a `Result`: write `.pool(8)?`. A pool of size
+  zero is refused (`Error::Configuration`); it had one connection.
+- Breaking: `ClientBuilder::pool_async` is `async`, gives a `Result` and opens the first
+  connection: write `.pool_async(8).await?`. A server that cannot be reached fails
+  there, as in the other languages, and not in the first request.
+- Breaking: `Pool::close` and `aio::Pool::close` close the clients the pool lent too,
+  each after the call it is in: its next call is `Error::Configuration`, and nothing is
+  sent. A lent client went on working. Dropping the pool without `close` closes no
+  client, as before.
+- Breaking: connecting refuses (`Error::Configuration`) a port 0, a `Retry` with
+  `backoff(0)`, and a `Retry::times(0)` with anything else said, which mean nothing.
+  Write `Retry::never()` for no retry.
+- Breaking: `aio::Pool::in_flight` counts the calls running through the clients taken
+  from the pool, and those waiting for a connection, as in the other languages.
+- Breaking: `aio::Pool::tls_details` gives what TLS agreed on for the last connection
+  opened, also when none is free: it was `None` then.
+- Breaking: `AsyncTransport::limit_next_exchange` returns nothing. `aio::Client` ends by
+  itself an exchange over a transport of the program: after the `timeout` of the call,
+  or else after what the new `AsyncTransport::exchange_timeout` says, 120 seconds by
+  default. An implementation of `limit_next_exchange` no longer returns a `bool`; one
+  whose exchanges may take longer implements `exchange_timeout`, with `None` for no
+  limit.
+- A request hook that panics refuses the request, with `Error::Refused`, as one that throws
+  does in the other languages: the panic went through the call before. In a task of
+  crypto-agility it lost what the task had done, such as the identifier of a new key
+  ([docs/request-hook.md](../../docs/request-hook.md)).
+
 ### Added
 
 - `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values
@@ -24,12 +70,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   operation polled, with the fields of a vendor, the message as it arrived and
   the attributes that were not read. `payload` reads only the fields of the
   operation.
-- `listener::Connection::encoding`: the encoding of the request that was received, which over
-  HTTPS each request chooses.
-- `ListenerConfig::hand_over_unreadable`: `receive` gives a request over HTTPS whose JSON or XML
-  cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
-  with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
-  program does not hear of it.
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no
@@ -37,53 +77,51 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
 - `telemetry::Telemetry::stop_observing_pool` and `stop_observing_async_pool`: one pool is
   reported no more, while it lives and the others go on, as in the other languages.
+- `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
+  other languages.
+- `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`:
+  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
+  fields of its payload
+  ([vendors](../../docs/rust/vendors.md#operations-of-a-vendor)).
+  `BatchResults::payload` gives the payload of any request of a batch as the
+  server sent it.
+- `HeaderFields`, in `ClientBuilder::header_fields`, `Call::header_fields` and
+  `Batch::header_fields`: the fields of the request header only the program
+  knows, such as the *Maximum Response Size*
+  ([settings](../../docs/rust/settings.md#the-fields-of-the-request-header)).
+- `Batch::any_order`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
+- `Batch::extensions(&receipt, fields)`: fields of a vendor for one request of a
+  batch, as `extension_field` gives them to one sent alone.
+- `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
+- `Credential::Password` and `Credential::Certificate`: the two types of credential of
+  KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
+  have the fields of the *Password Credential* and *Certificate* objects, and one with
+  others is still a `Credential::Other`. A program that matched `Credential::Other` for
+  those two types gets the new variants.
+- `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
+- `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
+  program that acts as the server.
+- `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `TlsDetails::new`: a transport of the program can say what TLS agreed on
+  (`Transport::tls_details`), with the fields it knows set after.
+- `Ttlv::find`: the first item with a tag in an item, itself or at any depth, as the
+  other languages have it ([items](../../docs/rust/requests.md)).
+- `listener::Connection::encoding`: the encoding of the request that was received, which over
+  HTTPS each request chooses.
+- `ListenerConfig::hand_over_unreadable`: `receive` gives a request over HTTPS whose JSON or XML
+  cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
+  with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
+  program does not hear of it.
 - The example `config_secret`: a function to copy that reads a password of the program's
   settings from the KMS when it starts
   ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).
-- `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
-  other languages.
-
-### Changed
-
-- Breaking: `AsyncTransport::limit_next_exchange` returns nothing. `aio::Client` ends by
-  itself an exchange over a transport of the program: after the `timeout` of the call,
-  or else after what the new `AsyncTransport::exchange_timeout` says, 120 seconds by
-  default. An implementation of `limit_next_exchange` no longer returns a `bool`; one
-  whose exchanges may take longer implements `exchange_timeout`, with `None` for no
-  limit.
 
 ### Fixed
 
-- In JSON and XML, `TextReading::Lenient`, the default, also reads the name of a tag that differs from
-  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
-  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
-  about a certificate was refused. `Strict` still refuses it, and what is written does not
-  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
-- A transfer of keys to a server that does not find by *Alternative Name* asks each object
-  of the target only for that attribute, and asks for all of them only if no object gives one.
-  An object whose answer cannot be read no longer stops the transfer of the others: a note of
-  the report says how many there are
-  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
-- The verification of a server (`verifications/`, not in the crate) no longer leans on what
-  some servers let pass. It asks for a public key in X.509, or raw, and not in PKCS#8, which
-  KMIP has for private keys: a server that refuses that has no failure. AES-GCM has its *Tag
-  Length*, and RSA-OAEP and RSASSA-PSS the hash of their mask; one check of each leaves it
-  out. What a *Query* has nothing to tell of is "not run". `--https-port` is 5696 by default,
-  and not 9998, the port of one server.
 - `validate_request` and `preview_request` refuse a `timeout` of zero, as
   sending does.
-- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content
-  Too Large` to a body over the limit, before it closes the connection: it was closed with no
-  answer. What it refuses is in the log at `debug`.
-- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
-  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
-  for that header, or with no name, a line that goes on with the one before, a carriage
-  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
-  reads and in the requests a listener reads.
-- A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
-  The panic went up through it once the server had answered, and the answer was lost: the
-  identifier of a key just created, for one. It is logged at `error`, and the call goes on,
-  as in the other languages.
 - A time limit of zero for the exchange, of the connection, a batch or one call, is refused
   before anything is sent, as the other times are, and as Java, C# and C++ do.
 - A header whose KMS key identifier has a zero byte is not sealed data
@@ -139,43 +177,34 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   with an `Error::Configuration` that names it: no server could be served with one, and nothing
   said why. No limit is `None`. An `accept_timeout` of zero goes on accepting who has already
   connected.
-
-### Added
-
-- `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`:
-  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
-  fields of its payload
-  ([vendors](../../docs/rust/vendors.md#operations-of-a-vendor)).
-  `BatchResults::payload` gives the payload of any request of a batch as the
-  server sent it.
-- `HeaderFields`, in `ClientBuilder::header_fields`, `Call::header_fields` and
-  `Batch::header_fields`: the fields of the request header only the program
-  knows, such as the *Maximum Response Size*
-  ([settings](../../docs/rust/settings.md#the-fields-of-the-request-header)).
-- `Batch::any_order`: lets the server perform the requests of a batch in any
-  order (KMIP 2.0 and 2.1).
-- `Batch::extensions(&receipt, fields)`: fields of a vendor for one request of a
-  batch, as `extension_field` gives them to one sent alone.
-- `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
-- `Credential::Password` and `Credential::Certificate`: the two types of credential of
-  KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
-  have the fields of the *Password Credential* and *Certificate* objects, and one with
-  others is still a `Credential::Other`. A program that matched `Credential::Other` for
-  those two types gets the new variants.
-- `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
-- `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
-  program that acts as the server.
-- `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
-  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
-- `TlsDetails::new`: a transport of the program can say what TLS agreed on
-  (`Transport::tls_details`), with the fields it knows set after.
-
-### Changed
-
-- A request hook that panics refuses the request, with `Error::Refused`, as one that throws
-  does in the other languages: the panic went through the call before. In a task of
-  crypto-agility it lost what the task had done, such as the identifier of a new key
-  ([docs/request-hook.md](../../docs/request-hook.md)).
+- In JSON and XML, `TextReading::Lenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- The verification of a server (`verifications/`, not in the crate) no longer leans on what
+  some servers let pass. It asks for a public key in X.509, or raw, and not in PKCS#8, which
+  KMIP has for private keys: a server that refuses that has no failure. AES-GCM has its *Tag
+  Length*, and RSA-OAEP and RSASSA-PSS the hash of their mask; one check of each leaves it
+  out. What a *Query* has nothing to tell of is "not run". `--https-port` is 5696 by default,
+  and not 9998, the port of one server.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content
+  Too Large` to a body over the limit, before it closes the connection: it was closed with no
+  answer. What it refuses is in the log at `debug`.
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
+- A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
+  The panic went up through it once the server had answered, and the answer was lost: the
+  identifier of a key just created, for one. It is logged at `error`, and the call goes on,
+  as in the other languages.
 
 ## [1.3.0] - 2026-12-24
 

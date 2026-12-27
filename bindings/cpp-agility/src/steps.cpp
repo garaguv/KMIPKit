@@ -338,7 +338,7 @@ std::optional<Item> item_of(const kmip_bytes& bytes) {
 /// What a task gave, copied: the step is freed.
 Done done_of(const kmip_agility_step& step) {
     Done done{};
-    done.key = text(step.unique_identifier);
+    done.key = id_of(step).value_or(Id{});
     done.json = text(step.json);
     if (const kmip_agility_encrypted* data = step.encrypted) {
         done.encrypted = Encrypted{
@@ -437,11 +437,7 @@ private:
 } // namespace
 
 AnyRequest request_of(const kmip_agility_step& step) {
-    std::optional<Id> key;
-    if (step.unique_identifier != nullptr) {
-        key = is_reference(step) ? Id::reference(step.unique_identifier)
-                                 : Id::of(step.unique_identifier);
-    }
+    const std::optional<Id> key = id_of(step);
     const std::optional<std::uint32_t> offset =
         step.has_offset ? std::optional(step.offset) : std::nullopt;
     std::vector<Item> items = items_of(step.items, step.items_len);
@@ -573,23 +569,24 @@ Sender sender_of(Client& client) {
         [bound] { return bound.lock()->batch(); }};
 }
 
-AsyncSender sender_of(AsyncPool& pool, std::stop_token stop) {
+AsyncSender sender_of(AsyncPool& pool, std::stop_token stop, bool makes) {
     // As above.
     const kmipkit::detail::Bound<AsyncPool> bound(pool);
     return AsyncSender{
         pool.version(),
-        [bound, stop](const AnyRequest& any, std::function<void(Item)> on_ok, OnError on_error) {
+        [bound, stop, makes](const AnyRequest& any, std::function<void(Item)> on_ok, OnError on_error) {
             const auto open = bound.lock();
             std::visit(
                 [&](const auto& request) {
                     open->send_raw_then(
-                        request, {}, before(stop), std::move(on_ok), std::move(on_error));
+                        request, {}, makes ? before(stop) : stop, std::move(on_ok), std::move(on_error));
                 },
                 any);
         },
         [bound] { return bound.lock()->batch(); },
-        [stop](Batch& batch, std::function<void(BatchResults)> on_ok, OnError on_error) {
-            batch.send_async_then(before(stop), std::move(on_ok), std::move(on_error));
+        [stop, makes](Batch& batch, std::function<void(BatchResults)> on_ok, OnError on_error) {
+            batch.send_async_then(
+                makes ? before(stop) : stop, std::move(on_ok), std::move(on_error));
         },
         stop};
 }

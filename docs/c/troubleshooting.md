@@ -319,8 +319,8 @@ nothing was sent: false
 ```
 
 Leave `versions` unset, or include one the server has. A server that does
-not answer *Discover Versions* at all is given one version, which the
-client then speaks without asking ([the KMIP version](connecting.md#the-kmip-version)).
+not answer *Discover Versions* at all is given the version, in
+`version`, which the client then speaks without asking ([the KMIP version](connecting.md#the-kmip-version)).
 How versions are agreed: [versioning.md](../versioning.md).
 
 ## Requests

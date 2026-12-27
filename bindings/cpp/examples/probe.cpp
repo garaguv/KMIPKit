@@ -5,7 +5,7 @@
 //     KMIP_HTTPS_PORT=9998 example_probe
 //
 // The server is the one KMIP_HOST, KMIP_PORT... name, and the same over HTTPS at KMIP_HTTPS_PORT
-// (9998 if not set). KMIP_PROBE_VENDOR names the vendor tables of the product (cosmian),
+// (5696 if not set). KMIP_PROBE_VENDOR names the vendor tables of the product (cosmian),
 // KMIP_PROBE_READ_ONLY makes it send nothing that creates an object. KMIP_PROBE_PRODUCT,
 // KMIP_PROBE_PRODUCT_VERSION and KMIP_PROBE_PRODUCT_VENDOR say what a server does not say of itself:
 // without them such a run fails. It writes profile.yaml and report.md here, and while it runs the
@@ -80,14 +80,14 @@ int example() {
     // uses both, and it tries every setting itself.
     ProbeOptions options{};
     options.connection = examples::options_from_env();
-    options.tls_port = options.connection.port;
-    options.connection.port = 0;
+    options.tls_port = options.connection.port.value_or(5696);
+    options.connection.port.reset();
     options.connection.https = false;
     options.connection.encoding = Encoding::Ttlv;
     options.connection.profile_product.reset();
     options.connection.profile_version.reset();
     options.connection.trace = {};
-    options.https_port = examples::port(9998, "KMIP_HTTPS_PORT");
+    options.https_port = examples::port(5696, "KMIP_HTTPS_PORT");
     options.vendor = variable("KMIP_PROBE_VENDOR");
     options.product = variable("KMIP_PROBE_PRODUCT");
     options.product_version = variable("KMIP_PROBE_PRODUCT_VERSION");

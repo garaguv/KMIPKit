@@ -10,14 +10,18 @@ object's `close()` waits for the calls in progress on it.
 from ._ffi import load_library
 from .central import (
     CentralServer,
+    CentralStatus,
     ClientReport,
+    ClientStatus,
     Delivery,
     DeliveryAnswer,
+    PolicyStanding,
+    PolicyStatus,
     PublishedPolicy,
+    StandingState,
     check_with_server,
     deprecate,
     restore,
-    status_has_trouble,
     validate,
 )
 from .checks import (
@@ -134,6 +138,7 @@ __all__ = [
     "AgilityError",
     "Capability",
     "CentralServer",
+    "CentralStatus",
     "CertificateInventory",
     "Change",
     "ChangeKind",
@@ -141,6 +146,7 @@ __all__ = [
     "CheckOutcome",
     "CheckState",
     "ClientReport",
+    "ClientStatus",
     "Connection",
     "Created",
     "Delivery",
@@ -160,6 +166,8 @@ __all__ = [
     "MeasuredOn",
     "Mode",
     "Policy",
+    "PolicyStanding",
+    "PolicyStatus",
     "PolicyTag",
     "PublishedPolicy",
     "Recipe",
@@ -175,6 +183,7 @@ __all__ = [
     "SignatureState",
     "SigningKey",
     "Source",
+    "StandingState",
     "Store",
     "Stored",
     "TrustedKey",
@@ -192,7 +201,6 @@ __all__ = [
     "renew_certificate",
     "renew_certificate_async",
     "restore",
-    "status_has_trouble",
     "validate",
 ]
 

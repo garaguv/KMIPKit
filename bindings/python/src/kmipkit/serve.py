@@ -30,7 +30,7 @@ import inspect
 import logging
 import os
 import weakref
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from ctypes import addressof, byref, c_int64, c_size_t, c_uint32, c_void_p, memset, pointer, sizeof
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -38,7 +38,7 @@ from typing import Any
 
 from . import _convert, _ffi, _library
 from ._life import Life, Uncopied, received, taken
-from ._values import set_field
+from ._values import limit, set_field
 from .constants import Encoding, EndpointRole, ResultReason, ServeEnd, Version
 from .errors import LIBRARY_PREFIX, ClosedError, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
@@ -377,16 +377,18 @@ class ListenerOptions:
             `ConfigurationError` of `Listener(options)`; nothing asks for
             it on the terminal.
         ca_file: A file with the CAs whose servers are accepted, in PEM.
-        ca_pem: The same, in memory.
+        ca_files: More files like it: those of all of them are accepted. It
+            needs kmipkit_c 1.5.0.
+        ca_pem: The same as `ca_file`, in memory.
         insecure_accept_anyone: Accept whoever connects, with or without a
             certificate. For tests.
         encoding: `Encoding`. 0: TTLV.
         https: Expect the messages in HTTPS POST requests.
-        https_path: The path of those requests. None: `/kmip`. Only used
-            when `https` is True.
+        https_path: The path of those requests. None: `/kmip`. It turns
+            `https` on by itself.
         timeout_ms: How long to wait for a server to speak, in milliseconds,
-            and for its whole TLS handshake. 0: the default, 30 seconds;
-            negative: for ever.
+            and for its whole TLS handshake. None: the default, 30 seconds;
+            negative: for ever. 0 is refused, as in the two below.
         accept_timeout_ms: How long `Listener.accept` waits for a server to
             connect, in milliseconds, before it raises `TimeoutFailure`
             (no other failure of `accept` does); the listener is still
@@ -397,7 +399,7 @@ class ListenerOptions:
         handshake_timeout_ms: How long the whole TLS handshake with a
             server that connected may take, in milliseconds, however its
             reads and writes are spread: past it, the handshake fails and
-            the connection is closed. 0: the default, `timeout_ms`;
+            the connection is closed. None: the default, `timeout_ms`;
             negative: no bound beyond `timeout_ms` for each read and write.
         message_timeout_ms: How long a whole message may take on a
             connection, from its first byte to its last, in milliseconds,
@@ -405,7 +407,7 @@ class ListenerOptions:
             sent. Past it, `Connection.serve` raises `TimeoutFailure` and
             the connection is closed. The wait for the next message is not
             in it: that is `timeout_ms`, which is also the longest between
-            two bytes. 0: the default, 120 seconds, or `timeout_ms` if that
+            two bytes. None: the default, 120 seconds, or `timeout_ms` if that
             is longer or for ever; negative: no bound beyond `timeout_ms` for
             each read and write. From 1.2.0 on: with an older kmipkit_c, which
             would ignore it, `Listener(options)` raises `NotImplementedError`.
@@ -451,21 +453,22 @@ class ListenerOptions:
     pkcs12_password: str | None = field(default=None, repr=False)
     key_passphrase: str | None = field(default=None, repr=False)
     ca_file: str | os.PathLike[str] | None = None
+    ca_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
     ca_pem: bytes | None = None
     insecure_accept_anyone: bool = False
     encoding: int = 0
     https: bool = False
     https_path: str | None = None
-    timeout_ms: int = 0
+    timeout_ms: int | None = None
     accept_timeout_ms: int | None = None
-    handshake_timeout_ms: int = 0
+    handshake_timeout_ms: int | None = None
     minimum_tls_version: int = 0
     cipher_list: str | None = None
     cipher_suites: str | None = None
     max_message_size: int = 0
     max_depth: int = 0
     naming: Naming | None = None
-    message_timeout_ms: int = 0
+    message_timeout_ms: int | None = None
     hand_over_unreadable: bool = False
 
     @property
@@ -478,7 +481,7 @@ class ListenerOptions:
 
 
 def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
-    from .client import _path
+    from .client import _path, _paths
 
     if not isinstance(options, ListenerOptions):
         raise TypeError(f"expected ListenerOptions, not {type(options).__name__}")
@@ -487,6 +490,7 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     c.address = keep.text(options.address, "ListenerOptions.address")
     for name in ("certificate_file", "key_file", "ca_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"ListenerOptions.{name}"))
+    c.ca_files = _paths(options.ca_files, keep, "ListenerOptions.ca_files")
     for name, secret in (
         ("certificate_pem", False),
         ("key_pem", True),
@@ -510,14 +514,13 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "insecure_accept_anyone",
         "encoding",
         "https",
-        "timeout_ms",
-        "handshake_timeout_ms",
-        "message_timeout_ms",
         "minimum_tls_version",
         "max_message_size",
         "max_depth",
     ):
         set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
+    for name in ("timeout_ms", "handshake_timeout_ms", "message_timeout_ms"):
+        setattr(c, name, limit(getattr(options, name), f"ListenerOptions.{name}"))
     if options.accept_timeout_ms == 0:
         # An older library would wait for ever.
         _library.lib_since("1.5.0")
@@ -776,22 +779,25 @@ class Listener(Uncopied):
                 keep.wipe()
             check(status, error)
             self._life = Life(taken(handle), _lib().kmip_listener_free, "listener")
+        with self._life.call() as listening:
+            self._port: int = _lib().kmip_listener_port(listening)
+            self._address: str | None = None
+            if _library.has_release("1.4.0"):
+                self._address = _take_string(_lib().kmip_listener_address(listening))
         self._finalizer = weakref.finalize(self, self._life.finalize)
 
     @property
     def port(self) -> int:
-        """The port it listens at (useful when the address asked for port 0)."""
-        with self._life.call() as handle:
-            port: int = _lib().kmip_listener_port(handle)
-        return port
+        """The port it listens at (useful when the address asked for port 0).
+        Also after it is closed."""
+        return self._port
 
     @property
     def address(self) -> str | None:
         """The whole address it listens at (`"127.0.0.1:5697"`), with the port
-        the system chose if the options asked for port 0. From 1.4.0 on."""
-        lib = _library.lib_since("1.4.0")
-        with self._life.call() as handle:
-            return _take_string(lib.kmip_listener_address(handle))
+        the system chose if the options asked for port 0. Also after it is
+        closed. None with a kmipkit_c older than 1.4.0. From 1.4.0 on."""
+        return self._address
 
     def accept(self) -> Connection:
         """Waits for a server to connect and does the TLS handshake with it.

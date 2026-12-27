@@ -104,10 +104,10 @@ final class Listening<T> {
         }
     }
 
-    /** Fails on a thread that is in the listener of the {@code owner} to close. */
-    void refuseClose(String owner) {
+    /** Fails on a thread that is in the listener of the guard to close. */
+    void refuseClose() {
         if (inside.get() != null) {
-            throw new IllegalStateException("the " + owner + " cannot be closed by its own listener");
+            throw new IllegalStateException("the guard cannot be closed by its own listener");
         }
     }
 

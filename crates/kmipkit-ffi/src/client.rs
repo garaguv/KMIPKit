@@ -34,8 +34,15 @@ use crate::status::{
 };
 
 /// A connection to a server (or one lent by a pool). Used by one thread at
-/// a time.
-pub enum kmip_client {
+/// a time, but for `kmip_client_version` and `kmip_batch_new`, which any thread
+/// may call, also while another uses it.
+pub struct kmip_client {
+    /// That of `client`, which does not change: what is read without it.
+    version: Version,
+    client: Connected,
+}
+
+enum Connected {
     /// The caller's own.
     Own(Box<Client>),
     /// One of a pool, which gets it back when it is freed.
@@ -43,18 +50,44 @@ pub enum kmip_client {
 }
 
 impl kmip_client {
+    fn own(client: Client) -> Self {
+        Self {
+            version: client.version(),
+            client: Connected::Own(Box::new(client)),
+        }
+    }
+
+    fn pooled(client: PooledClient) -> Self {
+        Self {
+            version: client.version(),
+            client: Connected::Pooled(Box::new(client)),
+        }
+    }
+
     /// The client behind a pointer of the caller.
     ///
     /// # Safety
     /// `client` is null or a client this library returned, not freed and
     /// not in use by another thread.
     pub(crate) unsafe fn of<'a>(client: *mut kmip_client) -> Result<&'a mut Client, Failure> {
-        // SAFETY: the caller's promise.
-        match unsafe { client.as_mut() } {
-            Some(kmip_client::Own(client)) => Ok(client),
-            Some(kmip_client::Pooled(client)) => Ok(client),
-            None => Err(Failure::argument("client is required")),
+        if client.is_null() {
+            return Err(Failure::argument("client is required"));
         }
+        // SAFETY: the caller's promise. Only of this field: another thread may
+        // be reading the other.
+        match unsafe { &mut (*client).client } {
+            Connected::Own(client) => Ok(client),
+            Connected::Pooled(client) => Ok(client),
+        }
+    }
+
+    /// The version of KMIP it speaks, if it is not null.
+    ///
+    /// # Safety
+    /// `client` is null or a client this library returned, not freed.
+    pub(crate) unsafe fn version_of(client: *const kmip_client) -> Option<Version> {
+        // SAFETY: the caller's promise. Only this field, which is never written.
+        (!client.is_null()).then(|| unsafe { (*client).version })
     }
 }
 
@@ -65,8 +98,8 @@ pub struct kmip_retry {
     /// `sizeof` this structure, from its `_INIT` macro: the library reads
     /// no more of it than that, and takes the rest as not given.
     pub size: usize,
-    /// How many times more, at most. 0: never, whatever the other fields say:
-    /// if one is given, the log warns of it.
+    /// How many times more, at most. 0: never; with any other field given it is
+    /// refused, with `KMIP_STATUS_INVALID_ARGUMENT`.
     pub attempts: u32,
     /// How long to wait before the first, in milliseconds.
     pub delay_ms: u64,
@@ -317,12 +350,13 @@ pub struct kmip_options {
     pub minimum_tls_version: u32,
     /// Send the messages in HTTPS POST requests instead of over TLS.
     pub https: bool,
-    /// The path of those requests; without `https`, nothing. Null: `/kmip`.
+    /// The path of those requests: it turns `https` on by itself. Null: `/kmip`.
     pub https_path: *const c_char,
     /// `KMIP_ENCODING_*`. 0: TTLV.
     pub encoding: u32,
-    /// The versions of KMIP to accept (`KMIP_VERSION_*`). One: that one,
-    /// without asking the server. None: the one the server prefers.
+    /// The versions of KMIP to agree on with the server (`KMIP_VERSION_*`),
+    /// which is asked which of them it has, also if there is one. None: every
+    /// one of the library. `version` asks nothing.
     pub versions: kmip_list<u32>,
     /// How long to wait for each read and each write (writing a request, each
     /// part of reading its response), for the whole TLS handshake, and for the
@@ -342,6 +376,7 @@ pub struct kmip_options {
     pub max_depth: usize,
     /// How long a pool makes a caller wait for a connection, in
     /// milliseconds. 0, the default, or negative: for as long as it takes.
+    /// `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and fails at once.
     pub pool_wait_ms: i64,
     /// *Username* of a credential sent with every request.
     pub username: *const c_char,
@@ -481,6 +516,15 @@ pub struct kmip_options {
     /// `KMIP_STATUS_CONFIGURATION` when connecting. With
     /// `insecure_skip_verification` nothing is checked.
     pub crl_file: *const c_char,
+    /// The version of KMIP to speak (`KMIP_VERSION_*`), without asking the
+    /// server whether it has it: one that does not refuses the first request.
+    /// 0: one of `versions` is agreed on. With this, `versions` does nothing.
+    /// From 1.5.0 on.
+    pub version: u32,
+    /// More files with certificate authorities, in PEM: those of all of them, of
+    /// `ca_file` and of `ca_pem` are trusted. None by default. A null text in the
+    /// list is refused. From 1.5.0 on.
+    pub ca_files: kmip_list<*const c_char>,
 }
 
 /// KMIP 2.0.
@@ -904,12 +948,10 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
         })?;
         retry = retry.also([operation]);
     }
-    // Refused, a program that connects today would not connect.
     if given.attempts == 0 && retry != Retry::never() {
-        log::warn!(
-            target: "kmipkit::client",
-            "conn=- call=- {field}: attempts is 0, so nothing is tried again and the other fields do nothing"
-        );
+        return Err(Failure::argument(format!(
+            "{field}: it says how to try again, and attempts is 0: say how many"
+        )));
     }
     Ok(Some(retry))
 }
@@ -1839,6 +1881,10 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if let Some(path) = text(options.ca_file)? {
         tls = tls.ca_file(path);
     }
+    // SAFETY: that many pointers, each null or C text (kmipkit.h).
+    for path in unsafe { memory::texts(&options.ca_files) }.map_err(|f| f.at("ca_files"))? {
+        tls = tls.ca_file(path);
+    }
     if let Some(pem) = bytes(options.ca_pem) {
         tls = tls.ca_pem(pem);
     }
@@ -1925,7 +1971,7 @@ pub(crate) unsafe fn credentials_of(options: &kmip_options) -> Result<Vec<Creden
         None => return Err(Failure::argument("password needs username")),
     }
     // SAFETY: the caller's promise.
-    let mut versions = unsafe { versions_of(&options.versions) }?;
+    let mut versions = unsafe { versions_said(options) }?;
     if versions.is_empty() {
         versions = Version::ALL.to_vec();
     }
@@ -1961,13 +2007,26 @@ pub(crate) unsafe fn host_of(options: &kmip_options) -> Result<String, Failure> 
 ///
 /// # Safety
 /// `versions` points to as many numbers as it says.
-pub(crate) unsafe fn versions_of(versions: &kmip_list<u32>) -> Result<Vec<Version>, Failure> {
+unsafe fn versions_of(versions: &kmip_list<u32>) -> Result<Vec<Version>, Failure> {
     // SAFETY: the caller's promise.
     unsafe { versions.values() }
         .map_err(|failure| failure.at("versions"))?
         .iter()
         .map(|number| version(*number))
         .collect()
+}
+
+/// The versions the connection may speak: that of `version`, those of
+/// `versions`, or none for every one of the library.
+///
+/// # Safety
+/// The list of the options keeps the rules of the header.
+pub(crate) unsafe fn versions_said(options: &kmip_options) -> Result<Vec<Version>, Failure> {
+    if options.version != 0 {
+        return Ok(vec![version(options.version)?]);
+    }
+    // SAFETY: the caller's promise.
+    unsafe { versions_of(&options.versions) }
 }
 
 /// The builder the options describe.
@@ -1991,21 +2050,21 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if options.port != 0 {
         builder = builder.port(options.port);
     }
-    // The path is of the HTTPS requests: without `https` there are none.
-    if options.https {
-        builder = match text(options.https_path)? {
-            Some(path) => builder.https_path(path),
-            None => builder.https(),
-        };
-    }
+    // A path is of HTTPS requests: it turns them on, as in Rust.
+    builder = match text(options.https_path)? {
+        Some(path) => builder.https_path(path),
+        None if options.https => builder.https(),
+        None => builder,
+    };
     builder = builder.encoding(item::encoding(options.encoding)?);
     // SAFETY: a list of the caller.
     let versions = unsafe { versions_of(&options.versions) }?;
-    builder = match versions[..] {
-        [] => builder,
-        [only] => builder.version(only),
-        _ => builder.versions(versions),
-    };
+    if !versions.is_empty() {
+        builder = builder.versions(versions);
+    }
+    if options.version != 0 {
+        builder = builder.version(version(options.version)?);
+    }
     if let Some(timeout) = wait(options.timeout_ms) {
         builder = builder.timeout(timeout);
     }
@@ -2019,7 +2078,9 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if options.max_message_size != 0 || options.max_depth != 0 {
         builder = builder.limits(limits(options.max_message_size, options.max_depth));
     }
-    if let Some(patience) = wait(options.pool_wait_ms) {
+    if options.pool_wait_ms == KMIP_NO_WAIT {
+        builder = builder.pool_wait(Some(Duration::ZERO));
+    } else if let Some(patience) = wait(options.pool_wait_ms) {
         builder = builder.pool_wait(patience);
     }
     // SAFETY: the texts and the lists of the options are the caller's.
@@ -2120,7 +2181,7 @@ pub unsafe extern "C" fn kmip_connect(
         place_for(client)?;
         // SAFETY: the caller's promise (kmipkit.h).
         let connected = unsafe { builder(options) }?.connect()?;
-        hand_over(client, kmip_client::Own(Box::new(connected)))
+        hand_over(client, kmip_client::own(connected))
     })
 }
 
@@ -2143,12 +2204,12 @@ pub unsafe extern "C" fn kmip_client_free(client: *mut kmip_client) {
 }
 
 /// The version of KMIP the client speaks (`KMIP_VERSION_*`); 0 if `client`
-/// is null.
+/// is null. Any thread may call it, also while another uses the client.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_client_version(client: *mut kmip_client) -> u32 {
     guard_value(0, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        unsafe { kmip_client::of(client) }.map_or(0, |client| version_number(client.version()))
+        unsafe { kmip_client::version_of(client) }.map_or(0, version_number)
     })
 }
 
@@ -2381,7 +2442,7 @@ pub unsafe extern "C" fn kmip_pool_new(
         place_for(pool)?;
         // SAFETY: the caller's promise (kmipkit.h).
         let builder = unsafe { builder(options) }?;
-        hand_over(pool, kmip_pool(builder.pool(size)))
+        hand_over(pool, kmip_pool(builder.pool(size)?))
     })
 }
 
@@ -2405,7 +2466,7 @@ pub unsafe extern "C" fn kmip_pool_get(
     guard(error, || {
         place_for(client)?;
         let lent = pool(pool_pointer)?.get()?;
-        hand_over(client, kmip_client::Pooled(Box::new(lent)))
+        hand_over(client, kmip_client::pooled(lent))
     })
 }
 
@@ -2422,7 +2483,7 @@ pub unsafe extern "C" fn kmip_pool_try_get(
             return Err(Failure::argument("client is required"));
         }
         match pool(pool_pointer)?.try_get() {
-            Some(lent) => hand_over(client, kmip_client::Pooled(Box::new(lent?))),
+            Some(lent) => hand_over(client, kmip_client::pooled(lent?)),
             None => {
                 // SAFETY: the caller gave a place for one pointer.
                 unsafe { client.write(ptr::null_mut()) };
@@ -2457,8 +2518,8 @@ pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usi
 /// Then `kmip_pool_get`, one that waits for a connection too, and every call
 /// of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
 /// is sent. The connections nobody uses are closed now, and that of each
-/// client lent when it is freed. The clients, and after them the pool, are
-/// still to be freed. Closing twice does nothing. Null is accepted. From
+/// client lent when it is freed. The clients and the pool are still to be
+/// freed. Closing twice does nothing. Null is accepted. From
 /// 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
@@ -2469,14 +2530,18 @@ pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
     })
 }
 
-/// Closes the pool and frees it. The clients it lent are to be freed first.
-/// Null is accepted.
+/// Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
+/// be using the pool: where another thread may be, call `kmip_pool_close` first,
+/// and this once that thread is done. A client it lent may be freed before or
+/// after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. Null is
+/// accepted.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_free(pool: *mut kmip_pool) {
     guard_void(|| {
         if !pool.is_null() {
             // SAFETY: a pool this library returned, freed once (kmipkit.h).
-            drop(unsafe { Box::from_raw(pool) });
+            let pool = unsafe { Box::from_raw(pool) };
+            pool.0.close();
         }
     })
 }
@@ -2965,7 +3030,7 @@ pub unsafe extern "C" fn kmip_client_over(
             0 => Client::negotiate(transport)?,
             number => Client::over(transport, version(number)?),
         };
-        hand_over(client, kmip_client::Own(Box::new(connected)))
+        hand_over(client, kmip_client::own(connected))
     })
 }
 

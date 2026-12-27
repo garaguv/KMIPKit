@@ -10,11 +10,41 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- What TLS offers and accepts can be set: `KmipKit:MinimumTlsVersion`, `KmipKit:MaximumTlsVersion`,
+  `KmipKit:CipherList`, `KmipKit:CipherSuites`, `KmipKit:Groups`, `KmipKit:SignatureAlgorithms`, and
+  `KmipKit:CrlFile`, the revocation lists of the server's certificate, read again for each connection.
+- `KmipKit:Envelope:Suite`: `2` seals for programs that must use approved cryptography.
+- The health check says the OpenSSL of the library and whether its FIPS module is in use.
+- An encrypted key (`KmipKit:KeyPassphrase`), a PKCS#12 archive (`KmipKit:Pkcs12`,
+  `KmipKit:Pkcs12Password`), the path of HTTPS (`KmipKit:HttpsPath`), more time limits
+  (`KmipKit:ExchangeTimeout`, `KmipKit:PoolWait`), `KmipKit:Connection`: `per-request` for a server that closes the
+  connection after its answer, and the *Device* credential (`KmipKit:DeviceSerialNumber`,
+  `KmipKit:DevicePassword`, `KmipKit:DeviceIdentifier`, `KmipKit:NetworkIdentifier`,
+  `KmipKit:MachineIdentifier`, `KmipKit:MediaIdentifier`).
+
+### Changed
+
+- Breaking: `KmipKit:Port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: the health check asks a *Query* with the credential of this client, and no longer a *Discover
+  Versions*, which some servers answer to anybody: Healthy means that the KMS took this client. One that was
+  Healthy with a credential that the server refuses is Unhealthy now: write the right one in the settings. A server
+  that denies the *Query*, or does not have it, is Healthy, and `query` says which.
+- Breaking: its data have `version`, the KMIP version this client speaks, and no longer `versions`: read
+  `version`. For all those of the server, ask it a *Discover Versions* yourself.
+
 ### Fixed
 
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
 - `AddKmipSecrets` erases the bytes of a secret once it has its text.
 - A check of health that ends after its time was given up no longer raises
   `TaskScheduler.UnobservedTaskException` with what it failed with.
+- A time limit of zero, which the library refuses, is said by the name of its setting at the start.
 
 ## [1.3.0] - 2026-12-24
 

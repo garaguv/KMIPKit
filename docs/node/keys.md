@@ -86,16 +86,15 @@ import {
 const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
 const ec = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
   commonAttributes: new Attributes(curve),
-  privateKeyAttributes: new Attributes().addName('signing-2026'),
-  publicKeyAttributes: new Attributes().addName('signing-2026-public'),
+  name: ['signing-2026', 'signing-2026-public'],
   usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
 });
 console.log('private key', ec.privateKeyUniqueIdentifier);
 ```
 
-`privateKeyAttributes` and `publicKeyAttributes` are for one key only: a name
-goes there, since KMIP gives a name to one object only (Utimaco ESKM 8.54.9
-holds to it, `NOT_UNIQUE`), and `name` gives the same to both;
+`name` and `usage` say what each key gets, the private one first: in KMIP a name
+is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for
+any other attribute of one key;
 `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another
 is *[Derive Key](operations/derive-key.md)*, and a split key *[Create Split
 Key](operations/create-split-key.md)*. A secret that is not a key (a

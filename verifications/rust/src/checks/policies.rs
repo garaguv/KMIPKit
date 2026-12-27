@@ -633,10 +633,10 @@ fn rotation_over_the_pool(s: &mut Session) {
             under_policy(s, 256, |s, guard| {
                 let name = s.name();
                 make_active(s, guard, "dek", &name)?;
-                let pool = s.builder().request_hook(guard.hook()).pool_async(2);
+                let builder = s.builder().request_hook(guard.hook());
                 let rotated = super::client::wait_for(async {
                     Ok(async {
-                        let mut client = pool.get().await?;
+                        let mut client = builder.pool_async(2).await?.get().await?;
                         let options = RotateOptions::default();
                         guard.rotate_async(&mut client, "dek", &name, options).await
                     }

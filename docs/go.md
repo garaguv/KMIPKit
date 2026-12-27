@@ -7,7 +7,7 @@ server create, store, hand out and use keys, certificates and secrets,
 without knowing how the protocol is written.
 
 ```go
-func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byte) ([]byte, error) {
+func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byte) (*kmipkit.EncryptResponse, error) {
 	client, err := kmipkit.Connect(options)
 	if err != nil {
 		return nil, err
@@ -22,11 +22,12 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 	if _, err := client.Activate(ctx, kmipkit.NewActivateRequest(created.UniqueIdentifier)); err != nil {
 		return nil, err
 	}
-	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(created.UniqueIdentifier, data))
-	if err != nil {
-		return nil, err
-	}
-	return encrypted.Data, nil
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+	gcm := kmipkit.CryptographicParameters{
+		BlockCipherMode: kmipkit.BlockCipherModeGCM, TagLength: &tagLength, RandomIV: &randomIV,
+	}.Item()
+	// The ciphertext, and the IV and the tag that decrypting it needs.
+	return client.Encrypt(ctx, kmipkit.NewEncryptRequest(created.UniqueIdentifier, data, kmipkit.WithParameters(gcm)))
 }
 ```
 

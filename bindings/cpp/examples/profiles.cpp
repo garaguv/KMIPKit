@@ -43,7 +43,7 @@ std::vector<std::pair<std::string, ClientOptions>> servers() {
     const Profile found = examples::profile(env_or("KMIP_PROFILE", "Cosmian KMS 5.30.0"));
     auto profiled = standard;
     profiled.with_profile(found);
-    profiled.port = examples::port(standard.port, "KMIP_PROFILE_PORT");
+    profiled.port = examples::port(standard.port.value_or(5696), "KMIP_PROFILE_PORT");
     if (!env_or("KMIP_PROFILE_HTTPS").empty()) {
         profiled.https = true;
         profiled.encoding = Encoding::Json;

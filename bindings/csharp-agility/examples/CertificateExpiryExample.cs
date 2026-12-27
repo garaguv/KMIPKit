@@ -20,7 +20,7 @@ internal static class CertificateExpiryExample
         }
         foreach (InventoryCertificate one in found.Certificates)
         {
-            string id = Common.Escaped(one.UniqueIdentifier);
+            string id = Common.Escaped(one.UniqueIdentifier.ToString());
             if (one.Expiring is null)
             {
                 // Not a no: somebody has to look at it.
@@ -39,7 +39,7 @@ internal static class CertificateExpiryExample
     {
         // Of a new key: new RenewOptions { PublicKey = ... }, or CertificateRequest.
         Renewed renewed = Certificates.Renew(client, id);
-        Console.WriteLine($"renewed: {Common.Escaped(renewed.Created.UniqueIdentifier)} replaces {id}");
+        Console.WriteLine($"renewed: {Common.Escaped(renewed.Created.UniqueIdentifier.ToString())} replaces {id}");
         foreach (RotationProblem problem in renewed.Problems)
         {
             Console.WriteLine($"look at it before you install it: {problem.Kind}: {Common.Escaped(problem.Message)}");

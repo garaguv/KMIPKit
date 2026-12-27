@@ -21,20 +21,16 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
-- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
-  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
-  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
-  about a certificate was refused. `Strict` still refuses it, and what is written does not
-  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
-- A transfer of keys to a server that does not find by *Alternative Name* asks each object
-  of the target only for that attribute, and asks for all of them only if no object gives one.
-  An object whose answer cannot be read no longer stops the transfer of the others: a note of
-  the report says how many there are
-  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
-- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
-  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
-  for that header, or with no name, a line that goes on with the one before, a carriage
-  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond
   is one millisecond. It was zero, which turns the setting off.
 - `Envelope.segmentSize` refuses a negative size, and those two a time of less than zero
@@ -92,24 +88,31 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   as C text cannot hold it. The text fields of a request still refuse one.
 - `ClientOptions.toString` shows also the ciphers, the groups, the versions of TLS, the limits
   of a message and `poolWait`: they were left out.
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
   Content Too Large` to a body over the limit, before it closes the connection: it was
   closed with no answer.
 
 ### Added
 
-- `Batch.valuesAsGiven()`: that of a `Call`, for every request of a batch.
-- `Batch.reset()`: leaves a batch as new, without its requests or its options.
-- `fromPoll(polled, version)` of every response: the answer of a *Poll* read
-  in the version of the connection and in no other.
 - `BatchResults.error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/java/batches.md#each-request-has-its-own-outcome)).
-- The example `ConfigSecret`: a method to copy that reads a password of the program's
-  settings from the KMS when it starts, for a program without Spring Boot
-  ([docs/java/keys.md](../../docs/java/keys.md#a-secret-for-the-programs-settings)).
 - The limits of an envelope as constants (`Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`,
   `MAX_SEGMENT_SIZE`, `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`), and
   `Envelope.key()`, the identifier of the KMS key it seals with.
@@ -182,6 +185,15 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/java/concurrency.md)).
+- `Batch.valuesAsGiven()`: that of a `Call`, for the requests added after.
+- `ClientOptions.version(KmipVersion)`: the KMIP version to speak, without asking the
+  server.
+- `ClientOptions.caFiles` and `ListenerOptions.caFiles`: more files of authorities,
+  beside `caFile` ([settings](../../docs/java/settings.md)). They need `kmipkit_c`
+  1.5.0.
+- The example `ConfigSecret`: a method to copy that reads a password of the program's
+  settings from the KMS when it starts, for a program without Spring Boot
+  ([docs/java/keys.md](../../docs/java/keys.md#a-secret-for-the-programs-settings)).
 - `ListenerOptions.acceptTimeout(Duration.ZERO)`: `accept()` does not wait. It was
   refused.
 - `Connection.receive()` and `reply(response)`: answering the requests of a server one
@@ -202,8 +214,49 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
+- Breaking: `name` of `CreateKeyPairCall` takes a name for each key:
+  `.name("signing", "verifying")`. `name(String)` of the other shortcuts is now in `NamedCall`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `httpsPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
+- Breaking: a batch is sent once. After it was sent, adding to it, changing it and
+  sending it again throw a `KmipException` of the kind of an invalid request: make
+  another with `client.batch()`, and set its options again. It was left empty, to be
+  filled again. If the exception says that nothing was sent
+  (`KmipException.nothingWasSent()`), the batch keeps its requests and can be sent
+  again: do not add them again.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch.add` and `Batch.addOperation`, and the batch
+  keeps the others. It was refused when the batch was sent, and the others were lost.
+  Catch it where the request is added.
+- Breaking: a port of 0 is refused, and `ClientOptions.port` takes an `Integer`: null,
+  or not calling it, is 5696.
+- Breaking: a list of one version in `ClientOptions.versions` asks the server whether it
+  has it, as a longer one does. To speak a version without asking, write
+  `version(KmipVersion.V2_1)`.
+- Breaking: a `Retry` with a `backoff` of 0 is refused: write 2, which it meant, or
+  `Retry.of`. So is one without `attempts` that says anything else.
+- Breaking: a `clientCorrelationValue` with a kmipkit_c older than 1.2.0, which would
+  not send it, is an `UnsupportedOperationException`.
+- `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
+  given after closing too. `Listener.address` is null, and not an error, with a
+  kmipkit_c older than 1.4.0.
+- Breaking: `fromPoll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.fromPoll(client.poll(request), client.version())`. It needs
+  `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The jar brings its own; a library of your own has to be of the
+  same release or newer.
+- `Id` is `Serializable`, as an exception that has one must be.
+- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust.
+  A path without `https(true)` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
 - Breaking: `onMessageExtension` of the handler is `onMessageExtensions`, called once
   for each request with all its *Message Extensions*, and gives a list of those to
   answer with. Rename it, look at each of what it is given, and refuse with

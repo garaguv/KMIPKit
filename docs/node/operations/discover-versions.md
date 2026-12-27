@@ -56,7 +56,7 @@ async function connectWithCommonVersion(settings: Options): Promise<Client> {
   );
   for (const version of ACCEPTED) {
     if (offered.has(version)) {
-      return await Client.connect({ ...settings, versions: [version] });
+      return await Client.connect({ ...settings, version });
     }
   }
   throw new Error('the server has none of the versions this program accepts');
@@ -70,7 +70,7 @@ try {
 }
 ```
 
-A client does this by itself when its `Options` have no `versions`
+A client does this by itself when its `Options` have no `version`
 ([the KMIP version](../connecting.md#the-kmip-version)). Write it only to
 choose in another way.
 

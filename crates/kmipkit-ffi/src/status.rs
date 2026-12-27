@@ -744,7 +744,7 @@ const NAMES_IN_C: [(&str, &str); 49] = [
     ("`ClientBuilder::trace`", "`kmip_options.trace`"),
     ("`ClientBuilder::vendor`", "`kmip_options.vendors`"),
     ("`ClientBuilder::versions`", "`kmip_options.versions`"),
-    ("`ClientBuilder::version`", "`kmip_options.versions`"),
+    ("`ClientBuilder::version`", "`kmip_options.version`"),
     (
         "`TlsConfig::identity_files`",
         "`certificate_file` and `key_file` of `kmip_options`",
@@ -1571,7 +1571,7 @@ mod tests {
             "`profile_product` and `profile_version` of `kmip_options`",
             "`\"Cosmian KMS\"` and `\"5.30.0\"`",
             "`kmip_options.encoding`",
-            "`kmip_options.versions`",
+            "`kmip_options.version`",
         ] {
             assert!(hint.contains(c), "{c} in: {hint}");
         }

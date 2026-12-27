@@ -47,10 +47,12 @@ export const kmip_agility_key_request = {
 } as const;
 
 export const kmip_agility_created = {
-  size: 16,
+  size: 24,
   fields: {
     unique_identifier: [0, 'p'],
     public_key: [8, 'p'],
+    identifier_kind: [16, 'u'],
+    public_key_kind: [20, 'u'],
   },
 } as const;
 
@@ -255,6 +257,9 @@ export interface Functions {
   kmip_agility_error_named(error: Memory): Pointer | null;
   kmip_agility_error_replaced(error: Memory, index: number): Pointer | null;
   kmip_agility_error_waiting(error: Memory, index: number): Pointer | null;
+  kmip_agility_error_named_kind(error: Memory): number;
+  kmip_agility_error_replaced_kind(error: Memory, index: number): number;
+  kmip_agility_error_waiting_kind(error: Memory, index: number): number;
   kmip_agility_error_check(error: Memory, index: number): number;
   kmip_agility_error_check_why(error: Memory, index: number): Pointer | null;
   kmip_agility_error_free(error: Memory): undefined;
@@ -295,6 +300,7 @@ export interface Functions {
   kmip_agility_key_request_free(request: Memory): undefined;
   kmip_agility_step_free(step: Memory): undefined;
   kmip_agility_step_identifier_kind(step: Memory): number;
+  kmip_agility_step_public_key_kind(step: Memory): number;
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_start(pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
@@ -349,10 +355,14 @@ export interface Functions {
 /** The functions a library may lack: the feature it was built without, or the
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
+  kmip_agility_error_named_kind: '1.5.0',
+  kmip_agility_error_replaced_kind: '1.5.0',
+  kmip_agility_error_waiting_kind: '1.5.0',
   kmip_agility_policy_under: '1.3.0',
   kmip_agility_signing_key_sign_with: '1.3.0',
   kmip_agility_policy_recipe: '1.3.0',
   kmip_agility_step_identifier_kind: '1.3.0',
+  kmip_agility_step_public_key_kind: '1.5.0',
   kmip_agility_inventory_start: '1.3.0',
   kmip_agility_certificates_start: '1.2.0',
   kmip_agility_renewal_start: '1.2.0',

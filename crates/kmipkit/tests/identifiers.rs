@@ -10,9 +10,10 @@ mod servers;
 use fake::{AboutAnotherObject, Shared, another};
 use kmipkit::client::{CallOptions, IdentifierCheck, Settings};
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
 use kmipkit::protocol::operations::EncryptRequest;
-use kmipkit::spec::Tag;
+use kmipkit::spec::{RevocationReasonCode, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
@@ -81,6 +82,8 @@ fn a_response_about_the_same_object_is_read() {
     client.get(&id).send().unwrap();
     // Re-key, Create, Register... name a new object: never compared. The
     // fake server answers Create about the new key.
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(&id, ended).send().unwrap();
     client.destroy(&id).send().unwrap();
 }
 
@@ -214,7 +217,8 @@ fn a_pool_checks_and_previews_a_request_without_a_connection() {
     let pool = Client::builder("127.0.0.1")
         .port(port)
         .version(Version::V2_1)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let shared = Shared::new(&[Version::V2_1]);
     let request = Client::over(shared, Version::V2_1)
         .get("an-id")
@@ -258,7 +262,7 @@ async fn the_asynchronous_client_and_pool_do_the_same() {
         .unwrap();
 
     // The pool checks a request without taking its one connection.
-    let pool = builder().pool_async(1);
+    let pool = builder().pool_async(1).await.unwrap();
     let mut held = pool.get().await.unwrap();
     let request = held.get(id.as_str()).into_request();
     pool.validate_request(&request, &CallOptions::new())

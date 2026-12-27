@@ -123,7 +123,7 @@ static void keys(kmip_client *client, const kmip_agility_guard *guard)
     kmip_agility_error *why = NULL;
     kmip_error *error = NULL;
     make(client, guard, "dek", "orders");
-    CHECK(kmip_agility_key(client, guard, "orders", &before, &why, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_key(client, guard, "orders", &before, NULL, &why, &error) == KMIP_STATUS_OK);
 
     /* Just made, it is not due. */
     kmip_agility_step rotated = KMIP_AGILITY_STEP_INIT;
@@ -141,7 +141,7 @@ static void keys(kmip_client *client, const kmip_agility_guard *guard)
     CHECK(strcmp(rotated.unique_identifier, before) != 0);
     CHECK(strstr(rotated.json, before) != NULL);
     CHECK(strstr(rotated.json, "\"problems\":[]") != NULL);
-    CHECK(kmip_agility_key(client, guard, "orders", &after, &why, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_key(client, guard, "orders", &after, NULL, &why, &error) == KMIP_STATUS_OK);
     CHECK(strcmp(rotated.unique_identifier, after) == 0);
     kmip_agility_step_free(&rotated);
     CHECK(rotated.json == NULL && rotated.size == sizeof rotated);
@@ -175,12 +175,12 @@ static void errors(kmip_client *client, const kmip_agility_guard *guard)
     char *id = NULL;
     kmip_agility_error *why = NULL;
     kmip_error *error = NULL;
-    kmip_status status = kmip_agility_key(client, guard, "nobody", &id, &why, &error);
+    kmip_status status = kmip_agility_key(client, guard, "nobody", &id, NULL, &why, &error);
     refused(status, KMIP_AGILITY_STATUS_NOT_FOUND, why, error);
     CHECK(id == NULL);
     make(client, guard, "dek", "twice");
     make(client, guard, "dek", "twice");
-    status = kmip_agility_key(client, guard, "twice", &id, &why, &error);
+    status = kmip_agility_key(client, guard, "twice", &id, NULL, &why, &error);
     refused(status, KMIP_AGILITY_STATUS_SEVERAL, why, error);
 
     kmip_agility_step rotated = KMIP_AGILITY_STEP_INIT;
@@ -199,10 +199,10 @@ static void errors(kmip_client *client, const kmip_agility_guard *guard)
     CHECK(rotated.unique_identifier == NULL && why == NULL && error == NULL);
 
     /* What the caller got wrong. */
-    CHECK(kmip_agility_key(client, guard, "small", NULL, NULL, NULL)
+    CHECK(kmip_agility_key(client, guard, "small", NULL, NULL, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_agility_key(client, guard, NULL, &id, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_agility_key(NULL, guard, "small", &id, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_key(client, guard, NULL, &id, NULL, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_key(NULL, guard, "small", &id, NULL, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_agility_rotate(client, guard, "short", "small", NULL, NULL, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;

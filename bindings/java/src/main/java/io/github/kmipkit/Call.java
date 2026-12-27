@@ -371,6 +371,11 @@ public final class Call {
         structure.set(JAVA_LONG, KEEP_UNREAD_ANSWER, Settings.keepNumber(keepUnreadAnswer));
         structure.set(JAVA_INT, IDENTIFIER_CHECK, identifierCheck == null ? 0 : identifierCheck.number());
         structure.set(JAVA_LONG, EXCHANGE_TIMEOUT, ClientOptions.millis(exchangeTimeout));
+        if (clientCorrelationValue != null && !Library.has("kmip_connection_close")) {
+            // It passes over what it does not know, and says nothing.
+            throw new UnsupportedOperationException("the KMIPKit library is older than clientCorrelationValue, "
+                + "and would not send it: use kmipkit_c 1.2.0 or later");
+        }
         structure.set(ADDRESS, CLIENT_CORRELATION_VALUE,
             marshal.cText(clientCorrelationValue, "Call.clientCorrelationValue"));
         structure.set(ADDRESS, HEADER_FIELDS, HeaderFields.write(marshal, headerFields));

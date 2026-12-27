@@ -13,6 +13,7 @@
 
 namespace agility = kmipkit::agility;
 using kmipkit::Client;
+using kmipkit::Id;
 
 namespace {
 
@@ -33,7 +34,7 @@ void expiring(Client& client) {
         std::cout << "the server did not give every certificate it says it has\n";
     }
     for (const auto& one : found.certificates) {
-        const std::string id = examples::escaped(one.unique_identifier);
+        const std::string id = examples::escaped(one.unique_identifier.text);
         if (!one.expiring) {
             // Not a no: somebody has to look at it.
             std::cout << "not known: " << id << ": " << examples::escaped(one.error.value_or(""))
@@ -47,11 +48,11 @@ void expiring(Client& client) {
 // [/expiring]
 
 // [renew]
-void renew(Client& client, const std::string& id) {
+void renew(Client& client, const Id& id) {
     // Of a new key: the `public_key` or the `certificate_request` of its options.
     const auto renewed = agility::renew_certificate(client, id);
-    std::cout << "renewed: " << examples::escaped(renewed.created.unique_identifier)
-              << " replaces " << id << '\n';
+    std::cout << "renewed: " << examples::escaped(renewed.created.unique_identifier.text)
+              << " replaces " << examples::escaped(id.text) << '\n';
     for (const auto& problem : renewed.problems) {
         std::cout << "look at it before you install it: " << to_string(problem.kind) << ": "
                   << examples::escaped(problem.message) << '\n';
@@ -67,7 +68,7 @@ int main(int argc, char** argv) {
     return examples::run([&] {
         auto client = Client::connect(examples::options());
         if (argc > 1) {
-            renew(client, argv[1]);
+            renew(client, Id::of(argv[1]));
         } else {
             expiring(client);
         }

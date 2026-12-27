@@ -283,6 +283,19 @@ fn child_lookup() {
     assert_eq!(item.children_with(Tag::Name).count(), 2);
     assert!(item.child(Tag::State).is_none());
     assert!(Ttlv::new(TAG, Value::Integer(1)).children().is_empty());
+    // At any depth, the first as they are written.
+    let nested = Ttlv::structure(
+        Tag::ResponsePayload,
+        vec![
+            item.clone(),
+            Ttlv::new(Tag::Name, Value::TextString("c".into())),
+        ],
+    );
+    assert!(nested.child(Tag::ObjectType).is_none());
+    assert_eq!(nested.find(Tag::ObjectType), item.child(Tag::ObjectType));
+    assert_eq!(nested.find(Tag::Name), item.child(Tag::Name));
+    assert_eq!(nested.find(Tag::ResponsePayload), Some(&nested));
+    assert!(nested.find(Tag::State).is_none());
 }
 
 // --- Malformed input -------------------------------------------------------------

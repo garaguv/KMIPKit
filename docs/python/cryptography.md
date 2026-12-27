@@ -39,6 +39,7 @@ from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm
 
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,  # the server makes the IV
 ).to_item()

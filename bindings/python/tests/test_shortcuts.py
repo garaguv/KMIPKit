@@ -179,7 +179,7 @@ def client(servers: Servers) -> Iterator[Client]:
 
 
 def gcm() -> Item:
-    return CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+    return CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM, tag_length=16).to_item()
 
 
 def pss() -> Item:
@@ -281,7 +281,7 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
         lambda b: b.create_key_pair(
             CryptographicAlgorithm.RSA,
             2048,
-            name="p",
+            name=("signing", "verifying"),
             usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
             common_attributes=Attributes().add_text(Tag.CONTACT_INFORMATION, "c"),
             private_key_attributes=Attributes().add_boolean(Tag.SENSITIVE, True),
@@ -291,14 +291,15 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
             common_attributes=Attributes()
             .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.RSA)
             .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 2048)
-            .add_name("p")
             .add_text(Tag.CONTACT_INFORMATION, "c"),
-            private_key_attributes=usage(CryptographicUsageMask.SIGN).add_boolean(
-                Tag.SENSITIVE, True
-            ),
-            public_key_attributes=usage(CryptographicUsageMask.VERIFY).add_text(
-                Tag.OBJECT_GROUP, "public"
-            ),
+            private_key_attributes=Attributes()
+            .add_name("signing")
+            .add_usage(CryptographicUsageMask.SIGN)
+            .add_boolean(Tag.SENSITIVE, True),
+            public_key_attributes=Attributes()
+            .add_name("verifying")
+            .add_usage(CryptographicUsageMask.VERIFY)
+            .add_text(Tag.OBJECT_GROUP, "public"),
         ),
     ),
     (
@@ -546,7 +547,7 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
 def test_a_shortcut_builds_the_request_of_the_request_form(
     client: Client, shortcut: Shortcut, form: Callable[[], Request[Any]]
 ) -> None:
-    built = shortcut(Batch()).request
+    built = shortcut(client.batch()).request
     assert type(built) is type(form())
     client.validate_request(built)
     assert client.preview_request(built) == client.preview_request(form())
@@ -593,12 +594,11 @@ def test_rusts_arguments_are_required() -> None:
             positional = [p for p in parameters if p.kind is p.POSITIONAL_OR_KEYWORD]
             assert all(p.default is p.empty for p in positional if p.name != "self"), python
     with pytest.raises(TypeError):
-        Batch().create_key_pair()  # type: ignore[call-arg]
+        operations.create_key_pair_request()  # type: ignore[call-arg]
     with pytest.raises(TypeError):
         operations.encrypt_request("key-1")  # type: ignore[call-arg]
-    # None leaves the field out, as in the request form, until the next MAJOR.
-    with pytest.warns(DeprecationWarning, match=r"Id\.placeholder\(\)"):
-        assert operations.activate_request(None).unique_identifier is None
+    with pytest.raises(TypeError, match=r"Id\.placeholder\(\)"):
+        operations.activate_request(None)  # type: ignore[arg-type]
 
 
 def test_a_name_without_its_type_is_the_name_of_the_shortcuts(client: Client) -> None:
@@ -617,41 +617,41 @@ def test_every_start_is_compared_with_the_request_form() -> None:
 
 
 def test_the_arguments_may_still_be_keywords(client: Client) -> None:
-    by_position = Batch().encrypt("key-1", b"data").request
-    by_keyword = Batch().encrypt(unique_identifier="key-1", data=b"data").request
+    by_position = client.batch().encrypt("key-1", b"data").request
+    by_keyword = client.batch().encrypt(unique_identifier="key-1", data=b"data").request
     assert client.preview_request(by_position) == client.preview_request(by_keyword)
-    old = Batch().create(object_type=ObjectType.SYMMETRIC_KEY, attributes=Attributes()).request
+    old = (
+        client.batch().create(object_type=ObjectType.SYMMETRIC_KEY, attributes=Attributes()).request
+    )
     assert isinstance(old, CreateRequest) and len(old.attributes or Attributes()) == 0
 
 
 def test_what_a_shortcut_is_given_stays_as_it_was(client: Client) -> None:
     given = Attributes().add_raw(Item.text(Tag.ROTATE_NAME, "next"))
-    built = Batch().create_aes_key(256, name="k", attributes=given).request
+    built = client.batch().create_aes_key(256, name="k", attributes=given).request
     assert isinstance(built, CreateRequest) and built.attributes is not None
     assert len(given) == 1 and len(built.attributes) == 4
     # Copied as it was given: sent as it is, not checked against KMIP 2.1.
     client.validate_request(built)
-    # Without name= or usage=, the list sent is a copy of the one given.
-    unchanged = Batch().create(ObjectType.SYMMETRIC_KEY, attributes=given).request
-    assert isinstance(unchanged, CreateRequest) and unchanged.attributes is not None
-    assert unchanged.attributes is not given and len(unchanged.attributes) == 1
 
 
-def test_a_shortcut_refuses_what_it_cannot_use() -> None:
-    batch = Batch()
+def test_a_shortcut_refuses_what_it_cannot_use(client: Client) -> None:
+    batch = client.batch()
     with pytest.raises(TypeError, match=r"tuple \(private, public\)"):
         batch.create_key_pair(CryptographicAlgorithm.RSA, 2048, usage=4)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="not a managed object"):
         batch.register(Item.text(Tag.CONTACT_INFORMATION, "not a key"))
     # With its object type given, any item is registered as it is.
-    batch.register(Item.text(Tag.CONTACT_INFORMATION, "x"), object_type=ObjectType.OPAQUE_OBJECT)
+    opaque = Item.text(Tag.CONTACT_INFORMATION, "x")
+    request = operations.register_request(opaque, object_type=ObjectType.OPAQUE_OBJECT)
+    assert getattr(request, "object", None) == opaque
     with pytest.raises(TypeError):
         batch.delete_attribute("key-1", "Name")  # type: ignore[arg-type]
     with pytest.raises(TypeError):
         batch.get_attributes("key-1", attribute_references=[None])  # type: ignore[list-item]
     with pytest.raises(TypeError):
         batch.create_aes_key(256, name=3)  # type: ignore[arg-type]
-    assert len(batch) == 1
+    assert len(batch) == 0
 
 
 # ---------------------------------------------------------------------------
@@ -682,7 +682,7 @@ def test_create_an_aes_key_with_name_and_usage_then_get_it(
 
 
 def test_a_batch_of_shortcuts(servers: Servers, client: Client) -> None:
-    batch = Batch()
+    batch = client.batch()
     created = batch.create_aes_key(256, name="python-shortcut-batch", usage=ENCRYPT_DECRYPT)
     got = batch.get(Id.placeholder())
     destroyed = batch.destroy(Id.placeholder())
@@ -707,7 +707,7 @@ def test_the_shortcuts_of_the_asynchronous_pool(servers: Servers) -> None:
             got = await pool.get(created[1].unique_identifier)
             assert len(got.object.key_bytes(pool.version)) == 24
             # Validated and previewed as any request: the one of a batch.
-            request = Batch().create_aes_key(256, name="python-async-preview").request
+            request = pool.batch().create_aes_key(256, name="python-async-preview").request
             await pool.validate_request(request)
             assert "python-async-preview" in await pool.preview_request(request)
             for each in created:
@@ -744,7 +744,8 @@ def registered(servers: Servers, client: Client) -> Iterator[str | Id]:
     the test."""
     key = client.register(aes_key_item(), name="python-registered", usage=ENCRYPT_DECRYPT)
     yield key.unique_identifier
-    client.destroy(key.unique_identifier)
+    reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION).to_item()
+    client.retire(str(key.unique_identifier), reason)
     assert servers.stored() == 0
 
 
@@ -987,12 +988,19 @@ def memory() -> Iterator[tuple[Memory, Client]]:
         yield server, client
 
 
+def test_a_key_pair_has_no_name_for_both(memory: tuple[Memory, Client]) -> None:
+    server, client = memory
+    with pytest.raises(TypeError, match=r'name=\("signing", "verifying"\)'):
+        client.create_key_pair(CryptographicAlgorithm.RSA, 2048, name="pair")  # type: ignore[arg-type]
+    assert not server.received
+
+
 def test_a_key_pair_with_a_usage_for_each_key(memory: tuple[Memory, Client]) -> None:
     server, client = memory
     pair = client.create_key_pair(
         CryptographicAlgorithm.RSA,
         2048,
-        name="python-pair",
+        name=("python-signing", "python-verifying"),
         usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
     )
     assert (pair.private_key_unique_identifier, pair.public_key_unique_identifier) == (
@@ -1007,7 +1015,7 @@ def test_a_key_pair_with_a_usage_for_each_key(memory: tuple[Memory, Client]) -> 
         mask = _child(_child(sent, tag), Tag.CRYPTOGRAPHIC_USAGE_MASK)
         assert mask.get_integer() == bits
     common = [item.tag for item in _child(sent, Tag.COMMON_ATTRIBUTES)]
-    assert common == [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH, Tag.NAME]
+    assert common == [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH]
 
 
 def test_register_a_key_then_locate_it_by_name(memory: tuple[Memory, Client]) -> None:

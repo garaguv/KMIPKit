@@ -18,12 +18,13 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `host` | `std::string` | none: required | A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise). |
-| `port` | `std::uint16_t` | `5696` | The port of KMIP over TLS; a server's HTTPS port may be another. |
-| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::vector<std::uint8_t>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. An empty `ca_pem` is one not set, and the system's are used: [see below](#a-file-read-into-memory). |
+| `port` | `std::optional<std::uint16_t>` | 5696 | The port of KMIP over TLS; a server's HTTPS port may be another. Zero is refused. |
+| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. |
+| `ca_files` | `std::vector<std::string>` | none | More files of authorities: those of all of them are trusted. It needs `kmipkit_c` 1.5.0. |
 | `certificate_file` and `key_file` | `std::optional<std::string>` | no client certificate | The client's certificate and its private key, as PEM files. The two go together. |
-| `certificate_pem` and `key_pem` | `std::vector<std::uint8_t>` / `Secret` | | The same two, in memory. Empty is not set. |
+| `certificate_pem` and `key_pem` | `std::optional<std::vector<std::uint8_t>>` / `std::optional<Secret>` | | The same two, in memory. |
 | `key_passphrase` | `std::optional<Secret>` | none: an encrypted PEM key is a `ConfigurationError` | The passphrase of the private key. Nothing asks for it on the terminal. |
-| `pkcs12` and `pkcs12_password` | `Secret` / `std::optional<Secret>` | | The certificate and key as a PKCS#12 archive, and its password. Empty is not set. |
+| `pkcs12` and `pkcs12_password` | `std::optional<Secret>` | | The certificate and key as a PKCS#12 archive, and its password. |
 | `server_name` | `std::optional<std::string>` | `host` | The name the server's certificate must have, when it is not the host. |
 | `insecure_skip_verification` | `bool` | `false` | Do not verify the server's certificate. For a test with throwaway certificates only. |
 | `minimum_tls_version` / `maximum_tls_version` | `std::optional<TlsVersion>` | TLS 1.2 / the newest OpenSSL has | `TlsVersion::Tls1_2` or `Tls1_3`. |
@@ -31,13 +32,14 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | `groups` | `std::optional<std::string>` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `signature_algorithms` | `std::optional<std::string>` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crl_file` | `std::optional<std::string>` | none: nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
-| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. The path is ignored without `https`. |
+| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. A path turns `https` on by itself. |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | `Ttlv`, `Json` or `Xml`. |
-| `versions` | `std::vector<Version>` | 2.0, 2.1 and 3.0 | The KMIP versions accepted; the server's preference decides among them. With one, that one is spoken without asking the server. |
+| `versions` | `std::vector<Version>` | 2.0, 2.1 and 3.0 | The KMIP versions accepted; the server's preference decides among them. It is asked also if there is one. |
+| `version` | `std::optional<Version>` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | The wait for each read and each write, not for a whole call. Negative: no limit. Zero is refused (`InvalidArgumentError`). |
 | `connect_timeout` | the same | as `timeout` | The wait for the connection to open. |
 | `exchange_timeout` | the same | 120 seconds | The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`. |
-| `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero: one millisecond, the shortest wait; `Pool::try_get()` does not wait. |
+| `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait (one millisecond at most). |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. A depth of more than 128 is taken as 128. |
 | `username` / `password` | `std::optional<std::string>` / `std::optional<Secret>` | no credential | A *Username and Password* credential sent with every request. |
 | `credentials` | `std::vector<Item>` | none | From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
@@ -55,32 +57,23 @@ again and what is not: [connections.md](../connections.md#what-is-sent-again-and
 
 ### A file read into memory
 
-`ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` are bytes, and empty bytes
-are a field not set. So a file that could not be read leaves the client with
-the authorities of the system, or with no certificate, and no error here. Give
-the path (`ca_file`), which fails if it cannot be read, or look at what was
-read before giving it:
-
-```cpp
-std::ifstream file("ca.pem", std::ios::binary);
-opts.ca_pem.assign(std::istreambuf_iterator<char>(file), {});
-if (opts.ca_pem.empty()) {
-    throw std::runtime_error("ca.pem cannot be read, or is empty");
-}
-```
+`ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` are bytes, and those of a
+file that could not be read are none: empty bytes are refused when connecting
+(`ConfigurationError`). Give the path (`ca_file`) for an error that names the
+file.
 
 ### `RetryPolicy`
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | 0: never | How many times more, at most. At 0 the other fields do nothing: the [log](diagnostics.md) warns if one is given. |
+| `attempts` | 0: never | How many times more, at most. At 0 the other fields mean nothing: one that is given is refused when connecting (`InvalidArgumentError`). |
 | `delay` | 0: no wait | The wait before the first. A negative delay is refused. |
-| `backoff` | 0: the default, 2 | By how much the wait is multiplied each time. |
-| `max_delay` | 0: the default, 30 seconds | The longest wait. |
+| `backoff` | 2 | By how much the wait is multiplied each time; 1 waits the same every time. Zero is refused. |
+| `max_delay` | 30 seconds | The longest wait. Zero is no wait. |
 | `also` | none | Operations to repeat besides the ones that only read (`spec::Operation`). |
 
-A `RetryPolicy` with every field 0 means "never try again", which is not the
-default: the default is an empty `retry`.
+`RetryPolicy{}` means "never try again", which is not the default: the default is
+an empty `retry`.
 
 ## Server compatibility
 
@@ -163,13 +156,14 @@ overwrites its secrets with zeros.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `address` | `std::string` | `"127.0.0.1:0"` | Where to listen. Port 0 lets the system choose: `listener.port()` says which. |
-| `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | as in `ClientOptions` | none: one of the three is required | The certificate and private key this end presents. Empty is not set. |
+| `address` | `std::string` | none: required | Where to listen: `"0.0.0.0:5696"`. Port 0 lets the system choose: `listener.port()` says which. |
+| `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | as in `ClientOptions` | none: one of the three is required | The certificate and private key this end presents. |
 | `key_passphrase` | `std::optional<Secret>` | none | The passphrase of an encrypted PEM key. |
-| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::vector<std::uint8_t>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. Empty is not set. |
+| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. |
+| `ca_files` | `std::vector<std::string>` | none | More files of authorities: those of all of them are accepted. It needs `kmipkit_c` 1.5.0. |
 | `insecure_accept_anyone` | `bool` | `false` | Accepts any peer, with or without a certificate. Only for tests. `options.verifies_clients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | The encoding of the messages. |
-| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. |
+| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself. |
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |
 | `accept_timeout` | the same | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. 0 does not wait: it takes a server that has already connected. Negative: for ever. |
 | `handshake_timeout` | the same | `timeout` | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |

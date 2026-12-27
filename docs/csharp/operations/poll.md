@@ -46,7 +46,7 @@ static string CreateLater(Client client)
             PollResponse done = client.Poll(new PollRequest()
                 .WithAsynchronousCorrelationValue(correlation));
             // The answer is that of Create.
-            return CreateResponse.FromPoll(done).UniqueIdentifier!.Text!;
+            return CreateResponse.FromPoll(done, client.Version).UniqueIdentifier!.Text!;
         }
         catch (KmipException still) when (still.Kind == ErrorKind.Pending)
         {
@@ -56,7 +56,7 @@ static string CreateLater(Client client)
 }
 ```
 
-`FromPoll`, which every response has (from 1.4.0 on), reads the answer as
+`FromPoll`, which every response has, reads the answer as
 that of the operation polled. `done.Fields` has the same, as items.
 
 ## Advanced example
@@ -102,11 +102,9 @@ static IReadOnlyList<Item>? Ask(Client client, byte[] correlation)
 
 [Cancel](cancel.md#advanced-example) shows what each result means.
 
-The answer of *Poll* does not say in which version it was written, so it is read
-in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response (`Extensions`). With the version of the connection,
-`CreateResponse.FromPoll(done, client.Version)`, from 1.5.0 on, reads it in
-that version and no other, as an answer given at once.
+The answer of *Poll* does not say in which version it was written, so the program does: that of
+the connection, `client.Version`, or `pool.Version` of an asynchronous pool. The fields of a vendor that came with it
+are in the response (`Extensions`).
 
 <!-- generated: reference -->
 

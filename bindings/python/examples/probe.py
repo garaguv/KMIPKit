@@ -6,7 +6,7 @@ the package brings, is the same as a program.
     KMIP_HTTPS_PORT=9998 python probe.py
 
 The server is the one KMIP_HOST, KMIP_PORT... name, and the same over HTTPS
-at KMIP_HTTPS_PORT (9998 if not set). KMIP_PROBE_VENDOR names the vendor
+at KMIP_HTTPS_PORT (5696 if not set). KMIP_PROBE_VENDOR names the vendor
 tables of the product (cosmian), KMIP_PROBE_READ_ONLY makes it send nothing
 that creates an object. KMIP_PROBE_PRODUCT, KMIP_PROBE_PRODUCT_VERSION and
 KMIP_PROBE_PRODUCT_VENDOR say what a server does not say of itself: without
@@ -52,8 +52,8 @@ def main() -> int:
     # are the probe's own: it uses both, and it tries every setting itself.
     server = options()
     asked = ProbeOptions(
-        connection=dataclasses.replace(server, port=0, profile=None, trace=None),
-        tls_port=server.port,
+        connection=dataclasses.replace(server, port=None, profile=None, trace=None),
+        tls_port=server.port or 5696,
         https_port=int(variable("KMIP_HTTPS_PORT") or 0),
         vendor=variable("KMIP_PROBE_VENDOR"),
         product=variable("KMIP_PROBE_PRODUCT"),

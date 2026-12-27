@@ -44,8 +44,8 @@ auto by_index = kmipkit::Id::at_index(0);
 
 An identifier that is missing cannot be written in a shortcut, and is never
 taken for the placeholder, which is said with `Id::placeholder()`; an empty text
-is sent as it is, and the server says that there is no such object. In a request
-written with its fields, a field that needs an `Id` and has an empty one
+(`Id::of("")`) is sent as it is, and the server says that there is no such object. In
+a request written with its fields, a field that needs an `Id` and has none
 (`Id{}`) is refused before it is sent.
 
 `Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the
@@ -240,9 +240,6 @@ What to know of them
   does not know is its number. A field the structure has no place for, a
   required one that is absent or one repeated where it cannot be is an
   `InvalidArgumentError` that names it, and the item can still be read by tag.
-  One exception: an empty byte string of a `CryptographicParameters` (`p_source`,
-  `context_string`, `input_key_material`, `random`) is one that is absent, read
-  and written. The item has it.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read

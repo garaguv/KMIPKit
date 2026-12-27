@@ -262,7 +262,10 @@ async def _cancelled(s: Session, pool: AsyncPool) -> None:
 
 
 def _each_its_answer(s: Session) -> None:
-    batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
+    client = s.client()
+    if client is None:
+        return
+    batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
     first = batch.add(create_aes_key_request(256))
     none = batch.add(GetRequest(unique_identifier=NO_SUCH))
     last = batch.add(create_aes_key_request(128))

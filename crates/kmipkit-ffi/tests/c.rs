@@ -891,13 +891,8 @@ impl Ground {
     /// Runs the listener of the examples, sends it a *Put* and a *Notify*
     /// as a server would, and gives what it printed.
     fn run_listener(&self) -> String {
-        // A port that is free now; the listener says the one it has.
-        let port = TcpListener::bind("127.0.0.1:0")
-            .and_then(|socket| socket.local_addr())
-            .unwrap()
-            .port();
         let mut listener = Command::new(self.example("listener"))
-            .env("KMIP_LISTEN", format!("127.0.0.1:{port}"))
+            .env("KMIP_LISTEN", "127.0.0.1:0")
             // The certificate of the tests that is for `localhost`.
             .env("KMIP_CERT", self.file("server.pem"))
             .env("KMIP_KEY", self.file("server.key"))
@@ -913,7 +908,13 @@ impl Ground {
             printed.push('\n');
             line
         };
-        assert!(next(&mut printed).starts_with("listening on "));
+        // The system gives it a port, which it says.
+        let first = next(&mut printed);
+        let port = first
+            .strip_prefix("listening on 127.0.0.1:0 (port ")
+            .and_then(|rest| rest.strip_suffix(')'))
+            .and_then(|port| port.parse().ok())
+            .unwrap_or_else(|| panic!("{first}"));
 
         // The server's side: this library's own client, which is what a
         // server that sends requests is for as long as it does.
@@ -1000,10 +1001,7 @@ fn the_abi_works_from_a_c_program() {
 #[test]
 fn envelope_encryption_works_from_c() {
     let ground = Ground::new("c-envelope");
-    {
-        let mut state = ground.server.state.lock().unwrap();
-        (state.authenticates, state.unique_names) = (true, true);
-    }
+    ground.server.state.lock().unwrap().authenticates = true;
     let vectors = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/envelope/vectors");
     let of_vectors = servers::serve_envelope_vectors(&ground.certificates);
     let printed = ground.run_test_program_with(
@@ -1365,6 +1363,7 @@ fn a_secret_of_the_configuration_is_read_from_c() {
         "a password of 13 characters\nwithout the secret, the program would not start\n"
     );
     assert_eq!(ground.stored(), 0);
+    ground.server.state.lock().unwrap().repeats_names = true; // for "two"
     assert_eq!(
         ground.run_test_program("config_secret"),
         "contraseña\n\

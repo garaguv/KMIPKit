@@ -54,7 +54,7 @@ static kmip_status create_later(kmip_client *client, kmip_error **error)
         kmip_poll_response polled = KMIP_POLL_RESPONSE_INIT;
         status = kmip_poll(client, &poll, &polled, &last);
         if (status == KMIP_STATUS_OK) { /* the answer is that of Create */
-            status = kmip_create_from_poll(&polled, &created, &last);
+            status = kmip_create_from_poll(&polled, kmip_client_version(client), &created, &last);
         }
         if (status == KMIP_STATUS_OK) {
             printf("made: %s\n", created.unique_identifier.text);
@@ -123,11 +123,10 @@ static kmip_status wait_for(kmip_client *client, kmip_bytes value, int seconds,
 }
 ```
 
-The answer of *Poll* does not say in which version it was written, so it is read
-in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response. With the version of the connection, `kmip_from_poll_version(polled,
-operation, kmip_client_version(client), response, &error)`, from 1.5.0 on, reads
-it in that version and no other, as an answer given at once.
+The answer of *Poll* does not say in which version it was written, so the program does: that of
+the connection, `kmip_client_version(client)`, or `kmip_async_pool_version(pool)`. The fields of a
+vendor that came with it are in the response. For an operation known only when the program runs,
+`kmip_from_poll(polled, operation, version, response, &error)` takes its number.
 
 <!-- generated: reference -->
 

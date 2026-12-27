@@ -70,7 +70,17 @@ spec:
   secretName: kms-client
 ```
 
-`kubectl get kmipconnections` says whether it connected. The keys of the Secret
+`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a
+*Query* with the credential, every `refreshSeconds` (3600) and when the connection changes.
+
+| Reason | Ready | |
+|---|---|---|
+| `Connected` | True | The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used |
+| `AuthenticationFailed` | False | The server refused the certificate, or the user name, the password or the device of the Secret |
+| `InvalidSpec`, `InvalidSecret`, `SecretNotFound`, `Forbidden` | False | Something is wrong or missing in the namespace. The message says what |
+| `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
+
+The keys of the Secret
 are those cert-manager writes, so a `Certificate` can keep it renewed: each look
 at the KMS reads the Secret again.
 
@@ -78,13 +88,34 @@ at the KMS reads the Secret again.
 |---|---|
 | `tls.crt`, `tls.key` | The certificate of the client and its private key, in PEM, without a passphrase |
 | `ca.crt` | The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself |
+| `ca.crl` | Optional, from 1.5.0 on: the [revocation lists](tls-recipes.md#revoked-certificates) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked |
 | `username`, `password` | Optional, for a server that asks for them |
+| `device-serial-number`, `device-password`, `device-identifier`, `network-identifier`, `machine-identifier`, `media-identifier` | Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it |
+
+A new list is used from the next look on, as a new certificate is. The program passes the lists to the library in
+a file of `/tmp`, which the manifests of 1.5.0 mount in memory: apply them again when you update. With older ones, a
+connection with lists says `NoTemporaryFile`.
 
 The rest of a connection, each with the default of the library
 ([configuration](configuration.md)): `port`, `transport` (`ttlv-tls`,
 `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`,
 and `profile` for a server with habits of its own, as in
-`profile: Cosmian KMS 5.30.0` ([profiles](profiles.md)).
+`profile: Cosmian KMS 5.30.0` ([profiles](profiles.md)). From 1.5.0 on, those of TLS for who has [a list to follow](tls-recipes.md):
+`minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:
+
+| | Default | |
+|---|---|---|
+| `httpsPath` | `/kmip` | The path of the requests over HTTPS |
+| `timeoutSeconds` | 30 | The longest that connecting, a read or a write may take |
+| `connectTimeoutSeconds` | `timeoutSeconds` | The longest that connecting may take |
+| `exchangeTimeoutSeconds` | 120 | The longest that a request and its whole answer may take |
+| `connection` | `persistent` | `per-request` for a server that closes the connection after its answer |
+
+The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider
+gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With
+the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not:
+to be told which request it was, set `exchangeTimeoutSeconds` to less than 100.
+
 `kubectl explain kmipconnection.spec` describes each, as for every resource here.
 
 A connection serves its own namespace and no other. No resource can name one of
@@ -164,6 +195,7 @@ change any annotation: `kubectl annotate kmipobject payments look=1`.
 | `Ambiguous` | False | Several objects have that name. Take the name from the others |
 | `Incomplete`, `TooMany` | False | The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others |
 | `Forbidden`, `SecretNotFound`, `ConnectionNotFound`, `InvalidSecret` | False | Something is missing in the namespace. The message says what |
+| `AuthenticationFailed` | False | The server refused who the client is: see [the connection](#connect) |
 | `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
 
 What the object may do beyond what was declared is in `status.extraUsage`; it is

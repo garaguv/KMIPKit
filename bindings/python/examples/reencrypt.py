@@ -18,8 +18,8 @@ import sys
 
 from _common import create_aes_key, retire, run, unique_name
 
-from kmipkit import Batch, Client, DataSource
-from kmipkit.constants import CryptographicUsageMask, Data
+from kmipkit import Client, CryptographicParameters, DataSource
+from kmipkit.constants import BlockCipherMode, CryptographicUsageMask, Data
 
 
 def new_key(client: Client, what: str) -> str:
@@ -49,7 +49,12 @@ def reencrypt(client: Client, old: str, new: str) -> None:
     # 1. Data encrypted some time ago with the old key: what a program has
     #    stored.
     plaintext = b"the payroll of December"
-    stored = client.encrypt(old, plaintext)
+    gcm = CryptographicParameters(
+        block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
+        random_iv=True,  # the server makes the IV
+    ).to_item()
+    stored = client.encrypt(old, plaintext, cryptographic_parameters=gcm)
     if stored.data is None:
         raise SystemExit("the server encrypted nothing")
 
@@ -59,14 +64,15 @@ def reencrypt(client: Client, old: str, new: str) -> None:
     #    The IV and the tag the server chose (AES-GCM has both) go back with
     #    the ciphertext.
     # [batch]
-    batch = Batch(once=True)
+    batch = client.batch()
     decrypted = batch.decrypt(
         old,
         stored.data,
+        cryptographic_parameters=gcm,
         iv_counter_nonce=stored.iv_counter_nonce,
         authenticated_encryption_tag=stored.authenticated_encryption_tag,
     )
-    encrypted = batch.encrypt(new, DataSource.output_of(Data.DECRYPT))
+    encrypted = batch.encrypt(new, DataSource.output_of(Data.DECRYPT), cryptographic_parameters=gcm)
     # The plaintext stays on the server: the answer to the decrypt has no
     # data.
     batch.ephemeral(decrypted)
@@ -87,6 +93,7 @@ def reencrypt(client: Client, old: str, new: str) -> None:
     opened = client.decrypt(
         new,
         rewrapped.data,
+        cryptographic_parameters=gcm,
         iv_counter_nonce=rewrapped.iv_counter_nonce,
         authenticated_encryption_tag=rewrapped.authenticated_encryption_tag,
     ).data

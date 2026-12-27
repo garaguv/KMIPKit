@@ -271,12 +271,13 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may offer
-KMIP in HTTPS requests too (its port may be another), and in JSON or XML:
+KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as
+over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):
 
 | Option | Default | Meaning |
 |---|---|---|
 | `https` | `False` | Send each message in an HTTPS POST request. |
-| `https_path` | `/kmip` | The path of those requests. Only used when `https` is `True`. |
+| `https_path` | `/kmip` | The path of those requests. It turns `https` on by itself. |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML`. |
 
 <!-- python-example: bindings/python/tests/guide.py#https-json -->

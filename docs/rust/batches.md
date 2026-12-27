@@ -15,7 +15,7 @@ cargo run -p kmipkit --example batch
 ```text
 one message created fake-2 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-2")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-2 is destroyed")
 ```
 
 A KMIP message carries one or more requests, which the server performs in
@@ -45,7 +45,12 @@ results.get(&activated)?;
   last request of the batch that had one. The server keeps it; the client
   never sees the identifier in between.
 - **`add` fails at once** if the request cannot be written in the KMIP
-  version of the connection: nothing was sent.
+  version of the connection: nothing was sent, and the batch keeps the others.
+- **A batch is sent once.** After that, adding to it and sending it again are an
+  `Error::InvalidRequest`: make another. If the error of sending it says that
+  nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request
+  hook that refused, a server that cannot be reached), the batch stays as it was,
+  and can be sent again.
 
 ### Each request has its own outcome
 
@@ -124,13 +129,24 @@ key, or to a new algorithm, without the plaintext ever reaching the
 program:
 
 ```rust
+use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::Data;
 use kmipkit::spec;
 
+let gcm = CryptographicParameters::new()
+    .block_cipher_mode(spec::BlockCipherMode::Gcm)
+    .tag_length(16) // in bytes: GCM needs it
+    .random_iv(true); // the server makes the IV
 // The ciphertext, and the IV and the tag its Encrypt returned.
-let decrypt = client.decrypt(&old_key, ciphertext).iv(iv).tag(tag).into_request();
+let decrypt = client
+    .decrypt(&old_key, ciphertext)
+    .parameters(gcm.clone())
+    .iv(iv)
+    .tag(tag)
+    .into_request();
 let encrypt = client
     .encrypt(&new_key, Data::OutputOf(spec::Data::Decrypt.into()))
+    .parameters(gcm)
     .into_request();
 
 let mut batch = client.batch();

@@ -39,6 +39,7 @@ use std::cell::RefCell;
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Once, PoisonError, RwLock};
 
 use kmipkit::Version;
@@ -747,11 +748,14 @@ impl Drop for kmip_agility_guard {
 /// again on the same thread without the lock taken twice (which could wait
 /// forever behind a change waiting). No listener may change a slot: its own
 /// would wait for itself, and two that change each other's for each other.
-pub(crate) struct Slot<F>(Arc<RwLock<Option<(F, User)>>>);
+pub(crate) struct Slot<F>(Arc<Listened<F>>);
+
+/// The listener, and whether it is emptied for ever, maybe with a call in progress.
+type Listened<F> = (RwLock<Option<(F, User)>>, AtomicBool);
 
 impl<F> Default for Slot<F> {
     fn default() -> Self {
-        Slot(Arc::new(RwLock::new(None)))
+        Slot(Arc::new((RwLock::new(None), AtomicBool::new(false))))
     }
 }
 
@@ -819,7 +823,7 @@ impl<F: Copy> Slot<Option<F>> {
 
     /// The same of a slot nobody else has yet: nothing can be waited for.
     pub(crate) fn fill(&self, listener: Option<F>, user: *mut c_void) {
-        *self.0.write().unwrap_or_else(PoisonError::into_inner) =
+        *self.0.0.write().unwrap_or_else(PoisonError::into_inner) =
             listener.map(|listener| (Some(listener), User(user)));
     }
 
@@ -831,8 +835,15 @@ impl<F: Copy> Slot<Option<F>> {
     /// Takes the listener away once no call is in progress, for a free: it
     /// cannot fail, so from inside another listener it waits all the same.
     pub(crate) fn clear(&self) {
-        if self.calling().is_none() {
-            *self.0.write().unwrap_or_else(PoisonError::into_inner) = None;
+        self.empty(true);
+    }
+
+    /// The same, waiting for no call in progress unless it `waits`: none begins
+    /// after this.
+    pub(crate) fn empty(&self, waits: bool) {
+        self.0.1.store(true, Ordering::SeqCst);
+        if waits && self.calling().is_none() {
+            *self.0.0.write().unwrap_or_else(PoisonError::into_inner) = None;
         }
     }
 
@@ -841,7 +852,11 @@ impl<F: Copy> Slot<Option<F>> {
         let outer = self.calling();
         let lock = outer
             .is_none()
-            .then(|| self.0.read().unwrap_or_else(PoisonError::into_inner));
+            .then(|| self.0.0.read().unwrap_or_else(PoisonError::into_inner));
+        // Looked at with the lock taken: who empties it waits for the lock.
+        if self.0.1.load(Ordering::SeqCst) {
+            return;
+        }
         let held: &Option<(Option<F>, User)> = match (&lock, outer) {
             (Some(lock), _) => lock,
             // SAFETY: what the slot holds, read-locked by the call of its
@@ -1517,7 +1532,7 @@ pub unsafe extern "C" fn kmip_agility_key_request_free(request: *mut kmip_agilit
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::atomic::AtomicU32;
 
     use kmipkit::protocol::message::RequestBatchItem;
     use kmipkit::spec::{CryptographicAlgorithm, ObjectType, Operation};

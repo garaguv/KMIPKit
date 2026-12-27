@@ -8,6 +8,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import java.lang.foreign.MemorySegment;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Where servers connect to, for a {@link Listener}
@@ -24,6 +25,7 @@ public final class ListenerOptions {
     private static final long PKCS12 = offset("pkcs12");
     private static final long PKCS12_PASSWORD = offset("pkcs12_password");
     private static final long CA_FILE = offset("ca_file");
+    private static final long CA_FILES = offset("ca_files");
     private static final long CA_PEM = offset("ca_pem");
     private static final long INSECURE = offset("insecure_accept_anyone");
     private static final long ENCODING = offset("encoding");
@@ -55,6 +57,7 @@ public final class ListenerOptions {
     private String pkcs12Password;
     private String keyPassphrase;
     private Path caFile;
+    private List<Path> caFiles = List.of();
     private byte[] caPem;
     private boolean insecureAcceptAnyone;
     private Encoding encoding;
@@ -162,6 +165,18 @@ public final class ListenerOptions {
      */
     public ListenerOptions caFile(Path path) {
         this.caFile = path;
+        return this;
+    }
+
+    /**
+     * More files like {@link #caFile}: those of all of them are accepted. It
+     * needs {@code kmipkit_c} 1.5.0.
+     *
+     * @param files the files
+     * @return these options
+     */
+    public ListenerOptions caFiles(Path... files) {
+        this.caFiles = List.of(files);
         return this;
     }
 
@@ -415,6 +430,7 @@ public final class ListenerOptions {
         o.set(ADDRESS, PKCS12_PASSWORD, marshal.cText(pkcs12Password, "ListenerOptions.pkcs12Password"));
         o.set(ADDRESS, KEY_PASSPHRASE, marshal.cText(keyPassphrase, "ListenerOptions.keyPassphrase"));
         o.set(ADDRESS, CA_FILE, marshal.cText(path(caFile), "ListenerOptions.caFile"));
+        marshal.texts(o, CA_FILES, caFiles.stream().map(Path::toString).toList(), "ListenerOptions.caFiles");
         marshal.bytes(o, CA_PEM, caPem);
         o.set(JAVA_BOOLEAN, INSECURE, insecureAcceptAnyone);
         o.set(JAVA_INT, ENCODING, encoding == null ? 0 : encoding.number());
@@ -457,6 +473,7 @@ public final class ListenerOptions {
             "pkcs12", pkcs12 == null ? null : "<set>",
             "keyPassphrase", keyPassphrase == null ? null : "<set>",
             "caFile", caFile,
+            "caFiles", caFiles.isEmpty() ? null : caFiles,
             "caPem", caPem,
             "insecureAcceptAnyone", insecureAcceptAnyone ? true : null,
             "encoding", encoding,

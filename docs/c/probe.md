@@ -69,7 +69,7 @@ results: `kmip_probe_result_exit` says how it ended and
 | Field | What it is | If not set |
 |---|---|---|
 | `connection` | A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username` and `password` or one item in `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name. | Required. |
-| `tls_port`, `https_port` | The ports of KMIP over TLS and over HTTPS. | 5696, 9998 |
+| `tls_port`, `https_port` | The ports of KMIP over TLS and over HTTPS. | 5696 both |
 | `transports` | Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it. | The four. |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `"cosmian"`. | None, and `extension_names` is not measured. |
 | `product`, `product_version`, `product_vendor` | What the profile says the product is, its version and who makes it. | What the server says. [If it does not say it](../probe.md#what-the-server-says-it-is), the run measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`. |

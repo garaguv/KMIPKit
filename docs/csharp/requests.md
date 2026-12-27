@@ -64,6 +64,8 @@ read-only properties, value equality (`IEquatable<T>`), and non-mutating
 ```csharp
 Item parameters = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
+    .WithTagLength(16) // in bytes: GCM needs it
+    .WithRandomIv(true) // the server makes the IV
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .ToItem();
 

@@ -19,7 +19,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 import kmipkit
-from kmipkit import AsyncPool, Batch, Client, Envelope, Event, Pool, _ffi, aio
+from kmipkit import AsyncPool, Client, Envelope, Event, Pool, _ffi, aio
 from kmipkit.client import _trace_function
 from kmipkit.constants import EventKind, Status, Version
 from kmipkit.operations import QueryRequest
@@ -190,7 +190,7 @@ def test_the_span_of_a_call_of_a_client_is_under_that_of_the_program(servers: Se
         spans.clear()
         with tracers.get_tracer("program").start_as_current_span("task") as task:
             client.query()
-            batch = Batch()
+            batch = client.batch()
             batch.add(QueryRequest())
             client.send_batch(batch)
             with Envelope(key) as envelope:
@@ -205,7 +205,7 @@ def test_the_span_of_a_request_of_an_async_pool_is_under_where_it_was_made(
 
     async def work(pool: AsyncPool, name: str) -> int:
         with tracers.get_tracer("program").start_as_current_span(name) as task:
-            batch = Batch()
+            batch = pool.batch()
             batch.add(QueryRequest())
             # In flight at once, those of the other task too.
             await asyncio.gather(

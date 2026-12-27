@@ -27,10 +27,20 @@ std::string new_key(Client& client) {
     return key;
 }
 
+/// AES in GCM mode, which needs the length of its tag, in bytes, with an IV the server makes.
+Item gcm() {
+    CryptographicParameters parameters{};
+    parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+    parameters.tag_length = 16;
+    parameters.random_iv = true;
+    return parameters.to_item();
+}
+
 /// What decrypting needs is kept together: the ciphertext, its IV and its tag.
 DecryptRequest decrypt_request(const std::string& key, const EncryptResponse& stored) {
     return {
         .unique_identifier = Id::of(key),
+        .cryptographic_parameters = gcm(),
         .data = OperationData::of(stored.data.value()),
         .iv_counter_nonce = stored.iv_counter_nonce,
         .authenticated_encryption_tag = stored.authenticated_encryption_tag,
@@ -40,7 +50,8 @@ DecryptRequest decrypt_request(const std::string& key, const EncryptResponse& st
 void reencrypt(Client& client, const std::string& old_key, const std::string& fresh_key) {
     // 1. Data encrypted some time ago with the old key: what a program has stored.
     const Secret plaintext("the payroll of December");
-    const EncryptResponse stored = client.encrypt(old_key, plaintext.span()).send();
+    const EncryptResponse stored =
+        client.encrypt(old_key, plaintext.span()).cryptographic_parameters(gcm()).send();
 
     // 2. One message: decrypt with the old key, and encrypt with the new one what that decrypt
     //    produced. The IV and the tag the server chose (AES-GCM has both) go back with the
@@ -49,6 +60,7 @@ void reencrypt(Client& client, const std::string& old_key, const std::string& fr
     const auto decrypted = batch.add(decrypt_request(old_key, stored));
     const auto encrypted = batch.add(EncryptRequest{
         .unique_identifier = Id::of(fresh_key),
+        .cryptographic_parameters = gcm(),
         .data = OperationData::output_of(spec::Data::Decrypt),
     });
     // The plaintext stays on the server: the answer to the decrypt has no data.
@@ -75,7 +87,7 @@ int main() {
     const std::string old_key = new_key(client);
     const std::string fresh_key = new_key(client);
     reencrypt(client, old_key, fresh_key);
-    client.retire(old_key);
-    client.retire(fresh_key);
+    client.retire(old_key, examples::revocation_reason());
+    client.retire(fresh_key, examples::revocation_reason());
     return 0;
 }

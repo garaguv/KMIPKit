@@ -470,7 +470,6 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_async_reply_fail_unsent
 #endif
 #pragma weak kmip_from_poll
-#pragma weak kmip_from_poll_version
 #pragma weak kmip_type_to_item
 #pragma weak kmip_type_from_item
 #pragma weak kmip_type_free
@@ -1224,23 +1223,15 @@ void kmipkit_go_rewrap_report_free(kmip_rewrap_report *report)
     KMIPKIT_GO_C(kmip_rewrap_report_free)(report);
 }
 
-int kmipkit_go_from_poll_present(void)
-{
-    return KMIPKIT_GO_C(kmip_from_poll) != NULL;
-}
-
 int kmipkit_go_from_poll_version_present(void)
 {
-    return KMIPKIT_GO_C(kmip_from_poll_version) != NULL;
+    return KMIPKIT_GO_C(kmip_from_poll) != NULL;
 }
 
 kmip_status kmipkit_go_from_poll(const void *polled, uint32_t operation, uint32_t version,
                                  void *response, kmip_error **error)
 {
-    if (version == 0) {
-        return KMIPKIT_GO_C(kmip_from_poll)(polled, operation, response, error);
-    }
-    return KMIPKIT_GO_C(kmip_from_poll_version)(polled, operation, version, response, error);
+    return KMIPKIT_GO_C(kmip_from_poll)(polled, operation, version, response, error);
 }
 
 int kmipkit_go_types_present(void)

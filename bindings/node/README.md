@@ -15,7 +15,13 @@ file at run time. It is the native library of KMIPKit (Rust, with a C
 interface) reached through Node-API; the package has no other dependency.
 
 ```ts
-import { Client, CryptographicUsageMask, Profile } from 'kmipkit';
+import {
+  BlockCipherMode,
+  Client,
+  cryptographicParameters,
+  CryptographicUsageMask,
+  Profile,
+} from 'kmipkit';
 
 const client = await Client.connect({
   host: 'kms.example.com',
@@ -35,7 +41,14 @@ try {
     usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
   await client.activate(uniqueIdentifier);
-  const encrypted = await client.encrypt(uniqueIdentifier, Buffer.from('the data'));
+  const gcm = cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
+  });
+  const encrypted = await client.encrypt(uniqueIdentifier, Buffer.from('the data'), {
+    cryptographicParameters: gcm,
+  });
   console.log(encrypted.data);
 } finally {
   await client.close();

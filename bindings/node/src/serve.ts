@@ -30,7 +30,7 @@ import { Life, Owned, reasonOf, tell, Turns } from './life.ts';
 import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, library, off, readSized, Struct, writeBytes } from './native.ts';
 import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
-import { scalarsToC } from './options.ts';
+import { scalarsToC, textsToC } from './options.ts';
 import { messageExtension, type MessageExtension } from './types.ts';
 import { bytes, callable, fields, kindOf, long, number, present } from './values.ts';
 
@@ -326,7 +326,9 @@ export interface ListenerOptions {
   keyPassphrase?: string | null | undefined;
   /** A file with the CAs whose servers are accepted, in PEM. */
   caFile?: string | null | undefined;
-  /** The same, in memory. */
+  /** More files like it: those of all of them are accepted. It needs kmipkit_c 1.5.0. */
+  caFiles?: readonly string[] | null | undefined;
+  /** The same as `caFile`, in memory. */
   caPem?: Uint8Array | null | undefined;
   /** Accept whoever connects, with or without a certificate. For tests. */
   insecureAcceptAnyone?: boolean | undefined;
@@ -334,10 +336,10 @@ export interface ListenerOptions {
   encoding?: Encoding | undefined;
   /** Expect the messages in HTTPS POST requests. */
   https?: boolean | undefined;
-  /** The path of those requests. Not given: `/kmip`. Only used when `https` is true. */
+  /** The path of those requests. Not given: `/kmip`. It turns `https` on by itself. */
   httpsPath?: string | null | undefined;
-  /** How long to wait for a server to speak, in milliseconds, and for its whole TLS handshake. 0: the
-   * default, 30 seconds; negative: for ever. */
+  /** How long to wait for a server to speak, in milliseconds, and for its whole TLS handshake. Not
+   * given: 30 seconds; negative: for ever. 0 is refused, as in the two below. */
   timeoutMs?: number | bigint | undefined;
   /** How long `Listener.accept` waits for a server to connect, in milliseconds, before it fails with
    * a `TimeoutFailure` (no other failure of `accept` is one); the listener is still usable: a loop
@@ -346,14 +348,14 @@ export interface ListenerOptions {
    * either way. */
   acceptTimeoutMs?: number | bigint | undefined;
   /** How long the whole TLS handshake with a server that connected may take, in milliseconds, however
-   * its reads and writes are spread: past it, the handshake fails and the connection is closed. 0: the
-   * default, `timeoutMs`; negative: no bound beyond `timeoutMs` for each read and write. */
+   * its reads and writes are spread: past it, the handshake fails and the connection is closed. Not
+   * given: `timeoutMs`; negative: no bound beyond `timeoutMs` for each read and write. */
   handshakeTimeoutMs?: number | bigint | undefined;
   /** How long a whole message may take on a connection, from its first byte to its last, in
    * milliseconds, however its bytes are spread: what is received, and the answer sent. Past it,
    * `AcceptedConnection.serve` fails with a `TimeoutFailure` and the connection is closed. The wait for the
-   * next message is not in it: that is `timeoutMs`, which is also the longest between two bytes. 0:
-   * the default, 120 seconds, or `timeoutMs` if that is longer or for ever; negative: no bound beyond
+   * next message is not in it: that is `timeoutMs`, which is also the longest between two bytes. Not
+   * given: 120 seconds, or `timeoutMs` if that is longer or for ever; negative: no bound beyond
    * `timeoutMs` for each read and write. It needs kmipkit_c 1.2.0: with an older one, which would
    * ignore it, `Listener.bind` is a `LibraryError`. */
   messageTimeoutMs?: number | bigint | undefined;
@@ -403,10 +405,10 @@ const LISTENER = {
   flags: ['insecureAcceptAnyone', 'https', 'handOverUnreadable'],
   numbers: {
     encoding: 'uint32_t',
-    timeoutMs: 'int64_t',
+    timeoutMs: 'limit',
     acceptTimeoutMs: 'int64_t',
-    handshakeTimeoutMs: 'int64_t',
-    messageTimeoutMs: 'int64_t',
+    handshakeTimeoutMs: 'limit',
+    messageTimeoutMs: 'limit',
     minimumTlsVersion: 'uint32_t',
     maxMessageSize: 'size_t',
     maxDepth: 'size_t',
@@ -417,6 +419,7 @@ const LISTENER_FIELDS: ReadonlySet<string> = new Set([
   ...LISTENER.bytes,
   ...LISTENER.flags,
   ...Object.keys(LISTENER.numbers),
+  'caFiles',
   'naming',
 ]);
 
@@ -424,6 +427,9 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
   const given = fields(options, LISTENER_FIELDS, 'ListenerOptions');
   const c = keep.struct(ffi.kmip_listener_options);
   scalarsToC(loose(c), given, LISTENER, keep, 'ListenerOptions');
+  if (present(given.caFiles)) {
+    textsToC(c.get('ca_files'), given.caFiles, 'ListenerOptions.caFiles', keep);
+  }
   if (given.acceptTimeoutMs === 0 || given.acceptTimeoutMs === 0n) {
     // An older library would wait for ever.
     needs('1.5.0', 'an acceptTimeoutMs of 0');
@@ -438,7 +444,7 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
     'cipherSuites',
   ] as const) {
     const value = given[name];
-    if (present(value) && value !== 0 && value !== 0n) needs('1.2.0', `ListenerOptions.${name}`);
+    if (present(value) && value !== 0) needs('1.2.0', `ListenerOptions.${name}`);
   }
   if (present(given.naming)) c.set('naming', namingToC(given.naming, keep));
   return c.address;
@@ -577,10 +583,12 @@ export function verifiesClients(options: ListenerOptions): boolean {
 export class Listener {
   readonly #life: Life;
   readonly #port: number;
+  readonly #address: string | null;
 
   /** @internal */
   constructor(handle: Pointer) {
     this.#port = lib().kmip_listener_port(handle);
+    this.#address = library().has('1.4.0') ? takeText(lib().kmip_listener_address(handle)) : null;
     this.#life = new Life(this, handle, (freed) => off().kmip_listener_free(freed), 'listener');
   }
 
@@ -594,15 +602,15 @@ export class Listener {
     });
   }
 
-  /** The port it listens at (useful when the address asked for port 0). */
+  /** The port it listens at (useful when the address asked for port 0). Also after it is closed. */
   get port(): number {
     return this.#port;
   }
 
   /** The whole address it listens at (`'127.0.0.1:5697'`), with the port the system chose if the
-   * options asked for port 0; null if it cannot be known. It needs kmipkit_c 1.4.0. */
+   * options asked for port 0; null with a kmipkit_c older than 1.4.0. Also after it is closed. */
   get address(): string | null {
-    return takeText(lib().kmip_listener_address(this.#life.handle));
+    return this.#address;
   }
 
   /** Waits for a server to connect and does the TLS handshake with it. */

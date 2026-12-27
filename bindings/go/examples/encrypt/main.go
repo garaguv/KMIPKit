@@ -17,7 +17,10 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
-var randomIV = true // the server makes the IV
+var (
+	tagLength int32 = 16   // in bytes: GCM needs it
+	randomIV        = true // the server makes the IV
+)
 
 // gcm is how to encrypt: AES in GCM mode, which also authenticates the data.
 // CryptographicParameters has a field for each of the structure's; Item
@@ -25,6 +28,7 @@ var randomIV = true // the server makes the IV
 var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	TagLength:              &tagLength,
 	RandomIV:               &randomIV,
 }.Item())
 

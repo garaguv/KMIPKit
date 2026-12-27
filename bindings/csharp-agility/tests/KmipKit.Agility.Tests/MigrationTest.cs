@@ -15,6 +15,9 @@ public sealed class MigrationTest
     private static readonly byte[] Order = "order 1: 3 pens, and more than sixteen bytes"u8.ToArray();
     private static readonly byte[] Shelf = "shelf 7"u8.ToArray();
 
+    internal static Item Gcm() => new CryptographicParameters()
+        .WithBlockCipherMode(BlockCipherMode.Gcm).WithTagLength(16).WithRandomIv(true).ToItem();
+
     private static Policy Of(int length, string signature) => Policy.FromYaml($$"""
         format: 1
         name: payments
@@ -40,10 +43,10 @@ public sealed class MigrationTest
     internal static Connected On(int? port = null) => new(port ?? TestServer.Get().Pairs, Of(256, "Ed25519"));
 
     /// <summary>A key made before the policy changed, which it does then.</summary>
-    internal static string Old(Connected on, string recipe, string name)
+    internal static Id Old(Connected on, string recipe, string name)
     {
         on.Put(Of(128, "ECDSA"));
-        string id = on.Make(recipe, name);
+        Id id = on.Make(recipe, name);
         on.Put(Of(256, "Ed25519"));
         return id;
     }
@@ -51,13 +54,14 @@ public sealed class MigrationTest
     /// <summary>What the key of before encrypted, with the key migrated since.</summary>
     internal static Encrypted Kept(Connected on, string name)
     {
-        string old = Old(on, "dek", name);
+        Id old = Old(on, "dek", name);
         Encrypted kept = Encrypted.Of(on.Client.Send(new EncryptRequest
         {
             UniqueIdentifier = old,
+            CryptographicParameters = Gcm(),
             Data = Order,
             AuthenticatedEncryptionAdditionalData = Shelf,
-        }), Shelf);
+        }), Shelf, Gcm());
         Fails(AgilityStatus.NotAsRecipe, () => on.Guard.Reencrypt(on.Client, "dek", name, kept));
         Assert.NotNull(on.Guard.Migrate(on.Client, "dek", name));
         on.Sent.Clear();
@@ -68,6 +72,7 @@ public sealed class MigrationTest
     internal static void Reads(Connected on, Encrypted data) => Assert.Equal(Order, on.Client.Send(new DecryptRequest
     {
         UniqueIdentifier = data.UniqueIdentifier,
+        CryptographicParameters = data.CryptographicParameters,
         Data = data.Data,
         IvCounterNonce = data.IvCounterNonce,
         AuthenticatedEncryptionTag = data.AuthenticatedEncryptionTag,
@@ -81,7 +86,7 @@ public sealed class MigrationTest
     {
         using Connected on = On();
         string name = "csharp-migrated-" + recipe;
-        string old = Old(on, recipe, name);
+        Id old = Old(on, recipe, name);
         Rotated migrated = on.Guard.Migrate(on.Client, recipe, name)!;
         Assert.Empty(migrated.Problems);
         Assert.Equal(old, migrated.Replaced.UniqueIdentifier);
@@ -110,7 +115,7 @@ public sealed class MigrationTest
         for (int number = 0; number < 200 && !ended; number++)
         {
             string name = $"csharp-{recipe}-{number}";
-            string old = Old(on, recipe, name);
+            Id old = Old(on, recipe, name);
             int from = number;
             // Refused by the hook, or with what is not of the client.
             var error = new InvalidCastException("the program stopped");
@@ -140,7 +145,7 @@ public sealed class MigrationTest
                 on.Before = null;
             }
             Assert.Contains(makes, on.Sent);
-            string id = migrated.Created.UniqueIdentifier;
+            Id id = migrated.Created.UniqueIdentifier;
             ended = migrated.Problems.Count == 0;
             if (ended)
             {
@@ -166,7 +171,7 @@ public sealed class MigrationTest
                 Assert.Equal(old, why.Unfinished!.Named);
                 Assert.Equal([old], why.Unfinished.Replaced);
                 Assert.Equal([id], why.Unfinished.Waiting);
-                Assert.Contains(old, why.Message);
+                Assert.Contains(old.Text!, why.Message);
                 Assert.Null(why.Checks);
                 unfinished++;
             }
@@ -179,7 +184,7 @@ public sealed class MigrationTest
     {
         using Connected on = On();
         Encrypted kept = Kept(on, "csharp-inside");
-        Item gcm = new CryptographicParameters().WithBlockCipherMode(BlockCipherMode.Gcm).ToItem();
+        Item gcm = Gcm();
         Encrypted moved = on.Guard.Reencrypt(
             on.Client, "dek", "csharp-inside", kept, new ReencryptOptions { CryptographicParameters = gcm })!;
         // Two requests, and four, in one message, which the hook saw once.
@@ -197,7 +202,11 @@ public sealed class MigrationTest
         foreach (bool through in new[] { false, true })
         {
             Assert.ThrowsAny<KmipException>(() => on.Guard.Reencrypt(
-                on.Client, "dek", "csharp-inside", wrong, new ReencryptOptions { ThroughTheClient = through }));
+                on.Client,
+                "dek",
+                "csharp-inside",
+                wrong,
+                new ReencryptOptions { CryptographicParameters = gcm, ThroughTheClient = through }));
         }
     }
 
@@ -206,9 +215,11 @@ public sealed class MigrationTest
     {
         using Connected on = On(TestServer.Get().Forgets);
         Encrypted kept = Kept(on, "csharp-through");
-        Fails(AgilityStatus.PlaintextNeeded, () => on.Guard.Reencrypt(on.Client, "dek", "csharp-through", kept));
+        var options = new ReencryptOptions { CryptographicParameters = Gcm() };
+        Fails(AgilityStatus.PlaintextNeeded, () => on.Guard.Reencrypt(
+            on.Client, "dek", "csharp-through", kept, options));
         Reads(on, on.Guard.Reencrypt(
-            on.Client, "dek", "csharp-through", kept, new ReencryptOptions { ThroughTheClient = true })!);
+            on.Client, "dek", "csharp-through", kept, options with { ThroughTheClient = true })!);
     }
 
     [Theory]
@@ -232,7 +243,7 @@ public sealed class MigrationTest
         SignatureState[] good = [SignatureState.Valid, SignatureState.Valid];
         SignatureState[] half = [SignatureState.Valid, SignatureState.Invalid];
         using Connected on = On();
-        string privateKey = on.Make("signing", "csharp-one");
+        Id privateKey = on.Make("signing", "csharp-one");
         on.Make("classic", "csharp-two");
         Item sha256 = new CryptographicParameters().WithHashingAlgorithm(HashingAlgorithm.Sha256).ToItem();
         var one = new SignWith("signing", "csharp-one");
@@ -319,7 +330,11 @@ public sealed class MigrationTest
             Steps.Reencrypt,
             "dek",
             "csharp-error",
-            (arena, task) => task->Encrypted = kept.Write(arena))));
+            (arena, task) =>
+            {
+                task->Encrypted = kept.Write(arena);
+                task->CryptographicParameters = Steps.Parameters(arena, Gcm());
+            })));
         Assert.Equal(1, asked);
 
         Old(on, "dek", "csharp-closed");

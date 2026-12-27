@@ -71,6 +71,24 @@ func batchCreate(bits int32, name string, usage kmipkit.CryptographicUsageMask) 
 	return &kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey, Attributes: attributes}
 }
 
+// newBatch is a batch for the connection, or nil if there is none.
+func (s *session) newBatch() *kmipkit.Batch {
+	client := s.connection()
+	if client == nil {
+		return nil
+	}
+	return client.NewBatch()
+}
+
+// addTo adds a request. One the library cannot write is the failure of the check.
+func (s *session) addTo(batch *kmipkit.Batch, request kmipkit.Request, response kmipkit.Response) kmipkit.Receipt {
+	receipt, err := batch.Add(request, response)
+	if err != nil {
+		s.failStep("Batch", err)
+	}
+	return receipt
+}
+
 // sendBatch sends the batch. step names the exchange if it fails.
 func (s *session) sendBatch(step string, batch *kmipkit.Batch) (*kmipkit.BatchResults, bool) {
 	client := s.connection()
@@ -107,13 +125,16 @@ func (s *session) objectExists(id string) bool {
 func batchSeveralOperations(s *session) bool {
 	firstName := s.newName()
 	secondName := s.newName()
-	batch := kmipkit.NewBatch()
+	batch := s.newBatch()
+	if batch == nil {
+		return false
+	}
 	first := &kmipkit.CreateResponse{}
 	second := &kmipkit.CreateResponse{}
 	queried := &kmipkit.QueryResponse{}
-	firstReceipt := batch.Add(batchCreate(256, firstName, cipherUsage), first)
-	secondReceipt := batch.Add(batchCreate(128, secondName, cipherUsage), second)
-	queryReceipt := batch.Add(&kmipkit.QueryRequest{
+	firstReceipt := s.addTo(batch, batchCreate(256, firstName, cipherUsage), first)
+	secondReceipt := s.addTo(batch, batchCreate(128, secondName, cipherUsage), second)
+	queryReceipt := s.addTo(batch, &kmipkit.QueryRequest{
 		QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations},
 	}, queried)
 	results, ok := s.sendBatch("Batch", batch)
@@ -179,7 +200,10 @@ func batchIDPlaceholder(omitted bool) checkBody {
 			return false
 		}
 		name := s.newName()
-		batch := kmipkit.NewBatch()
+		batch := s.newBatch()
+		if batch == nil {
+			return false
+		}
 		placeholder := kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)
 		if omitted {
 			placeholder = kmipkit.ID{}
@@ -187,9 +211,9 @@ func batchIDPlaceholder(omitted bool) checkBody {
 		created := &kmipkit.CreateResponse{}
 		activated := &kmipkit.ActivateResponse{}
 		key := &kmipkit.GetResponse{}
-		createdReceipt := batch.Add(batchCreate(256, name, cipherUsage), created)
-		activatedReceipt := batch.Add(&kmipkit.ActivateRequest{UniqueIdentifier: placeholder}, activated)
-		gotReceipt := batch.Add(&kmipkit.GetRequest{UniqueIdentifier: placeholder}, key)
+		createdReceipt := s.addTo(batch, batchCreate(256, name, cipherUsage), created)
+		activatedReceipt := s.addTo(batch, &kmipkit.ActivateRequest{UniqueIdentifier: placeholder}, activated)
+		gotReceipt := s.addTo(batch, &kmipkit.GetRequest{UniqueIdentifier: placeholder}, key)
 		results, ok := s.sendBatch("Batch", batch)
 		if !ok {
 			return false
@@ -233,13 +257,16 @@ type batchWithAFailure struct {
 func (s *session) sendBatchWithAFailure(option kmipkit.BatchErrorContinuationOption) (batchWithAFailure, bool) {
 	firstName := s.newName()
 	secondName := s.newName()
-	batch := kmipkit.NewBatch()
+	batch := s.newBatch()
+	if batch == nil {
+		return batchWithAFailure{}, false
+	}
 	batch.ErrorContinuation = option
 	out := batchWithAFailure{lastName: secondName, firstCreated: &kmipkit.CreateResponse{}, lastCreated: &kmipkit.CreateResponse{}}
-	firstReceipt := batch.Add(batchCreate(256, firstName, 0), out.firstCreated)
-	missingReceipt := batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(noSuchObject)},
+	firstReceipt := s.addTo(batch, batchCreate(256, firstName, 0), out.firstCreated)
+	missingReceipt := s.addTo(batch, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(noSuchObject)},
 		&kmipkit.GetResponse{})
-	lastReceipt := batch.Add(batchCreate(256, secondName, 0), out.lastCreated)
+	lastReceipt := s.addTo(batch, batchCreate(256, secondName, 0), out.lastCreated)
 	results, ok := s.sendBatch("Batch", batch)
 	if !ok {
 		return out, false
@@ -326,11 +353,14 @@ func batchContinue(s *session) bool {
 
 func batchUndo(s *session) bool {
 	name := s.newName()
-	batch := kmipkit.NewBatch()
+	batch := s.newBatch()
+	if batch == nil {
+		return false
+	}
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionUndo
 	created := &kmipkit.CreateResponse{}
-	createdReceipt := batch.Add(batchCreate(256, name, 0), created)
-	missingReceipt := batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(noSuchObject)},
+	createdReceipt := s.addTo(batch, batchCreate(256, name, 0), created)
+	missingReceipt := s.addTo(batch, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(noSuchObject)},
 		&kmipkit.GetResponse{})
 	results, ok := s.sendBatch("Batch", batch)
 	if !ok {

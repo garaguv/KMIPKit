@@ -307,6 +307,8 @@ internal unsafe struct KmipOptions
     public nint HeaderFields;
     public nint SignatureAlgorithms;
     public nint CrlFile;
+    public uint Version;
+    public KmipTextList CaFiles;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -466,6 +468,7 @@ internal unsafe struct KmipListenerOptions
     public nint CipherSuites;
     public uint MinimumTlsVersion;
     public long MessageTimeoutMs;
+    public KmipTextList CaFiles;
     public byte HandOverUnreadable;
 }
 

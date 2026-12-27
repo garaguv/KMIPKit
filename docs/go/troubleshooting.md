@@ -443,8 +443,8 @@ A server that speaks none of the versions the client may use fails
 `Connect` with the kind `NO_COMMON_VERSION`: it is a KMIP 1.x server, which
 this library does not speak, or the client was limited with `Versions` to
 versions the server lacks. A server that does not answer *Discover
-Versions* is given one version, which asks nothing:
-`Versions: []kmipkit.Version{kmipkit.Version21}`
+Versions* is given the version, and is not asked:
+`Version: kmipkit.Version21`
 ([connecting](connecting.md#the-kmip-version)).
 
 ## The server refuses
@@ -531,7 +531,7 @@ A JSON answer with a tag KMIP does not have reads:
 <!-- go-error: not-kmip -->
 ```text
 error: KMIPKit: the server's answer is not KMIP in JSON: unknown tag "NoSuchTag"; tags this library does not know must be written in hexadecimal
-hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`Options.Profile`) reads its names and sets the rest it needs: `FindProfile("Cosmian KMS", "5.30.0")`, `FindProfile("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`Options.Versions`), or not offer this encoding (`Options.Encoding`). To see what it answers, `Options.KeepUnreadAnswer` or `CallOptions.KeepUnreadAnswer` keeps the start of the answer in the error (`Error.UnreadAnswer`): only while diagnosing, since it can hold secrets. Or `Client.SendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.DetectProfile` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
+hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`Options.Profile`) reads its names and sets the rest it needs: `FindProfile("Cosmian KMS", "5.30.0")`, `FindProfile("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`Options.Version`), or not offer this encoding (`Options.Encoding`). To see what it answers, `Options.KeepUnreadAnswer` or `CallOptions.KeepUnreadAnswer` keeps the start of the answer in the error (`Error.UnreadAnswer`): only while diagnosing, since it can hold secrets. Or `Client.SendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.DetectProfile` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
 ```
 
 If it is the server that does not follow KMIP, tell its vendor; if it is

@@ -123,8 +123,9 @@ the request, named as the specification names them.
 
 | Rust | On | Python |
 |---|---|---|
-| `.name(text)` | `create*`, `create_key_pair`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*); for a key pair, in the common attributes, so both keys get the same, and in KMIP a name is of one object only. `name=None` is no name, as if it was not given: `locate(name=None)` finds every object |
+| `.name(text)` | `create*`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*). `name=None` is no name, as if it was not given: `locate(name=None)` finds every object |
 | `.usage(mask)` | `create*`, `register` | `usage=CryptographicUsageMask.ENCRYPT \| CryptographicUsageMask.DECRYPT` |
+| `.name(private, public)` | `create_key_pair` | `name=("signing", "verifying")`; one name for both is a `TypeError`: in KMIP a name is of one object only |
 | `.usage(private, public)` | `create_key_pair` | `usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)` |
 | `.attribute(attribute)` | `create*`, `register`, `locate`, `re_key`, `certify` | `attributes=Attributes(item)`, or built with its `add_*` methods |
 | `.attribute(attribute)` | `create_key_pair` | `common_attributes=Attributes(...)` |
@@ -160,7 +161,11 @@ refinements of the calls that are Rust only) is an attribute of
 from kmipkit import CryptographicParameters
 from kmipkit.constants import BlockCipherMode
 
-gcm = CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+gcm = CryptographicParameters(
+    block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
+    random_iv=True,  # the server makes the IV
+).to_item()
 # Rust: client.encrypt(&key, data).parameters(gcm).additional_data(b"customer 42")
 encrypted = client.encrypt(
     key, data, cryptographic_parameters=gcm, authenticated_encryption_additional_data=b"customer 42"
@@ -197,8 +202,8 @@ What is particular to Python:
 - **`create_key_pair(algorithm, length)`** takes both, as Rust does; they
   start the `common_attributes`. A *Create Key Pair* without them (the
   algorithm in a template, a vendor's attributes) is the request form,
-  `client.send(CreateKeyPairRequest(common_attributes=...))`. `usage=` is a
-  pair, private then public: a single mask is a `TypeError`.
+  `client.send(CreateKeyPairRequest(common_attributes=...))`. `name=` and
+  `usage=` are pairs, private then public: a single one is a `TypeError`.
 - **`register(object)`** reads the *Object Type* from the object
   (`SymmetricKey(...).to_item()` is a *Symmetric Key*). `object_type=`
   given says it instead, for an item that is not a managed object the
@@ -217,10 +222,10 @@ A batch has the same methods: each adds the request it builds and gives
 the receipt its result is read with ([batches](batches.md)).
 
 ```python
-from kmipkit import Batch, Id
+from kmipkit import Id
 from kmipkit.constants import CryptographicUsageMask
 
-batch = Batch(once=True)
+batch = client.batch()
 created = batch.create_aes_key(256, name="backups", usage=CryptographicUsageMask.ENCRYPT)
 activated = batch.activate(Id.placeholder())   # the key the request before made
 results = client.send_batch(batch)
@@ -244,7 +249,7 @@ async def rotate(name: str) -> str:
 Rust's `.asynchronous(indicator)` is a field of `Call`, which every method
 of the client and of the asynchronous pool takes as `call=`; an answer left
 pending raises `Pending` ([batches](batches.md#asynchronous-operations)).
-A batch says it for all its requests (`Batch(asynchronous=...)`).
+A batch says it for all its requests (`Batch(client, asynchronous=...)`).
 
 ```python
 from kmipkit import Call, Pending
@@ -299,7 +304,7 @@ response = client.send(request)    # an EncryptResponse
 | `call.validate()`, `call.preview()` | `client.validate_request(request)`, `client.preview_request(request)`; on the asynchronous pool, `await pool.validate_request(request)` |
 
 A batch keeps the same request in the receipt its method gives:
-`Batch().create_aes_key(256).request`.
+`client.batch().create_aes_key(256).request`.
 
 ## A field no shortcut has
 

@@ -14,10 +14,10 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::{Duration, Instant};
 
 use common::certificates::certified;
-use common::register::register;
 use common::{Kms, certificates, fake};
 use kmipkit::spec::CryptographicAlgorithm;
 use openssl::hash::MessageDigest;
@@ -83,7 +83,7 @@ fn with_certificate(name: &str, key: PKey<Private>) -> Kms {
     let web = certified(key, "web", Some(authority), Some("localhost"), false);
     let (key, certificate) = (web.key_pem(), web.certificate_pem());
     fs::write(kms.directory.join("web.pem"), &certificate).unwrap();
-    register(&mut kms.client(), "web", &key, Some(&certificate)).unwrap();
+    kms.register("web", &key, Some(&certificate));
     kms
 }
 
@@ -128,9 +128,17 @@ fn start(kms: &Kms, command: &mut Command, port: u16) -> Running {
     running
 }
 
+/// A port for a server that has to be told which. Not one the system gives,
+/// which another test may get before the server starts: it gives none this low.
 fn free_port() -> u16 {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    listener.local_addr().unwrap().port()
+    static LAST: AtomicU16 = AtomicU16::new(0);
+    let first = 20_000 + (std::process::id() % 10_000) as u16;
+    loop {
+        let port = first + LAST.fetch_add(1, Ordering::Relaxed);
+        if TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return port;
+        }
+    }
 }
 
 /// Connects to a TLS server, which has to prove that it has the key of a

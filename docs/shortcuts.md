@@ -35,7 +35,8 @@ arguments do not say. They are the same in every language.
 | `create_aes_key(length)` | *Create* | as `create_symmetric_key`, with the algorithm *AES* |
 | `create_key_pair(algorithm, length)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys) |
 | `register(object)` | *Register* | *Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*) |
-| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes: both keys get it, though KMIP has a name be of one object only, and Utimaco ESKM 8.54.9 holds to it ([`NOT_UNIQUE`](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). Give each key its own in the *Private Key Attributes* and *Public Key Attributes*. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
+| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
+| `.name(private, public)` | *Create Key Pair* | a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |
 | `.usage(private, public)` | *Create Key Pair* | a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.attribute(tag)` | *Get Attributes* | an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](#a-tag-or-an-attribute-reference)) |
@@ -45,6 +46,10 @@ arguments do not say. They are the same in every language.
 Every other shortcut copies its arguments into the fields of the same
 meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of
 *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*).
+
+No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request
+needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too
+(§4.16). Some servers assume both, and others refuse the request.
 
 ## Shortcuts in each language
 
@@ -59,10 +64,7 @@ the Rust client and says which the bindings have.
 
 A batch is the same thing everywhere: requests added one by one, each
 giving a receipt; one message; each result asked for with its receipt.
-Rust, Java, C# and C++ start it from the client, which it then belongs to; Python, Go
-and Node.js make it on its own and give it to whatever sends it (a client, a
-pool, an asynchronous pool), since it holds only requests; C starts it from
-the client, as Rust does.
+It starts from the client, or the asynchronous pool, that sends it.
 
 | Language | Start | Add | Send | A result |
 |---|---|---|---|---|
@@ -70,9 +72,9 @@ the client, as Rust does.
 | Java | `client.batch()` | `batch.add(call.request())` | `batch.send()` | `results.get(receipt)` |
 | C# | `client.Batch()` | `batch.Add(call.Request)` | `batch.Send()` | `results.Get(receipt)` |
 | C++ | `client.batch()` | `batch.add(request)`, or `batch.add_<operation>(request)` | `batch.send()` | `results.get(receipt)` |
-| Python | `Batch(once=True)` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
-| Go | `kmipkit.NewBatchOnce()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
-| Node.js | `new Batch({ once: true })` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
+| Python | `client.batch()` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
+| Go | `client.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
+| Node.js | `client.batch()` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
 | C | `kmip_batch_new(client)` | `kmip_batch_add_<operation>(batch, &request, &receipt, &error)` | `kmip_batch_send(batch, &results, &error)` | `kmip_batch_get_<operation>(results, receipt, &response, &error)` |
 
 Each guide's batches page has the whole of it:

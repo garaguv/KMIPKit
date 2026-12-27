@@ -43,6 +43,12 @@ internal static class Json
     /// <summary>The JSON of a list of texts.</summary>
     internal static JsonArray Texts(IEnumerable<string> texts) => new([.. texts.Select(text => JsonValue.Create(text))]);
 
+    /// <summary>
+    /// The identifier <paramref name="name"/>, of the kind next to it (none, from a library before 1.5.0); or null.
+    /// </summary>
+    internal static Id? Id(this JsonElement json, string name) =>
+        AgilityNative.Named(json.Text(name), json.Number(name + "_kind") ?? 0);
+
     internal static uint? Number(this JsonElement json, string name) => json.Value(name)?.GetUInt32();
 
     internal static IReadOnlyList<T> All<T>(this JsonElement list, Func<JsonElement, T> of) =>
@@ -543,7 +549,7 @@ public sealed record Rotated(
             json.GetProperty("problems").All(RotationProblem.Of));
     }
 
-    private static Created Key(JsonElement json) => new(json.Word("unique_identifier"), json.Text("public_key"));
+    private static Created Key(JsonElement json) => new(json.Id("unique_identifier")!, json.Id("public_key"));
 }
 
 // ---- the inventory
@@ -644,7 +650,7 @@ public sealed record MarkedPolicy(string Name, string Version, ulong Serial);
 /// cannot be read.
 /// </param>
 public sealed record InventoryKey(
-    string UniqueIdentifier,
+    Id UniqueIdentifier,
     uint ObjectType,
     IReadOnlyList<string> Names,
     uint? State,
@@ -657,12 +663,12 @@ public sealed record InventoryKey(
     bool? Due,
     string? Error)
 {
-    /// <summary>What <see cref="Of"/> reads.</summary>
+    /// <summary>What <see cref="Of"/> reads, but the kind of the identifier, which no export says.</summary>
     internal JsonObject Written()
     {
         var json = new JsonObject
         {
-            ["unique_identifier"] = UniqueIdentifier,
+            ["unique_identifier"] = UniqueIdentifier.Text,
             ["object_type"] = ObjectType,
             ["names"] = Json.Texts(Names),
             ["state"] = State,
@@ -695,7 +701,7 @@ public sealed record InventoryKey(
     }
 
     internal static InventoryKey Of(JsonElement json) => new(
-        json.Word("unique_identifier"),
+        json.Id("unique_identifier")!,
         json.GetProperty("object_type").GetUInt32(),
         json.GetProperty("names").All(name => name.GetString()!),
         json.Number("state"),

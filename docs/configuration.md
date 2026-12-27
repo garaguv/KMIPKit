@@ -31,7 +31,7 @@ lost, a 30-second timeout, and one retry of read-only requests.
 | `Client::builder(host)` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, an empty host, or one with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `Configuration`). | |
 | `.port(n)` | 5696 | The server's port. | The server listens elsewhere, or HTTPS has another port. |
 | `.tls(TlsConfig)` | the system's authorities, no client certificate | Everything about TLS: the rows of `TlsConfig` below. | Almost always: the profiles of KMIP 2.0 and 2.1 have the server require a client certificate, and its own may come from a private authority. |
-| `TlsConfig::ca_file(path)` / `ca_pem(bytes)` | the system's authorities | Who may have signed the server's certificate. | The server's certificate comes from a private authority. |
+| `TlsConfig::ca_file(path)` / `ca_pem(bytes)` | the system's authorities | Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). | The server's certificate comes from a private authority. |
 | `TlsConfig::identity_files(cert, key)` / `identity_pem` / `identity_pkcs12` | none | The certificate the client presents. | The server identifies clients by certificate, as the profiles of KMIP 2.0 and 2.1 require and those of 3.0 recommend. |
 | `TlsConfig::key_passphrase(text)` | none: an encrypted PEM key is an error at once | The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal. | The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead. |
 | `TlsConfig::server_name(name)` | the host, an IPv6 address without its zone | The name the server's certificate must have. | Connecting by IP address or through a tunnel. |
@@ -72,32 +72,26 @@ transport used on its own; which one counts on a builder is in
 [Rust settings](rust/settings.md#tls-settings-and-the-builder)
 ([timeouts](connections.md#timeouts)).
 
-**Zero, and not given.** The field is what each language makes of it, and zero
-does not say the same in all:
+**Zero, and not given.** Rust, Java, C#, C++, Python and Node.js can say that a
+setting is not given, so there a zero is a zero. In C and Go a field left at 0
+is one not given, and another value says "no wait":
 
-| | `timeout`, `connect_timeout` not given | The same, zero | `pool_wait` not given | `pool_wait` zero |
-|---|---|---|---|---|
-| Rust | The default; `None` is no limit | Refused when connecting (`Error::Configuration`, from 1.4.0 on) | For as long as it takes | Does not wait |
-| Java, C#, C++ | The default | Refused | For as long as it takes | Waits 1 ms |
-| C, Python, Go, Node.js | The default | The default | For as long as it takes | For as long as it takes |
+| | Not given | Zero | No limit |
+|---|---|---|---|
+| `timeout`, `connect_timeout`, `exchange_timeout` | The default | Refused before anything is sent. In C and Go, not given | `None` in Rust; negative in the rest |
+| `pool_wait` | For as long as it takes | Does not wait: one millisecond at most in the bindings. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | The same as not given; in the bindings, negative too |
+| `max_delay` of a retry | 30 seconds | No wait. In C and Go, not given: to repeat without waiting, give no `delay` | |
+| `backoff` of a retry | 2 | Refused when connecting. In C and Go, not given | |
+| `attempts` of a retry | | Never. With a `delay`, a `backoff` or anything else given, the retry means nothing and is refused when connecting | |
+| `port` | 5696 | Refused when connecting. In C and Go, not given | |
+| The size of a pool | | Refused, in every language | |
+| `keep_unread_answer` | That of the connection; of the connection, nothing is kept | Keeps nothing. In C and Go, not given: there a negative number keeps nothing | |
 
-`exchange_timeout`, of the connection, a batch or one call, follows the first
-two columns: Rust, Java, C# and C++ refuse zero (Rust from 1.4.0 on), and in C,
-Python, Go and Node.js it is not given. No limit is `None` in Rust and a
-negative number in the rest.
-
-In the last row a field left at 0 is one not given. To not wait for a
-connection, every language has `try_get` (`tryGet`, `TryGet`).
+A negative number is refused where the table gives it no meaning. To not wait
+for a connection, every language has `try_get` too (`tryGet`, `TryGet`).
 
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.
-
-The longest wait of a retry (`max_delay`) of zero is no wait in Rust and Java
-(Java from 1.5.0 on), one millisecond in C#, and the default, 30 seconds, in C, C++, Python, Go
-and Node.js. To repeat without waiting, in every language, give no `delay`:
-that is the default.
-
-A pool of size zero has one connection in Rust; the other languages refuse it.
 
 The times of a [listener](#listeners):
 
@@ -105,7 +99,7 @@ The times of a [listener](#listeners):
 |---|---|---|
 | Rust | Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on) | Does not wait: takes who has already connected |
 | Java, C#, C++ | Refused | Does not wait |
-| Python, Node.js | The default | Does not wait |
+| Python, Node.js | Refused | Does not wait |
 | C, Go | The default | The default. `KMIP_NO_WAIT` and `NoWait` do not wait. |
 
 ## Retries
@@ -131,15 +125,15 @@ it*: the library cannot know, so it does not assume it.
 |---|---|---|---|
 | `.connection(Connection::...)` | `Persistent` | Whether the connection stays open between requests or one is opened and closed for each (`PerRequest`). | The server or the network does not keep idle connections, or the program talks to the server rarely. |
 | `.pool(size)` / `.pool_async(size)` | no pool: one client, one connection | The most connections open, and so the most requests in flight, at once. | Several threads or tasks use the server at once ([connections.md](connections.md#a-pool-for-several-threads)). |
-| `.https()` / `.https_path(path)` | straight over TLS; `/kmip` | Whether messages travel as HTTPS requests, and to which path. | The server offers KMIP over HTTPS and that is what gets through the network. |
+| `.https()` / `.https_path(path)` | straight over TLS; `/kmip` | Whether messages travel as HTTPS requests, and to which path. A path turns HTTPS on by itself. | The server offers KMIP over HTTPS and that is what gets through the network. |
 | `.encoding(Encoding::...)` | `Ttlv` | TTLV, JSON or XML. | The server takes only one of the others on that port. TTLV is the one every KMIP server must have. |
 
 ## What is accepted
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `.versions([...])` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. | The program must not speak one of them, for example 3.0 while it is a draft. |
-| `.version(v)` | agreed with the server | One KMIP version, without asking. | The server does not answer *Discover Versions*, or a test needs a fixed one. |
+| `.versions([...])` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. The server is asked also if there is one. | The program must not speak one of them, for example 3.0 while it is a draft. |
+| `.version(v)` | agreed with the server | One KMIP version, without asking; `versions` does nothing then. Over a transport of the program's own too. | The server does not answer *Discover Versions*, or a test needs a fixed one. |
 | `.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed) | 16 MiB, 64 levels; so is 0, in every language | The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
 | `TlsConfig::minimum_version(TlsVersion::...)` | TLS 1.2 | The oldest TLS accepted. KMIP allows none older, so none is offered. | Only TLS 1.3 is allowed. |
 | `TlsConfig::maximum_version(TlsVersion::...)` | The newest OpenSSL has | The newest TLS offered. | To see whether a server accepts TLS 1.2. |
@@ -233,9 +227,8 @@ its errors that its logs could reach. It is never shown by the error's
 gives it, and it is erased from memory with the error
 ([secrets.md](secrets.md#what-is-erased-and-when)). A call turns it on for
 itself (`client.get(id).keep_unread_answer(4096)`), or off over the
-connection (`.keep_unread_answer(0)`). In C, Python, Go and Node.js 0 leaves it
-unset and a negative number keeps nothing; in Java and C# `null`, and in
-C++ an empty `std::optional`, leaves it unset and 0 keeps nothing ([decision 0024](decisions/0024-keeping-an-answer-that-cannot-be-read.md)).
+connection (`.keep_unread_answer(0)`). In C and Go 0 leaves
+it unset and a negative number keeps nothing ([decision 0024](decisions/0024-keeping-an-answer-that-cannot-be-read.md)).
 
 ### The library's logs
 
@@ -373,7 +366,7 @@ installs it; without it, nothing here exists. The Rust names, as in
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `Guard::new(policy, mode)`, `store.guard(mode)` | none: the mode is asked for (`Mode::default()` is `Off`); in Python and Node.js, `ENFORCE` | Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`). | Trying a policy before enforcing it: `Warn`. |
+| `Guard::new(policy, mode)`, `store.guard(mode)` | none: the mode is asked for (`Mode::default()` is `Off`) | Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`). | Trying a policy before enforcing it: `Warn`. |
 | `guard.set_tag(tag)` | `PolicyTag::ApplicationSpecificInformation` | Where the guard writes, in each object made under its policies, which policies and versions they were ([the mark](agility.md#which-policies-each-object-was-made-under)): *Application Specific Information*, a *Vendor Attribute*, the *Description*, or nowhere (`Off`). | The server refuses the attribute. |
 | `RotateOptions::offset(seconds)`, given to `rotate` and `rotate_if_due`; `offset` in the other languages | none: the new key is *Active* at once | How long after a rotation the new key becomes *Active* ([an overlap](agility.md#rotating-a-key)). | Programs need time to learn of the new key, on a server that leaves the old one *Active*. |
 | `InventoryOptions::page_size(keys)`, given to `inventory`; the page size in the other languages | 500 | How many keys each *Locate* of the inventory asks for. | The server is slow with long answers, or has a limit on their size. |
@@ -458,14 +451,14 @@ an object needs it; and its OpenSSL is its own, so without `ca` it trusts what
 
 From 1.3.0 on, a [`KmipConnection`](kubernetes.md#connect) has the settings of a
 connection, with the names of the command line in the form of Kubernetes
-(`serverName`, `kmipVersion`). It decides four itself: one connection per look,
-without a pool; the timeouts of the library; no way to skip the verification of
-the server; and no authority but the one given.
+(`serverName`, `kmipVersion`). It decides three itself: a client for each look,
+without a pool; no way to skip the verification of the server; and no authority
+but the one given.
 
 ## In the PKCS#11 module
 
 From 1.3.0 on, the [PKCS#11 module](pkcs11.md#configure) reads the configuration
-file of the command line, and two settings of its own in it, `pool` and `timeout`. It
+file of the command line, and two settings of its own in it, `pool` and `pool-wait`. It
 decides three itself: a request that was lost is sent once more, also to sign, to
 encrypt and to decrypt; an attribute it cannot read is left out; and, in the released
 files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and
@@ -476,7 +469,7 @@ files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` an
 From 1.1.0 on, the [Spring Boot starter](java/spring-boot.md#every-setting)
 and [`KmipKit.AspNetCore`](csharp/aspnetcore.md#every-setting) make these
 settings from the framework's configuration, with the names of the
-[command line](cli.md). The few they decide themselves, each with its
+[command line](cli.md). Skipping the verification of the server is only in code there. The few they decide themselves, each with its
 setting:
 
 | Setting | Default | Why |

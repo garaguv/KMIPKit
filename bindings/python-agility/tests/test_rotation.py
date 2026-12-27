@@ -11,10 +11,11 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from ctypes import byref, c_void_p
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from kmipkit import Batch, BatchResults, Client, Item, KmipError, Refuse, Request, Verdict
+from kmipkit import Batch, BatchResults, Client, Id, Item, KmipError, Refuse, Request, Verdict
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag
 
 import kmipkit_agility as agility
@@ -23,6 +24,7 @@ from kmipkit_agility import (
     Guard,
     Inventory,
     MadeUnder,
+    Mode,
     Policy,
     Rotated,
     RotationProblemKind,
@@ -72,6 +74,9 @@ class Between:
         self.sent.append(request.OPERATION)
         return self._after(self._client.send_raw(request))
 
+    def batch(self) -> Batch:
+        return self._client.batch()
+
     def send_batch(self, batch: Batch) -> BatchResults:
         for request in batch.requests:
             self._before(request)
@@ -79,7 +84,7 @@ class Between:
         return self._client.send_batch(batch)
 
 
-def make(guard: Guard, client: Client, recipe: str, name: str) -> str:
+def make(guard: Guard, client: Client, recipe: str, name: str) -> str | Id:
     """An Active key, or pair, of `recipe`: its identifier."""
     made = guard.create_key(client, recipe, name)
     client.activate(made.unique_identifier)
@@ -92,7 +97,7 @@ def make(guard: Guard, client: Client, recipe: str, name: str) -> str:
 def connected(server: Server, port: int = 0) -> Iterator[tuple[Guard, Client]]:
     with (
         Policy.from_yaml(POLICY) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(server, port=port or server.port, request_hook=guard.hook)) as client,
     ):
         yield guard, client
@@ -123,7 +128,7 @@ def test_a_key_is_rotated_and_found_by_its_name(server: Server) -> None:
         with pytest.raises(AgilityError) as waits:
             guard.key(client, "python-orders")
         assert waits.value.status == agility.NOT_FOUND
-        assert later.created.unique_identifier in str(waits.value)
+        assert str(later.created.unique_identifier) in str(waits.value)
         for wrong in (-1, 1 << 32):
             with pytest.raises(ValueError):
                 guard.rotate(client, "dek", "python-orders", offset=wrong)
@@ -157,7 +162,8 @@ def test_each_kind_of_error(server: Server) -> None:
         assert str(failed.value)
         return failed.value.status
 
-    with connected(server) as (guard, client):
+    # A server which takes a name twice.
+    with connected(server, server.forgets) as (guard, client):
         assert status(lambda: guard.key(client, "python-nobody")) == agility.NOT_FOUND
         for _ in range(2):
             make(guard, client, "dek", "python-twice")
@@ -541,8 +547,9 @@ def test_several_requests_whose_answers_cannot_all_be_read(
     step = _ffi.Step(operation=Operation.LOCATE, next=pointer(last), **where)
     told: list[object] = []
     monkeypatch.setattr(rotation, "_tell", lambda steps, payload, why: told.append(why))
-    # Without a client: nothing is sent.
-    exchange = rotation._exchange(None, c_void_p(), step, [])  # type: ignore[arg-type]
+    # Nothing is added to the batch, nor sent.
+    client: Any = SimpleNamespace(batch=lambda: None)
+    exchange = rotation._exchange(client, c_void_p(), step, [], True)
     failure = rotation.now(exchange)
     assert isinstance(failure, AgilityError)
     assert failure.status == agility.INTERNAL

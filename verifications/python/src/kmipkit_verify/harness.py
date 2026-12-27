@@ -225,7 +225,7 @@ def transport_options(
         settings.timeout_ms = 1000 * _number_option("timeout", 30, 86400, "a number of seconds")
     settings.connection = _connection_option()
     if version != 0:
-        settings.versions = [version]
+        settings.version = version
     settings.port = reach.port or transport.port()
     if transport is not Transport.TTLV_TLS:
         settings.https = True

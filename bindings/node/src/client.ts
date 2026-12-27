@@ -4,8 +4,8 @@ import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
 import { Encoding, TlsDetail, Version } from './constants.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import type { Batch, BatchResults } from './batch.ts';
-import { batchOf, fillBatch, readBatch } from './batch.ts';
+import type { BatchOptions, BatchResults } from './batch.ts';
+import { Batch, batchOf, readBatch } from './batch.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
@@ -32,7 +32,7 @@ import type { DetectedProfile } from './profiles.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
-import { bytes, callable, fields, kindOf, number, text } from './values.ts';
+import { bytes, callable, fields, kindOf, number, spoken, text } from './values.ts';
 
 /** What TLS agreed on for a connection (`Client.tlsDetails`, `AsyncPool.tlsDetails`): a program checks with it that a server
  * accepted what was asked of it, such as a post-quantum group (`Options.groups`). */
@@ -276,14 +276,14 @@ export class Client extends Operations<'client'> {
   }
 
   /** A client that carries its messages through `transport` instead of TLS. `version` is the KMIP
-   * version to speak, or 0 to ask the server which.
+   * version to speak; not given, the server is asked which.
    *
    * The client cannot open the transport again and sends nothing twice: once an exchange has failed,
    * the transport is closed (its `close`, if it has one) and every later call fails with
    * `ConnectionFailure` without sending anything. Make a new client over a new transport then. */
-  static async over(transport: Transport, version: Version = 0): Promise<Client> {
+  static async over(transport: Transport, version?: Version | null): Promise<Client> {
     transportOf(transport);
-    const of = number(version, 'uint32_t', 'version');
+    const of = spoken(version, 'version');
     return await keeping(async (keep) => {
       const c = keep.struct(ffi.kmip_transport);
       const closed = new AbortController();
@@ -382,7 +382,8 @@ export class Client extends Operations<'client'> {
     return this.#life.closed;
   }
 
-  /** The KMIP version the client speaks: `versionName` writes it as people do (`'2.1'`). */
+  /** The KMIP version the client speaks: `versionName` writes it as people do (`'2.1'`).
+   * Also after the client is closed. */
   get version(): Version {
     return this.#version;
   }
@@ -676,14 +677,19 @@ export class Client extends Operations<'client'> {
     });
   }
 
-  /** Sends the requests of a batch in one message. Each result is read from what this gives. */
+  /** An empty batch, for `sendBatch`: several requests in one message. */
+  batch(options?: BatchOptions): Batch {
+    const c = lib().kmip_batch_new(this.#life.handle);
+    if (c === null) throw new Error('no batch could be made for the client');
+    return new Batch(c, this, options);
+  }
+
+  /** Sends the requests of a batch of this client in one message. Each result is read from what this
+   * gives. */
   async sendBatch(batch: Batch): Promise<BatchResults> {
     batchOf(batch);
-    return this.#call(async (handle, keep) => {
-      const c = lib().kmip_batch_new(handle);
-      if (c === null) throw new Error('no batch could be made for the client');
-      try {
-        const given = fillBatch(batch, c);
+    return this.#call((_, keep) =>
+      Batch.send(batch, this, async (c, given) => {
         const results = keep.cell('p');
         await attemptOff(keep, (error) => off().kmip_batch_send(c, results.address, error));
         const answered = results.get('value')!;
@@ -692,10 +698,8 @@ export class Client extends Operations<'client'> {
         } finally {
           lib().kmip_batch_results_free(answered);
         }
-      } finally {
-        lib().kmip_batch_free(c);
-      }
-    });
+      }),
+    );
   }
 
   /**

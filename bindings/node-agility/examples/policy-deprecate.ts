@@ -40,7 +40,7 @@ import {
 async function make(client: Client, guard: Guard): Promise<string> {
   const { uniqueIdentifier } = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
   await retire(client, uniqueIdentifier);
-  return uniqueIdentifier;
+  return String(uniqueIdentifier);
 }
 
 function told(change: Change): void {
@@ -75,8 +75,7 @@ await inFolder('deprecate', async (folder) => {
     // Where the program stands, once its answer is there.
     await setTimeout(500);
     console.log('what the server knows:');
-    const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? String(each) : each);
-    console.log(JSON.stringify(await central.status(), plain, 2));
+    process.stdout.write(await central.status());
 
     // Restored: the next version, as it was.
     await restore(folder, 'payments');

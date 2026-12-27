@@ -443,7 +443,7 @@ public static class Algorithms
         uint Mode, uint Padding, int IvBytes, int PlaintextBytes, Local.Ciphers? LocalCipher, bool Pads, bool Aead,
         Area Area = Area.Encryption)
     {
-        public Item Parameters() => new Kit.Parameters().Mode(Mode).Padding(Padding).Algorithm(Algorithm).ToItem();
+        public Item Parameters() => Kit.Mode(Algorithm, Mode, Padding);
     }
 
     private const uint AesAlg = CryptographicAlgorithm.Aes;

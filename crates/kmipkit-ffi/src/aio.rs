@@ -208,9 +208,6 @@ pub struct kmip_async_pool {
     context: Context,
     runtime: Handle,
     in_flight: Arc<InFlight>,
-    /// What TLS agreed on for the connection seen last, for when all are in
-    /// use.
-    tls: Mutex<Option<TlsDetails>>,
 }
 
 /// The thread of a pool: dropping it stops the thread and waits for it to
@@ -432,7 +429,7 @@ pub unsafe extern "C" fn kmip_async_pool_new(
         // SAFETY: the caller's promise (kmipkit.h).
         let builder = unsafe { client::builder(options) }?;
         let made = start(async move {
-            let connections = builder.pool_async(size);
+            let connections = builder.pool_async(size).await?;
             let version = connections.get().await?.version();
             Ok((connections, version))
         })?;
@@ -475,7 +472,6 @@ fn start(
     });
     let (pool, version) = asked.recv().map_err(|_| Failure::Panicked)??;
     Ok(kmip_async_pool {
-        tls: Mutex::new(pool.tls_details()),
         pool,
         context: Context { version },
         of_client: false,
@@ -582,11 +578,7 @@ pub unsafe extern "C" fn kmip_async_pool_copy_tls_details(
         let Ok(pool) = pool(pool_pointer) else {
             return false;
         };
-        let mut last = pool.tls.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(now) = pool.pool.tls_details() {
-            *last = Some(now);
-        }
-        let Some(details) = last.clone() else {
+        let Some(details) = pool.pool.tls_details() else {
             return false;
         };
         for (place, detail) in places {
@@ -792,10 +784,11 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// a request hook or a function of a `kmip_async_transport`. Null is accepted.
 /// `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
 ///
-/// It does not wait for the clients taken from the pool
-/// (`kmip_async_pool_get`), which go on working: the connection of each, and the
-/// thread, end when the last of them is freed. Give them back before, for
-/// nothing of the pool to be left when this returns.
+/// The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
+/// then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
+/// sent. It does not wait for them to be freed: the connection of each, and the
+/// thread, end when the last of them is. Give them back before, for nothing of
+/// the pool to be left when this returns.
 ///
 /// A request a `kmip_async_transport` never answers fails when its time is
 /// over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -815,7 +808,9 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
         shared.in_flight.wait_for_none();
         // Stops the thread and waits for it.
         // SAFETY: as above, and nobody uses it any more.
-        drop(unsafe { Box::from_raw(pool) });
+        let pool = unsafe { Box::from_raw(pool) };
+        pool.pool.close();
+        drop(pool);
     })
 }
 
@@ -870,7 +865,6 @@ pub unsafe extern "C" fn kmip_async_pool_get(
                 Ok(client) => {
                     let pool = Pool::kept(client);
                     let client = Box::new(kmip_async_client(kmip_async_pool {
-                        tls: Mutex::new(pool.tls_details()),
                         pool,
                         of_client: true,
                         context,
@@ -1669,12 +1663,15 @@ type BatchCallback =
     unsafe extern "C" fn(*mut c_void, kmip_status, *const kmip_batch_results, *const kmip_error);
 
 /// Sends a batch without waiting; `completion` is called with its results
-/// on the thread of the pool. The batch is left empty, with the options it
-/// had, and can be freed or filled again at once.
+/// on the thread of the pool. The batch can be freed at once. It is sent once;
+/// if the error says that nothing was sent (`kmip_error_nothing_was_sent`), it is
+/// as it was when `completion` is called, and can be sent again. Until then it
+/// cannot be changed.
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
 /// batch as it was if it was made for a client (`kmip_batch_new`) or for a
-/// pool that speaks another version of KMIP.
+/// pool that speaks another version of KMIP; and with
+/// `KMIP_STATUS_INVALID_REQUEST` if it has no request, or was sent already.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_batch_send(
     pool_pointer: *const kmip_async_pool,
@@ -1699,57 +1696,13 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 batch.context.version, pool.context.version
             )));
         }
-        let waiting = std::mem::take(&mut batch.waiting);
-        let ephemeral = std::mem::take(&mut batch.ephemeral);
-        let mut extensions = std::mem::take(&mut batch.extensions);
-        let receipts = batch.receipts.renewed();
-        let (on_error, asynchronous) = (batch.on_error, batch.asynchronous);
-        let settings = batch.settings;
-        let timeout = batch.timeout;
-        let correlation = batch.client_correlation_value.clone();
-        let (header_fields, any_order) = (batch.header_fields.clone(), batch.any_order);
-        let values_as_given = batch.values_as_given;
-        let context = pool.context;
+        batch.can_be_sent()?;
+        let mut sending = batch.sending()?;
         pool.spawn(
             Completion::new(function, user),
             async move |mut client| {
-                let mut real = client.batch();
-                if let Some(option) = on_error {
-                    real = real.on_error(option);
-                }
-                if let Some(indicator) = asynchronous {
-                    real = real.asynchronous(indicator);
-                }
-                real = real.settings(settings);
-                if let Some(timeout) = timeout {
-                    real = real.timeout(timeout);
-                }
-                if let Some(value) = correlation {
-                    real = real.client_correlation_value(value);
-                }
-                real = real.header_fields(header_fields);
-                if any_order {
-                    real = real.any_order();
-                }
-                if values_as_given {
-                    real = real.values_as_given();
-                }
-                let mut outcomes = Vec::with_capacity(waiting.len());
-                for (index, waiting) in waiting.iter().enumerate() {
-                    let fields = extensions.remove(&index).unwrap_or_default();
-                    outcomes.push(waiting.add_async(
-                        &mut real,
-                        ephemeral.contains(&index),
-                        fields,
-                    )?);
-                }
-                let results = real.send().await?;
-                Ok(kmip_batch_results {
-                    results,
-                    outcomes,
-                    context,
-                    receipts,
-                })
+                let results = client.send_requests(sending.requests()).await?;
+                Ok(sending.results(results))
             },
             |completion, sent| match sent {
                 Ok(results) => {
@@ -1774,9 +1727,15 @@ mod tests {
 
     static STATUS: AtomicU32 = AtomicU32::new(u32::MAX);
 
-    /// A pool with its thread and no connection.
+    /// A pool with its thread, over a transport that is not used.
     fn idle(version: Version) -> kmip_async_pool {
-        let connections = kmipkit::Client::builder("localhost").pool_async(1);
+        struct Unused;
+        impl AsyncTransport for Unused {
+            fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
+                unreachable!("nothing is sent")
+            }
+        }
+        let connections = Pool::over(Unused, version);
         start(async move { Ok((connections, version)) }).unwrap()
     }
 
@@ -1828,7 +1787,6 @@ mod tests {
             (null, Version::V2_1, "KMIP 2.1"),
         ] {
             let mut batch = kmip_batch::new(client, Context { version });
-            batch.ephemeral.insert(7);
             let mut error = std::ptr::null_mut();
             // SAFETY: the pool, the batch and the place for the error are here.
             unsafe {
@@ -1840,7 +1798,12 @@ mod tests {
                 assert!(message.contains(why), "{message}");
                 crate::status::kmip_error_free(error);
             }
-            assert!(batch.ephemeral.contains(&7), "left as it was");
+            // Left as it was: not sent.
+            // SAFETY: a batch, and no place for the error.
+            let kept = unsafe {
+                crate::batch::kmip_batch_set_any_order(&mut batch, true, std::ptr::null_mut())
+            };
+            assert_eq!(kept, KMIP_STATUS_OK);
         }
     }
 

@@ -110,7 +110,8 @@ class IdentifierCheckTest {
             try (Batch batch = client.batch()) {
                 Receipt<GetResponse> got = batch.add(get);
                 mismatch(id, () -> batch.send().get(got));
-                batch.identifierCheck(IdentifierCheck.OFF);
+            }
+            try (Batch batch = client.batch().identifierCheck(IdentifierCheck.OFF)) {
                 Receipt<GetResponse> again = batch.add(get);
                 assertEquals(id + "-other", batch.send().get(again).uniqueIdentifier().text());
             }

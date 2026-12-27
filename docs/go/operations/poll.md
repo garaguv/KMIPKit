@@ -35,7 +35,7 @@ func createPairLater(ctx context.Context, client *kmipkit.Client) error {
 			AsynchronousCorrelationValue: pending.CorrelationValue})
 		if err == nil {
 			var pair kmipkit.CreateKeyPairResponse // the answer is that of Create Key Pair
-			if err = answer.Into(&pair); err == nil {
+			if err = answer.Into(&pair, client.Version()); err == nil {
 				fmt.Println(pair.PrivateKeyUniqueIdentifier.Text)
 			}
 		}
@@ -74,7 +74,7 @@ func createWithin(ctx context.Context, client *kmipkit.Client, request *kmipkit.
 		if err != nil {
 			return "", err
 		}
-		err = answer.Into(&created)
+		err = answer.Into(&created, client.Version())
 		return created.UniqueIdentifier.Text, err
 	}
 
@@ -89,11 +89,9 @@ func createWithin(ctx context.Context, client *kmipkit.Client, request *kmipkit.
 If the cancellation says *Completed*, the key was made after all:
 [Cancel](cancel.md#advanced-example) shows what to do then.
 
-The answer of *Poll* does not say in which version it was written, so it is read
-in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response (`Extensions`). With the version of the connection,
-`answer.IntoVersion(&created, client.Version())`, from 1.5.0 on, reads it in that
-version and no other, as an answer given at once.
+The answer of *Poll* does not say in which version it was written, so the program does: that of
+the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it
+are in the response (`Extensions`).
 
 <!-- generated: reference -->
 

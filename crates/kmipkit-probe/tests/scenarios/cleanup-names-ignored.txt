@@ -1,4 +1,4 @@
-server locate-ignores-names,active-keys,keeps-records left
+server locate-ignores-names,active-keys left
 cleanup
 expect
 exit	1

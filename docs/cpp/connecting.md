@@ -106,7 +106,8 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 
 The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`,
 port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on
-`ClientOptions`:
+`ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on
+9998, as here:
 
 ```cpp
 kmipkit::ClientOptions opts{};
@@ -166,8 +167,8 @@ which erases it when destroyed.
 ## A transport of your own
 
 `Client::over(transport, version)` speaks KMIP over a
-`kmipkit::CustomTransport` instead of TLS. `version` is 2.1 if not given; with
-`std::nullopt` the client asks the server. The messages are in TTLV unless the
+`kmipkit::CustomTransport` instead of TLS. Without a `version` the client asks
+the server which to speak; with one, it asks nothing. The messages are in TTLV unless the
 transport says another encoding.
 
 A transport that finds, before it writes anything, that it cannot send (a
@@ -200,14 +201,17 @@ nothing here: [over a transport of your own](concurrency.md#the-asynchronous-poo
 
 By default `Client::connect` sends *Discover Versions* and takes the first
 version of the server's answer that the client also speaks (2.0, 2.1 and 3.0),
-which is usually the newest. You can restrict the versions; with only one,
-that one is spoken and the server is not asked:
+which is usually the newest. You can restrict the versions, or speak one
+without asking the server:
 
 ```cpp
 opts.versions = {kmipkit::Version::V2_1, kmipkit::Version::V2_0};
+// or
+opts.version = kmipkit::Version::V2_1;
 ```
 
-Check the negotiated version with `client.version()` and `version_name(client.version())`.
+`client.version()` says which one is spoken, also after the client is closed;
+`version_name(client.version())` is its text.
 
 ## A server's profile
 

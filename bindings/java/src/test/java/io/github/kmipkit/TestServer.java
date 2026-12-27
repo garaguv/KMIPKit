@@ -232,7 +232,7 @@ final class TestServer {
      * it answers <em>Discover Versions</em> with a failure too.
      */
     ClientOptions echoOptions(Encoding encoding) {
-        return options().port(echoPort).encoding(encoding).versions(KmipVersion.V2_1);
+        return options().port(echoPort).encoding(encoding).version(KmipVersion.V2_1);
     }
 
     /**
@@ -240,7 +240,7 @@ final class TestServer {
      * {@code encoding}: one version, 2.1, so that connecting asks nothing.
      */
     ClientOptions unreadableOptions(Encoding encoding) {
-        return options().port(unreadablePort).encoding(encoding).versions(KmipVersion.V2_1);
+        return options().port(unreadablePort).encoding(encoding).version(KmipVersion.V2_1);
     }
 
     /**
@@ -248,7 +248,7 @@ final class TestServer {
      * version, 2.1, the one it speaks.
      */
     ClientOptions otherIdentifierOptions() {
-        return options().port(otherIdentifierPort).versions(KmipVersion.V2_1);
+        return options().port(otherIdentifierPort).version(KmipVersion.V2_1);
     }
 
     /**

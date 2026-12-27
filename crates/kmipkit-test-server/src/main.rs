@@ -2,9 +2,9 @@
 //! program: what the tests of every binding (Java, C#, C++, Python, Go) run against.
 //! KMIP 2.1 over TLS, and KMIP 3.0 (and 2.1) over HTTPS; the same ones
 //! `crates/kmipkit-ffi/tests/c.rs` runs the C program of the C ABI against.
-//! What they answer, and how (objects in memory, no rule of the states but
-//! an Active key to encrypt with, an Encrypt that is a XOR with the key),
-//! is in the documentation of `crates/kmipkit/tests/fake/mod.rs`: Create,
+//! What they answer, and how (objects in memory, the rules of KMIP about the
+//! states, the names and the parameters of a cipher, an Encrypt that is a XOR
+//! with the key), is in the documentation of `crates/kmipkit/tests/fake/mod.rs`: Create,
 //! Register, Get, Get Attributes, Locate, Activate, Revoke, Destroy, Add,
 //! Set, Modify and Delete Attribute, Re-key, Encrypt, Decrypt, Discover
 //! Versions and Query.
@@ -63,8 +63,8 @@
 //!
 //! `kmipkit-test-server <directory> --forgets-output` (with or without the
 //! others) also starts a server like those, which does not say who it is and
-//! encrypts the name of the output of another request in place of it, as
-//! Cosmian KMS 5.30.0 does, and prints its port on a line of its own,
+//! encrypts the name of the output of another request in place of it, and
+//! takes a *Name* that another object has, as Cosmian KMS 5.30.0 does, and prints its port on a line of its own,
 //! `forgets-output <port>`, last: what the tests of re-encrypting through
 //! the client send to.
 //!
@@ -73,16 +73,22 @@
 //! encoding of the request (`servers::serve_deep`), and is answered with
 //! `deep <port>`: what the tests of the stack of the caller's thread ask.
 //!
-//! The line `garbles <tag>...` has the servers of `--identity` answer *Get
-//! Attributes* with a value of another type in those attributes, by their
-//! names in XML (`ObjectType`), until the next such line (none after the space: as
-//! they were), and is answered with `garbles`: what the tests of the secrets in
-//! the configuration ask.
+//! The line `garbles <tag>...` has the servers of `--identity` and
+//! `--forgets-output` answer *Get Attributes* with a value of another type in
+//! those attributes, by their names in XML (`ObjectType`), until the next such
+//! line (none after the space: as they were), and is answered with `garbles`:
+//! what the tests of the secrets in the configuration ask.
 //!
 //! The line `refuses <operation>...` has the server of `signing`, which it starts
 //! if it was not, refuse those operations (*Permission Denied*), by their names in
 //! XML (`Deactivate`), until the next such line, and is answered with
 //! `refuses <port>`: what the tests of the Terraform provider ask.
+//!
+//! The line `asks <user> <password> <operation>...` starts, each time, a server like
+//! the first that asks for that user and password (*Authentication Not Successful*
+//! otherwise, but to *Discover Versions*, which it answers to anybody) and refuses
+//! those operations (*Permission Denied*), if any, and is answered with `asks <port>`:
+//! what the tests of the health checks ask.
 //!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
@@ -145,7 +151,7 @@
 //! `envelope <port>`: what every language opens those vectors through.
 //!
 //! The line `references` starts a new server each time, of KMIP 3.0, that names
-//! by *Reference* what a *Locate* finds and wants it back so
+//! every object by a *Reference* and wants it back so
 //! (`servers::serve_references`). It is answered with `references <port>`: what
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
@@ -279,7 +285,6 @@ fn main() {
         let server = servers::serve(&certificates, 0);
         let mut state = server.state.lock().unwrap();
         (state.certifies, state.signs, state.authenticates) = (true, true, true);
-        state.unique_names = true;
         drop(state);
         server
     };
@@ -299,7 +304,9 @@ fn main() {
     }
     let forgetful = forgets.then(complete);
     if let Some(server) = &forgetful {
-        server.state.lock().unwrap().encrypts_names = true;
+        let mut state = server.state.lock().unwrap();
+        (state.encrypts_names, state.repeats_names) = (true, true);
+        drop(state);
         writeln!(out, "forgets-output {}", server.port).unwrap();
     }
     let mut post_quantum = None;
@@ -336,7 +343,7 @@ fn main() {
                         Tag::from_wire_name(name).unwrap_or_else(|| panic!("not a tag: {name}"))
                     })
                     .collect();
-                for server in &identified {
+                for server in identified.iter().chain(&forgetful) {
                     server.state.lock().unwrap().garbles.clone_from(&garbled);
                 }
                 "garbles".to_string()
@@ -350,6 +357,22 @@ fn main() {
                     signing.get_or_insert_with(|| servers::serve_signing_tokens(&certificates));
                 server.state.lock().unwrap().refuses = refused.collect();
                 format!("refuses {}", server.port)
+            }
+            Some(("asks", words)) => {
+                let mut words = words.split_whitespace();
+                let mut word = || words.next().expect("a user and a password").to_string();
+                let password = Some((word(), word()));
+                let refused = words.map(|name| {
+                    Operation::from_wire_name(name)
+                        .unwrap_or_else(|| panic!("not an operation: {name}"))
+                });
+                let server = servers::serve(&certificates, 0);
+                let mut state = server.state.lock().unwrap();
+                (state.password, state.refuses) = (password, refused.collect());
+                drop(state);
+                let answer = format!("asks {}", server.port);
+                authorities.push(server);
+                answer
             }
             Some(("replay", directory)) => {
                 replay(Path::new(directory));

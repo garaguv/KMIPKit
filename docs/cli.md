@@ -85,16 +85,33 @@ configuration file. The first that says it wins.
 | Flag | Variable | In the file | What it is |
 |---|---|---|---|
 | `--host HOST` | `KMIP_HOST` | `host` | The server. Required. |
-| `--port PORT` | `KMIP_PORT` | `port` | Default 5696, or 9998 over HTTPS. |
+| `--port PORT` | `KMIP_PORT` | `port` | Default 5696, also over HTTPS, which Cosmian KMS has on 9998. |
 | `--ca FILE` | `KMIP_CA` | `ca` | The CA certificates (PEM) the server is verified with. Default: the system's. |
 | `--cert FILE`, `--key FILE` | `KMIP_CERT`, `KMIP_KEY` | `cert`, `key` | The client certificate and its key (PEM), together. |
+| `--key-passphrase-file FILE` | `KMIP_KEY_PASSPHRASE_FILE` | `key-passphrase-file` | The file of the passphrase of the key, when it is encrypted. |
+| `--pkcs12 FILE` | `KMIP_PKCS12` | `pkcs12` | The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`. |
+| `--pkcs12-password-file FILE` | `KMIP_PKCS12_PASSWORD_FILE` | `pkcs12-password-file` | The file of the password of the archive. |
 | `--server-name NAME` | `KMIP_SERVER_NAME` | `server-name` | The name the server's certificate is checked against, when it is not the host. |
+| `--minimum-tls-version`, `--maximum-tls-version` | `KMIP_MINIMUM_TLS_VERSION`, `KMIP_MAXIMUM_TLS_VERSION` | `minimum-tls-version`, `maximum-tls-version` | `1.2` or `1.3`: the oldest TLS accepted (default 1.2) and the newest offered (default: the newest there is). |
+| `--cipher-list LIST` | `KMIP_CIPHER_LIST` | `cipher-list` | The cipher suites of TLS 1.2. This and the next three are lists separated by colons, with the names of OpenSSL and its own by default ([lists of a policy](tls-recipes.md)). |
+| `--cipher-suites LIST` | `KMIP_CIPHER_SUITES` | `cipher-suites` | Those of TLS 1.3. |
+| `--groups LIST` | `KMIP_GROUPS` | `groups` | The key exchange groups, the first preferred. |
+| `--signature-algorithms LIST` | `KMIP_SIGNATURE_ALGORITHMS` | `signature-algorithms` | The signature algorithms of the handshake. |
+| `--crl-file FILE` | `KMIP_CRL_FILE` | `crl-file` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection. |
 | `--kmip-version X.Y` | `KMIP_VERSION` | `kmip-version` | 2.0, 2.1 or 3.0. Default: negotiated. |
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |
 | `--transport NAME` | `KMIP_TRANSPORT` | `transport` | `ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`. |
+| `--https-path PATH` | `KMIP_HTTPS_PATH` | `https-path` | The path of the requests over HTTPS. Default `/kmip`. |
+| `--timeout SECONDS` | `KMIP_TIMEOUT` | `timeout` | The longest that connecting, a read or a write may take. Default 30, [that of the library](configuration.md#timeouts). |
+| `--connect-timeout SECONDS` | `KMIP_CONNECT_TIMEOUT` | `connect-timeout` | The longest that connecting may take, when it is not `timeout`. |
+| `--exchange-timeout SECONDS` | `KMIP_EXCHANGE_TIMEOUT` | `exchange-timeout` | The longest that a request and its whole answer may take. Default 120. |
+| `--connection MODE` | `KMIP_CONNECTION` | `connection` | `persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. |
 | `--username NAME` | `KMIP_USERNAME` | `username` | A user name sent with every request. |
 | `--password-file FILE` | `KMIP_PASSWORD_FILE` | `password-file` | The file of its password. Without a user name it is an error. |
+| `--device-serial-number TEXT` | `KMIP_DEVICE_SERIAL_NUMBER` | `device-serial-number` | The *Device* credential, for a server that knows its clients by it: the serial number. Any of its fields is enough to send it, with every request. |
+| `--device-password-file FILE` | `KMIP_DEVICE_PASSWORD_FILE` | `device-password-file` | The file of its password. |
+| `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier` | `KMIP_DEVICE_IDENTIFIER`, `KMIP_NETWORK_IDENTIFIER`, `KMIP_MACHINE_IDENTIFIER`, `KMIP_MEDIA_IDENTIFIER` | `device-identifier`, `network-identifier`, `machine-identifier`, `media-identifier` | Its other fields. |
 | `--insecure` | | `insecure: true` | Do not verify the server's certificate. For tests only. |
 
 **The password** is never a flag and never in the configuration file: a flag
@@ -104,6 +121,13 @@ file, which must be readable by its owner only (`chmod 600`; the tool refuses
 it otherwise), else it is asked on the terminal without echo (on Windows the
 prompt echoes it: use the variable or the file there). Without a terminal
 and without those, no password is sent.
+
+The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`,
+`KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files.
+
+From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to
+`--crl-file`, the path, the time limits, `--connection` and the device. A list with a name that OpenSSL does
+not have is refused before connecting, by the name of its setting.
 
 ### The configuration file
 
@@ -135,16 +159,16 @@ It is the YAML subset of the profiles, and no more: `key: value` lines,
 two spaces deeper at each level, comments after `#`, values quoted or not (a
 value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the
 start of a value is the home folder. A key it does not know, or a
-`password:`, is an error with its line. Its JSON Schema,
+secret (`password:`), is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
 editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
 [PKCS#11 module](pkcs11.md#configure) reads this file too, and `pool` and
-`timeout`, which are for it alone.
+`pool-wait`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it.
 
 ### `kmipkit config check`
 
-Says where each setting came from, then connects and says what it found. On
-a failure it says what to check.
+Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0
+on) and what it found. On a failure it says what to check.
 
 ```text
 $ kmipkit config check --server lab --port 1
@@ -623,7 +647,7 @@ later version; none is removed or changed (a MAJOR version would).
 | Command | Shape |
 |---|---|
 | `info` | `{"versions": ["2.1", ...], "version": "2.1", "vendor", "server_name", "product_name", "server_version", "operations": [...], "object_types": [...], "profile": "Cosmian KMS 5.30.0" or null, "profile_exact": bool}` |
-| `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "server": (as info), "error": {"kind", "message", "hint"}}` |
+| `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "tls": {"version", "cipher_suite", "group"} (from 1.5.0 on), "server": (as info), "error": {"kind", "message", "hint"}}` |
 | `key create` | `{"id", "activated"}`, or for a pair `{"private_key", "public_key", "activated"}` |
 | `key list` | `{"keys": [KEY, ...], "more": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{"id", "error"}` |
 | `key show` | `KEY`: `{"id", "type", "names": [...], "state", "algorithm", "length", "usage": [...], "group"}`, null where the server does not say |

@@ -83,7 +83,7 @@ a pool of 4 connections
 | `kmip_pool_in_use` | How many it has lent and not had back. From 1.2.0 on. |
 | `kmip_pool_request_validate`, `kmip_pool_request_preview` | Check and describe a request as a client of the pool would send it ([diagnostics](diagnostics.md#checking-and-previewing-a-request)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on. |
 | `kmip_pool_close` | Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on. |
-| `kmip_pool_free` | Closes the pool and frees it. Every client it lent must have been freed first: a call of one of them is not waited for. |
+| `kmip_pool_free` | Closes the pool, as `kmip_pool_close` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. |
 
 - The pool itself can be used by every thread at once. A client taken
   from it is, like any client, for one thread at a time.
@@ -319,9 +319,10 @@ stopped waiting for it.
   call opens another, as in a pool. What the server kept of the first is gone.
 - `kmip_async_client_free` never waits, and may be called in a completion
   function: the calls in flight end first.
-- `kmip_async_pool_free` does not wait for the clients. One that is still kept
-  goes on working, and its connection and the thread of the pool end when it is
-  freed. Free them before the pool, unless you want that.
+- `kmip_async_pool_free` closes the clients too: from then on their calls fail
+  with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. It does not wait for
+  them to be freed, and the connection of each, and the thread of the pool, end
+  when the last of them is. Free them before, for nothing to be left.
 
 ### Changing the pool
 

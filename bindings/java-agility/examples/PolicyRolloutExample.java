@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.agility.Finding;
 import io.github.kmipkit.agility.Guard;
@@ -57,8 +58,8 @@ public final class PolicyRolloutExample {
     // [/report]
 
     /** An AES key of 128 bits: what the stricter policy retires. */
-    static String shortKey(Client client) {
-        return client.send(Common.symmetricKey(CryptographicAlgorithm.AES, 128)).uniqueIdentifier().text();
+    static Id shortKey(Client client) {
+        return client.send(Common.symmetricKey(CryptographicAlgorithm.AES, 128)).uniqueIdentifier();
     }
 
     static int example(Client client, Guard guard) {
@@ -66,14 +67,14 @@ public final class PolicyRolloutExample {
         // 1. Warn mode: the key is made, and the finding says what would be
         //    refused.
         guard.onFinding(PolicyRolloutExample::report);
-        String first = shortKey(client);
+        Id first = shortKey(client);
         System.out.println("warn mode: made " + first);
         Common.retire(client, first);
 
         // 2. Enforced: the same request is refused, and nothing is sent.
         guard.setMode(Mode.ENFORCE);
         try {
-            String made = shortKey(client);
+            Id made = shortKey(client);
             System.err.println("the enforced policy did not refuse a 128-bit key");
             Common.retire(client, made);
             return 1;
@@ -89,7 +90,7 @@ public final class PolicyRolloutExample {
         try (Policy relaxed = Policy.fromYaml(RELAXED)) {
             guard.setPolicy(relaxed);
         }
-        String last = shortKey(client);
+        Id last = shortKey(client);
         System.out.println("policy relaxed: made " + last);
         Common.retire(client, last);
         return 0;

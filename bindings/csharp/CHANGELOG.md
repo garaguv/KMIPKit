@@ -17,20 +17,16 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
-- In JSON and XML, `TextReading.Lenient`, the default, also reads the name of a tag that differs from
-  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
-  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
-  about a certificate was refused. `Strict` still refuses it, and what is written does not
-  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
-- A transfer of keys to a server that does not find by *Alternative Name* asks each object
-  of the target only for that attribute, and asks for all of them only if no object gives one.
-  An object whose answer cannot be read no longer stops the transfer of the others: a note of
-  the report says how many there are
-  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
-- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
-  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
-  for that header, or with no name, a line that goes on with the one before, a carriage
-  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a
   millisecond is one millisecond. It was zero, which turns the setting off.
 - `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
@@ -91,19 +87,26 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   password could be wrong, or the passphrase (docs/fips.md).
 - An item that was read with a zero character in a text can be written again. It was refused,
   as C text cannot hold it. The text fields of a request still refuse one.
+- In JSON and XML, `TextReading.Lenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
   Content Too Large` to a body over the limit, before it closes the connection: it was
   closed with no answer.
 
 ### Added
 
-- The example `ConfigSecretExample`: a function to copy that reads a password of the
-  program's settings from the KMS when it starts, without the package `KmipKit.AspNetCore`
-  ([docs/csharp/keys.md](../../docs/csharp/keys.md#a-secret-for-the-programs-settings)).
-- `Batch.WithValuesAsGiven()`: that of a `Call`, for every request of a batch.
-- `Batch.Reset()`: leaves a batch as new, without its requests or its options.
-- `FromPoll(polled, version)` of every response: the answer of a *Poll* read
-  in the version of the connection and in no other.
 - `BatchResults.Error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
@@ -184,6 +187,15 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Pool.ValidateRequest` and `Pool.PreviewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/csharp/concurrency.md)).
+- `Batch.WithValuesAsGiven()`: that of a `Call`, for the requests added after.
+- `ClientOptions.Version` and `WithVersion`: the KMIP version to speak, without asking
+  the server.
+- `ClientOptions.CaFiles` and `ListenerOptions.CaFiles`: more files of authorities,
+  beside `CaFile` ([settings](../../docs/csharp/settings.md)). They need `kmipkit_c`
+  1.5.0.
+- The example `ConfigSecretExample`: a function to copy that reads a password of the
+  program's settings from the KMS when it starts, without the package `KmipKit.AspNetCore`
+  ([docs/csharp/keys.md](../../docs/csharp/keys.md#a-secret-for-the-programs-settings)).
 - `ListenerOptions.AcceptTimeout` of `TimeSpan.Zero`: `Accept()` does not wait. It was
   refused.
 - `Connection.Receive()` and `Reply(response)`: answering the requests of a server one
@@ -202,10 +214,54 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
+- Breaking: `WithName` of `CreateKeyPairCall` takes a name for each key:
+  `.WithName("signing", "verifying")`. `WithName(string)` of the other shortcuts is now in
+  `NamedCall`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `HttpsPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says
   whether the request had not left.
+- Breaking: a batch is sent once. After it was sent, adding to it, changing it and
+  sending it again throw a `KmipException` of the kind of an invalid request: make
+  another with `client.Batch()`, and set its options again. It was left empty, to be
+  filled again. If the exception says that nothing was sent
+  (`KmipException.NothingWasSent`), the batch keeps its requests and can be sent again:
+  do not add them again.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch.Add` and `Batch.AddOperation`, and the batch
+  keeps the others. It was refused when the batch was sent, and the others were lost.
+  Catch it where the request is added.
+- Breaking: `ClientOptions.Port` is a `ushort?`, null by default, which is 5696. A 0 is
+  refused, in `WithPort` too.
+- Breaking: a list of one version in `ClientOptions.Versions` asks the server whether it
+  has it, as a longer one does. To speak a version without asking, write
+  `WithVersion(KmipVersion.V2_1)`.
+- Breaking: `Retry.Backoff` is 2 by default, and `WithBackoff(0)` is refused.
+  `Retry.MaxDelayMs` is a `ulong?`, null by default, and `MaxDelay(TimeSpan.Zero)` is no
+  wait. A `Retry` without attempts that says anything else is refused when connecting.
+- Breaking: a `ClientCorrelationValue` with a kmipkit_c older than 1.2.0, which would
+  not send it, is a `NotSupportedException`.
+- `Client.Version`, `AsyncPool.Version`, `Listener.Port` and `Listener.Address` are
+  given after closing too. `Listener.Address` is null, and not an error, with a
+  kmipkit_c older than 1.4.0.
+- Breaking: `FromPoll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.FromPoll(client.Poll(request), client.Version)`. It needs `kmipkit_c`
+  1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The package brings its own; a library of your own has to be of
+  the same release or newer.
+- `==` and `!=` of two `Id` compare what they are, as `Equals`: they compared whether they
+  were the same object.
+- Breaking: `HttpsPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `Https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
 - Breaking: `OnMessageExtension` of the handler is `OnMessageExtensions`, called once
   for each request with all its *Message Extensions*, and gives a list of those to
   answer with. Rename it, look at each of what it is given, and refuse with

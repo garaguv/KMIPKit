@@ -20,7 +20,7 @@ use kmipkit_probe::{
 };
 
 use crate::client::{
-    credentials_of, host_of, kmip_options, limits, tls_of, version_number, versions_of, wait,
+    credentials_of, host_of, kmip_options, limits, tls_of, version_number, versions_said, wait,
 };
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_pointer, guard_value, guard_void};
@@ -115,7 +115,7 @@ pub struct kmip_probe_options {
     pub connection: *const kmip_options,
     /// The port of KMIP over TLS. 0: 5696.
     pub tls_port: u16,
-    /// The port of KMIP over HTTPS. 0: 9998.
+    /// The port of KMIP over HTTPS. 0: 5696.
     pub https_port: u16,
     /// The ways of talking to the server to measure (`KMIP_PROBE_TRANSPORT_TTLV_TLS`
     /// and the three after it). None: the four. One the server does not
@@ -470,7 +470,7 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     }
     read.credential = credentials.pop();
     // SAFETY: the same.
-    read.versions = unsafe { versions_of(&connection.versions) }?;
+    read.versions = unsafe { versions_said(&connection) }?;
     // SAFETY: the same.
     if let Some(path) = unsafe { text_at(connection.https_path, "https_path") }? {
         read.https_path = path;

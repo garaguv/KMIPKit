@@ -64,18 +64,18 @@ add up: each keeps what the others said. `call_options` throws
 `InvalidArgumentError` if `extensions` is set. Fields of a
 vendor are of one request: `batch.extensions(receipt, {item})` sends them after
 the fields of that request, and of no other, and adds when it is called again
-(from 1.4.0 on). `values_as_given`, from 1.5.0 on, is for every request of the
-batch.
+(from 1.4.0 on). `values_as_given`, from 1.5.0 on, is for the requests added
+after.
 
-A batch is sent once, also if the sending fails: using it again throws
-`ClosedError`. Ask the client or the pool for another. So it is with a request
-that the KMIP version of the connection does not have, which `send()` refuses
-before anything is sent: to know before sending whether a request can be written,
-check it with `client.validate_request(request)`
-([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
-If the client is closed,
-`send()` throws `LibraryError`; if the pool is, the future of `send_async()`
-does. The batch then keeps its requests.
+A request that the KMIP version of the connection does not have, or that cannot be
+written, is refused when it is added, with an `InvalidRequestError`, and the batch
+keeps the others.
+
+A batch is sent once: after that, adding to it, changing it and sending it again
+throw an `InvalidRequestError`. Ask the client or the pool for another. If the
+error of sending it says that nothing was sent (`nothing_was_sent()`: a batch
+with no request, a request hook that refused, a server that cannot be reached),
+the batch stays as it was, and can be sent again.
 
 `Batch` can also be executed asynchronously via `async_pool.batch()` and
 `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or
@@ -101,6 +101,7 @@ algorithm, without the plaintext ever reaching the program:
 ```cpp
 kmipkit::EncryptResponse reencrypt(
     kmipkit::Client& client,
+    const kmipkit::Item& gcm,
     const std::string& old_key,
     const std::string& new_key,
     const kmipkit::EncryptResponse& stored)
@@ -109,12 +110,14 @@ kmipkit::EncryptResponse reencrypt(
     auto batch = client.batch();
     auto decrypted = batch.add(DecryptRequest{
         .unique_identifier = Id::of(old_key),
+        .cryptographic_parameters = gcm,
         .data = OperationData::of(stored.data.value()),
         .iv_counter_nonce = stored.iv_counter_nonce,
         .authenticated_encryption_tag = stored.authenticated_encryption_tag,
     });
     auto encrypted = batch.add(EncryptRequest{
         .unique_identifier = Id::of(new_key),
+        .cryptographic_parameters = gcm,
         .data = OperationData::output_of(spec::Data::Decrypt), // what the Decrypt produced
     });
     batch.ephemeral(decrypted); // its output stays on the server
@@ -126,7 +129,9 @@ kmipkit::EncryptResponse reencrypt(
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
-own: without them neither opens.
+own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not
   of this batch throws `InvalidArgumentError`, and so does `results.get`
@@ -172,11 +177,11 @@ try {
     kmipkit::PollRequest poll_req{};
     poll_req.asynchronous_correlation_value = pending.correlation_value();
     // PendingError again until the server has it; then, the answer of the operation polled:
-    auto res = kmipkit::CreateResponse::from_poll(client.poll(poll_req));
+    auto res = kmipkit::CreateResponse::from_poll(client.poll(poll_req), client.version());
 }
 ```
 
-Every response has `from_poll` (from 1.4.0 on).
+Every response has `from_poll`.
 
 Use `client.cancel(CancelRequest)` to abort a pending server-side operation,
 `client.process(ProcessRequest)` to trigger immediate execution, or

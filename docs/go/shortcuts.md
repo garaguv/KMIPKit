@@ -63,10 +63,13 @@ no single request to build; a `New…Request` constructor everywhere else.
 
 ```go
 func encryptOnce(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) ([]byte, error) {
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, data,
 		kmipkit.WithParameters(kmipkit.CryptographicParameters{
 			BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+			TagLength:              &tagLength,
+			RandomIV:               &randomIV,
 		}.Item()),
 		kmipkit.WithAdditionalData([]byte("customer 42"))))
 	if err != nil {
@@ -162,11 +165,12 @@ interfaces it fits:
 
 | An option of type | Returned by | Fits |
 |---|---|---|
-| `AttributeOption` | `WithName`, `WithAttribute` | `CreateOption`, `CreateKeyPairOption`, `RegisterOption`, `LocateOption`, `ReKeyOption`, `CertifyOption` |
+| `NameOption` | `WithName` | `CreateOption`, `RegisterOption`, `LocateOption`, `ReKeyOption`, `CertifyOption` |
+| `AttributeOption` | `WithAttribute` | `CreateOption`, `CreateKeyPairOption`, `RegisterOption`, `LocateOption`, `ReKeyOption`, `CertifyOption` |
 | `UsageOption` | `WithUsage` | `CreateOption`, `RegisterOption` |
 | `CryptographicOption` | `WithParameters`, `WithFirstPart`, `WithNextPart`, `WithLastPart` | `EncryptOption`, `DecryptOption`, `SignOption`, `SignatureVerifyOption`, `MACOption`, `MACVerifyOption` |
 | `CipherOption` | `WithIV`, `WithAdditionalData` | `EncryptOption`, `DecryptOption` |
-| `CreateKeyPairOption` | `WithKeyPairUsage`, `WithPrivateKeyAttribute`, `WithPublicKeyAttribute` | that one |
+| `CreateKeyPairOption` | `WithKeyPairName`, `WithKeyPairUsage`, `WithPrivateKeyAttribute`, `WithPublicKeyAttribute` | that one |
 | `LocateOption` | `WithMaximumItems`, `WithOffsetItems` | that one |
 | `GetOption` | `WithKeyFormat`, `WithKeyWrapType`, `WithKeyCompression`, `WithWrapping` | that one |
 | `GetAttributesOption` | `WithAttributeReference` | that one |
@@ -258,10 +262,16 @@ A constructor's request is a request: it goes wherever one goes.
 
 ```go
 func createAndActivate(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
-	batch := kmipkit.NewBatchOnce()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")), &created)
-	activate := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")), &created)
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
+	activate, err := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		return kmipkit.ID{}, err
@@ -298,9 +308,7 @@ func checkFirst(client *kmipkit.Client) error {
 ```
 
 `ValidateRequest` and `PreviewRequest` are methods of a `Pool` and of an
-`AsyncPool` too, with the same arguments: a `Pool`'s take one of its
-connections for the check (its `ValidateRequestOffline` and
-`PreviewRequestOffline` do not), an `AsyncPool`'s need none, and none sends
+`AsyncPool` too, with the same arguments: they need no connection, and none sends
 anything ([pools](concurrency.md#several-goroutines-a-pool)). An `AsyncPool` has
 the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, ...)`
 waits for the answer while the pool's thread carries the request
@@ -337,8 +345,11 @@ struct written whole, is the other way
 // reEncrypt decrypts with one key and encrypts the result with another, in
 // one message: the plaintext never leaves the server.
 func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID, ciphertext []byte) (*kmipkit.EncryptResponse, error) {
-	batch := kmipkit.NewBatchOnce()
-	decrypt := batch.Add(kmipkit.NewDecryptRequest(oldKey, ciphertext), nil)
+	batch := client.NewBatch()
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(oldKey, ciphertext), nil)
+	if err != nil {
+		return nil, err
+	}
 	if err := batch.Ephemeral(decrypt); err != nil { // its output stays on the server
 		return nil, err
 	}
@@ -347,7 +358,10 @@ func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 	encrypt := kmipkit.NewEncryptRequest(newKey, nil)
 	encrypt.Data = kmipkit.DataOutputOf(kmipkit.DataDecrypt)
 	var encrypted kmipkit.EncryptResponse
-	encrypts := batch.Add(encrypt, &encrypted)
+	encrypts, err := batch.Add(encrypt, &encrypted)
+	if err != nil {
+		return nil, err
+	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		return nil, err

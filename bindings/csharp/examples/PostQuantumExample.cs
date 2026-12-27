@@ -107,6 +107,7 @@ internal static class PostQuantumExample
         var gcm = new CryptographicParameters()
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
             .WithBlockCipherMode(BlockCipherMode.Gcm)
+            .WithTagLength(16) // in bytes: GCM needs it
             .WithRandomIv(true); // the server makes the IV
         EncryptResponse encrypted = client.Encrypt(senderKey, System.Text.Encoding.UTF8.GetBytes("hello, receiver"))
             .WithParameters(gcm).Send();

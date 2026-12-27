@@ -135,6 +135,8 @@ pub use policy::{FORMAT, Makes, Policy, PolicyError, Recipe};
 pub use reencryption::{Encrypted, ReencryptOptions};
 pub use rotation::{KeyError, RotateOptions, Rotated, RotationProblem, RotationProblemKind};
 pub use signature::{SIGNATURE_PREFIX, SignatureError, SigningKey, TrustedKey};
+#[doc(hidden)]
+pub use steps::identifier_kind;
 pub use steps::{Asked, Done, Next, SendAnswer, Step, Steps, StepsError};
 pub use store::{
     Change, ChangeKind, RECONNECT_BETWEEN, SHORTEST_INTERVAL, Source, Store, StoreBuilder,
@@ -258,6 +260,8 @@ struct State {
 #[derive(Clone)]
 pub struct Guard {
     state: Arc<RwLock<State>>,
+    /// Of a [`Store`], what keeps it up to date as long as it is in use.
+    store: Option<Arc<store::Running>>,
 }
 
 impl std::fmt::Debug for Guard {
@@ -297,6 +301,7 @@ impl Guard {
                 listener: None,
                 unavailable: None,
             })),
+            store: None,
         }
     }
 
@@ -375,6 +380,7 @@ impl Guard {
     pub(crate) fn as_it_is(&self) -> Guard {
         Guard {
             state: Arc::new(RwLock::new(self.read().clone())),
+            store: None,
         }
     }
 

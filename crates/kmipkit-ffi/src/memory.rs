@@ -252,6 +252,19 @@ pub(crate) unsafe fn text(text: *const c_char) -> Result<Option<String>, Failure
     }
 }
 
+/// Reads a list of C text; a null one in it is a mistake.
+///
+/// # Safety
+/// `list` points to that many pointers, each as in [`text`].
+pub(crate) unsafe fn texts(list: &kmip_list<*const c_char>) -> Result<Vec<String>, Failure> {
+    // SAFETY: the caller's promise.
+    let texts = unsafe { list.values() }?.iter().map(|given| {
+        // SAFETY: the caller's promise.
+        unsafe { text(*given) }?.ok_or_else(|| Failure::argument("a text of the list is null"))
+    });
+    texts.collect()
+}
+
 /// A reason in C text, whatever its encoding: what is not UTF-8 is replaced,
 /// so that the reason is not lost. `None` if the pointer is null.
 ///

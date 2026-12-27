@@ -1,9 +1,17 @@
 package provider
 
 import (
+	"crypto/tls"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -21,6 +29,17 @@ func TestSettingsThatAreWrong(t *testing.T) {
 		`"70000" is not a port number`:           {"host": "h", "port": 70000},
 		`"1.4" is not one of 2.0, 2.1, 3.0`:      {"host": "h", "kmip_version": "1.4"},
 		`"soon" is not a time such as 10s`:       {"host": "h", "timeout": "soon"},
+		"goes without cert and key":              {"host": "h", "cert": "c", "key": "k", "pkcs12": "a.p12"},
+		"It needs pkcs12":                        {"host": "h", "pkcs12_password": "x"},
+		"It needs transport":                     {"host": "h", "https_path": "/kms"},
+		"It has to begin with /":                 {"host": "h", "https_path": "kms", "transport": "json-https"},
+		"setting connect_timeout is not valid":   {"host": "h", "connect_timeout": "10"},
+		"setting exchange_timeout is not valid":  {"host": "h", "exchange_timeout": "-1s"},
+		`"none" is not one of persistent`:        {"host": "h", "connection": "none"},
+		"It needs device_serial_number":          {"host": "h", "device_password": "x"},
+		`"1.1" is not one of 1.2, 1.3`:           {"host": "h", "minimum_tls_version": "1.1"},
+		`"TLS1.3" is not one of 1.2, 1.3`:        {"host": "h", "maximum_tls_version": "TLS1.3"},
+		"The setting crl_file is not valid":      {"host": "h", "crl_file": "no-such.crl"},
 		"cert and key go together":               {"host": "h", "cert": "client.pem"},
 		"The setting profile is not valid":       {"host": "h", "profile": "Nobody 1.0.0"},
 		`has no profile for "nobody"`:            {"host": "h", "profile": "nobody"},
@@ -47,6 +66,80 @@ func TestSettingsFromTheEnvironment(t *testing.T) {
 	// The configuration wins over the environment.
 	none(t, c.configure(values{"port": kms.tls}))
 	c.destroy(symmetric, c.make(symmetric, aes("from-the-environment")))
+}
+
+// Each setting of TLS as what the connection is: the fake server has a key of
+// a curve and TLS 1.3 alone.
+func TestTheSettingsOfTLSReachTheConnection(t *testing.T) {
+	kms := startFake(t)
+	c := kms.core(t, kms.tls, values{"minimum_tls_version": "1.3", "cipher_suites": "TLS_AES_128_GCM_SHA256",
+		"groups": "secp384r1", "signature_algorithms": "ecdsa_secp256r1_sha256", "crl_file": filepath.Join(kms.dir, "ca.crl")})
+	c.destroy(symmetric, c.make(symmetric, aes("tls")))
+	for wanted, wrong := range map[string]values{
+		"revoked":     {"crl_file": filepath.Join(kms.dir, "revoked.crl")},
+		"handshake":   {"signature_algorithms": "rsa_pss_rsae_sha256"},
+		"TLS":         {"maximum_tls_version": "1.2"},
+		"cipher list": {"cipher_list": "NO-SUCH-NAME"},
+		"TLS 1.3 cip": {"cipher_suites": "NO-SUCH-NAME"},
+		"groups":      {"groups": "NO-SUCH-NAME"},
+		`"NO-SUCH`:    {"signature_algorithms": "NO-SUCH-NAME"},
+	} {
+		c := kms.core(t, kms.tls, wrong)
+		_, refused := c.apply(symmetric, c.null(symmetric), c.plan(symmetric, c.null(symmetric), aes("tls")), aes("tls"))
+		says(t, refused, wanted)
+	}
+	// From the environment too, and what groups did.
+	t.Setenv("KMIP_GROUPS", "secp521r1")
+	path := func(name string) types.String { return types.StringValue(filepath.Join(kms.dir, name)) }
+	told := settings{Host: types.StringValue("localhost"), Port: types.Int32Value(int32(kms.tls)), CA: path("ca.pem"),
+		Cert: path("client.pem"), Key: path("client.key"), Vendors: types.ListNull(types.StringType)}
+	var diagnostics diag.Diagnostics
+	client, err := kmipkit.Connect(told.options(t.Context(), &diagnostics))
+	if err != nil {
+		t.Fatal(err, diagnostics)
+	}
+	defer client.Close()
+	if details, known := client.TLSDetails(); !known || details.Group != "secp521r1" {
+		t.Fatalf("%+v", details)
+	}
+}
+
+// What a server receives over HTTPS: the path, the certificate of the archive
+// and the credential of the device.
+func TestTheRestOfTheConnectionReachesTheServer(t *testing.T) {
+	kms := startFake(t)
+	pair, err := tls.LoadX509KeyPair(filepath.Join(kms.dir, "client.pem"), filepath.Join(kms.dir, "client.key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	received := make(chan string, 1)
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		select {
+		case received <- fmt.Sprint(r.URL.Path, " ", len(r.TLS.PeerCertificates), " ", string(body)):
+		default:
+		}
+		w.WriteHeader(http.StatusTeapot)
+	}))
+	server.TLS = &tls.Config{Certificates: []tls.Certificate{pair}, ClientAuth: tls.RequireAnyClientCert}
+	server.StartTLS()
+	defer server.Close()
+	_, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	number, _ := strconv.Atoi(port)
+	t.Setenv("KMIP_MEDIA_IDENTIFIER", "media-1")
+	t.Setenv("KMIP_TIMEOUT", "20")
+	c := newCore(t)
+	none(t, c.configure(values{"host": "localhost", "port": number, "insecure": true, "transport": "json-https",
+		"https_path": "/kms", "pkcs12": filepath.Join(kms.dir, "server.p12"), "pkcs12_password": "kmipkit test passphrase",
+		"device_serial_number": "serial-1", "device_password": "hunter2", "device_identifier": "device-1",
+		"network_identifier": "network-1", "machine_identifier": "machine-1", "kmip_version": "2.1"}))
+	c.apply(symmetric, c.null(symmetric), c.plan(symmetric, c.null(symmetric), aes("https")), aes("https"))
+	said := <-received
+	for _, wanted := range []string{"/kms 1 ", "serial-1", "hunter2", "device-1", "network-1", "machine-1", "media-1"} {
+		if !strings.Contains(said, wanted) {
+			t.Errorf("%s: %s", wanted, said)
+		}
+	}
 }
 
 func TestCertificatesInTheConfiguration(t *testing.T) {
@@ -77,7 +170,8 @@ func TestOptions(t *testing.T) {
 		return options
 	}
 	https := read(settings{Transport: types.StringValue("xml-https")})
-	if !https.HTTPS || https.Port != 9998 || https.Encoding != kmipkit.EncodingXML {
+	// 0 is the port of KMIP, 5696, also over HTTPS.
+	if !https.HTTPS || https.Port != 0 || https.Encoding != kmipkit.EncodingXML {
 		t.Fatalf("%+v", https)
 	}
 	// Loaded twice, as two provider blocks do.

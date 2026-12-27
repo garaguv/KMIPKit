@@ -66,10 +66,13 @@ public sealed class ShortcutsTest
 
         // Validate & preview shortcuts for operations not implemented by the fake test server
         var pairCall = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-            .WithName("csharp-rsa-pair")
+            .WithName("csharp-rsa-signing", "csharp-rsa-verifying")
             .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify);
         pairCall.Validate();
         Assert.Contains("CreateKeyPair", pairCall.Preview());
+        // A name is of one object: each key has its own.
+        Assert.Contains("csharp-rsa-signing", pairCall.Preview());
+        Assert.Contains("csharp-rsa-verifying", pairCall.Preview());
 
         var rekeyCall = client.ReKey(keyId).WithName("csharp-shortcut-aes-v2");
         rekeyCall.Validate();

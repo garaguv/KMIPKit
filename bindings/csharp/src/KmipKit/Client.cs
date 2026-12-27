@@ -25,6 +25,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         _hook = hook;
         _pool = pool;
         _transport = transport;
+        Version = KmipVersionExtensions.FromNumber(Native.kmip_client_version(handle));
         _lock = new HandleLock(handle, Free, "client", oneAtATime: true);
     }
 
@@ -43,7 +44,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         new(handle, new Registration(null), new Registration(null), pool);
 
     /// <summary>
-    /// Connects to a KMIP server: performs the TLS handshake and, unless a single version is configured,
+    /// Connects to a KMIP server: performs the TLS handshake and, unless <see cref="ClientOptions.Version"/> says it,
     /// negotiates the KMIP protocol version.
     /// </summary>
     public static unsafe Client Connect(ClientOptions options)
@@ -128,8 +129,8 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// <summary>Whether this client has been disposed.</summary>
     public bool IsClosed => _lock.IsClosed;
 
-    /// <summary>The KMIP protocol version negotiated for this connection.</summary>
-    public KmipVersion Version => _lock.Use(h => KmipVersionExtensions.FromNumber(Native.kmip_client_version(h)));
+    /// <summary>The KMIP protocol version of this client, also after it is closed.</summary>
+    public KmipVersion Version { get; }
 
     /// <summary>
     /// What TLS agreed on for the connection this client has open. Over HTTPS, that of the last connection opened;

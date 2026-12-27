@@ -105,6 +105,8 @@ let attributes = Ttlv::structure(Tag::Attributes, vec![description]);
 
 // Reading: the first child with a tag, or every one.
 let found = attributes.child(Tag::Description);
+// The first with a tag at any depth, itself or inside what is inside it.
+let found = attributes.find(Tag::Description);
 for item in attributes.children() {
     println!("{}", item.tag);
 }

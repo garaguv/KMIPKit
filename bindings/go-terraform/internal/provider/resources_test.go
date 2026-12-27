@@ -138,6 +138,9 @@ func TestActivation(t *testing.T) {
 	c.destroy(symmetric, state)
 }
 
+// ceased is why the tests revoke an Active key: KMIP destroys no such one.
+var ceased = kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+
 func TestDrift(t *testing.T) {
 	kms := startFake(t)
 	c, other := kms.core(t, kms.tls), kms.client(t, kms.tls)
@@ -163,7 +166,7 @@ func TestDrift(t *testing.T) {
 	}
 
 	// Destroyed outside: it leaves the state, and destroying it is no error.
-	must(other.Destroy(t.Context(), kmipkit.NewDestroyRequest(id)))(t)
+	must(other.Retire(t.Context(), id, ceased))(t)
 	c.destroy(symmetric, state)
 	after, diagnostics := c.read(symmetric, state)
 	none(t, diagnostics)
@@ -213,9 +216,12 @@ func TestImport(t *testing.T) {
 	says(t, diagnostics, `the server has no Symmetric Key named "nothing"`)
 	_, diagnostics = c.adopt(secret, id)
 	says(t, diagnostics, "is a Symmetric Key, not a Secret Data")
+	// A server which takes a name twice.
+	c, other = kms.core(t, kms.repeats), kms.client(t, kms.repeats)
+	one := must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted")))(t)
 	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("adopted")))(t)
 	_, diagnostics = c.adopt(symmetric, "name=adopted")
-	says(t, diagnostics, "2 of Symmetric Key named", id)
+	says(t, diagnostics, "2 of Symmetric Key named", one.UniqueIdentifier.Text)
 }
 
 func TestKeyPair(t *testing.T) {
@@ -285,7 +291,7 @@ func TestKeyPair(t *testing.T) {
 			says(t, diagnostics, "is a Private Key, not a Public Key")
 
 			// Without its public key the pair stays; without the private one it goes.
-			must(other.Destroy(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID(public))))(t)
+			must(other.Retire(t.Context(), kmipkit.TextID(public), ceased))(t)
 			half, diagnostics := c.read(pair, state)
 			says(t, diagnostics, "The public key "+public+" is not on the server")
 			equal(t, "public_key_state", half.text(t, "public_key_state"), "Destroyed")
@@ -382,7 +388,7 @@ func TestSecretData(t *testing.T) {
 
 func TestObjectData(t *testing.T) {
 	kms := startFake(t)
-	c, other := kms.core(t, kms.tls), kms.client(t, kms.tls)
+	c := kms.core(t, kms.tls)
 	id := c.make(symmetric, aes("found")).text(t, "id")
 	for _, config := range []values{{"id": id}, {"name": "found"}, {"name": "found", "object_type": "Symmetric Key"}} {
 		found, diagnostics := c.data(config)
@@ -395,8 +401,6 @@ func TestObjectData(t *testing.T) {
 			t.Fatalf("usage: %s", usage)
 		}
 	}
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
-	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
 	for wanted, config := range map[string]values{
 		"Give id or name":                         {"id": id, "name": "found"},
 		"one of the two":                          {},
@@ -404,12 +408,18 @@ func TestObjectData(t *testing.T) {
 		`no Public Key named "found"`:             {"name": "found", "object_type": "Public Key"},
 		"The server has no Public Key " + id:      {"id": id, "object_type": "Public Key"},
 		"The server has no object lost":           {"id": "lost"},
-		`2 of object named "twice"`:               {"name": "twice"},
 		`"A Key" is not one, written as KMIP nam`: {"name": "found", "object_type": "A Key"},
 	} {
 		_, diagnostics := c.data(config)
 		says(t, diagnostics, wanted)
 	}
+
+	// A server which takes a name twice.
+	other := kms.client(t, kms.repeats)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
+	must(other.CreateAESKey(t.Context(), 256, kmipkit.WithName("twice")))(t)
+	_, diagnostics := kms.core(t, kms.repeats).data(values{"name": "twice"})
+	says(t, diagnostics, `2 of object named "twice"`)
 }
 
 // A State that cannot be read is not one the server does not say: the object

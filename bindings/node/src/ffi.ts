@@ -265,7 +265,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 464,
+  size: 488,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -325,6 +325,8 @@ export const kmip_options = {
     header_fields: [440, 'p'],
     signature_algorithms: [448, 'p'],
     crl_file: [456, 'p'],
+    version: [464, 'u'],
+    ca_files: [472, kmip_text_list],
   },
 } as const;
 
@@ -2983,7 +2985,7 @@ export const kmip_handler = {
 } as const;
 
 export const kmip_listener_options = {
-  size: 232,
+  size: 248,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3010,7 +3012,8 @@ export const kmip_listener_options = {
     cipher_suites: [200, 'p'],
     minimum_tls_version: [208, 'u'],
     message_timeout_ms: [216, 'l'],
-    hand_over_unreadable: [224, 'b'],
+    ca_files: [224, kmip_text_list],
+    hand_over_unreadable: [240, 'b'],
   },
 } as const;
 
@@ -3310,8 +3313,7 @@ export interface Functions {
   kmip_send(client: Memory, operation: number, request: Memory, response: Memory, error: Memory): number;
   kmip_send_with(client: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
   kmip_send_raw(client: Memory, operation: number, request: Memory, call: Memory, payload: Memory, error: Memory): number;
-  kmip_from_poll(polled: Memory, operation: number, response: Memory, error: Memory): number;
-  kmip_from_poll_version(polled: Memory, operation: number, version: number, response: Memory, error: Memory): number;
+  kmip_from_poll(polled: Memory, operation: number, version: number, response: Memory, error: Memory): number;
   kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;
   kmip_client_exchange(client: Memory, message: Memory, messageLen: number, call: Memory, answer: Memory, error: Memory): number;
   kmip_request_validate(client: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
@@ -3324,8 +3326,6 @@ export interface Functions {
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
   kmip_batch_set_asynchronous(batchPointer: Memory, indicator: number, error: Memory): number;
   kmip_batch_set_any_order(batchPointer: Memory, anyOrder: boolean, error: Memory): number;
-  kmip_batch_set_own_receipts(batchPointer: Memory, own: boolean, error: Memory): number;
-  kmip_batch_reset(batchPointer: Memory, error: Memory): number;
   kmip_batch_set_call(batchPointer: Memory, call: Memory, error: Memory): number;
   kmip_batch_add(batchPointer: Memory, operation: number, request: Memory, receipt: Memory, error: Memory): number;
   kmip_batch_add_operation(batchPointer: Memory, operation: number, payload: Memory, receipt: Memory, error: Memory): number;
@@ -3526,15 +3526,12 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_vendor_tag_at: '1.4.0',
   kmip_vendor_value_count: '1.4.0',
   kmip_vendor_value_at: '1.4.0',
-  kmip_from_poll: '1.4.0',
-  kmip_from_poll_version: '1.5.0',
+  kmip_from_poll: '1.5.0',
   kmip_send_operation: '1.4.0',
   kmip_client_exchange: '1.5.0',
   kmip_pool_request_validate: '1.4.0',
   kmip_pool_request_preview: '1.4.0',
   kmip_batch_set_any_order: '1.4.0',
-  kmip_batch_set_own_receipts: '1.5.0',
-  kmip_batch_reset: '1.5.0',
   kmip_batch_add_operation: '1.4.0',
   kmip_batch_set_extensions: '1.4.0',
   kmip_batch_get_payload: '1.4.0',

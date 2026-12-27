@@ -119,10 +119,87 @@ type RotationProblem struct {
 // Created, and the states read afterwards: nil if one could not be read,
 // and PublicState if it is not a pair.
 type RotatedKey struct {
-	UniqueIdentifier string         `json:"unique_identifier"`
-	PublicKey        string         `json:"public_key"`
+	UniqueIdentifier kmipkit.ID     `json:"unique_identifier"`
+	PublicKey        kmipkit.ID     `json:"public_key"`
 	State            *kmipkit.State `json:"state"`
 	PublicState      *kmipkit.State `json:"public_state"`
+}
+
+// UnmarshalJSON reads what the library says.
+func (k *RotatedKey) UnmarshalJSON(text []byte) error {
+	type plain RotatedKey
+	var named identifiers
+	if err := named.read(text, (*plain)(k)); err != nil {
+		return err
+	}
+	k.UniqueIdentifier, k.PublicKey, _ = named.ids()
+	return nil
+}
+
+// MarshalJSON writes what UnmarshalJSON reads.
+func (k RotatedKey) MarshalJSON() ([]byte, error) {
+	type plain RotatedKey
+	return identifiersOf(k.UniqueIdentifier, k.PublicKey, kmipkit.ID{}).write(plain(k))
+}
+
+// identifiers are those in the library's JSON, each a text with its kind
+// (KMIP_ID_*) next to it, which a library before 1.5.0 does not say.
+type identifiers struct {
+	UniqueIdentifier     string `json:"unique_identifier"`
+	UniqueIdentifierKind uint32 `json:"unique_identifier_kind,omitempty"`
+	PublicKey            string `json:"public_key,omitempty"`
+	PublicKeyKind        uint32 `json:"public_key_kind,omitempty"`
+	ReplacedBy           string `json:"replaced_by,omitempty"`
+	ReplacedByKind       uint32 `json:"replaced_by_kind,omitempty"`
+}
+
+func identifiersOf(unique, public, replacedBy kmipkit.ID) identifiers {
+	return identifiers{
+		unique.Text, uint32(unique.Kind), public.Text, uint32(public.Kind), replacedBy.Text, uint32(replacedBy.Kind),
+	}
+}
+
+func (i identifiers) ids() (unique, public, replacedBy kmipkit.ID) {
+	return idGiven(i.UniqueIdentifier, i.UniqueIdentifierKind), idGiven(i.PublicKey, i.PublicKeyKind),
+		idGiven(i.ReplacedBy, i.ReplacedByKind)
+}
+
+// read reads text into i, and its other fields into the structure into points
+// to.
+func (i *identifiers) read(text []byte, into any) error {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(text, &fields); err != nil {
+		return err
+	}
+	if err := json.Unmarshal(text, i); err != nil {
+		return err
+	}
+	for _, name := range []string{"unique_identifier", "public_key", "replaced_by"} {
+		delete(fields, name)
+	}
+	others, err := json.Marshal(fields)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(others, into)
+}
+
+// write is the JSON of the structure from, with these identifiers.
+func (i identifiers) write(from any) ([]byte, error) {
+	fields := map[string]json.RawMessage{}
+	for _, part := range []any{from, i} {
+		text, err := json.Marshal(part)
+		if err != nil {
+			return nil, err
+		}
+		for _, name := range []string{"unique_identifier", "public_key", "replaced_by"} {
+			delete(fields, name)
+		}
+		if err := json.Unmarshal(text, &fields); err != nil {
+			return nil, err
+		}
+	}
+	return json.Marshal(fields)
 }
 
 // Rotated is what Rotate or Migrate did.
@@ -221,7 +298,9 @@ type MarkedPolicy struct {
 // inventory without policies (ReadInventory) nothing is said of them: MadeUnder
 // and Today.Rules are ""; Policies, Recipe and Due, empty.
 type InventoryKey struct {
-	UniqueIdentifier string                          `json:"unique_identifier"`
+	// UniqueIdentifier is as the server wrote it: a kmipkit.ReferenceID if as
+	// a Reference of KMIP 3.0.
+	UniqueIdentifier kmipkit.ID                      `json:"unique_identifier"`
 	ObjectType       kmipkit.ObjectType              `json:"object_type"`
 	Names            []string                        `json:"names"`
 	State            *kmipkit.State                  `json:"state"`
@@ -243,6 +322,23 @@ type InventoryKey struct {
 	// QuantumSafe is whether it resists a quantum computer, from its
 	// algorithm and length; nil if it is not known (from 1.1.0 on).
 	QuantumSafe *bool `json:"quantum_safe"`
+}
+
+// UnmarshalJSON reads what the library says.
+func (k *InventoryKey) UnmarshalJSON(text []byte) error {
+	type plain InventoryKey
+	var named identifiers
+	if err := named.read(text, (*plain)(k)); err != nil {
+		return err
+	}
+	k.UniqueIdentifier, _, _ = named.ids()
+	return nil
+}
+
+// MarshalJSON writes what UnmarshalJSON reads.
+func (k InventoryKey) MarshalJSON() ([]byte, error) {
+	type plain InventoryKey
+	return identifiersOf(k.UniqueIdentifier, kmipkit.ID{}, kmipkit.ID{}).write(plain(k))
 }
 
 // Inventory is the keys a client sees (Guard.Inventory, ReadInventory).
@@ -404,12 +500,13 @@ func (o *InventoryOptions) size() (C.uint32_t, error) {
 // the server each time, so it follows a rotation. As in the methods that
 // follow, client sends each request and its hook sees it. An *Error of
 // StatusNotFound or StatusSeveral if it is not one key, and of
-// StatusNotKnown if the server did not look at the name.
-func (g *Guard) Key(ctx context.Context, client *kmipkit.Client, name string) (string, error) {
+// StatusNotKnown if the server did not look at the name. It is as the server
+// wrote it: a kmipkit.ReferenceID if as a Reference of KMIP 3.0.
+func (g *Guard) Key(ctx context.Context, client *kmipkit.Client, name string) (kmipkit.ID, error) {
 	return g.keyWith(ctx, byClient(client), name)
 }
 
-func (g *Guard) keyWith(ctx context.Context, client sender, name string) (string, error) {
+func (g *Guard) keyWith(ctx context.Context, client sender, name string) (kmipkit.ID, error) {
 	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_KEY, "", name, nil)
 	return done.key, err
 }
@@ -526,6 +623,7 @@ func inventoryOf(json string) (*Inventory, error) {
 // sender is what sends the requests of a task: a Client, or an AsyncPool.
 type sender interface {
 	Version() kmipkit.Version
+	NewBatch() *kmipkit.Batch
 	Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error
 	SendRaw(ctx context.Context, request kmipkit.Request, options *kmipkit.CallOptions) (*kmipkit.Item, error)
 	SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error)
@@ -573,10 +671,14 @@ func (g *Guard) steps(ctx context.Context, client sender, kind C.uint32_t, recip
 
 // runSteps does the task start begins: the library says each request and
 // what the answers mean, and client sends it (decision 0039). makes says
-// whether it makes an object. What a request fails with is told to the
+// whether it makes an object: one that makes none is not waited for in a pool
+// once its context ends. What a request fails with is told to the
 // library, which knows whether it was made: only then does it not end the
 // task.
 func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint32_t, **C.kmip_agility_steps, **C.kmip_agility_error) C.kmip_status) (result, error) {
+	if pool, is := client.(onPool); is && !makes {
+		client = pool.AsyncPool
+	}
 	var steps *C.kmip_agility_steps
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
 		return start(C.uint32_t(client.Version()), &steps, e)
@@ -642,7 +744,7 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 		tell(steps, payload, err)
 		return err
 	}
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var receipts []kmipkit.Receipt
 	var responses []kmipkit.Response
 	for part := step; part != nil; part = part.next {
@@ -658,10 +760,12 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 			defer answer.Wipe()
 		}
 		if err == nil {
-			receipts, responses = append(receipts, batch.Add(request, response)), append(responses, response)
-			if part.ephemeral {
-				err = batch.Ephemeral(receipts[len(receipts)-1])
+			var receipt kmipkit.Receipt
+			receipt, err = batch.Add(request, response)
+			if err == nil && bool(part.ephemeral) {
+				err = batch.Ephemeral(receipt)
 			}
+			receipts, responses = append(receipts, receipt), append(responses, response)
 		}
 		if err != nil {
 			tell(steps, nil, err)
@@ -768,12 +872,8 @@ func requestOf(step *C.kmip_agility_step) (kmipkit.Request, func(), error) {
 	if step.unique_identifier != nil && *step.unique_identifier == 0 {
 		return nil, wipe, argument("the unique identifier of an object is empty")
 	}
-	id := kmipkit.TextID(C.GoString(step.unique_identifier))
-	if C.kmipkit_agility_go_step_identifier_kind(step) == C.KMIP_ID_REFERENCE {
-		id = kmipkit.ReferenceID(id.Text)
-	}
 	asked := asked{
-		operation: kmipkit.Operation(step.operation), id: id,
+		operation: kmipkit.Operation(step.operation), id: idOfStep(step),
 		most: int32(step.maximum_items), past: int32(step.offset_items), items: listed.Items,
 	}
 	if step.has_offset {

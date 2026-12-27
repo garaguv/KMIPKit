@@ -140,8 +140,8 @@ fn the_profile_of_cosmian_kms() {
     assert!(records[0].contains("kmipkit-probe-ab12cd34-1"));
 }
 
-/// A server that does what KMIP says needs nothing, and where it keeps no
-/// records nothing at all is left.
+/// A server that does what KMIP says needs nothing, and only the record that
+/// KMIP has it keep is left.
 #[test]
 fn a_server_that_follows_the_standard() {
     let (server, options, certificates) = started(&[Deviation::ReadableAttributes]);
@@ -166,9 +166,12 @@ fn a_server_that_follows_the_standard() {
         );
     }
     assert_eq!(*outcome(&probe, "text_reading"), Outcome::NotObserved);
-    assert_eq!(probe.objects[0].remains, Remains::Nothing);
+    assert!(matches!(
+        probe.objects[0].remains,
+        Remains::DestroyedRecord(_)
+    ));
     assert_eq!(server.state().live(), before);
-    assert_eq!(server.state().records(), [] as [String; 0]);
+    assert_eq!(server.state().records().len(), 1);
 }
 
 /// The settings a server needs, with their values.
@@ -528,11 +531,7 @@ fn a_run_told_wrong() {
 
 /// The deviations of a server whose *Locate* gives every object, and which
 /// has to be told to revoke before it destroys.
-const IGNORES_NAMES: [Deviation; 3] = [
-    Deviation::LocateIgnoresNames,
-    Deviation::ActiveKeys,
-    Deviation::KeepsRecords,
-];
+const IGNORES_NAMES: [Deviation; 2] = [Deviation::LocateIgnoresNames, Deviation::ActiveKeys];
 
 /// *Locate* gives every object of the server, whatever the name: none but
 /// the probe's is touched, by a run that ends, by one that is stopped, and
@@ -642,7 +641,9 @@ fn an_object_that_is_not_proved_to_be_of_the_probe() {
             deviations.push(Deviation::NamesRefused);
         }
         let (server, options, certificates) = started(&deviations);
-        server.create(&certificates, &vec![another; foreign]);
+        let names: Vec<String> = (0..foreign).map(|n| format!("{another} {n}")).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        server.create(&certificates, &names);
         let before = server.state().live();
         server.lose(Operation::Create, Fault::Drop);
         let probe = kmipkit_probe::run(&options);
@@ -677,6 +678,7 @@ fn an_object_that_is_not_proved_to_be_of_the_probe() {
 fn another_object_with_the_name_of_the_run() {
     for how in ["answered", "lost", "lost, one given"] {
         let (server, options, certificates) = started(Deviation::COSMIAN);
+        server.state().repeats_names = true;
         server.create(&certificates, &["kmipkit-probe-ab12cd34-1"]);
         let before = server.state().live();
         if how != "answered" {
@@ -815,7 +817,10 @@ fn a_stop_while_it_destroys() {
     waiting.join().unwrap();
     assert!(probe.stopped && probe.profile.is_none());
     assert_eq!(probe.exit, Exit::Failed);
-    assert_eq!(probe.objects[0].remains, Remains::Nothing);
+    assert!(matches!(
+        probe.objects[0].remains,
+        Remains::DestroyedRecord(_)
+    ));
     let operations = server.operations();
     let count = |operation| operations.iter().filter(|o| **o == operation).count();
     assert_eq!(
@@ -1479,9 +1484,31 @@ fn an_answer_about_another_object() {
             "{line}"
         );
     }
-    // It is gone because the server then says so, not for that answer.
-    assert_eq!(probe.objects[0].remains, Remains::Nothing);
+    // Nor is its state after: Get gives nothing, and that is what is said.
+    assert!(matches!(probe.objects[0].remains, Remains::Unusable(_)));
     assert_eq!(server.state.lock().unwrap().stored(), 0);
+}
+
+/// A server that closes the connection after each answer: with a connection for
+/// each request, nothing is measured as failed.
+#[test]
+fn a_server_that_closes_after_its_answer() {
+    let certificates = Certificates::new();
+    let server = servers::serve(&certificates, 1);
+    let mut options = Options::new(HOST);
+    options.tls_port = server.port;
+    options.channels = vec![kmipkit_probe::Channel::TtlvTls];
+    options.tls = tls(&certificates);
+    options.product = Some("Fake".into());
+    options.product_version = Some("1.0.0".into());
+    options.product_vendor = Some("KMIPKit".into());
+    let failed = |options: &Options| {
+        let report = kmipkit_probe::run(options).report;
+        report.matches("connection failed").count()
+    };
+    assert_ne!(failed(&options), 0);
+    options.per_request = true;
+    assert_eq!(failed(&options), 0);
 }
 
 /// The run is told to stop while the items of the vendor are measured: what
@@ -1822,4 +1849,73 @@ fn a_stop_at_any_moment() {
     }
     let (_server, options, _certificates) = started(&[Deviation::ReadableAttributes]);
     assert!(!kmipkit_probe::run(&options).stopped);
+}
+
+/// The options of TLS as what the connection is, and a wrong one refused by
+/// its name before the run.
+#[test]
+fn the_options_of_tls_reach_the_connection() {
+    use kmipkit::transport::tls::TlsTransport;
+    use kmipkit_probe::options::{self, Command as Asked};
+    let certificates = Certificates::new();
+    let server = servers::serve(&certificates, 0);
+    let directory = Directory::new("tls");
+    let write = |name: &str, contents: Vec<u8>| {
+        let path = directory.0.join(name);
+        fs::write(&path, contents).unwrap();
+        path.display().to_string()
+    };
+    let ca = write("ca.pem", certificates.authority.certificate_pem());
+    let list = |revoked: &[_]| certificates.authority.revocation_list(revoked, 7);
+    let (none, revoked) = (
+        write("ca.crl", list(&[])),
+        write("revoked.crl", list(&[&certificates.server])),
+    );
+    let read = |given: &[&str]| {
+        let all = [&["--host", "localhost", "--ca", &ca], given].concat();
+        options::parse(all.into_iter().map(str::to_string), |_| None)
+    };
+    let connect = |given: &[&str]| {
+        let Ok(Asked::Probe(cli)) = read(given) else {
+            panic!("{given:?} is not a probe");
+        };
+        TlsTransport::connect("localhost", server.port, &cli.options.tls)
+    };
+    let agreed = connect(&[
+        "--minimum-tls-version",
+        "1.3",
+        "--cipher-suites",
+        "TLS_AES_128_GCM_SHA256",
+        "--groups",
+        "secp384r1",
+        "--signature-algorithms",
+        "ecdsa_secp256r1_sha256",
+        "--crl-file",
+        &none,
+    ]);
+    let agreed = agreed.unwrap().details();
+    assert_eq!(
+        agreed.cipher_suite.as_deref(),
+        Some("TLS_AES_128_GCM_SHA256")
+    );
+    assert_eq!(agreed.group.as_deref(), Some("secp384r1"));
+    for refused in [
+        ["--signature-algorithms", "rsa_pss_rsae_sha256"],
+        ["--maximum-tls-version", "1.2"],
+        ["--crl-file", &revoked],
+    ] {
+        assert!(connect(&refused).is_err(), "{refused:?}");
+    }
+    for [name, value] in [
+        ["--minimum-tls-version", "1.1"],
+        ["--maximum-tls-version", "tls13"],
+        ["--cipher-list", "NO-SUCH-NAME"],
+        ["--cipher-suites", "NO-SUCH-NAME"],
+        ["--groups", "NO-SUCH-NAME"],
+        ["--signature-algorithms", "NO-SUCH-NAME"],
+        ["--crl-file", "no-such.crl"],
+    ] {
+        let error = read(&[name, value]).unwrap_err();
+        assert!(error.starts_with(&format!("{name} {value}")), "{error}");
+    }
 }

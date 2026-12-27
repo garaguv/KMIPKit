@@ -40,6 +40,8 @@ internal static class PoolExample
     {
         CryptographicParameters parameters = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
+            .WithTagLength(16) // in bytes: GCM needs it
+            .WithRandomIv(true) // the server makes the IV
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes);
         for (int message = 0; message < Messages; message++)
         {

@@ -57,7 +57,7 @@ func TestTheObjectsAreMoved(t *testing.T) {
 		journal := filepath.Join(t.TempDir(), "old.journal")
 		run := func(options kmipkit.TransferOptions) *kmipkit.TransferReport {
 			t.Helper()
-			options.WrappingKeyInSource, options.WrappingKeyInTarget = "kek-source", "kek-target"
+			options.WrappingKeyInSource, options.WrappingKeyInTarget = kmipkit.TextID("kek-source"), kmipkit.TextID("kek-target")
 			report, err := kmipkit.Transfer(source, target, "old", journal, &options)
 			if err != nil {
 				t.Fatalf("%s: %v", how, err)
@@ -65,7 +65,7 @@ func TestTheObjectsAreMoved(t *testing.T) {
 			return report
 		}
 
-		rehearsal := run(kmipkit.TransferOptions{DryRun: true})
+		rehearsal := run(kmipkit.TransferOptions{DryRun: true, Everything: true})
 		if got := transferred(t, rehearsal, "aes").Outcome; got != kmipkit.TransferWouldMove || !rehearsal.DryRun {
 			t.Errorf("%s: %v", how, got)
 		}
@@ -76,7 +76,7 @@ func TestTheObjectsAreMoved(t *testing.T) {
 			t.Errorf("%s: a rehearsal: %s", how, got)
 		}
 
-		report := run(kmipkit.TransferOptions{})
+		report := run(kmipkit.TransferOptions{Everything: true})
 		if report.Source != "old" || report.Stopped != "" || report.Complete {
 			t.Errorf("%s: %+v", how, report)
 		}
@@ -106,12 +106,11 @@ func TestTheObjectsAreMoved(t *testing.T) {
 		if got := s.ask(t, "holds "+to); got != held {
 			t.Errorf("%s: again: %s, not %s", how, got, held)
 		}
-		if none := run(kmipkit.TransferOptions{Only: []string{}}); len(none.Objects) != 0 {
-			t.Errorf("%s: an empty list moved %d", how, len(none.Objects))
-		}
-		var found []string // Nothing was appended: nil, and the whole list.
-		if none := run(kmipkit.TransferOptions{Only: found, OnlyThese: true}); len(none.Objects) != 0 {
-			t.Errorf("%s: a list that is nil moved %d", how, len(none.Objects))
+		var found []string // Nothing was appended.
+		for _, list := range [][]string{{}, found} {
+			if none := run(kmipkit.TransferOptions{Only: list}); len(none.Objects) != 0 {
+				t.Errorf("%s: a list of none moved %d", how, len(none.Objects))
+			}
 		}
 	}
 }
@@ -129,8 +128,13 @@ func TestWhatNoObjectCanGoWithoutIsAnError(t *testing.T) {
 		{"a b", target, nil, kmipkit.StatusConfiguration},
 		{"old", source, nil, kmipkit.StatusInvalidArgument},
 		{"old", nil, nil, kmipkit.StatusInvalidArgument},
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: "aes"}, kmipkit.StatusInvalidArgument},
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: "aes", WrappingKeyInTarget: "kek-target"},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID("aes")}, kmipkit.StatusInvalidArgument},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.ReferenceID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
+			kmipkit.StatusInvalidArgument},
+		// Two texts that are empty are not no key.
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID(""), WrappingKeyInTarget: kmipkit.TextID(""), AllowClearMaterial: true},
+			kmipkit.StatusConfiguration},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
 			kmipkit.StatusConfiguration},
 	} {
 		report, err := kmipkit.Transfer(source, wrong.target, wrong.name, journal, wrong.options)

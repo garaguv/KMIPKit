@@ -85,7 +85,6 @@ var noWrapper = map[string]string{
 	// And these with 1.2.0.
 	// And the structures of KMIP, with 1.4.0.
 	"kmip_type_to_item":                      "called by shim.c through a reference that may be null",
-	"kmip_from_poll_version":                 "called by shim.c through a reference that may be null",
 	"kmip_from_poll":                         "called by shim.c through a reference that may be null",
 	"kmip_type_from_item":                    "called by shim.c through a reference that may be null",
 	"kmip_type_free":                         "called by shim.c through a reference that may be null",
@@ -137,9 +136,7 @@ var noWrapper = map[string]string{
 	"kmip_async_pool_get":                    "called by shim.c through a reference that may be null",
 	"kmip_async_client_pool":                 "called by shim.c through a reference that may be null",
 	"kmip_async_client_free":                 "called by shim.c through a reference that may be null",
-	"kmip_pool_close":                        "Pool.CloseAll closes the clients that Go lent",
-	"kmip_batch_reset":                       "a Batch is a Go value: another is as new",
-	"kmip_batch_set_own_receipts":            "a Receipt of NewBatchOnce has the number of its batch",
+	"kmip_pool_close":                        "Pool.Close closes the clients that Go lent",
 	"kmip_message_length":                    "called by shim.c through a reference that may be null",
 
 	// An Item is a Go value, read from the library's tree whole: there is

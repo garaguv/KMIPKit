@@ -82,6 +82,12 @@ public sealed class Id : IEquatable<Id>
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(Kind, Text, Number);
 
+    /// <summary>Whether they are the same identifier, as <see cref="Equals(Id)"/>. From 1.5.0 on.</summary>
+    public static bool operator ==(Id? left, Id? right) => left?.Equals(right) ?? right is null;
+
+    /// <summary>Whether they are not the same identifier. From 1.5.0 on.</summary>
+    public static bool operator !=(Id? left, Id? right) => !(left == right);
+
     /// <inheritdoc />
     public override string ToString() => Kind switch
     {
@@ -257,11 +263,11 @@ public sealed class Retry
     /// <summary>Initial delay before the first retry, in milliseconds.</summary>
     public ulong DelayMs { get; private set; }
 
-    /// <summary>Exponential backoff multiplier (0 uses library default).</summary>
-    public uint Backoff { get; private set; }
+    /// <summary>By how much the wait is multiplied each time: 2 by default, and 1 waits the same every time.</summary>
+    public uint Backoff { get; private set; } = 2;
 
-    /// <summary>Maximum delay between retries, in milliseconds (0 uses library default).</summary>
-    public ulong MaxDelayMs { get; private set; }
+    /// <summary>Maximum delay between retries, in milliseconds. Null uses the default, 30 seconds; zero is no wait.</summary>
+    public ulong? MaxDelayMs { get; private set; }
 
     /// <summary>Additional operations allowed to be retried beyond read-only operations.</summary>
     public IReadOnlyList<uint>? Also => _also.Count == 0 ? null : _also;
@@ -269,7 +275,9 @@ public sealed class Retry
     /// <summary>Never retry.</summary>
     public static Retry Never() => new(0);
 
-    /// <summary>Retry up to <paramref name="attempts"/> times.</summary>
+    /// <summary>
+    /// Retry up to <paramref name="attempts"/> times. Zero is never; if anything else is said then, connecting refuses it.
+    /// </summary>
     public static Retry Times(uint attempts) => new(attempts);
 
     /// <summary>Retry up to <paramref name="attempts"/> times starting with <paramref name="delay"/>.</summary>
@@ -285,18 +293,20 @@ public sealed class Retry
     }
 
     /// <summary>Sets the backoff multiplier.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is 0.</exception>
     public Retry WithBackoff(uint multiplier)
     {
+        ArgumentOutOfRangeException.ThrowIfZero(multiplier);
         Backoff = multiplier;
         return this;
     }
 
-    /// <summary>Caps the wait between retries. Less than a millisecond, zero too, is one, not the default.</summary>
+    /// <summary>Caps the wait between retries. Zero is no wait; less than a millisecond is one.</summary>
     /// <exception cref="ArgumentOutOfRangeException">It is negative.</exception>
     public Retry MaxDelay(TimeSpan maxDelay)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxDelay, TimeSpan.Zero);
-        MaxDelayMs = Math.Max(1, (ulong)maxDelay.TotalMilliseconds);
+        MaxDelayMs = maxDelay == TimeSpan.Zero ? 0 : Math.Max(1, (ulong)maxDelay.TotalMilliseconds);
         return this;
     }
 
@@ -633,20 +643,13 @@ public abstract class Response
     private protected readonly byte[]? _rawXml;
 
     /// <summary>Reads the answer of a <em>Poll</em> as the response of <paramref name="operation"/>, in
-    /// <paramref name="version"/>; if it is null, in the first it can.</summary>
+    /// <paramref name="version"/>.</summary>
     private protected static unsafe T FromPoll<T>(
-        PollResponse polled, uint operation, KmipVersion? version, nuint size, Func<nint, T> read)
+        PollResponse polled, uint operation, KmipVersion version, nuint size, Func<nint, T> read)
         where T : Response
     {
         ArgumentNullException.ThrowIfNull(polled);
-        if (version is null)
-        {
-            Library.Require("kmip_from_poll", "kmipkit_c 1.4.0");
-        }
-        else
-        {
-            Library.Require("kmip_from_poll_version", "kmipkit_c 1.5.0");
-        }
+        Library.Require("kmip_from_poll", "kmipkit_c 1.5.0");
         using var arena = new MarshalArena();
         nuint given = (nuint)sizeof(PollResponse.NativeStruct);
         var c = (PollResponse.NativeStruct*)arena.Alloc(given);
@@ -659,9 +662,7 @@ public abstract class Response
         nint response = arena.Alloc(size);
         *(nuint*)response = size;
         nint error = arena.AllocPointer();
-        uint status = version is { } known
-            ? Native.kmip_from_poll_version((nint)c, operation, (uint)known, response, error)
-            : Native.kmip_from_poll((nint)c, operation, response, error);
+        uint status = Native.kmip_from_poll((nint)c, operation, (uint)version, response, error);
         try
         {
             KmipException.Check(status, error);

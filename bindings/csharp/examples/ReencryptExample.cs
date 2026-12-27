@@ -37,7 +37,11 @@ internal static class ReencryptExample
     {
         // 1. Data encrypted some time ago with the old key: what a program has stored.
         byte[] plaintext = System.Text.Encoding.UTF8.GetBytes("the payroll of December");
-        EncryptResponse stored = client.Encrypt(oldKey, plaintext).Send();
+        CryptographicParameters gcm = new CryptographicParameters()
+            .WithBlockCipherMode(BlockCipherMode.Gcm)
+            .WithTagLength(16) // in bytes: GCM needs it
+            .WithRandomIv(true); // the server makes the IV
+        EncryptResponse stored = client.Encrypt(oldKey, plaintext).WithParameters(gcm).Send();
 
         // 2. One message: decrypt with the old key, and encrypt with the new one what that decrypt produced.
         //    The IV and the tag the server chose (AES-GCM has both) go back with the ciphertext.
@@ -45,6 +49,7 @@ internal static class ReencryptExample
         Receipt<DecryptResponse> decrypted = batch.Add(new DecryptRequest
         {
             UniqueIdentifier = oldKey,
+            CryptographicParameters = gcm.ToItem(),
             Data = stored.Data,
             IvCounterNonce = stored.IvCounterNonce,
             AuthenticatedEncryptionTag = stored.AuthenticatedEncryptionTag,
@@ -52,6 +57,7 @@ internal static class ReencryptExample
         Receipt<EncryptResponse> encrypted = batch.Add(new EncryptRequest
         {
             UniqueIdentifier = newKey,
+            CryptographicParameters = gcm.ToItem(),
             Data = OperationData.OutputOf(Data.Decrypt),
         });
         // The plaintext stays on the server: the answer to the decrypt has no data.
@@ -65,6 +71,7 @@ internal static class ReencryptExample
 
         // 3. The new ciphertext opens with the new key; the old key can now be retired.
         byte[] opened = client.Decrypt(newKey, rewrapped.Data)
+            .WithParameters(gcm)
             .With(request =>
             {
                 request.IvCounterNonce = rewrapped.IvCounterNonce;

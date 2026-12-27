@@ -179,7 +179,7 @@ func poolClosedWithAClientLent(s *session) bool {
 		return false
 	}
 	defer client.Close()
-	if !s.settle("close the pool", pool.CloseAll()) {
+	if !s.settle("close the pool", pool.Close()) {
 		return false
 	}
 	_, err = client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{})
@@ -343,12 +343,15 @@ func cancelAndGoOn(s *session) bool {
 // ---- Batches ---------------------------------------------------------------------------
 
 func batchEachItsAnswer(s *session) bool {
-	batch := kmipkit.NewBatch()
+	batch := s.newBatch()
+	if batch == nil {
+		return false
+	}
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
 	var made [2]kmipkit.CreateResponse
-	first := batch.Add(kmipkit.NewAESKeyRequest(256), &made[0])
-	none := batch.Add(kmipkit.NewGetRequest(noSuch), &kmipkit.GetResponse{})
-	last := batch.Add(kmipkit.NewAESKeyRequest(128), &made[1])
+	first := s.addTo(batch, kmipkit.NewAESKeyRequest(256), &made[0])
+	none := s.addTo(batch, kmipkit.NewGetRequest(noSuch), &kmipkit.GetResponse{})
+	last := s.addTo(batch, kmipkit.NewAESKeyRequest(128), &made[1])
 	results, ok := s.sendBatch("send the batch", batch)
 	if !ok {
 		return false

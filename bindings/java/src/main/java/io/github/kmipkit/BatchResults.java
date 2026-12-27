@@ -61,7 +61,7 @@ public final class BatchResults {
         try (Marshal marshal = new Marshal()) {
             MemorySegment payload = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_batch_get_payload(results, receipt.number(), payload, error), error);
+            KmipException.check(Native.kmip_batch_get_payload(results, receipt.given(), payload, error), error);
             return Item.owned(payload.get(ADDRESS, 0), "the payload");
         } catch (KmipException failure) {
             return failure;
@@ -73,7 +73,7 @@ public final class BatchResults {
         try (Marshal marshal = new Marshal()) {
             MemorySegment response = marshal.sized(request.responseLayout());
             MemorySegment error = marshal.pointer();
-            int status = Native.kmip_batch_get(results, receipt.number(), request.operation(), response, error);
+            int status = Native.kmip_batch_get(results, receipt.given(), request.operation(), response, error);
             try {
                 KmipException.check(status, error);
                 return request.read(response);

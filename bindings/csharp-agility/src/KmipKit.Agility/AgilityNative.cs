@@ -328,6 +328,29 @@ internal static unsafe partial class AgilityNative
     internal static partial nint kmip_agility_error_waiting(nint error, nuint index);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_error_named_kind(nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_error_replaced_kind(nint error, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_error_waiting_kind(nint error, nuint index);
+
+    /// <summary>Whether the library has those three: from 1.5.0 on.</summary>
+    internal static readonly Lazy<bool> SaysKinds =
+        new(() => NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_error_named_kind", out _));
+
+    /// <summary>
+    /// The identifier <paramref name="text"/>, of the kind of number <paramref name="kind"/> (KMIP_ID_*); null for null.
+    /// </summary>
+    internal static Id? Named(string? text, uint kind) => text is null ? null : (IdKind)kind switch
+    {
+        IdKind.Reference => Id.Reference(text),
+        IdKind.Name => Id.Name(text),
+        _ => Id.Of(text),
+    };
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_error_check(nint error, nuint index);
 
     [LibraryImport(LibraryName)]
@@ -579,14 +602,16 @@ internal static unsafe partial class AgilityNative
         new(() => NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_step_identifier_kind", out _));
 
     /// <summary>
-    /// Whether the identifier of <paramref name="step"/> is a reference (KMIP_ID_REFERENCE); no with a library from before
-    /// 1.3.0, which does not say it.
+    /// The identifier of <paramref name="step"/>, or null; a text with a library from before 1.3.0, which does not say its
+    /// kind.
     /// </summary>
-    internal static unsafe bool IsReference(in KmipAgilityStep step)
+    internal static unsafe Id? Named(in KmipAgilityStep step)
     {
         fixed (KmipAgilityStep* at = &step)
         {
-            return SaysReferences.Value && kmip_agility_step_identifier_kind((nint)at) == 1;
+            return Named(
+                NativeRead.Text(step.UniqueIdentifier),
+                SaysReferences.Value ? kmip_agility_step_identifier_kind((nint)at) : 0);
         }
     }
 

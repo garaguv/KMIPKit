@@ -126,7 +126,10 @@ fn an_operation_of_kmip_takes_a_payload_of_the_program() {
     let refused = client.send_operation(later, Vec::new(), &CallOptions::new());
     assert!(matches!(refused, Err(Error::InvalidRequest(_))));
     let mut batch = client.batch();
-    batch.add_operation(later, Vec::new()).unwrap();
+    assert!(matches!(
+        batch.add_operation(later, Vec::new()),
+        Err(Error::InvalidRequest(_))
+    ));
     assert!(matches!(batch.send(), Err(Error::InvalidRequest(_))));
     assert_eq!(received(&server), 0);
 }
@@ -235,7 +238,8 @@ fn the_nearest_that_says_a_field_of_the_header_is_heard() {
     let pool = Client::builder("localhost")
         .version(Version::V2_1)
         .header_fields(everywhere)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let request = Client::over(Shared::new(&[Version::V2_1]), Version::V2_1)
         .get("1")
         .into_request();

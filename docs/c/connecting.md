@@ -45,6 +45,7 @@ system's authorities, which it trusts when there is no `ca_file`, and
 | Field | Default | Meaning |
 |---|---|---|
 | `ca_file` | The system's authorities | A PEM file with the authorities that may have signed the server's certificate. |
+| `ca_files` | None | A list of more such files: the authorities of all of them are trusted. |
 | `ca_pem` | | The same, in memory: a `kmip_bytes` with the PEM text. |
 | `server_name` | `host` | The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel. |
 | `insecure_skip_verification` | `false` | Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else. |
@@ -193,7 +194,8 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 ## HTTPS, JSON and XML
 
 KMIP travels in two ways, each usually on its own port of the server:
-straight over TLS (the default, port 5696) or as HTTPS `POST` requests.
+straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it
+is not said, for both; Cosmian KMS has HTTPS on 9998.
 And in three encodings: TTLV (the default, which every KMIP server has),
 JSON or XML.
 
@@ -481,7 +483,8 @@ library, which the program must not free.
 `kmip_async_pool_version` is the same for an asynchronous pool.
 
 By default the client accepts the three and speaks the one the server
-prefers. `versions` narrows that:
+prefers. `versions` narrows that, and `version` speaks one without asking the
+server:
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#versions -->
 ```c

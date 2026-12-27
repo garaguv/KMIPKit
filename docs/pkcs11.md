@@ -77,13 +77,23 @@ servers:
 Each server of the file is a token, whose label is its name. The one that
 `default:` names (without that line, the one called `default`) is the first slot,
 and the others follow by name. If `default:` names none of them, the module does not
-start. Every setting of the command line works here, `profile`,
-`profile-file`, `transport` and `kmip-version` too. Two more are only for the module:
+start. Every setting of the command line works here ([the table](cli.md#the-connection), third column):
+`profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if
+it is not said, also over HTTPS, which Cosmian KMS has on 9998. Two more settings are only for the module:
 
 | | Default | |
 |---|---|---|
 | `pool` | 8 | The most connections to that server at once. Another thread waits for one |
-| `timeout` | [That of the library](configuration.md) | Seconds that a read, a write or a connection may take |
+| `pool-wait` | For as long as it takes | Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR` |
+
+A program waits in its call to the module: with the time limits of the library, 30 seconds to
+connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long.
+
+The certificates, the key and the files of the secrets (`password-file`, `key-passphrase-file`,
+`pkcs12-password-file`, `device-password-file`) are read once, when the module starts. The file of `crl-file`, the
+[revocation lists](tls-recipes.md#revoked-certificates) (from 1.5.0 on), is read again for each
+connection, so a new list needs no restart. The user the program runs as **then** has to be able to read
+it: nginx starts as root and works as another.
 
 The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing
 here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what
@@ -99,7 +109,8 @@ If the server has `username` and no `password-file`, the token needs a PIN: it i
 password of that user, and it is checked with the KMS. Until then the token looks
 empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not
 Successful*, as KMIP says. One that answers something else gives another error, and
-the log says what it answered. A `password-file` without `username` is an error.
+the log says what it answered. A `password-file` without `username` is an error. The PIN is never the password of a device: that one is
+in `device-password-file`.
 
 > **The PIN protects only what the KMS checks.** Cosmian KMS 5.30.0 knows a client by
 > its certificate and does not look at the password: there, any PIN opens the

@@ -162,7 +162,7 @@ public sealed class ProbeOptions
     /// <summary>KMIP-over-TLS port (0 uses default, 5696).</summary>
     public ushort TlsPort { get; set; }
 
-    /// <summary>KMIP-over-HTTPS port (0 uses default, 9998).</summary>
+    /// <summary>KMIP-over-HTTPS port (0 uses default, 5696).</summary>
     public ushort HttpsPort { get; set; }
 
     /// <summary>Transports to measure (empty measures all four).</summary>

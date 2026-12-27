@@ -90,7 +90,7 @@ data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 31 0 size_
 case item_text_that_is_no_text
 row Any object or structure, as items
 server none
-except rust 16
+except rust 9
 do Makes an item, and an identifier of a request, of a text that cannot be written in UTF-8: a byte ff, or a surrogate alone where a text is made of UTF-16.
 then Each is refused, at the latest when it is written. Another text is never written in its place.
 
@@ -133,14 +133,14 @@ then The first Destroy is an error of the kind Refused, with those words, which 
 case hook_that_throws
 row A hook that sees, fills or refuses each request
 server none
-except c 23
+except c 14
 do Sends a request over a transport of the program that counts what it is given, with a hook that throws.
 then The request fails, and nothing was sent.
 
 case trace_that_throws
 row A log, and an event for each call and each wait
 server none
-except c 23
+except c 14
 do Sends a request over a transport of the program, with a trace that throws.
 then The request has its answer: the call goes on.
 
@@ -192,7 +192,7 @@ do Sends two batches of one request over a transport of the program, and asks th
 then It is an error.
 
 case batch_is_sent_once
-row A batch that was sent cannot be sent again by mistake
+row A batch is sent once
 server none
 do Sends a batch over a transport of the program that counts, and sends the same batch again.
 then The second time is an error, or cannot be written in the language, and nothing more was sent.
@@ -208,7 +208,6 @@ then It is an error, and nothing was sent.
 case pool_of_size_zero
 row A pool of size zero is refused
 server none
-except rust 17
 do Makes a pool of size zero, and an asynchronous one.
 then Each is an error when it is made.
 
@@ -258,7 +257,7 @@ case closed_says_so
 row The kind of error, whose it is
 server any
 verify client-errors Error: what was closed
-except rust,c 19
+except rust,c 10
 do Closes, twice each, a client, a pool, an asynchronous pool and an envelope, and uses each of them once more.
 then Closing again does nothing. Each use is the error the language has for what is closed.
 
@@ -293,7 +292,7 @@ case envelope_written_in_parts
 row Envelope encryption: values
 server any
 verify data-envelope Envelope: a writer that takes a part each time
-except c,java,csharp,node 24
+except c,java,csharp,node 15
 do Seals 100000 bytes, and opens them, to a writer that takes at most 1000 bytes of what it is given each time, and says how many as the language has it.
 then Everything arrives, in its order; or the call is an error. It never ends well with less.
 
@@ -335,14 +334,14 @@ then It works, and what it wrote opens.
 case envelope_time_under_a_millisecond
 row Envelope encryption: values
 server test
-except c,cpp 25
+except c,cpp 16
 do Seals 200 empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds.
 then It asks the server to encrypt less than 200 data keys: a short time is not none.
 
 case envelope_time_that_is_negative
 row Envelope encryption: values
 server none
-except rust,c 25
+except rust,c 16
 do Tells an envelope to reuse a data key, and to keep the opened ones, for minus a second.
 then Each is refused as a wrong argument.
 
@@ -450,13 +449,13 @@ then The key is in it.
 case agility_listener_that_throws
 row Refusing or reporting what the policy does not allow
 server test
-except c 23
+except c 14
 do Creates a key that the policy only warns about, with a listener of findings that throws.
 then The key is created.
 
 case agility_cancelled_rotation_keeps_the_new_key
 row A task that is cancelled once the server made the key
 server test
-except rust 31
+except rust 22
 do Rotates a key by its name over the asynchronous pool, and cancels it while the Re-key is on its way.
 then The program is told the new key, and what was left to do in its problems.

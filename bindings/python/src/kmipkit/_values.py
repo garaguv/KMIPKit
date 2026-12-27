@@ -46,6 +46,41 @@ def number(value: object, ctype: Any, what: str) -> int:
     return int(value)
 
 
+def limit(value: object, what: str) -> int:
+    """A time for C, where 0 is one not given: None here. A 0 here would fail
+    at once."""
+    if value is None:
+        return 0
+    given = number(value, c_int64, what)
+    if given == 0:
+        raise ValueError(
+            f"{what} cannot be 0: it would fail at once. None is the default, and a "
+            "negative number is no limit"
+        )
+    return given
+
+
+def kept(value: object, what: str) -> int:
+    """How much of an unread answer C keeps: there 0 is not given, None here,
+    and a negative number is nothing."""
+    if value is None:
+        return 0
+    given = number(value, c_int64, what)
+    if given < 0:
+        raise ValueError(f"{what} cannot be negative: 0 keeps nothing")
+    return given or -1
+
+
+def spoken(version: object, what: str) -> int:
+    """A version of KMIP for C, where 0 is one not given: None here."""
+    if version is None:
+        return 0
+    given = number(version, c_uint32, what)
+    if given == 0:
+        raise ValueError(f"{what} is a Version, or None to ask the server which")
+    return given
+
+
 def flag(value: object, what: str) -> bool:
     """`value` as a C `bool`: only `True` or `False`."""
     if not isinstance(value, bool):

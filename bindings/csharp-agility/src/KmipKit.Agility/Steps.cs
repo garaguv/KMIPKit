@@ -31,7 +31,7 @@ internal static unsafe partial class Steps
 
     /// <summary>What a task gave: each field, of the tasks that have it.</summary>
     internal sealed record Done(
-        string? Key,
+        Id? Key,
         string? Json,
         Encrypted? Encrypted,
         IReadOnlyList<KeySignature>? Signatures,
@@ -224,7 +224,7 @@ internal static unsafe partial class Steps
 
     /// <summary>What a task gave, copied: the step is freed.</summary>
     private static Done Read(in KmipAgilityStep step) => new(
-        NativeRead.Text(step.UniqueIdentifier),
+        AgilityNative.Named(step),
         NativeRead.Text(step.Json),
         step.Encrypted == 0 ? null : Encrypted.Read(AgilityNative.Lent<KmipAgilityEncrypted>(step.Encrypted)),
         step.Signatures0 == 0 || step.Signatures1 == 0 ? null
@@ -241,8 +241,7 @@ internal static unsafe partial class Steps
     /// </summary>
     internal static Request Request(in KmipAgilityStep step)
     {
-        string? named = NativeRead.Text(step.UniqueIdentifier);
-        Id? key = named is not null && AgilityNative.IsReference(step) ? Id.Reference(named) : named;
+        Id? key = AgilityNative.Named(step);
         uint? offset = step.HasOffset != 0 ? step.Offset : null;
         IReadOnlyList<Item> items = Guard.Decoded(step.Items, step.ItemsLen).Children;
         var fields = new Dictionary<uint, Item>();

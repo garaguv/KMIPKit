@@ -17,7 +17,9 @@ use certificates::Certificates;
 use kmipkit::aio::{AsyncHttpsTransport, AsyncTlsTransport, Client};
 use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
+use kmipkit::spec::RevocationReasonCode;
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, ErrorKind, Version};
@@ -186,6 +188,8 @@ async fn an_ephemeral_request_keeps_its_data_on_the_server() {
     let again = results.get(&encrypted).unwrap().data.unwrap().to_vec();
     let opened = client.decrypt(key.clone(), again).send().await.unwrap();
     assert_eq!(opened.data.unwrap().to_vec(), b"secret");
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(key.clone(), ended).send().await.unwrap();
     client.destroy(key).send().await.unwrap();
 }
 
@@ -277,7 +281,9 @@ async fn a_connection_closed_while_idle_costs_no_request() {
     let server = serve(&certificates, 1);
     let pool = builder(&certificates, &server)
         .retry(Retry::never())
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
     for calls in 1..=3 {
         let mut client = pool.get().await.unwrap();
         client.create_aes_key(256).send().await.unwrap();
@@ -529,8 +535,8 @@ async fn a_connection_can_be_opened_and_closed_for_each_request() {
 async fn a_pool_shares_its_connections_between_tasks() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool_async(2);
-    assert_eq!((pool.size(), pool.idle()), (2, 0));
+    let pool = builder(&certificates, &server).pool_async(2).await.unwrap();
+    assert_eq!((pool.size(), pool.idle()), (2, 1));
 
     // Spawning them needs the futures of the calls to be `Send`.
     let mut tasks = Vec::new();
@@ -568,11 +574,25 @@ async fn a_pool_shares_its_connections_between_tasks() {
 #[tokio::test]
 async fn a_pool_that_cannot_connect_says_so_and_recovers() {
     let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    // It lets one connection through, and then nobody listens.
+    let door = tokio::net::TcpListener::bind("localhost:0").await.unwrap();
+    let port = door.local_addr().unwrap().port();
+    let target = server.port;
+    tokio::spawn(async move {
+        let (mut from, _) = door.accept().await.unwrap();
+        drop(door);
+        let to = tokio::net::TcpStream::connect(("localhost", target)).await;
+        let _ = tokio::io::copy_bidirectional(&mut from, &mut to.unwrap()).await;
+    });
     let pool = Client::builder("localhost")
-        .port(CLOSED_PORT)
+        .port(port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool_async(1);
+        .pool_async(2)
+        .await
+        .unwrap();
+    let _first = pool.get().await.unwrap();
     // Each failure gives its place back: the pool never fills with nothing.
     for _ in 0..3 {
         assert!(matches!(pool.get().await, Err(Error::Transport(_))));
@@ -877,7 +897,7 @@ async fn a_raw_send_goes_through_a_pool_over_tls() {
 
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool_async(2);
+    let pool = builder(&certificates, &server).pool_async(2).await.unwrap();
     let mut client = pool.get().await.unwrap();
     let created = client.create_aes_key(256).send().await.unwrap();
     let request = GetRequest {
@@ -951,7 +971,9 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
         .port(port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
 
     let (a, b, b_bytes) = {
         let mut client = pool.get().await.unwrap();
@@ -985,12 +1007,21 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
         .await
         .unwrap();
     let mut client = Client::over(transport, Version::V2_1);
-    let call = client.get(&a).send();
+    let get = client.get(&a).into_request();
+    let mut batch = client.batch();
+    batch.add(&get).unwrap();
+    let call = batch.send();
     assert!(
         tokio::time::timeout(Duration::from_millis(50), call)
             .await
             .is_err()
     );
+    // It had left, so the batch is spent; one that finds no connection is not.
+    assert!(batch.add(&get).is_err());
+    let mut batch = client.batch();
+    batch.add(&get).unwrap();
+    assert!(batch.send().await.unwrap_err().nothing_was_sent());
+    batch.add(&get).unwrap();
     slow.store(false, Ordering::SeqCst);
     let lost = client.get(&b).send().await.unwrap_err();
     assert!(lost.nothing_was_sent(), "{lost:?}");
@@ -1013,7 +1044,9 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
                 log.lock().unwrap().push(event.clone());
             }
         })
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
 
     let mut client = pool.get().await.unwrap();
     let id = client.create_aes_key(256).send().await.unwrap();

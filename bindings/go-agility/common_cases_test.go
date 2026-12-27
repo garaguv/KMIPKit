@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
 )
 
@@ -37,7 +38,7 @@ func commonText(digits string) string { return string(must(hex.DecodeString(digi
 
 func TestCommonAgilityInventoryAsItIsNow(t *testing.T) {
 	for _, row := range commonRows(t, "agility_inventory_as_it_is_now") {
-		inventory := agility.Inventory{Keys: []agility.InventoryKey{{UniqueIdentifier: "a", Names: []string{commonText(row[0])}}}}
+		inventory := agility.Inventory{Keys: []agility.InventoryKey{{UniqueIdentifier: kmipkit.TextID("a"), Names: []string{commonText(row[0])}}}}
 		csv := must(inventory.CSV())
 		lines := strings.Split(strings.TrimSpace(csv), "\n")
 		if len(lines) != 2 || !strings.Contains(lines[1], commonText(row[1])) {

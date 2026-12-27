@@ -203,6 +203,11 @@ fn a_wrong_configuration_is_an_error() {
         "servers:\n  default:\n    port: 1\n",
         "servers:\n  default:\n    host: localhost\n    pool: 0\n",
         "servers:\n  default:\n    host: localhost\n    ca: /nothing/here\n",
+        "servers:\n  default:\n    host: localhost\n    crl-file: /nothing/here\n",
+        "servers:\n  default:\n    host: localhost\n    groups: no-such-group\n",
+        "servers:\n  default:\n    host: localhost\n    pool-wait: 0\n",
+        "servers:\n  default:\n    host: localhost\n    timeout: soon\n",
+        "servers:\n  default:\n    host: localhost\n    device-password: hunter2\n",
         "servers:\n  default:\n    host: localhost\n    password-file: /nothing/here\n",
         "default: main\nservers:\n  default:\n    host: localhost\n",
     ] {
@@ -253,11 +258,10 @@ fn a_token_is_the_same_with_its_port_written() {
         assert_eq!(call!(world, C_Finalize(null_mut())), CKR_OK);
         info.serialNumber
     };
-    let https = "    transport: json-https\n";
     assert_eq!(serial(""), serial("    port: 5696\n"));
-    let written = format!("{https}    port: 9998\n");
-    assert_eq!(serial(https), serial(&written));
-    assert_ne!(serial(""), serial(https));
+    // Over HTTPS the port is the same.
+    assert_eq!(serial(""), serial("    transport: json-https\n"));
+    assert_ne!(serial(""), serial("    port: 9998\n"));
 }
 
 #[test]

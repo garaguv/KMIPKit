@@ -6,8 +6,9 @@
 
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use kmipkit::client::{Batch, BatchResults, HeaderFields, Receipt, Settings};
+use kmipkit::client::{BatchResults, Receipt, Requests};
 use kmipkit::protocol::operations::{Operation, Response};
 use kmipkit::spec::{AsynchronousIndicator, BatchErrorContinuationOption, Enumeration};
 use kmipkit::ttlv::Ttlv;
@@ -20,31 +21,17 @@ use crate::memory::kmip_bytes;
 use crate::operations::{self, Structure, Visitor, kmip_call};
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
 
-/// A request waiting in a batch.
-pub(crate) trait Waiting: Send + Sync {
-    /// Adds itself to the real batch, ephemeral if asked and with the fields
-    /// of a vendor it was given, and says how to read its result.
-    fn add(
-        &self,
-        batch: &mut Batch<'_>,
-        ephemeral: bool,
-        extensions: Vec<Ttlv>,
-    ) -> Result<Box<dyn Outcome>, Error>;
-
-    /// The same for a batch of the asynchronous client.
-    #[cfg(feature = "async")]
-    fn add_async(
-        &self,
-        batch: &mut Batch<'_, kmipkit::aio::Client>,
-        ephemeral: bool,
-        extensions: Vec<Ttlv>,
-    ) -> Result<Box<dyn Outcome>, Error>;
-}
-
-/// How to read the result of one request of a batch that was sent.
+/// One request of a batch: what may be said of it while it waits, and how to
+/// read its result once it was sent.
 pub(crate) trait Outcome: Send {
     /// The operation it was.
     fn operation(&self) -> u32;
+
+    /// `kmip_batch_set_ephemeral`.
+    fn set_ephemeral(&self, requests: &mut Requests) -> Result<(), Error>;
+
+    /// `kmip_batch_set_extensions`.
+    fn add_extensions(&self, requests: &mut Requests, fields: Vec<Ttlv>) -> Result<(), Error>;
 
     /// Fills the response structure of that operation.
     fn give(
@@ -58,57 +45,9 @@ pub(crate) trait Outcome: Send {
     fn payload(&self, results: &BatchResults) -> Result<Ttlv, Failure>;
 }
 
-struct Request<Rq: Structure, Rs> {
-    request: Rq::Rust,
-    response: std::marker::PhantomData<fn() -> Rs>,
-}
-
 struct Result_<O: Operation, Rs> {
     receipt: Receipt<O>,
     response: std::marker::PhantomData<fn() -> Rs>,
-}
-
-impl<Rq, Rs> Waiting for Request<Rq, Rs>
-where
-    Rq: Structure,
-    Rs: Structure,
-    Rq::Rust: Operation<Response = Rs::Rust>,
-    Rs::Rust: Response,
-{
-    fn add(
-        &self,
-        batch: &mut Batch<'_>,
-        ephemeral: bool,
-        extensions: Vec<Ttlv>,
-    ) -> Result<Box<dyn Outcome>, Error> {
-        let receipt = batch.add(&self.request)?;
-        if ephemeral {
-            batch.ephemeral(&receipt)?;
-        }
-        batch.extensions(&receipt, extensions)?;
-        Ok(Box::new(Result_::<Rq::Rust, Rs> {
-            receipt,
-            response: std::marker::PhantomData,
-        }))
-    }
-
-    #[cfg(feature = "async")]
-    fn add_async(
-        &self,
-        batch: &mut Batch<'_, kmipkit::aio::Client>,
-        ephemeral: bool,
-        extensions: Vec<Ttlv>,
-    ) -> Result<Box<dyn Outcome>, Error> {
-        let receipt = batch.add(&self.request)?;
-        if ephemeral {
-            batch.ephemeral(&receipt)?;
-        }
-        batch.extensions(&receipt, extensions)?;
-        Ok(Box::new(Result_::<Rq::Rust, Rs> {
-            receipt,
-            response: std::marker::PhantomData,
-        }))
-    }
 }
 
 impl<O, Rs> Outcome for Result_<O, Rs>
@@ -119,6 +58,14 @@ where
 {
     fn operation(&self) -> u32 {
         O::OPERATION.value()
+    }
+
+    fn set_ephemeral(&self, requests: &mut Requests) -> Result<(), Error> {
+        requests.ephemeral(&self.receipt)
+    }
+
+    fn add_extensions(&self, requests: &mut Requests, fields: Vec<Ttlv>) -> Result<(), Error> {
+        requests.extensions(&self.receipt, fields)
     }
 
     fn give(
@@ -138,61 +85,23 @@ where
     }
 }
 
-/// A request of an operation by its number, with a payload of the program.
-struct NumberedRequest {
-    operation: u32,
-    payload: Vec<Ttlv>,
-}
-
-/// How to read its result: only as an item.
+/// A request of an operation by its number: its result is read as an item.
 struct NumberedResult {
     operation: u32,
     receipt: Receipt<Ttlv>,
 }
 
-impl NumberedRequest {
-    fn add_to<C>(
-        &self,
-        batch: &mut Batch<'_, C>,
-        ephemeral: bool,
-        extensions: Vec<Ttlv>,
-    ) -> Result<Box<dyn Outcome>, Error> {
-        let receipt = batch.add_operation(self.operation, self.payload.clone())?;
-        if ephemeral {
-            batch.ephemeral(&receipt)?;
-        }
-        batch.extensions(&receipt, extensions)?;
-        Ok(Box::new(NumberedResult {
-            operation: self.operation,
-            receipt,
-        }))
-    }
-}
-
-impl Waiting for NumberedRequest {
-    fn add(
-        &self,
-        batch: &mut Batch<'_>,
-        ephemeral: bool,
-        extensions: Vec<Ttlv>,
-    ) -> Result<Box<dyn Outcome>, Error> {
-        self.add_to(batch, ephemeral, extensions)
-    }
-
-    #[cfg(feature = "async")]
-    fn add_async(
-        &self,
-        batch: &mut Batch<'_, kmipkit::aio::Client>,
-        ephemeral: bool,
-        extensions: Vec<Ttlv>,
-    ) -> Result<Box<dyn Outcome>, Error> {
-        self.add_to(batch, ephemeral, extensions)
-    }
-}
-
 impl Outcome for NumberedResult {
     fn operation(&self) -> u32 {
         self.operation
+    }
+
+    fn set_ephemeral(&self, requests: &mut Requests) -> Result<(), Error> {
+        requests.ephemeral(&self.receipt)
+    }
+
+    fn add_extensions(&self, requests: &mut Requests, fields: Vec<Ttlv>) -> Result<(), Error> {
+        requests.extensions(&self.receipt, fields)
     }
 
     fn give(&self, _: &BatchResults, _: *mut c_void, _: Context) -> Result<(), Failure> {
@@ -209,39 +118,66 @@ impl Outcome for NumberedResult {
 
 /// A batch being filled. It belongs to the client it was made for, which
 /// must outlive it and is not to be used until the batch is sent or freed.
+///
+/// It is sent once. After that it takes no more requests and is not sent
+/// again: make another. One that failed with nothing sent
+/// (`kmip_error_nothing_was_sent`) stays as it was, and can be sent again.
 pub struct kmip_batch {
     /// Null in a batch made for an asynchronous pool.
     pub(crate) client: *mut kmip_client,
     pub(crate) context: Context,
-    pub(crate) waiting: Vec<Box<dyn Waiting>>,
-    /// The receipts of the requests `kmip_batch_set_ephemeral` marked.
-    pub(crate) ephemeral: std::collections::BTreeSet<usize>,
-    /// The fields `kmip_batch_set_extensions` gave, by receipt.
-    pub(crate) extensions: std::collections::BTreeMap<usize, Vec<Ttlv>>,
-    pub(crate) on_error: Option<BatchErrorContinuationOption>,
-    pub(crate) asynchronous: Option<AsynchronousIndicator>,
-    /// How the message is written and read, before the connection's.
-    pub(crate) settings: Settings,
-    /// `kmip_call.exchange_timeout_ms`, read.
-    pub(crate) timeout: Option<Option<std::time::Duration>>,
-    /// `kmip_call.client_correlation_value`, read.
-    pub(crate) client_correlation_value: Option<String>,
-    /// `kmip_call.header_fields`, read.
-    pub(crate) header_fields: HeaderFields,
-    /// `kmip_batch_set_any_order`.
-    pub(crate) any_order: bool,
-    /// `kmip_call.values_as_given`.
-    pub(crate) values_as_given: bool,
-    /// `kmip_batch_set_own_receipts`.
-    pub(crate) receipts: Receipts,
+    receipts: Receipts,
+    /// None while it is being sent.
+    contents: Arc<Mutex<Option<Contents>>>,
 }
 
-/// What the receipts of a batch are: the place of each request, or, in a
-/// batch with receipts of its own, that and the number of the batch, which
-/// is in the high half.
-#[derive(Clone, Copy, Default)]
+/// The requests of a batch, and how the result of each is read.
+struct Contents {
+    requests: Requests,
+    outcomes: Vec<Box<dyn Outcome>>,
+}
+
+/// The contents of a batch while it is sent: they go back to it when this is
+/// dropped.
+pub(crate) struct Sending {
+    of: Arc<Mutex<Option<Contents>>>,
+    contents: Option<Contents>,
+    context: Context,
+    receipts: Receipts,
+}
+
+fn locked(contents: &Mutex<Option<Contents>>) -> MutexGuard<'_, Option<Contents>> {
+    contents.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl Drop for Sending {
+    fn drop(&mut self) {
+        *locked(&self.of) = self.contents.take();
+    }
+}
+
+impl Sending {
+    pub(crate) fn requests(&mut self) -> &mut Requests {
+        &mut self.contents.as_mut().expect("kept until dropped").requests
+    }
+
+    /// What the program is given, of the results of these requests.
+    pub(crate) fn results(mut self, results: BatchResults) -> kmip_batch_results {
+        let contents = self.contents.as_mut().expect("kept until dropped");
+        kmip_batch_results {
+            results,
+            outcomes: std::mem::take(&mut contents.outcomes),
+            context: self.context,
+            receipts: self.receipts,
+        }
+    }
+}
+
+/// What the receipts of a batch are: the number of the batch, in the high
+/// half, and the place of the request.
+#[derive(Clone, Copy)]
 pub(crate) struct Receipts {
-    /// The number of the batch, from 1; 0 for the place alone.
+    /// From 1.
     batch: usize,
 }
 
@@ -249,33 +185,26 @@ impl Receipts {
     const HALF: u32 = usize::BITS / 2;
     const PLACES: usize = usize::MAX >> Receipts::HALF;
 
-    /// Those of another batch: with a number of its own, if `own`.
-    fn new(own: bool) -> Receipts {
+    /// Those of another batch.
+    fn new() -> Receipts {
         static LAST: AtomicUsize = AtomicUsize::new(0);
         Receipts {
             // shortcut: the numbers start again after 2^32 batches (2^16 on a
             // 32-bit system), if a receipt is ever kept that long.
-            batch: usize::from(own) * (LAST.fetch_add(1, Ordering::Relaxed) % Receipts::PLACES + 1),
+            batch: LAST.fetch_add(1, Ordering::Relaxed) % Receipts::PLACES + 1,
         }
-    }
-
-    /// The batch was sent, and is empty: those of what is added next.
-    pub(crate) fn renewed(&mut self) -> Receipts {
-        std::mem::replace(self, Receipts::new(self.batch != 0))
     }
 
     fn of(self, place: usize) -> usize {
         self.batch << Receipts::HALF | place
     }
 
-    /// The place `receipt` is of, among the `count` requests of its batch.
-    fn place(self, receipt: usize, count: usize) -> Result<usize, Failure> {
-        let place = match self.batch {
-            0 => Some(receipt),
-            batch => (receipt >> Receipts::HALF == batch).then_some(receipt & Receipts::PLACES),
-        };
-        place
-            .filter(|place| *place < count)
+    /// The request `receipt` is of, among those of its batch.
+    fn outcome(self, receipt: usize, all: &[Box<dyn Outcome>]) -> Result<&dyn Outcome, Failure> {
+        (receipt >> Receipts::HALF == self.batch)
+            .then(|| all.get(receipt & Receipts::PLACES))
+            .flatten()
+            .map(|outcome| &**outcome)
             .ok_or_else(|| Failure::argument("the receipt is not of this batch"))
     }
 }
@@ -285,20 +214,49 @@ impl kmip_batch {
         kmip_batch {
             client,
             context,
-            waiting: Vec::new(),
-            ephemeral: std::collections::BTreeSet::new(),
-            extensions: std::collections::BTreeMap::new(),
-            on_error: None,
-            asynchronous: None,
-            settings: Settings::new(),
-            timeout: None,
-            client_correlation_value: None,
-            header_fields: HeaderFields::new(),
-            any_order: false,
-            values_as_given: false,
-            receipts: Receipts::default(),
+            receipts: Receipts::new(),
+            contents: Arc::new(Mutex::new(Some(Contents {
+                requests: Requests::new(context.version),
+                outcomes: Vec::new(),
+            }))),
         }
     }
+
+    /// Changes the batch, if it was not sent.
+    fn change<T>(
+        &self,
+        change: impl FnOnce(&mut Contents) -> Result<T, Failure>,
+    ) -> Result<T, Failure> {
+        let mut contents = locked(&self.contents);
+        let contents = contents.as_mut().ok_or_else(being_sent)?;
+        contents.requests.not_sent()?;
+        change(contents)
+    }
+
+    /// Fails if it cannot be sent: it was, or it has no request.
+    pub(crate) fn can_be_sent(&self) -> Result<(), Failure> {
+        let contents = locked(&self.contents);
+        Ok(contents
+            .as_ref()
+            .ok_or_else(being_sent)?
+            .requests
+            .can_be_sent()?)
+    }
+
+    /// Takes what the batch has, to send it.
+    pub(crate) fn sending(&self) -> Result<Sending, Failure> {
+        let contents = locked(&self.contents).take().ok_or_else(being_sent)?;
+        Ok(Sending {
+            of: Arc::clone(&self.contents),
+            contents: Some(contents),
+            context: self.context,
+            receipts: self.receipts,
+        })
+    }
+}
+
+fn being_sent() -> Failure {
+    Failure::argument("the batch is being sent")
 }
 
 /// The results of a batch that was sent.
@@ -312,8 +270,7 @@ pub struct kmip_batch_results {
 impl kmip_batch_results {
     /// What became of the request `receipt` was given for.
     fn outcome(&self, receipt: usize) -> Result<&dyn Outcome, Failure> {
-        let place = self.receipts.place(receipt, self.outcomes.len())?;
-        Ok(&*self.outcomes[place])
+        self.receipts.outcome(receipt, &self.outcomes)
     }
 }
 
@@ -333,13 +290,13 @@ fn client_of<'a>(batch: &kmip_batch) -> Result<&'a mut Client, Failure> {
 }
 
 /// An empty batch for `client`, to free with `kmip_batch_free` (also after
-/// sending it). Null if `client` is null.
+/// sending it). Null if `client` is null. Any thread may call it, also while
+/// another uses the client.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_new(client: *mut kmip_client) -> *mut kmip_batch {
     guard_value(std::ptr::null_mut(), || {
         // SAFETY: null or a client of the caller (kmipkit.h).
-        let Ok(version) = (unsafe { kmip_client::of(client) }).map(|client| client.version())
-        else {
+        let Some(version) = (unsafe { kmip_client::version_of(client) }) else {
             return std::ptr::null_mut();
         };
         Box::into_raw(Box::new(kmip_batch::new(client, Context { version })))
@@ -369,8 +326,10 @@ pub unsafe extern "C" fn kmip_batch_set_error_continuation(
         let option = BatchErrorContinuationOption::from_value(option).ok_or_else(|| {
             Failure::argument("not one of KMIP_BATCH_ERROR_CONTINUATION_OPTION_*")
         })?;
-        batch(batch_pointer)?.on_error = Some(option);
-        Ok(())
+        batch(batch_pointer)?.change(|batch| {
+            batch.requests.on_error = Some(option);
+            Ok(())
+        })
     })
 }
 
@@ -384,8 +343,10 @@ pub unsafe extern "C" fn kmip_batch_set_asynchronous(
     guard(error, || {
         let indicator = AsynchronousIndicator::from_value(indicator)
             .ok_or_else(|| Failure::argument("not one of KMIP_ASYNCHRONOUS_INDICATOR_*"))?;
-        batch(batch_pointer)?.asynchronous = Some(indicator);
-        Ok(())
+        batch(batch_pointer)?.change(|batch| {
+            batch.requests.asynchronous = Some(indicator);
+            Ok(())
+        })
     })
 }
 
@@ -401,52 +362,10 @@ pub unsafe extern "C" fn kmip_batch_set_any_order(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
-        batch(batch_pointer)?.any_order = any_order;
-        Ok(())
-    })
-}
-
-/// Whether the receipts of the batch say which batch they are of. Then one of
-/// another batch is refused, by the functions of the batch and by those of its
-/// results; and so is, in any batch, a receipt of the other kind. Said before
-/// the first request is added; what is added once the batch was sent is of
-/// another batch.
-///
-/// Without it a receipt is the place of its request, 0, 1, 2..., which a
-/// program may use as a number of its own, and one of another batch gives the
-/// result in the same place. With it a receipt is only to be given back to
-/// these functions. From 1.5.0 on.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_batch_set_own_receipts(
-    batch_pointer: *mut kmip_batch,
-    own: bool,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        let batch = batch(batch_pointer)?;
-        if !batch.waiting.is_empty() {
-            return Err(Failure::argument(
-                "the batch has requests already: say it before the first is added",
-            ));
-        }
-        batch.receipts = Receipts::new(own);
-        Ok(())
-    })
-}
-
-/// Leaves the batch as `kmip_batch_new`, or `kmip_async_batch_new`, gave it:
-/// without its requests, and without what the `kmip_batch_set_*` functions
-/// said. A batch that was sent has no requests, but keeps what they said for
-/// the requests added next: this takes it away. From 1.5.0 on.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_batch_reset(
-    batch_pointer: *mut kmip_batch,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        let batch = batch(batch_pointer)?;
-        *batch = kmip_batch::new(batch.client, batch.context);
-        Ok(())
+        batch(batch_pointer)?.change(|batch| {
+            batch.requests.any_order = any_order;
+            Ok(())
+        })
     })
 }
 
@@ -454,7 +373,7 @@ pub unsafe extern "C" fn kmip_batch_reset(
 /// `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
 /// (`tag_names`, `mask_names`...) and its `header_fields`, which come before
 /// those of the connection for the message of the batch. Its
-/// `values_as_given`, from 1.5.0 on, is for every request of the batch; it was
+/// `values_as_given`, from 1.5.0 on, is for the requests added after; it was
 /// refused before. Its `extensions` must be empty: fields of a vendor are of
 /// one request (`kmip_batch_set_extensions`).
 #[unsafe(no_mangle)]
@@ -479,28 +398,31 @@ pub unsafe extern "C" fn kmip_batch_set_call(
             .map_err(|failure| failure.at("client_correlation_value"))?;
         // SAFETY: null or fields of the caller, which start with their size.
         let header_fields = unsafe { crate::client::header_fields_of(call.header_fields) }?;
-        if call.asynchronous != 0 {
-            let indicator =
-                AsynchronousIndicator::from_value(call.asynchronous).ok_or_else(|| {
-                    Failure::argument("asynchronous: not one of KMIP_ASYNCHRONOUS_INDICATOR_*")
-                })?;
-            batch.asynchronous = Some(indicator);
-        }
-        batch.values_as_given |= call.values_as_given;
-        batch.settings = settings.or(batch.settings);
-        if let Some(timeout) = crate::client::wait(call.exchange_timeout_ms) {
-            batch.timeout = Some(timeout);
-        }
-        if correlation.is_some() {
-            batch.client_correlation_value = correlation;
-        }
-        batch.header_fields = header_fields.or(&batch.header_fields);
-        Ok(())
+        let asynchronous = match call.asynchronous {
+            0 => None,
+            number => Some(AsynchronousIndicator::from_value(number).ok_or_else(|| {
+                Failure::argument("asynchronous: not one of KMIP_ASYNCHRONOUS_INDICATOR_*")
+            })?),
+        };
+        batch.change(|batch| {
+            let batch = &mut batch.requests;
+            batch.asynchronous = asynchronous.or(batch.asynchronous);
+            batch.values_as_given |= call.values_as_given;
+            batch.settings = settings.or(batch.settings);
+            if let Some(timeout) = crate::client::wait(call.exchange_timeout_ms) {
+                batch.timeout = Some(timeout);
+            }
+            if correlation.is_some() {
+                batch.client_correlation_value = correlation;
+            }
+            batch.header_fields = header_fields.or(&batch.header_fields);
+            Ok(())
+        })
     })
 }
 
 struct Add<'a> {
-    batch: &'a mut kmip_batch,
+    batch: &'a mut Contents,
     request: *const c_void,
     context: Context,
 }
@@ -517,8 +439,9 @@ impl Visitor for Add<'_> {
     {
         // SAFETY: the structure is the one of the operation (kmipkit.h).
         let request = unsafe { operations::request::<Rq>(self.request, self.context) }?;
-        self.batch.waiting.push(Box::new(Request::<Rq, Rs> {
-            request,
+        let receipt = self.batch.requests.add(&request)?;
+        self.batch.outcomes.push(Box::new(Result_::<Rq::Rust, Rs> {
+            receipt,
             response: std::marker::PhantomData,
         }));
         Ok(())
@@ -528,6 +451,11 @@ impl Visitor for Add<'_> {
 /// Adds the operation `operation` with its request structure; `receipt`
 /// receives what to give to `kmip_batch_get`. The typed
 /// `kmip_batch_add_<operation>` functions of the header call this.
+///
+/// A request the KMIP version of the connection does not have, or that cannot
+/// be written, is refused now (`KMIP_STATUS_INVALID_REQUEST`), and the batch
+/// keeps the others. A receipt is only to be given back to the functions of
+/// this batch and of its results: those of any other batch refuse it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_add(
     batch_pointer: *mut kmip_batch,
@@ -539,15 +467,18 @@ pub unsafe extern "C" fn kmip_batch_add(
     guard(error, || {
         let batch = batch(batch_pointer)?;
         let context = batch.context;
-        let given = batch.receipts.of(batch.waiting.len());
-        operations::dispatch(
-            operation,
-            Add {
-                batch,
-                request,
-                context,
-            },
-        )??;
+        let given = batch.change(|contents| {
+            let given = batch.receipts.of(contents.outcomes.len());
+            operations::dispatch(
+                operation,
+                Add {
+                    batch: contents,
+                    request,
+                    context,
+                },
+            )??;
+            Ok(given)
+        })?;
         if !receipt.is_null() {
             // SAFETY: the caller gave a place for one number.
             unsafe { receipt.write(given) };
@@ -560,8 +491,8 @@ pub unsafe extern "C" fn kmip_batch_add(
 /// takes it: `operation` one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
 /// 1.5.0 on, of KMIP, and `payload` a *Request Payload* item, which is copied,
 /// or null. `receipt` receives what to give to `kmip_batch_get_payload`. An
-/// operation that the version of the connection does not have fails when the
-/// batch is sent, before anything is.
+/// operation that the version of the connection does not have is refused, as
+/// `kmip_batch_add` does.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_add_operation(
     batch_pointer: *mut kmip_batch,
@@ -572,12 +503,15 @@ pub unsafe extern "C" fn kmip_batch_add_operation(
 ) -> kmip_status {
     guard(error, || {
         let batch = batch(batch_pointer)?;
-        let given = batch.receipts.of(batch.waiting.len());
-        kmipkit::client::operation_numbered(operation)?;
-        batch.waiting.push(Box::new(NumberedRequest {
-            operation,
-            payload: operations::given_payload(payload)?,
-        }));
+        let payload = operations::given_payload(payload)?;
+        let given = batch.change(|contents| {
+            let given = batch.receipts.of(contents.outcomes.len());
+            let receipt = contents.requests.add_operation(operation, payload)?;
+            contents
+                .outcomes
+                .push(Box::new(NumberedResult { operation, receipt }));
+            Ok(given)
+        })?;
         if !receipt.is_null() {
             // SAFETY: the caller gave a place for one number.
             unsafe { receipt.write(given) };
@@ -592,8 +526,7 @@ pub unsafe extern "C" fn kmip_batch_add_operation(
 /// be changed under encrypted data without the plaintext reaching the
 /// program: *Decrypt* with the old key, ephemeral, then *Encrypt* with the
 /// new one of the output of that *Decrypt*. Its response then has no data.
-/// Fails if `receipt` is beyond the requests of this batch; a receipt of
-/// another batch is detected with `kmip_batch_set_own_receipts` only.
+/// Fails if `receipt` is not of this batch.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_set_ephemeral(
     batch_pointer: *mut kmip_batch,
@@ -602,9 +535,10 @@ pub unsafe extern "C" fn kmip_batch_set_ephemeral(
 ) -> kmip_status {
     guard(error, || {
         let batch = batch(batch_pointer)?;
-        let place = batch.receipts.place(receipt, batch.waiting.len())?;
-        batch.ephemeral.insert(place);
-        Ok(())
+        batch.change(|contents| {
+            let outcome = batch.receipts.outcome(receipt, &contents.outcomes)?;
+            Ok(outcome.set_ephemeral(&mut contents.requests)?)
+        })
     })
 }
 
@@ -612,9 +546,7 @@ pub unsafe extern "C" fn kmip_batch_set_ephemeral(
 /// receipt `receipt`, after the fields it has: what `kmip_call.extensions` is
 /// for a request sent alone. No other request of the batch has them. The items
 /// are copied, and are still the caller's. Called again for the same request,
-/// it adds after those of before. Fails if `receipt` is beyond the requests of
-/// this batch; a receipt of another batch is detected with
-/// `kmip_batch_set_own_receipts` only.
+/// it adds after those of before. Fails if `receipt` is not of this batch.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_set_extensions(
     batch_pointer: *mut kmip_batch,
@@ -625,7 +557,6 @@ pub unsafe extern "C" fn kmip_batch_set_extensions(
 ) -> kmip_status {
     guard(error, || {
         let batch = batch(batch_pointer)?;
-        let place = batch.receipts.place(receipt, batch.waiting.len())?;
         // Everything is read before the batch changes.
         let list = crate::memory::kmip_list {
             items: extensions,
@@ -633,15 +564,17 @@ pub unsafe extern "C" fn kmip_batch_set_extensions(
         };
         let fields = crate::convert::get::items(&list, batch.context)
             .map_err(|failure| failure.at("extensions"))?;
-        batch.extensions.entry(place).or_default().extend(fields);
-        Ok(())
+        batch.change(|contents| {
+            let outcome = batch.receipts.outcome(receipt, &contents.outcomes)?;
+            Ok(outcome.add_extensions(&mut contents.requests, fields)?)
+        })
     })
 }
 
 /// Sends the batch and waits for the answer. `results` receives the
-/// results, to free with `kmip_batch_results_free`; the batch is left empty,
-/// and keeps its options (what to do after an error, the settings of its
-/// call...) for the next one, until `kmip_batch_reset`.
+/// results, to free with `kmip_batch_results_free`. A batch is sent once: then
+/// it is only to be freed. If the error says that nothing was sent
+/// (`kmip_error_nothing_was_sent`), it stays as it was, and can be sent again.
 /// `results` null is refused before anything is sent.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_send(
@@ -655,44 +588,9 @@ pub unsafe extern "C" fn kmip_batch_send(
             return Err(Failure::argument("results is required"));
         }
         let client = client_of(batch)?;
-        let context = Context {
-            version: client.version(),
-        };
-        let mut real = client.batch();
-        if let Some(option) = batch.on_error {
-            real = real.on_error(option);
-        }
-        if let Some(indicator) = batch.asynchronous {
-            real = real.asynchronous(indicator);
-        }
-        real = real.settings(batch.settings);
-        if let Some(timeout) = batch.timeout {
-            real = real.timeout(timeout);
-        }
-        if let Some(value) = &batch.client_correlation_value {
-            real = real.client_correlation_value(value);
-        }
-        real = real.header_fields(batch.header_fields.clone());
-        if batch.any_order {
-            real = real.any_order();
-        }
-        if batch.values_as_given {
-            real = real.values_as_given();
-        }
-        let mut outcomes = Vec::with_capacity(batch.waiting.len());
-        let ephemeral = std::mem::take(&mut batch.ephemeral);
-        let mut extensions = std::mem::take(&mut batch.extensions);
-        let receipts = batch.receipts.renewed();
-        for (index, waiting) in batch.waiting.drain(..).enumerate() {
-            let fields = extensions.remove(&index).unwrap_or_default();
-            outcomes.push(waiting.add(&mut real, ephemeral.contains(&index), fields)?);
-        }
-        let sent = kmip_batch_results {
-            results: real.send()?,
-            outcomes,
-            context,
-            receipts,
-        };
+        let mut sending = batch.sending()?;
+        let answered = client.send_requests(sending.requests())?;
+        let sent = sending.results(answered);
         // SAFETY: the caller gave a place for one pointer.
         unsafe { results.write(Box::into_raw(Box::new(sent))) };
         Ok(())
@@ -707,9 +605,7 @@ fn results<'a>(results: *const kmip_batch_results) -> Result<&'a kmip_batch_resu
 /// The result of the request with receipt `receipt`, which was the
 /// operation `operation`: fills its response structure, or fails as the
 /// operation alone would have. The typed `kmip_batch_get_<operation>`
-/// functions of the header call this. A receipt is the place of the request in
-/// its batch: one of another batch is detected with
-/// `kmip_batch_set_own_receipts` only.
+/// functions of the header call this.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_get(
     results_pointer: *const kmip_batch_results,

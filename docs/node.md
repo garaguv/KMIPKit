@@ -6,7 +6,7 @@ or JavaScript uses it to have a server create, store, hand out and use keys,
 certificates and secrets, without knowing how the protocol is written.
 
 ```ts
-import { Client, CryptographicUsageMask } from 'kmipkit';
+import { BlockCipherMode, Client, cryptographicParameters, CryptographicUsageMask } from 'kmipkit';
 
 const client = await Client.connect({
   host: 'kms.example.com',
@@ -20,7 +20,14 @@ try {
     usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
   await client.activate(key); // a new key is Pre-Active: it encrypts nothing yet
-  const encrypted = await client.encrypt(key, Buffer.from('the data'));
+  const gcm = cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
+  });
+  const encrypted = await client.encrypt(key, Buffer.from('the data'), {
+    cryptographicParameters: gcm,
+  });
 } finally {
   await client.close();
 }

@@ -46,6 +46,7 @@ called.
 | `Host` / `WithHost(string)` | required | Hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`). Never include a port or brackets; invalid hosts fail with `ErrorKind.Configuration`. |
 | `Port` / `WithPort(int)` | `5696` (`0` = default) | Server TCP port (`0..65535`; out-of-range throws `ArgumentOutOfRangeException`). |
 | `CaFile` / `WithCaFile(string?)` | OpenSSL system CAs | Path to a PEM file of trusted CA certificates. Replaces system CAs when set. |
+| `CaFiles` / `WithCaFiles(params string[])` | None | More such files: the authorities of all of them are trusted. It needs `kmipkit_c` 1.5.0. |
 | `CaPem` / `WithCaPem(byte[]?)` | `null` | Trusted CA certificates in PEM format in memory. |
 | `CertificateFile` / `WithCertificateFile(string?)`, `KeyFile` / `WithKeyFile(string?)` | `null` | Paths to client certificate chain and private key PEM files. |
 | `CertificatePem` / `WithCertificatePem(byte[]?)`, `KeyPem` / `WithKeyPem(byte[]?)` | `null` | Client certificate chain and private key PEM bytes in memory. |
@@ -73,7 +74,7 @@ How `TimeSpan?` values are interpreted:
 |---|---|---|
 | `null` | Library default. | Library default (wait forever). |
 | Negative (`TimeSpan.FromSeconds(-1)`) | Wait forever (no timeout bound). | Wait forever. |
-| `TimeSpan.Zero` | Refused with `ArgumentOutOfRangeException`. | Treated as 1 ms. |
+| `TimeSpan.Zero` | Refused with `ArgumentOutOfRangeException`. | Does not wait (one millisecond at most). |
 | Positive < 1 ms | Rounded up to 1 ms. | Rounded up to 1 ms. |
 
 ## Retries
@@ -88,12 +89,12 @@ How `TimeSpan?` values are interpreted:
 
 | Member | Default | Meaning |
 |---|---|---|
-| `Retry.Never()` | `0` attempts | Disable retries, whatever the other settings say: the [log](diagnostics.md) warns if one is given. |
+| `Retry.Never()` | `0` attempts | No retries. Anything else said of it is refused when connecting. |
 | `Retry.Times(uint attempts)` | `0` ms delay | Retry up to `attempts` times immediately. |
 | `Retry.Of(uint attempts, TimeSpan delay)` | | Retry up to `attempts` times starting with `delay`. |
 | `.Delay(TimeSpan)` | `0` ms | Initial wait before the first retry, in whole milliseconds: less than one, but not zero, is one. A negative one throws `ArgumentOutOfRangeException`. |
-| `.WithBackoff(uint multiplier)` | `0` (meaning `2`) | Exponential backoff factor (`1` = fixed delay). |
-| `.MaxDelay(TimeSpan)` | 30 s | Cap on backoff delay. Zero is 1 ms; a negative one throws `ArgumentOutOfRangeException`. |
+| `.WithBackoff(uint multiplier)` | `2` | Exponential backoff factor (`1` = fixed delay). Zero throws `ArgumentOutOfRangeException`. |
+| `.MaxDelay(TimeSpan)` | 30 s | Cap on backoff delay. Zero is no wait; a negative one throws `ArgumentOutOfRangeException`. |
 | `.WithAlso(params uint[] operations)` | none | Additional `KmipKit.Spec.Operation` codes allowed to be retried beyond read-only operations. |
 
 ## Connections
@@ -102,7 +103,7 @@ How `TimeSpan?` values are interpreted:
 |---|---|---|
 | `Connection` / `WithConnection(ConnectionMode?)` | `ConnectionMode.Persistent` | Reuse the connection across requests (`Persistent`) or open/close per request (`PerRequest`). |
 | `Https` / `WithHttps(bool)` | `false` (raw TLS) | Send KMIP messages in HTTPS `POST` requests. |
-| `HttpsPath` / `WithHttpsPath(string?)` | `"/kmip"` | Request path when `Https` is `true`. |
+| `HttpsPath` / `WithHttpsPath(string?)` | `"/kmip"` | Request path. It turns `Https` on by itself. |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding: `Encoding.Ttlv`, `Encoding.Json`, or `Encoding.Xml`. |
 
 Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and
@@ -112,7 +113,8 @@ Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and
 
 | `ClientOptions` | Default | What it decides |
 |---|---|---|
-| `Versions` / `WithVersions(params KmipVersion[])` | `V2_0`, `V2_1`, `V3_0` | Allowed KMIP versions (empty negotiates the one the server prefers; one version pins without *Discover Versions*). |
+| `Versions` / `WithVersions(params KmipVersion[])` | `V2_0`, `V2_1`, `V3_0` | Allowed KMIP versions (empty negotiates the one the server prefers). |
+| `Version` / `WithVersion(KmipVersion?)` | `null`: one of `Versions` is agreed on | The KMIP version to speak, without *Discover Versions*; `Versions` does nothing then. From 1.5.0 on. |
 | `MaxMessageSize` / `WithMaxMessageSize(nuint)` | 16 MiB (`0` = default) | Maximum accepted response size in bytes. |
 | `MaxDepth` / `WithMaxDepth(nuint)` | 64 (`0` = default) | Maximum nesting depth (capped at 128 to prevent stack overflow). |
 | `MinimumTlsVersion` / `WithMinimumTlsVersion(TlsVersion?)` | `TlsVersion.Tls1_2` | Oldest TLS version accepted (`Tls1_2` or `Tls1_3`). |
@@ -305,10 +307,10 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `CertificatePem` / `WithCertificatePem`, `KeyPem` / `WithKeyPem` | | Same, in memory. |
 | `Pkcs12`, `Pkcs12Password` / `WithPkcs12` | | Same, as PKCS#12. |
 | `KeyPassphrase` / `WithKeyPassphrase` | `null` | Passphrase for an encrypted PEM private key. |
-| `CaFile` / `WithCaFile`, `CaPem` / `WithCaPem` | required (one form) | Trusted CA certificates for verifying connecting servers. |
+| `CaFile` / `WithCaFile`, `CaFiles` / `WithCaFiles`, `CaPem` / `WithCaPem` | required (one form) | Trusted CA certificates for verifying connecting servers. |
 | `InsecureAcceptAnyone` / `WithInsecureAcceptAnyone(bool)` | `false` | Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding over raw TLS. |
-| `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). |
+| `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). A path turns `Https` on by itself. |
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | Read/write timeout on accepted connections (`TimeSpan.Zero` refused). |
 | `HandshakeTimeout` / `WithHandshakeTimeout(TimeSpan?)` | `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. |
 | `MessageTimeout` / `WithMessageTimeout(TimeSpan?)` | 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |

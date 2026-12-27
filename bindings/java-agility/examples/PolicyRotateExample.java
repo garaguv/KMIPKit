@@ -3,6 +3,7 @@ import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.DecryptCall;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.EncryptResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.agility.Guard;
 import io.github.kmipkit.agility.Inventory;
@@ -60,7 +61,7 @@ public final class PolicyRotateExample {
     }
 
     /** {@code mine} receives each key made, for {@code main} to destroy. */
-    private static void example(Client client, Guard guard, String name, List<String> mine) {
+    private static void example(Client client, Guard guard, String name, List<Id> mine) {
         // [rotate]
         // A key is made Pre-Active: the program activates it, once.
         mine.add(guard.createKey(client, "orders-dek", name).uniqueIdentifier());
@@ -68,15 +69,17 @@ public final class PolicyRotateExample {
 
         // The key in use, by its name. What is kept is the identifier of the
         // key with the data, not the name: the name will lead to another key.
-        String key = guard.key(client, name);
+        Id key = guard.key(client, name);
         byte[] order = "order 1: 3 pens".getBytes(StandardCharsets.UTF_8);
         Item gcm = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16) // in bytes: GCM needs it
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .item();
         // To encrypt, the server makes the IV, and returns it.
         Item gcmRandomIv = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16) // in bytes: GCM needs it
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .randomIv(true)
             .item();
@@ -91,7 +94,7 @@ public final class PolicyRotateExample {
 
         // New material now, whatever its age.
         Rotated rotated = guard.rotate(client, "orders-dek", name);
-        String made = rotated.created().uniqueIdentifier();
+        Id made = rotated.created().uniqueIdentifier();
         mine.add(made);
         System.out.println("rotated: the new key is " + shown(rotated.state())
             + ", the old one " + shown(rotated.replacedState()));
@@ -131,7 +134,7 @@ public final class PolicyRotateExample {
     }
 
     public static void main(String[] args) {
-        List<String> mine = new ArrayList<>();
+        List<Id> mine = new ArrayList<>();
         try (Policy policy = Policy.fromYaml(ORDERS);
              Guard guard = Guard.of(policy, Mode.ENFORCE);
              Client client = Client.connect(Common.options().requestHook(guard.hook()))) {

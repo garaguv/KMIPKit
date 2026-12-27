@@ -211,15 +211,15 @@ public final class Policies {
     /** The same, <em>Active</em>. */
     private static Created makeActive(Session s, Guard guard, String recipe, String name) throws Fail {
         Created made = make(s, guard, recipe, name);
-        Kit.activate(s, made.uniqueIdentifier());
+        Kit.activate(s, made.uniqueIdentifier().text());
         if (made.publicKey() != null) {
-            Kit.activate(s, made.publicKey());
+            Kit.activate(s, made.publicKey().text());
         }
         return made;
     }
 
     private static void expectName(Session s, Guard guard, String name, String key) throws Fail {
-        String found = step(s, "the key by its name", c -> guard.key(c, name));
+        String found = step(s, "the key by its name", c -> guard.key(c, name)).text();
         Session.ensure(found.equals(key), name + " leads to " + found + ", not " + key);
     }
 
@@ -231,7 +231,7 @@ public final class Policies {
         }
         Session.ensure(done.problems().isEmpty(), () -> "the new key was made, with problems: "
             + done.problems().stream().map(RotationProblem::kind).toList());
-        String key = done.created().uniqueIdentifier();
+        String key = done.created().uniqueIdentifier().text();
         expectName(s, guard, name, key);
         return key;
     }
@@ -366,7 +366,7 @@ public final class Policies {
             String variant = "the recipe " + recipe.name() + " of --policy";
             s.check(Area.POLICIES, made, variant, "Create or Create Key Pair (as the recipe says); Get Attributes",
                 s1 -> guarded(s1, guard, (session, g) -> {
-                    String id = make(session, g, recipe.name(), session.name()).uniqueIdentifier();
+                    String id = make(session, g, recipe.name(), session.name()).uniqueIdentifier().text();
                     for (int tag : new int[] {Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH}) {
                         Item says = recipe.says() == null ? null : recipe.says().first(tag);
                         if (says != null) {
@@ -386,10 +386,10 @@ public final class Policies {
     private static void recipeRotated(Session s, Guard guard, String recipe) throws Fail {
         String name = s.name();
         Created made = make(s, guard, recipe, name);
-        for (String id : new String[] {made.uniqueIdentifier(), made.publicKey()}) {
+        for (Id id : new Id[] {made.uniqueIdentifier(), made.publicKey()}) {
             try {
                 if (id != null) {
-                    Kit.activate(s, id);
+                    Kit.activate(s, id.text());
                 }
             } catch (Fail f) {
                 // The recipe may activate it.
@@ -402,7 +402,7 @@ public final class Policies {
 
     private static void keyByRecipe(Session s, Guard guard) throws Fail {
         String name = s.name();
-        String key = make(s, guard, "dek", name).uniqueIdentifier();
+        String key = make(s, guard, "dek", name).uniqueIdentifier().text();
         List<Item> read = Kit.attributes(s, key, Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH);
         for (Item expected : List.of(
                 Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
@@ -418,8 +418,8 @@ public final class Policies {
         String name = s.name();
         Created made = makeActive(s, guard, "signing", name);
         Session.ensure(made.publicKey() != null, "no public key was given");
-        expectName(s, guard, name, made.uniqueIdentifier());
-        expectName(s, guard, name + Guard.PUBLIC_SUFFIX, made.publicKey());
+        expectName(s, guard, name, made.uniqueIdentifier().text());
+        expectName(s, guard, name + Guard.PUBLIC_SUFFIX, made.publicKey().text());
     }
 
     private static void whetherItCan(Session s, Guard guard) throws Fail {
@@ -523,7 +523,7 @@ public final class Policies {
     // ---- What the keys say
 
     private static void mark(Session s, Guard guard) throws Fail {
-        String key = make(s, guard, "dek", s.name()).uniqueIdentifier();
+        String key = make(s, guard, "dek", s.name()).uniqueIdentifier().text();
         String mark = null;
         for (Item item : Kit.attributes(s, key, Tag.APPLICATION_SPECIFIC_INFORMATION)) {
             if (mark == null && Guard.TAG_NAMESPACE.equals(Kit.childText(item, Tag.APPLICATION_NAMESPACE))) {
@@ -542,7 +542,7 @@ public final class Policies {
 
     private static InventoryKey in(Inventory inventory, String id) throws Fail {
         for (InventoryKey key : inventory.keys()) {
-            if (id.equals(key.uniqueIdentifier())) {
+            if (id.equals(key.uniqueIdentifier().text())) {
                 return key;
             }
         }
@@ -552,7 +552,7 @@ public final class Policies {
     private static void inventory(Session s) throws Fail {
         String old = Operations.createAes(s, 128, null, null);
         underPolicy((session, guard) -> {
-            String made = make(s, guard, "dek", s.name()).uniqueIdentifier();
+            String made = make(s, guard, "dek", s.name()).uniqueIdentifier().text();
             Inventory inventory = step(s, "the inventory", guard::inventory);
             Session.ensure(inventory.complete(), "the inventory is not complete");
             InventoryKey key = in(inventory, made);
@@ -617,7 +617,7 @@ public final class Policies {
 
     private static void rotated(Session s, Guard guard) throws Fail {
         String name = s.name();
-        String old = makeActive(s, guard, "dek", name).uniqueIdentifier();
+        String old = makeActive(s, guard, "dek", name).uniqueIdentifier().text();
         Encrypted before = encrypt(s, old);
         Rotated rotated = step(s, "Re-key by policy", c -> guard.rotate(c, "dek", name));
         String key = replaced(s, guard, name, rotated);
@@ -675,7 +675,7 @@ public final class Policies {
 
     private static void migrated(Session s, Guard guard) throws Fail {
         String name = s.name();
-        String old = makeActive(s, guard, "dek", name).uniqueIdentifier();
+        String old = makeActive(s, guard, "dek", name).uniqueIdentifier().text();
         Encrypted before = encrypt(s, old);
         try (Policy policy = Policy.fromYaml(policyText(256))) {
             guard.setPolicy(policy);
@@ -704,7 +704,7 @@ public final class Policies {
 
     private static void encryptedAgain(Session s, Guard guard, boolean throughTheClient) throws Fail {
         String name = s.name();
-        String old = makeActive(s, guard, "dek", name).uniqueIdentifier();
+        String old = makeActive(s, guard, "dek", name).uniqueIdentifier().text();
         Encrypted before = encrypt(s, old);
         Created key = step(s, "Re-key by policy", c -> guard.rotate(c, "dek", name)).created();
         track(s, key);
@@ -712,7 +712,7 @@ public final class Policies {
             .cryptographicParameters(Operations.gcmRandomIv());
         Encrypted moved = step(s, "encrypting again", c -> guard.reencrypt(c, "dek", name, before, options));
         Session.ensure(moved != null, "the data was taken for encrypted already");
-        Session.ensure(moved.uniqueIdentifier().equals(key.uniqueIdentifier()),
+        Session.ensure(moved.uniqueIdentifier().equals(key.uniqueIdentifier().text()),
             "it is under " + moved.uniqueIdentifier() + ", not " + key.uniqueIdentifier());
         expectDecrypts(s, moved);
     }
@@ -809,7 +809,7 @@ public final class Policies {
         CertificateInventory list = step(s, "the certificates", c -> Certificates.list(c, Duration.ofDays(60)));
         Session.ensure(list.complete(), "the list is not complete");
         InventoryCertificate one = list.certificates().stream()
-            .filter(found -> found.uniqueIdentifier().equals(id)).findFirst()
+            .filter(found -> id.equals(found.uniqueIdentifier().text())).findFirst()
             .orElseThrow(() -> Fail.wrong(id + " is not in the list"));
         Session.ensure(Boolean.TRUE.equals(one.expiring()) && one.notAfter() != null,
             () -> "whether it ends soon: " + java.util.Objects.requireNonNullElse(one.expiring(), "None") + ", its date: "
@@ -847,7 +847,7 @@ public final class Policies {
             // Forgiven.
         }
         Renewed renewed = renew(s, old, commonName);
-        String made = renewed.created().uniqueIdentifier();
+        String made = renewed.created().uniqueIdentifier().text();
         s.track(made);
         for (RotationProblem problem : renewed.problems()) {
             s.note(problem.kind() + ": " + problem.message());
@@ -856,8 +856,8 @@ public final class Policies {
         List<RotationProblem.Kind> kinds = renewed.problems().stream().map(RotationProblem::kind)
             .filter(kind -> kind != RotationProblem.Kind.DATES).toList();
         Session.ensure(kinds.isEmpty(), () -> "the new certificate was made, with problems: " + kinds);
-        String by = renewed.replaced().replacedBy();
-        Session.ensure(!made.equals(old) && made.equals(by),
+        Id by = renewed.replaced().replacedBy();
+        Session.ensure(!made.equals(old) && by != null && made.equals(by.text()),
             () -> old + " is replaced by " + by + ", and the new one is " + made);
     }
 

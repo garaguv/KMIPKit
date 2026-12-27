@@ -101,17 +101,15 @@ with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened,
 ### Other key types
 
 A key pair is created in one request, with attributes for both halves and
-for each: the algorithm and the length, and `WithName` and `WithAttribute`,
-go in the common attributes; `WithKeyPairUsage(private, public)`,
+for each: the algorithm and the length, and `WithAttribute`, go in the common
+attributes; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`,
 `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key.
-In KMIP a name is of one object only, and Utimaco ESKM 8.54.9 holds to it
-(`NOT_UNIQUE`), so give each key its own: `WithName` gives the same to both:
+In KMIP a name is of one object only, so each key has its own:
 
 ```go
 func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithPrivateKeyAttribute(kmipkit.Name("signer")),
-		kmipkit.WithPublicKeyAttribute(kmipkit.Name("signer-public")),
+		kmipkit.WithKeyPairName("signer", "signer-public"),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
@@ -250,11 +248,12 @@ Check what is found before destroying it.
 
 ```go
 func registerAESKey(ctx context.Context, client *kmipkit.Client, material kmipkit.Secret) (kmipkit.ID, error) {
+	bits := int32(8 * len(material))
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            material,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    int32(8 * len(material)),
+		CryptographicLength:    &bits,
 	}}.Item()
 	// The Object Type is read from the object: Symmetric Key.
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key,
@@ -273,18 +272,18 @@ Material*, the algorithm and the length. `SymmetricKey`, `KeyBlock` and the
 other objects write it as the specification does, the same as the Rust
 API; their `Item` is the `*Item` the request takes, and a field left out
 that the object needs (no format, no material) gives nil, which the
-request then refuses as a required field. A `CryptographicLength` of 0 is
-left out; `CryptographicLengthIsZero` (from 1.5.0 on) sends a 0, and says that
-one that was read was there. The `QLengthIsZero` of
-`CryptographicDomainParameters` does the same. The other objects *Register*
+request then refuses as a required field. The
+`CryptographicLength` is a pointer: nil is left out, and a 0 is sent. So is the
+`QLength` of `CryptographicDomainParameters`. The other objects *Register*
 takes:
 
 ```go
 func otherObjects(privateKeyPKCS8, password []byte, certificateDER []byte) []*kmipkit.Item {
+	bits := int32(2048)
 	return []*kmipkit.Item{
 		kmipkit.PrivateKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypePKCS8, KeyMaterial: privateKeyPKCS8,
-			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: 2048,
+			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: &bits,
 		}}.Item(),
 		kmipkit.PublicKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: certificateDER,

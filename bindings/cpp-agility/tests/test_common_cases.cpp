@@ -59,7 +59,7 @@ int main() {
         }},
         {"common_agility_page_of_size_zero", [] {
             Connected on(server().port, orders("90"));
-            const std::string made = on.make("dek", "cpp-common-page");
+            const Id made = on.make("dek", "cpp-common-page");
             const Inventory inventory = on.guard.inventory(on.client, 0);
             KMIP_CHECK(std::any_of(inventory.keys.begin(), inventory.keys.end(),
                 [&](const auto& key) { return key.unique_identifier == made; }));

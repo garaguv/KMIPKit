@@ -232,12 +232,13 @@ kmip_attributes_free(attributes);
 Each returns `false`, and adds nothing, if the list is null, the tag is not
 a tag, or the value is not one (a null item; a text that is null or not
 UTF-8; an item nested more than 128 levels deep, the most that is read).
-**Look at it**: the list stays as it was, and a request sent with it goes
-without that attribute. (A message has 64 levels at most: a request with an item
+The list stays as it was, and the call that uses it fails with
+`KMIP_STATUS_INVALID_ARGUMENT`, before anything is sent, with what was not added and why:
+make another list. (A message has 64 levels at most: a request with an item
 that takes it further fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is
 sent.) The calls can be chained and checked once, as above.
 `kmip_item_add` does the same with a structure. From 1.4.0 on, the
-[logs](diagnostics.md#the-librarys-logs) say, as a warning, what was not added and why:
+[logs](diagnostics.md#the-librarys-logs) say it too, as a warning:
 
 ```text
 Object Group was not added to a list of attributes: the text is not UTF-8

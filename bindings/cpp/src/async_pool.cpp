@@ -153,7 +153,7 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token) const {
     throw_no_async();
 }
 std::future<DestroyResponse> AsyncPool::retire(
-    std::string_view, std::optional<Item>, std::optional<spec::State>, std::stop_token) const {
+    std::string_view, const Item&, std::optional<spec::State>, std::stop_token) const {
     throw_no_async();
 }
 Batch AsyncPool::batch() const { throw_no_async(); }
@@ -599,6 +599,7 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size) {
         detail::throw_error(st, err);
     }
     state->requests = state->handle;
+    state->version = kmip_async_pool_version(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -627,6 +628,7 @@ AsyncPool AsyncPool::over(
         detail::throw_error(st, err);
     }
     state->requests = state->handle;
+    state->version = kmip_async_pool_version(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -697,11 +699,10 @@ void AsyncPool::set_request_hook(RequestHook hook) {
 }
 
 Version AsyncPool::version() const {
-    const detail::Share pool(state_);
-    if (pool.handle() == nullptr) {
+    if (!state_) {
         throw_closed(state_);
     }
-    return static_cast<Version>(kmip_async_pool_version(pool.handle()));
+    return static_cast<Version>(state_->version);
 }
 
 std::optional<TlsDetails> AsyncPool::tls_details() const {
@@ -896,6 +897,7 @@ void AsyncPool::get_then(
         taken->free_client = KMIPKIT_C(kmip_async_client_free);
         taken->from = state_;
         taken->requests = state_->requests;
+        taken->version = state_->version;
         // Those its connection may have, or those that replace them.
         const detail::PoolFunctions now = state_->functions_now();
         if (now.trace) { // none once it is closed
@@ -979,12 +981,9 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token stop) con
 
 std::future<DestroyResponse> AsyncPool::retire(
     std::string_view unique_identifier,
-    std::optional<Item> revocation_reason,
+    const Item& revocation_reason,
     std::optional<spec::State> known_state,
     std::stop_token stop) const {
-    const Item effective_reason = revocation_reason.has_value()
-        ? std::move(*revocation_reason)
-        : Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation);
     detail::Arena arena;
     return launch_future<DestroyResponse>(
         state_,
@@ -997,7 +996,7 @@ std::future<DestroyResponse> AsyncPool::retire(
             return kmip_async_retire(
                 pool,
                 arena.c_str(unique_identifier),
-                arena.item(effective_reason),
+                arena.item(revocation_reason),
                 known_state ? spec::to_raw(*known_state) : 0u,
                 &completion_trampoline,
                 user,
@@ -1028,47 +1027,20 @@ void Batch::send_async_then(
     std::stop_token stop,
     std::function<void(BatchResults)> on_ok,
     std::function<void(std::exception_ptr)> on_err) {
-    (void)require_handle();
-    if (async_pool_ == nullptr) {
+    const auto sent = (state(), state_);
+    if (sent->pool == nullptr) {
         throw InvalidArgumentError("this Batch belongs to a synchronous Client; call send() instead");
     }
     detail::require_both("send_async_then", on_err, static_cast<bool>(on_ok));
-    const auto state = async_pool_;
-    const auto number = number_;
-    const auto count = extractors_.size();
-    if (gone_ == nullptr) {
-        gone_ = std::make_shared<bool>(false);
-    }
-    const auto gone = gone_;
     launch(
-        state,
+        sent->pool,
         stop,
         detail::parsed<BatchResults>(
-            [extractors = extractors_, number = number_, keep = keep_payloads_](const void* raw) {
-                return materialize_c(raw, extractors, number, keep);
-            },
-            std::move(on_ok),
-            on_err),
+            [sent](const void* raw) { return materialize_c(raw, *sent); }, std::move(on_ok), on_err),
         on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
-            // The capture of the program (TraceContext) ran after the batch was read: what it did
-            // to it, such as putting another in its place, must not be sent as that one.
-            if (*gone) {
-                throw ClosedError("the Batch was destroyed by a function called to send it");
-            }
-            auto* batch = static_cast<kmip_batch*>(require_handle());
-            if (number_ != number || extractors_.size() != count) {
-                throw InvalidArgumentError("the batch was changed by a function called to send it");
-            }
-            // Taken before it is sent: a function may run, and destroy this batch or put another
-            // in it, before the call returns. Once sent, C left it empty, and it is freed here.
-            Batch sent(std::move(*this));
-            const kmip_status st =
-                kmip_async_batch_send(pool, batch, &batch_completion_trampoline, user, err);
-            if (st != KMIP_STATUS_OK) {
-                *this = std::move(sent); // nothing began, and no function runs
-            }
-            return st;
+            return kmip_async_batch_send(
+                pool, sent->handle, &batch_completion_trampoline, user, err);
         });
 }
 

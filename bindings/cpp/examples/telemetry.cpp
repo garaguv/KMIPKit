@@ -53,7 +53,7 @@ int main() {
             (void)client.get("no such object").send();
         } catch (const ServerError&) {
         }
-        client.retire(key);
+        client.retire(key, examples::revocation_reason());
     }
     std::cout << metrics.calls << " calls, " << metrics.failed << " failed, "
               << metrics.time.count() / 1000.0 << " ms in all\n";

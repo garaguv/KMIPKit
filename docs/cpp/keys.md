@@ -28,7 +28,9 @@ client.activate(rotated).send();
 client.retire(
     key.text,
     Structures::revocation_reason(spec::RevocationReasonCode::Superseded));
-client.retire(rotated.text);
+client.retire(
+    rotated.text,
+    Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation));
 ```
 
 ## Attributes
@@ -175,8 +177,7 @@ to certify a public key from a PKCS#10 CSR:
 
 ```cpp
 auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048)
-    .private_attribute(kmipkit::Structures::name("tls-key"))
-    .public_attribute(kmipkit::Structures::name("tls-key-public"))
+    .name("tls-key", "tls-key-public")
     .usage(kmipkit::spec::CryptographicUsageMask::Sign,
            kmipkit::spec::CryptographicUsageMask::Verify)
     .send();

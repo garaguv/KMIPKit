@@ -192,7 +192,7 @@ ones of that run):
 
 <!-- python-output: listener -->
 ```text
-listening on 127.0.0.1:51989 (port 51989)
+listening on 127.0.0.1:0 (port 51989)
 connection from 127.0.0.1:57854
 put: key-1 (New, Symmetric Key, 32 bytes of key)
 notify: key-1 (1 attributes changed, 1 deleted)
@@ -255,10 +255,10 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `address` | required | Where to listen: `"0.0.0.0:5697"`, `"127.0.0.1:0"` (any free port; `listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on). |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | required | The certificate the listener presents, as for a client ([connecting](connecting.md#client-certificates-mutual-tls)). |
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` of `Listener` | The passphrase of the PEM private key, if it is encrypted. |
-| `ca_file` or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
+| `ca_file`, `ca_files` (a list) or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
 | `insecure_accept_anyone` | `False` | Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding.TTLV` | The encoding the servers speak. |
-| `https`, `https_path` | `False`, `/kmip` | Expect the messages in HTTPS POST requests, at that path. |
+| `https`, `https_path` | `False`, `/kmip` | Expect the messages in HTTPS POST requests, at that path. A path turns `https` on by itself. |
 | `timeout_ms` | the library's (30 s) | How long to wait for a server to speak; negative: forever. |
 | `accept_timeout_ms` | `None`: 5 minutes | How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. 0: it does not wait, and takes a server that has already connected. Negative: for as long as it takes. `listener.close()` interrupts the wait either way. |
 | `handshake_timeout_ms` | `0`: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |

@@ -15,7 +15,7 @@ static constexpr std::uint32_t kPolicyDataType = 0x80000001;
 
 // [publish]
 /// Keeps `text` on the server as an Opaque Object named `name`: its identifier.
-static std::string publish(Client& admin, const std::string& name, const std::string& text) {
+static Id publish(Client& admin, const std::string& name, const std::string& text) {
     return admin
         .register_object(Item::structure(
             Tag::OpaqueObject,
@@ -24,16 +24,16 @@ static std::string publish(Client& admin, const std::string& name, const std::st
                  Tag::OpaqueDataValue, std::vector<std::uint8_t>(text.begin(), text.end()))}))
         .name(name)
         .send()
-        .unique_identifier.text;
+        .unique_identifier;
 }
 
 /// Removes the object `id`, once its Get Attributes says it is named `name`: never an object of
 /// someone else's.
-static void retire_policy(Client& admin, const std::string& id, const std::string& name) {
+static void retire_policy(Client& admin, const Id& id, const std::string& name) {
     if (admin.get_attributes(id).attribute(Tag::Name).send().attributes.name() == name) {
         examples::retire(admin, id);
     } else {
-        std::cerr << examples::escaped(id) << " is not named \"" << name << "\": left as it is\n";
+        std::cerr << examples::escaped(id.text) << " is not named \"" << name << "\": left as it is\n";
     }
 }
 // [/publish]
@@ -55,16 +55,16 @@ static agility::Store open(const std::string& name) {
 
 /// `kept` is the object of the policy on the server, which the caller removes; empty if none.
 static int example(
-    Client& admin, const std::string& name, const std::string& first, std::string& kept) {
+    Client& admin, const std::string& name, const std::string& first, Id& kept) {
     kept = publish(admin, name, first);
     const auto store = open(name);
     const auto guard = store.guard(agility::Mode::Enforce);
-    std::cout << "the store read the policy from the object " << examples::escaped(kept) << '\n';
+    std::cout << "the store read the policy from the object " << examples::escaped(kept.text) << '\n';
     auto options = examples::options();
     options.request_hook = guard.hook();
     auto client = Client::connect(options);
     const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-    std::cout << "made " << examples::escaped(key.unique_identifier)
+    std::cout << "made " << examples::escaped(key.unique_identifier.text)
               << " as the recipe payments-dek says\n";
     examples::retire(client, key.unique_identifier);
 
@@ -83,7 +83,7 @@ static int example(
         const auto made =
             client.send(examples::symmetric_key(spec::CryptographicAlgorithm::ChaCha20, 256));
         std::cerr << "the new version did not refuse ChaCha20\n";
-        examples::retire(client, made.unique_identifier.text);
+        examples::retire(client, made.unique_identifier);
         return 1;
     } catch (const RefusedError& refused) {
         std::cout << "refused, as the new version says: " << examples::escaped(refused.what())
@@ -105,7 +105,7 @@ int main() {
         auto options = examples::options();
         options.unreadable_attributes = UnreadableAttributes::Keep;
         auto admin = Client::connect(options);
-        std::string kept;
+        Id kept;
         const int outcome = examples::run([&] { return example(admin, name, first, kept); });
         if (!kept.empty()) {
             retire_policy(admin, kept, name);

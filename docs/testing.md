@@ -160,10 +160,9 @@ symmetric keys), *Register*, *Get*, *Get Attributes*, *Locate*,
 *Discover Versions* and *Query*, and
 refuses everything else with *Operation Not Supported*. Its answer to
 *Query* lists those operations, but *Deactivate*, and says nothing of who it is. It keeps its objects in
-memory, checks no permission and, of the rules of the states, only that
-*Encrypt* and *Decrypt* need an Active key; its *Encrypt*
+memory and checks no permission; its *Encrypt*
 and *Decrypt* are the same XOR of the data with the key: enough to see a
-round trip, nothing more. In a batch, their data may be the output of the
+round trip, nothing more ([what it does refuse](#a-strict-server)). In a batch, their data may be the output of the
 last *Encrypt* or *Decrypt* before them, and a request marked *Ephemeral*
 is answered without what it asked to leave out. It is not a KMIP server to use for anything
 else; what it does exactly is in the comment at the top of
@@ -280,6 +279,51 @@ with a line. The last three are for the tests of the probe:
 
 In the Rust tests the server is `Deviant`, in
 `crates/kmipkit/tests/deviant/mod.rs`, with the list of departures.
+
+### A strict server
+
+What KMIP demands and a real server may forgive, the fake server refuses. So a
+request that only a lenient server takes fails in the tests and in the examples
+of the eight languages, before a user finds it:
+
+| What it refuses | KMIP 2.1 |
+|---|---|
+| AES-GCM without a *Tag Length*, in the request or in the key's own *Cryptographic Parameters* | §4.16 |
+| *Encrypt* in a mode that needs an IV, without one and without *Random IV* | §6.1.17 |
+| CBC without a *Padding Method*: some servers pad then and some do not | §4.16, which gives no default |
+| A signature with PSS whose mask is not of SHA-1, if the request does not say its hash | §4.16 |
+| *Get* in a *Key Format Type* that the key does not have | §6.1.19 |
+| A *Name* that another object has, also in the two keys of a new pair | §4.32 |
+| *Destroy* of an Active key, *Activate* of one that is not Pre-Active, and *Encrypt* or *Decrypt* with a key that is not Active | §4.57, §6.1.15 |
+
+A destroyed object leaves its record: its attributes can be read, and *Get* is
+answered *Object Destroyed* (§6.1.15).
+
+What one product does otherwise is a field of `FakeServer`, off by default, whose
+comment says whose it is: `repeats_names`, `assumes_tag_length`, `makes_ivs` and
+`refuses_wrapped_raw` are of Cosmian KMS 5.30.0. A test that is about that product
+turns it on. A new field is written the same way: the default is the standard.
+
+A request that is wrong is always answered: a cipher, a length or an IV that it
+does not take is a refusal, and the server goes on.
+
+`ci.yml` also runs the Rust verification program against it: every suite but `kmip`
+with `verifications/check-suites.sh`, where each check that runs has to pass, and the part
+`algorithms` of `kmip` with a script that allows a refusal:
+
+```bash
+cargo build -p kmipkit-verify -p kmipkit-test-server
+crates/kmipkit-test-server/verify.sh target/debug/kmipkit-test-server \
+    target/debug/kmipkit-verify --suite kmip:algorithms
+```
+
+What the server does not have it refuses, and the report says so. A wrong result, an
+error of the library or a lost connection fails the job. The rest of `kmip`, and
+`post-quantum`, do not run there: the server imitates only some of what they ask for,
+so they do not pass whole.
+
+It does not refuse everything that KMIP does. It says nothing of GCM without an *IV
+Length*, which KMIP 2.0 and 3.0 do not ask for.
 
 ## The OASIS case player
 
@@ -559,7 +603,7 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `node.yml` | The generated files are up to date (`xtask node --check`); TypeScript, ESLint and Prettier on the two packages and the battery, and a program that takes the packages as they are published; the tests on the three systems with Node.js 22 and 26, and 24 on Linux; the verification program's own tests, and that it starts. | Weekly; by hand |
 | `dependencies.yml` | `cargo-deny` with the policy in [`deny.toml`](../deny.toml): no known vulnerability, only the licences listed, only crates.io; for the workspace, for the fuzzers and for what runs in Kubernetes ([supply chain](evaluating/supply-chain.md#the-policy-and-who-enforces-it)). | Daily |
 | `fuzz.yml` | The fuzzers of `fuzz/`: twenty seconds each on every change, ten minutes every night, from the corpus the nightly run keeps ([fuzzing](#fuzzing)). | Nightly; by hand |
-| `interop.yml` | **The eight verification programs against Cosmian KMS 5.30.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.30.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. | Nightly; by hand (`gh workflow run interop.yml`) |
+| `interop.yml` | **The eight verification programs against Cosmian KMS 5.30.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.30.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. A third job runs the Rust program against the PQCToday KMIP server 0.17.0, which speaks KMIP 3.0 alone, built from its sources at a fixed commit ([`verifications/pqctoday`](../verifications/pqctoday/README.md)): the job fails if the library cannot read more of its answers than when the job was written, or if many fewer checks pass. | Nightly; by hand (`gh workflow run interop.yml`) |
 | `interop-published.yml` | **What the registries serve**: the eight verification programs of the tags, built on the published packages out of the repository, against the same server (`cargo xtask verify --published`: [how](../verifications/README.md#the-eight-with-the-published-packages)). Every one must install, build and run, and they must say the same of every check. It waits two hours for a registry that is late, and names it. | When the workflow of a release ends; by hand (`gh workflow run interop-published.yml -f version=1.5.0`) |
 | `zizmor.yml` | The workflows themselves: permissions, actions pinned to a commit, injection. | Weekly |
 | `codeql.yml` | CodeQL on the Rust code and on the workflows. | Weekly |
@@ -603,8 +647,13 @@ checksums and the attestations
 ([releases](releases.md#making-a-release)).
 
 No job that checks a change has a real KMIP server: the tests run against the
-fake servers, and so do the verification programs, but for the suite `kmip`. Cosmian
-KMS is tested every night (`interop.yml`), any other server by hand ([interop.md](interop.md)).
+fake servers, and so do the verification programs: of the suite `kmip`, the algorithms
+in Rust, and every other suite. Those servers
+are [strict](#a-strict-server), so the workflows of the eight languages (`ci.yml` for
+Rust and C) try every change against KMIP as it is written, and not as one product
+takes it. Cosmian
+KMS (KMIP 2.0 and 2.1) and the PQCToday KMIP server (KMIP 3.0) are tested every night
+(`interop.yml`), any other server by hand ([interop.md](interop.md)).
 
 The rules the workflows keep, so that a new one keeps them too:
 

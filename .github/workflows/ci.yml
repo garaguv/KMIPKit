@@ -204,7 +204,8 @@ jobs:
       - name: Test crypto-agility with the asynchronous client
         run: cargo test -p kmipkit-agility --features tokio --locked
       # The verification of a server, against the test server: what it says of
-      # its settings, and every suite but kmip, most of which that server refuses.
+      # its settings, and every suite but kmip. Of kmip, the algorithms: what that
+      # server does not have it refuses, which is no failure; a wrong result is.
       - name: Run the verifier against the test server
         if: runner.os == 'Linux'
         run: |
@@ -214,6 +215,8 @@ jobs:
           verifications/check-settings.sh target/debug/kmipkit-test-server target/debug/kmipkit-verify
           SUITES=agility,data,signing,transfer,client,vendor,security,tools \
             verifications/check-suites.sh target/debug/kmipkit-test-server target/debug/kmipkit-verify
+          crates/kmipkit-test-server/verify.sh target/debug/kmipkit-test-server \
+            target/debug/kmipkit-verify --suite kmip:algorithms
       # What each call uses of the stack of its caller, in the build a
       # release has (docs/evaluating/stack.md); the debug one is above.
       - name: Measure the stack

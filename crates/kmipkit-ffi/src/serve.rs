@@ -23,7 +23,7 @@ use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
 use crate::generated::query::{kmip_query_request, kmip_query_response};
 use crate::item::{self, kmip_item, kmip_naming};
-use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_owner};
+use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list, kmip_owner};
 use crate::operations::Structure;
 use crate::status::{
     Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
@@ -427,7 +427,7 @@ pub struct kmip_listener_options {
     pub encoding: u32,
     /// Expect the messages in HTTPS POST requests.
     pub https: bool,
-    /// The path of those requests; without `https`, nothing. Null: `/kmip`.
+    /// The path of those requests: it turns `https` on by itself. Null: `/kmip`.
     pub https_path: *const c_char,
     /// How long to wait for a server to speak, in milliseconds, and for its
     /// whole TLS handshake. 0: the default, 30 seconds; negative: for ever.
@@ -485,6 +485,10 @@ pub struct kmip_listener_options {
     /// `cipher_suites` and `minimum_tls_version`, and says nothing
     /// (`kmip_library_version`).
     pub message_timeout_ms: i64,
+    /// More files with certificate authorities, in PEM: those of all of them, of
+    /// `ca_file` and of `ca_pem` are accepted. None by default. A null text in the
+    /// list is refused. From 1.5.0 on.
+    pub ca_files: kmip_list<*const c_char>,
     /// Whether the program is told of a request over HTTPS whose JSON or XML
     /// cannot be read. False: it is not, and whoever sent it is answered `400
     /// Bad Request`. True: `kmip_connection_receive` fails with
@@ -648,6 +652,10 @@ pub unsafe extern "C" fn kmip_listener_bind(
         if let Some(path) = text(options.ca_file)? {
             config = config.ca_file(path);
         }
+        // SAFETY: that many pointers, each null or C text (kmipkit.h).
+        for path in unsafe { memory::texts(&options.ca_files) }.map_err(|f| f.at("ca_files"))? {
+            config = config.ca_file(path);
+        }
         if let Some(pem) = bytes(options.ca_pem) {
             config = config.ca_pem(pem);
         }
@@ -658,13 +666,12 @@ pub unsafe extern "C" fn kmip_listener_bind(
         // SAFETY: null or a `kmip_naming` of the caller (kmipkit.h).
         let names = unsafe { item::naming(options.naming) }.map_err(|f| f.at("naming"))?;
         config = config.naming(names);
-        // The path is of the HTTPS requests: without `https` there are none.
-        if options.https {
-            config = match text(options.https_path)? {
-                Some(path) => config.https_path(path),
-                None => config.https(),
-            };
-        }
+        // A path is of HTTPS requests: it turns them on, as in Rust.
+        config = match text(options.https_path)? {
+            Some(path) => config.https_path(path),
+            None if options.https => config.https(),
+            None => config,
+        };
         config = match options.timeout_ms {
             0 => config,
             negative if negative < 0 => config.timeout(None),

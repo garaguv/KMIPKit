@@ -452,7 +452,7 @@ A server that speaks none of the versions the client may use fails
 server, which this library does not speak, or the client was limited with
 `.versions(...)` to versions the server lacks. A server that does not
 answer *Discover Versions* is given one version, which asks nothing:
-`.versions(KmipVersion.V2_1)` ([connecting](connecting.md#the-kmip-version)).
+`.version(KmipVersion.V2_1)` ([connecting](connecting.md#the-kmip-version)).
 
 ## The server refuses
 
@@ -507,7 +507,7 @@ would be valid without them.
 <!-- error: unread-answer -->
 ```text
 error: KMIPKit: the server's answer is not KMIP in JSON: unknown tag "NoSuchTag"; tags this library does not know must be written in hexadecimal
-hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`ClientOptions.profile(Profile.find(product, version))`) reads its names and sets the rest it needs: `Profile.find("Cosmian KMS", "5.30.0")`, `Profile.find("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`ClientOptions.versions`), or not offer this encoding (`ClientOptions.encoding`). To see what it answers, `ClientOptions.keepUnreadAnswer` or `Call.keepUnreadAnswer` keeps the start of the answer in the error (`KmipException.unreadAnswer()`): only while diagnosing, since it can hold secrets. Or `Client.sendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.detectProfile()` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
+hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`ClientOptions.profile(Profile.find(product, version))`) reads its names and sets the rest it needs: `Profile.find("Cosmian KMS", "5.30.0")`, `Profile.find("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`ClientOptions.version`), or not offer this encoding (`ClientOptions.encoding`). To see what it answers, `ClientOptions.keepUnreadAnswer` or `Call.keepUnreadAnswer` keeps the start of the answer in the error (`KmipException.unreadAnswer()`): only while diagnosing, since it can hold secrets. Or `Client.sendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.detectProfile()` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
 ```
 
 To see the answer itself, as it arrived, tell the client to keep its

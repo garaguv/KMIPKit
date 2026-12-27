@@ -142,9 +142,10 @@ it, and nowhere else.
 
 | Rust | Java | On |
 |---|---|---|
-| `.name(text)` | `.name(text)`: a *Name* of type *Uninterpreted Text String* | `CreateCall`, `CreateKeyPairCall` (both keys), `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall` |
+| `.name(text)` | `.name(text)`: a *Name* of type *Uninterpreted Text String* | `CreateCall`, `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall` |
 | `.attribute(attribute)` | `.attribute(item)`: one more attribute, as an `Item` | the same |
 | `.usage(mask)` | `.usage(mask)`: the *Cryptographic Usage Mask* | `CreateCall`, `RegisterCall` |
+| `.name(private, public)` | `.name(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only | `CreateKeyPairCall` |
 | `.usage(private, public)` | `.usage(privateMask, publicMask)`: a mask for each key | `CreateKeyPairCall` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `.privateKeyAttribute(item)`, `.publicKeyAttribute(item)` | `CreateKeyPairCall` |
 | `.maximum_items(n)`, `.offset_items(n)` | `.maximumItems(n)`, `.offsetItems(n)` | `LocateCall` |
@@ -285,7 +286,8 @@ System.out.println(created.uniqueIdentifier() + " " + archived.uniqueIdentifiers
 |---|---|
 | `Shortcuts`, `AsyncShortcuts` | The starts, as default methods: of `Client` and of `AsyncPool`. Sealed: only those two implement them. |
 | `Shortcut<Q, T, S>` | What every shortcut has: `send`, `request`, `with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`. `Q` is the request, `T` what `send()` returns, `S` the class itself. Rust's `kmipkit::client::Call`. |
-| `AttributesCall<Q, T, S>` | `name` and `attribute`, for the calls that take attributes. |
+| `AttributesCall<Q, T, S>` | `attribute`, for the calls that take attributes. |
+| `NamedCall<Q, T, S>` | `name` too, for those of one object. |
 | `CryptographicCall<Q, T, S>` | `parameters`, `firstPart`, `nextPart`, `lastPart`, for the six cryptographic calls. |
 | `CreateCall<T>`, `CreateKeyPairCall<T>`, `RegisterCall<T>`, `LocateCall<T>`, `GetCall<T>`, `GetAttributesCall<T>`, `RevokeCall<T>`, `ModifyAttributeCall<T>`, `ReKeyCall<T>`, `CertifyCall<T>`, `EncryptCall<T>`, `DecryptCall<T>`, `SignCall<T>`, `SignatureVerifyCall<T>`, `MacCall<T>`, `MacVerifyCall<T>` | One per operation with refinements. |
 | `OperationCall<Q, T>` | The operations with nothing to refine: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*. |

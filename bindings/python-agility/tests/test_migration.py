@@ -100,7 +100,7 @@ recipes:
         guard.set_policy(made)
 
 
-def old_key(guard: Guard, client: Client, recipe: str, name: str) -> str:
+def old_key(guard: Guard, client: Client, recipe: str, name: str) -> str | Id:
     """A key made before the policy changed, which it does then."""
     policy(guard, 128, "ECDSA")
     key = make(guard, client, recipe, name)
@@ -164,7 +164,7 @@ def test_a_migration_stopped_at_each_request_goes_on(server: Server, recipe: str
                 assert why.status == agility.UNFINISHED and why.unfinished is not None
                 assert why.unfinished.named == old
                 assert (why.unfinished.replaced, why.unfinished.waiting) == ([old], [new])
-                assert old in str(why) and why.checks is None
+                assert str(old) in str(why) and why.checks is None
                 unfinished += 1
                 continue
             assert again is None or again.created.unique_identifier == new
@@ -174,7 +174,9 @@ def test_a_migration_stopped_at_each_request_goes_on(server: Server, recipe: str
 
 
 def gcm() -> Item:
-    return CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+    return CryptographicParameters(
+        block_cipher_mode=BlockCipherMode.GCM, tag_length=16, random_iv=True
+    ).to_item()
 
 
 ORDER = b"order 1: 3 pens, and more than sixteen bytes"
@@ -183,8 +185,17 @@ ORDER = b"order 1: 3 pens, and more than sixteen bytes"
 def encrypted(guard: Guard, client: Client, name: str) -> Encrypted:
     """What the key of before encrypted, with the key migrated since."""
     old = old_key(guard, client, "dek", name)
-    answer = client.encrypt(old, ORDER, authenticated_encryption_additional_data=b"shelf 7")
-    kept = Encrypted.of(answer, authenticated_encryption_additional_data=b"shelf 7")
+    answer = client.encrypt(
+        old,
+        ORDER,
+        cryptographic_parameters=gcm(),
+        authenticated_encryption_additional_data=b"shelf 7",
+    )
+    kept = Encrypted.of(
+        answer,
+        authenticated_encryption_additional_data=b"shelf 7",
+        cryptographic_parameters=gcm(),
+    )
     assert kept.unique_identifier == old and kept.authenticated_encryption_tag
     failed(lambda: guard.reencrypt(client, "dek", name, kept), agility.NOT_AS_RECIPE)
     assert guard.migrate(client, "dek", name) is not None
@@ -195,6 +206,7 @@ def read(client: Client, data: Encrypted) -> bytes | None:
     return client.decrypt(
         data.unique_identifier,
         data.data,
+        cryptographic_parameters=data.cryptographic_parameters,
         iv_counter_nonce=data.iv_counter_nonce,
         authenticated_encryption_tag=data.authenticated_encryption_tag,
         authenticated_encryption_additional_data=data.authenticated_encryption_additional_data,
@@ -231,7 +243,12 @@ def test_data_is_encrypted_again_inside_the_server(server: Server) -> None:
         for through_the_client in (False, True):
             with pytest.raises(KmipError, match="the tag is not of this data"):
                 guard.reencrypt(
-                    client, "dek", "python-inside", wrong, through_the_client=through_the_client
+                    client,
+                    "dek",
+                    "python-inside",
+                    wrong,
+                    cryptographic_parameters=gcm(),
+                    through_the_client=through_the_client,
                 )
         assert "pens" not in repr(moved) and repr(moved.data) not in repr(moved)
 
@@ -241,12 +258,21 @@ def test_the_plaintext_comes_only_if_the_program_says_so(server: Server) -> None
         kept = encrypted(guard, client, "python-through")
         through: Any = Between(client)
         failed(
-            lambda: guard.reencrypt(through, "dek", "python-through", kept),
+            lambda: guard.reencrypt(
+                through, "dek", "python-through", kept, cryptographic_parameters=gcm()
+            ),
             agility.PLAINTEXT_NEEDED,
         )
-        moved = guard.reencrypt(through, "dek", "python-through", kept, through_the_client=True)
+        moved = guard.reencrypt(
+            through,
+            "dek",
+            "python-through",
+            kept,
+            cryptographic_parameters=gcm(),
+            through_the_client=True,
+        )
         assert moved is not None and read(client, moved) == ORDER
-        answer = client.encrypt(kept.unique_identifier, ORDER)
+        answer = client.encrypt(kept.unique_identifier, ORDER, cryptographic_parameters=gcm())
         with pytest.raises(ValueError):
             Encrypted.of(replace(answer, data=None))
 
@@ -257,7 +283,7 @@ def test_data_without_a_tag_is_wrong(server: Server) -> None:
         old = old_key(guard, client, "dek", "python-wrong")
         data = client.encrypt(old, ORDER).data
         assert data is not None and guard.migrate(client, "dek", "python-wrong") is not None
-        kept = Encrypted(old, data, authenticated_encryption_additional_data=b"shelf 7")
+        kept = Encrypted(str(old), data, authenticated_encryption_additional_data=b"shelf 7")
         for through in (False, True):
             failed(
                 lambda through=through: guard.reencrypt(  # type: ignore[misc]
@@ -356,7 +382,9 @@ def test_ctrl_c_carries_the_new_key(server: Server) -> None:
 
             client.set_request_hook(hook)
             with pytest.raises(KeyboardInterrupt) as stopped:
-                guard.reencrypt(client, "dek", "python-ctrl-c", kept)
+                guard.reencrypt(
+                    client, "dek", "python-ctrl-c", kept, cryptographic_parameters=gcm()
+                )
             assert asked[-1] == 2 and not hasattr(stopped.value, "rotated")
     finally:
         signal.signal(signal.SIGINT, before)
@@ -383,8 +411,8 @@ def test_a_guard_closed_under_way_does_not_lose_the_new_key(server: Server) -> N
 
 
 def test_what_names_no_key_is_refused() -> None:
-    """A placeholder, an index or a reference is not the identifier of a key."""
-    for identifier in (Id.placeholder(), Id.index(1), Id.reference("k"), "", None):
+    """A placeholder, an index or a name is not the identifier of a key."""
+    for identifier in (Id.placeholder(), Id.index(1), Id.name("k"), Id.reference(""), "", None):
         answer = EncryptResponse(
             unique_identifier=identifier,
             data=b"data",

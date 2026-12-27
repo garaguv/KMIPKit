@@ -10,6 +10,35 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the identifiers of the results are a `kmipkit.ID`, and not a `string`: those of
+  `Created`, `RotatedKey`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
+  `Guard.Key` and `KeyAsync` return. Before, a server of KMIP 3.0 that names its keys with
+  a *Reference* made `CreateKey` fail with the key made, and the other results did not say
+  that it was one. Write `UniqueIdentifier: key` where it was `kmipkit.TextID(key)`,
+  `key.Text` where a text is needed, and `key.IsZero()` where it was `key == ""`.
+- Breaking: `RenewCertificate` and `RenewCertificateAsync` take the certificate as a
+  `kmipkit.ID`, and so is `RenewOptions.PublicKey`; its fields `CertificateReference` and
+  `PublicKeyReference` are gone. Write `kmipkit.TextID(certificate)`, or
+  `kmipkit.ReferenceID(certificate)` where they were true.
+- `EncryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
+  `Reference`: it refused it.
+- Breaking: a context that ends in a task over an `AsyncPool` that makes no key nor
+  certificate (`KeyAsync`, `InventoryAsync`, `ReadInventoryAsync`,
+  `CertificatesAsync`, `ReencryptAsync`, `SignDualAsync`, `VerifyDualAsync`) abandons
+  the request under way too. Before, its answer was waited for. A program has nothing
+  to write.
+- Breaking: the own listener of a store may close it, as that of another
+  value may. Nothing is waited for there,
+  and the last call in progress frees it. Before, it failed with an `*Error` of
+  `StatusInvalidArgument`. A program that counted on that error has to ask for it itself.
+- Breaking: `Guard.SignDual` with nil data, and `Guard.VerifyDual` with nil data or a
+  nil `Signature`, are a `StatusInvalidArgument`: they were taken as no bytes. Write
+  `[]byte{}` for no bytes.
+- Breaking: `Guard.Mode` and `Guard.Tag` give an error too, `ErrClosed` for a closed
+  guard, as its other methods: write `mode, err := guard.Mode()`.
+
 ### Added
 
 - `Inventory.CBOMWith` writes the CBOM with the certificates that `Certificates` gave, each
@@ -91,9 +120,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - An empty recipe, name of a key, name of a policy in a KMS or folder is an empty text and not a
   missing one, as in the other languages: `KeyRequest` and the tasks of a recipe `""` fail with
   `StatusRefused` and not with `StatusInvalidArgument`.
-- `Guard.Mode` and `Guard.Tag` of a closed guard are those it had, and not off, which is a mode
-  of a guard that lets everything through; `CentralServer.Address` and `CentralServer.Port` too,
-  and not empty.
+- `CentralServer.Address` and `CentralServer.Port` of a closed server are those it had, and not
+  empty.
 - `InventoryOptions.PageSize` takes what the C library does, up to 4,294,967,295: one above
   2,147,483,647 was refused.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not

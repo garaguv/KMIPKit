@@ -84,11 +84,13 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
     /* The key in use, by its name. What is kept is the identifier of the
      * key with the data, not the name: the name will lead to another key. */
     char *key = NULL;
-    kmip_status status = kmip_agility_key(client, guard, name, &key, refused, error);
+    kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, refused, error);
     const char *order = "order 1: 3 pens";
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    fields.tag_length = &tag_length;
     kmip_item *gcm = kmip_item_cryptographic_parameters(&fields);
     /* To encrypt, the server makes the IV, and returns it. */
     const bool yes = true;
@@ -132,7 +134,7 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
     /* [/rotate] */
     char *in_use = NULL;
     if (status == KMIP_STATUS_OK) {
-        status = kmip_agility_key(client, guard, name, &in_use, refused, error);
+        status = kmip_agility_key(client, guard, name, &in_use, NULL, refused, error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("the name leads to the new key: %s\n",

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { after } from 'node:test';
 import { promisify } from 'node:util';
 
-import type { Batch, BatchResults, Options, Request, Response } from 'kmipkit';
+import type { Batch, BatchResults, Identifier, Options, Request, Response } from 'kmipkit';
 import {
   Attributes,
   Client,
@@ -24,7 +24,7 @@ import {
 import type { Server } from '../../node/tests/server.ts';
 import { built, closing, ROOT, WINDOWS } from '../../node/tests/server.ts';
 import type { Connection } from '../src/index.ts';
-import { AgilityError, Guard, Policy } from '../src/index.ts';
+import { AgilityError, Guard, Policy, Mode } from '../src/index.ts';
 
 export { closing, ROOT, Server } from '../../node/tests/server.ts';
 
@@ -104,7 +104,7 @@ export async function connected(
   port = server.tls,
 ): Promise<{ guard: Guard; client: Client }> {
   const read = Policy.fromYaml(policy);
-  const guard = new Guard(read);
+  const guard = new Guard(read, Mode.ENFORCE);
   read.dispose();
   const client = closing(await Client.connect(options(server, { port, requestHook: guard.hook })));
   return { guard, client };
@@ -116,7 +116,7 @@ export async function make(
   client: Client,
   recipe: string,
   name: string,
-): Promise<string> {
+): Promise<Identifier> {
   const { uniqueIdentifier, publicKey } = await guard.createKey(client, recipe, name);
   await client.activate(uniqueIdentifier);
   if (publicKey !== null) await client.activate(publicKey);
@@ -158,6 +158,10 @@ export class Between {
   async sendRaw(request: Sent): Promise<Item> {
     await this.#ask(request);
     return await this.#after(await this.#client.sendRaw(request));
+  }
+
+  batch(): Batch {
+    return this.#client.batch();
   }
 
   async sendBatch(batch: Batch): Promise<BatchResults> {

@@ -52,7 +52,7 @@ internal static class Connect
         // TTLV over TLS on port 5696 is what every KMIP server offers. Others:
         //   options.WithPort(9998).WithHttps(true)         messages in HTTPS requests
         //   options.WithEncoding(Encoding.Json)            JSON instead of TTLV
-        //   options.WithVersions(KmipVersion.V2_1)         do not ask, speak this version
+        //   options.WithVersion(KmipVersion.V2_1)         do not ask, speak this version
         //   options.WithCredential(name, password)         a user name and password too
         //   options.WithGroups("X25519MLKEM768:x25519")    a post-quantum key exchange first
         if (Common.Variable("KMIP_PORT") is { } port)

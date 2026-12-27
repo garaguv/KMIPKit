@@ -100,7 +100,7 @@ public sealed class RequestHookTest
             (_ => Verdict.Refuse("a NUL \0 in it"), "in it"),
             (_ => throw new Mute(), "refused"),
             // A callback cannot use the client it runs under.
-            (_ => client.Version == KmipVersion.V2_1 ? Verdict.Send() : Verdict.Send(), "already in a call"),
+            (_ => { client.Create(Aes()); return Verdict.Send(); }, "already in a call"),
         ];
         foreach (var (hook, reason) in wrong)
         {

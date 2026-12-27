@@ -22,17 +22,16 @@ def test_the_answer_of_poll_is_the_response_of_the_operation_polled() -> None:
         unread_attributes=(Item.integer(Tag.STATE, 1),),
         raw_ttlv=b"\x01\x02",
     )
-    created = CreateResponse.from_poll(polled)
+    created = CreateResponse.from_poll(polled, Version.V2_1)
     assert type(created) is CreateResponse
     assert created.unique_identifier == "made-1"
     assert [item.tag for item in created.extensions] == [VENDOR]
     assert [item.tag for item in created.unread_attributes] == [Tag.STATE]
     assert (created.raw_ttlv, created.raw_json) == (b"\x01\x02", None)
     with pytest.raises(InvalidArgument, match="Object Type"):
-        DestroyResponse.from_poll(polled)
+        DestroyResponse.from_poll(polled, Version.V2_1)
     # KMIP 3.0 writes an identifier in another way.
-    assert CreateResponse.from_poll(polled, Version.V2_1) == created
     with pytest.raises(InvalidArgument):
-        CreateResponse.from_poll(polled, version=Version.V3_0)
+        CreateResponse.from_poll(polled, Version.V3_0)
     with pytest.raises(TypeError):
-        CreateResponse.from_poll(created)  # type: ignore[arg-type]
+        CreateResponse.from_poll(created, Version.V2_1)  # type: ignore[arg-type]

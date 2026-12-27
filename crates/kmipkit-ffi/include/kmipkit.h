@@ -251,7 +251,8 @@ typedef struct kmip_attributes kmip_attributes;
 
 /**
  * A connection to a server (or one lent by a pool). Used by one thread at
- * a time.
+ * a time, but for `kmip_client_version` and `kmip_batch_new`, which any thread
+ * may call, also while another uses it.
  */
 typedef struct kmip_client kmip_client;
 
@@ -293,6 +294,10 @@ typedef struct kmip_tls_details kmip_tls_details;
 /**
  * A batch being filled. It belongs to the client it was made for, which
  * must outlive it and is not to be used until the batch is sent or freed.
+ *
+ * It is sent once. After that it takes no more requests and is not sent
+ * again: make another. One that failed with nothing sent
+ * (`kmip_error_nothing_was_sent`) stays as it was, and can be sent again.
  */
 typedef struct kmip_batch kmip_batch;
 
@@ -1185,8 +1190,9 @@ kmip_item *kmip_item_text_of(uint32_t tag, uint32_t item_type, const char *text,
  * `child` would then be nested deeper than 128 levels, the most an item is
  * read with. (A message is sent with 64 at most: a request with more fails
  * before anything is sent.)
- * `parent` stays as it was, and is sent without `child`: look at the answer.
- * The logs say, as a warning, what was not added and why.
+ * `parent` stays as it was, but the call that uses it fails with
+ * `KMIP_STATUS_INVALID_ARGUMENT`, which says what was not added and why, as
+ * the logs do.
  */
 bool kmip_item_add(kmip_item *parent, kmip_item *child);
 
@@ -2094,9 +2100,9 @@ void kmip_attributes_free(kmip_attributes *attributes);
  * Like every `kmip_attributes_add_*`, returns false if it adds nothing:
  * the list is null, `tag` is not a tag, a text is null or not UTF-8, the
  * bytes or an item are null, or an item is nested too deep
- * (`kmip_item_add`). The list stays as it was, and is sent without it: look
- * at the answer, of all of them once (`ok &= ...`). The logs say, as a
- * warning, what was not added and why.
+ * (`kmip_item_add`). The list stays as it was, but the call that uses it
+ * fails with `KMIP_STATUS_INVALID_ARGUMENT`, which says what was not added
+ * and why, as the logs do.
  */
 bool kmip_attributes_add_integer(kmip_attributes *attributes, uint32_t tag, int32_t value);
 
@@ -2220,8 +2226,8 @@ typedef struct kmip_retry {
      */
     size_t size;
     /**
-     * How many times more, at most. 0: never, whatever the other fields say:
-     * if one is given, the log warns of it.
+     * How many times more, at most. 0: never; with any other field given it is
+     * refused, with `KMIP_STATUS_INVALID_ARGUMENT`.
      */
     uint32_t attempts;
     /**
@@ -2565,7 +2571,7 @@ typedef struct kmip_options {
      */
     bool https;
     /**
-     * The path of those requests; without `https`, nothing. Null: `/kmip`.
+     * The path of those requests: it turns `https` on by itself. Null: `/kmip`.
      */
     const char *https_path;
     /**
@@ -2573,8 +2579,9 @@ typedef struct kmip_options {
      */
     uint32_t encoding;
     /**
-     * The versions of KMIP to accept (`KMIP_VERSION_*`). One: that one,
-     * without asking the server. None: the one the server prefers.
+     * The versions of KMIP to agree on with the server (`KMIP_VERSION_*`),
+     * which is asked which of them it has, also if there is one. None: every
+     * one of the library. `version` asks nothing.
      */
     kmip_u32_list versions;
     /**
@@ -2604,6 +2611,7 @@ typedef struct kmip_options {
     /**
      * How long a pool makes a caller wait for a connection, in
      * milliseconds. 0, the default, or negative: for as long as it takes.
+     * `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and fails at once.
      */
     int64_t pool_wait_ms;
     /**
@@ -2810,6 +2818,19 @@ typedef struct kmip_options {
      * `insecure_skip_verification` nothing is checked.
      */
     const char *crl_file;
+    /**
+     * The version of KMIP to speak (`KMIP_VERSION_*`), without asking the
+     * server whether it has it: one that does not refuses the first request.
+     * 0: one of `versions` is agreed on. With this, `versions` does nothing.
+     * From 1.5.0 on.
+     */
+    uint32_t version;
+    /**
+     * More files with certificate authorities, in PEM: those of all of them, of
+     * `ca_file` and of `ca_pem` are trusted. None by default. A null text in the
+     * list is refused. From 1.5.0 on.
+     */
+    kmip_text_list ca_files;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -3416,7 +3437,7 @@ void kmip_client_free(kmip_client *client);
 
 /**
  * The version of KMIP the client speaks (`KMIP_VERSION_*`); 0 if `client`
- * is null.
+ * is null. Any thread may call it, also while another uses the client.
  */
 uint32_t kmip_client_version(kmip_client *client);
 
@@ -3596,15 +3617,18 @@ size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
  * Then `kmip_pool_get`, one that waits for a connection too, and every call
  * of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
  * is sent. The connections nobody uses are closed now, and that of each
- * client lent when it is freed. The clients, and after them the pool, are
- * still to be freed. Closing twice does nothing. Null is accepted. From
+ * client lent when it is freed. The clients and the pool are still to be
+ * freed. Closing twice does nothing. Null is accepted. From
  * 1.5.0 on.
  */
 void kmip_pool_close(const kmip_pool *pool_pointer);
 
 /**
- * Closes the pool and frees it. The clients it lent are to be freed first.
- * Null is accepted.
+ * Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
+ * be using the pool: where another thread may be, call `kmip_pool_close` first,
+ * and this once that thread is done. A client it lent may be freed before or
+ * after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. Null is
+ * accepted.
  */
 void kmip_pool_free(kmip_pool *pool);
 
@@ -4064,25 +4088,15 @@ kmip_status kmip_send_raw(
  * Reads the answer of a *Poll* as the response of the operation polled:
  * `polled` is the `kmip_poll_response` that `kmip_poll` filled,
  * `operation` the operation that was left pending (`KMIP_OPERATION_*`),
- * and `response` its response structure, filled as if the server had
- * answered at once and freed with `kmip_response_free`. `polled` is only
- * read, and is freed apart. Nothing is sent. An answer that is not one of
- * that operation is a `KMIP_STATUS_INVALID_ARGUMENT`. The typed
- * `kmip_<operation>_from_poll` functions of the header call this.
+ * `version` that of the connection (`kmip_client_version`,
+ * `kmip_async_pool_version`), and `response` its response structure, filled as
+ * if the server had answered at once and freed with `kmip_response_free`.
+ * `polled` is only read, and is freed apart. Nothing is sent. An answer that
+ * is not one of that operation in that version is a
+ * `KMIP_STATUS_INVALID_ARGUMENT`. The typed `kmip_<operation>_from_poll`
+ * functions of the header call this. From 1.5.0 on.
  */
 kmip_status kmip_from_poll(
-    const void *polled,
-    uint32_t operation,
-    void *response,
-    kmip_error **error);
-
-/**
- * `kmip_from_poll`, for a program that knows the KMIP version of the
- * connection (`KMIP_VERSION_*`, or `kmip_client_version`): the answer is read
- * in that version and no other, as the server's answer at once is.
- * `kmip_from_poll` reads it in the first version it can. From 1.5.0 on.
- */
-kmip_status kmip_from_poll_version(
     const void *polled,
     uint32_t operation,
     uint32_t version,
@@ -4219,7 +4233,8 @@ void kmip_response_free(void *response);
 
 /**
  * An empty batch for `client`, to free with `kmip_batch_free` (also after
- * sending it). Null if `client` is null.
+ * sending it). Null if `client` is null. Any thread may call it, also while
+ * another uses the client.
  */
 kmip_batch *kmip_batch_new(kmip_client *client);
 
@@ -4258,36 +4273,11 @@ kmip_status kmip_batch_set_any_order(
     kmip_error **error);
 
 /**
- * Whether the receipts of the batch say which batch they are of. Then one of
- * another batch is refused, by the functions of the batch and by those of its
- * results; and so is, in any batch, a receipt of the other kind. Said before
- * the first request is added; what is added once the batch was sent is of
- * another batch.
- *
- * Without it a receipt is the place of its request, 0, 1, 2..., which a
- * program may use as a number of its own, and one of another batch gives the
- * result in the same place. With it a receipt is only to be given back to
- * these functions. From 1.5.0 on.
- */
-kmip_status kmip_batch_set_own_receipts(
-    kmip_batch *batch_pointer,
-    bool own,
-    kmip_error **error);
-
-/**
- * Leaves the batch as `kmip_batch_new`, or `kmip_async_batch_new`, gave it:
- * without its requests, and without what the `kmip_batch_set_*` functions
- * said. A batch that was sent has no requests, but keeps what they said for
- * the requests added next: this takes it away. From 1.5.0 on.
- */
-kmip_status kmip_batch_reset(kmip_batch *batch_pointer, kmip_error **error);
-
-/**
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
  * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
  * those of the connection for the message of the batch. Its
- * `values_as_given`, from 1.5.0 on, is for every request of the batch; it was
+ * `values_as_given`, from 1.5.0 on, is for the requests added after; it was
  * refused before. Its `extensions` must be empty: fields of a vendor are of
  * one request (`kmip_batch_set_extensions`).
  */
@@ -4300,6 +4290,11 @@ kmip_status kmip_batch_set_call(
  * Adds the operation `operation` with its request structure; `receipt`
  * receives what to give to `kmip_batch_get`. The typed
  * `kmip_batch_add_<operation>` functions of the header call this.
+ *
+ * A request the KMIP version of the connection does not have, or that cannot
+ * be written, is refused now (`KMIP_STATUS_INVALID_REQUEST`), and the batch
+ * keeps the others. A receipt is only to be given back to the functions of
+ * this batch and of its results: those of any other batch refuse it.
  */
 kmip_status kmip_batch_add(
     kmip_batch *batch_pointer,
@@ -4313,8 +4308,8 @@ kmip_status kmip_batch_add(
  * takes it: `operation` one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
  * 1.5.0 on, of KMIP, and `payload` a *Request Payload* item, which is copied,
  * or null. `receipt` receives what to give to `kmip_batch_get_payload`. An
- * operation that the version of the connection does not have fails when the
- * batch is sent, before anything is.
+ * operation that the version of the connection does not have is refused, as
+ * `kmip_batch_add` does.
  */
 kmip_status kmip_batch_add_operation(
     kmip_batch *batch_pointer,
@@ -4330,8 +4325,7 @@ kmip_status kmip_batch_add_operation(
  * be changed under encrypted data without the plaintext reaching the
  * program: *Decrypt* with the old key, ephemeral, then *Encrypt* with the
  * new one of the output of that *Decrypt*. Its response then has no data.
- * Fails if `receipt` is beyond the requests of this batch; a receipt of
- * another batch is detected with `kmip_batch_set_own_receipts` only.
+ * Fails if `receipt` is not of this batch.
  */
 kmip_status kmip_batch_set_ephemeral(
     kmip_batch *batch_pointer,
@@ -4343,9 +4337,7 @@ kmip_status kmip_batch_set_ephemeral(
  * receipt `receipt`, after the fields it has: what `kmip_call.extensions` is
  * for a request sent alone. No other request of the batch has them. The items
  * are copied, and are still the caller's. Called again for the same request,
- * it adds after those of before. Fails if `receipt` is beyond the requests of
- * this batch; a receipt of another batch is detected with
- * `kmip_batch_set_own_receipts` only.
+ * it adds after those of before. Fails if `receipt` is not of this batch.
  */
 kmip_status kmip_batch_set_extensions(
     kmip_batch *batch_pointer,
@@ -4356,9 +4348,9 @@ kmip_status kmip_batch_set_extensions(
 
 /**
  * Sends the batch and waits for the answer. `results` receives the
- * results, to free with `kmip_batch_results_free`; the batch is left empty,
- * and keeps its options (what to do after an error, the settings of its
- * call...) for the next one, until `kmip_batch_reset`.
+ * results, to free with `kmip_batch_results_free`. A batch is sent once: then
+ * it is only to be freed. If the error says that nothing was sent
+ * (`kmip_error_nothing_was_sent`), it stays as it was, and can be sent again.
  * `results` null is refused before anything is sent.
  */
 kmip_status kmip_batch_send(
@@ -4370,9 +4362,7 @@ kmip_status kmip_batch_send(
  * The result of the request with receipt `receipt`, which was the
  * operation `operation`: fills its response structure, or fails as the
  * operation alone would have. The typed `kmip_batch_get_<operation>`
- * functions of the header call this. A receipt is the place of the request in
- * its batch: one of another batch is detected with
- * `kmip_batch_set_own_receipts` only.
+ * functions of the header call this.
  */
 kmip_status kmip_batch_get(
     const kmip_batch_results *results_pointer,
@@ -4654,10 +4644,11 @@ kmip_status kmip_async_pool_set_request_hook(
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
  * `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
  *
- * It does not wait for the clients taken from the pool
- * (`kmip_async_pool_get`), which go on working: the connection of each, and the
- * thread, end when the last of them is freed. Give them back before, for
- * nothing of the pool to be left when this returns.
+ * The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
+ * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
+ * sent. It does not wait for them to be freed: the connection of each, and the
+ * thread, end when the last of them is. Give them back before, for nothing of
+ * the pool to be left when this returns.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -5024,12 +5015,15 @@ kmip_batch *kmip_async_batch_new(const kmip_async_pool *pool_pointer);
 
 /**
  * Sends a batch without waiting; `completion` is called with its results
- * on the thread of the pool. The batch is left empty, with the options it
- * had, and can be freed or filled again at once.
+ * on the thread of the pool. The batch can be freed at once. It is sent once;
+ * if the error says that nothing was sent (`kmip_error_nothing_was_sent`), it is
+ * as it was when `completion` is called, and can be sent again. Until then it
+ * cannot be changed.
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
  * batch as it was if it was made for a client (`kmip_batch_new`) or for a
- * pool that speaks another version of KMIP.
+ * pool that speaks another version of KMIP; and with
+ * `KMIP_STATUS_INVALID_REQUEST` if it has no request, or was sent already.
  */
 kmip_status kmip_async_batch_send(
     const kmip_async_pool *pool_pointer,
@@ -5237,7 +5231,7 @@ typedef struct kmip_listener_options {
      */
     bool https;
     /**
-     * The path of those requests; without `https`, nothing. Null: `/kmip`.
+     * The path of those requests: it turns `https` on by itself. Null: `/kmip`.
      */
     const char *https_path;
     /**
@@ -5318,6 +5312,12 @@ typedef struct kmip_listener_options {
      * (`kmip_library_version`).
      */
     int64_t message_timeout_ms;
+    /**
+     * More files with certificate authorities, in PEM: those of all of them, of
+     * `ca_file` and of `ca_pem` are accepted. None by default. A null text in the
+     * list is refused. From 1.5.0 on.
+     */
+    kmip_text_list ca_files;
     /**
      * Whether the program is told of a request over HTTPS whose JSON or XML
      * cannot be read. False: it is not, and whoever sent it is answered `400
@@ -6841,7 +6841,7 @@ typedef struct kmip_probe_options {
      */
     uint16_t tls_port;
     /**
-     * The port of KMIP over HTTPS. 0: 9998.
+     * The port of KMIP over HTTPS. 0: 5696.
      */
     uint16_t https_port;
     /**

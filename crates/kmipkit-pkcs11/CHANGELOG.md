@@ -19,6 +19,23 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `CKA_EC_POINT` also with the private key of a pair, not only with the public one: the
   provider of OpenSSL reads the public half from it, and without it .NET takes no EC key
   of the module for TLS. TLS with a key of the KMS is tried with Python, Node.js and .NET.
+- What TLS offers and accepts can be set in the configuration file: `minimum-tls-version`,
+  `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms`, and
+  `crl-file`, the revocation lists of the server's certificate, read again for each connection
+  (docs/pkcs11.md).
+- The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
+  `pkcs12-password-file`), the path of HTTPS (`https-path`), the time limits (`timeout`,
+  `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the
+  *Device* credential (`device-serial-number`, `device-password-file`, `device-identifier`,
+  `network-identifier`, `machine-identifier`, `media-identifier`), as in the command line.
+
+- `pool-wait`: how long a thread waits for a connection when all of `pool` are in use.
+
+### Changed
+
+- Breaking: over HTTPS the port of a server is 5696 if the configuration does not say it, as
+  over TLS. It was 9998: write `port: 9998` for Cosmian KMS, and the token keeps its serial
+  number. KMIP's *Profiles* say 5696 for both.
 
 ### Fixed
 

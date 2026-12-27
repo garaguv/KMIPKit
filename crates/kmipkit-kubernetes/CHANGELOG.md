@@ -12,18 +12,45 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
+- What TLS offers and accepts can be set in a `KmipConnection`: `minimumTlsVersion`,
+  `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups`, `signatureAlgorithms`, and `crl`, the
+  revocation lists of the server's certificate, or `ca.crl` in the Secret (docs/kubernetes.md).
+- A `KmipConnection` has the path of HTTPS (`httpsPath`), the time limits (`timeoutSeconds`,
+  `connectTimeoutSeconds`, `exchangeTimeoutSeconds`) and `connection: per-request`; and its Secret can have the
+  *Device* credential (`device-serial-number`, `device-password`...).
+
+### Changed
+
+- Breaking: `port` of a connection over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
+- The manifests are, in a release of GitHub, `kmipkit-kubernetes-X.Y.Z-crds.yaml`,
+  `-operator.yaml` and `-csi-provider.yaml`: from KMIPKit 1.4.0 on there is
+  [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- The manifests mount an empty `/tmp` in memory in the two programs, where they write the
+  revocation lists of a connection. Apply `crds.yaml` and the two manifests again.
+- Breaking: a `KmipConnection` is Ready when the KMS answers a *Query* sent with the credential of this
+  client. Before, with `kmipVersion` it was enough that TLS connected, and without it that the server said its
+  versions, which some servers say to anybody: a wrong password was seen only when an object was used. One
+  that was Ready with a credential that the server refuses is not any more: write the right one in its
+  Secret.
+- Breaking: when the server refuses who the client is, the reason is `AuthenticationFailed`, in the
+  resources and in the events of a volume, and no longer `KmipServer`: change it in what looks for that word.
+
 ### Fixed
 
 - `kubectl apply -f crds.yaml` no longer warns of `unrecognized format "uint16"` and
   `"uint32"`, which Kubernetes does not know. What the resources take is the same.
 - When a server denies the destruction of an object over KMIP 3.0, the condition says to try
   `kmipVersion: "2.1"` in the connection: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
-
-### Changed
-
-- The manifests are, in a release of GitHub, `kmipkit-kubernetes-X.Y.Z-crds.yaml`,
-  `-operator.yaml` and `-csi-provider.yaml`: from KMIPKit 1.4.0 on there is
-  [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- The provider of volumes answers before the time of the driver ends: the events of the pod said only
+  that a deadline had passed when the KMS did not answer in time.
 
 ## [1.3.0] - 2026-12-24
 

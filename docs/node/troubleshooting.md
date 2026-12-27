@@ -182,7 +182,7 @@ servers of several versions looks at `client.version` first
 
 A KMIP 1.x server cannot be used: `NoCommonVersion`, whose message lists what
 the server offers. A server that does not answer *Discover Versions* is given
-one version: `versions: [Version.V2_1]`.
+the version, and is not asked: `version: Version.V2_1`.
 
 ## The server refuses
 

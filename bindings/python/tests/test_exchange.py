@@ -20,14 +20,18 @@ from kmipkit import (
     AsyncPool,
     Client,
     ConnectionFailure,
+    KmipError,
     Options,
+    Pool,
+    PoolTimeout,
     Retry,
     TimeoutFailure,
     operations,
 )
-from kmipkit.constants import Version
+from kmipkit.constants import Encoding, Version
 
 from .conftest import Servers
+from .test_envelope import options
 
 PASS, HOLD, TRICKLE = "pass", "hold", "trickle"
 
@@ -124,7 +128,7 @@ def through(servers: Servers, relay: Relay, **changes: object) -> Options:
         certificate_file=servers.certificate,
         key_file=servers.key,
         timeout_ms=10_000,
-        versions=(Version.V2_1,),
+        version=Version.V2_1,
         # Nothing is sent twice: one exchange, one failure.
         retry=Retry(),
     )
@@ -148,12 +152,12 @@ def test_an_exchange_that_takes_too_long_times_out(servers: Servers, relay: Rela
         assert time.monotonic() - start < 1.5
 
 
-@pytest.mark.parametrize("bound", [0, -1, 60_000])
+@pytest.mark.parametrize("bound", [None, -1, 60_000])
 def test_an_exchange_within_its_bound_or_without_one(
-    servers: Servers, relay: Relay, bound: int
+    servers: Servers, relay: Relay, bound: int | None
 ) -> None:
-    # The same slow answer, which takes longer than the 0.3 s above: 0 and a
-    # negative number bound nothing, and a generous bound is not reached.
+    # The same slow answer, which takes longer than the 0.3 s above: a
+    # negative number bounds nothing, and the default and a generous bound are not reached.
     with Client(through(servers, relay, timeout_ms=2_000, exchange_timeout_ms=bound)) as client:
         client.discover_versions()
         relay.mode = TRICKLE
@@ -233,3 +237,41 @@ def test_a_transport_is_closed_after_a_failed_exchange() -> None:
             client.discover_versions()
         assert transport.exchanges == 1
     assert transport.closed == 1
+
+
+@pytest.mark.parametrize(
+    ("changes", "said"),
+    [
+        ({"port": 0}, r"Options\.port"),
+        ({"timeout_ms": 0}, r"Options\.timeout_ms"),
+        ({"connect_timeout_ms": 0}, r"Options\.connect_timeout_ms"),
+        ({"exchange_timeout_ms": 0}, r"Options\.exchange_timeout_ms"),
+        ({"version": 0}, r"Options\.version"),
+        ({"retry": Retry(attempts=1, backoff=0)}, "backoff"),
+        ({"retry": Retry(delay_ms=100)}, "without attempts"),
+    ],
+)
+def test_a_zero_that_means_nothing_is_refused(
+    servers: Servers, changes: dict[str, object], said: str
+) -> None:
+    with pytest.raises(ValueError, match=said):
+        Client(dataclasses.replace(options(servers), **changes))  # type: ignore[arg-type]
+
+
+def test_one_version_in_the_list_is_asked_for(servers: Servers) -> None:
+    with Client(dataclasses.replace(options(servers), versions=[Version.V2_1])) as client:
+        assert client.version == Version.V2_1
+    assert client.version == Version.V2_1  # closed
+    # The echo server refuses Discover Versions.
+    echo = dataclasses.replace(options(servers), port=servers.echo_port, encoding=Encoding.JSON)
+    with pytest.raises(KmipError):
+        Client(dataclasses.replace(echo, versions=[Version.V2_1]))
+    Client(dataclasses.replace(echo, versions=[Version.V2_0], version=Version.V2_1)).close()
+
+
+def test_a_pool_that_does_not_wait(servers: Servers) -> None:
+    with Pool(dataclasses.replace(options(servers), pool_wait_ms=0), 1) as pool, pool.get():
+        before = time.monotonic()
+        with pytest.raises(PoolTimeout):
+            pool.get()
+        assert time.monotonic() - before < 5

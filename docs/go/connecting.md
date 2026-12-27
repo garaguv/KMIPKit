@@ -275,7 +275,8 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
-TTLV. Each is one field, and nothing else in the program changes:
+TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
+Cosmian KMS has HTTPS on 9998, as here:
 
 ```go
 func overHTTPS() *kmipkit.Options {
@@ -777,12 +778,12 @@ Versions*) and uses the first of its list that the client has too. The program c
 
 ```go
 func versions() []*kmipkit.Options {
-	// One of these two only, the one the server lists first.
+	// One of these two only, the one the server lists first; one alone is asked for too.
 	narrowed := &kmipkit.Options{Host: "kms.example.com",
 		Versions: []kmipkit.Version{kmipkit.Version20, kmipkit.Version21}}
 	// This one, without asking.
 	fixed := &kmipkit.Options{Host: "kms.example.com",
-		Versions: []kmipkit.Version{kmipkit.Version21}}
+		Version: kmipkit.Version21}
 	return []*kmipkit.Options{narrowed, fixed}
 }
 ```

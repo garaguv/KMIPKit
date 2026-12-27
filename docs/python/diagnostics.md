@@ -334,7 +334,7 @@ It is off by default, and only for diagnosing: the answer can hold a key, a
 password or data. Nothing prints it unless the program does: the message,
 the hint, the detail, `str` and `repr` of the error, the `repr` of the
 `UnreadAnswer`, the trace and the logs do not have it. Do not log `data` or `text` where others
-read, and turn the setting off again (`Call(keep_unread_answer=-1)` turns
+read, and turn the setting off again (`Call(keep_unread_answer=0)` turns
 it off for one call on a connection that keeps it).
 
 ## The versions in use

@@ -21,6 +21,7 @@ std::shared_ptr<detail::ClientState> lend(
     const std::shared_ptr<detail::PoolState>& pool, kmip_client* raw) {
     detail::Owned<kmip_client, kmip_client_free> owned(raw);
     auto client = std::make_shared<detail::ClientState>();
+    client->version = kmip_client_version(owned.get());
     client->handle = owned.release();
     client->pool = pool;
     const std::lock_guard<std::mutex> lock(pool->lent_mutex);

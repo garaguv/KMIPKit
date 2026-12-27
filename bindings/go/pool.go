@@ -40,7 +40,7 @@ type poolHeld struct {
 	handles optionHandles
 	lent    int
 	closed  bool
-	// clients are those lent, for CloseAll; one that is forgotten can still be
+	// clients are those lent, for Close; one that is forgotten can still be
 	// collected.
 	clients map[*clientHeld]weak.Pointer[Client]
 }
@@ -214,25 +214,35 @@ func (p *Pool) SendWith(ctx context.Context, request Request, response Response,
 	return client.SendWith(ctx, request, response, options)
 }
 
-// ValidateRequestOffline is Client.ValidateRequest for a request that would go
+// ValidateRequest is Client.ValidateRequest for a request that would go
 // through the pool, without a connection: it neither opens one nor waits for
 // one, and sends nothing. The request is checked for the version of KMIP the
 // first connection of the pool agreed on; before there is one, for the newest
-// of Options.Versions. options may be nil. From 1.5.0 on; it needs kmipkit_c
-// 1.4.0.
-func (p *Pool) ValidateRequestOffline(request Request, options *CallOptions) error {
-	return p.offline(request, options, "Pool.ValidateRequestOffline",
+// of Options.Versions. options may be nil. With a kmipkit_c older than 1.4.0 it
+// takes a connection.
+func (p *Pool) ValidateRequest(request Request, options *CallOptions) error {
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return p.withClient(request, func(client *Client) error { return client.ValidateRequest(request, options) })
+	}
+	return p.offline(request, options,
 		func(pool *C.kmip_pool, r unsafe.Pointer, call *C.kmip_call, failure **C.kmip_error) C.kmip_status {
 			return C.kmipkit_go_pool_request_validate(pool, C.uint32_t(request.requestOf()), r, call, failure)
 		})
 }
 
-// PreviewRequestOffline is Client.PreviewRequest for a request that would go
-// through the pool, without a connection, as ValidateRequestOffline. From
-// 1.5.0 on; it needs kmipkit_c 1.4.0.
-func (p *Pool) PreviewRequestOffline(request Request, options *CallOptions) (string, error) {
+// PreviewRequest is Client.PreviewRequest for a request that would go through
+// the pool, without a connection, as ValidateRequest. options may be nil.
+func (p *Pool) PreviewRequest(request Request, options *CallOptions) (string, error) {
+	if C.kmipkit_go_send_operation_present() == 0 {
+		var text string
+		err := p.withClient(request, func(client *Client) (err error) {
+			text, err = client.PreviewRequest(request, options)
+			return err
+		})
+		return text, err
+	}
 	var out *C.char
-	err := p.offline(request, options, "Pool.PreviewRequestOffline",
+	err := p.offline(request, options,
 		func(pool *C.kmip_pool, r unsafe.Pointer, call *C.kmip_call, failure **C.kmip_error) C.kmip_status {
 			return C.kmipkit_go_pool_request_preview(pool, C.uint32_t(request.requestOf()), r, call, &out, failure)
 		})
@@ -242,13 +252,23 @@ func (p *Pool) PreviewRequestOffline(request Request, options *CallOptions) (str
 	return takeText(out), nil
 }
 
-func (p *Pool) offline(request Request, options *CallOptions, what string,
-	ask func(*C.kmip_pool, unsafe.Pointer, *C.kmip_call, **C.kmip_error) C.kmip_status) error {
+// withClient is what a kmipkit_c older than 1.4.0, which asks no pool, needs.
+func (p *Pool) withClient(request Request, ask func(*Client) error) error {
 	if err := check(nil, request, nil); err != nil {
 		return err
 	}
-	if C.kmipkit_go_send_operation_present() == 0 {
-		return olderThan140(what)
+	client, err := p.take(nil, true)
+	if err != nil {
+		return err
+	}
+	defer client.Close()
+	return ask(client)
+}
+
+func (p *Pool) offline(request Request, options *CallOptions,
+	ask func(*C.kmip_pool, unsafe.Pointer, *C.kmip_call, **C.kmip_error) C.kmip_status) error {
+	if err := check(nil, request, nil); err != nil {
+		return err
 	}
 	defer runtime.KeepAlive(p)
 	h := p.held
@@ -271,40 +291,11 @@ func (p *Pool) offline(request Request, options *CallOptions, what string,
 	return nil
 }
 
-// ValidateRequest is Client.ValidateRequest for a request that would go
-// through the pool: it takes a connection (waiting for one as Acquire
-// does), checks the request against it without sending anything, and
-// gives it back. ValidateRequestOffline needs none. options may be nil.
-func (p *Pool) ValidateRequest(request Request, options *CallOptions) error {
-	if err := check(nil, request, nil); err != nil {
-		return err
-	}
-	client, err := p.take(nil, true)
-	if err != nil {
-		return err
-	}
-	defer client.Close()
-	return client.ValidateRequest(request, options)
-}
-
-// PreviewRequest is Client.PreviewRequest for a request that would go
-// through the pool, with a connection taken as ValidateRequest takes it.
-// Nothing is sent. options may be nil.
-func (p *Pool) PreviewRequest(request Request, options *CallOptions) (string, error) {
-	if err := check(nil, request, nil); err != nil {
-		return "", err
-	}
-	client, err := p.take(nil, true)
-	if err != nil {
-		return "", err
-	}
-	defer client.Close()
-	return client.PreviewRequest(request, options)
-}
-
-// Close closes the pool. A client it lent goes on working until it is given
-// back (CloseAll closes them too). The C pool goes once every one has been, and
-// an Acquire that waits for one of them fails then. Closing twice does nothing.
+// Close closes the pool and the clients it lent, each after the call it is in,
+// which it waits for. Then every call of theirs fails with ErrClosed, as one of
+// the pool does and an Acquire that was waiting, and nothing is sent. It fails
+// if a function that a call of one of them is waiting for (a request hook, a
+// trace) calls it: that client is not closed then. Closing twice does nothing.
 func (p *Pool) Close() error {
 	p = original(p.self, p)
 	if p.held == nil {
@@ -312,19 +303,6 @@ func (p *Pool) Close() error {
 	}
 	p.cleanup.Stop()
 	p.held.close()
-	return nil
-}
-
-// CloseAll closes the pool and the clients it lent, each after the call it is
-// in, which it waits for. Every later call of theirs fails with ErrClosed, as
-// one of the pool does, and nothing is sent. It fails if a function that a
-// call of one of them is waiting for (a request hook, a trace) calls it: that
-// client is not closed then. It can be called after Close. From 1.5.0 on.
-func (p *Pool) CloseAll() error {
-	p = original(p.self, p)
-	if err := p.Close(); err != nil || p.held == nil {
-		return err
-	}
 	p.held.mu.Lock()
 	lent := make([]weak.Pointer[Client], 0, len(p.held.clients))
 	for _, client := range p.held.clients {

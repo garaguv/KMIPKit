@@ -22,6 +22,7 @@ from kmipkit_agility import (
     Mode,
     Policy,
     SignWith,
+    certificates,
     renew_certificate,
 )
 from kmipkit_agility.migration import (
@@ -83,13 +84,31 @@ def test_common_agility_reference_stays_one(server: Server) -> None:
         "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
         "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
     )
-    references = options(server, port=server.another("references"), versions=(Version.V3_0,))
-    with Policy.from_yaml(text) as one, Guard(one) as guard, Client(references) as client:
-        made = guard.create_key(client, "dek", "orders").unique_identifier
-        client.activate(made)
-        assert guard.key(client, "orders") == made
+    references = options(server, port=server.another("references"), version=Version.V3_0)
+    with (
+        Policy.from_yaml(text) as one,
+        Guard(one, Mode.ENFORCE) as guard,
+        Client(references) as client,
+    ):
+        key = guard.create_key(client, "dek", "orders").unique_identifier
+        assert isinstance(key, Id)
+        assert key == Id.reference(str(key))
+        client.activate(key)
+        assert guard.key(client, "orders") == key
+        kept = Encrypted.of(client.encrypt(key, b"data"))
+        assert (kept.unique_identifier, kept.reference) == (str(key), True)
+        rotated = guard.rotate(client, "dek", "orders")
+        assert rotated.replaced.unique_identifier == key
+        assert rotated.created.unique_identifier == guard.key(client, "orders")
+        assert all(isinstance(one.unique_identifier, Id) for one in guard.inventory(client).keys)
+        web = next(
+            one for one in certificates(client, timedelta(0)).certificates if one.names == ["web"]
+        )
+        renewed = renew_certificate(client, web.unique_identifier)
+        assert renewed.replaced.unique_identifier == web.unique_identifier
+        assert isinstance(renewed.created.unique_identifier, Id)
         # A key the program names so arrives so: the server wants no other.
-        other = guard.create_key(client, "dek", "others").unique_identifier
+        made, other = str(key), str(guard.create_key(client, "dek", "others").unique_identifier)
 
         def refused(reference: bool) -> str:
             both = (

@@ -311,7 +311,7 @@ hint: this library speaks KMIP 2.0, 2.1 and 3.0, or those of them the client was
 A KMIP 1.x server cannot be used with this library. If `Options.versions`
 was limited to versions the server lacks, widen it. A server that does not
 answer *Discover Versions* is given one version, which asks nothing:
-`Options(versions=[Version.V2_1])` ([connecting](connecting.md#the-kmip-version)).
+`Options(version=Version.V2_1)` ([connecting](connecting.md#the-kmip-version)).
 
 ## The server refuses
 

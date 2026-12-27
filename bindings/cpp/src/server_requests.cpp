@@ -300,6 +300,10 @@ Listener Listener::bind(const ListenerOptions& options) {
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
+    state->port = kmip_listener_port(state->handle);
+    if (!detail::older_than_1_4()) {
+        state->address = detail::take_text(KMIPKIT_C(kmip_listener_address)(state->handle));
+    }
     return Listener(std::move(state));
 }
 
@@ -308,15 +312,11 @@ bool Listener::is_open() const noexcept {
 }
 
 std::uint16_t Listener::port() const noexcept {
-    const detail::Share listener(state_);
-    return listener.handle() != nullptr ? kmip_listener_port(listener.handle()) : 0;
+    return state_ ? state_->port : 0;
 }
 
 std::string Listener::address() const {
-    const detail::Share listener(state_);
-    return listener.handle() != nullptr
-        ? detail::take_text(KMIPKIT_C(kmip_listener_address)(listener.handle()))
-        : std::string();
+    return state_ ? state_->address : std::string();
 }
 
 namespace {

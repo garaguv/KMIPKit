@@ -15,7 +15,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class KmipKitProperties {
     /** The server. Required. */
     private String host;
-    /** Its port. Default: 5696, or 9998 over HTTPS. */
+    /** Its port. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998. */
     private Integer port;
     /** The CA certificates (PEM) the server is verified with. Default: the system's. */
     private Path ca;
@@ -23,8 +23,31 @@ public class KmipKitProperties {
     private Path cert;
     /** The key of the client certificate (PEM), with kmipkit.cert. */
     private Path key;
+    /** The passphrase of the key, when it is encrypted. */
+    private String keyPassphrase;
+    /** The client certificate and its key in one PKCS#12 archive, instead of cert and key. */
+    private Path pkcs12;
+    /** The password of the archive. */
+    private String pkcs12Password;
     /** The name the server's certificate is checked against, when it is not the host. */
     private String serverName;
+    /** The oldest TLS accepted: 1.2 (default) or 1.3. */
+    private String minimumTlsVersion;
+    /** The newest TLS offered: 1.2 or 1.3. Default: the newest OpenSSL has. */
+    private String maximumTlsVersion;
+    /** The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. Default: OpenSSL's. */
+    private String cipherList;
+    /** The cipher suites of TLS 1.3, separated by colons. Default: OpenSSL's. */
+    private String cipherSuites;
+    /** The key exchange groups of TLS, separated by colons, the first preferred. Default: OpenSSL's. */
+    private String groups;
+    /** The signature algorithms of the TLS handshake, separated by colons. Default: OpenSSL's. */
+    private String signatureAlgorithms;
+    /**
+     * The revocation lists (PEM) the server's certificate and its chain are looked for in, read again for each connection.
+     * Default: nothing is checked.
+     */
+    private Path crlFile;
     /** The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. */
     private String kmipVersion;
     /** The server's profile, product and version: "Cosmian KMS 5.30.0". Default: standard KMIP. */
@@ -33,6 +56,8 @@ public class KmipKitProperties {
     private Path profileFile;
     /** ttlv-tls (default), ttlv-https, json-https or xml-https. */
     private String transport = "ttlv-tls";
+    /** The path of the requests over HTTPS. Default: /kmip. */
+    private String httpsPath;
     /**
      * How long each read and each write may take, and the whole TLS handshake; connecting too, unless connectTimeout
      * is set. A whole request has ClientOptions.exchangeTimeout. Default: the library's.
@@ -40,10 +65,29 @@ public class KmipKitProperties {
     private Duration timeout;
     /** The time connecting may take. Default: the library's. */
     private Duration connectTimeout;
+    /** The longest that a request and its whole answer may take. Default: 120 seconds. */
+    private Duration exchangeTimeout;
+    /** persistent, or per-request for a server that closes the connection after its answer. */
+    private String connection = "persistent";
     /** A user name sent with every request. */
     private String username;
     /** Its password. */
     private String password;
+    /**
+     * The serial number of a Device credential, sent with every request to a server that knows its clients by it.
+     * Any of its fields sends it.
+     */
+    private String deviceSerialNumber;
+    /** The password of the device. */
+    private String devicePassword;
+    /** The device identifier of the Device credential. */
+    private String deviceIdentifier;
+    /** The network identifier of the Device credential. */
+    private String networkIdentifier;
+    /** The machine identifier of the Device credential. */
+    private String machineIdentifier;
+    /** The media identifier of the Device credential. */
+    private String mediaIdentifier;
     /** Metrics and spans of every call and of the pool, with OpenTelemetry on the class path. */
     private boolean telemetry;
     /** Made by Spring. */
@@ -61,6 +105,8 @@ public class KmipKitProperties {
 
         /** The most connections at once. */
         private int size = 4;
+        /** The longest a thread waits for a connection when all are in use. Default: for as long as it takes. */
+        private Duration wait;
         /** Connect when the application starts, and fail it if that fails; else at the first use. */
         private boolean connectAtStart;
 
@@ -77,6 +123,20 @@ public class KmipKitProperties {
          * @param size its value
          */
         public void setSize(int size) { this.size = size; }
+
+        /**
+         * Gives {@code kmipkit.pool.wait}.
+         *
+         * @return its value
+         */
+        public Duration getWait() { return wait; }
+
+        /**
+         * Sets {@code kmipkit.pool.wait}.
+         *
+         * @param wait its value
+         */
+        public void setWait(Duration wait) { this.wait = wait; }
 
         /**
          * Gives {@code kmipkit.pool.connect-at-start}.
@@ -102,6 +162,11 @@ public class KmipKitProperties {
         private String key;
         /** Other KMS keys whose sealed data is opened too: the former keys. */
         private List<String> accept = new ArrayList<>();
+        /**
+         * The suite of what is sealed: 1, or 2 for approved cryptography, which KMIPKit 1.4.0 and earlier do not open
+         * (docs/envelope.md).
+         */
+        private int suite = 1;
         /**
          * The sealed keys of the fingerprints of encrypted columns, in base64
          * (docs/blind-index.md): one, or two while it is being changed.
@@ -135,6 +200,20 @@ public class KmipKitProperties {
          * @param accept its value
          */
         public void setAccept(List<String> accept) { this.accept = accept; }
+
+        /**
+         * Gives {@code kmipkit.envelope.suite}.
+         *
+         * @return its value
+         */
+        public int getSuite() { return suite; }
+
+        /**
+         * Sets {@code kmipkit.envelope.suite}.
+         *
+         * @param suite its value
+         */
+        public void setSuite(int suite) { this.suite = suite; }
 
         /**
          * Gives {@code kmipkit.envelope.index-keys}.
@@ -284,6 +363,48 @@ public class KmipKitProperties {
     public void setKey(Path key) { this.key = key; }
 
     /**
+     * Gives {@code kmipkit.key-passphrase}.
+     *
+     * @return its value
+     */
+    public String getKeyPassphrase() { return keyPassphrase; }
+
+    /**
+     * Sets {@code kmipkit.key-passphrase}.
+     *
+     * @param keyPassphrase its value
+     */
+    public void setKeyPassphrase(String keyPassphrase) { this.keyPassphrase = keyPassphrase; }
+
+    /**
+     * Gives {@code kmipkit.pkcs12}.
+     *
+     * @return its value
+     */
+    public Path getPkcs12() { return pkcs12; }
+
+    /**
+     * Sets {@code kmipkit.pkcs12}.
+     *
+     * @param pkcs12 its value
+     */
+    public void setPkcs12(Path pkcs12) { this.pkcs12 = pkcs12; }
+
+    /**
+     * Gives {@code kmipkit.pkcs12-password}.
+     *
+     * @return its value
+     */
+    public String getPkcs12Password() { return pkcs12Password; }
+
+    /**
+     * Sets {@code kmipkit.pkcs12-password}.
+     *
+     * @param pkcs12Password its value
+     */
+    public void setPkcs12Password(String pkcs12Password) { this.pkcs12Password = pkcs12Password; }
+
+    /**
      * Gives {@code kmipkit.server-name}.
      *
      * @return its value
@@ -296,6 +417,104 @@ public class KmipKitProperties {
      * @param serverName its value
      */
     public void setServerName(String serverName) { this.serverName = serverName; }
+
+    /**
+     * Gives {@code kmipkit.minimum-tls-version}.
+     *
+     * @return its value
+     */
+    public String getMinimumTlsVersion() { return minimumTlsVersion; }
+
+    /**
+     * Sets {@code kmipkit.minimum-tls-version}.
+     *
+     * @param minimumTlsVersion its value
+     */
+    public void setMinimumTlsVersion(String minimumTlsVersion) { this.minimumTlsVersion = minimumTlsVersion; }
+
+    /**
+     * Gives {@code kmipkit.maximum-tls-version}.
+     *
+     * @return its value
+     */
+    public String getMaximumTlsVersion() { return maximumTlsVersion; }
+
+    /**
+     * Sets {@code kmipkit.maximum-tls-version}.
+     *
+     * @param maximumTlsVersion its value
+     */
+    public void setMaximumTlsVersion(String maximumTlsVersion) { this.maximumTlsVersion = maximumTlsVersion; }
+
+    /**
+     * Gives {@code kmipkit.cipher-list}.
+     *
+     * @return its value
+     */
+    public String getCipherList() { return cipherList; }
+
+    /**
+     * Sets {@code kmipkit.cipher-list}.
+     *
+     * @param cipherList its value
+     */
+    public void setCipherList(String cipherList) { this.cipherList = cipherList; }
+
+    /**
+     * Gives {@code kmipkit.cipher-suites}.
+     *
+     * @return its value
+     */
+    public String getCipherSuites() { return cipherSuites; }
+
+    /**
+     * Sets {@code kmipkit.cipher-suites}.
+     *
+     * @param cipherSuites its value
+     */
+    public void setCipherSuites(String cipherSuites) { this.cipherSuites = cipherSuites; }
+
+    /**
+     * Gives {@code kmipkit.groups}.
+     *
+     * @return its value
+     */
+    public String getGroups() { return groups; }
+
+    /**
+     * Sets {@code kmipkit.groups}.
+     *
+     * @param groups its value
+     */
+    public void setGroups(String groups) { this.groups = groups; }
+
+    /**
+     * Gives {@code kmipkit.signature-algorithms}.
+     *
+     * @return its value
+     */
+    public String getSignatureAlgorithms() { return signatureAlgorithms; }
+
+    /**
+     * Sets {@code kmipkit.signature-algorithms}.
+     *
+     * @param signatureAlgorithms its value
+     */
+    public void setSignatureAlgorithms(String signatureAlgorithms) { this.signatureAlgorithms = signatureAlgorithms; }
+
+    /**
+     * Gives {@code kmipkit.crl-file}.
+     *
+     * @return its value
+     */
+    public Path getCrlFile() { return crlFile; }
+
+    /**
+     * Sets {@code kmipkit.crl-file}.
+     *
+     * @param crlFile its value
+     */
+    public void setCrlFile(Path crlFile) { this.crlFile = crlFile; }
 
     /**
      * Gives {@code kmipkit.kmip-version}.
@@ -354,6 +573,20 @@ public class KmipKitProperties {
     public void setTransport(String transport) { this.transport = transport; }
 
     /**
+     * Gives {@code kmipkit.https-path}.
+     *
+     * @return its value
+     */
+    public String getHttpsPath() { return httpsPath; }
+
+    /**
+     * Sets {@code kmipkit.https-path}.
+     *
+     * @param httpsPath its value
+     */
+    public void setHttpsPath(String httpsPath) { this.httpsPath = httpsPath; }
+
+    /**
      * Gives {@code kmipkit.timeout}.
      *
      * @return its value
@@ -382,6 +615,34 @@ public class KmipKitProperties {
     public void setConnectTimeout(Duration connectTimeout) { this.connectTimeout = connectTimeout; }
 
     /**
+     * Gives {@code kmipkit.exchange-timeout}.
+     *
+     * @return its value
+     */
+    public Duration getExchangeTimeout() { return exchangeTimeout; }
+
+    /**
+     * Sets {@code kmipkit.exchange-timeout}.
+     *
+     * @param exchangeTimeout its value
+     */
+    public void setExchangeTimeout(Duration exchangeTimeout) { this.exchangeTimeout = exchangeTimeout; }
+
+    /**
+     * Gives {@code kmipkit.connection}.
+     *
+     * @return its value
+     */
+    public String getConnection() { return connection; }
+
+    /**
+     * Sets {@code kmipkit.connection}.
+     *
+     * @param connection its value
+     */
+    public void setConnection(String connection) { this.connection = connection; }
+
+    /**
      * Gives {@code kmipkit.username}.
      *
      * @return its value
@@ -408,6 +669,90 @@ public class KmipKitProperties {
      * @param password its value
      */
     public void setPassword(String password) { this.password = password; }
+
+    /**
+     * Gives {@code kmipkit.device-serial-number}.
+     *
+     * @return its value
+     */
+    public String getDeviceSerialNumber() { return deviceSerialNumber; }
+
+    /**
+     * Sets {@code kmipkit.device-serial-number}.
+     *
+     * @param deviceSerialNumber its value
+     */
+    public void setDeviceSerialNumber(String deviceSerialNumber) { this.deviceSerialNumber = deviceSerialNumber; }
+
+    /**
+     * Gives {@code kmipkit.device-password}.
+     *
+     * @return its value
+     */
+    public String getDevicePassword() { return devicePassword; }
+
+    /**
+     * Sets {@code kmipkit.device-password}.
+     *
+     * @param devicePassword its value
+     */
+    public void setDevicePassword(String devicePassword) { this.devicePassword = devicePassword; }
+
+    /**
+     * Gives {@code kmipkit.device-identifier}.
+     *
+     * @return its value
+     */
+    public String getDeviceIdentifier() { return deviceIdentifier; }
+
+    /**
+     * Sets {@code kmipkit.device-identifier}.
+     *
+     * @param deviceIdentifier its value
+     */
+    public void setDeviceIdentifier(String deviceIdentifier) { this.deviceIdentifier = deviceIdentifier; }
+
+    /**
+     * Gives {@code kmipkit.network-identifier}.
+     *
+     * @return its value
+     */
+    public String getNetworkIdentifier() { return networkIdentifier; }
+
+    /**
+     * Sets {@code kmipkit.network-identifier}.
+     *
+     * @param networkIdentifier its value
+     */
+    public void setNetworkIdentifier(String networkIdentifier) { this.networkIdentifier = networkIdentifier; }
+
+    /**
+     * Gives {@code kmipkit.machine-identifier}.
+     *
+     * @return its value
+     */
+    public String getMachineIdentifier() { return machineIdentifier; }
+
+    /**
+     * Sets {@code kmipkit.machine-identifier}.
+     *
+     * @param machineIdentifier its value
+     */
+    public void setMachineIdentifier(String machineIdentifier) { this.machineIdentifier = machineIdentifier; }
+
+    /**
+     * Gives {@code kmipkit.media-identifier}.
+     *
+     * @return its value
+     */
+    public String getMediaIdentifier() { return mediaIdentifier; }
+
+    /**
+     * Sets {@code kmipkit.media-identifier}.
+     *
+     * @param mediaIdentifier its value
+     */
+    public void setMediaIdentifier(String mediaIdentifier) { this.mediaIdentifier = mediaIdentifier; }
 
     /**
      * Gives {@code kmipkit.telemetry}.

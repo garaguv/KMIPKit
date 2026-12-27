@@ -332,9 +332,6 @@ type Error struct {
 	detail string
 	// closed is whether the object had been closed: ErrClosed.
 	closed bool
-	// empty is whether it is of a batch with no request, which was a
-	// StatusInvalidArgument before 1.5.0: Is still says so.
-	empty bool
 	// cause is what Unwrap gives.
 	cause error
 }
@@ -603,9 +600,9 @@ func (e *Error) Error() string {
 	return messageOf(e.Origin(), e.Kind.String())
 }
 
-// Unwrap is the error of the context that ended, for a call that
-// Options.CancelledError made fail with this one: errors.Is(err,
-// context.Canceled) is true then. Nil for any other. From 1.5.0 on.
+// Unwrap is the error of the context that ended, for a call that it made
+// fail with this one: errors.Is(err, context.Canceled) is true then. Nil for
+// any other. From 1.5.0 on.
 func (e *Error) Unwrap() error { return e.cause }
 
 // Is reports whether target is the Status of the error, or the one of
@@ -621,7 +618,7 @@ func (e *Error) Is(target error) bool {
 		return e.closed
 	}
 	status, ok := target.(Status)
-	return ok && (status == e.Kind || e.empty && status == StatusInvalidArgument)
+	return ok && status == e.Kind
 }
 
 // messageOf is a message made here, as the library writes its own.

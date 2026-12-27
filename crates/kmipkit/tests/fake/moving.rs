@@ -170,7 +170,7 @@ impl FakeServer {
             });
         let mut attributes = request.attributes;
         attributes.retain(|attribute| !matches!(attribute, Attribute::State(_)));
-        self.free(&attributes)?;
+        self.free(&attributes, "")?;
         let mut id = self.keep_moved(object, attributes);
         if self.keeps_identifiers {
             self.renumber(&id, &given);
@@ -232,7 +232,7 @@ impl FakeServer {
             let reason = ResultReason::ReadOnlyAttribute;
             return Err((reason, format!("{tag:?} is the server's")));
         }
-        self.free(&attributes)?;
+        self.free(&attributes, "")?;
         let now = today();
         let mut state = State::PreActive;
         for attribute in &attributes {

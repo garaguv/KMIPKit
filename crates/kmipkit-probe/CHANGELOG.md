@@ -10,8 +10,26 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `--https-port` and `Options::https_port` are 5696 if not said. They were 9998: for
+  Cosmian KMS write `--https-port 9998`.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+### Added
+
+- What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
+  `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the revocation lists of
+  the server's certificate (docs/probe.md).
+- An encrypted key (`KMIPKIT_PROBE_KEY_PASSPHRASE`, only a variable), `--connect-timeout`,
+  `--exchange-timeout`, `--connection per-request` for a server that closes the connection after its
+  answer (`Options::per_request`), and the *Device* credential (`--device-serial-number`, `--device-password`,
+  `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier`).
+
 ### Fixed
 
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
 - The note of `text_reading: lenient` in a profile it writes says that names of tags, and names
   in another case, are read too.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS

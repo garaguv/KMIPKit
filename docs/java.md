@@ -7,7 +7,7 @@ certificates and secrets, without knowing how the protocol is written. It
 works from any language of the JVM that calls Java (Kotlin, Scala).
 
 ```java
-static byte[] encryptWithNewKey(ClientOptions options, byte[] data) {
+static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
     try (Client client = Client.connect(options)) {
         Id key = client.createAesKey(256)
             .name("backups")
@@ -15,7 +15,13 @@ static byte[] encryptWithNewKey(ClientOptions options, byte[] data) {
             .send()
             .uniqueIdentifier();
         client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
-        return client.encrypt(key, data).send().data();
+        Item gcm = new CryptographicParameters()
+            .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16)  // in bytes: GCM needs it
+            .randomIv(true) // the server makes the IV
+            .item();
+        // The ciphertext, and the IV and the tag that decrypting it needs.
+        return client.encrypt(key, data).parameters(gcm).send();
     }
 }
 ```
