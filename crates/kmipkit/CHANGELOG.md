@@ -16,6 +16,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- The bits a vendor adds to a mask have names, as its tags and the values it adds
+  to an enumeration have ([docs/vendors.md](../../docs/vendors.md)).
 - A vendor attribute by its name, the pair of its vendor and its name: `VendorAttribute::new` and
   `WithAttributes::vendor_attribute` set one,
   `("example", "tier")` in `get_attributes(..).attribute(..)` and `delete_attribute`

@@ -507,6 +507,7 @@ fn value_from_text(
                     bits |= match hex(token, 8) {
                         Some(v) => v as u32,
                         None => named(&mask, token)
+                            .or_else(|| vendors.value_named(tag, token))
                             .ok_or_else(|| format!("unknown mask bit {}", quoted_value(token)))?,
                     };
                 }
@@ -661,7 +662,7 @@ fn mask_text(tag: TagId, value: i32, syntax: Syntax, naming: &Naming) -> Option<
     let mut parts = Vec::new();
     let mut unnamed = 0;
     for bit in (0..32).map(|i| 1u32 << i).filter(|b| bits & b != 0) {
-        match (mask.name_of)(bit) {
+        match (mask.name_of)(bit).or_else(|| naming.value_name(tag, bit)) {
             Some(name) => parts.push(name.to_string()),
             None => unnamed |= bit,
         }
