@@ -97,13 +97,9 @@ public final class Session {
         return leftBehind;
     }
 
-    /**
-     * Whether --vendor says the server is this product ("cosmian"): the
-     * checks of what a product adds to KMIP run only against it.
-     */
+    /** Whether --vendor says the server is this product ("cosmian"). */
     public boolean serverIs(String product) {
-        String vendor = Options.option("vendor");
-        return vendor != null && vendor.equalsIgnoreCase(product);
+        return Options.vendorIs(product);
     }
 
     /** The client, connecting first if there is no connection. */

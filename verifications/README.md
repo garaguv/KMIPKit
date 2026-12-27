@@ -184,6 +184,7 @@ in the current directory. The options, which `--help` lists:
 | Option | |
 |---|---|
 | `--host HOST` | The server. The only one required. |
+| `--suite LIST`, `--list-suites` | What is tried, separated by commas, and what there is to try: [the suites](#the-suites). Default: `kmip`, and `vendor` too with `--vendor`. |
 | `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Every check runs once over each. Default: `ttlv-tls`. |
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: those of them the server lists in *Discover Versions*. |
 | `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 5696 too and `/kmip`: many servers have HTTPS on a port of its own. |
@@ -209,6 +210,27 @@ before it does anything (`check-options.sh` holds it in every language).
 The program ends with 0 when the verification was done, whatever the server
 supports, and with 1 when it could not be done (the server cannot be
 reached, an option is wrong) or it left objects on the server.
+
+### The suites
+
+[`suites.txt`](suites.txt) says what each one tries, its parts, and what it needs of the server; it
+is what `--list-suites` prints. Each has a result of its own, and they are never added up. A check
+that needs an option or an operation that is not there is *not run*, which is no failure.
+
+| Program | Suites |
+|---|---|
+| Rust | All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](suites-rust.txt)) |
+| C#, Go, Java | `kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so |
+| One that does not know `--list-suites` | None yet: only what `kmip` tries |
+
+They have the same rows, and say the same of a server. These are the exceptions:
+
+| Row | In Rust | In Go | In Java |
+|---|---|---|---|
+| *Those of the product* and *Those of --vendor-cases* (`vendor:cases`) | Run | Not run: only the program in Rust plays files | Not run, as in Go |
+| *Error: what was closed* | Not run: using what is closed does not compile | Run | Run |
+| *Envelope: a writer that takes a part each time* | The rest is written | An `io.Writer` that takes less than it is given has failed: the check is that the error is `io.ErrShortWrite` | Not run: an `OutputStream` takes all or fails |
+| The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | The package `sqlfield`; a moved value is written again under the new key | The function of [the guide](../docs/java/envelope.md), to copy |
 
 ### The eight at once
 
