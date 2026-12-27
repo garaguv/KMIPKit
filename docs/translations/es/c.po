@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/c/errors.md
 msgid "Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "Quizá (nada, si es de `kmip_listener_accept`, o si lo que tardó demasiado fue la conexión o su negociación TLS: `kmip_error_nothing_was_sent`)."
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."

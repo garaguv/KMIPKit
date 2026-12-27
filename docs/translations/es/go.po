@@ -911,7 +911,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "Variable (`listener`)"
-msgstr ""
+msgstr "Variable (`listener`)"
 
 #: bindings/go/examples/README.md
 msgid "PEM files with the certificate this end presents and its key."
@@ -2323,7 +2323,7 @@ msgstr "Método de `*Error`"
 
 #: docs/go/errors.md
 msgid "`OriginServer` or `OriginLibrary` ([above](1))."
-msgstr ""
+msgstr "`OriginServer` u `OriginLibrary` ([arriba](1))."
 
 #: docs/go/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `\"\"` if there is nothing to add. Never a secret."
@@ -2403,7 +2403,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Perhaps (nothing, from `Accept`, or if it was the connection or its TLS handshake that took too long: `NothingWasSent`)."
-msgstr ""
+msgstr "Quizá (nada, si es de `Accept`, o si lo que tardó demasiado fue la conexión o su negociación TLS: `NothingWasSent`)."
 
 #: docs/go/errors.md
 msgid "What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](1)), or a response about another object than the one the request named ([troubleshooting](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](3)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked."
