@@ -5815,7 +5815,7 @@ msgstr "5 分"
 
 #: docs/java/settings.md
 msgid "120 seconds, or `timeout` if that is longer; none if that is off"
-msgstr ""
+msgstr "120 秒、または `timeout` のほうが長ければその値。それが無効ならなし"
 
 #: docs/java/settings.md
 msgid "null: TLS 1.2"
@@ -6835,1136 +6835,1136 @@ msgstr "何が安全か"
 
 #: docs/cpp/stability.md
 msgid "Stability"
-msgstr ""
+msgstr "安定性"
 
 #: docs/python.md
 msgid "**Servers that are not strict**"
-msgstr ""
+msgstr "**標準に厳密でないサーバー**"
 
 #: docs/python.md
 msgid "Write a request and read a response: fields, identifiers, attributes, items, constants, `Call`"
-msgstr ""
+msgstr "リクエストを書き、レスポンスを読み取る: フィールド、識別子、属性、アイテム、定数、`Call`"
 
 #: docs/python/install.md
 msgid "In a clone of the repository:"
-msgstr ""
+msgstr "リポジトリのクローンの中で実行します。"
 
 #: docs/python/install.md
 msgid "Works"
-msgstr ""
+msgstr "動作するか"
 
 #: docs/python/install.md
 msgid "The package and the library"
-msgstr ""
+msgstr "パッケージとライブラリ"
 
 #: docs/python/install.md
 msgid "How the library is found"
-msgstr ""
+msgstr "ライブラリの検索方法"
 
 #: docs/python/install.md
 msgid "The path in the environment variable `KMIPKIT_LIBRARY`."
-msgstr ""
+msgstr "環境変数 `KMIPKIT_LIBRARY` のパス。"
 
 #: docs/python/install.md
 msgid "Job"
-msgstr ""
+msgstr "ジョブ"
 
 #: docs/python/install.md
 msgid "Linux, macOS, Windows"
-msgstr ""
+msgstr "Linux、macOS、Windows"
 
 #: bindings/python/examples/README.md
 msgid "The first request: connect, create a key, read it back, destroy it. One file that uses nothing of the others, to copy as the start of a project."
-msgstr ""
+msgstr "最初のリクエスト。接続し、鍵を作成し、読み戻し、破棄します。ほかのファイルを何も使わない 1 つのファイルなので、プロジェクトの出発点としてコピーできます。"
 
 #: bindings/python/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a new server.**"
-msgstr ""
+msgstr "相互 TLS で接続し、サーバーが提供する KMIP のバージョン、操作、オブジェクトを問い合わせ、合意した TLS のバージョン、暗号スイート、鍵交換グループを表示します。**新しいサーバーに対しては、まずこれを実行してください。**"
 
 #: bindings/python/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others."
-msgstr ""
+msgstr "複数のリクエストを 1 つのメッセージで送ります。鍵を作成し、プレースホルダーを使って取得します。失敗したリクエストがほかのリクエストに与える影響も示します。"
 
 #: bindings/python/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
-msgstr ""
+msgstr "エンベロープ暗号化。KMS の鍵で保護した専用の鍵を使って、データをプログラム側でシールし、開き、別のコンテキストが拒否されることを確認します（[ガイド](1)）。AES-GCM で認証付きの *Encrypt* を行うサーバーが必要です。テストサーバーの `--identity` のポートは対応しています。"
 
 #: bindings/python/examples/README.md
 msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "KMS から取得するプログラムの設定。プログラムの起動時にパスワードを名前で読み取り、取得できなければ起動しません（[ガイド](1)）。1.3.0 以降。"
 
 #: bindings/python/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints."
-msgstr ""
+msgstr "必要なものが異なる 2 台のサーバーを、同じコードで扱います。1 台は KMIP のとおりに、もう 1 台はサーバープロファイル（Cosmian KMS 5.30.0）で扱います。独自の設定を付けたリクエストも 1 つあります。それぞれのサーバーに、どの製品か、どのプロファイルがあるかを問い合わせますが、プログラムはそれを表示するだけです。"
 
 #: bindings/python/README.md
 msgid "[The examples](1): one complete program per task."
-msgstr ""
+msgstr "[サンプル](1): タスクごとに 1 つの完全なプログラム。"
 
 #: bindings/python/README.md
 msgid "Apache-2.0, as the rest of KMIPKit."
-msgstr ""
+msgstr "KMIPKit のほかの部分と同じく、Apache-2.0。"
 
 #: docs/python/connecting.md
 msgid "Trust the server's certificate"
-msgstr ""
+msgstr "サーバーの証明書を信頼する"
 
 #: docs/python/connecting.md
 msgid "[The server's certificate](1)"
-msgstr ""
+msgstr "[サーバーの証明書](1)"
 
 #: docs/python/connecting.md
 msgid "Present a client certificate"
-msgstr ""
+msgstr "クライアント証明書を提示する"
 
 #: docs/python/connecting.md
 msgid "[Client certificates: mutual TLS](1)"
-msgstr ""
+msgstr "[クライアント証明書: 相互 TLS](1)"
 
 #: docs/python/connecting.md
 msgid "Restrict TLS versions and suites"
-msgstr ""
+msgstr "TLS のバージョンとスイートを制限する"
 
 #: docs/python/connecting.md
 msgid "[TLS versions and cipher suites](1)"
-msgstr ""
+msgstr "[TLS のバージョンと暗号スイート](1)"
 
 #: docs/python/connecting.md
 msgid "Use HTTPS, JSON or XML"
-msgstr ""
+msgstr "HTTPS、JSON、XML を使う"
 
 #: docs/python/connecting.md
 msgid "[HTTPS, JSON and XML](1)"
-msgstr ""
+msgstr "[HTTPS、JSON、XML](1)"
 
 #: docs/python/connecting.md
 msgid "[A server that is not strict: its profile](1)"
-msgstr ""
+msgstr "[標準に厳密でないサーバー: プロファイル](1)"
 
 #: docs/python/connecting.md
 msgid "Send a user name and password"
-msgstr ""
+msgstr "ユーザー名とパスワードを送る"
 
 #: docs/python/connecting.md
 msgid "Choose the KMIP version"
-msgstr ""
+msgstr "KMIP のバージョンを選ぶ"
 
 #: docs/python/connecting.md
 msgid "Know what the server supports"
-msgstr ""
+msgstr "サーバーが対応するものを調べる"
 
 #: docs/python/connecting.md
 msgid "Bound the waits; survive a lost connection"
-msgstr ""
+msgstr "待ち時間を制限する。接続が失われても続行する"
 
 #: docs/python/connecting.md
 msgid "[Timeouts, retries and reconnection](1)"
-msgstr ""
+msgstr "[タイムアウト、再試行、再接続](1)"
 
 #: docs/python/connecting.md
 msgid "Carry KMIP over something else"
-msgstr ""
+msgstr "別のもので KMIP を運ぶ"
 
 #: docs/python/connecting.md
 msgid "The client verifies the server's certificate against the authorities it is given, and that the certificate is for the host:"
-msgstr ""
+msgstr "クライアントは、渡された認証局でサーバーの証明書を検証し、証明書がそのホストのものであることも確認します。"
 
 #: docs/python/connecting.md
 msgid "neither"
-msgstr ""
+msgstr "どちらも指定しない"
 
 #: docs/python/connecting.md
 msgid "No verification at all. Only for a test with throwaway certificates."
-msgstr ""
+msgstr "まったく検証しません。使い捨ての証明書を使うテスト専用です。"
 
 #: docs/python/connecting.md
 msgid "Options"
-msgstr ""
+msgstr "オプション"
 
 #: docs/python/connecting.md
 msgid "Format"
-msgstr ""
+msgstr "形式"
 
 #: docs/python/connecting.md
 msgid "`0`: TLS 1.2"
-msgstr ""
+msgstr "`0`: TLS 1.2"
 
 #: docs/python/connecting.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. KMIP allows nothing older than 1.2."
-msgstr ""
+msgstr "`TlsVersion.TLS_1_2` または `TlsVersion.TLS_1_3`。KMIP は 1.2 より古いものを認めていません。"
 
 #: docs/python/connecting.md
 msgid "A server that is not strict: its profile"
-msgstr ""
+msgstr "標準に厳密でないサーバー: プロファイル"
 
 #: docs/python/connecting.md
 msgid "several (`[Version.V2_1, Version.V2_0]`)"
-msgstr ""
+msgstr "複数（`[Version.V2_1, Version.V2_0]`）"
 
 #: docs/python/connecting.md
 msgid "one (`[Version.V2_1]`)"
-msgstr ""
+msgstr "1 つ（`[Version.V2_1]`）"
 
 #: docs/python/connecting.md
 msgid "What a server says it supports and what it does are not always the same: the [verification battery](1) tries everything and writes what it found."
-msgstr ""
+msgstr "サーバーが対応していると伝えることと、実際に行うことは、必ずしも同じではありません。[検証スイート](1)は、すべてを試し、見つけたことを書き出します。"
 
 #: docs/python/connecting.md
 msgid "A transport may have more than `exchange` and `close`. From 1.4.0 on."
-msgstr ""
+msgstr "トランスポートは、`exchange` と `close` 以外のものを持つこともできます。1.4.0 以降。"
 
 #: docs/python/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
-msgstr ""
+msgstr "`Encoding.JSON` または `Encoding.XML`: `exchange` はそのテキストを受け取り、返したものもそのエンコーディングとして読み取られます。変換は、クライアントの名前と設定を使って、ライブラリが行います。"
 
 #: docs/python/connecting.md
 msgid "`receive()` and `reply(response)`"
-msgstr ""
+msgstr "`receive()` と `reply(response)`"
 
 #: docs/python/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on."
-msgstr ""
+msgstr "`receive` が返してよいリクエストの最大の大きさと、最も深いネスト。これより大きいと `serve` が終了します。`over` が一度だけ読み取ります。1.5.0 以降。"
 
 #: docs/python/requests.md
 msgid "Know what type a field takes and gives"
-msgstr ""
+msgstr "フィールドが受け取る型と返す型を調べる"
 
 #: docs/python/requests.md
 msgid "[Fields](1)"
-msgstr ""
+msgstr "[フィールド](1)"
 
 #: docs/python/requests.md
 msgid "Name an object"
-msgstr ""
+msgstr "オブジェクトを指定する"
 
 #: docs/python/requests.md
 msgid "[Identifiers](1)"
-msgstr ""
+msgstr "[識別子](1)"
 
 #: docs/python/requests.md
 msgid "Give an object its attributes, or read them"
-msgstr ""
+msgstr "オブジェクトに属性を付ける、または属性を読み取る"
 
 #: docs/python/requests.md
 msgid "Write or read any structure of KMIP"
-msgstr ""
+msgstr "KMIP の任意の構造体を書く、または読み取る"
 
 #: docs/python/requests.md
 msgid "[Items](1)"
-msgstr ""
+msgstr "[アイテム](1)"
 
 #: docs/python/requests.md
 msgid "Find a tag, an enumeration value, a mask bit"
-msgstr ""
+msgstr "タグ、列挙型の値、マスクのビットを探す"
 
 #: docs/python/requests.md
 msgid "[Constants](1)"
-msgstr ""
+msgstr "[定数](1)"
 
 #: docs/python/requests.md
 msgid "[Requests as objects](1)"
-msgstr ""
+msgstr "[オブジェクトとしてのリクエスト](1)"
 
 #: docs/python/requests.md
 msgid "Send a request with more than its fields"
-msgstr ""
+msgstr "フィールド以外のものも付けてリクエストを送る"
 
 #: docs/python/requests.md
 msgid "Check and see requests without a server"
-msgstr ""
+msgstr "サーバーなしでリクエストを検査し、内容を見る"
 
 #: docs/python/requests.md
 msgid "[Without a server](1)"
-msgstr ""
+msgstr "[サーバーなし](1)"
 
 #: docs/python/requests.md
 msgid "In a request"
-msgstr ""
+msgstr "リクエストでは"
 
 #: docs/python/requests.md
 msgid "In a response"
-msgstr ""
+msgstr "レスポンスでは"
 
 #: docs/python/requests.md
 msgid "A date"
-msgstr ""
+msgstr "日付"
 
 #: docs/python/requests.md
 msgid "Made with"
-msgstr ""
+msgstr "作成方法"
 
 #: docs/python/requests.md
 msgid "ID Placeholder"
-msgstr ""
+msgstr "ID Placeholder"
 
 #: docs/python/requests.md
 msgid "Index"
-msgstr ""
+msgstr "インデックス"
 
 #: docs/python/requests.md
 msgid "a Byte String"
-msgstr ""
+msgstr "Byte String"
 
 #: docs/python/requests.md
 msgid "the attribute *Name* (an *Uninterpreted Text String* unless `NameType` says otherwise)"
-msgstr ""
+msgstr "属性 *Name*（`NameType` で別のものを指定しない限り *Uninterpreted Text String*）"
 
 #: docs/python/requests.md
 msgid "any item: a structure (*Cryptographic Parameters*, *Link*, a vendor's attribute) or a value built with `Item`"
-msgstr ""
+msgstr "任意のアイテム: 構造体（*Cryptographic Parameters*、*Link*、ベンダーの属性）、または `Item` で作った値"
 
 #: docs/python/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and a property that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "1.4.0 以降、KMIP の各属性には、その値の型で属性を追加するメソッドと、読み取るプロパティもあります。そのため、タグは必要ありません。"
 
 #: docs/python/requests.md
 msgid "Items"
-msgstr ""
+msgstr "アイテム"
 
 #: docs/python/requests.md
 msgid "To build"
-msgstr ""
+msgstr "作成するもの"
 
 #: docs/python/requests.md
 msgid "A structure, with copies of the items given"
-msgstr ""
+msgstr "渡されたアイテムのコピーを含む構造体"
 
 #: docs/python/requests.md
 msgid "Integer, Long Integer, Big Integer"
-msgstr ""
+msgstr "Integer、Long Integer、Big Integer"
 
 #: docs/python/requests.md
 msgid "Enumeration, mask, Boolean"
-msgstr ""
+msgstr "Enumeration、マスク、Boolean"
 
 #: docs/python/requests.md
 msgid "Text String, Byte String"
-msgstr ""
+msgstr "Text String、Byte String"
 
 #: docs/python/requests.md
 msgid "Date Time, Date Time Extended, Interval"
-msgstr ""
+msgstr "Date Time、Date Time Extended、Interval"
 
 #: docs/python/requests.md
 msgid "KMIP 3.0's Identifier, Reference, Name Reference"
-msgstr ""
+msgstr "KMIP 3.0 の Identifier、Reference、Name Reference"
 
 #: docs/python/requests.md
 msgid "An item from TTLV, JSON or XML"
-msgstr ""
+msgstr "TTLV、JSON、または XML からのアイテム"
 
 #: docs/python/requests.md
 msgid "The same, from data the program does not trust"
-msgstr ""
+msgstr "同じもの。プログラムが信頼しないデータから"
 
 #: docs/python/requests.md
 msgid "To read"
-msgstr ""
+msgstr "読み取るもの"
 
 #: docs/python/requests.md
 msgid "Its tag and type"
-msgstr ""
+msgstr "タグと型"
 
 #: docs/python/requests.md
 msgid "A value"
-msgstr ""
+msgstr "値"
 
 #: docs/python/requests.md
 msgid "What is inside a structure"
-msgstr ""
+msgstr "構造体の中身"
 
 #: docs/python/requests.md
 msgid "The key of an object"
-msgstr ""
+msgstr "オブジェクトの鍵"
 
 #: docs/python/requests.md
 msgid "It as text for a person"
-msgstr ""
+msgstr "人が読むためのテキスト"
 
 #: docs/python/requests.md
 msgid "It encoded"
-msgstr ""
+msgstr "エンコードしたもの"
 
 #: docs/python/requests.md
 msgid "Where it goes"
-msgstr ""
+msgstr "使う場所"
 
 #: docs/python/requests.md
 msgid "an attribute of Create Key Pair"
-msgstr ""
+msgstr "Create Key Pair の属性"
 
 #: docs/python/requests.md
 msgid "Add Attribute, Modify Attribute"
-msgstr ""
+msgstr "Add Attribute、Modify Attribute"
 
 #: docs/python/requests.md
 msgid "inside the objects below"
-msgstr ""
+msgstr "下のオブジェクトの中"
 
 #: docs/python/requests.md
 msgid "*Attribute Reference*, to an attribute by its tag or to a vendor attribute by its name. From 1.5.0 on."
-msgstr ""
+msgstr "*Attribute Reference*。タグで指定した属性、または名前で指定したベンダー属性を参照します。1.5.0 以降。"
 
 #: docs/python/requests.md
 msgid "Objects"
-msgstr ""
+msgstr "オブジェクト"
 
 #: docs/python/requests.md
 msgid "And the numbers of the library itself:"
-msgstr ""
+msgstr "ライブラリ自身の番号もあります。"
 
 #: docs/python/requests.md
 msgid "Members"
-msgstr ""
+msgstr "メンバー"
 
 #: docs/python/requests.md
 msgid "Used by"
-msgstr ""
+msgstr "使うもの"
 
 #: docs/python/requests.md
 msgid "Names at run time, from the library's tables:"
-msgstr ""
+msgstr "ライブラリの表から得る、実行時の名前です。"
 
 #: docs/python/requests.md
 msgid "Requests as objects"
-msgstr ""
+msgstr "オブジェクトとしてのリクエスト"
 
 #: docs/python/requests.md
 msgid "Method of `Client`"
-msgstr ""
+msgstr "`Client` のメソッド"
 
 #: docs/python/requests.md
 msgid "Other fields of the request header, such as the *Maximum Response Size* ([settings](1))."
-msgstr ""
+msgstr "*Maximum Response Size* など、リクエストヘッダーのその他のフィールド（[設定](1)）。"
 
 #: docs/python/shortcuts.md
 msgid "*Create* of a *Symmetric Key*"
-msgstr ""
+msgstr "*Symmetric Key* の *Create*"
 
 #: docs/python/shortcuts.md
 msgid "*Register*, the *Object Type* read from the object"
-msgstr ""
+msgstr "*Register*。*Object Type* はオブジェクトから読み取ります"
 
 #: docs/python/shortcuts.md
 msgid "the six cryptographic starts"
-msgstr ""
+msgstr "暗号処理を始める 6 つの呼び出し"
 
 #: docs/python/shortcuts.md
 msgid "What a shortcut fills"
-msgstr ""
+msgstr "ショートカットが設定するもの"
 
 #: docs/python/keys.md
 msgid "Create, find, activate, rotate, revoke and destroy a key"
-msgstr ""
+msgstr "鍵を作成し、検索し、アクティブ化し、ローテーションし、失効させ、破棄する"
 
 #: docs/python/keys.md
 msgid "Read, set, change and delete attributes"
-msgstr ""
+msgstr "属性を読み取り、設定し、変更し、削除する"
 
 #: docs/python/keys.md
 msgid "Find objects by what they are"
-msgstr ""
+msgstr "内容でオブジェクトを検索する"
 
 #: docs/python/keys.md
 msgid "Read a password when the program starts"
-msgstr ""
+msgstr "プログラムの起動時にパスワードを読み取る"
 
 #: docs/python/keys.md
 msgid "Bring a key you have; take one out, in the clear or wrapped"
-msgstr ""
+msgstr "手元の鍵を取り込む。鍵を、平文で、またはラップして取り出す"
 
 #: docs/python/keys.md
 msgid "Have a key pair certified"
-msgstr ""
+msgstr "鍵ペアの証明書を発行させる"
 
 #: docs/python/keys.md
 msgid "The usage mask says what the key may do; the server refuses the rest."
-msgstr ""
+msgstr "用途マスクは、鍵に何を許すかを示します。それ以外はサーバーが拒否します。"
 
 #: docs/python/keys.md
 msgid "*Locate* finds the objects that have the attributes given:"
-msgstr ""
+msgstr "*Locate* は、指定した属性を持つオブジェクトを検索します。"
 
 #: docs/python/keys.md
 msgid "Built with"
-msgstr ""
+msgstr "作成方法"
 
 #: docs/python/keys.md
 msgid "*Symmetric Key*"
-msgstr ""
+msgstr "*Symmetric Key*"
 
 #: docs/python/keys.md
 msgid "*Private Key*"
-msgstr ""
+msgstr "*Private Key*"
 
 #: docs/python/keys.md
 msgid "*Public Key*"
-msgstr ""
+msgstr "*Public Key*"
 
 #: docs/python/keys.md
 msgid "`KeyFormatType.X_509` (SubjectPublicKeyInfo)"
-msgstr ""
+msgstr "`KeyFormatType.X_509`（SubjectPublicKeyInfo）"
 
 #: docs/python/keys.md
 msgid "*Secret Data*"
-msgstr ""
+msgstr "*Secret Data*"
 
 #: docs/python/keys.md
 msgid "*Certificate*"
-msgstr ""
+msgstr "*Certificate*"
 
 #: docs/python/keys.md
 msgid "DER"
-msgstr ""
+msgstr "DER"
 
 #: docs/python/cryptography.md
 msgid "AES in GCM mode, which authenticates as well as encrypts:"
-msgstr ""
+msgstr "GCM モードの AES です。暗号化に加えて認証も行います。"
 
 #: docs/python/errors.md
 msgid "To know"
-msgstr ""
+msgstr "知りたいこと"
 
 #: docs/python/errors.md
 msgid "Whether the server refused, or something failed before its answer"
-msgstr ""
+msgstr "サーバーが拒否したのか、応答の前に何かが失敗したのか"
 
 #: docs/python/errors.md
 msgid "[The server's or the library's](1)"
-msgstr ""
+msgstr "[サーバーのエラーか、ライブラリのエラーか](1)"
 
 #: docs/python/errors.md
 msgid "[What a `KmipError` says](1)"
-msgstr ""
+msgstr "[`KmipError` が示すこと](1)"
 
 #: docs/python/errors.md
 msgid "Whether the server may have done it"
-msgstr ""
+msgstr "サーバーが実行した可能性があるかどうか"
 
 #: docs/python/errors.md
 msgid "[Was anything sent?](1)"
-msgstr ""
+msgstr "[何か送信されたか](1)"
 
 #: docs/python/errors.md
 msgid "How to see an answer that could not be read"
-msgstr ""
+msgstr "読み取れなかったレスポンスを見る方法"
 
 #: docs/python/errors.md
 msgid "[An answer that cannot be read](1)"
-msgstr ""
+msgstr "[読み取れないレスポンス](1)"
 
 #: docs/python/errors.md
 msgid "[The program's mistakes](1)"
-msgstr ""
+msgstr "[プログラムの誤り](1)"
 
 #: docs/python/errors.md
 msgid "What to catch"
-msgstr ""
+msgstr "捕捉する例外"
 
 #: docs/python/errors.md
 msgid "[What to catch](1)"
-msgstr ""
+msgstr "[捕捉する例外](1)"
 
 #: docs/python/errors.md
 msgid "Reached the server?"
-msgstr ""
+msgstr "サーバーに届いたか"
 
 #: docs/python/errors.md
 msgid "Yes, and not done"
-msgstr ""
+msgstr "はい。ただし実行されていません"
 
 #: docs/python/errors.md
 msgid "Only *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions* だけ"
 
 #: docs/python/errors.md
 msgid "Maybe"
-msgstr ""
+msgstr "可能性あり"
 
 #: docs/python/errors.md
 msgid "What a `KmipError` says"
-msgstr ""
+msgstr "`KmipError` が示すこと"
 
 #: docs/python/errors.md
 msgid "The `Status`."
-msgstr ""
+msgstr "`Status`。"
 
 #: docs/python/errors.md
 msgid "The program's mistakes"
-msgstr ""
+msgstr "プログラムの誤り"
 
 #: docs/python/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` while building the library"
-msgstr ""
+msgstr "ライブラリのビルド時の `Could not find directory of OpenSSL installation`"
 
 #: docs/python/troubleshooting.md
 msgid "The library is not found"
-msgstr ""
+msgstr "ライブラリが見つからない"
 
 #: docs/python/troubleshooting.md
 msgid "The server wants a client certificate"
-msgstr ""
+msgstr "サーバーがクライアント証明書を求める"
 
 #: docs/python/troubleshooting.md
 msgid "The certificate or key cannot be read"
-msgstr ""
+msgstr "証明書または鍵を読み取れない"
 
 #: docs/python/troubleshooting.md
 msgid "A path that is not there:"
-msgstr ""
+msgstr "存在しないパスの場合は、次のようになります。"
 
 #: docs/python/troubleshooting.md
 msgid "Nothing answers, or the connection is closed"
-msgstr ""
+msgstr "何も応答しない、または接続が閉じられる"
 
 #: docs/python/troubleshooting.md
 msgid "Nothing listens at that port:"
-msgstr ""
+msgstr "そのポートで何も待ち受けていない場合は、次のようになります。"
 
 #: docs/python/troubleshooting.md
 msgid "A call that hangs"
-msgstr ""
+msgstr "呼び出しが止まる"
 
 #: docs/python/troubleshooting.md
 msgid "Still not working"
-msgstr ""
+msgstr "それでも動作しない場合"
 
 #: docs/python/operations.md
 msgid "Arguments"
-msgstr ""
+msgstr "引数"
 
 #: docs/python/settings.md
 msgid "Server address and TLS"
-msgstr ""
+msgstr "サーバーのアドレスと TLS"
 
 #: docs/python/settings.md
 msgid "Its private key, a PEM file."
-msgstr ""
+msgstr "その秘密鍵の PEM ファイル。"
 
 #: docs/python/settings.md
 msgid "Do not verify the server's certificate. For tests only."
-msgstr ""
+msgstr "サーバーの証明書を検証しません。テスト専用です。"
 
 #: docs/python/settings.md
 msgid "The protocol"
-msgstr ""
+msgstr "プロトコル"
 
 #: docs/python/settings.md
 msgid "The response must name the object of the request."
-msgstr ""
+msgstr "レスポンスは、リクエストのオブジェクトを示していなければなりません。"
 
 #: docs/python/settings.md
 msgid "Retry"
-msgstr ""
+msgstr "再試行"
 
 #: docs/python/settings.md
 msgid "By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused."
-msgstr ""
+msgstr "待ち時間に毎回掛ける倍率。1 なら、毎回同じ時間を待ちます。0 は拒否されます。"
 
 #: docs/python/settings.md
 msgid "The longest wait. 0: no wait."
-msgstr ""
+msgstr "最長の待ち時間。0: 待たない。"
 
 #: docs/python/settings.md
 msgid "Vendor"
-msgstr ""
+msgstr "ベンダー"
 
 #: docs/python/settings.md
 msgid "Profile"
-msgstr ""
+msgstr "プロファイル"
 
 #: docs/python/settings.md
 msgid "Batch"
-msgstr ""
+msgstr "バッチ"
 
 #: docs/python/settings.md
 msgid "The same, for the header of the batch. From 1.4.0 on."
-msgstr ""
+msgstr "バッチのヘッダーについて同じもの。1.4.0 以降。"
 
 #: docs/python/settings.md
 msgid "Lets the server perform the requests in any order ([batches](1)). From 1.4.0 on."
-msgstr ""
+msgstr "サーバーがリクエストを任意の順序で実行できるようにします（[バッチ](1)）。1.4.0 以降。"
 
 #: docs/python/batches.md
 msgid "Build, send and read a batch"
-msgstr ""
+msgstr "バッチを作成し、送信し、読み取る"
 
 #: docs/python/batches.md
 msgid "[Several requests in one message](1)"
-msgstr ""
+msgstr "[1 つのメッセージで複数のリクエスト](1)"
 
 #: docs/python/batches.md
 msgid "Know what a failed request does to the others"
-msgstr ""
+msgstr "失敗したリクエストがほかのリクエストに与える影響を調べる"
 
 #: docs/python/batches.md
 msgid "[Each request has its own outcome](1)"
-msgstr ""
+msgstr "[リクエストごとに結果がある](1)"
 
 #: docs/python/batches.md
 msgid "Use what one request made in the next"
-msgstr ""
+msgstr "あるリクエストが作成したものを次のリクエストで使う"
 
 #: docs/python/batches.md
 msgid "Let the server answer later"
-msgstr ""
+msgstr "サーバーに後から応答させる"
 
 #: docs/python/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `InvalidResponse`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "その場合、各レスポンスは、どのリクエストに対するものかを示さなければなりません（*Unique Batch Item ID*）。複数のうち 1 つでも示していなければ、バッチの送信は `InvalidResponse` になります。`IdentifierCheck.OFF` でも同じです。この場合、レスポンスの順序は何も示しません。"
 
 #: docs/python/concurrency.md
 msgid "Whether a client can be shared between threads"
-msgstr ""
+msgstr "クライアントをスレッド間で共有できるかどうか"
 
 #: docs/python/concurrency.md
 msgid "Changing the settings of a client"
-msgstr ""
+msgstr "クライアントの設定の変更"
 
 #: docs/python/server-requests.md
 msgid "Accept the connections a server opens"
-msgstr ""
+msgstr "サーバーが開く接続を受け付ける"
 
 #: docs/python/server-requests.md
 msgid "[Running a listener](1)"
-msgstr ""
+msgstr "[リスナーの実行](1)"
 
 #: docs/python/server-requests.md
 msgid "[What a handler does](1)"
-msgstr ""
+msgstr "[ハンドラーの動作](1)"
 
 #: docs/python/server-requests.md
 msgid "[What the listener accepts](1)"
-msgstr ""
+msgstr "[リスナーが受け付けるもの](1)"
 
 #: docs/python/server-requests.md
 msgid "Answer on the client's own connection"
-msgstr ""
+msgstr "クライアント自身の接続で応答する"
 
 #: docs/python/server-requests.md
 msgid "Change the answer to *Query*"
-msgstr ""
+msgstr "*Query* への応答を変える"
 
 #: docs/python/server-requests.md
 msgid "[Customising the Query answer](1)"
-msgstr ""
+msgstr "[Query への応答のカスタマイズ](1)"
 
 #: docs/python/server-requests.md
 msgid "Answer messages carried some other way"
-msgstr ""
+msgstr "別の方法で運ばれたメッセージに応答する"
 
 #: docs/python/server-requests.md
 msgid "[Carrying the messages yourself](1)"
-msgstr ""
+msgstr "[メッセージを自分で運ぶ](1)"
 
 #: docs/python/server-requests.md
 msgid "Know what is not done"
-msgstr ""
+msgstr "対応していないことを調べる"
 
 #: docs/python/server-requests.md
 msgid "[Limits](1)"
-msgstr ""
+msgstr "[制限](1)"
 
 #: docs/python/server-requests.md
 msgid "What a handler does"
-msgstr ""
+msgstr "ハンドラーの動作"
 
 #: docs/python/server-requests.md
 msgid "To accept"
-msgstr ""
+msgstr "受け入れるとき"
 
 #: docs/python/server-requests.md
 msgid "To refuse"
-msgstr ""
+msgstr "拒否するとき"
 
 #: docs/python/server-requests.md
 msgid "return"
-msgstr ""
+msgstr "戻る（return）"
 
 #: docs/python/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
-msgstr ""
+msgstr "HTTPS では、リクエストごとにエンコーディングが選ばれます。`encoding` は、最後に受信したリクエストのエンコーディングを示し、そのレスポンスも同じエンコーディングになります。ハンドラーの関数の中でも同じです。最初のリクエストより前は TTLV です。"
 
 #: docs/python/vendors.md
 msgid "Sending and reading"
-msgstr ""
+msgstr "送信と読み取り"
 
 #: docs/python/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr ""
+msgstr "これで、JSON と XML での名前、人が読むためのテキスト、製品のバージョンの確認は、ほかの製品と同じになります。同じファイルをもう一度読み込んでも、何も変わりません。形式に合わないファイルや、その製品についてライブラリが持つ表と異なることを述べるファイルは、`InvalidArgument` で拒否されます。理由と、形式に合わない場合はその行が示されます。ファイルのベンダー属性は、検査されますが保持されません。表が必要ないからです（[ベンダーと名前で指定](1)）。1.5.0 以降。製品の定数を、すべての人のためにライブラリに入れるには、[ベンダーの追加](2)を参照してください。"
 
 #: docs/python/diagnostics.md
 msgid "Also in the event"
-msgstr ""
+msgstr "イベントにもあるもの"
 
 #: docs/python/diagnostics.md
 msgid "`message`: the message as text"
-msgstr ""
+msgstr "`message`: メッセージのテキスト"
 
 #: docs/python/diagnostics.md
 msgid "**Without touching the program**, `KMIPKIT_LOG` turns them on, to the standard error, or to the file `KMIPKIT_LOG_FILE` names (appended to, and readable by its owner only):"
-msgstr ""
+msgstr "**プログラムに手を加えずに**、`KMIPKIT_LOG` でログを有効にできます。出力先は標準エラー出力、または `KMIPKIT_LOG_FILE` が示すファイルです（ファイルには追記し、読めるのは所有者だけです）。"
 
 #: docs/python/diagnostics.md
 msgid "The versions in use"
-msgstr ""
+msgstr "使用中のバージョン"
 
 #: docs/python/platform-keys.md
 msgid "RSA, 2048 bits or more"
-msgstr ""
+msgstr "RSA、2048 ビット以上"
 
 #: docs/python/byok.md
 msgid "`byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`byok.wrap` は、KMS にある鍵の識別子と、クラウドから渡された公開鍵（PEM または DER）を受け取り、クラウドがインポートするファイルのバイト列を返します。"
 
 #: docs/python/byok.md
 msgid "The KMS refused a step, which the message names. `hint` says what it lacks"
-msgstr ""
+msgstr "KMS がある手順を拒否しました。どの手順かはメッセージが示します。`hint` は、何が足りないかを示します"
 
 #: docs/python/transfer.md
 msgid "Another `KmipError`"
-msgstr ""
+msgstr "その他の `KmipError`"
 
 #: docs/python/request-hook.md
 msgid "Where the client is made, in its `Options`; every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
-msgstr ""
+msgstr "クライアントを作るところの `Options` で指定します。これを使って作った `Pool` のすべてのクライアントと `AsyncPool` も、フックに問い合わせます。"
 
 #: docs/python/field-encryption.md
 msgid "Let the envelope reuse a data key and keep the opened ones ([what each setting costs](1)):"
-msgstr ""
+msgstr "エンベロープがデータ鍵を再利用し、開いたデータ鍵を保持できるようにします（[各設定の代償](1)）。"
 
 #: docs/python/safety.md
 msgid "Native code"
-msgstr ""
+msgstr "ネイティブコード"
 
 #: docs/python/safety.md
 msgid "Values"
-msgstr ""
+msgstr "値"
 
 #: docs/python/safety.md
 msgid "Refused"
-msgstr ""
+msgstr "拒否されるもの"
 
 #: docs/python/safety.md
 msgid "Bytes"
-msgstr ""
+msgstr "バイト列"
 
 #: docs/python/safety.md
 msgid "a number"
-msgstr ""
+msgstr "数値"
 
 #: docs/python/safety.md
 msgid "What is erased"
-msgstr ""
+msgstr "消去されるもの"
 
 #: docs/python/stability.md
 msgid "The names of the operations and fields"
-msgstr ""
+msgstr "操作とフィールドの名前"
 
 #: docs/python/stability.md
 msgid "What KMIP says. What a particular server needs is a setting, off by default ([decision 0013](1))."
-msgstr ""
+msgstr "KMIP の定めるもの。特定のサーバーに必要なものは、デフォルトで無効の設定になります（[決定 0013](1)）。"
 
 #: docs/python/stability.md
 msgid "The public interface"
-msgstr ""
+msgstr "公開インターフェイス"
 
 #: docs/python/stability.md
 msgid "The text of an error"
-msgstr ""
+msgstr "エラーのテキスト"
 
 #: docs/python/stability.md
 msgid "A kind of event of the trace"
-msgstr ""
+msgstr "トレースのイベントの種類"
 
 #: docs/go/install.md
 msgid "no"
-msgstr ""
+msgstr "いいえ"
 
 #: docs/go/install.md
 msgid "On Windows"
-msgstr ""
+msgstr "Windows の場合"
 
 #: docs/go/connecting.md
 msgid "Detecting the profile of a server"
-msgstr ""
+msgstr "サーバーのプロファイルの検出"
 
 #: docs/go/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch`."
-msgstr ""
+msgstr "*Server Version*。`major.minor.patch` の形式の場合です。"
 
 #: docs/go/connecting.md
 msgid "Loading a profile at run time"
-msgstr ""
+msgstr "実行時のプロファイルの読み込み"
 
 #: docs/go/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded without building the library again:"
-msgstr ""
+msgstr "ライブラリにプロファイルがないサーバーや、まだ測定していないバージョンには、組み込みのものと同じ形式のファイル（[profiles/format.md](1)）でプロファイルを渡します。ライブラリをビルドし直さずに読み込めます。"
 
 #: docs/go/troubleshooting.md
 msgid "It says"
-msgstr ""
+msgstr "表示"
 
 #: docs/go/troubleshooting.md
 msgid "What it means"
-msgstr ""
+msgstr "意味"
 
 #: docs/go/settings.md
 msgid "Step"
-msgstr ""
+msgstr "段階"
 
 #: docs/go/settings.md
 msgid "The wait before the first repetition."
-msgstr ""
+msgstr "最初の再試行の前の待ち時間。"
 
 #: docs/go/settings.md
 msgid "The longest wait, however much it has grown."
-msgstr ""
+msgstr "どれだけ延びても超えない、最長の待ち時間。"
 
 #: docs/go/settings.md
 msgid "\"\": Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "\"\": Mozilla のサーバー向け「intermediate」リスト（ECDHE と DHE、AES-GCM または ChaCha20-Poly1305）、TLS 1.3 の 3 つのスイート"
 
 #: docs/go/concurrency.md
 msgid "The asynchronous pool"
-msgstr ""
+msgstr "非同期プール"
 
 #: docs/go/platform-keys.md
 msgid "Time"
-msgstr ""
+msgstr "時間"
 
 #: docs/node.md
 msgid "What does not work, and what to use then"
-msgstr ""
+msgstr "動作しないことと、その場合に使うもの"
 
 #: docs/node/install.md
 msgid "Import"
-msgstr ""
+msgstr "インポート"
 
 #: bindings/node/examples/README.md
 msgid "Required"
-msgstr ""
+msgstr "必須"
 
 #: bindings/node/README.md
 msgid "Windows 10 or newer"
-msgstr ""
+msgstr "Windows 10 以降"
 
 #: docs/node/settings.md
 msgid "Read by"
-msgstr ""
+msgstr "読み取るもの"
 
 #: docs/node/server-requests.md
 msgid "The oldest TLS accepted"
-msgstr ""
+msgstr "受け入れる最も古い TLS"
 
 #: docs/node/server-requests.md
 msgid "16 MiB, 64"
-msgstr ""
+msgstr "16 MiB、64"
 
 #: docs/node/probe.md
 msgid "Off"
-msgstr ""
+msgstr "無効"
 
 #: docs/node/diagnostics.md
 msgid "Level"
-msgstr ""
+msgstr "レベル"
 
 #: docs/node/telemetry.md
 msgid "Metrics and traces"
-msgstr ""
+msgstr "メトリクスとトレース"
 
 #: docs/node/envelope.md
 msgid "1 GiB"
-msgstr ""
+msgstr "1 GiB"
 
 #: docs/node/field-encryption.md
 msgid "Rotating the KMS key"
-msgstr ""
+msgstr "KMS の鍵のローテーション"
 
 #: docs/configuration.md
 msgid "verify"
-msgstr ""
+msgstr "検証する"
 
 #: docs/configuration.md
 msgid "Per call"
-msgstr ""
+msgstr "呼び出しごと"
 
 #: docs/configuration.md
 msgid "none: no signature asked for"
-msgstr ""
+msgstr "なし: 署名を求めない"
 
 #: docs/post-quantum.md
 msgid "KMIP 3.0"
-msgstr ""
+msgstr "KMIP 3.0"
 
 #: docs/jwt.md
 msgid "What the program does"
-msgstr ""
+msgstr "プログラムが行うこと"
 
 #: docs/byok.md
 msgid "Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0"
 
 #: docs/byok.md
 msgid "Utimaco ESKM 8.54.9"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9"
 
 #: docs/transfer.md
 msgid "State"
-msgstr ""
+msgstr "状態"
 
 #: docs/certificates.md
 msgid "The command line"
-msgstr ""
+msgstr "コマンドライン"
 
 #: docs/certificates.md
 msgid "Nothing"
-msgstr ""
+msgstr "なし"
 
 #: docs/certificates.md
 msgid "What it does not do"
-msgstr ""
+msgstr "行わないこと"
 
 #: docs/envelope.md
 msgid "From the terminal"
-msgstr ""
+msgstr "端末から"
 
 #: docs/envelope/format.md
 msgid "Suite"
-msgstr ""
+msgstr "スイート"
 
 #: docs/blind-index.md
 msgid "The format"
-msgstr ""
+msgstr "形式"
 
 #: docs/agility.md
 msgid "Answer"
-msgstr ""
+msgstr "答え"
 
 #: docs/agility.md
 msgid "In each language"
-msgstr ""
+msgstr "各言語では"
 
 #: docs/agility.md
 msgid "Page"
-msgstr ""
+msgstr "ページ"
 
 #: docs/agility/policy-format.md
 msgid "Rules"
-msgstr ""
+msgstr "規則"
 
 #: docs/agility/samples.md
 msgid "The signature"
-msgstr ""
+msgstr "署名"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The rules"
-msgstr ""
+msgstr "規則"
 
 #: docs/agility/packs/ens.md
 msgid "Measure"
-msgstr ""
+msgstr "対策"
 
 #: docs/agility/packs/ens.md
 msgid "mp.info.3, electronic signature"
-msgstr ""
+msgstr "mp.info.3、電子署名"
 
 #: docs/agility/central-server.md
 msgid "Running it"
-msgstr ""
+msgstr "実行方法"
 
 #: docs/agility/central-server.md
 msgid "Command"
-msgstr ""
+msgstr "コマンド"
 
 #: docs/agility/central-server.md
 msgid "Exit code"
-msgstr ""
+msgstr "終了コード"
 
 #: docs/agility/central-server.md
 msgid "Programs"
-msgstr ""
+msgstr "プログラム"
 
 #: docs/agility/central-server.md
 msgid "Security"
-msgstr ""
+msgstr "セキュリティ"
 
 #: docs/agility/clients-format.md
 msgid "In Rust"
-msgstr ""
+msgstr "Rust では"
 
 #: crates/kmipkit-agility/README.md
 msgid "Licensed under Apache-2.0."
-msgstr ""
+msgstr "Apache-2.0 の下でライセンスされています。"
 
 #: docs/cli.md
 msgid "The connection"
-msgstr ""
+msgstr "接続"
 
 #: docs/cli.md
 msgid "JSON"
-msgstr ""
+msgstr "JSON"
 
 #: docs/terraform.md
 msgid "Destroying"
-msgstr ""
+msgstr "破棄"
 
 #: docs/pkcs11.md
 msgid "The keys"
-msgstr ""
+msgstr "鍵"
 
 #: docs/aws-external-key-store.md
 msgid "Load"
-msgstr ""
+msgstr "負荷"
 
 #: docs/aws-external-key-store.md
 msgid "Run it"
-msgstr ""
+msgstr "実行する"
 
 #: docs/shortcuts.md
 msgid "A tag"
-msgstr ""
+msgstr "タグ"
 
 #: docs/profiles.md
 msgid "Point"
-msgstr ""
+msgstr "項目"
 
 #: docs/probe.md
 msgid "[Running it](1)"
-msgstr ""
+msgstr "[実行方法](1)"
 
 #: docs/probe.md
 msgid "[As a library](1)"
-msgstr ""
+msgstr "[ライブラリとして](1)"
 
 #: docs/probe.md
 msgid "As a library"
-msgstr ""
+msgstr "ライブラリとして"
 
 #: docs/client-profiles.md
 msgid "Cipher suites of TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3 の暗号スイート"
 
 #: docs/client-profiles.md
 msgid "Key exchange groups"
-msgstr ""
+msgstr "鍵交換グループ"
 
 #: docs/client-profiles.md
 msgid "What the library does"
-msgstr ""
+msgstr "ライブラリの動作"
 
 #: verifications/README.md
 msgid "Run"
-msgstr ""
+msgstr "実行する"
 
 #: docs/evaluating/security.md
 msgid "Secrets in memory"
-msgstr ""
+msgstr "メモリ内のシークレット"
 
 #: docs/evaluating/supply-chain.md
 msgid "Calls C with"
-msgstr ""
+msgstr "C の呼び出し方"
 
 #: docs/evaluating/supply-chain.md
 msgid "Direct C ABI (`extern \"C\"` inside `.cpp` units)"
-msgstr ""
+msgstr "C ABI を直接呼び出す（`.cpp` のコンパイル単位の中の `extern \"C\"`）"

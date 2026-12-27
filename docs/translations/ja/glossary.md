@@ -271,6 +271,7 @@
 | vendor attribute, vendor table | ベンダー属性、ベンダーテーブル |
 | verdict | 判定 |
 | verification（サーバーの） | 検証 |
+| verification battery | 検証スイート |
 | version | バージョン |
 | warning | 警告 |
 | workflow | ワークフロー |
