@@ -35,7 +35,7 @@ How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
 that the program cancels while it is under way ends as a `Call` whose kind of
 error is `CANCELLED`. In Rust, where cancelling is dropping the future of the
 call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the
-operation and the time. Before 1.4.0 such a call left no event, and so no
+operation, the time and, from 1.5.0 on, whether it may have been sent. Before 1.4.0 such a call left no event, and so no
 measure and no span.
 
 **A call that never had a connection has no `Call` event**: one that fails

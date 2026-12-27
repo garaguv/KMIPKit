@@ -399,6 +399,29 @@ mod docs_profiles_3 {
     }
 }
 
+/// `docs/rust/agility.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_agility_1 {
+    use super::given::*;
+
+    async fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let made = Arc::new(Mutex::new(None));
+        let place = Arc::clone(&made);
+        guard.on_new_key(move |_name, key| *place.lock().unwrap() = Some(key.clone()));
+
+        let rotation = guard.rotate_async(&mut client, "payments-dek", "payments", RotateOptions::default());
+        if tokio::time::timeout(Duration::from_secs(5), rotation).await.is_err() {
+            match made.lock().unwrap().take() {
+                Some(key) => println!("the server made {}; the rest is to be done", key.unique_identifier),
+                None => println!("no answer: look for the key by its name"),
+            }
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust/batches.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_batches_1 {

@@ -136,6 +136,7 @@ impl Telemetry {
             Event::Cancelled {
                 operation,
                 duration,
+                ..
             } => self.call(operation, *duration, Some("CANCELLED"), None),
             Event::PoolWaited { waited } => self.waits.record(waited.as_secs_f64(), &[]),
             _ => {}

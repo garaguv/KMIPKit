@@ -155,6 +155,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([why](../../docs/evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
   The crates `openssl-sys` and `foreign-types`, which `openssl` already brought, are
   dependencies of its own now.
+- Breaking: `Event::Cancelled` has `sent`, whether the call that was dropped may have
+  been sent: `false` if the server received nothing. A `match` that names its fields
+  takes it or ends in `..`.
 
 ### Fixed
 

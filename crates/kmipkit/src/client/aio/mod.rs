@@ -329,7 +329,7 @@ impl Client {
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
         let operation = crate::protocol::Enumerated::from(O::OPERATION);
-        let begun = self.core.begun(&operation);
+        let begun = self.core.begun(&operation, &self.sent);
         let result = self.exchange_raw(request, options).await;
         self.core
             .traced(result, &options.settings, &operation, begun.ended())
@@ -368,7 +368,7 @@ impl Client {
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
         let operation = crate::protocol::Enumerated::<crate::spec::Operation>::from_value(number);
-        let begun = self.core.begun(&operation);
+        let begun = self.core.begun(&operation, &self.sent);
         let message = core::operation_numbered(number)
             .and_then(|operation| self.core.message_of(operation, payload, true, options));
         let result = match message {
@@ -391,7 +391,7 @@ impl Client {
     ) -> Result<Secret<Vec<u8>>, Error> {
         // As in `send_one`: whoever cancels can do it before it is sent.
         tokio::task::yield_now().await;
-        let begun = self.core.begun(&"Message");
+        let begun = self.core.begun(&"Message", &self.sent);
         let result = self.exchange_encoded(message, options).await;
         self.core
             .traced(result, &options.settings, &"Message", begun.ended())
@@ -454,7 +454,7 @@ impl Client {
         // each begins: an answer that is ready at once gives no other chance.
         tokio::task::yield_now().await;
         let operation = crate::protocol::Enumerated::from(O::OPERATION);
-        let begun = self.core.begun(&operation);
+        let begun = self.core.begun(&operation, &self.sent);
         let result = self.exchange(request, true, options).await;
         self.core
             .traced(result, &options.settings, &operation, begun.ended())
@@ -702,7 +702,7 @@ impl Client {
     /// [`Batch::send`](Batch#method.send-1).
     #[doc(hidden)]
     pub async fn send_requests(&mut self, requests: &mut Requests) -> Result<BatchResults, Error> {
-        let begun = self.core.begun(&"Batch");
+        let begun = self.core.begun(&"Batch", &self.sent);
         let settings = requests.settings;
         let results = match requests.seal(self.core.hook.is_some()) {
             Ok(sealed) => self.send_sealed(sealed, &settings).await,

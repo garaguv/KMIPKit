@@ -222,6 +222,7 @@ fn the_providers_of_the_program_are_used_instead_of_the_global_ones() {
     telemetry.record(&kmipkit::client::Event::Cancelled {
         operation: "Create".to_owned(),
         duration: std::time::Duration::from_millis(1),
+        sent: true,
     });
 
     meters.force_flush().unwrap();
