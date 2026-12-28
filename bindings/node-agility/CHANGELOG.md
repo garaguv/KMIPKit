@@ -14,6 +14,9 @@ follow [Semantic Versioning](https://semver.org/) as
   be open at once with one Common Name, 256 by default.
 - `CentralStatus.written`: when a central server wrote its status. It writes it every 10 seconds,
   also with nothing new to say.
+- `timeLimitMs`, in the options of `inventory`, of `Guard.inventory` and of `certificates`: how long
+  it may take in all. An hour without it, and with 0; negative, for as long as it takes. It needs
+  `kmipkit_agility_c` 1.6.0.
 
 ### Changed
 
@@ -60,6 +63,9 @@ follow [Semantic Versioning](https://semver.org/) as
   problem in its status at 4,096 characters. A store keeps 4,096 bytes of why a version was refused.
 - With `signedBy`, a central server warns if its state folder is in the folder of the policies, or
   if its journal has nothing in it.
+- An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
+  another time limit. If the server has not ended its list by then, it is an error; if it has, the
+  objects that were not read yet are listed with their error.
 
 ### Fixed
 

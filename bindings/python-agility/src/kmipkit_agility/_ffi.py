@@ -136,6 +136,14 @@ class Task(Structure):
     ]
 
 
+class InventoryOptions(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("page_size", c_uint32),
+        ("time_limit_ms", c_int64),
+    ]
+
+
 class Renewal(Structure):
     _fields_ = [
         ("size", c_size_t),
@@ -301,8 +309,14 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_signing_key_sign_with": (_S, (_P, c_char_p, c_char_p, _PP, _PP)),
     "kmip_agility_inventory_export": (_S, (c_char_p, c_uint32, _PP, _PP)),
     "kmip_agility_inventory_cbom": (_S, (c_char_p, c_char_p, _PP, _PP)),
-    "kmip_agility_inventory_start": (_S, (c_uint32, c_uint32, _PP, _PP)),
-    "kmip_agility_certificates_start": (_S, (c_uint64, c_uint32, c_uint32, _PP, _PP)),
+    "kmip_agility_inventory_start_with": (
+        _S,
+        (_P, POINTER(InventoryOptions), c_uint32, _PP, _PP),
+    ),
+    "kmip_agility_certificates_start_with": (
+        _S,
+        (c_uint64, POINTER(InventoryOptions), c_uint32, _PP, _PP),
+    ),
     "kmip_agility_renewal_start": (_S, (POINTER(Renewal), c_uint32, _PP, _PP)),
     "kmip_agility_signing_key_free": (None, (_P,)),
     "kmip_agility_trusted_key_from_pem": (_S, (_P, c_size_t, _PP, _PP)),

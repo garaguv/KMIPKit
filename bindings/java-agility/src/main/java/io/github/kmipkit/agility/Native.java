@@ -256,6 +256,10 @@ final class Native {
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("keys"),
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"));
 
+    static final StructLayout INVENTORY_OPTIONS = MemoryLayout.structLayout(
+        JAVA_LONG.withName("size"), JAVA_INT.withName("page_size"), MemoryLayout.paddingLayout(4),
+        JAVA_LONG.withName("time_limit_ms"));
+
     static final StructLayout RENEWAL = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ID.withName("certificate"), ADDRESS.withName("offset"),
         ID.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"));
@@ -335,6 +339,15 @@ final class Native {
     /** The same of one that may have no limit: any negative one is that. */
     static long limit(Duration duration) {
         return duration != null && duration.isNegative() ? -1 : millis(duration, "");
+    }
+
+    /** How an inventory, or the certificates of a server, are read. */
+    static MemorySegment listing(Arena arena, int pageSize, Duration timeLimit) {
+        MemorySegment options = arena.allocate(INVENTORY_OPTIONS);
+        options.set(JAVA_LONG, 0, INVENTORY_OPTIONS.byteSize());
+        options.set(JAVA_INT, offset(INVENTORY_OPTIONS, "page_size"), pageSize);
+        options.set(JAVA_LONG, offset(INVENTORY_OPTIONS, "time_limit_ms"), limit(timeLimit));
+        return options;
     }
 
     /** A number the library takes as a size_t: a negative one is refused, not a huge one. */
@@ -607,9 +620,9 @@ final class Native {
     static final MethodHandle GUARD_START = function(
         "kmip_agility_guard_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle CERTIFICATES_START = function(
-        "kmip_agility_certificates_start", of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_certificates_start_with", of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle INVENTORY_START = function(
-        "kmip_agility_inventory_start", of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_inventory_start_with", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle RENEWAL_START = function(
         "kmip_agility_renewal_start", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_NEXT = function("kmip_agility_steps_next",

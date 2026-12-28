@@ -437,17 +437,25 @@ func (i *Inventory) export(format C.uint32_t) (string, error) {
 type InventoryOptions struct {
 	// PageSize is how many objects each Locate asks for. 0: 500.
 	PageSize int
+	// TimeLimit is how long it may take in all; 0: an hour. Negative: for as
+	// long as it takes. It is looked at before each request, and the one under
+	// way has the time limits of the client. If the server has not ended its
+	// list by then, it is an *Error; if it has, the objects that were not read
+	// yet are given with their Failure, and are not asked for. From 1.6.0 on.
+	TimeLimit time.Duration
 }
 
-// size is the PageSize for C; o may be nil.
-func (o *InventoryOptions) size() (C.uint32_t, error) {
+// toC is o for C; o may be nil.
+func (o *InventoryOptions) toC() (C.kmip_agility_inventory_options, error) {
+	options := C.kmip_agility_inventory_options{size: C.sizeof_kmip_agility_inventory_options}
 	if o == nil {
-		return 0, nil
+		return options, nil
 	}
 	if o.PageSize < 0 || uint64(o.PageSize) > math.MaxUint32 {
-		return 0, argument("the page size is negative or too large (%d)", o.PageSize)
+		return options, argument("the page size is negative or too large (%d)", o.PageSize)
 	}
-	return C.uint32_t(o.PageSize), nil
+	options.page_size, options.time_limit_ms = C.uint32_t(o.PageSize), limit(o.TimeLimit)
+	return options, nil
 }
 
 // Key is the Unique Identifier of the Active key named name; of a pair, the
@@ -518,19 +526,29 @@ func (g *Guard) rotated(ctx context.Context, client sender, kind C.uint32_t, rec
 // Inventory is the keys client sees and, of each, which policies it was
 // made under, whether the rules would allow it today and whether it is due
 // to rotate. It only reads: a Locate for each page, then a request for each
-// key. It fails only if the keys cannot be listed or ctx ends first. options
-// may be nil.
+// key. It fails only if the keys cannot be listed, in the TimeLimit of the
+// options too, or ctx ends first. options may be nil.
 func (g *Guard) Inventory(ctx context.Context, client *kmipkit.Client, options *InventoryOptions) (*Inventory, error) {
 	return g.inventoryWith(ctx, byClient(client), options)
 }
 
 func (g *Guard) inventoryWith(ctx context.Context, client sender, options *InventoryOptions) (*Inventory, error) {
-	size, err := options.size()
+	if client == nil {
+		return nil, argument("the client, or the pool, is nil")
+	}
+	given, err := options.toC()
 	if err != nil {
 		return nil, err
 	}
-	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_INVENTORY, "", "", func(task *C.kmip_agility_task, _ *cstrings) {
-		task.page_size = size
+	pointer, err := g.get()
+	if err != nil {
+		return nil, err
+	}
+	// As in steps: until the task ends, and not only until it begins.
+	defer runtime.KeepAlive(g)
+	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
+		defer g.done()
+		return C.kmip_agility_inventory_start_with(pointer, &given, version, steps, e)
 	})
 	if err != nil {
 		return nil, err
@@ -551,12 +569,12 @@ func readInventoryWith(ctx context.Context, client sender, options *InventoryOpt
 	if client == nil {
 		return nil, argument("the client, or the pool, is nil")
 	}
-	size, err := options.size()
+	given, err := options.toC()
 	if err != nil {
 		return nil, err
 	}
 	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_inventory_start(size, version, steps, e)
+		return C.kmip_agility_inventory_start_with(nil, &given, version, steps, e)
 	})
 	if err != nil {
 		return nil, err

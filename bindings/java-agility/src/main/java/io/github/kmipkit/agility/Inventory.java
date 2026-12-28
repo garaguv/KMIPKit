@@ -6,6 +6,7 @@ import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -68,7 +69,21 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
      * @return the keys
      */
     public static Inventory read(Client client, int pageSize) {
-        return Steps.now(read(Steps.Sender.of(client), pageSize));
+        return read(client, pageSize, null);
+    }
+
+    /**
+     * {@link #read(Client, int)} with a time limit of its own. From 1.6.0 on.
+     *
+     * @param client the client
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it
+     *     takes. If the server has not ended its list by then, it fails; if it has, those left have their
+     *     {@link InventoryKey#error()}
+     * @return the keys
+     */
+    public static Inventory read(Client client, int pageSize, Duration timeLimit) {
+        return Steps.now(Steps.inventory(null, Steps.Sender.of(client), pageSize, timeLimit));
     }
 
     /**
@@ -80,14 +95,19 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
      * @return the keys
      */
     public static CompletableFuture<Inventory> readAsync(AsyncPool pool, int pageSize) {
-        return read(Steps.Sender.of(pool), pageSize);
+        return readAsync(pool, pageSize, null);
     }
 
-    private static CompletableFuture<Inventory> read(Steps.Sender sender, int pageSize) {
-        int size = (int) Native.count(pageSize, "pageSize");
-        int version = sender.version();
-        return Steps.start(sender, false, (arena, out) -> Native.check(arena, error ->
-            (int) Native.INVENTORY_START.invokeExact(size, version, out, error))).then(done -> of(done.jsonText()));
+    /**
+     * {@link #read(Client, int, Duration)} over the connections of {@code pool}: no thread waits. From 1.6.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @param pageSize how many keys each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it takes
+     * @return the keys
+     */
+    public static CompletableFuture<Inventory> readAsync(AsyncPool pool, int pageSize, Duration timeLimit) {
+        return Steps.inventory(null, Steps.Sender.of(pool), pageSize, timeLimit);
     }
 
     /** The inventory the library's JSON says. */

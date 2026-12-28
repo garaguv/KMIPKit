@@ -360,6 +360,12 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_certificates_start(ulong withinSeconds, uint pageSize, uint version, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_inventory_start_with(nint guard, nint options, uint version, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_certificates_start_with(ulong withinSeconds, nint options, uint version, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_renewal_start(nint renewal, uint version, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
@@ -578,6 +584,14 @@ internal struct KmipAgilityTask
     public nint Keys1;
     public nint Signatures0;
     public nint Signatures1;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct KmipAgilityInventoryOptions
+{
+    public nuint Size;
+    public uint PageSize;
+    public long TimeLimitMs;
 }
 
 [StructLayout(LayoutKind.Sequential)]

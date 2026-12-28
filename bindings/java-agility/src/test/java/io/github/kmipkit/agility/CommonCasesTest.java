@@ -6,15 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.Client;
+import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Id;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
@@ -98,6 +101,27 @@ class CommonCasesTest {
             Id made = on.make("dek", "java-common-page");
             assertTrue(on.guard.inventory(on.client, 0).keys().stream()
                 .anyMatch(key -> key.uniqueIdentifier().equals(made)));
+        }
+    }
+
+    @Test
+    void commonAgilityInventoryEndsInTime() throws IOException {
+        Duration limit = Duration.ofMillis(100);
+        try (RotationTest.Connected on = new RotationTest.Connected(TestServer.get().another("endless"))) {
+            for (Executable read : List.<Executable>of(
+                    () -> Inventory.read(on.client, 0, limit),
+                    () -> on.guard.inventory(on.client, 0, limit),
+                    () -> Certificates.list(on.client, Duration.ZERO, 0, limit))) {
+                AgilityException over = assertThrows(AgilityException.class, read);
+                assertEquals(ErrorKind.INVALID_RESPONSE.number(), over.status());
+                assertTrue(over.getMessage().contains("the time limit of 100ms"), over.getMessage());
+            }
+        }
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            for (Duration each : new Duration[] {null, Duration.ZERO, Duration.ofSeconds(-1)}) {
+                assertTrue(Inventory.read(on.client, 0, each).complete());
+                assertTrue(on.guard.inventory(on.client, 0, each).complete());
+            }
         }
     }
 

@@ -107,6 +107,15 @@ export const kmip_agility_task = {
   },
 } as const;
 
+export const kmip_agility_inventory_options = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    page_size: [8, 'u'],
+    time_limit_ms: [16, 'l'],
+  },
+} as const;
+
 export const kmip_agility_renewal = {
   size: 80,
   fields: {
@@ -294,6 +303,8 @@ export interface Functions {
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_start(pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
+  kmip_agility_inventory_start_with(guard: Memory, options: Memory, version: number, out: Memory, error: Memory): number;
+  kmip_agility_certificates_start_with(withinSeconds: bigint, options: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_renewal_start(renewal: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number | bigint, failure: Memory, connectionLost: boolean): undefined;
   kmip_agility_steps_next(steps: Memory, out: Memory, error: Memory): number;

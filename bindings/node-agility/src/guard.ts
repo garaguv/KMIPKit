@@ -46,8 +46,8 @@ import {
   signWithToC,
 } from './migration.ts';
 import { keyRequestOf, Policy } from './policy.ts';
-import type { Created, Inventory, Rotated } from './rotation.ts';
-import { inventoryOf, rotatedOf, run } from './rotation.ts';
+import type { Created, Inventory, InventoryOptions, Rotated } from './rotation.ts';
+import { readInventory, rotatedOf, run } from './rotation.ts';
 
 /** The namespace of the mark in an *Application Specific Information*. */
 export const TAG_NAMESPACE = 'kmipkit-agility';
@@ -610,14 +610,9 @@ export class Guard extends Held {
   async inventory(
     client: Client | AsyncPool,
     pageSize = 500,
-    { signal }: Pick<Call, 'signal'> = {},
+    options: InventoryOptions = {},
   ): Promise<Inventory> {
-    const size = number(pageSize, 'uint32_t', 'pageSize');
-    const task = ffi.KMIP_AGILITY_TASK_INVENTORY;
-    const { json } = await run(this.life, client, task, signal, (task) => {
-      task.set('page_size', size);
-    });
-    return inventoryOf(json!);
+    return await readInventory(this.life, client, pageSize, options);
   }
 }
 

@@ -22,6 +22,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   seconds, also with nothing new to say.
 - `--state` in the commands `deprecate` and `restore`: where the journal of the server is, if it is
   not in its default place.
+- `InventoryOptions::time_limit`: how long an inventory, or the list of the certificates, may take in
+  all. An hour by default, and with zero; `Duration::MAX`, for as long as it takes.
 
 ### Changed
 
@@ -62,6 +64,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit-agility-server` writes each line of its log on one line, with its control characters
   escaped, and cuts it at 8192 characters. Its command `status`
   reads 64 MiB of `status.json` at most.
+- An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
+  another time limit. If the server has not ended its list by then, it is an error; if it has, the
+  objects that were not read yet are listed with their error.
 
 ### Fixed
 

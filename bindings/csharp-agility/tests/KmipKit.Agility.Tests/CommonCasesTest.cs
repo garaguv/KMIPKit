@@ -100,6 +100,32 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityInventoryEndsInTime()
+    {
+        TimeSpan limit = TimeSpan.FromMilliseconds(100);
+        using (Connected on = RotationTest.On(TestServer.Get().Another("endless")))
+        {
+            foreach (Action read in new Action[]
+            {
+                () => Inventory.Read(on.Client, 0, limit),
+                () => on.Guard.Inventory(on.Client, 0, limit),
+                () => Certificates.List(on.Client, TimeSpan.Zero, 0, limit),
+            })
+            {
+                AgilityException over = Assert.Throws<AgilityException>(read);
+                Assert.Equal((uint)ErrorKind.InvalidResponse, (uint)over.Status);
+                Assert.Contains("the time limit of 100ms", over.Message);
+            }
+        }
+        using Connected other = RotationTest.On();
+        foreach (TimeSpan each in new[] { TimeSpan.Zero, TimeSpan.FromSeconds(-1) })
+        {
+            Assert.True(Inventory.Read(other.Client, 0, each).Complete);
+            Assert.True(other.Guard.Inventory(other.Client, 0, each).Complete);
+        }
+    }
+
+    [Fact]
     public void CommonAgilityListenerThatThrows()
     {
         using Policy policy = Policy.FromYaml("format: 1\nname: orders\nrules:\n"

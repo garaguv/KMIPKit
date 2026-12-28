@@ -152,6 +152,20 @@ pub struct kmip_agility_task {
     pub signatures: [*const kmip_agility_signature; 2],
 }
 
+/// How an inventory, or the certificates of a server, are read
+/// (`kmip_agility_inventory_options`).
+#[repr(C)]
+pub struct kmip_agility_inventory_options {
+    /// `sizeof(kmip_agility_inventory_options)`: set by
+    /// `KMIP_AGILITY_INVENTORY_OPTIONS_INIT`.
+    pub size: usize,
+    /// The *Maximum Items* of each *Locate*; 0: 500.
+    pub page_size: u32,
+    /// How long it may take in all, in milliseconds; 0: an hour; negative: as
+    /// long as it takes.
+    pub time_limit_ms: i64,
+}
+
 /// How a certificate is renewed (`kmip_agility_renewal`).
 #[repr(C)]
 pub struct kmip_agility_renewal {
@@ -832,6 +846,67 @@ pub unsafe extern "C" fn kmip_agility_inventory_start(
 /// How an inventory is read; 0: the default.
 fn pages_of(page_size: u32) -> InventoryOptions {
     InventoryOptions::default().page_size(page_size)
+}
+
+/// The options at `options`; null: the defaults.
+unsafe fn inventory_options_at(
+    options: *const kmip_agility_inventory_options,
+) -> Result<InventoryOptions, Failure> {
+    // SAFETY: the header's contract for `options`.
+    let Some(given) = (unsafe { sized(options, "options") })? else {
+        return Ok(InventoryOptions::default());
+    };
+    let limit = u64::try_from(given.time_limit_ms).map_or(Duration::MAX, Duration::from_millis);
+    Ok(pages_of(given.page_size).time_limit(limit))
+}
+
+/// Begins an inventory with its `options`: of the policies of `guard` or, if
+/// it is null, without policies.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_inventory_start_with(
+    guard: *const kmip_agility_guard,
+    options: *const kmip_agility_inventory_options,
+    version: u32,
+    out: *mut *mut kmip_agility_steps,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        let version = version_of(version)?;
+        // SAFETY: the header's contract for `options`.
+        let options = unsafe { inventory_options_at(options) }?;
+        let steps = if guard.is_null() {
+            Steps::inventory(options, version)
+        } else {
+            // SAFETY: the header's contract for `guard`.
+            unsafe { guard_at(guard) }?.steps(Asked::Inventory(options), version)
+        };
+        // SAFETY: checked not null.
+        unsafe { *out = started(steps, version) };
+        Ok(())
+    })
+}
+
+/// `kmip_agility_certificates_start` with its `options`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_certificates_start_with(
+    within_seconds: u64,
+    options: *const kmip_agility_inventory_options,
+    version: u32,
+    out: *mut *mut kmip_agility_steps,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        let version = version_of(version)?;
+        // SAFETY: the header's contract for `options`.
+        let options = unsafe { inventory_options_at(options) }?;
+        let within = Duration::from_secs(within_seconds);
+        let steps = Steps::certificates(within, options, version);
+        // SAFETY: checked not null.
+        unsafe { *out = started(steps, version) };
+        Ok(())
+    })
 }
 
 /// Begins to read the certificates of a server, as `kmip_agility_guard_start`

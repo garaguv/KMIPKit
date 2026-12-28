@@ -20,6 +20,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `kmip_options.max_message_items` (`kmipkit_c` 1.6.0): the most items a message may
   have. 0 is the default: 262,144, or one for each 64 bytes of `max_message_size` if
   that is more.
+- `kmip_agility_inventory_options`, with `page_size` and `time_limit_ms`: how long an inventory, or
+  the list of the certificates, may take in all (0: an hour; negative: for as long as it takes).
+  `kmip_agility_inventory_with` and `kmip_agility_certificates_with` take it, and for who sends the
+  requests itself, `kmip_agility_inventory_start_with` and `kmip_agility_certificates_start_with`.
 
 ### Changed
 
@@ -60,6 +64,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
   problem in its status at 4,096 characters. A store keeps 4,096 bytes of why a version was refused.
 - With `signed_by`, a central server warns if its state folder is in the folder of the policies, or
   if its journal has nothing in it.
+- An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
+  another time limit. If the server has not ended its list by then, it is an error; if it has, the
+  objects that were not read yet are listed with their error.
 
 ### Fixed
 

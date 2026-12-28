@@ -117,6 +117,7 @@ function kmip_agility_central_refresh(const kmip_agility_central *, kmip_agility
 function kmip_agility_central_start(const kmip_agility_central_options *, kmip_agility_central **, kmip_agility_error **) -> kmip_status
 function kmip_agility_central_status(const kmip_agility_central *, char **, kmip_agility_error **) -> kmip_status
 function kmip_agility_certificates_start(uint64_t, uint32_t, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
+function kmip_agility_certificates_start_with(uint64_t, const kmip_agility_inventory_options *, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_change
     size_t size
     const char * policy
@@ -204,7 +205,12 @@ function kmip_agility_guard_start(const kmip_agility_guard *, const kmip_agility
 function kmip_agility_guard_tag(const kmip_agility_guard *) -> uint32_t
 function kmip_agility_inventory_cbom(const char *, const char *, char **, kmip_agility_error **) -> kmip_status
 function kmip_agility_inventory_export(const char *, uint32_t, char **, kmip_agility_error **) -> kmip_status
+struct-sized kmip_agility_inventory_options
+    size_t size
+    uint32_t page_size
+    int64_t time_limit_ms
 function kmip_agility_inventory_start(uint32_t, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
+function kmip_agility_inventory_start_with(const kmip_agility_guard *, const kmip_agility_inventory_options *, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_key_request
     size_t size
     uint32_t kind

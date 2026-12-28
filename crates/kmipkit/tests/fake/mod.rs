@@ -289,6 +289,9 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
     /// there are. False by default.
     pub ignores_offset_items: bool,
+    /// Whether each page of *Locate* has one object that it had not given, and
+    /// there is always another. False by default.
+    pub never_ends: bool,
     /// Whether *Locate* says how many there are in all. True by default.
     pub says_located_items: bool,
     /// The most objects *Locate* lets a client reach, whatever *Offset
@@ -546,6 +549,7 @@ impl FakeServer {
             sends_names: false,
             longest_page: usize::MAX,
             ignores_offset_items: false,
+            never_ends: false,
             says_located_items: true,
             furthest: usize::MAX,
             gives_sensitive: false,
@@ -1389,6 +1393,14 @@ impl FakeServer {
         if self.refuses_storage && request.storage_status_mask.is_some() {
             let what = "Storage Status Mask is not supported".into();
             return Err((ResultReason::FeatureNotSupported, what));
+        }
+        if self.never_ends {
+            let next = format!("endless-{}", request.offset_items.unwrap_or(0));
+            let response = LocateResponse {
+                unique_identifiers: vec![next.into()],
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
         }
         let mut found: Vec<(u64, &String)> = self
             .objects

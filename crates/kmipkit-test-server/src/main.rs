@@ -96,6 +96,10 @@
 //! another object has, and is answered with `first-alone <port>`: what the tests of the
 //! secrets in the configuration ask.
 //!
+//! The line `endless` starts, each time, a server like the first whose *Locate* gives, in
+//! each page, one object that it had not given, and is answered with `endless <port>`: what
+//! the tests of the time limit of an inventory ask.
+//!
 //! The line `any-name <milliseconds>` starts, each time, a server like the first whose
 //! *Locate* gives every object, whatever *Name* it is asked for, and which takes so long to
 //! answer each *Get Attributes*, and is answered with `any-name <port>`: what the tests of
@@ -450,6 +454,13 @@ fn main() {
                 (state.longest_page, state.repeats_names) = (1, true);
                 drop(state);
                 let answer = format!("first-alone {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "endless" => {
+                let server = servers::serve(&certificates, 0);
+                server.state.lock().unwrap().never_ends = true;
+                let answer = format!("endless {}", server.port);
                 authorities.push(server);
                 answer
             }

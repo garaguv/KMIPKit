@@ -613,7 +613,21 @@ public final class Guard extends Owned {
      * @return the keys
      */
     public Inventory inventory(Client client, int pageSize) {
-        return Steps.now(inventory(Sender.of(client), pageSize));
+        return inventory(client, pageSize, null);
+    }
+
+    /**
+     * {@link #inventory(Client, int)} with a time limit of its own. From 1.6.0 on.
+     *
+     * @param client the client
+     * @param pageSize how many keys each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it
+     *     takes. If the server has not ended its list by then, it fails; if it has, those left have their
+     *     {@link InventoryKey#error()}
+     * @return the keys
+     */
+    public Inventory inventory(Client client, int pageSize, Duration timeLimit) {
+        return Steps.now(Steps.inventory(this, Sender.of(client), pageSize, timeLimit));
     }
 
     /**
@@ -625,14 +639,20 @@ public final class Guard extends Owned {
      * @return the keys
      */
     public CompletableFuture<Inventory> inventoryAsync(AsyncPool pool, int pageSize) {
-        return inventory(Sender.of(pool), pageSize);
+        return inventoryAsync(pool, pageSize, null);
     }
 
-    private CompletableFuture<Inventory> inventory(Sender sender, int pageSize) {
-        int size = (int) Native.count(pageSize, "pageSize");
-        return Steps.start(this, sender, Steps.INVENTORY, null, null, (arena, task) ->
-            task.set(JAVA_INT, Native.offset(Native.TASK, "page_size"), size))
-            .then(done -> Inventory.of(done.jsonText()));
+    /**
+     * {@link #inventory(Client, int, Duration)} over the connections of {@code pool}: no thread waits. From
+     * 1.6.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @param pageSize how many keys each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it takes
+     * @return the keys
+     */
+    public CompletableFuture<Inventory> inventoryAsync(AsyncPool pool, int pageSize, Duration timeLimit) {
+        return Steps.inventory(this, Sender.of(pool), pageSize, timeLimit);
     }
 
     /**

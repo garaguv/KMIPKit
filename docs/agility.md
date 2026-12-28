@@ -361,6 +361,15 @@ request for each key. More than 1,048,576 objects of one type are an error
 and so are more than 256 MiB of identifiers, or of names and the rest of what is
 listed (from 1.6.0 on). The same holds for the list of certificates.
 
+**An inventory, or the list of certificates, takes an hour at most** unless the program
+gives it another time limit (from 1.6.0 on). In an hour a server that answers in
+10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on
+the same machine gave some 300 each second, a million in an hour. The limit is looked at
+before each request, and the one under way has the time limits of the client. If the server has not ended its list by
+then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys
+that were not read yet are listed with that error, as when the connection is lost,
+and they are not asked for: look at the `error` of each.
+
 From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in
 two formats, for a spreadsheet or for tools that read a bill of materials:
 

@@ -25,6 +25,7 @@ from kmipkit_agility import (
     certificates,
     renew_certificate,
 )
+from kmipkit_agility._owned import ms as _ms
 from kmipkit_agility.migration import (
     encrypted_of,
     encrypted_to_c,
@@ -32,7 +33,6 @@ from kmipkit_agility.migration import (
     signature_of,
     signature_to_c,
 )
-from kmipkit_agility.store import _ms
 
 from .conftest import Server
 from .test_agility import options

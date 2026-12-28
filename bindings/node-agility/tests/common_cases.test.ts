@@ -7,15 +7,18 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { AsyncPool, Client, Tag } from 'kmipkit';
+import { AsyncPool, Client, Status, Tag } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
 import {
+  AgilityError,
   AgilityStatus,
   CentralServer,
   CentralStatus,
+  certificates,
   Guard,
   Inventory,
+  inventory,
   Mode,
   Policy,
   Source,
@@ -103,6 +106,28 @@ test('common_agility_page_of_size_zero', async () => {
   const made = await make(guard, client, 'dek', 'node-common-page');
   const { keys } = await guard.inventory(client, 0);
   assert.ok(keys.some(({ uniqueIdentifier }) => uniqueIdentifier === made));
+});
+
+test('common_agility_inventory_ends_in_time', async () => {
+  const endless = await connected(server, policy(), await server.another('endless'));
+  const options = { timeLimitMs: 100 };
+  for (const read of [
+    () => inventory(endless.client, 500, options),
+    () => endless.guard.inventory(endless.client, 500, options),
+    () => certificates(endless.client, 0, options),
+  ]) {
+    await assert.rejects(read, (error) => {
+      assert.ok(error instanceof AgilityError);
+      assert.equal(error.status, Status.INVALID_RESPONSE);
+      assert.match(error.message, /the time limit of 100ms/);
+      return true;
+    });
+  }
+  const { guard, client } = await connected(server, policy());
+  for (const timeLimitMs of [undefined, null, 0, -1]) {
+    assert.ok((await inventory(client, 500, { timeLimitMs })).complete);
+    assert.ok((await guard.inventory(client, 500, { timeLimitMs })).complete);
+  }
 });
 
 test('common_agility_listener_that_throws', async () => {

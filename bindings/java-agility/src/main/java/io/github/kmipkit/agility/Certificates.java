@@ -52,7 +52,22 @@ public final class Certificates {
      * @return the certificates
      */
     public static CertificateInventory list(Client client, Duration within, int pageSize) {
-        return Steps.now(list(Steps.Sender.of(client), within, pageSize));
+        return list(client, within, pageSize, null);
+    }
+
+    /**
+     * {@link #list(Client, Duration, int)} with a time limit of its own. From 1.6.0 on.
+     *
+     * @param client the client
+     * @param within how long before its end a certificate is marked, in whole seconds
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it
+     *     takes. If the server has not ended its list by then, it fails; if it has, those left have their
+     *     {@link InventoryCertificate#error()}
+     * @return the certificates
+     */
+    public static CertificateInventory list(Client client, Duration within, int pageSize, Duration timeLimit) {
+        return Steps.now(list(Steps.Sender.of(client), within, pageSize, timeLimit));
     }
 
     /**
@@ -65,18 +80,35 @@ public final class Certificates {
      * @return the certificates
      */
     public static CompletableFuture<CertificateInventory> listAsync(AsyncPool pool, Duration within, int pageSize) {
-        return list(Steps.Sender.of(pool), within, pageSize);
+        return listAsync(pool, within, pageSize, null);
     }
 
-    private static CompletableFuture<CertificateInventory> list(Steps.Sender sender, Duration within, int pageSize) {
+    /**
+     * {@link #list(Client, Duration, int, Duration)} over the connections of {@code pool}: no thread waits. From
+     * 1.6.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @param within how soon is soon
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it takes
+     * @return the certificates
+     */
+    public static CompletableFuture<CertificateInventory> listAsync(AsyncPool pool, Duration within, int pageSize,
+            Duration timeLimit) {
+        return list(Steps.Sender.of(pool), within, pageSize, timeLimit);
+    }
+
+    private static CompletableFuture<CertificateInventory> list(Steps.Sender sender, Duration within, int pageSize,
+            Duration timeLimit) {
         if (within.isNegative()) {
             throw new IllegalArgumentException("within is negative: " + within);
         }
         int size = (int) Native.count(pageSize, "pageSize");
-        return Steps.start(sender, false, (arena, out) ->
+        return Steps.start(sender, false, (arena, out) -> {
+            MemorySegment options = Native.listing(arena, size, timeLimit);
             Native.check(arena, error -> (int) Native.CERTIFICATES_START.invokeExact(
-                within.toSeconds(), size, sender.version(), out, error)))
-            .then(done -> CertificateInventory.of(done.jsonText()));
+                within.toSeconds(), options, sender.version(), out, error));
+        }).then(done -> CertificateInventory.of(done.jsonText()));
     }
 
     /**

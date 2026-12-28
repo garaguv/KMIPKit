@@ -27,7 +27,7 @@ use openssl::pkey::{PKey, Public};
 use openssl::rsa::Rsa;
 use openssl::x509::{X509, X509NameEntryRef, X509NameRef, X509Req};
 
-use crate::inventory::{keep, locate};
+use crate::inventory::{Within, keep, locate};
 use crate::migration::{Half, Ready, add_name, is_aside, link, links, names_of};
 use crate::names::one_line;
 use crate::rotation::{
@@ -185,8 +185,9 @@ pub struct Renewed {
 /// and a *Get Attributes* and a *Get* for each one. The dates are read from the
 /// certificate itself, since no attribute of KMIP has them.
 ///
-/// It fails only if a *Locate* does. A certificate that cannot be read is
-/// listed with the [error](InventoryCertificate::error), and
+/// It fails only if they cannot be listed: a *Locate* fails, or they do not end
+/// in the [time limit](InventoryOptions::time_limit). A certificate that cannot
+/// be read is listed with the [error](InventoryCertificate::error), and
 /// [`expiring`](InventoryCertificate::expiring) is `None`: a program that
 /// warns has to warn of those too.
 ///
@@ -659,12 +660,14 @@ pub(crate) async fn certificates_of(
     within: Duration,
     options: InventoryOptions,
 ) -> Result<CertificateInventory, Failed> {
-    let (found, complete) = locate(client, &[ObjectType::Certificate], options).await?;
+    let time = Within::of(options);
+    let (found, complete) = locate(client, &[ObjectType::Certificate], options, &time).await?;
     let mut certificates = Vec::new();
     let mut kept = 0;
     // As the inventory of keys: no waiting for the same failure each time.
     let mut lost: Option<String> = None;
     for (_, id) in found {
+        lost = lost.or_else(|| time.over());
         let read = match &lost {
             Some(why) => Err(why.clone()),
             None => Read::of(client, &id, within).await.map_err(|error| {

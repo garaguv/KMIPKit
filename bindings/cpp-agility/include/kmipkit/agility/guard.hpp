@@ -245,12 +245,15 @@ public:
     /// The keys `client` sees, and of each, which policies it was made under, whether the rules
     /// would allow it today and whether it is due to rotate. It only reads: a *Locate* for each
     /// `page_size` keys (0: 500), then a request for each key. It fails only if the keys cannot be
-    /// listed.
-    [[nodiscard]] Inventory inventory(Client& client, std::uint32_t page_size = 0) const;
+    /// listed. `time_limit` is as in the `inventory` without policies (from 1.6.0 on).
+    [[nodiscard]] Inventory inventory(
+        Client& client, std::uint32_t page_size = 0,
+        std::chrono::milliseconds time_limit = {}) const;
 
     /// `inventory` over `pool`.
     [[nodiscard]] std::future<Inventory> inventory_async(
-        AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {}) const;
+        AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {},
+        std::chrono::milliseconds time_limit = {}) const;
 
     /// Replaces the *Active* key named `name` with a new one, made as the recipe says now, if it
     /// is not what the recipe says (its algorithm, length or usage mask, of either key of a pair);

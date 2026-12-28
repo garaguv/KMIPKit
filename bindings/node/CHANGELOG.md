@@ -22,6 +22,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `ListenerOptions.maxHandshakes` and `maxHandshakesPerAddress`: how many servers may be between
   connecting to a listener and the end of their TLS handshake at once, 64 in all and 16 from one
   address unless told otherwise. Who connects past it is closed, and the listener goes on.
+- The addon has what `kmipkit-agility` 1.6.0 calls in `kmipkit_agility_c` 1.6.0 to give an inventory
+  a time limit.
 
 ### Changed
 

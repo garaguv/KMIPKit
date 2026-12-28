@@ -580,7 +580,7 @@ public enum MadeUnder
     /// <summary>It has no mark.</summary>
     Unmarked,
 
-    /// <summary>Not looked at, in an inventory without policies (<see cref="Inventory.Read"/>). From 1.4.0 on.</summary>
+    /// <summary>Not looked at, in an inventory without policies (<see cref="Inventory.Read(Client, int)"/>). From 1.4.0 on.</summary>
     NotAsked,
 }
 
@@ -596,7 +596,7 @@ public enum RulesAnswer
     /// <summary>A rule refuses it.</summary>
     Refused,
 
-    /// <summary>They were not asked, in an inventory without policies (<see cref="Inventory.Read"/>). From 1.4.0 on.</summary>
+    /// <summary>They were not asked, in an inventory without policies (<see cref="Inventory.Read(Client, int)"/>). From 1.4.0 on.</summary>
     NotAsked,
 }
 
@@ -641,7 +641,7 @@ public sealed record MarkedPolicy(string Name, string Version, ulong Serial);
 
 /// <summary>
 /// A key of an <see cref="Inventory"/>. Its texts come from the server: escape their control characters before a terminal
-/// sees them. In an inventory without policies (<see cref="Inventory.Read"/>) nothing is said of them:
+/// sees them. In an inventory without policies (<see cref="Inventory.Read(Client, int)"/>) nothing is said of them:
 /// <c>MadeUnder</c> and <c>Today.Answer</c> are <c>NotAsked</c>, <c>Policies</c> is empty, and <c>Recipe</c> and
 /// <c>Due</c> are null.
 /// </summary>
@@ -745,7 +745,7 @@ public sealed record InventoryKey(
 }
 
 /// <summary>
-/// The keys a client sees (<see cref="Guard.Inventory"/>, or <see cref="Read"/> without policies).
+/// The keys a client sees (<see cref="Guard.Inventory(Client, int)"/>, or <see cref="Read(Client, int)"/> without policies).
 /// </summary>
 /// <param name="Keys">The keys.</param>
 /// <param name="Complete">False if the server did not give every key it says it has.</param>
@@ -758,27 +758,30 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// listed: one that cannot be read has its <see cref="InventoryKey.Error"/>. From 1.4.0 on.
     /// </summary>
     public static Inventory Read(Client client, int pageSize = 0) =>
-        Steps.Now(ReadWith(Steps.Sender.Of(client), pageSize));
+        Read(client, pageSize, TimeSpan.Zero);
+
+    /// <summary>
+    /// <see cref="Read(Client, int)"/> with a time limit of its own: <paramref name="timeLimit"/> is how long it may take in
+    /// all; zero is an hour, and a negative one is for as long as it takes. If the server has not ended its list by then, it
+    /// fails; if it has, those left have their <see cref="InventoryKey.Error"/>. From 1.6.0 on.
+    /// </summary>
+    public static Inventory Read(Client client, int pageSize, TimeSpan timeLimit) =>
+        Steps.Now(Steps.ReadInventory(null, Steps.Sender.Of(client), pageSize, timeLimit));
 
     /// <summary>
     /// <see cref="Read(Client, int)"/> over the connections of <paramref name="pool"/>, without blocking a thread.
     /// </summary>
     public static Task<Inventory> ReadAsync(
         AsyncPool pool, int pageSize = 0, CancellationToken cancellationToken = default) =>
-        ReadWith(Steps.Sender.Of(pool, cancellationToken), pageSize);
+        ReadAsync(pool, pageSize, TimeSpan.Zero, cancellationToken);
 
-    private static Task<Inventory> ReadWith(Steps.Sender sender, int pageSize)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
-        return Steps.Start(sender, makes: false, _ =>
-        {
-            AgilityException.Check(
-                AgilityNative.kmip_agility_inventory_start(
-                    (uint)pageSize, (uint)sender.Version, out nint steps, out nint error),
-                error);
-            return steps;
-        }).Then(done => Agility.Json.Read(done.Json!, Of));
-    }
+    /// <summary>
+    /// <see cref="Read(Client, int, TimeSpan)"/> over the connections of <paramref name="pool"/>, without blocking a
+    /// thread. From 1.6.0 on.
+    /// </summary>
+    public static Task<Inventory> ReadAsync(
+        AsyncPool pool, int pageSize, TimeSpan timeLimit, CancellationToken cancellationToken = default) =>
+        Steps.ReadInventory(null, Steps.Sender.Of(pool, cancellationToken), pageSize, timeLimit);
 
     internal static Inventory Of(JsonElement json) =>
         new(json.GetProperty("keys").All(InventoryKey.Of), json.GetProperty("complete").GetBoolean())
@@ -808,7 +811,7 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     public string Cbom() => Export(2);
 
     /// <summary>
-    /// <see cref="Cbom()"/> with the certificates of the same server, that <see cref="Certificates.List"/> gave
+    /// <see cref="Cbom()"/> with the certificates of the same server, that <see cref="Certificates.List(Client, TimeSpan, int)"/> gave
     /// (docs/agility.md, "The certificates in the CBOM"). No request is sent. From 1.4.0 on.
     /// </summary>
     public string Cbom(CertificateInventory certificates)
