@@ -385,23 +385,25 @@ pub unsafe extern "C" fn kmip_item_clone(item: *const kmip_item) -> *mut kmip_it
     guard_pointer(|| Some(Box::into_raw(Box::new(to_look_at(item).ok()??.clone()))))
 }
 
+/// About how many bytes `item` takes, with what is inside it.
+fn taken(item: &kmip_item) -> usize {
+    size_of::<kmip_item>()
+        + match &item.value {
+            Value::Structure(children) => children.iter().map(taken).sum(),
+            Value::ByteString(bytes) | Value::BigInteger(bytes) => bytes.len(),
+            Value::TextString(text)
+            | Value::Identifier(text)
+            | Value::Reference(text)
+            | Value::NameReference(text) => text.len(),
+            _ => 0,
+        }
+}
+
 /// About how many bytes of memory an item takes, with everything in it: for a
 /// program whose garbage collector sees only the pointer, to tell it. 0 if
 /// `item` is null, or nested deeper than 128 levels. From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_memory(item: *const kmip_item) -> usize {
-    fn taken(item: &kmip_item) -> usize {
-        size_of::<kmip_item>()
-            + match &item.value {
-                Value::Structure(children) => children.iter().map(taken).sum(),
-                Value::ByteString(bytes) | Value::BigInteger(bytes) => bytes.len(),
-                Value::TextString(text)
-                | Value::Identifier(text)
-                | Value::Reference(text)
-                | Value::NameReference(text) => text.len(),
-                _ => 0,
-            }
-    }
     guard_value(0, || to_look_at(item).ok().flatten().map_or(0, taken))
 }
 
