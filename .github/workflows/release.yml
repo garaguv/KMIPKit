@@ -290,7 +290,7 @@ jobs:
             # ASP.NET Core, with what each depends on.
             case "$package" in
               probe) needs=(rust) ;;
-              cli) needs=(rust rust-agility) ;;
+              cli) needs=(rust probe rust-agility) ;;
               java-spring-boot) needs=(java java-agility) ;;
               csharp-aspnetcore) needs=(csharp) ;;
               *-agility) needs=("${package%-agility}") ;;
