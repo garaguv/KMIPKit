@@ -28,7 +28,7 @@
 use super::describe::holds_secrets;
 use super::{
     Error, Naming, Syntax, check_name, parse_item_type, parse_tag, quoted_name, tag_hex, tag_label,
-    tag_name, value_from_text, value_text, why_not,
+    tag_name, tags_of_kmip, value_from_text, value_text, why_not,
 };
 use crate::spec::{Enumeration, ItemType, Tag};
 use crate::ttlv::{Limits, TagId, Ttlv, Value};
@@ -50,6 +50,7 @@ pub fn encode(item: &Ttlv) -> Result<String, Error> {
 
 /// Like [`encode`], writing the items of vendors as `names` says.
 pub fn encode_naming(item: &Ttlv, names: &Naming) -> Result<String, Error> {
+    tags_of_kmip(item)?;
     let mut out = String::new();
     write_item(&mut out, item, 1, Limits::default().max_depth, "", names)?;
     Ok(out)
@@ -166,7 +167,6 @@ fn write_item(
             format!("structures are nested deeper than {max_depth} levels"),
         ));
     }
-    TagId::new(item.tag.raw()).map_err(|none| Error::new(&path, none.to_string()))?;
     let indent = "  ".repeat(depth - 1);
     let element = tag_name(item.tag, names).unwrap_or(TTLV_ELEMENT);
     out.push_str(&indent);
