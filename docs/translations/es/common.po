@@ -5595,7 +5595,7 @@ msgstr "El sitio para informar de un problema es el gestor de incidencias del re
 
 #: docs/java/troubleshooting.md
 msgid "A trace of the exchange ([diagnostics](1)). A trace never shows key material, but it has identifiers, names and the server's messages: read it before posting it."
-msgstr "Una traza del intercambio ([diagnóstico](1)). Una traza no muestra nunca material de claves, pero tiene identificadores, nombres y los mensajes del servidor: léela antes de publicarla."
+msgstr "Una traza del intercambio ([diagnóstico](1)). Una traza no muestra nunca material de clave, pero tiene identificadores, nombres y los mensajes del servidor: léela antes de publicarla."
 
 #: docs/java/troubleshooting.md
 msgid "Security problems are not reported in the open: [SECURITY.md](1) says how."

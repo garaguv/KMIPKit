@@ -5415,7 +5415,7 @@ msgstr "Cada item va en su propia línea: un salto de línea, un tabulador u otr
 
 #: docs/diagnostics.md
 msgid "So a trace is safe to write to a log as far as key material goes. Names and identifiers are in it; if those are sensitive for you, filter the events."
-msgstr "Así que, en lo que toca al material de claves, una traza se puede escribir en un registro sin riesgo. Lleva nombres e identificadores; si son sensibles para ti, filtra los eventos."
+msgstr "Así que, en lo que toca al material de clave, una traza se puede escribir en un registro sin riesgo. Lleva nombres e identificadores; si son sensibles para ti, filtra los eventos."
 
 #: docs/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte (in Rust `raw_ttlv`, `raw_json` or `raw_xml`, whichever the connection uses). This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
@@ -13023,7 +13023,7 @@ msgstr "Pasó, y está en `--expect-fail`."
 
 #: docs/oasis-player.md
 msgid "A value is written as the library writes a tree: its type, then the value, with the names of KMIP. A report may hold what the server sent, key material too: the cases use test keys only."
-msgstr "Un valor se escribe como escribe la biblioteca un árbol: su tipo y después el valor, con los nombres de KMIP. Un informe puede contener lo que envió el servidor, también material de claves: los casos solo usan claves de prueba."
+msgstr "Un valor se escribe como escribe la biblioteca un árbol: su tipo y después el valor, con los nombres de KMIP. Un informe puede contener lo que envió el servidor, también material de clave: los casos solo usan claves de prueba."
 
 #: docs/oasis-player.md
 msgid "The status of the program:"
@@ -13623,7 +13623,7 @@ msgstr "**Las cadenas que no son secretos por su tipo** pero podrían serlo por 
 
 #: docs/secrets.md
 msgid "**What a transport of the program's own is handed** (`Client::over`, a binding's `Transport` or `AsyncTransport`): the request message, key material included. The library erases its own buffer; the copy a binding makes in its language is erased by Java and C# (the `byte[]`) and Go (the `[]byte`) when `exchange` returns, throws or panics (in Java's `AsyncTransport` and C#'s `IAsyncTransport`, when its stage or task ends or the transport is closed), and cannot be by Python, whose `bytes` are immutable. Node.js does not erase the `Buffer` it gives to `exchange`: the transport can, with `request.fill(0)`, when it is done. C++ makes none: its transports read the library's own buffer, during `exchange` only. What the transport keeps, and the response it builds, are the program's."
-msgstr "**Lo que recibe un transporte propio del programa** (`Client::over`, el `Transport` o el `AsyncTransport` de un binding): el mensaje de petición, con el material de claves. La biblioteca borra su propio búfer; la copia que hace un binding en su lenguaje la borran Java y C# (el `byte[]`) y Go (el `[]byte`) cuando `exchange` vuelve, lanza una excepción o entra en panic (en el `AsyncTransport` de Java y el `IAsyncTransport` de C#, cuando termina su stage o su tarea o se cierra el transporte), y no puede borrarla Python, cuyos `bytes` son inmutables. Node.js no borra el `Buffer` que da a `exchange`: puede hacerlo el transporte, con `request.fill(0)`, cuando acaba. C++ no hace ninguna: sus transportes leen el búfer de la propia biblioteca, solo durante `exchange`. Lo que guarda el transporte, y la respuesta que monta, son del programa."
+msgstr "**Lo que recibe un transporte propio del programa** (`Client::over`, el `Transport` o el `AsyncTransport` de un binding): el mensaje de petición, con el material de clave. La biblioteca borra su propio búfer; la copia que hace un binding en su lenguaje la borran Java y C# (el `byte[]`) y Go (el `[]byte`) cuando `exchange` vuelve, lanza una excepción o entra en panic (en el `AsyncTransport` de Java y el `IAsyncTransport` de C#, cuando termina su stage o su tarea o se cierra el transporte), y no puede borrarla Python, cuyos `bytes` son inmutables. Node.js no borra el `Buffer` que da a `exchange`: puede hacerlo el transporte, con `request.fill(0)`, cuando acaba. C++ no hace ninguna: sus transportes leen el búfer de la propia biblioteca, solo durante `exchange`. Lo que guarda el transporte, y la respuesta que monta, son del programa."
 
 #: docs/secrets.md
 msgid "**The stack and registers**, and anything the operating system copied (swap, hibernation). Lock memory or disable swap and core dumps at the deployment level if the threat model needs it."
@@ -14575,7 +14575,7 @@ msgstr "cualquier cosa que un servidor KMIP, o cualquiera en la red, pueda envia
 
 #: SECURITY.md
 msgid "a secret (key material, a password, plaintext) shown in a trace, a preview, a line of the library's logs, an error message or `Debug` output, or left in memory where [docs/secrets.md](1) says it is erased;"
-msgstr "un secreto (material de claves, una contraseña, un texto en claro) que aparece en una traza, una vista previa, una línea de los logs de la biblioteca, un mensaje de error o la salida de `Debug`, o que se queda en la memoria donde [docs/secrets.md](1) dice que se borra;"
+msgstr "un secreto (material de clave, una contraseña, un texto en claro) que aparece en una traza, una vista previa, una línea de los logs de la biblioteca, un mensaje de error o la salida de `Debug`, o que se queda en la memoria donde [docs/secrets.md](1) dice que se borra;"
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"

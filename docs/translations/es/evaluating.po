@@ -127,7 +127,7 @@ msgstr "**Divulgación.** Informe privado a través de GitHub; una sola persona 
 
 #: docs/evaluating/README.md
 msgid "**Attack surface.** What a peer can make it parse: TTLV, JSON, XML, HTTP/1.1 and KMIP messages; TLS itself is OpenSSL's. With the feature `profile-files`, also the files of profiles and of vendors a program loads. All of it bounded in size, depth and time ([what is read](1))."
-msgstr "**Superficie de ataque.** Lo que el otro extremo puede hacerle interpretar: TTLV, JSON, XML, HTTP/1.1 y mensajes KMIP; el propio TLS es de OpenSSL. Con la característica `profile-files`, también los ficheros de perfiles y de fabricantes que carga un programa. Todo ello con límites de tamaño, profundidad y tiempo ([qué se lee](1))."
+msgstr "**Superficie de ataque.** Lo que el otro extremo puede hacerle interpretar: TTLV, JSON, XML, HTTP/1.1 y mensajes KMIP; el propio TLS es de OpenSSL. Con la feature `profile-files`, también los ficheros de perfiles y de fabricantes que carga un programa. Todo ello con límites de tamaño, profundidad y tiempo ([qué se lee](1))."
 
 #: docs/evaluating/README.md
 msgid "**Fuzzing.** Eleven fuzzers over all of that, on every change and every night ([`fuzz.yml`](1), [how](2)); the files of crypto-agility, a package apart, are not fuzzed."
@@ -927,7 +927,7 @@ msgstr "Las pruebas y el ejemplo de un [servidor TLS cuya clave está en el KMS]
 
 #: docs/evaluating/licensing.md
 msgid "Built from source, KMIPKit links to the OpenSSL of the system it is built on; it does not contain or redistribute OpenSSL. The exception is the feature `vendored-openssl`, which builds OpenSSL in. These files of a release are made so, and contain OpenSSL ([which and why](1)): the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels; the jars, the NuGet packages and the npm packages; the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes. That OpenSSL comes from the crate `openssl-src` (`MIT/Apache-2.0`), which carries its source; the version is in `Cargo.lock`, and the `README.txt` of each macOS and Windows archive of the C libraries names it. OpenSSL 3.0 and later are themselves under Apache-2.0. If you distribute OpenSSL with your product, inside one of those files or beside it, its licence is yours to comply with, as for any program that uses TLS."
-msgstr "Compilada desde las fuentes, KMIPKit enlaza con el OpenSSL del sistema en el que se compila; no contiene ni redistribuye OpenSSL. La excepción es la característica `vendored-openssl`, que mete OpenSSL dentro. Estos ficheros de una versión se hacen así, y contienen OpenSSL ([cuáles y por qué](1)): los archivos para macOS y Windows de las bibliotecas de C, de la sonda y de la línea de comandos; las wheels de Python; los jars, los paquetes NuGet y los de npm; el proveedor de Terraform, el módulo PKCS#11 (pero no sus archivos `-system-openssl`, desde la 1.5.0) y la imagen para Kubernetes. Ese OpenSSL viene del crate `openssl-src` (`MIT/Apache-2.0`), que lleva sus fuentes; la versión está en `Cargo.lock`, y la nombra el `README.txt` de cada archivo para macOS y Windows de las bibliotecas de C. OpenSSL 3.0 y posteriores están también con Apache-2.0. Si distribuyes OpenSSL con tu producto, dentro de uno de esos ficheros o a su lado, cumplir su licencia te toca a ti, como en cualquier programa que usa TLS."
+msgstr "Compilada desde las fuentes, KMIPKit enlaza con el OpenSSL del sistema en el que se compila; no contiene ni redistribuye OpenSSL. La excepción es la feature `vendored-openssl`, que mete OpenSSL dentro. Estos ficheros de una versión se hacen así, y contienen OpenSSL ([cuáles y por qué](1)): los archivos para macOS y Windows de las bibliotecas de C, de la sonda y de la línea de comandos; las wheels de Python; los jars, los paquetes NuGet y los de npm; el proveedor de Terraform, el módulo PKCS#11 (pero no sus archivos `-system-openssl`, desde la 1.5.0) y la imagen para Kubernetes. Ese OpenSSL viene del crate `openssl-src` (`MIT/Apache-2.0`), que lleva sus fuentes; la versión está en `Cargo.lock`, y la nombra el `README.txt` de cada archivo para macOS y Windows de las bibliotecas de C. OpenSSL 3.0 y posteriores están también con Apache-2.0. Si distribuyes OpenSSL con tu producto, dentro de uno de esos ficheros o a su lado, cumplir su licencia te toca a ti, como en cualquier programa que usa TLS."
 
 #: docs/evaluating/licensing.md
 msgid "The bindings"
@@ -987,7 +987,7 @@ msgstr "Un producto de Cosmian; véase [`vendors/README.md`](1) para la regla de
 
 #: docs/evaluating/licensing.md
 msgid "What the documentation of two servers says they support, rewritten as data: Cosmian's public documentation, and Utimaco's *ESKM User Guide* (Document No. 2021-0046)."
-msgstr "Lo que dice la documentación de dos servidores que admiten, reescrito como datos: la documentación pública de Cosmian, y el *ESKM User Guide* de Utimaco (Document No. 2021-0046)."
+msgstr "Lo que admiten dos servidores según su documentación, reescrito como datos: la documentación pública de Cosmian, y el *ESKM User Guide* de Utimaco (Document No. 2021-0046)."
 
 #: docs/evaluating/licensing.md
 msgid "A description of each document, with its source."
@@ -1055,7 +1055,7 @@ msgstr "**Otros paquetes también calculan**, igualmente con OpenSSL: la [cripto
 
 #: docs/evaluating/licensing.md
 msgid "**Key material passes through it.** A program can ask the server for a key (*Get*, *Export*) or send it one (*Register*, *Import*). The library then holds that key in memory for as long as the program keeps it ([secrets.md](1))."
-msgstr "**Por ella pasa material de claves.** Un programa puede pedir una clave al servidor (*Get*, *Export*) o enviarle una (*Register*, *Import*). La biblioteca tiene entonces esa clave en memoria mientras el programa la conserve ([secrets.md](1))."
+msgstr "**Por ella pasa material de clave.** Un programa puede pedir una clave al servidor (*Get*, *Export*) o enviarle una (*Register*, *Import*). La biblioteca tiene entonces esa clave en memoria mientras el programa la conserve ([secrets.md](1))."
 
 #: docs/evaluating/licensing.md
 msgid "**Some prebuilt files carry OpenSSL** ([the list](1)); a build from source, and the Linux archives of the C libraries, the probe and the command line, link the system's."
@@ -1211,7 +1211,7 @@ msgstr "**Quién revisa qué** está en [`.github/CODEOWNERS`](1): hoy una sola 
 
 #: docs/evaluating/governance.md
 msgid "**Contributors sign off** every commit (the [Developer Certificate of Origin](1), checked by CI); there is no contributor licence agreement. Everyone who takes part follows the [code of conduct](2) (the Contributor Covenant 2.1), reported privately through the repository's private reporting."
-msgstr "**Quien contribuye firma** cada commit (el [Developer Certificate of Origin](1), que comprueba la CI); no hay ningún acuerdo de licencia de quien contribuye. Todas las personas que participan siguen el [código de conducta](2) (el Contributor Covenant 2.1), y se informa en privado con el informe privado del repositorio."
+msgstr "**Quien contribuye firma** cada commit (el [Developer Certificate of Origin](1), que comprueba la CI); no hay ningún acuerdo de licencia de quien contribuye. Todas las personas que participan siguen el [código de conducta](2) (el Contributor Covenant 2.1), cuyos incumplimientos se notifican en privado, con los informes privados del repositorio."
 
 #: docs/evaluating/governance.md
 msgid "**The checks are many**, and they are the same for everyone: formatting, Clippy with warnings as errors, the tests on three systems, generated code compared with its sources, the dependency policy, the fuzzers, static analysis ([testing.md](1), [security](2))."
@@ -1323,7 +1323,7 @@ msgstr "No cambia nunca, ni se reutiliza; un tipo nuevo recibe el número siguie
 
 #: docs/evaluating/governance.md
 msgid "[Decision 0018](1); a test holds the list."
-msgstr "[Decisión 0018](1); una prueba tiene la lista."
+msgstr "[Decisión 0018](1); una prueba garantiza la lista."
 
 #: docs/evaluating/governance.md
 msgid "The names of KMIP's things"
@@ -1423,7 +1423,7 @@ msgstr "**Red.** Abre conexiones con el host y el puerto que le da el programa, 
 
 #: docs/evaluating/governance.md
 msgid "**Files.** It reads and writes only files the program names: it reads the certificate, key and PKCS#12 files, and the [profiles](1) it is told to load (OpenSSL reads the system's authorities, if it is given no others); it reads and writes the files that [envelope encryption](2) seals, opens or rewraps (each result is written first in a temporary file beside it), and the journal of a [move of keys between servers](3). It also writes the file `KMIPKIT_LOG_FILE` names for its logs, if they are turned on, and, when a program runs [the probe](4), its ledger where the program says (its command writes the profile and the report too, in `--out`)."
-msgstr "**Ficheros.** Lee y escribe solo los ficheros que nombra el programa: lee los ficheros de certificados, de claves y PKCS#12, y los [perfiles](1) que se le dice que cargue (OpenSSL lee las autoridades del sistema, si no se le dan otras); lee y escribe los ficheros que sella, abre o vuelve a envolver el [cifrado de sobre](2) (cada resultado se escribe antes en un fichero temporal a su lado), y el diario de un [traslado de claves entre servidores](3). También escribe el fichero que nombra `KMIPKIT_LOG_FILE` para sus logs, si están activados, y, cuando un programa ejecuta [la sonda](4), su libro de registro donde diga el programa (su comando escribe también el perfil y el informe, en `--out`)."
+msgstr "**Ficheros.** Lee y escribe solo los ficheros que nombra el programa: lee los ficheros de certificados, de claves y PKCS#12, y los [perfiles](1) que se le dice que cargue (OpenSSL lee las autoridades del sistema, si no se le dan otras); lee y escribe los ficheros que sella, abre o vuelve a envolver el [cifrado de sobre](2) (cada resultado se escribe antes en un fichero temporal a su lado), y el diario de un [traslado de claves entre servidores](3). También escribe el fichero que nombra `KMIPKIT_LOG_FILE` para sus logs, si están activados, y, cuando un programa ejecuta [la sonda](4), su registro de lo creado donde diga el programa (su comando escribe también el perfil y el informe, en `--out`)."
 
 #: docs/evaluating/governance.md
 msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
@@ -1431,7 +1431,7 @@ msgstr "**Entorno.** La biblioteca de Rust no lee por su cuenta ninguna variable
 
 #: docs/evaluating/governance.md
 msgid "**Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`, they go to the program's logger, the standard error or a file, never over the network, and carry no key, password or data ([diagnostics](1)). What it gives a program to log hides key material ([security](2))."
-msgstr "**Logs.** Desactivados por defecto; los activa el programa o `KMIPKIT_LOG`, y van al logger del programa, a la salida de errores o a un fichero, nunca por la red, y no llevan ninguna clave, contraseña ni dato ([diagnóstico](1)). Lo que da a un programa para que lo registre oculta el material de claves ([seguridad](2))."
+msgstr "**Logs.** Desactivados por defecto; los activa el programa o `KMIPKIT_LOG`, y van al logger del programa, a la salida de errores o a un fichero, nunca por la red, y no llevan ninguna clave, contraseña ni dato ([diagnóstico](1)). Lo que da a un programa para que lo registre oculta el material de clave ([seguridad](2))."
 
 #: docs/evaluating/governance.md
 msgid "These can be checked in the source: all network access of the Rust library is in `crates/kmipkit/src/transport/`, and so is the reading of certificates and keys; the other files are in `profiles/loaded.rs`, `envelope.rs` and `transfer.rs` of `crates/kmipkit/src/`. The C library adds the file of the logs (`crates/kmipkit-probe/src/logs/`, which it shares) and the files of the probe (`crates/kmipkit-probe/src/`)."
@@ -1695,7 +1695,7 @@ msgstr "**TTLV sobre TLS es lo más rápido. Usa JSON o XML cuando los necesite 
 
 #: docs/performance.md
 msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
-msgstr "Un [perfil](1) no cuesta nada que se pueda distinguir del ruido: con el perfil de Cosmian KMS 5.30.0 un *Get* tarda lo mismo contra el servidor instantáneo, sobre todos los transportes, y contra Cosmian KMS con un 5% de diferencia, a favor o en contra."
+msgstr "Un [perfil](1) no cuesta nada que se pueda distinguir del ruido: con el perfil de Cosmian KMS 5.30.0 un *Get* tarda lo mismo contra el servidor instantáneo, sobre todos los transportes, y contra Cosmian KMS con un 5% de diferencia como mucho, a favor o en contra."
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
@@ -1983,7 +1983,7 @@ msgstr "1 *Decrypt* por cada clave de datos"
 
 #: docs/performance.md
 msgid "This was measured apart from the rest, on 2026-12-22, on a laptop (Intel Core i7-12700H, WSL 2) against the server of `kmipkit-bench` in the same process: three seconds each, the median time and the values per second of the first of two runs that agreed within 6%. No network and no key manager are in it, so it is the smallest gain there is: what is kept is the 12 µs of the encryption here, and what is saved is a whole call, which to a real KMS takes longer. To measure yours: `kmipkit-bench run --host ... --only Envelope`."
-msgstr "Esto se midió aparte del resto, el 2026-12-22, en un portátil (Intel Core i7-12700H, WSL 2) contra el servidor de `kmipkit-bench` en el mismo proceso: tres segundos cada uno, el tiempo mediano y los valores por segundo de la primera de dos ejecuciones que coincidieron con un 6% de diferencia. No hay en ello ni red ni gestor de claves, así que es la menor ganancia que hay: lo que queda son los 12 µs del cifrado de aquí, y lo que se ahorra es una llamada entera, que a un KMS de verdad tarda más. Para medir la tuya: `kmipkit-bench run --host ... --only Envelope`."
+msgstr "Esto se midió aparte del resto, el 2026-12-22, en un portátil (Intel Core i7-12700H, WSL 2) contra el servidor de `kmipkit-bench` en el mismo proceso: tres segundos cada uno, el tiempo mediano y los valores por segundo de la primera de dos ejecuciones que coincidieron con un 6% de diferencia como mucho. No hay en ello ni red ni gestor de claves, así que es la menor ganancia que hay: lo que queda son los 12 µs del cifrado de aquí, y lo que se ahorra es una llamada entera, que a un KMS de verdad tarda más. Para medir la tuya: `kmipkit-bench run --host ... --only Envelope`."
 
 #: docs/performance.md
 msgid "Keep connections open, and share them with a pool between threads or tasks: as many connections as the server can serve at once, not more."
@@ -4831,7 +4831,7 @@ msgstr "`serde_json`, hacia `codec::json`"
 
 #: docs/evaluating/security.md
 msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
-msgstr "La profundidad se comprueba antes de interpretar el texto, y no se hace ningún árbol del JSON: cada elemento se lee directamente en su sitio del mensaje. Lo que no permiten los perfiles de KMIP (miembros desconocidos, números con decimales) es un error."
+msgstr "La profundidad se comprueba antes de interpretar el texto, y no se hace ningún árbol del JSON: cada item se lee directamente en su sitio del mensaje. Lo que no permiten los perfiles de KMIP (miembros desconocidos, números con decimales) es un error."
 
 #: docs/evaluating/security.md
 msgid "XML"
@@ -4863,11 +4863,11 @@ msgstr "Mensajes, contenidos, atributos y objetos de KMIP"
 
 #: docs/evaluating/security.md
 msgid "Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted."
-msgstr "Cada campo se comprueba con la versión del mensaje; un campo que no se entiende es un error, no se salta. Los valores de enumeración desconocidos y los elementos de los fabricantes se conservan como están, sin interpretarlos."
+msgstr "Cada campo se comprueba con la versión del mensaje; un campo que no se entiende es un error, no se salta. Los valores de enumeración desconocidos y los items de los fabricantes se conservan como están, sin interpretarlos."
 
 #: docs/evaluating/security.md
 msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. A profile never sets TLS, credentials or where the server is ([format](1))."
-msgstr "Un fichero de perfil de servidor no se lee de la red, pero un programa puede cargar uno que le han dado (`profiles::load_file`, característica `profile-files`, desactivada por defecto), y también el fichero de un fabricante (`vendors::load_file`): `saphyr-parser` lee su YAML como eventos, y `profiles/format.rs` rechaza las anclas, los alias, las etiquetas, las claves repetidas, más de cuatro niveles (cinco en un fabricante), las listas de más de 256 elementos, los ficheros de más de 64 KiB y todas las claves y los valores que no tiene el formato, con la línea y la clave. Un perfil no pone nunca TLS, credenciales ni dónde está el servidor ([formato](1))."
+msgstr "Un fichero de perfil de servidor no se lee de la red, pero un programa puede cargar uno que le han dado (`profiles::load_file`, feature `profile-files`, desactivada por defecto), y también el fichero de un fabricante (`vendors::load_file`): `saphyr-parser` lee su YAML como eventos, y `profiles/format.rs` rechaza las anclas, los alias, las etiquetas, las claves repetidas, más de cuatro niveles (cinco en un fabricante), las listas de más de 256 elementos, los ficheros de más de 64 KiB y todas las claves y los valores que no tiene el formato, con la línea y la clave. Un perfil no pone nunca TLS, credenciales ni dónde está el servidor ([formato](1))."
 
 #: docs/evaluating/security.md
 msgid "Two parsers are dependencies (`serde_json`, `roxmltree`), and a third with `profile-files` (`saphyr-parser`); the rest is in `crates/kmipkit/src`. A program that only uses TTLV over TLS never reaches the JSON, XML or HTTP code."
@@ -4887,7 +4887,7 @@ msgstr "Fuzzer"
 
 #: docs/evaluating/security.md
 msgid "What it feeds"
-msgstr "Qué le da de comer"
+msgstr "Qué datos introduce"
 
 #: docs/evaluating/security.md
 msgid "Any bytes or text to each decoder; what is read is written and read again."
@@ -4915,7 +4915,7 @@ msgstr "HTTP como lo leen el transporte y el listener; dónde termina un mensaje
 
 #: docs/evaluating/security.md
 msgid "Any text as a server profile file and as the file of a vendor (feature `profile-files`)."
-msgstr "Cualquier texto como fichero de perfil de servidor y como fichero de un fabricante (característica `profile-files`)."
+msgstr "Cualquier texto como fichero de perfil de servidor y como fichero de un fabricante (feature `profile-files`)."
 
 #: docs/evaluating/security.md
 msgid "Any bytes as sealed data of [envelope encryption](1)."
@@ -4971,7 +4971,7 @@ msgstr "**Alguien que obtiene las claves de un mensaje**"
 
 #: docs/evaluating/security.md
 msgid "Each message derives its payload key from a fresh 32-byte salt; with no reuse, its data key opens only it."
-msgstr "Cada mensaje deriva su clave de contenido de una sal nueva de 32 bytes; sin reutilización, su clave de datos solo abre ese mensaje."
+msgstr "Cada mensaje deriva la clave de sus datos cifrados de una sal nueva de 32 bytes; sin reutilización, su clave de datos solo abre ese mensaje."
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key`, one leaked data key opens every message it sealed; with `cache_data_keys`, opened data keys stay in memory until they expire. Both off by default, both bounded by a count and a time, and the first by bytes too ([the limits](1))."
@@ -5091,7 +5091,7 @@ msgstr "Se prueba desde C, como C: `crates/kmipkit-ffi/tests/c/abi.c` se compila
 
 #: docs/evaluating/security.md
 msgid "**The PKCS#11 module** (`crates/kmipkit-pkcs11`, from 1.3.0 on) is the third crate that allows it: PKCS#11 is an interface of C too. The pointers of a program are followed in one file, `src/memory.rs`, which checks each for null and each length before, and what comes out are values of Rust; the functions of C and the pointer to the module of the process are the other two places. No panic crosses either. The program is trusted no more than its pointers have to be: `tests/hostile.rs` gives the module null pointers, lengths that lie, handles of nothing and calls out of order, and ends it while other threads use it ([its safety](1)). From 1.4.0 on it is also a provider of OpenSSL, whose interface is in one file more, `src/provider/mod.rs`. What reads the file with the address of the key (`file.rs`) and what signs (`key.rs`) have no `unsafe`. The tests that fill the memory of OpenSSL were run under [Miri](2) on 2026-12-25, by hand and not in the CI, and `tests/provider.rs` makes handshakes in the OpenSSL of real programs."
-msgstr "**El módulo PKCS#11** (`crates/kmipkit-pkcs11`, desde la 1.3.0) es el tercer crate que lo permite: PKCS#11 también es una interfaz de C. Los punteros de un programa se siguen en un solo fichero, `src/memory.rs`, que comprueba antes que ninguno sea nulo y cada longitud, y lo que sale son valores de Rust; las funciones de C y el puntero al módulo del proceso son los otros dos sitios. Tampoco cruza ningún panic. En el programa no se confía más de lo que obligan sus punteros: `tests/hostile.rs` da al módulo punteros nulos, longitudes que mienten, handles de nada y llamadas fuera de orden, y lo termina mientras lo usan otros hilos ([su seguridad](1)). Desde la 1.4.0 es también un proveedor de OpenSSL, cuya interfaz está en un fichero más, `src/provider/mod.rs`. Lo que lee el fichero con la dirección de la clave (`file.rs`) y lo que firma (`key.rs`) no tienen `unsafe`. Las pruebas que rellenan la memoria de OpenSSL se ejecutaron con [Miri](2) el 2026-12-25, a mano y no en la CI, y `tests/provider.rs` hace negociaciones en el OpenSSL de programas reales."
+msgstr "**El módulo PKCS#11** (`crates/kmipkit-pkcs11`, desde la 1.3.0) es el tercer crate que lo permite: PKCS#11 también es una interfaz de C. Los punteros de un programa se siguen en un solo fichero, `src/memory.rs`, que comprueba antes cada longitud y que ningún puntero sea nulo, y lo que sale son valores de Rust; las funciones de C y el puntero al módulo del proceso son los otros dos sitios. Tampoco cruza ningún panic. En el programa no se confía más de lo que obligan sus punteros: `tests/hostile.rs` da al módulo punteros nulos, longitudes que mienten, handles de nada y llamadas fuera de orden, y lo termina mientras lo usan otros hilos ([su seguridad](1)). Desde la 1.4.0 es también un proveedor de OpenSSL, cuya interfaz está en un fichero más, `src/provider/mod.rs`. Lo que lee el fichero con la dirección de la clave (`file.rs`) y lo que firma (`key.rs`) no tienen `unsafe`. Las pruebas que rellenan la memoria de OpenSSL se ejecutaron con [Miri](2) el 2026-12-25, a mano y no en la CI, y `tests/provider.rs` hace negociaciones en el OpenSSL de programas reales."
 
 #: docs/evaluating/security.md
 msgid "**The bindings** reach that ABI with what each language has for it: the Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#, the header itself in C++, `ctypes` in Python, cgo in Go, Node-API in Node.js. Java, C# and Python have no native glue code of their own to audit; Go has the C of `bindings/go/shim.c`, Node.js that of `bindings/node/native`, and the whole C++ binding is native code, compiled into the program (`bindings/cpp/src` and its headers). Values are copied out of native memory, which lives inside one call; only connections are handles ([decision 0020](1)). A mistake in a binding's hand-written runtime can still crash the process, as with any foreign call; each binding's tests run on Linux, macOS and Windows."
@@ -5271,7 +5271,7 @@ msgstr "Un historial largo de versiones: todas las que hay hasta ahora son de di
 
 #: docs/evaluating/security.md
 msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module that can be validated. With OpenSSL's FIPS provider the Rust, C and PKCS#11 crates are tested, on Linux; sealing an envelope with suite 1, the default, is not an approved service ([FIPS 140](1)). The OpenSSL [built into files of a release](2) brings no FIPS provider."
-msgstr "La validación FIPS 140. La criptografía es de OpenSSL, y también el módulo que se puede validar. Con el proveedor FIPS de OpenSSL se prueban los crates de Rust, de C y de PKCS#11, en Linux; sellar un sobre con la suite 1, la de por defecto, no es un servicio aprobado ([FIPS 140](1)). El OpenSSL que va [dentro de ficheros de una versión](2) no trae ningún proveedor FIPS."
+msgstr "La validación FIPS 140. La criptografía es de OpenSSL, y también el módulo que se puede validar. Con el proveedor FIPS de OpenSSL se prueban los crates de Rust, de C y de PKCS#11, en Linux; sellar un sobre con la suite 1, la que se usa por defecto, no es un servicio aprobado ([FIPS 140](1)). El OpenSSL que va [dentro de ficheros de una versión](2) no trae ningún proveedor FIPS."
 
 #: docs/evaluating/security.md
 msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
@@ -5443,7 +5443,7 @@ msgstr "TTLV, Windows"
 
 #: docs/evaluating/stack.md
 msgid "Reading an item (`kmip_item_decode`):"
-msgstr "Leer un elemento (`kmip_item_decode`):"
+msgstr "Leer un item (`kmip_item_decode`):"
 
 #: docs/evaluating/stack.md
 msgid "4 or less"
@@ -5643,7 +5643,7 @@ msgstr "Solo lee, es pequeño, y rechaza las DTD y no busca nunca entidades exte
 
 #: docs/evaluating/supply-chain.md
 msgid "The traits through which `serde_json` hands over what it reads, one value at a time: the items of a message are made as their JSON is read, with no tree in between."
-msgstr "Los traits con los que `serde_json` entrega lo que lee, valor a valor: los elementos de un mensaje se crean mientras se lee su JSON, sin ningún árbol en medio."
+msgstr "Los traits con los que `serde_json` entrega lo que lee, valor a valor: los items de un mensaje se crean mientras se lee su JSON, sin ningún árbol en medio."
 
 #: docs/evaluating/supply-chain.md
 msgid "It is what `serde_json` is written with, so it brings nothing new."
@@ -5667,7 +5667,7 @@ msgstr "Pequeño, y es lo que usan RustCrypto y rustls ([decisión 0011](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "There is no HTTP library: the HTTPS transport is a few hundred lines of KMIPKit's own, because KMIP needs one `POST` ([decision 0010](1)). There is no logging library, serialization framework or error-handling crate in this tree: `log` is the interface a logging library implements, not one. The feature `profile-files`, which the native library of the other languages turns on, brings one: `thiserror`, which the YAML parser uses for its own error type ([below](2))."
-msgstr "No hay ninguna biblioteca de HTTP: el transporte HTTPS son unos cientos de líneas propias de KMIPKit, porque KMIP necesita un solo `POST` ([decisión 0010](1)). En este árbol no hay ninguna biblioteca de logs, ningún framework de serialización ni ningún crate para manejar errores: `log` es la interfaz que implementa una biblioteca de logs, no una de ellas. La característica `profile-files`, que activa la biblioteca nativa de los demás lenguajes, trae uno: `thiserror`, que usa el intérprete de YAML para su propio tipo de error ([abajo](2))."
+msgstr "No hay ninguna biblioteca de HTTP: el transporte HTTPS son unos cientos de líneas propias de KMIPKit, porque KMIP necesita un solo `POST` ([decisión 0010](1)). En este árbol no hay ninguna biblioteca de logs, ningún framework de serialización ni ningún crate para manejar errores: `log` es la interfaz que implementa una biblioteca de logs, no una de ellas. La feature `profile-files`, que activa la biblioteca nativa de los demás lenguajes, trae uno: `thiserror`, que usa el intérprete de YAML para su propio tipo de error ([abajo](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "What ends in your program, and what only runs when compiling"
@@ -5691,7 +5691,7 @@ msgstr "Con el cliente asíncrono"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
-msgstr "La característica `tokio` está desactivada por defecto. Activada, añade `tokio` (solo con sus partes `net`, `time`, `io-util` y `sync`) y `tokio-openssl`, que traen `bytes`, `mio`, `pin-project-lite` y `socket2`: 26 crates en Linux. En Windows `tokio` trae además `windows-sys`, de Microsoft."
+msgstr "La feature `tokio` está desactivada por defecto. Activada, añade `tokio` (solo con sus partes `net`, `time`, `io-util` y `sync`) y `tokio-openssl`, que traen `bytes`, `mio`, `pin-project-lite` y `socket2`: 26 crates en Linux. En Windows `tokio` trae además `windows-sys`, de Microsoft."
 
 #: docs/evaluating/supply-chain.md
 msgid "With profile files"
@@ -5699,7 +5699,7 @@ msgstr "Con los ficheros de perfiles"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 5 crates."
-msgstr "La característica `profile-files` está desactivada por defecto. Activada, permite que un programa cargue perfiles de servidor de ficheros YAML en ejecución ([formato](1), [decisión 0031](2)), y las tablas de un fabricante ([formato](3)), y añade el intérprete de YAML y lo que trae: 5 crates."
+msgstr "La feature `profile-files` está desactivada por defecto. Activada, permite que un programa cargue perfiles de servidor de ficheros YAML en ejecución ([formato](1), [decisión 0031](2)), y las tablas de un fabricante ([formato](3)), y añade el intérprete de YAML y lo que trae: 5 crates."
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value."
@@ -5723,7 +5723,7 @@ msgstr "Con OpenTelemetry"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 7 crates, of which `thiserror` and its macro are those of profile files."
-msgstr "La característica `opentelemetry` está desactivada por defecto. Activada, añade la API de OpenTelemetry para Rust, para las métricas y los spans de [`kmipkit::telemetry`](1), y lo que trae: 7 crates, de los que `thiserror` y su macro son los de los ficheros de perfiles."
+msgstr "La feature `opentelemetry` está desactivada por defecto. Activada, añade la API de OpenTelemetry para Rust, para las métricas y los spans de [`kmipkit::telemetry`](1), y lo que trae: 7 crates, de los que `thiserror` y su macro son los de los ficheros de perfiles."
 
 #: docs/evaluating/supply-chain.md
 msgid "Making a measure and a span of each call, through the providers the program installed."
@@ -5743,15 +5743,15 @@ msgstr "La biblioteca nativa de los demás lenguajes"
 
 #: docs/evaluating/supply-chain.md
 msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 31 crates, the 26 of the asynchronous client and the 5 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 32. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
-msgstr "`kmipkit-ffi` (la biblioteca `kmipkit_c`) depende de `kmipkit` con el cliente asíncrono y los ficheros de perfiles, y de `tokio` y `zeroize`, que ya están, y de `log`, que también: 31 crates, los 26 del cliente asíncrono y los 5 de los ficheros de perfiles. Depende además de `kmipkit-probe`, la [sonda de perfiles](1), que es de este repositorio y que, en Linux y macOS, trae un crate más: `nix`, solo con su parte `user`, para saber de quién es el proceso antes de leer el libro de registro de una ejecución; lo que necesita `nix` ya está. Con eso son 32. El manejo de señales está solo en el programa de la sonda. El árbol de Linux, que es también el de macOS (`--target` lo da en cualquier sistema):"
+msgstr "`kmipkit-ffi` (la biblioteca `kmipkit_c`) depende de `kmipkit` con el cliente asíncrono y los ficheros de perfiles, y de `tokio` y `zeroize`, que ya están, y de `log`, que también: 31 crates, los 26 del cliente asíncrono y los 5 de los ficheros de perfiles. Depende además de `kmipkit-probe`, la [sonda de perfiles](1), que es de este repositorio y que, en Linux y macOS, trae un crate más: `nix`, solo con su parte `user`, para saber de quién es el proceso antes de leer el registro de lo creado de una ejecución; lo que necesita `nix` ya está. Con eso son 32. El manejo de señales está solo en el programa de la sonda. El árbol de Linux, que es también el de macOS (`--target` lo da en cualquier sistema):"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 5 of profile files."
-msgstr "Compilada sin su característica `async` (`cargo build -p kmipkit-ffi --no-default-features`) son los 20 del primer árbol y los 5 de los ficheros de perfiles."
+msgstr "Compilada sin su feature `async` (`cargo build -p kmipkit-ffi --no-default-features`) son los 20 del primer árbol y los 5 de los ficheros de perfiles."
 
 #: docs/evaluating/supply-chain.md
 msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (300.6.1+3.6.3 in `Cargo.lock`), which carries the source of OpenSSL 3.6.3. Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
-msgstr "Compilada con su característica `vendored-openssl`, como los archivos para macOS y Windows de una versión, todas las wheels de Python y [otros ficheros](1) ([por qué](2)), entra un crate más: `openssl-src` (300.6.1+3.6.3 en `Cargo.lock`), que lleva las fuentes de OpenSSL 3.6.3. Su código se ejecuta solo al compilar, pero lo que compila, OpenSSL, se enlaza en la biblioteca: en esos ficheros OpenSSL es parte de lo que distribuye KMIPKit."
+msgstr "Compilada con su feature `vendored-openssl`, como los archivos para macOS y Windows de una versión, todas las wheels de Python y [otros ficheros](1) ([por qué](2)), entra un crate más: `openssl-src` (300.6.1+3.6.3 en `Cargo.lock`), que lleva las fuentes de OpenSSL 3.6.3. Su código se ejecuta solo al compilar, pero lo que compila, OpenSSL, se enlaza en la biblioteca: en esos ficheros OpenSSL es parte de lo que distribuye KMIPKit."
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in `Cargo.lock` and not in the library"
@@ -5767,11 +5767,11 @@ msgstr "**las herramientas del repositorio**, `crates/xtask`: `zip`, `sha2` y lo
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
-msgstr "**lo que solo usa el programa `kmipkit-probe`** (`crates/kmipkit-probe`, con su característica `command`): `signal-hook` y lo que trae (`signal-hook-registry`, `errno`), para que Ctrl-C termine una ejecución pasando por su limpieza;"
+msgstr "**lo que solo usa el programa `kmipkit-probe`** (`crates/kmipkit-probe`, con su feature `command`): `signal-hook` y lo que trae (`signal-hook-registry`, `errno`), para que Ctrl-C termine una ejecución pasando por su limpieza;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
-msgstr "**nada nuevo para la línea de comandos `kmipkit`** (`crates/kmipkit-cli`): usa `nix`, que ya está por la sonda, con su característica `term` (para pedir una contraseña sin mostrarla);"
+msgstr "**nada nuevo para la línea de comandos `kmipkit`** (`crates/kmipkit-cli`): usa `nix`, que ya está por la sonda, con su feature `term` (para pedir una contraseña sin mostrarla);"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only tests and the benchmark (`crates/kmipkit-bench`) use**: `tokio`'s runtime and macros, and the OpenTelemetry SDK (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose exporters in memory the tests and the example of the telemetry read, and `josekit` with what it brings, which verifies the tokens of the tests and of the example of [signing tokens](1), and `rustls` with *ring*, for the example of a [TLS server whose key is in the KMS](2);"
@@ -5783,7 +5783,7 @@ msgstr "**nada nuevo para el reproductor de los casos de prueba de OASIS** (`cra
 
 #: docs/evaluating/supply-chain.md
 msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
-msgstr "**el crate de criptoagilidad**, `crates/kmipkit-agility`, y su biblioteca de C, `crates/kmipkit-agility-ffi`: nada propio. Necesitan `log` y `saphyr-parser`, que la biblioteca ya lista (`saphyr-parser` detrás de la característica `profile-files` de la biblioteca), y un programa que no los usa no recibe ninguno de los dos;"
+msgstr "**el crate de criptoagilidad**, `crates/kmipkit-agility`, y su biblioteca de C, `crates/kmipkit-agility-ffi`: nada propio. Necesitan `log` y `saphyr-parser`, que la biblioteca ya lista (`saphyr-parser` detrás de la feature `profile-files` de la biblioteca), y un programa que no los usa no recibe ninguno de los dos;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;"
@@ -5887,7 +5887,7 @@ msgstr "Lo que sí necesita cada binding es la biblioteca nativa, `kmipkit_c`, e
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, built from source and in the Linux archives of a release"
-msgstr "OpenSSL, compilada desde las fuentes y en los archivos para Linux de una versión"
+msgstr "OpenSSL, al compilar la biblioteca desde las fuentes y en los archivos para Linux de una versión"
 
 #: docs/evaluating/supply-chain.md
 msgid "Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship."
@@ -5899,7 +5899,7 @@ msgstr "OpenSSL, en los archivos para macOS y Windows de una versión (las bibli
 
 #: docs/evaluating/supply-chain.md
 msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](1)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts."
-msgstr "Dentro de la biblioteca: la característica `vendored-openssl` de `kmipkit-ffi` activa la opción `vendored` del crate `openssl`, que compila el OpenSSL de `openssl-src` (3.6.3 en `Cargo.lock`). Distribuir sus correcciones le toca a KMIPKit, con una versión nueva ([qué se admite](1)); el SBOM de esos ficheros es el `-vendored-openssl`. El texto de su licencia, `LICENSE-OpenSSL.txt`, está en cada paquete que lo lleva. Con cuál se ejecuta un programa: `kmip_openssl_version()` y sus equivalentes."
+msgstr "Dentro de la biblioteca: la feature `vendored-openssl` de `kmipkit-ffi` activa la opción `vendored` del crate `openssl`, que compila el OpenSSL de `openssl-src` (3.6.3 en `Cargo.lock`). Distribuir sus correcciones le toca a KMIPKit, con una versión nueva ([qué se admite](1)); el SBOM de esos ficheros es el `-vendored-openssl`. El texto de su licencia, `LICENSE-OpenSSL.txt`, está en cada paquete que lo lleva. Con cuál se ejecuta un programa: `kmip_openssl_version()` y sus equivalentes."
 
 #: docs/evaluating/supply-chain.md
 msgid "C in this repository"
@@ -5959,7 +5959,7 @@ msgstr "Un aviso, no un error"
 
 #: docs/evaluating/supply-chain.md
 msgid "It checks the workspace with every feature, and the fuzzers and what runs in Kubernetes apart. With cargo-deny installed, `cargo deny check` runs the same locally."
-msgstr "Comprueba el workspace con todas las características, y aparte los fuzzers y lo que se ejecuta en Kubernetes. Con cargo-deny instalado, `cargo deny check` ejecuta lo mismo en local."
+msgstr "Comprueba el workspace con todas las features, y aparte los fuzzers y lo que se ejecuta en Kubernetes. Con cargo-deny instalado, `cargo deny check` ejecuta lo mismo en local."
 
 #: docs/evaluating/supply-chain.md
 msgid "The workflows themselves follow rules too: every action is named by its commit, not by a tag that can move; jobs have the least permissions they need; cargo always runs with `--locked` ([security](1)). No workflow that checks a change uses a secret. The release workflow has eight jobs that publish, each in a GitHub environment of its own, and a secret is given only to a job of its environment. All but `marketplaces`, which has no secret today, wait for the maintainer's approval and take only `main`, `release/*` and `hotfix/*`. That protection is a setting of each environment, not of a file ([environments and secrets](2)):"
@@ -6063,7 +6063,7 @@ msgstr "Anota ese commit (o toma la etiqueta de una versión, como `c-v1.5.0`): 
 
 #: docs/evaluating/supply-chain.md
 msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.0`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr "deja `libkmipkit_c.so` (o `.dylib`, o `kmipkit_c.dll`) y `libkmipkit_c.a` en `target/release/`. Un programa en Rust no necesita ese paso: depende del crate (de crates.io, cuyo fichero `.crate` es el de la versión `v1.5.0`; o como dependencia `git`, con el commit en su `Cargo.lock`; o en un clon, por su ruta), y cargo lo compila con el programa."
+msgstr "deja `libkmipkit_c.so` (o `.dylib`, o `kmipkit_c.dll`) y `libkmipkit_c.a` en `target/release/`. Un programa en Rust no necesita ese paso: depende del crate (de crates.io, cuyo fichero `.crate` es el de la versión `v1.5.0`; o como dependencia `git`, con el commit en su `Cargo.lock`; o de un clon, por su ruta), y cargo lo compila con el programa."
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"
@@ -6299,7 +6299,7 @@ msgstr "Los datos de TLS de un cliente ([configuración](1))"
 
 #: docs/evaluating/audits.md
 msgid "The version, the suite and the group of a connection"
-msgstr "La versión, el conjunto y el grupo de una conexión"
+msgstr "La versión, el conjunto de cifrado y el grupo de una conexión"
 
 #: docs/evaluating/audits.md
 msgid "The signature; other connections of your system"
@@ -6711,7 +6711,7 @@ msgstr "mp.com.2, mp.com.3, comunicaciones protegidas"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS; [suites, groups and signatures can be set](1), and [revocation lists given](2)"
-msgstr "TLS mutuo; se pueden poner [conjuntos, grupos y firmas](1), y [dar listas de revocación](2)"
+msgstr "TLS mutuo; se pueden poner [conjuntos de cifrado, grupos y firmas](1), y [dar listas de revocación](2)"
 
 #: docs/evaluating/audits.md
 msgid "The algorithms that CCN-STIC 807 authorises for your category: read the guide"
