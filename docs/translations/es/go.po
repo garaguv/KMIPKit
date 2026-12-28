@@ -2779,11 +2779,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "La clave PEM está cifrada: da su frase de paso en `KeyPassphrase` ([conectar](1)). No se pide nada en el terminal."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyPassphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`KeyPassphrase` no es la de la clave, o el fichero de la clave no es el que se quería."
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
@@ -3335,7 +3335,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`Profile` method"
-msgstr ""
+msgstr "Método de `Profile`"
 
 #: docs/go/settings.md
 msgid "The product in lower case with `_` between its words, which `FindProfile` also accepts, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
@@ -3627,7 +3627,7 @@ msgstr "La biblioteca escribe en la *Request Header* lo que le toca saber a ella
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
-msgstr ""
+msgstr "*Maximum Response Size*: cuántos bytes de TTLV puede recibir el programa como máximo. Un servidor que respondería con más rechaza la petición (`ResultReasonResponseTooLarge`). Nunca se toma de `Options.MaxMessageSize`, que es lo que lee la biblioteca. 0 es que no se da."
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
@@ -3683,7 +3683,7 @@ msgstr "Cuánto puede durar la negociación TLS entera con un servidor que se ha
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
-msgstr ""
+msgstr "0: 120 segundos, o `Timeout` si es más largo; ninguno si ese está desactivado"
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
@@ -3899,11 +3899,11 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un servidor ejecuta las peticiones en el orden en que se añadieron. `Batch.AnyOrder` le deja elegir el orden (el *Batch Order Option*, a falso), cuando ninguna nombra el objeto de otra. Solo en KMIP 2.0 y 2.1: 3.0 no tiene ese campo, y enviar el lote es un `StatusInvalidRequest`, sin que se envíe nada. Desde la 1.4.0."
 
 #: docs/go/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`, with `IdentifierCheckOff` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Entonces cada respuesta tiene que decir de qué petición es (el *Unique Batch Item ID*). Si una de varias no lo dice, enviar el lote es un `StatusInvalidResponse`, también con `IdentifierCheckOff`: aquí el orden de las respuestas no dice nada."
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"
@@ -4275,7 +4275,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `StatusConnection` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "El pool no puede abrir otra vez el transporte: después de un fallo, toda petición falla con `StatusConnection` sin enviar nada. Crea un pool nuevo sobre un transporte nuevo."
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` exists only when the native library was built with its asynchronous pool (the default) and the package without the tag `kmipkit_no_async` ([build tags](1)). The background, and how it compares with the other languages, is in [connections.md](2)."
@@ -4383,11 +4383,11 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "returns `nil`"
-msgstr ""
+msgstr "devuelve `nil`"
 
 #: docs/go/server-requests.md
 msgid "returns `&kmipkit.Refusal{Reason: ..., Message: ...}`"
-msgstr ""
+msgstr "devuelve `&kmipkit.Refusal{Reason: ..., Message: ...}`"
 
 #: docs/go/server-requests.md
 msgid "*Operation Failed* with that *Result Reason* (a `kmipkit.ResultReason`; `0` is *General Failure*) and message."
@@ -5265,7 +5265,7 @@ msgstr ""
 
 #: docs/go/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` fails, discard everything it wrote."
-msgstr ""
+msgstr "**Abrir un flujo escribe datos antes de haber verificado su final.** Cada segmento se autentica antes de escribirse, pero unos datos cortados solo se descubren al final: cuando falla `OpenStream`, descarta todo lo que escribió."
 
 #: docs/go/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report (a `RewrapReport`) under `Failed`, a `RewrapFailure` with the file and its error, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
