@@ -14,6 +14,13 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list. A list that
+  OpenSSL refuses though it has every group of it (more key shares than it
+  sends, say) is refused as a list, and the error names no group.
+
 ### Fixed
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was

@@ -597,3 +597,7 @@ On 2026-12-26 the module as a [provider of OpenSSL](#as-a-provider-of-openssl) w
 KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and
 with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the
 process too. This has not been tried against ESKM either.
+
+On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux
+x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in
+Node.js 26, whose OpenSSL is 3.5.9.

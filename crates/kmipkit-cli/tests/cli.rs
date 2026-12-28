@@ -1750,3 +1750,25 @@ fn the_state_of_the_fips_module_needs_no_server() {
             "provider_loaded": false, "provider_name": null, "provider_version": null})
     );
 }
+
+/// OpenSSL 4 has no engines, and stops at a line `engines` of its configuration
+/// without a word: what comes after it does not count, `fips=yes` for one
+/// (docs/upgrading-to-1.5.1.md). This command is what says it.
+#[test]
+fn openssl_4_reads_its_configuration_up_to_a_line_of_engines() {
+    let lab = Lab::new("engines");
+    let by_default = |section: &str| {
+        let file = lab.path("openssl.cnf");
+        let text = format!(
+            "config_diagnostics = 1\nopenssl_conf = init\n[init]\n{section}\n[none]\n\
+             [algorithms]\ndefault_properties = fips=yes\n"
+        );
+        std::fs::write(&file, text).unwrap();
+        let env = [("OPENSSL_CONF", file.as_str())];
+        lab.bare(&["fips-state", "--json"], &env).json()["fips_by_default"] == true
+    };
+    assert!(by_default("alg_section = algorithms\nengines = none"));
+    if openssl::version::number() >= 0x4000_0000 {
+        assert!(!by_default("engines = none\nalg_section = algorithms"));
+    }
+}

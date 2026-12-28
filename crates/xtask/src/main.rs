@@ -72,6 +72,9 @@
 //!   server makes, for `kmipkit-agility`, from those pages (`measured.rs`).
 //! - `changelog --since <rev>`: every package whose shipped code changed
 //!   since `<rev>` has a line more in its changelog (`changelog.rs`).
+//! - `openssl`: whether the OpenSSL that the packages carry has support and is the
+//!   newest of its line, by OpenSSL's page (`supply_chain.rs`). The network can
+//!   make it fail, so `check` does not run it: `.github/workflows/openssl.yml` does.
 //! - `site`: builds the website of the documentation in `target/site/book`
 //!   and fails on a link that leads nowhere (see `docs/website/README.md`).
 
@@ -229,6 +232,7 @@ fn main() -> ExitCode {
         Some("server-pages") => report(server_pages::run(&repo_root(), &args[1..])),
         Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
+        Some("openssl") => report(supply_chain::openssl(&repo_root())),
         Some("changelog") => report(changelog::run(&repo_root(), &args[1..])),
         Some("help" | "--help" | "-h") | None => {
             print_help();
@@ -273,6 +277,7 @@ fn print_help() {
          branches rules           the branch names a pull request may come from, and where each may go\n  \
          server-pages [--check] [--report FILE]   the page of each tested server: tables, comments from its analysis, checks\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
+         openssl                  whether the OpenSSL inside the packages has support and is the newest of its line, by OpenSSL's page (reads the network)\n  \
          common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more in its changelog\n  \
          site                     build the website of the documentation in target/site/book, checking every link\n  \

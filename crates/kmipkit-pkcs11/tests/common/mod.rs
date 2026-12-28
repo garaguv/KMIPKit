@@ -33,6 +33,7 @@ pub fn module() -> PathBuf {
     }
     let built = Command::new(env!("CARGO"))
         .args(["build", "--package", "kmipkit-pkcs11", "--quiet"])
+        .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
         .status()
         .expect("cargo runs");
     assert!(built.success(), "`cargo build -p kmipkit-pkcs11` failed");
