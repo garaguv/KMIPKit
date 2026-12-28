@@ -5771,7 +5771,7 @@ msgstr "cada regla tiene exactamente un efecto, y no hay dos reglas con el mismo
 
 #: docs/agility/policy-format.md
 msgid "**every recipe passes the policy's own rules**: the request that makes it (the *Create* or *Create Key Pair*, with a name) is put through the policy as any request is, fills included, in each version of KMIP that has all its attributes, and a recipe its own rules would refuse makes the policy invalid. Rules that depend on the key's name (with `names`, on the field *Name*, or with *Name* in `when`) are left to the request itself, since the program names the key when it makes it. A recipe no version of KMIP can make is a mistake too."
-msgstr ""
+msgstr "**cada receta pasa las reglas de la propia política**: la petición que la crea (el *Create* o el *Create Key Pair*, con un nombre) pasa por la política como cualquier petición, con los campos que se completan, en cada versión de KMIP que tiene todos sus atributos, y una receta que rechazarían sus propias reglas hace que la política no sea válida. Las reglas que dependen del nombre de la clave (con `names`, sobre el campo *Name*, o con *Name* en `when`) se dejan para la propia petición, porque el nombre lo da el programa cuando crea la clave. Una receta que no puede crear ninguna versión de KMIP también es un error."
 
 #: docs/agility/policy-format.md
 msgid "A program can accept only policies signed by whoever administers them ([the store](1) given a public key). Signing is optional, and off by default. A signed policy is the policy, then one last line with the signature:"
@@ -6319,1243 +6319,1243 @@ msgstr "**No siguen las normas por su cuenta.** Cada uno dice la versión a part
 
 #: docs/agility/packs.md
 msgid "What each file says is tested: every rule is put to a request it decides, and every pack lets a few keys pass ([`tests/samples.rs`](1)). That proves the file does what it says, not that the standard says so."
-msgstr ""
+msgstr "Lo que dice cada fichero está probado: a cada regla se le plantea una petición que ella decide, y cada paquete deja pasar algunas claves ([`tests/samples.rs`](1)). Eso demuestra que el fichero hace lo que dice, no que la norma lo diga."
 
 #: docs/agility/packs/pci-dss.md
 msgid "The policy for PCI DSS"
-msgstr ""
+msgstr "La política para PCI DSS"
 
 #: docs/agility/packs/pci-dss.md
 msgid "[`pci-dss.yaml`](1): what a KMS client can see of PCI DSS, which is strong cryptography and part of key management."
-msgstr ""
+msgstr "[`pci-dss.yaml`](1): lo que un cliente de un KMS puede ver de PCI DSS, que es la criptografía fuerte y una parte de la gestión de claves."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**A starting point, not an assessment.** Passing it is not complying with PCI DSS. [What it does not cover](1) is most of the standard."
-msgstr ""
+msgstr "**Un punto de partida, no una evaluación.** Pasarla no es cumplir PCI DSS. [Lo que no cubre](1) es la mayor parte de la norma."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Written against** PCI DSS v4.0.1, *Requirements and Testing Procedures*, June 2024. No later version was found on 2026-12-26, in a search nor on the PCI SSC's [page of the standard](1), which says \"v4.x\". It is v4.0 (March 2022) with corrections; v4.0 was retired on 31 December 2024. It was read in [a copy a university publishes](2); the official one is at the [PCI SSC](3)."
-msgstr ""
+msgstr "**Escrita a partir de** PCI DSS v4.0.1, *Requirements and Testing Procedures*, junio de 2024. El 2026-12-26 no se encontró ninguna versión posterior, ni en una búsqueda ni en la [página de la norma](1) del PCI SSC, que dice «v4.x». Es la v4.0 (marzo de 2022) con correcciones; la v4.0 se retiró el 31 de diciembre de 2024. Se leyó en [una copia que publica una universidad](2); la oficial está en el [PCI SSC](3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Why NIST is in it"
-msgstr ""
+msgstr "Por qué está en ella el NIST"
 
 #: docs/agility/packs/pci-dss.md
 msgid "PCI DSS names no algorithm. Appendix G defines strong cryptography as \"industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength\", and lists examples of references: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **This pack takes NIST: that is its choice, not a requirement.** The one place where it shows is 3DES: with three keys it reaches 112 bits, but [SP 800-131A](1) disallows it to encrypt after 2023, so the pack refuses new 3DES keys."
-msgstr ""
+msgstr "PCI DSS no nombra ningún algoritmo. El apéndice G define la criptografía fuerte como «algoritmos probados y aceptados por la industria, con longitudes de clave que dan un mínimo de 112 bits de fuerza efectiva de clave», y lista ejemplos de referencias: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **Este paquete toma el NIST: es una elección suya, no un requisito.** El único sitio donde se nota es 3DES: con tres claves llega a 112 bits, pero [SP 800-131A](1) no lo permite para cifrar después de 2023, así que el paquete rechaza las claves 3DES nuevas."
 
 #: docs/agility/packs/pci-dss.md
 msgid "The recipes"
-msgstr ""
+msgstr "Las recetas"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Recipe"
-msgstr ""
+msgstr "Receta"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Cryptoperiod"
-msgstr ""
+msgstr "Criptoperiodo"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, encrypts data"
-msgstr ""
+msgstr "AES 256, cifra datos"
 
 #: docs/agility/packs/pci-dss.md
 msgid "365 days, **yours to set**"
-msgstr ""
+msgstr "365 días, **lo decides tú**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, wraps keys"
-msgstr ""
+msgstr "AES 256, envuelve claves"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Requirement 3.7.4 asks for \"a defined cryptoperiod for each key type in use\" and for changing the keys at its end. It gives no number: the application vendor or the key owner defines it, and the guidance sends to table 1 of SP 800-57, which suggests up to two years for both. 365 days is this pack's."
-msgstr ""
+msgstr "El requisito 3.7.4 pide «un criptoperiodo definido para cada tipo de clave en uso» y cambiar las claves cuando termina. No da ningún número: lo define el fabricante de la aplicación o el dueño de la clave, y la guía remite a la tabla 1 de SP 800-57, que sugiere hasta dos años para las dos. Los 365 días son de este paquete."
 
 #: docs/agility/packs/pci-dss.md
 msgid "\"Checked\" is in the text of PCI DSS v4.0.1, and of SP 800-57 and SP 800-131A where they are named."
-msgstr ""
+msgstr "«Comprobado» es en el texto de PCI DSS v4.0.1, y en el de SP 800-57 y SP 800-131A donde se nombran."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Checked"
-msgstr ""
+msgstr "Comprobado"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new key names its algorithm"
-msgstr ""
+msgstr "Una clave nueva nombra su algoritmo"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: the other rules need it"
-msgstr ""
+msgstr "Ninguna: la necesitan las demás reglas"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new symmetric key names its length"
-msgstr ""
+msgstr "Una clave simétrica nueva nombra su longitud"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: as above"
-msgstr ""
+msgstr "Ninguna: como arriba"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new RSA, DSA or DH pair names its length"
-msgstr ""
+msgstr "Un par RSA, DSA o DH nuevo nombra su longitud"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES and HMAC only"
-msgstr ""
+msgstr "Solo AES y HMAC"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 section 4.2 and SP 800-131A tables 1 and 9"
-msgstr ""
+msgstr "Apéndice G; la lista, SP 800-57 apartado 4.2 y SP 800-131A tablas 1 y 9"
 
 #: docs/agility/packs/pci-dss.md
 msgid "RSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only; not DSA"
-msgstr ""
+msgstr "Solo RSA, DH, curvas elípticas, ML-KEM, ML-DSA, SLH-DSA; no DSA"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 table 2, FIPS 186-5 section 4 and FIPS 203 to 205"
-msgstr ""
+msgstr "Apéndice G; la lista, SP 800-57 tabla 2, FIPS 186-5 apartado 4 y FIPS 203 a 205"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses under 112 bits"
-msgstr ""
+msgstr "Rechaza por debajo de 112 bits"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, 3.7.1"
-msgstr ""
+msgstr "Apéndice G, 3.7.1"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses RSA, DSA and DH under 2048"
-msgstr ""
+msgstr "Rechaza RSA, DSA y DH por debajo de 2048"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 2"
-msgstr ""
+msgstr "Apéndice G; SP 800-57 tabla 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses elliptic curves under 224"
-msgstr ""
+msgstr "Rechaza las curvas elípticas por debajo de 224"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the curve's name"
-msgstr ""
+msgstr "Lo mismo, por el nombre de la curva"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-224`; the names are the pack's"
-msgstr ""
+msgstr "Como `ec-224`; los nombres son del paquete"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new signature uses SHA-2 or SHA-3"
-msgstr ""
+msgstr "Una firma nueva usa SHA-2 o SHA-3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 3"
-msgstr ""
+msgstr "Apéndice G; SP 800-57 tabla 3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the signature's name"
-msgstr ""
+msgstr "Lo mismo, por el nombre de la firma"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `signature-hashes`"
-msgstr ""
+msgstr "Como `signature-hashes`"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 112 to 127 bits"
-msgstr ""
+msgstr "Informa de 112 a 127 bits"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**"
-msgstr ""
+msgstr "Apéndice G, **una recomendación**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 2048 to 3071"
-msgstr ""
+msgstr "Informa de 2048 a 3071"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**; SP 800-57 table 2"
-msgstr ""
+msgstr "Apéndice G, **una recomendación**; SP 800-57 tabla 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 224 to 255"
-msgstr ""
+msgstr "Informa de 224 a 255"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-256-recommended`; the names are the pack's"
-msgstr ""
+msgstr "Como `ec-256-recommended`; los nombres son del paquete"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A key that wraps keys has 256 bits"
-msgstr ""
+msgstr "Una clave que envuelve claves tiene 256 bits"
 
 #: docs/agility/packs/pci-dss.md
 msgid "3.6.1, 3.6.1.2: \"at least as strong as the data-encrypting keys they protect\""
-msgstr ""
+msgstr "3.6.1, 3.6.1.2: «al menos tan fuertes como las claves de cifrado de datos que protegen»"
 
 #: docs/agility/packs/pci-dss.md
 msgid "DSA is out, as in NIST's: [FIPS 186-5](1) (February 2023, section 4) approves it only to verify what was signed before. To bring in an old DSA public key, put `DSA` back in the list of `key-pair-algorithms`."
-msgstr ""
+msgstr "DSA está fuera, como en el del NIST: [FIPS 186-5](1) (febrero de 2023, apartado 4) solo lo aprueba para verificar lo que se firmó antes. Para traer una clave pública DSA antigua, vuelve a poner `DSA` en la lista de `key-pair-algorithms`."
 
 #: docs/agility/packs/pci-dss.md
 msgid "An elliptic curve pair that names neither its length nor its curve passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "Un par de curva elíptica que no nombra ni su longitud ni su curva pasa: ninguna regla puede pedir una cosa o la otra."
 
 #: docs/agility/packs/pci-dss.md
 msgid "A rule sees one key at a time and cannot compare two, so `wrapping-keys-256` asks for the most: if all your data keys have 128 bits, 128 is enough for PCI DSS. A pair that wraps keys is not looked at: RSA 3072 has 128 bits of strength, less than an AES-256 key."
-msgstr ""
+msgstr "Una regla ve una clave cada vez y no puede comparar dos, así que `wrapping-keys-256` pide el máximo: si todas tus claves de datos tienen 128 bits, con 128 basta para PCI DSS. Un par que envuelve claves no se mira: RSA 3072 tiene 128 bits de fuerza, menos que una clave AES-256."
 
 #: docs/agility/packs/pci-dss.md
 msgid "What is yours to decide"
-msgstr ""
+msgstr "Lo que te toca decidir a ti"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The cryptoperiods**, with the reasons written down (3.7.4)."
-msgstr ""
+msgstr "**Los criptoperiodos**, con los motivos por escrito (3.7.4)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The reference** for algorithms, if it is not NIST."
-msgstr ""
+msgstr "**La referencia** para los algoritmos, si no es el NIST."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Which keys it applies to.** PCI DSS asks for this of keys that protect account data; the pack looks at every key the program makes. If yours have a name of their own, add `names: [cards-*]` to the rules."
-msgstr ""
+msgstr "**A qué claves se aplica.** PCI DSS pide esto a las claves que protegen datos de cuentas; el paquete mira todas las claves que crea el programa. Si las tuyas tienen un nombre propio, añade `names: [cards-*]` a las reglas."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**When 128 bits stops being a recommendation** for you."
-msgstr ""
+msgstr "**Cuándo dejan de ser una recomendación los 128 bits** para ti."
 
 #: docs/agility/packs/pci-dss.md
 msgid "What it does not cover"
-msgstr ""
+msgstr "Qué no cubre"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Who has access to keys, and how many custodians (3.6.1, 3.6.1.3)."
-msgstr ""
+msgstr "Quién tiene acceso a las claves, y cuántos custodios hay (3.6.1, 3.6.1.3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Where keys are, and that wrapping keys are kept apart (3.6.1, 3.6.1.2, 3.6.1.4)."
-msgstr ""
+msgstr "Dónde están las claves, y que las claves de envoltura se guarden aparte (3.6.1, 3.6.1.2, 3.6.1.4)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Secure distribution and storage (3.7.2, 3.7.3)."
-msgstr ""
+msgstr "La distribución y el almacenamiento seguros (3.7.2, 3.7.3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Retiring and replacing compromised keys (3.7.5), split knowledge, substitution and acknowledgements (3.7.6 to 3.7.8)."
-msgstr ""
+msgstr "Retirar y sustituir las claves comprometidas (3.7.5), el conocimiento dividido, la sustitución y los reconocimientos por escrito (3.7.6 a 3.7.8)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Documentation and the review every 12 months (12.3.3). The [inventory](1) of the keys may help with it; it is not the inventory of cipher suites and protocols asked for."
-msgstr ""
+msgstr "La documentación y la revisión cada 12 meses (12.3.3). El [inventario](1) de las claves puede ayudar con ella; no es el inventario de conjuntos de cifrado y protocolos que se pide."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Keyed hashes of PAN (3.5.1.1), TLS (4.2.1), and all that is not cryptography."
-msgstr ""
+msgstr "Los hashes con clave del PAN (3.5.1.1), TLS (4.2.1), y todo lo que no es criptografía."
 
 #: docs/agility/packs/pci-dss.md
 msgid "How to get the file and use it: [policies for standards](1)."
-msgstr ""
+msgstr "Cómo conseguir el fichero y usarlo: [políticas para normas](1)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The policy for NIST SP 800-57"
-msgstr ""
+msgstr "La política para NIST SP 800-57"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[`nist-sp-800-57.yaml`](1): the security strengths, the single purpose of each key and the cryptoperiods of NIST SP 800-57 Part 1."
-msgstr ""
+msgstr "[`nist-sp-800-57.yaml`](1): las fuerzas de seguridad, el uso único de cada clave y los criptoperiodos de NIST SP 800-57 Part 1."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**A starting point, not an audit.** Passing it is not complying with SP 800-57. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Un punto de partida, no una auditoría.** Pasarla no es cumplir SP 800-57. Véase [qué no cubre](1)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Written against**"
-msgstr ""
+msgstr "**Escrita a partir de**"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-57 Part 1 Revision 5](1), May 2020, the version in force on 2026-12-26. The [draft of Revision 6](2) (December 2025) is not final, and is not used."
-msgstr ""
+msgstr "[SP 800-57 Part 1 Revision 5](1), mayo de 2020, la versión en vigor el 2026-12-26. El [borrador de la Revision 6](2) (diciembre de 2025) no es definitivo, y no se usa."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-131A Revision 2](1), March 2019, which SP 800-57 names for the approval status of each algorithm. In force on 2026-12-26; its [Revision 3](2) is a draft of October 2024, and is not used."
-msgstr ""
+msgstr "[SP 800-131A Revision 2](1), marzo de 2019, a la que remite SP 800-57 para saber si cada algoritmo está aprobado. En vigor el 2026-12-26; su [Revision 3](2) es un borrador de octubre de 2024, y no se usa."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[FIPS 203, 204 and 205](1), August 2024: ML-KEM, ML-DSA and SLH-DSA came after Revision 5."
-msgstr ""
+msgstr "[FIPS 203, 204 y 205](1), agosto de 2024: ML-KEM, ML-DSA y SLH-DSA llegaron después de la Revision 5."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strengths"
-msgstr ""
+msgstr "Fuerzas"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Table 4 (section 5.6.3) says what may protect new data. Reading and verifying old data is \"legacy use\", and the pack lets it pass."
-msgstr ""
+msgstr "La tabla 4 (apartado 5.6.3) dice qué puede proteger datos nuevos. Leer y verificar datos antiguos es «uso heredado», y el paquete lo deja pasar."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strength"
-msgstr ""
+msgstr "Fuerza"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Through 2030"
-msgstr ""
+msgstr "Hasta 2030, incluido"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "From 2031"
-msgstr ""
+msgstr "Desde 2031"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The pack"
-msgstr ""
+msgstr "El paquete"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA, DSA, DH"
-msgstr ""
+msgstr "RSA, DSA, DH"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Curves"
-msgstr ""
+msgstr "Curvas"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 112 bits"
-msgstr ""
+msgstr "Por debajo de 112 bits"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Disallowed"
-msgstr ""
+msgstr "No permitida"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses"
-msgstr ""
+msgstr "Rechaza"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 2048"
-msgstr ""
+msgstr "Por debajo de 2048"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 224"
-msgstr ""
+msgstr "Por debajo de 224"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Acceptable"
-msgstr ""
+msgstr "Aceptable"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports"
-msgstr ""
+msgstr "Informa"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "2048 to 3071"
-msgstr ""
+msgstr "De 2048 a 3071"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "224 to 255"
-msgstr ""
+msgstr "De 224 a 255"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "128 or more"
-msgstr ""
+msgstr "128 o más"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Lets pass"
-msgstr ""
+msgstr "Deja pasar"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "3072 or more"
-msgstr ""
+msgstr "3072 o más"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "256 or more"
-msgstr ""
+msgstr "256 o más"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Nothing reads a date: before 2031, change the six `...-until-2030` rules from `warn` to `deny`."
-msgstr ""
+msgstr "Nada lee una fecha: antes de 2031, cambia las seis reglas `...-until-2030` de `warn` a `deny`."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Suggested by table 1"
-msgstr ""
+msgstr "Lo que sugiere la tabla 1"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years; a day or a week for large volumes"
-msgstr ""
+msgstr "Hasta 2 años; un día o una semana para grandes volúmenes"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years"
-msgstr ""
+msgstr "Hasta 2 años"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "HMAC-SHA256, 256 bits"
-msgstr ""
+msgstr "HMAC-SHA256, 256 bits"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, signs"
-msgstr ""
+msgstr "RSA 3072, firma"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "1 to 3 years, the private key"
-msgstr ""
+msgstr "De 1 a 3 años, la clave privada"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, wraps keys"
-msgstr ""
+msgstr "RSA 3072, envuelve claves"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years the private key, 1 to 2 the public one"
-msgstr ""
+msgstr "Hasta 2 años la clave privada, de 1 a 2 la pública"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The periods of table 1 are for protecting (the originator-usage period), and section 5.3.6 calls them \"rough order-of-magnitude guidelines\". For reading, it suggests up to three years more. 365 days is this pack's, at or under every one of them."
-msgstr ""
+msgstr "Los periodos de la tabla 1 son para proteger (el periodo de uso del emisor), y el apartado 5.3.6 los llama «orientaciones aproximadas, de orden de magnitud». Para leer, sugiere hasta tres años más. Los 365 días son de este paquete, iguales o menores que todos ellos."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "\"Checked\" is in the text of the documents above."
-msgstr ""
+msgstr "«Comprobado» es en el texto de los documentos de arriba."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "AES and HMAC only; not 3DES"
-msgstr ""
+msgstr "Solo AES y HMAC; no 3DES"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 4.2; SP 800-131A tables 1, 6 and 9"
-msgstr ""
+msgstr "SP 800-57 apartado 4.2; SP 800-131A tablas 1, 6 y 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 2; FIPS 186-5 section 4; FIPS 203 to 205"
-msgstr ""
+msgstr "SP 800-57 tabla 2; FIPS 186-5 apartado 4; FIPS 203 a 205"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 9"
-msgstr ""
+msgstr "SP 800-57 tablas 2 y 4; SP 800-131A tabla 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports 112 to 127"
-msgstr ""
+msgstr "Informa de 112 a 127"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 4"
-msgstr ""
+msgstr "SP 800-57 tabla 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 2048"
-msgstr ""
+msgstr "Rechaza por debajo de 2048"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A tables 2, 4 and 5"
-msgstr ""
+msgstr "SP 800-57 tablas 2 y 4; SP 800-131A tablas 2, 4 y 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4"
-msgstr ""
+msgstr "SP 800-57 tablas 2 y 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 224"
-msgstr ""
+msgstr "Rechaza por debajo de 224"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 2"
-msgstr ""
+msgstr "SP 800-57 tablas 2 y 4; SP 800-131A tabla 2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-224`, by the curve's name"
-msgstr ""
+msgstr "`ec-224`, por el nombre de la curva"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-until-2030`, by the curve's name"
-msgstr ""
+msgstr "`ec-until-2030`, por el nombre de la curva"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `ec-until-2030`; the names are the pack's"
-msgstr ""
+msgstr "Como `ec-until-2030`; los nombres son del paquete"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 3; SP 800-131A table 8"
-msgstr ""
+msgstr "SP 800-57 tabla 3; SP 800-131A tabla 8"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports a signature with a hash of 224 bits"
-msgstr ""
+msgstr "Informa de una firma con un hash de 224 bits"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 3 and 4"
-msgstr ""
+msgstr "SP 800-57 tablas 3 y 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `hashes-until-2030`"
-msgstr ""
+msgstr "Como `hashes-until-2030`"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses RSA encryption with PKCS #1 v1.5"
-msgstr ""
+msgstr "Rechaza el cifrado RSA con PKCS #1 v1.5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-131A section 6, table 5"
-msgstr ""
+msgstr "SP 800-131A apartado 6, tabla 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that wraps does nothing else"
-msgstr ""
+msgstr "Una clave que envuelve no hace nada más"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 5.2"
-msgstr ""
+msgstr "SP 800-57 apartado 5.2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that authenticates does nothing else"
-msgstr ""
+msgstr "Una clave que autentica no hace nada más"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that signs does nothing else"
-msgstr ""
+msgstr "Una clave que firma no hace nada más"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "DSA is out although Revision 5 of SP 800-57 has it: [FIPS 186-5](1) (February 2023, section 4) no longer approves it to sign, only to verify what was signed before. The rule looks at keys that are registered too: to bring in an old DSA public key, put `DSA` back in its list."
-msgstr ""
+msgstr "DSA está fuera aunque la Revision 5 de SP 800-57 lo tenga: [FIPS 186-5](1) (febrero de 2023, apartado 4) ya no lo aprueba para firmar, solo para verificar lo que se firmó antes. La regla mira también las claves que se registran: para traer una clave pública DSA antigua, vuelve a poner `DSA` en su lista."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Not checked**, and said in the file: which curves SP 800-186 approves, so a curve that passes for its size may not be a NIST one. X25519 and X448 are refused because SP 800-57 does not name them."
-msgstr ""
+msgstr "**No comprobado**, y dicho en el fichero: qué curvas aprueba SP 800-186, así que una curva que pasa por su tamaño puede no ser una del NIST. X25519 y X448 se rechazan porque SP 800-57 no las nombra."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Every cryptoperiod.** They depend on how much data, how exposed the key is and what it protects (sections 5.3.1 to 5.3.3)."
-msgstr ""
+msgstr "**Todos los criptoperiodos.** Dependen de cuántos datos hay, de lo expuesta que está la clave y de qué protege (apartados 5.3.1 a 5.3.3)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**When to stop at 112 bits**: any day before 2031. Data that must stay secret beyond 2030 needs 128 bits now (section 5.6.3)."
-msgstr ""
+msgstr "**Cuándo dejar los 112 bits**: cualquier día antes de 2031. Los datos que tienen que seguir siendo secretos más allá de 2030 necesitan 128 bits ya (apartado 5.6.3)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Old 3DES keys**: to register one only to decrypt, take *Register* and *Import* out of `symmetric-algorithms`."
-msgstr ""
+msgstr "**Claves 3DES antiguas**: para registrar una solo para descifrar, quita *Register* e *Import* de `symmetric-algorithms`."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 is written for US federal agencies; anybody else may follow it, and nobody else has to."
-msgstr ""
+msgstr "SP 800-57 está escrita para las agencias federales de Estados Unidos; cualquier otro puede seguirla, y nadie más tiene que hacerlo."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."
-msgstr ""
+msgstr "Cómo se generan las claves, y la fuerza del generador de bits aleatorios; el almacenamiento, la copia de seguridad, el archivo y la destrucción; los módulos validados (FIPS 140); cuántos datos ha protegido una clave; la edad de las claves que no se crearon con una receta; las personas, los roles, la auditoría y la recuperación después de un compromiso. Las partes 2 y 3 de SP 800-57 no están en ella."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The policy for CNSA 2.0"
-msgstr ""
+msgstr "La política para CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[`cnsa-2.0.yaml`](1): the quantum-resistant suite the NSA asks of US National Security Systems (NSS)."
-msgstr ""
+msgstr "[`cnsa-2.0.yaml`](1): el conjunto de algoritmos resistente a la computación cuántica que la NSA pide a los National Security Systems (NSS) de Estados Unidos."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**A starting point, not a certification.** Passing it is not being CNSA 2.0 compliant. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Un punto de partida, no una certificación.** Pasarla no es cumplir CNSA 2.0. Véase [qué no cubre](1)."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ of the NSA was not read, and which edition is in force was not confirmed.** The sites of the NSA and of the Department of Defense refuse automated reading. The algorithms were checked in two other texts of the NSA; the dates were not. Read the FAQ before relying on the file."
-msgstr ""
+msgstr "**No se leyó el documento de preguntas frecuentes (FAQ) de la NSA, y no se confirmó qué edición está en vigor.** Los sitios web de la NSA y del Departamento de Defensa rechazan la lectura automatizada. Los algoritmos se comprobaron en otros dos textos de la NSA; las fechas, no. Lee el FAQ antes de confiar en el fichero."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity Standards. They are drafts, not standards of the IETF:"
-msgstr ""
+msgstr "**Comprobado el 2026-12-26 con**, para los algoritmos, dos Internet-Drafts del Center for Cybersecurity Standards de la NSA. Son borradores, no estándares del IETF:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for certificates](1), version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512), AES-256 and LMS/XMSS;"
-msgstr ""
+msgstr "[el perfil para certificados](1), versión 08, 2 de diciembre de 2026, cuya lista del conjunto es ML-DSA-87, ML-KEM-1024, SHA-384 (o SHA-512), AES-256 y LMS/XMSS;"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for TLS](1), version 07, 6 December 2026."
-msgstr ""
+msgstr "[el perfil para TLS](1), versión 07, 6 de diciembre de 2026."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, is at [media.defense.gov](1). The edition is in doubt:"
-msgstr ""
+msgstr "**El FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, está en [media.defense.gov](1). La edición está en duda:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);"
-msgstr ""
+msgstr "los dos borradores de la NSA citan la de **diciembre de 2024** (la 2.1, dicen otras páginas);"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[Brandefense](1) and [KavachQ](2) cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found."
-msgstr ""
+msgstr "[Brandefense](1) y [KavachQ](2) citan una **versión 2.2, de octubre de 2026**. No se encontró nada de la NSA que lo diga."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The dates below are as those two pages give them. If the FAQ you read says another thing, it is right and the pack is not."
-msgstr ""
+msgstr "Las fechas de abajo son como las dan esas dos páginas. Si el FAQ que lees dice otra cosa, él tiene razón y el paquete no."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite"
-msgstr ""
+msgstr "El conjunto"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Algorithm"
-msgstr ""
+msgstr "Algoritmo"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the pack"
-msgstr ""
+msgstr "En el paquete"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Encryption"
-msgstr ""
+msgstr "Cifrado"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256-bit keys"
-msgstr ""
+msgstr "AES con claves de 256 bits"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Establishing keys"
-msgstr ""
+msgstr "Establecer claves"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024"
-msgstr ""
+msgstr "ML-KEM-1024"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Yes, KMIP 3.0"
-msgstr ""
+msgstr "Sí, KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signatures"
-msgstr ""
+msgstr "Firmas"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes"
-msgstr ""
+msgstr "Hashes"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA-384 or SHA-512"
-msgstr ""
+msgstr "SHA-384 o SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signing software and firmware"
-msgstr ""
+msgstr "Firmar software y firmware"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "LMS or XMSS (ML-DSA-87 too)"
-msgstr ""
+msgstr "LMS o XMSS (también ML-DSA-87)"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Only ML-DSA-87: KMIP has no name for LMS, and does not say the parameters of XMSS"
-msgstr ""
+msgstr "Solo ML-DSA-87: KMIP no tiene un nombre para LMS, y no dice los parámetros de XMSS"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes inside hardware"
-msgstr ""
+msgstr "Hashes dentro del hardware"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA3-384 or SHA3-512"
-msgstr ""
+msgstr "SHA3-384 o SHA3-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No: a KMS client does not do it"
-msgstr ""
+msgstr "No: un cliente de un KMS no lo hace"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Larger RSA or elliptic curve keys do not take their place. SLH-DSA, HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite."
-msgstr ""
+msgstr "Unas claves RSA o de curva elíptica más grandes no ocupan su lugar. SLH-DSA, HashML-DSA y los ML-KEM y ML-DSA más pequeños no están en el conjunto."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline"
-msgstr ""
+msgstr "El calendario"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "For NSS, \"unless otherwise noted\" (CNSSP 15, as those two pages say the FAQ gives it):"
-msgstr ""
+msgstr "Para los NSS, «salvo que se indique otra cosa» (CNSSP 15, tal como esas dos páginas dicen que lo da el FAQ):"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "1 January 2027"
-msgstr ""
+msgstr "1 de enero de 2027"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "New acquisitions are CNSA 2.0 compliant"
-msgstr ""
+msgstr "Las adquisiciones nuevas cumplen CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2030"
-msgstr ""
+msgstr "31 de diciembre de 2030"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "What cannot support CNSA 2.0 is phased out"
-msgstr ""
+msgstr "Se retira lo que no puede admitir CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2031"
-msgstr ""
+msgstr "31 de diciembre de 2031"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "CNSA 2.0 is mandatory"
-msgstr ""
+msgstr "CNSA 2.0 es obligatorio"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The pack is the end of that road**: no new key outside the suite, from the first day. Using the classical keys you have is reported, not refused. Nothing reads a date, so to go step by step:"
-msgstr ""
+msgstr "**El paquete es el final de ese camino**: ninguna clave nueva fuera del conjunto, desde el primer día. De usar las claves clásicas que ya tienes se informa, no se rechaza. Nada lee una fecha, así que para ir paso a paso:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "put the guard in Warn, and see what would be refused; or"
-msgstr ""
+msgstr "pon la guarda en Warn, y mira qué se rechazaría; o"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "take the algorithms you still need into `allow` of `key-pair-algorithms`, and add a `warn` for them; and"
-msgstr ""
+msgstr "añade los algoritmos que todavía necesitas al `allow` de `key-pair-algorithms`, y añade un `warn` para ellos; y"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "by the end of 2031, make `classical-until-2031` and `classical-signatures-until-2031` a `deny`."
-msgstr ""
+msgstr "antes de que termine 2031, convierte `classical-until-2031` y `classical-signatures-until-2031` en un `deny`."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87, signs; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-87, firma; KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024; KMIP 3.0"
-msgstr ""
+msgstr "ML-KEM-1024; KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No source was found that says CNSA 2.0 gives any cryptoperiod: 365 days is this pack's. [Post-quantum keys](1) says what servers can make them."
-msgstr ""
+msgstr "No se encontró ninguna fuente que diga que CNSA 2.0 da algún criptoperiodo: los 365 días son de este paquete. [Claves poscuánticas](1) dice qué servidores pueden crearlas."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES, and HMAC with SHA-384 or SHA-512, only"
-msgstr ""
+msgstr "Solo AES, y HMAC con SHA-384 o SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite. HMAC is the pack's reading: the list names no MAC"
-msgstr ""
+msgstr "El conjunto. HMAC es la lectura del paquete: la lista no nombra ningún MAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates, but for HMAC"
-msgstr ""
+msgstr "En el perfil para certificados, menos lo de HMAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256 bits"
-msgstr ""
+msgstr "AES con 256 bits"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates"
-msgstr ""
+msgstr "En el perfil para certificados"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024 and ML-DSA-87 only"
-msgstr ""
+msgstr "Solo ML-KEM-1024 y ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512"
-msgstr ""
+msgstr "Un *Sign*, un *Hash* o un *MAC* nombra SHA-384 o SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Reports using a classical public key"
-msgstr ""
+msgstr "Informa de que se usa una clave pública clásica"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline of the FAQ"
-msgstr ""
+msgstr "El calendario del FAQ"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**No**"
-msgstr ""
+msgstr "**No**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The length of an HMAC key is not looked at, however short: no source was found that gives one for CNSA 2.0. If you make them, add a rule with yours."
-msgstr ""
+msgstr "La longitud de una clave HMAC no se mira, por corta que sea: no se encontró ninguna fuente que dé una para CNSA 2.0. Si las creas, añade una regla con la tuya."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "`key-pair-algorithms` also refuses registering somebody else's classical public key. To verify old signatures with one, take *Register* and *Import* out of it."
-msgstr ""
+msgstr "`key-pair-algorithms` rechaza también que se registre la clave pública clásica de otro. Para verificar firmas antiguas con una, quita de ella *Register* e *Import*."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Whether it applies to you at all**: it is asked of NSS. Others follow it by choice."
-msgstr ""
+msgstr "**Si te afecta siquiera**: se pide a los NSS. Otros lo siguen porque quieren."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**How to go through the timeline**, and any waiver."
-msgstr ""
+msgstr "**Cómo recorrer el calendario**, y cualquier exención."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The cryptoperiods.**"
-msgstr ""
+msgstr "**Los criptoperiodos.**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "TLS, IPsec and SSH. For the connection to the KMS there are [settings, tried](1). Nor does it cover validated products (NIAP, FIPS 140, CSfC); hybrids; LMS and XMSS; the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "TLS, IPsec y SSH. Para la conexión con el KMS hay [ajustes, probados](1). Tampoco cubre los productos validados (NIAP, FIPS 140, CSfC); los híbridos; LMS y XMSS; la edad de las claves que no se crearon con una receta; las personas y los procedimientos."
 
 #: docs/agility/packs/ens.md
 msgid "The policy for the ENS (Spain)"
-msgstr ""
+msgstr "La política para el ENS (España)"
 
 #: docs/agility/packs/ens.md
 msgid "[`ens.yaml`](1): the algorithms and parameters the CCN authorises for the *Esquema Nacional de Seguridad*."
-msgstr ""
+msgstr "[`ens.yaml`](1): los algoritmos y parámetros que autoriza el CCN para el *Esquema Nacional de Seguridad*."
 
 #: docs/agility/packs/ens.md
 msgid "**A starting point, not an audit.** Passing it is not complying with the ENS. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Un punto de partida, no una auditoría.** Pasarla no es cumplir el ENS. Véase [qué no cubre](1)."
 
 #: docs/agility/packs/ens.md
 msgid "**The guide was not read whole.** The site of the CCN refused to be read by the tool this pack was written with. What comes from the guide comes from passages of its text that a search engine shows; the table of rules says which. It refused again on 2026-12-26, and nothing here has changed since 2026-12-22. Read the guide before relying on the file."
-msgstr ""
+msgstr "**La guía no se leyó entera.** El sitio web del CCN no dejó que la leyera la herramienta con la que se escribió este paquete. Lo que viene de la guía viene de pasajes de su texto que muestra un buscador; la tabla de reglas dice cuáles. Volvió a rechazarla el 2026-12-26, y aquí no ha cambiado nada desde el 2026-12-22. Lee la guía antes de confiar en el fichero."
 
 #: docs/agility/packs/ens.md
 msgid "[Real Decreto 311/2022](1), of 3 May, annex II. Read at the BOE on 2026-12-22."
-msgstr ""
+msgstr "[Real Decreto 311/2022](1), de 3 de mayo, anexo II. Leído en el BOE el 2026-12-22."
 
 #: docs/agility/packs/ens.md
 msgid "Guide [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, edition of November 2026, [announced on 14 December 2026](2). It is still the guide that applies."
-msgstr ""
+msgstr "Guía [CCN-STIC 807](1), *Criptología de empleo en el Esquema Nacional de Seguridad*, edición de noviembre de 2026, [anunciada el 14 de diciembre de 2026](2). Sigue siendo la guía aplicable."
 
 #: docs/agility/packs/ens.md
 msgid "Where the new edition was not seen, summaries of the one of May 2022: [GRCreal](1) and [Inza](2)."
-msgstr ""
+msgstr "Donde no se vio la edición nueva, resúmenes de la de mayo de 2022: [GRCreal](1) e [Inza](2)."
 
 #: docs/agility/packs/ens.md
 msgid "What the decree asks for"
-msgstr ""
+msgstr "Qué pide el decreto"
 
 #: docs/agility/packs/ens.md
 msgid "The decree names no algorithm. It asks for \"algoritmos y parametros autorizados por el CCN\", and the guide says which:"
-msgstr ""
+msgstr "El decreto no nombra ningún algoritmo. Pide «algoritmos y parámetros autorizados por el CCN», y la guía dice cuáles:"
 
 #: docs/agility/packs/ens.md
 msgid "Where it asks for them"
-msgstr ""
+msgstr "Dónde los pide"
 
 #: docs/agility/packs/ens.md
 msgid "op.exp.10, protection of keys"
-msgstr ""
+msgstr "op.exp.10, protección de claves"
 
 #: docs/agility/packs/ens.md
 msgid "Reinforcement R1: categories MEDIA and ALTA"
-msgstr ""
+msgstr "Refuerzo R1: categorías MEDIA y ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.2, confidentiality of communications"
-msgstr ""
+msgstr "mp.com.2, confidencialidad de las comunicaciones"
 
 #: docs/agility/packs/ens.md
 msgid "R1: MEDIA and ALTA"
-msgstr ""
+msgstr "R1: MEDIA y ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.3, integrity and authenticity of communications"
-msgstr ""
+msgstr "mp.com.3, integridad y autenticidad de las comunicaciones"
 
 #: docs/agility/packs/ens.md
 msgid "R2: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2: niveles MEDIO y ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "mp.si.2, media"
-msgstr ""
+msgstr "mp.si.2, soportes de información"
 
 #: docs/agility/packs/ens.md
 msgid "Levels MEDIO and ALTO; backups, R2, ALTO"
-msgstr ""
+msgstr "Niveles MEDIO y ALTO; copias de seguridad, R2, ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "R2, or a national or European scheme: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2, o un esquema nacional o europeo: niveles MEDIO y ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "**Not checked**: whether R1 of mp.com.2 is asked for by the category of the system, as this table says, or by a level (MEDIO, ALTO), as the measures below it. No rule of the pack depends on it."
-msgstr ""
+msgstr "**No comprobado**: si el R1 de mp.com.2 lo pide la categoría del sistema, como dice esta tabla, o un nivel (MEDIO, ALTO), como en las medidas de más abajo. Ninguna regla del paquete depende de ello."
 
 #: docs/agility/packs/ens.md
 msgid "So in category BASICA this pack asks for more than op.exp.10 does."
-msgstr ""
+msgstr "Por tanto, en la categoría BÁSICA este paquete pide más que op.exp.10."
 
 #: docs/agility/packs/ens.md
 msgid "Recommended and Legacy"
-msgstr ""
+msgstr "Recomendado y Heredado"
 
 #: docs/agility/packs/ens.md
 msgid "The guide marks each mechanism *Recomendado* (R) or *Heredado*, Legacy (L). **The edition of November 2026 changed what they mean**: it calls Recommended only what resists a quantum computer. RSA and elliptic curves, Recommended in May 2022, are Legacy now."
-msgstr ""
+msgstr "La guía marca cada mecanismo como *Recomendado* (R) o *Heredado* (L, de *Legacy*). **La edición de noviembre de 2026 cambió lo que significan**: llama Recomendado solo a lo que resiste a un ordenador cuántico. RSA y las curvas elípticas, Recomendados en mayo de 2022, son ahora Heredados."
 
 #: docs/agility/packs/ens.md
 msgid "Legacy is authorised; Recommended is advised."
-msgstr ""
+msgstr "Lo Heredado está autorizado; lo Recomendado es lo que se aconseja."
 
 #: docs/agility/packs/ens.md
 msgid "In systems of category ALTA, Legacy public-key mechanisms are authorised only **until 31 December 2027** (section 6 of the guide)."
-msgstr ""
+msgstr "En sistemas de categoría ALTA, los mecanismos Heredados de clave pública solo están autorizados **hasta el 31 de diciembre de 2027** (apartado 6 de la guía)."
 
 #: docs/agility/packs/ens.md
 msgid "So the pack **reports** a new RSA or elliptic curve pair and does not refuse it. Nothing reads a date. For category ALTA, from 1 January 2028, change `legacy-public-key` and `legacy-signatures` from `warn` to `deny`, and take the recipe `ens-signing-pair-legacy` out, which the policy would then refuse."
-msgstr ""
+msgstr "Por eso el paquete **informa** de un par RSA o de curva elíptica nuevo y no lo rechaza. Nada lee una fecha. Para la categoría ALTA, desde el 1 de enero de 2028, cambia `legacy-public-key` y `legacy-signatures` de `warn` a `deny`, y quita la receta `ens-signing-pair-legacy`, que la política rechazaría entonces."
 
 #: docs/agility/packs/ens.md
 msgid "ML-DSA-65, signs: Recommended; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-65, firma: Recomendado; KMIP 3.0"
 
 #: docs/agility/packs/ens.md
 msgid "RSA 3072, signs: Legacy, made and reported"
-msgstr ""
+msgstr "RSA 3072, firma: Heredado, se crea y se informa de ello"
 
 #: docs/agility/packs/ens.md
 msgid "The decree gives no cryptoperiod, and none was seen in the guide: 365 days is this pack's."
-msgstr ""
+msgstr "El decreto no da ningún criptoperiodo, y no se vio ninguno en la guía: los 365 días son de este paquete."
 
 #: docs/agility/packs/ens.md
 msgid "\"Seen\" is seen in a passage of the edition of November 2026. \"No\" is not seen there, or only in a summary of the edition of May 2022."
-msgstr ""
+msgstr "«Visto» es visto en un pasaje de la edición de noviembre de 2026. «No» es no visto ahí, o visto solo en un resumen de la edición de mayo de 2022."
 
 #: docs/agility/packs/ens.md
 msgid "A new RSA or DH pair names its length"
-msgstr ""
+msgstr "Un par RSA o DH nuevo nombra su longitud"
 
 #: docs/agility/packs/ens.md
 msgid "AES, ChaCha20-Poly1305 and HMAC with SHA-2 only"
-msgstr ""
+msgstr "Solo AES, ChaCha20-Poly1305 y HMAC con SHA-2"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2 and 3.8, and the MAC"
-msgstr ""
+msgstr "Guía, apartados 3.2 y 3.8, y los MAC"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that 3DES is out follows from the list, and refusing HMAC with SHA-1 (Legacy in May 2022) is the pack's choice"
-msgstr ""
+msgstr "Visto; que 3DES esté fuera se deduce de la lista, y rechazar HMAC con SHA-1 (Heredado en mayo de 2022) es una elección del paquete"
 
 #: docs/agility/packs/ens.md
 msgid "RSA, DH, elliptic curves; ML-KEM-768 and 1024; ML-DSA-65 and 87; SLH-DSA of 192 and 256 bits"
-msgstr ""
+msgstr "RSA, DH, curvas elípticas; ML-KEM-768 y 1024; ML-DSA-65 y 87; SLH-DSA de 192 y 256 bits"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3"
-msgstr ""
+msgstr "Guía, apartado 3"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that ML-KEM-512, ML-DSA-44, SLH-DSA of 128 bits and DSA are out was not"
-msgstr ""
+msgstr "Visto; que ML-KEM-512, ML-DSA-44, SLH-DSA de 128 bits y DSA estén fuera, no"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a new classical pair"
-msgstr ""
+msgstr "Informa de un par clásico nuevo"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, definition of R, and section 6"
-msgstr ""
+msgstr "Guía, definición de R, y apartado 6"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses RSA and DH under 3072"
-msgstr ""
+msgstr "Rechaza RSA y DH por debajo de 3072"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA and Diffie-Hellman groups"
-msgstr ""
+msgstr "Guía, cifrado con RSA y grupos de Diffie-Hellman"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses curves under 256"
-msgstr ""
+msgstr "Rechaza las curvas por debajo de 256"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, May 2022"
-msgstr ""
+msgstr "Guía, mayo de 2022"
 
 #: docs/agility/packs/ens.md
 msgid "The same, by the curve's name. That a curve passes does not mean the guide authorises it"
-msgstr ""
+msgstr "Lo mismo, por el nombre de la curva. Que una curva pase no significa que la autorice la guía"
 
 #: docs/agility/packs/ens.md
 msgid "As `ec-256`; the names are the pack's"
-msgstr ""
+msgstr "Como `ec-256`; los nombres son del paquete"
 
 #: docs/agility/packs/ens.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-2 or SHA-3"
-msgstr ""
+msgstr "Un *Sign*, un *Hash* o un *MAC* nombra SHA-2 o SHA-3"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions"
-msgstr ""
+msgstr "Guía, funciones hash"
 
 #: docs/agility/packs/ens.md
 msgid "As `hashes`"
-msgstr ""
+msgstr "Como `hashes`"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a hash of under 128 bits of strength"
-msgstr ""
+msgstr "Informa de un hash de menos de 128 bits de fuerza"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions; which they are, NIST SP 800-57 table 3"
-msgstr ""
+msgstr "Guía, funciones hash; cuáles son, NIST SP 800-57 tabla 3"
 
 #: docs/agility/packs/ens.md
 msgid "Reports RSA with PKCS #1 v1.5"
-msgstr ""
+msgstr "Informa de RSA con PKCS #1 v1.5"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA"
-msgstr ""
+msgstr "Guía, cifrado con RSA"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; for signatures, two passages do not agree"
-msgstr ""
+msgstr "Visto; para las firmas, dos pasajes no coinciden"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a classical signature, by its name"
-msgstr ""
+msgstr "Informa de una firma clásica, por su nombre"
 
 #: docs/agility/packs/ens.md
 msgid "As `legacy-public-key`"
-msgstr ""
+msgstr "Como `legacy-public-key`"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses *Encrypt* in ECB"
-msgstr ""
+msgstr "Rechaza *Encrypt* en ECB"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3.2; the modes, May 2022"
-msgstr ""
+msgstr "Guía, apartado 3.2; los modos, mayo de 2022"
 
 #: docs/agility/packs/ens.md
 msgid "Reports CBC, CTR, CFB and OFB"
-msgstr ""
+msgstr "Informa de CBC, CTR, CFB y OFB"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2, 3.7.1 and 3.8"
-msgstr ""
+msgstr "Guía, apartados 3.2, 3.7.1 y 3.8"
 
 #: docs/agility/packs/ens.md
 msgid "An elliptic curve pair that names neither its length nor its curve is reported by `legacy-public-key` and passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "De un par de curva elíptica que no nombra ni su longitud ni su curva informa `legacy-public-key`, y pasa: ninguna regla puede pedir una cosa o la otra."
 
 #: docs/agility/packs/ens.md
 msgid "Trust service providers have annex 1 of the guide, which lets them sign with RSA of 1900 to 3000 bits until 31 December 2026: `modulus-3072` refuses those pairs."
-msgstr ""
+msgstr "Los prestadores de servicios de confianza tienen el anexo 1 de la guía, que les permite firmar con RSA de 1900 a 3000 bits hasta el 31 de diciembre de 2026: `modulus-3072` rechaza esos pares."
 
 #: docs/agility/packs/ens.md
 msgid "**The category of the system**, and with it whether Legacy is refused from 2028."
-msgstr ""
+msgstr "**La categoría del sistema**, y con ella si lo Heredado se rechaza desde 2028."
 
 #: docs/agility/packs/ens.md
 msgid "**Whether to refuse what is only advised against** (Legacy) before you must."
-msgstr ""
+msgstr "**Si rechazar lo que solo se desaconseja** (lo Heredado) antes de estar obligado."
 
 #: docs/agility/packs/ens.md
 msgid "The life of the keys, with their generation and archive apart from operation (op.exp.10.1 to 10.3); products of the CPSTIC catalogue (op.pl.5); VPN and TLS (mp.com); media and backups (mp.si); certificates and time stamps (mp.info.3, mp.info.4); the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "La vida de las claves, con su generación y su archivo separados de la explotación (op.exp.10.1 a 10.3); los productos del catálogo CPSTIC (op.pl.5); VPN y TLS (mp.com); los soportes y las copias de seguridad (mp.si); los certificados y los sellos de tiempo (mp.info.3, mp.info.4); la edad de las claves que no se crearon con una receta; las personas y los procedimientos."
 
 #: docs/agility/central-server.md
 msgid "The central server of policies"
-msgstr ""
+msgstr "El servidor central de políticas"
 
 #: docs/agility/central-server.md
 msgid "A small server that holds the policies of many programs and pushes each new version to them as soon as it is written, over standard KMIP ([decision 0036](1), point 5, as [decision 0037](2) amends it). Each program is given the policies its line of [`clients.yaml`](3) says, by the Common Name of its certificate, and applies them all. Each program answers whether it put each version in force, and the server keeps the answer. It is optional: a program can read its policies from a folder, or from its KMS, without it ([the store](4))."
-msgstr ""
+msgstr "Un servidor pequeño que guarda las políticas de muchos programas y les envía cada versión nueva en cuanto se escribe, con KMIP estándar ([decisión 0036](1), punto 5, con lo que le cambia la [decisión 0037](2)). A cada programa se le dan las políticas que dice su línea de [`clients.yaml`](3), por el Common Name de su certificado, y las aplica todas. Cada programa responde si puso en vigor cada versión, y el servidor guarda la respuesta. Es opcional: un programa puede leer sus políticas de una carpeta, o de su KMS, sin él ([el almacén](4))."
 
 #: docs/agility/central-server.md
 msgid "What happens, in KMIP"
-msgstr ""
+msgstr "Qué ocurre, en KMIP"
 
 #: docs/agility/central-server.md
 msgid "The program's store opens a connection, with mutual TLS"
-msgstr ""
+msgstr "El almacén del programa abre una conexión, con TLS mutuo"
 
 #: docs/agility/central-server.md
 msgid "as any client"
-msgstr ""
+msgstr "como cualquier cliente"
 
 #: docs/agility/central-server.md
 msgid "It reads every policy the server gives it: only those its line of `clients.yaml` names"
-msgstr ""
+msgstr "Lee todas las políticas que le da el servidor: solo las que nombra su línea de `clients.yaml`"
 
 #: docs/agility/central-server.md
 msgid "*Locate* (the *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
-msgstr ""
+msgstr "*Locate* (los *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
 
 #: docs/agility/central-server.md
 msgid "A program whose Common Name has no line is refused, and its connection closed"
-msgstr ""
+msgstr "A un programa cuyo Common Name no tiene línea se lo rechaza, y se cierra su conexión"
 
 #: docs/agility/central-server.md
 msgid "*Permission Denied*, with the reason"
-msgstr ""
+msgstr "*Permission Denied*, con el motivo"
 
 #: docs/agility/central-server.md
 msgid "Then, on a connection of its own, it hands the server its turn"
-msgstr ""
+msgstr "Después, en una conexión propia, cede el turno al servidor"
 
 #: docs/agility/central-server.md
 msgid "*Set Endpoint Role*: the roles swap, and the connection stays open"
-msgstr ""
+msgstr "*Set Endpoint Role*: se intercambian los papeles, y la conexión se queda abierta"
 
 #: docs/agility/central-server.md
 msgid "The server sends every version in force of what it gives the program, then each new one, and each policy given to it later"
-msgstr ""
+msgstr "El servidor envía todas las versiones en vigor de lo que da al programa, después cada una nueva, y cada política que se le dé más adelante"
 
 #: docs/agility/central-server.md
 msgid "*Put*, the policy as an *Opaque Object* with its *Name*, *Digest* and *Last Change Date*; *Put Function* `New` the first time, `Replace` after"
-msgstr ""
+msgstr "*Put*, la política como un *Opaque Object* con su *Name*, su *Digest* y su *Last Change Date*; *Put Function* `New` la primera vez, `Replace` después"
 
 #: docs/agility/central-server.md
 msgid "A policy no longer given to the program"
-msgstr ""
+msgstr "Una política que ya no se da al programa"
 
 #: docs/agility/central-server.md
 msgid "*Notify*, with the version last sent and a new *Last Change Date*: the program reads its set again, and stops applying it"
-msgstr ""
+msgstr "*Notify*, con la última versión enviada y una *Last Change Date* nueva: el programa lee otra vez su conjunto, y deja de aplicarla"
 
 #: docs/agility/central-server.md
 msgid "The store answers"
-msgstr ""
+msgstr "El almacén responde"
 
 #: docs/agility/central-server.md
 msgid "success: in force (or already was); a failure with its reason and message: refused, and why"
-msgstr ""
+msgstr "éxito: está en vigor (o ya lo estaba); un fallo con su motivo y su mensaje: rechazada, y por qué"
 
 #: docs/agility/central-server.md
 msgid "Whoever administers the server asks what the KMSs can do of a policy"
-msgstr ""
+msgstr "Quien administra el servidor pregunta qué pueden hacer los KMS de una política"
 
 #: docs/agility/central-server.md
 msgid "*Query* with a *Message Extension* ([below](1)); asked again until it is answered, and the policies go first"
-msgstr ""
+msgstr "*Query* con una *Message Extension* ([más abajo](1)); se pregunta otra vez hasta que se responde, y las políticas van primero"
 
 #: docs/agility/central-server.md
 msgid "When it has nothing to send, the server asks whether the store is there"
-msgstr ""
+msgstr "Cuando no tiene nada que enviar, el servidor pregunta si el almacén sigue ahí"
 
 #: docs/agility/central-server.md
 msgid "*Query*, every 10 seconds"
-msgstr ""
+msgstr "*Query*, cada 10 segundos"
 
 #: docs/agility/central-server.md
 msgid "After a lost connection, the store reads its set again, then listens"
-msgstr ""
+msgstr "Después de perder una conexión, el almacén lee otra vez su conjunto, y después escucha"
 
 #: docs/agility/central-server.md
 msgid "as above: what changed meanwhile is not missed"
-msgstr ""
+msgstr "como arriba: no se pierde lo que cambió mientras tanto"
 
 #: docs/agility/central-server.md
 msgid "The program applies every policy it is sent, all at once: a new policy joins its set. The store answers a version it cannot put in force with *Invalid Field* and the reason (invalid, not signed, not later than the version in force, below its floor, at odds with another policy of its set), and keeps the previous one. When another policy of the set changes, the store tries the refused version again, and the server sends it again to know whether it is in force now. A *Notify* from a server makes the store read its set again."
-msgstr ""
+msgstr "El programa aplica todas las políticas que se le envían, todas a la vez: una política nueva se suma a su conjunto. A una versión que no puede poner en vigor, el almacén responde con *Invalid Field* y el motivo (no válida, sin firmar, no posterior a la que está en vigor, por debajo de su política mínima, incompatible con otra política de su conjunto), y conserva la anterior. Cuando cambia otra política del conjunto, el almacén prueba otra vez la versión rechazada, y el servidor se la envía de nuevo para saber si ahora está en vigor. Un *Notify* de un servidor hace que el almacén lea otra vez su conjunto."
 
 #: docs/agility/central-server.md
 msgid "A version of a policy the store was not given at its last read may be new, or a late one of a policy taken away: the store reads its set again to know. If it cannot, it answers *General Failure* and does not apply it; it reads its set again with the server's next message, at most one `--ping` later, and applies then what it is given."
-msgstr ""
+msgstr "Una versión de una política que no se dio al almacén en su última lectura puede ser nueva, o una que llega tarde de una política que se retiró: el almacén lee otra vez su conjunto para saberlo. Si no puede, responde *General Failure* y no la aplica; lee otra vez su conjunto con el siguiente mensaje del servidor, como mucho un `--ping` después, y aplica entonces lo que se le da."
 
 #: docs/agility/central-server.md
 msgid "The server also answers batches as KMIP says: a *Get* or *Get Attributes* without an identifier reads what the *Locate* before it found (the *ID Placeholder*), and a failure stops the batch unless the client asked to go on. A batch that asks to be undone (*Undo*) is refused whole, with *Feature Not Supported*. A version replaced lately is still read by *Get* and *Get Attributes* (the last two of each policy), so a store that located it just before reads it whole; *Locate* finds only the version in force. A response is not larger than the *Maximum Response Size* of the request, nor than the largest message the server takes: *Response Too Large*."
-msgstr ""
+msgstr "El servidor responde también a los lotes como dice KMIP: un *Get* o un *Get Attributes* sin identificador lee lo que encontró el *Locate* anterior (el *ID Placeholder*), y un fallo detiene el lote salvo que el cliente pidiera seguir. Un lote que pide que se deshaga (*Undo*) se rechaza entero, con *Feature Not Supported*. Una versión que se sustituyó hace poco todavía la leen *Get* y *Get Attributes* (las dos últimas de cada política), así que un almacén que la localizó justo antes la lee entera; *Locate* solo encuentra la versión en vigor. Una respuesta no es más grande que el *Maximum Response Size* de la petición, ni que el mensaje más grande que acepta el servidor: *Response Too Large*."
 
 #: docs/agility/central-server.md
 msgid "The periodic refresh of the store stays on, if it was asked for, and is the same KMIP on the first connection: a version missed while the second connection was down is read then. The connection is TTLV over TLS: the HTTPS transport has no connection to hand over."
-msgstr ""
+msgstr "La actualización periódica del almacén sigue activa, si se pidió, y es el mismo KMIP en la primera conexión: entonces se lee una versión que se perdió mientras la segunda conexión estaba caída. La conexión es TTLV sobre TLS: el transporte HTTPS no tiene una conexión en la que ceder el turno."
 
 #: docs/agility/central-server.md
 msgid "The program `kmipkit-agility-server`, from the crate `kmipkit-agility`:"
-msgstr ""
+msgstr "El programa `kmipkit-agility-server`, del crate `kmipkit-agility`:"
 
 #: docs/agility/central-server.md
 msgid "(From 1.0.0 on. From a clone of the repository: `cargo install --locked --path crates/kmipkit-agility`.)"
-msgstr ""
+msgstr "(Desde la 1.0.0. Desde un clon del repositorio: `cargo install --locked --path crates/kmipkit-agility`.)"
 
 #: docs/agility/central-server.md
 msgid "The policies: every `*.yaml` and `*.yml` file, each the policy its `name:` says; read again every `--every`. And `clients.yaml`, the assignments"
-msgstr ""
+msgstr "Las políticas: cada fichero `*.yaml` y `*.yml`, cada uno la política que dice su `name:`; se leen otra vez cada `--every`. Y `clients.yaml`, las asignaciones"
 
 #: docs/agility/central-server.md
 msgid "The assignments, if not the folder's `clients.yaml` ([its format](1))"
-msgstr ""
+msgstr "Las asignaciones, si no son el `clients.yaml` de la carpeta ([su formato](1))"
 
 #: docs/agility/central-server.md
 msgid "The server's own folder: the history, the journal and the status ([what it keeps](1)). It must be writable, or the server does not start"
-msgstr ""
+msgstr "La carpeta del propio servidor: el historial, el diario y el estado ([qué guarda](1)). Se tiene que poder escribir en ella, o el servidor no arranca"
 
 #: docs/agility/central-server.md
 msgid "The server's certificate in PEM, and the chain after it"
-msgstr ""
+msgstr "El certificado del servidor en PEM, seguido de la cadena"
 
 #: docs/agility/central-server.md
 msgid "Its private key in PEM"
-msgstr ""
+msgstr "Su clave privada en PEM"
 
 #: docs/agility/central-server.md
 msgid "The authorities the programs' certificates must be signed by, in PEM"
-msgstr ""
+msgstr "Las autoridades que tienen que haber firmado los certificados de los programas, en PEM"
 
 #: docs/agility/central-server.md
 msgid "Where to listen"
-msgstr ""
+msgstr "Dónde escuchar"
 
 #: docs/agility/central-server.md
 msgid "How often the folder is read"
-msgstr ""
+msgstr "Cada cuánto se lee la carpeta"
 
 #: docs/agility/central-server.md
 msgid "How often each store that listens is asked whether it is there"
-msgstr ""
+msgstr "Cada cuánto se pregunta a cada almacén que escucha si sigue ahí"
 
 #: docs/agility/central-server.md
 msgid "How long each read and write may wait, and so a program's next request"
-msgstr ""
+msgstr "Cuánto puede esperar cada lectura y escritura, y por tanto la siguiente petición de un programa"
 
 #: docs/agility/central-server.md
 msgid "How long a whole TLS handshake may take, however its bytes are spread"
-msgstr ""
+msgstr "Cuánto puede durar una negociación TLS entera, se repartan como se repartan sus bytes"
 
 #: docs/agility/central-server.md
 msgid "How long a whole message may take, a program's or the answer to it, from its first byte to its last, however its bytes are spread. From 1.1.0 on"
-msgstr ""
+msgstr "Cuánto puede tardar un mensaje entero, el de un programa o la respuesta a él, de su primer byte al último, se repartan como se repartan sus bytes. Desde la 1.1.0"
 
 #: docs/agility/central-server.md
 msgid "120, or `--timeout` if it is longer"
-msgstr ""
+msgstr "120, o `--timeout` si es más largo"
 
 #: docs/agility/central-server.md
 msgid "The oldest TLS accepted. A program that offers only an older one fails the handshake. From 1.1.0 on"
-msgstr ""
+msgstr "El TLS más antiguo que se acepta. La negociación con un programa que solo ofrece uno anterior falla. Desde la 1.1.0"
 
 #: docs/agility/central-server.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. A list OpenSSL does not accept is an error, and the server does not start. From 1.1.0 on"
-msgstr ""
+msgstr "Los conjuntos de cifrado de TLS 1.2 que se aceptan y los de TLS 1.3, cada uno con la sintaxis de OpenSSL: dos ajustes. Una lista que OpenSSL no acepta es un error, y el servidor no arranca. Desde la 1.1.0"
 
 #: docs/agility/central-server.md
 msgid "How many TLS handshakes are made at once, each on a thread of its own; a connection past it is closed"
-msgstr ""
+msgstr "Cuántas negociaciones TLS se hacen a la vez, cada una en un hilo propio; una conexión que pasa de ahí se cierra"
 
 #: docs/agility/central-server.md
 msgid "How many of them from one address"
-msgstr ""
+msgstr "Cuántas de ellas desde una misma dirección"
 
 #: docs/agility/central-server.md
 msgid "How many connections are kept open at once; past it, new ones wait"
-msgstr ""
+msgstr "Cuántas conexiones se mantienen abiertas a la vez; a partir de ahí, las nuevas esperan"
 
 #: docs/agility/central-server.md
 msgid "Publish only policies signed by this key; can be given more than once"
-msgstr ""
+msgstr "Publicar solo políticas firmadas con esta clave; se puede dar más de una vez"
 
 #: docs/agility/central-server.md
 msgid "Without valid assignments it does not start, and says the shortest that would do (every program, every policy). It prints `listening on <address>` and runs until it is stopped. Its log goes to the standard error: a line for each version published or left out, each connection, and each answer of a program. `KMIPKIT_LOG=debug` for more, `KMIPKIT_LOG=warn` for less; `info` by default."
-msgstr ""
+msgstr "Sin unas asignaciones válidas no arranca, y dice las más cortas que servirían (todos los programas, todas las políticas). Imprime `listening on <address>` y sigue en marcha hasta que se para. Su registro va a la salida de error estándar: una línea por cada versión publicada o que se deja fuera, por cada conexión y por cada respuesta de un programa. `KMIPKIT_LOG=debug` para más, `KMIPKIT_LOG=warn` para menos; `info` por defecto."
 
 #: docs/agility/central-server.md
 msgid "Commands"
-msgstr ""
+msgstr "Comandos"
 
 #: docs/agility/central-server.md
 msgid "The same program, with a command first, does what an administrator does by hand, without the network:"
-msgstr ""
+msgstr "El mismo programa, con un comando delante, hace lo que un administrador hace a mano, sin la red:"
 
 #: docs/agility/central-server.md
 msgid "**`deprecate` and `restore` are for every program that has the policy.** With `deprecate`, each stops applying it as soon as the server reads the file, and what only it refused is let through."
-msgstr ""
+msgstr "**`deprecate` y `restore` son para todos los programas que tienen la política.** Con `deprecate`, cada uno deja de aplicarla en cuanto el servidor lee el fichero, y se deja pasar lo que solo ella rechazaba."
 
 #: docs/agility/central-server.md
 msgid "Checks the folder as the server would publish it: each file (format, names, rules, recipes, and the signature with `--trusted`), two files with one `name:`, `clients.yaml` and that each policy it names exists, each set of policies it gives a program (two recipes of one name, a recipe another policy refuses), and, with `--state`, that no serial goes below the one published last. It writes nothing, not even in `--state`. One line per mistake, as a compiler writes them (`policies/payments.yaml:14:17: rules[0].deny: \"ECD\" is not a value of ...`): for CI, before publishing"
-msgstr ""
+msgstr "Comprueba la carpeta como la publicaría el servidor: cada fichero (el formato, los nombres, las reglas, las recetas, y la firma con `--trusted`), dos ficheros con el mismo `name:`, `clients.yaml` y que exista cada política que nombra, cada conjunto de políticas que da a un programa (dos recetas con el mismo nombre, una receta que rechaza otra política) y, con `--state`, que ningún número de serie sea menor que el último publicado. No escribe nada, ni siquiera en `--state`. Una línea por error, como las escribe un compilador (`policies/payments.yaml:14:17: rules[0].deny: \"ECD\" is not a value of ...`): para la CI, antes de publicar"
 
 #: docs/agility/central-server.md
 msgid "0 if all is valid, 1 if not"
-msgstr ""
+msgstr "0 si todo es válido, 1 si no"
 
 #: docs/agility/central-server.md
 msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. Written whole; the server in force sees it at its next read"
-msgstr ""
+msgstr "Escribe una versión nueva del fichero cuyo `name:` es la política: el `serial` uno más alto (se rechaza en el número de serie más alto que hay), y añade `deprecated: true`; sus reglas y recetas se quedan. Un fichero firmado se firma otra vez con `--sign-with`, que entonces hace falta: la clave que lo firmó, porque lo que dice el fichero se comprueba antes con su firma. Con `--sign-with`, un fichero que no firmó esa clave, o que se cambió después, se rechaza: léelo, y fírmalo tú si está bien. Se escribe entero; el servidor en marcha lo ve en su siguiente lectura"
 
 #: docs/agility/central-server.md
 msgid "0, or 2 with why"
