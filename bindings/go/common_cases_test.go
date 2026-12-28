@@ -237,8 +237,10 @@ func TestCommonVendorAttributeByItsName(t *testing.T) {
 		}
 		list := kmipkit.NewAttributes().
 			AddVendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "other", AttributeName: "tier"}, "x").
+			Add(kmipkit.Structure(kmipkit.TagAttribute,
+				kmipkit.Text(kmipkit.TagVendorIdentification, "example"), kmipkit.Text(kmipkit.TagAttributeName, "tier"))).
 			AddVendorAttribute(name, value)
-		expect(t, bytes.Equal(encoded(list.At(1)), expected), fmt.Sprint("in the list: ", row))
+		expect(t, bytes.Equal(encoded(list.At(2)), expected), fmt.Sprint("in the list: ", row))
 		expect(t, bytes.Equal(encoded(must(kmipkit.VendorAttributeItem(name, value))), expected), fmt.Sprint("item: ", row))
 		read := list.VendorAttribute(name)
 		expect(t, read != nil && bytes.HasSuffix(expected, encoded(read)), fmt.Sprint("read: ", row))

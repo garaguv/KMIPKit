@@ -205,6 +205,8 @@ pub struct FakeServer {
     /// Whether it makes RSA, EC, Ed25519 and Ed448 key pairs and signs with
     /// them, for real, as `jose.rs` says. False by default.
     pub signs_tokens: bool,
+    /// Whether the public keys of those pairs are bytes that are no key.
+    pub spoils_public_keys: bool,
     /// Whether those signatures of ECDSA are R and S, not DER.
     pub ecdsa_as_two_numbers: bool,
     /// Whether those signatures are of the SHA-256 of the *Data*, not of the
@@ -509,6 +511,7 @@ impl FakeServer {
             signs: false,
             post_quantum: false,
             signs_tokens: false,
+            spoils_public_keys: false,
             ecdsa_as_two_numbers: false,
             hashes_again: false,
             hashes_digests_again: false,

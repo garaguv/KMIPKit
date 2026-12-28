@@ -13,8 +13,9 @@
 //!   - every language has the common tests, those of `tests/common/cases.txt`
 //!     (`common_tests.rs`);
 //!   - `docs/evaluating/supply-chain.md` states the trees, versions and
-//!     package count of `Cargo.lock`, and the lock file of
-//!     `kmipkit-kubernetes` has the same OpenSSL (`supply_chain.rs`);
+//!     package count of `Cargo.lock`, the lock file of `kmipkit-kubernetes`
+//!     has the same OpenSSL, and the pages that count the crates the library
+//!     depends on count and name them all (`supply_chain.rs`);
 //!   - the tests and the OASIS cases that `docs/client-profiles.md` names
 //!     exist, and the README has its table (`client_profiles.rs`);
 //!   - the texts of the library and of the bindings are ASCII (`ascii.rs`);

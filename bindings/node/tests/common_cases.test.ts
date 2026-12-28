@@ -121,8 +121,15 @@ test('common_vendor_attribute_by_its_name', async () => {
     const given = make[kind!]!(value!);
     const list = new k.Attributes()
       .addVendorAttribute(['other', 'tier'], 'x')
+      .addItem(
+        Item.structure(
+          Tag.ATTRIBUTE,
+          Item.text(Tag.VENDOR_IDENTIFICATION, 'example'),
+          Item.text(Tag.ATTRIBUTE_NAME, 'tier'),
+        ),
+      )
       .addVendorAttribute(name, given);
-    assert.equal(hex(list.at(1)!), digits);
+    assert.equal(hex(list.at(2)!), digits);
     assert.equal(hex(Item.vendorAttribute(name, given)), digits);
     assert.ok(digits!.endsWith(hex(list.vendorAttribute(name)!)), digits);
     assert.equal(list.vendorAttribute(['example', 'other']), null);
