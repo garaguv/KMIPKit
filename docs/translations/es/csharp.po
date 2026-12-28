@@ -3863,7 +3863,7 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.Refused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "La llamada lanza una `KmipLibraryException` del tipo `ErrorKind.Refused`, cuyo mensaje lleva `reason`; no se envía nada."
 
 #: docs/csharp/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent."
@@ -3871,15 +3871,15 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws `ErrorKind.Refused` (a `KmipLibraryException`, `NothingWasSent` true), and nothing is sent:"
-msgstr ""
+msgstr "La llamada lanza `ErrorKind.Refused` (una `KmipLibraryException`, con `NothingWasSent` verdadero), y no se envía nada:"
 
 #: docs/csharp/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.Fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "Un `Item` no puede cambiar. Un hook que añade campos monta el mensaje que se envía, conservando las partes que no cambia, y lo devuelve con `Verdict.Fill`. Este mete en un grupo la clave de cada *Create*, a menos que el programa nombrara uno (*Object Group*, que KMIP 3.0 no tiene: [una petición con él falla](1)):"
 
 #: docs/csharp/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.Refused` ([the rules](1))."
-msgstr ""
+msgstr "Un mensaje que cambia o quita lo que escribió el programa hace que la llamada lance `ErrorKind.Refused` ([las reglas](1))."
 
 #: docs/csharp/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is disposed."
@@ -3911,7 +3911,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.cs`](1)."
-msgstr ""
+msgstr "Solo es síncrono. El ejemplo es [`EnvelopeExample.cs`](1)."
 
 #: docs/csharp/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `Seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `Open` opens them with one *Decrypt*; the array it returns is yours to erase. `Dispose` frees the envelope and the data keys it kept, and `IsClosed` (from 1.3.0 on) says whether it was called."
@@ -3919,7 +3919,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.Integrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.Configuration` before anything is sent."
-msgstr ""
+msgstr "Unos datos que se cambiaron, o un contexto o una clave del KMS que no son aquellos con los que se sellaron, fallan con una `KmipException` del tipo `ErrorKind.Integrity`, con un único mensaje que no dice cuál de las cosas fue. Unos datos sellados con una clave del KMS que el sobre no acepta fallan con `ErrorKind.Configuration` antes de enviar nada."
 
 #: docs/csharp/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `pool.Get()` gives them ([threads and pools](1))."
@@ -3931,15 +3931,15 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Una misma clave de datos para un máximo de `messages` mensajes (2^32 como mucho) y una `TimeSpan`. Cero en cualquiera de los dos la desactiva; menos de un milisegundo cuenta como uno."
 
 #: docs/csharp/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Guarda hasta `entries` claves de datos ya abiertas, cada una durante una `TimeSpan`. Cero en cualquiera de los dos lo desactiva; menos de un milisegundo cuenta como uno."
 
 #: docs/csharp/envelope.md
 msgid "A negative number or time is an `ArgumentOutOfRangeException`. The numbers of the table are constants: `Envelope.DefaultSegmentSize`, `MinSegmentSize` and `MaxSegmentSize` (the default size of a segment and its two ends), `DefaultReuseBytes`, `MaxReuseMessages` and `MaxReuseBytes`. `envelope.Key` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "Un número o un tiempo negativos son una `ArgumentOutOfRangeException`. Los números de la tabla son constantes: `Envelope.DefaultSegmentSize`, `MinSegmentSize` y `MaxSegmentSize` (el tamaño por defecto de un segmento y sus dos extremos), `DefaultReuseBytes`, `MaxReuseMessages` y `MaxReuseBytes`. `envelope.Key` es el identificador de la clave del KMS con la que sella, un `Id`. Todo esto es desde la 1.4.0."
 
 #: docs/csharp/envelope.md
 msgid "`SealStream` and `OpenStream` read a `Stream` to its end and write another, a segment at a time; neither is closed. What a stream throws, the call throws."
@@ -3947,7 +3947,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**Abrir un flujo escribe datos antes de haber verificado su final.** Cada segmento se autentica antes de escribirse, pero unos datos cortados solo se descubren al final: cuando `OpenStream` lanza una excepción, descarta todo lo que escribió."
 
 #: docs/csharp/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `Failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
@@ -4003,7 +4003,7 @@ msgstr ""
 
 #: docs/csharp/field-encryption.md
 msgid "The example is [`FieldEncryption`](1)."
-msgstr ""
+msgstr "El ejemplo es [`FieldEncryption`](1)."
 
 #: docs/csharp/field-encryption.md
 msgid "Add a property that **returns the encrypted one and holds nothing**, and mark it with `IsFingerprintedWithKmip`. EF Core writes the fingerprint whenever the value changes, and a query compares it with the value itself:"
@@ -4131,7 +4131,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on."
-msgstr ""
+msgstr "El certificado de cliente y su clave en un solo archivo PKCS#12, en lugar de `Cert` y `Key`, y su contraseña. Desde la 1.5.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "A [profile file](1) to load first; `Profile` then names it."
@@ -4139,7 +4139,7 @@ msgstr "Un [fichero de perfil](1) que se carga antes; `Profile` lo nombra despu�
 
 #: docs/csharp/aspnetcore.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`."
-msgstr ""
+msgstr "Cuánto puede durar cada lectura y cada escritura, y toda la negociación TLS; también conectar, a menos que se ponga `KmipKit:ConnectTimeout`: `00:00:10`. No es el límite de una petición entera: ese es `KmipKit:ExchangeTimeout`."
 
 #: docs/csharp/aspnetcore.md
 msgid "How long opening the TCP connection may take, for each address of the host."
@@ -4147,7 +4147,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on."
-msgstr ""
+msgstr "Lo máximo que un hilo espera una conexión cuando están todas en uso; después la llamada falla con el tipo `PoolTimeout`. Desde la 1.5.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "`true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](1)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on."
@@ -4183,7 +4183,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
-msgstr ""
+msgstr "Un ajuste de TLS que está mal hace fallar el arranque, por su nombre: un fichero de `KmipKit:Ca` o de `KmipKit:CrlFile` que no se puede leer o que contiene otra cosa, o un nombre de una lista que OpenSSL no tiene. Uno del certificado o de la clave hace fallar la primera conexión, que es en el arranque con `KmipKit:ConnectAtStart`. Desde la 1.5.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
@@ -4283,7 +4283,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
-msgstr ""
+msgstr "Ningún objeto tiene ese nombre, se destruyó, o el certificado de `KmipKit:Cert` no puede verlo."
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
@@ -4311,7 +4311,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
-msgstr ""
+msgstr "El servidor es lento o no responde; también puede estar ocupado el pool (`PoolSize`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
@@ -4959,7 +4959,7 @@ msgstr ""
 
 #: docs/csharp/jwt.md
 msgid "From `Read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "De `Read`: no es una clave pública, JOSE no tiene un algoritmo para ella, no es del algoritmo que se pidió, o es una clave RSA de menos de 2048 bits. De `Sign`: OpenSSL no pudo comprobar aquí la firma, y no se da"
 
 #: docs/csharp/jwt.md
 msgid "[`JwtExample.cs`](1) signs with Microsoft.IdentityModel, verifies with it and changes the key. How to run it is in the [README of the examples](2)."
@@ -5151,7 +5151,7 @@ msgstr "`Byok.Wrap` recibe el identificador de la clave en el KMS y la clave pú
 
 #: docs/csharp/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
-msgstr ""
+msgstr "El *key transfer blob*, para `az keyvault key import --byok-file`. Necesita un argumento más, `kekId`, el `kid` de la clave de intercambio de claves, con su versión: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
 
 #: docs/csharp/transfer.md
 msgid "Moving the keys of a server to another, in C#"
@@ -5171,7 +5171,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`TransferReport` has `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (the name) and `DryRun`, and as text `Text`, `Json` and `Csv`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport` tiene `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (el nombre) y `DryRun`, y como texto `Text`, `Json` y `Csv`, la tabla de identificadores. De cada `TransferredObject` (null es lo que no hay):"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`"
@@ -5179,11 +5179,11 @@ msgstr "Un `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` o 
 
 #: docs/csharp/transfer.md
 msgid "A `TransferWay`: `Import` or `Register`"
-msgstr ""
+msgstr "Un `TransferWay`: `Import` o `Register`"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferMaterial`: `Wrapped`, `AsStored`, `Public` or `Clear`"
-msgstr ""
+msgstr "Un `TransferMaterial`: `Wrapped`, `AsStored`, `Public` o `Clear`"
 
 #: docs/csharp/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `Compared` say that it is the same key"
@@ -5271,7 +5271,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`Dispose()` of"
-msgstr ""
+msgstr "El `Dispose()` de"
 
 #: docs/csharp/safety.md
 msgid "Sends TLS `close_notify`, closes socket, frees handle, unregisters the trace callback and the request hook."
