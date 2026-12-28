@@ -272,10 +272,23 @@ fn units_of_a_key_are_allocated() {
         "{}",
         dry.out
     );
-    let done = allocate(&["--count", "60", "--json"]);
+    // The input is not a terminal: it says what it would take, and does not.
+    let asked = allocate(&["--count", "60"]);
+    assert_eq!((asked.code, asked.out.as_str()), (2, ""), "{}", asked.err);
+    for says in [
+        "takes 60 units",
+        &id,
+        "do not come back",
+        "--yes is required",
+    ] {
+        assert!(asked.err.contains(says), "{says}: {}", asked.err);
+    }
+    let left = || lab.server.state.lock().unwrap().units;
+    assert_eq!(left(), Some(100));
+    let done = allocate(&["--count", "60", "--yes", "--json"]);
     assert_eq!(done.json(), json!({"id": id, "allocated": 60}));
-    // There are 40 left.
-    let refused = allocate(&["--count", "60"]);
+    assert_eq!(left(), Some(40));
+    let refused = allocate(&["--count", "60", "--yes"]);
     assert_eq!(refused.code, 1);
     assert!(refused.err.contains("40 units"), "{}", refused.err);
 }

@@ -178,11 +178,17 @@ $ kmipkit key lease 3f6c...
 
 Takes `--count N` units of the *Usage Limits* of a key for you (*Get Usage Allocation*), to protect data with
 your copy of it. The unit is that of its limits: bytes, blocks, objects or operations. The server counts them
-as used, whether you use them or not: there is no operation to give them back. To know first whether there are as
-many, `key check --count N`.
+as used, whether you use them or not. To know first whether there are as many, `key check --count N`.
+
+> [!WARNING]
+> **The units do not come back**: KMIP has no operation to return them, and when none is left the key protects
+> nothing more. It asks first; `--dry-run` shows the request and takes none.
 
 ```text
 $ kmipkit key allocate 3f6c... --count 1000
+This takes 1000 units of the Usage Limits of the key 3f6c...  Symmetric Key  AES 256  Active  payments
+They do not come back, used or not.
+Type yes to go on: yes
 3f6c...: 1000 allocated
 ```
 

@@ -182,9 +182,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "key allocate",
         "ID|-",
-        &[COUNT, DRY_RUN],
-        "Takes --count units of the Usage Limits of a key for you. They are not given back.",
-        "kmipkit key allocate 1f0c2a --count 1000",
+        &[COUNT, YES, DRY_RUN],
+        "Takes --count units of the Usage Limits of a key for you. They are not given back. Asks first.",
+        "kmipkit key allocate 1f0c2a --count 1000 --yes",
         Run::Client(allocate),
     ),
 ];
@@ -544,6 +544,14 @@ fn allocate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done,
     let id = args.operand()?;
     args.needed("count")?;
     let count = count(args)?.unwrap_or_default();
+    let key = line(&describe(client, &id.into())?);
+    confirm(
+        args,
+        &format!(
+            "This takes {count} units of the Usage Limits of the key {}\nThey do not come back, used or not.",
+            key.trim_end()
+        ),
+    )?;
     client.get_usage_allocation(id, count).send()?;
     Ok(Done::ok(
         json!({"id": id, "allocated": count}),
