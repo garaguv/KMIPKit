@@ -93,6 +93,7 @@
 //! `--other-identifier`) need.
 #![allow(dead_code)] // each test binary uses a different part
 
+pub mod administration;
 pub mod authority;
 pub mod jose;
 pub mod moving;
@@ -348,6 +349,10 @@ pub struct FakeServer {
     /// client sends after them is then seen (`verifications/rust/src/recorded.rs`).
     /// Not by default.
     pub agrees: bool,
+    /// The requests it answers later, if it answers the operations of
+    /// `administration.rs`: Ping, Log, Delegated Login, Logout, and those of what
+    /// is answered later. Not by default.
+    pub later: Option<Vec<administration::Later>>,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
@@ -564,6 +569,7 @@ impl FakeServer {
             archived: Vec::new(),
             settings: None,
             agrees: false,
+            later: None,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -724,6 +730,9 @@ impl FakeServer {
     }
 
     fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
+        if let Some(answer) = self.administration(item) {
+            return answer;
+        }
         let fields = &item.payload;
         let payload = match item.operation.known() {
             Some(operation) if self.refuses.contains(&operation) => Err((

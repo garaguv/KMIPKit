@@ -50,6 +50,9 @@
           "network-identifier": { "description": "Its network identifier.", "type": "string" },
           "machine-identifier": { "description": "Its machine identifier.", "type": "string" },
           "media-identifier": { "description": "Its media identifier.", "type": "string" },
+          "credential-file": { "description": "The file of a Credential of KMIP of any type, or of several (Authentication), in JSON, XML or TTLV, sent with every request: a ticket too. Readable by its owner only.", "type": "string" },
+          "setting": { "description": "What the server needs that KMIP does not say, NAME=VALUE separated by commas: mask_names=number. It is before what the profile says.", "type": "string" },
+          "retry": { "description": "How many more times it is tried when the connection cannot be opened or is lost, after 1 second, 2, 4...; or TIMES,SECONDS with the first wait. Default: once, of a lost one.", "type": ["integer", "string"] },
           "insecure": { "description": "Do not verify the server's certificate. For tests only.", "type": "boolean" },
           "pool": { "description": "For the PKCS#11 module alone: the most connections at once. Default 8.", "type": ["integer", "string"] },
           "pool-wait": { "description": "For the PKCS#11 module alone: seconds that a thread waits for a connection when all are in use. Default: as long as it takes.", "type": ["integer", "string"] }

@@ -1119,7 +1119,7 @@ deleted ([what GitHub enforces](branching.md#what-github-enforces)).
 
 One job publishes the four crates, `kmipkit` first, then `kmipkit-probe`
 and `kmipkit-agility`, which need it, and `kmipkit-cli`, which needs the
-first and the third: those that the run released. A crate that
+three: those that the run released. A crate that
 crates.io does not have at all is published only with a token in the
 environment (below); without one, the job says so and goes on.
 

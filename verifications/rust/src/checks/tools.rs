@@ -401,6 +401,41 @@ fn command_line(s: &mut Session) {
             Ok(())
         },
     );
+    // [tools-cli/info-of-all-that-query-says]
+    // `kmipkit info --all` says the operations of the server, and all else that its Query says.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "info, of all that Query says",
+        "each function in a request",
+        "kmipkit info --all",
+        &["--cli"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let said = kmipkit(s, &folder, &["info", "--all"], |_| {})?;
+            let version = format!("(this connection: {})", s.version());
+            ensure(said.contains(&version) && said.contains("Query"), || {
+                format!("it does not say its version and its operations: {said}")
+            })
+        },
+    );
+    // [tools-cli/server-ping]
+    // `kmipkit server ping` says that the server answers.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "server ping",
+        "one request",
+        "kmipkit server ping",
+        &["--cli", "Ping"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let said = kmipkit(s, &folder, &["server", "ping"], |_| {})?;
+            ensure(said.starts_with("it answers"), || {
+                format!("it does not say that the server answers: {said}")
+            })
+        },
+    );
 }
 
 fn kmipkit(

@@ -1399,6 +1399,8 @@ pub const TABLES: &[Table] = &[
             "encrypt and decrypt",
             "run, with a secret of the server",
             "send, an operation written in a file",
+            "info, of all that Query says",
+            "server ping",
         ],
     },
     Table {
