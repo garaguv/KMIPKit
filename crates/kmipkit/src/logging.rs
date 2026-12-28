@@ -63,6 +63,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 pub use log::LevelFilter;
 
+#[doc(hidden)]
+pub use crate::module::privileged;
+
 /// The variable of the environment that turns the logs of the C library
 /// and of every binding on, with a level: `KMIPKIT_LOG=debug`. A Rust
 /// program reads it with [`env_level`], if it wants to.
@@ -114,8 +117,13 @@ pub fn parse_level(text: &str) -> Option<LevelFilter> {
 }
 
 /// The level [`ENV`] (`KMIPKIT_LOG`) names, if it is set to one
-/// ([`parse_level`]). `None` if it is not set, or set to something else.
+/// ([`parse_level`]). `None` if it is not set, or set to something else, or if the
+/// program has more rights than who started it (setuid): that person wrote the
+/// environment.
 pub fn env_level() -> Option<LevelFilter> {
+    if privileged() {
+        return None;
+    }
     parse_level(&std::env::var(ENV).ok()?)
 }
 

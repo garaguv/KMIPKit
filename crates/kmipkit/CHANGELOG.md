@@ -14,6 +14,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Fixed
+
+- `logging::env_level()` is `None` in a program with more rights than who started it: one that is setuid or setgid,
+  or whose file has capabilities.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

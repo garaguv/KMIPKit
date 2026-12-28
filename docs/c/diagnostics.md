@@ -376,6 +376,8 @@ readable by its owner only (mode 0600 on Unix); if it cannot be opened,
 the lines go to the standard error, and one line says why.
 `kmip_abi_version` and `kmip_library_version` do not read the environment;
 every other function does, the first time.
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
 
 **From the program**, with `kmip_log_set`: the level (`KMIP_LOG_OFF` to
 `KMIP_LOG_TRACE`), and a `kmip_log_function` that receives each line, or

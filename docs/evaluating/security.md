@@ -148,7 +148,7 @@ is fuzzed (`envelope`, [above](#how-it-is-fuzzed)).
 
 **The Rust library has one file with `unsafe` code**, from 1.5.0 on:
 [`crates/kmipkit/src/module.rs`](../../crates/kmipkit/src/module.rs). It calls what OpenSSL has
-and the crate `openssl` does not offer, for four things:
+and the crate `openssl` does not offer, for the first four of these things, and the system for the last:
 
 - **the state of the FIPS module**: which one is loaded, and whether it is used by default
   ([decision 0072](../decisions/0072-the-state-of-the-fips-module.md));
@@ -159,7 +159,9 @@ and the crate `openssl` does not offer, for four things:
   ([decision 0071](../decisions/0071-envelope-suite-2.md#unsafe-in-the-library-in-one-file));
 - **a revocation list that is not in a file**: adding it to the store of the certificates that a
   connection trusts ([decision 0085](../decisions/0085-revocation-lists-from-memory.md)). The list is read by
-  the crate `openssl`.
+  the crate `openssl`;
+- **whether the program has more rights than who started it** (from 1.6.0 on), to read
+  [nothing of its environment](governance.md) then: `getauxval` on Linux, `issetugid` on the other Unix.
 
 Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each
 block says why it is sound (a lint fails without it). The test program of the C ABI calls them

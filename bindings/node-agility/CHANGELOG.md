@@ -8,6 +8,12 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Fixed
+
+- `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
+  setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
+  ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

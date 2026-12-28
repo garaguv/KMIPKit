@@ -184,20 +184,6 @@ impl Place {
     }
 }
 
-/// Whether the program has more rights than who started it (setuid): who
-/// started it wrote its environment, and would choose the KMS that says who may
-/// enter.
-pub fn privileged() -> bool {
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    // SAFETY: reads a number the kernel gave the process.
-    return unsafe { libc::getauxval(libc::AT_SECURE) } != 0;
-    #[cfg(all(unix, not(any(target_os = "linux", target_os = "android"))))]
-    // SAFETY: no arguments.
-    return unsafe { libc::issetugid() } != 0;
-    #[cfg(not(unix))]
-    false
-}
-
 /// The OpenSSL inside the module reads no configuration file. That of the
 /// machine (`OPENSSL_CONF`) is for the OpenSSL of the program, and may say that
 /// its keys are in this very module.

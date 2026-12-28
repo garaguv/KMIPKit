@@ -41,6 +41,8 @@ The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching
 the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on,
 to the standard error or to the file `KMIPKIT_LOG_FILE` names
 ([what each level adds](../diagnostics.md#the-librarys-logs)).
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
 
 Without a function, `set_logger(LogLevel::Debug)` writes to the standard error.
 `set_logger(LogLevel::Off)` turns the logs off, and `log_level()` says the

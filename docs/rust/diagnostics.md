@@ -143,6 +143,8 @@ logger's way. One that wants to honour it too asks
 as [`examples/diagnostics.rs`](../../crates/kmipkit/examples/diagnostics.rs)
 does. `kmipkit::logging` also has the name of each target
 (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`).
+From 1.6.0 on, `env_level()` is `None` in a program with more rights than who started it
+(setuid, setgid, or a file with capabilities).
 
 What each level adds, what `conn=N call=M` at the start of every line
 means, and what a line never carries are the same in every language

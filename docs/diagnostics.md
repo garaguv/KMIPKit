@@ -365,6 +365,9 @@ when they start), and writes to the standard error or appends to the file,
 which it creates readable by its owner only. A value that is not a level
 leaves the logs off and says so in one line on the standard error (in
 Java's property, it leaves them as the variable says).
+**A program with more rights than who started it reads neither variable**, from 1.6.0 on:
+one that is setuid or setgid or whose file has capabilities. That person wrote its
+environment, and would choose a file that it writes. Such a program turns its logs on by itself.
 **What the program sets wins** over the environment, and if it is the first
 thing the program does, the environment is not read at all: its file is not
 opened, and no line is written but where the program said.
