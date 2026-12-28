@@ -70,7 +70,7 @@ const EXEMPT: [(&str, &str); 2] = [
 /// Characters the code looks for or puts in the words of others, not in
 /// its own: the file, the literal and why. One that is no longer there has
 /// to leave the list.
-const ALLOWED: [(&str, &str, &str); 7] = [
+const ALLOWED: [(&str, &str, &str); 13] = [
     (
         "crates/kmipkit/src/codec/describe.rs",
         r"\u{2028}",
@@ -93,6 +93,36 @@ const ALLOWED: [(&str, &str, &str); 7] = [
         "bindings/java/src/main/java/io/github/kmipkit/Marshal.java",
         r"\uFFFD",
         "in a text of the program that is not Unicode",
+    ),
+    (
+        "crates/kmipkit-agility/src/inventory.rs",
+        r"\u{ff1d}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-agility/src/inventory.rs",
+        r"\u{ff0b}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-agility/src/inventory.rs",
+        r"\u{ff0d}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-agility/src/inventory.rs",
+        r"\u{ff20}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-agility/src/names.rs",
+        r"\u{2028}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-agility/src/names.rs",
+        r"\u{2029}",
+        "looked for",
     ),
 ];
 
