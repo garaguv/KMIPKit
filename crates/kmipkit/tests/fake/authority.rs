@@ -233,9 +233,13 @@ impl FakeServer {
         }
     }
 
-    /// The real key of the public key `id`: those of Create Key Pair are not
-    /// of any algorithm.
+    /// The real key of the public key `id`: its own, or one made here where
+    /// those of Create Key Pair are not of any algorithm.
     fn key_of(&mut self, id: &str) -> PKey<Public> {
+        let stored = self.objects.get(id).and_then(|its| its.object.key_bytes());
+        if let Some(own) = stored.and_then(|der| PKey::public_key_from_der(der).ok()) {
+            return own;
+        }
         self.certified_keys
             .entry(id.to_string())
             .or_insert_with(|| public(&key()))
