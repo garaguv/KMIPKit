@@ -6940,7 +6940,8 @@ mod docs_rust_server_requests_2 {
 
         let config = ListenerConfig::new()
             .identity_files("client.pem", "client.key")   // the certificate this end presents
-            .ca_file("kms-ca.pem");                       // who signed the servers to accept
+            .ca_file("kms-ca.pem")                        // who signed the servers to accept
+            .server_name("kms.example.com");              // and which of its certificates they have
         let listener = Listener::bind("0.0.0.0:5696", &config)?;
         loop {
             let mut connection = match listener.accept() {    // waits for a server
@@ -6966,6 +6967,27 @@ mod docs_rust_server_requests_3 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::transport::listener::ListenerConfig;
+
+        let config = ListenerConfig::new()
+            .identity_files("client.pem", "client.key")
+            .ca_file("kms-ca.pem")
+            .server_name("kms-1.example.com")
+            .server_name("kms-2.example.com")
+            .crl_file("kms-ca.crl");
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_server_requests_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let listener: kmipkit::transport::listener::Listener = todo!();
         use kmipkit::transport::listener::ListenerConfig;
 
@@ -6976,9 +6998,9 @@ mod docs_rust_server_requests_3 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 4.
+/// `docs/rust/server-requests.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_server_requests_4 {
+mod docs_rust_server_requests_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7007,9 +7029,9 @@ mod docs_rust_server_requests_4 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 5.
+/// `docs/rust/server-requests.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_server_requests_5 {
+mod docs_rust_server_requests_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7034,9 +7056,9 @@ mod docs_rust_server_requests_5 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 6.
+/// `docs/rust/server-requests.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_server_requests_6 {
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7079,9 +7101,9 @@ mod docs_rust_server_requests_6 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 7.
+/// `docs/rust/server-requests.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_server_requests_7 {
+mod docs_rust_server_requests_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7107,9 +7129,9 @@ mod docs_rust_server_requests_7 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 8.
+/// `docs/rust/server-requests.md`, example 9.
 #[rustfmt::skip]
-mod docs_rust_server_requests_8 {
+mod docs_rust_server_requests_9 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

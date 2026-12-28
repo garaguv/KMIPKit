@@ -36,7 +36,8 @@ What a program needs to know is short:
   or a Big Integer, its type, its length and the first character that is
   wrong, never the value; for any other value, the value only if it has at
   most 24 characters (twelve bytes in hexadecimal), and otherwise its
-  length; text found where none belongs, only its length.
+  length; text found where none belongs, only its length. A line that is not
+  the HTTP it should be is shown as such a value: it can be a piece of a message.
 - TTLV keeps fewer copies than JSON or XML ([below](#what-is-not-erased)).
 
 ## What is erased, and when

@@ -1173,6 +1173,7 @@ struct-sized kmip_handler
     uint32_t (*on_query)(void *, const kmip_query_request *, uint32_t, kmip_query_response *, kmip_refusal *)
     void (*on_message)(void *, uint32_t)
     uint32_t (*on_message_extensions)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item *, kmip_refusal *)
+    bool confirms
 struct-sized kmip_hash_request
     size_t size
     const kmip_item * cryptographic_parameters
@@ -1423,6 +1424,11 @@ struct-sized kmip_listener_options
     int64_t message_timeout_ms
     kmip_text_list ca_files
     bool hand_over_unreadable
+    kmip_text_list server_names
+    const char * crl_file
+    kmip_bytes crl_pem
+    size_t max_handshakes
+    size_t max_handshakes_per_address
 function kmip_listener_options_verifies_clients(const kmip_listener_options *) -> bool
 function kmip_listener_port(const kmip_listener *) -> uint16_t
 struct-sized kmip_locate_request
@@ -2088,6 +2094,7 @@ struct-sized kmip_recover_response
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
 opaque kmip_refusal
+function kmip_refusal_accept(kmip_refusal *) -> void
 function kmip_refusal_set_message(kmip_refusal *, const char *) -> void
 struct-sized kmip_register_request
     size_t size

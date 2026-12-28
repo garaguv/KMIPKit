@@ -33,6 +33,20 @@ use crate::status::{
 #[derive(Debug, Default)]
 pub struct kmip_refusal {
     message: Option<String>,
+    accepted: bool,
+}
+
+/// Says that the request is accepted: what a 0 needs beside it when the
+/// `confirms` of the handler is set. Nothing without it. Null is accepted. From
+/// 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_refusal_accept(refusal: *mut kmip_refusal) {
+    guard_void(|| {
+        // SAFETY: null or the refusal given to the function of the handler.
+        if let Some(refusal) = unsafe { refusal.as_mut() } {
+            refusal.accepted = true;
+        }
+    });
 }
 
 /// Sets the *Result Message* of a refusal.
@@ -117,6 +131,13 @@ pub struct kmip_handler {
             *mut kmip_refusal,
         ) -> u32,
     >,
+    /// Whether a function that returns 0 accepts only if it called
+    /// `kmip_refusal_accept` before: without it the request is refused with
+    /// *General Failure*. It is for a language whose runtime may end a function
+    /// before its first line and leave anything as what it returned, 0 too, as
+    /// Python does when a signal arrives: the server is not told that a key was
+    /// taken by a program that never saw it. False: 0 is enough. From 1.6.0 on.
+    pub confirms: bool,
 }
 
 struct Foreign {
@@ -125,7 +146,13 @@ struct Foreign {
     version: Version,
 }
 
-fn refused(reason: u32, refusal: kmip_refusal) -> Result<(), Refusal> {
+fn refused(reason: u32, refusal: kmip_refusal, confirms: bool) -> Result<(), Refusal> {
+    if reason == 0 && confirms && !refusal.accepted {
+        return Err(Refusal::new(
+            ResultReason::GeneralFailure,
+            "the client did not finish handling the request",
+        ));
+    }
     if reason == 0 {
         return Ok(());
     }
@@ -169,7 +196,7 @@ impl Handler for Foreign {
         let mut refusal = kmip_refusal::default();
         // SAFETY: the function the caller gave, with the user it gave.
         let reason = unsafe { function(self.handler.user, &structure, &mut refusal) };
-        refused(reason, refusal)
+        refused(reason, refusal, self.handler.confirms)
     }
 
     fn on_notify(&mut self, notification: NotifyRequest) -> Result<(), Refusal> {
@@ -178,7 +205,7 @@ impl Handler for Foreign {
         let mut refusal = kmip_refusal::default();
         // SAFETY: the function the caller gave, with the user it gave.
         let reason = unsafe { function(self.handler.user, &structure, &mut refusal) };
-        refused(reason, refusal)
+        refused(reason, refusal, self.handler.confirms)
     }
 
     fn on_query(
@@ -204,7 +231,7 @@ impl Handler for Foreign {
                 &mut refusal,
             )
         };
-        refused(reason, refusal)?;
+        refused(reason, refusal, self.handler.confirms)?;
         response.read(self.context()).map_err(unwritable)
     }
 
@@ -248,7 +275,7 @@ impl Handler for Foreign {
         {
             return Ok(Vec::new());
         }
-        refused(reason, refusal)?;
+        refused(reason, refusal, self.handler.confirms)?;
         item::required(&answers)
             .map_err(self::unwritable)?
             .children()
@@ -417,7 +444,10 @@ pub struct kmip_listener_options {
     pub pkcs12: kmip_bytes,
     /// The password of the archive.
     pub pkcs12_password: *const c_char,
-    /// A file with the CAs whose servers are accepted, in PEM.
+    /// A file with the CAs whose servers are accepted, in PEM. EVERY certificate
+    /// of those CAs is accepted, also the one of another client of the KMS,
+    /// unless `server_names` says which. A revocation list in it is refused: it
+    /// goes in `crl_file`.
     pub ca_file: *const c_char,
     /// The same, in memory.
     pub ca_pem: kmip_bytes,
@@ -429,8 +459,9 @@ pub struct kmip_listener_options {
     pub https: bool,
     /// The path of those requests: it turns `https` on by itself. Null: `/kmip`.
     pub https_path: *const c_char,
-    /// How long to wait for a server to speak, in milliseconds, and for its
-    /// whole TLS handshake. 0: the default, 30 seconds; negative: for ever.
+    /// How long to wait for a server to speak, in milliseconds. 0: the default,
+    /// 30 seconds; negative: for ever. Its TLS handshake has another limit
+    /// (`handshake_timeout_ms`).
     pub timeout_ms: i64,
     /// The largest message accepted, in bytes. 0: the default, 16 MiB.
     pub max_message_size: usize,
@@ -458,8 +489,10 @@ pub struct kmip_listener_options {
     /// How long the whole TLS handshake with a server that connected may
     /// take, in milliseconds, however its reads and writes are spread: past
     /// it, the handshake fails and the connection is closed. 0: the
-    /// default, `timeout_ms`; negative: no bound beyond `timeout_ms` for
-    /// each read and write.
+    /// default, `timeout_ms` and 30 seconds at most; negative: no bound beyond
+    /// `timeout_ms` for each read and write, and then `kmip_listener_accept`
+    /// makes one handshake after another: a server that says nothing holds the
+    /// rest.
     pub handshake_timeout_ms: i64,
     /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax. Null: the
     /// default, those of Mozilla's "intermediate" configuration for servers
@@ -495,6 +528,36 @@ pub struct kmip_listener_options {
     /// which writes in the encoding of the request, and receives again.
     /// `kmip_connection_serve` ends with that error, unanswered. From 1.5.0 on.
     pub hand_over_unreadable: bool,
+    /// The names of the servers accepted, host names or IP addresses: only one
+    /// whose certificate is for any of them is, as a client looks for the name of
+    /// its server (in the *Subject Alternative Name*, or in the *Common Name* of
+    /// a certificate that has no host name there). The rest fail the handshake,
+    /// although a CA of `ca_file` signed their certificate. None by default: every
+    /// certificate of those CAs is accepted, which is enough only if they sign
+    /// nothing but the certificates of the servers. A null or empty text in the
+    /// list is refused. From 1.6.0 on.
+    pub server_names: kmip_list<*const c_char>,
+    /// A PEM file with the revocation lists (CRL) that the certificate of whoever
+    /// connects, and every one of its chain, is looked for in: the list of each
+    /// CA of the chain, one after another, as the `crl_file` of
+    /// `kmip_options`. It is read again for each connection, and the CAs with
+    /// it. WHILE IT CANNOT BE USED, OR ITS *Next Update* HAS PASSED, NOBODY IS
+    /// ACCEPTED: each handshake fails, and says why. Null: nothing is checked.
+    /// From 1.6.0 on.
+    pub crl_file: *const c_char,
+    /// The same lists, in memory: those of the listener while it lives. With both,
+    /// every list counts. From 1.6.0 on.
+    pub crl_pem: kmip_bytes,
+    /// How many servers may be between connecting and the end of their TLS
+    /// handshake at once: those of `kmip_listener_accept`, and each
+    /// `kmip_incoming` until its handshake ends or it is freed. Who connects past
+    /// it is closed at once. 0: the default, 64; `SIZE_MAX`: no limit. From 1.6.0
+    /// on.
+    pub max_handshakes: usize,
+    /// How many of them may come from one address, or from one network of 64 bits
+    /// of IPv6. Behind a balancer or a NAT every server may come from the same:
+    /// raise it there. 0: the default, 16; `SIZE_MAX`: no limit. From 1.6.0 on.
+    pub max_handshakes_per_address: usize,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -657,6 +720,20 @@ pub unsafe extern "C" fn kmip_listener_bind(
         if let Some(pem) = bytes(options.ca_pem) {
             config = config.ca_pem(pem);
         }
+        // SAFETY: as above.
+        let names = unsafe { memory::texts(&options.server_names) };
+        for name in names.map_err(|f| f.at("server_names"))? {
+            config = config.server_name(name);
+        }
+        if let Some(path) = text(options.crl_file)? {
+            config = config.crl_file(path);
+        }
+        if let Some(pem) = bytes(options.crl_pem) {
+            config = config.crl_pem(pem);
+        }
+        config = config
+            .max_handshakes(options.max_handshakes)
+            .max_handshakes_per_address(options.max_handshakes_per_address);
         if options.insecure_accept_anyone {
             config = config.insecure_accept_anyone();
         }
@@ -802,7 +879,7 @@ pub unsafe extern "C" fn kmip_listener_options_verifies_clients(
 /// before the TLS handshake: `incoming` receives it. A program that serves
 /// many can look at who connected (`kmip_incoming_peer`) and make the
 /// handshake (`kmip_incoming_handshake`) in a thread of the connection's
-/// own, so that a slow one holds no other.
+/// own.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_listener_incoming(
     listener_pointer: *const kmip_listener,
@@ -923,6 +1000,14 @@ pub unsafe extern "C" fn kmip_incoming_free(incoming: *mut kmip_incoming) {
 /// Waits for a server to connect and does the TLS handshake with it.
 /// `connection` receives it, to free with `kmip_connection_free`.
 ///
+/// A server that is not accepted, or whose handshake does not end in time
+/// (`handshake_timeout_ms` of the options), is `KMIP_STATUS_TLS`: anybody who
+/// reaches the port can cause it, and THE LISTENER IS STILL USABLE: a loop that
+/// serves servers calls this again. The handshakes of several servers go on
+/// beside each other, and the first that ends is the one given: a server that
+/// connects and says nothing holds no other (from 1.6.0 on). Those that did not
+/// end wait for the next call.
+///
 /// It waits for as long as `accept_timeout_ms` of the options says (5
 /// minutes unless told otherwise), and then returns `KMIP_STATUS_TIMEOUT`
 /// (no other failure of this function has that status). That is not a
@@ -930,9 +1015,8 @@ pub unsafe extern "C" fn kmip_incoming_free(incoming: *mut kmip_incoming) {
 /// calls this again. Once the listener is closed (`kmip_listener_close`,
 /// or `kmip_listener_free` from another thread), a call that waits returns
 /// `KMIP_STATUS_LISTENER_CLOSED` within a few milliseconds, and so does
-/// every call after it: the end of accepting. A handshake already under
-/// way is finished first (it has the `handshake_timeout_ms` of the options,
-/// which is their `timeout_ms` unless set).
+/// every call after it: the end of accepting. The servers whose handshake was
+/// under way are closed.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_listener_accept(
     listener_pointer: *const kmip_listener,
@@ -1231,6 +1315,7 @@ mod tests {
                 on_query: None,
                 on_message: None,
                 on_message_extensions: None,
+                confirms: false,
             },
             version: Version::V2_1,
         };
@@ -1264,6 +1349,58 @@ mod tests {
         );
         assert_eq!(reason(false), None);
         assert_eq!(puts, 1, "only the one that is not critical");
+    }
+
+    unsafe extern "C" fn confirm(
+        user: *mut c_void,
+        _: *const kmip_put_request,
+        refusal: *mut kmip_refusal,
+    ) -> u32 {
+        // SAFETY: the flag of the test, and the refusal this was given.
+        unsafe {
+            if *user.cast::<bool>() {
+                kmip_refusal_accept(refusal);
+            }
+        }
+        0
+    }
+
+    #[test]
+    fn a_zero_that_nobody_confirmed_is_a_refusal() {
+        for (confirms, accepts, enters) in [
+            (false, false, true),
+            (true, false, false),
+            (true, true, true),
+        ] {
+            let mut accepts = accepts;
+            let mut foreign = Foreign {
+                handler: kmip_handler {
+                    size: size_of::<kmip_handler>(),
+                    user: (&raw mut accepts).cast(),
+                    on_put: Some(confirm),
+                    on_notify: None,
+                    on_query: None,
+                    on_message: None,
+                    on_message_extensions: None,
+                    confirms,
+                },
+                version: Version::V2_1,
+            };
+            let answered = foreign.on_put(PutRequest {
+                unique_identifier: "key-1".into(),
+                put_function: PutFunction::New.into(),
+                replaced_unique_identifier: None,
+                object: ManagedObject::OpaqueObject(OpaqueObject {
+                    opaque_data_type: 0x8000_0001,
+                    opaque_data_value: kmipkit::Secret::new(vec![1]),
+                }),
+                attributes: None,
+            });
+            assert_eq!(answered.is_ok(), enters);
+            if let Err(refusal) = answered {
+                assert_eq!(refusal.reason, ResultReason::GeneralFailure);
+            }
+        }
     }
 
     /// The answer of the program is any item, also one deeper than the stack.
@@ -1305,6 +1442,7 @@ mod tests {
                 on_query: None,
                 on_message: None,
                 on_message_extensions: Some(bottomless),
+                confirms: false,
             },
             version: Version::V2_1,
         };

@@ -3,13 +3,15 @@
 //! AES-GCM with a nonce of the module's own, which has to be read
 //! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), a
 //! revocation list that is not in a file
-//! (`docs/decisions/0085-revocation-lists-from-memory.md`), and the ciphers
-//! a TLS context was left with. It is the only file of the library with `unsafe`, which `cargo xtask check`
+//! (`docs/decisions/0085-revocation-lists-from-memory.md`), the ciphers
+//! a TLS context was left with, and whether a certificate is for one of several
+//! names. It is the only file of the library with `unsafe`, which `cargo xtask check`
 //! looks after. Every function called here is a public one of OpenSSL 3.0
 //! and later.
 #![allow(unsafe_code)]
 
 use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
+use std::net::IpAddr;
 use std::ptr;
 
 use foreign_types::{ForeignType, ForeignTypeRef};
@@ -17,8 +19,8 @@ use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
 use openssl::error::ErrorStack;
 use openssl::ssl::SslContextBuilder;
-use openssl::x509::X509CrlRef;
 use openssl::x509::store::X509StoreBuilderRef;
+use openssl::x509::{X509CrlRef, X509Ref, X509VerifyResult};
 use openssl_sys as ffi;
 
 use crate::Secret;
@@ -160,6 +162,41 @@ pub(crate) fn add_revocation_list(
         true => Ok(()),
         false => Err(ErrorStack::get()),
     }
+}
+
+/// Whether a certificate is for `name`, an IP address or a host name, as a client
+/// looks at the one of its server: with `*` only as a whole label.
+pub(crate) fn is_for(certificate: &X509Ref, name: &str) -> bool {
+    // X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS of OpenSSL's x509v3.h.
+    const WHOLE_LABELS: c_uint = 4;
+    let certificate = certificate.as_ptr();
+    // SAFETY: the certificate is alive during the call, which only reads it. The
+    // name and its length are of a text that outlives the call, and need no zero
+    // at the end; null asks for no copy of the name that was found.
+    let host = |name: &str| unsafe {
+        ffi::X509_check_host(
+            certificate,
+            name.as_ptr().cast(),
+            name.len(),
+            WHOLE_LABELS,
+            ptr::null_mut(),
+        )
+    };
+    // SAFETY: as above, with the 4 or the 16 bytes of an address.
+    let address =
+        |bytes: &[u8]| unsafe { ffi::X509_check_ip(certificate, bytes.as_ptr(), bytes.len(), 0) };
+    let found = match name.parse() {
+        Ok(IpAddr::V4(ip)) => address(&ip.octets()),
+        Ok(IpAddr::V6(ip)) => address(&ip.octets()),
+        Err(_) => host(name),
+    };
+    found == 1
+}
+
+/// What a certificate that is for another name is refused with.
+pub(crate) fn of_another_name() -> X509VerifyResult {
+    // SAFETY: any number is one: it is only looked up in OpenSSL's table of texts.
+    unsafe { X509VerifyResult::from_raw(ffi::X509_V_ERR_HOSTNAME_MISMATCH) }
 }
 
 /// `data` encrypted with AES-256-GCM: a nonce, the ciphertext and the tag.

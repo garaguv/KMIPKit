@@ -32,7 +32,7 @@ use super::encoding::read_growing;
 use super::lines::without_query;
 use super::tls::{TlsConfig, TlsDetails, still_open};
 use super::{Encoding, Error, Received, Transport};
-use crate::codec::Naming;
+use crate::codec::{Naming, quoted_value};
 use crate::ttlv::Limits;
 
 /// The path KMIP servers receive requests on.
@@ -369,8 +369,10 @@ pub(super) fn status(status_line: &str) -> Result<(u16, String, String), Error> 
         .and_then(|status| status.parse().ok())
         .filter(|status| (100..600).contains(status));
     let (true, Some(status)) = (minor.len() == 1 && digits(minor), status) else {
+        // It can be a piece of a message, key and all: a long one is not quoted.
         return Err(Error::Http(format!(
-            "not an HTTP response: {status_line:?}"
+            "not an HTTP response: the line {}",
+            quoted_value(status_line)
         )));
     };
     let reason = parts.next().unwrap_or_default().to_string();
@@ -504,10 +506,16 @@ impl Head {
     /// it for the header it looks like, and see the message end elsewhere.
     fn counted<'a>(&mut self, line: &'a str) -> Result<(&'a str, &'a str), Error> {
         let Some((name, value)) = line.split_once(':') else {
-            return Err(Error::Http(format!("not an HTTP header: {line:?}")));
+            return Err(Error::Http(format!(
+                "not an HTTP header: the line {}",
+                quoted_value(line)
+            )));
         };
         if name.is_empty() || name.contains(char::is_whitespace) {
-            return Err(Error::Http(format!("not the name of a header: {name:?}")));
+            return Err(Error::Http(format!(
+                "not the name of a header: the text {}",
+                quoted_value(name)
+            )));
         }
         if self.headers == MAX_HEADERS {
             return Err(Error::Http("too many headers".into()));
@@ -561,8 +569,12 @@ fn number(text: &str, radix: u32) -> Option<usize> {
 pub(super) fn chunk_size(line: &str, read: usize, limits: &Limits) -> Result<usize, Error> {
     let size = line.split(';').next().unwrap_or_default();
     let size = size.trim_matches([' ', '\t']);
-    let size =
-        number(size, 16).ok_or_else(|| Error::Http(format!("invalid chunk size {line:?}")))?;
+    let size = number(size, 16).ok_or_else(|| {
+        Error::Http(format!(
+            "invalid chunk size: the line {}",
+            quoted_value(line)
+        ))
+    })?;
     if size > limits.size() - read {
         return Err(too_large(limits));
     }
@@ -921,6 +933,20 @@ mod tests {
         };
         assert!(http("SSH-2.0-OpenSSH\r\n\r\n").starts_with("not an HTTP response"));
         assert!(http("HTTP/1.1 abc\r\n\r\n").starts_with("not an HTTP response"));
+        // A line that can be a piece of a message is not quoted, wherever it is.
+        let key = "0123456789abcdef0123456789ABCDEF";
+        let ok = "HTTP/1.1 200 OK\r\n";
+        for response in [
+            format!("{key}\r\n\r\n"),
+            format!("{ok}{key}\r\n\r\n"),
+            format!("{ok}value=\"{key}\" : \r\n\r\n"),
+            format!("{ok}Transfer-Encoding: chunked\r\n\r\n{key}\r\n"),
+        ] {
+            let reason = http(&response);
+            assert!(!reason.contains("89abcdef"), "{reason}");
+            assert!(reason.contains("characters (not shown)"), "{reason}");
+        }
+        assert!(http("SSH-2.0-OpenSSH\r\n\r\n").contains("SSH-2.0-OpenSSH"));
         assert!(http("HTTP/1.1 200 OK\r\nno colon\r\n\r\n").starts_with("not an HTTP header"));
         assert!(http("HTTP/1.1 200 OK\r\nContent-Length: -1\r\n\r\n").starts_with("invalid"));
         assert!(

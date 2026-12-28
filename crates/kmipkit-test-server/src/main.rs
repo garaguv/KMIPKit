@@ -14,7 +14,8 @@
 //! encrypted with the passphrase `kmipkit test passphrase`,
 //! client-encrypted.key, and the server's in server-encrypted.key and, with
 //! its certificate, in server.p12; and two revocation lists of the authority,
-//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate;
+//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate
+//! and the client's, which have the same number;
 //! and of two more clients, other.pem, and ended.pem, which ended yesterday),
 //! prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on

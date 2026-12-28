@@ -85,6 +85,8 @@ first program of the guide it uses nothing of the other examples.
  *   KMIP_CA                PEM file with the authority that        required
  *                          signed the certificates of the servers
  *                          to accept.
+ *   KMIP_SERVER_NAME       The name their certificate must be for. any of that
+ *                                                                  authority
  *
  * It runs until it is stopped. Like quickstart.c, it uses nothing of the
  * other examples.
@@ -155,7 +157,8 @@ int main(void)
 {
     /*
      * Like any TLS server, the listener presents a certificate. It accepts
-     * only servers whose own certificate is signed by the authority given:
+     * only servers whose own certificate is signed by the authority given
+     * and, if that authority signs others too, is for the name of the server:
      * what arrives here is key material to trust.
      */
     kmip_listener_options options = KMIP_LISTENER_OPTIONS_INIT;
@@ -163,6 +166,11 @@ int main(void)
     options.certificate_file = required("KMIP_CERT");
     options.key_file = required("KMIP_KEY");
     options.ca_file = required("KMIP_CA");
+    const char *server_name = getenv("KMIP_SERVER_NAME");
+    if (server_name != NULL) {
+        options.server_names.items = &server_name;
+        options.server_names.count = 1;
+    }
 
     kmip_listener *listener = NULL;
     kmip_error *error = NULL;
@@ -265,6 +273,12 @@ The fourth, `on_message`, answers nothing: it is told the KMIP version
 functions are called for its requests. The fifth, `on_message_extensions`, is
 explained at the start of this page.
 
+A program that makes these functions in another language may set `confirms`, from
+1.6.0 on. Then a 0 accepts only if the function called
+`kmip_refusal_accept(refusal)` before: without it the request is refused with
+*General Failure*. Some runtimes can end a function before its first line, as Python
+does when a signal arrives, and leave a 0 that nobody returned.
+
 ```c
 static uint32_t on_put(void *user, const kmip_put_request *put, kmip_refusal *refusal)
 {
@@ -281,7 +295,7 @@ static uint32_t on_put(void *user, const kmip_put_request *put, kmip_refusal *re
 
 | | |
 |---|---|
-| Return 0 | The request is accepted: the server is told *Success*. |
+| Return 0 | The request is accepted: the server is told *Success* (with `confirms`, only after `kmip_refusal_accept`). |
 | Return a `KMIP_RESULT_REASON_*` | The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any. |
 | The request (`put`, `notification`) | The same structure a client would fill to send that operation, filled by the library. It is lent: it and everything it points to live only during the call ([memory](memory.md#what-is-lent)). The key material of a *Put* is erased afterwards. |
 | To keep an object | `kmip_item_clone(put->object)`: a copy to free with `kmip_item_free`. |
@@ -304,20 +318,59 @@ static void on_message(void *user, uint32_t version)
 A listener is a TLS server. It must be given a certificate to present and
 the authority that signed the certificates of the servers it accepts;
 without either, `kmip_listener_bind` fails with
-`KMIP_STATUS_CONFIGURATION`. **Only a server with a certificate of that
-authority gets in**: what arrives here is key material to trust.
+`KMIP_STATUS_CONFIGURATION`. Whoever has no certificate of that authority does not
+get in: what arrives here is key material to trust.
+
+> [!WARNING]
+> **Every certificate of that authority gets in**, not only the one of the KMS. If the
+> authority also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `server_names` (from
+> 1.6.0 on), or give an authority that signs nothing else.
+
+```c
+static const char *const servers[] = {"kms-1.example.com", "kms-2.example.com"};
+
+static void only_the_kms(kmip_listener_options *options)
+{
+    options->ca_file = "kms-ca.pem";
+    options->server_names.items = servers;
+    options->server_names.count = 2;
+    options->crl_file = "kms-ca.crl";
+}
+```
+
+`server_names` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`max_handshakes`), and
+16 from one address (`max_handshakes_per_address`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
 
 | Field of `kmip_listener_options` | Default | What it decides |
 |---|---|---|
 | `address` | none: required | Where to listen: `"0.0.0.0:5696"`. Port 0 lets the system choose; `kmip_listener_port` says which it chose. |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | none: required | The certificate and private key this end presents. |
 | `key_passphrase` | null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
-| `ca_file`, `ca_files` (a list of more files), `ca_pem` | none: required | The authorities whose servers are accepted: those of all of them. |
+| `ca_file`, `ca_files` (a list of more files), `ca_pem` | none: required | The authorities whose servers are accepted: those of all of them. A revocation list in them is refused by `kmip_listener_bind`: nobody would look at it. |
+| `server_names` (a list) | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on. |
+| `crl_file`, `crl_pem` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on. |
+| `max_handshakes`, `max_handshakes_per_address` | 0: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on. |
 | `encoding` | TTLV | The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`. |
 | `https`, `https_path` | straight over TLS; `/kmip` | Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself. |
 | `timeout_ms` | 30 seconds | How long to wait for a server to speak, and so for its next request. Negative: forever. |
 | `accept_timeout_ms` | 0: 5 minutes | How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait. |
-| `handshake_timeout_ms` | 0: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |
+| `handshake_timeout_ms` | 0: `timeout_ms`, and 30 seconds at most | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write, and then `kmip_listener_accept` makes one handshake after another: a server that says nothing holds the rest. |
 | `message_timeout_ms` | 0: 120 seconds, or `timeout_ms` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on. |
 | `minimum_tls_version` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`KMIP_STATUS_TLS` from `kmip_listener_accept`). From 1.2.0 on. |
 | `cipher_list`, `cipher_suites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
@@ -335,11 +388,11 @@ In the four times a 0 is one not given: its default. A negative one is no limit.
 | `kmip_listener_address` | The whole address, `"127.0.0.1:5697"`, to free with `kmip_string_free`. From 1.4.0 on. |
 | `kmip_listener_is_closed` | Whether `kmip_listener_close` was called: nothing is accepted any more. Any thread may ask. From 1.4.0 on. |
 | `kmip_listener_options_verifies_clients` | Whether a listener with those `kmip_listener_options` asks whoever connects for a certificate its authorities sign: true unless `insecure_accept_anyone` is set. For a program that takes its options from elsewhere and must not start open to anyone. From 1.4.0 on. |
-| `kmip_listener_accept` | Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`. |
+| `kmip_listener_accept` | Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. A server that is not accepted, or does not finish its handshake in time, is `KMIP_STATUS_TLS`: accept again too. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`. |
 | `kmip_listener_incoming` | The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on. |
 | `kmip_incoming_peer` | The address that server connected from, to free with `kmip_string_free`. |
 | `kmip_incoming_read_exactly` | The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](#behind-a-balancer)). From 1.5.0 on. |
-| `kmip_incoming_handshake` | The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other. |
+| `kmip_incoming_handshake` | The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread. |
 | `kmip_incoming_free` | Closes the connection of a server whose handshake was not made. |
 | `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on). |
 | `kmip_connection_peer_certificate` | The certificate it presented, in DER, in a `kmip_buffer`: to tell servers apart. Any thread, as the one above. |
@@ -457,9 +510,8 @@ static void stop(kmip_listener *listener, pthread_t accepting)
 `kmip_listener_free` also interrupts a call that waits, and waits for it to
 return before it frees; what it cannot do is stop a thread from starting
 another call with a listener already freed. That is why the thread is
-joined between the two. A handshake already under way when the listener is
-closed is finished first; the whole of it has the `handshake_timeout_ms` of the
-options, which is their `timeout_ms` unless set.
+joined between the two. The servers whose handshake was under way when the
+listener is closed are closed.
 
 The connections already accepted go on. To end one that another thread
 serves, call `kmip_connection_close` with it: its `kmip_connection_serve`

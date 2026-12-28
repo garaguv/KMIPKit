@@ -20,6 +20,16 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   structure and each field, in TTLV, JSON and XML. 0 is the default: 262,144, or one for
   each 64 bytes of `max_message_size` if that is more.
   ([docs/configuration.md](../../docs/configuration.md#what-is-accepted))
+- `ListenerConfig::server_name`: the names of the servers that a listener accepts, host names or
+  IP addresses. Without them every certificate of the authorities given is accepted
+  ([docs/rust/server-requests.md](../../docs/rust/server-requests.md#what-the-listener-accepts)).
+- `ListenerConfig::crl_file` and `crl_pem`: the revocation lists that the certificate of whoever
+  connects to a listener, and its chain, is looked for in. The file is read again for each
+  connection, and while it cannot be used nobody is accepted.
+- `ListenerConfig::max_handshakes` and `max_handshakes_per_address`: how many servers may be
+  between connecting to a listener and the end of their TLS handshake at once, 64 in all and 16
+  from one address unless told otherwise. Who connects past it is closed, and the listener goes
+  on.
 
 ### Changed
 
@@ -61,6 +71,16 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   its use (`check_use`) shows that it is the same key.
 - On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
   ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
+- *Breaking*: a file or a text of authorities with a revocation list in it is refused, for a
+  client and for a listener, with a configuration error that says where the list goes
+  (`crl_file` or `crl_pem`). It was passed over, and nobody looked at it.
+- `Listener::accept` makes the handshakes of several servers beside each other: one that
+  connects and says nothing holds no other. Closing the listener closes the ones under way
+  instead of finishing one of them.
+- The whole TLS handshake with a listener has 30 seconds at most unless
+  `ListenerConfig::handshake_timeout` says otherwise. It was the `timeout` of the listener, also
+  when that is longer, or none.
+- `{:?}` of a `transport::Received` shows the lengths of what it has, and not the bytes.
 
 ### Fixed
 
@@ -80,6 +100,15 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - The error of a request that was sent, and could not be sent again after the connection was lost,
   is that of the attempt that may have reached the server: `Error::nothing_was_sent` is false of
   it.
+- `Listener::accept` passes over a connection that its other end gave up before it was accepted,
+  which some systems report as an error, and while the system has no descriptor for another
+  connection it waits and writes a line in the log.
+- The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
+  it only if it has at most 24 characters: it can be a piece of a message.
+- Looking whether an open connection can be used again takes a second at most, whatever the
+  server sends.
+- The loop in the documentation of the module `transport::listener` goes on after a server that
+  is not accepted, and after a connection that fails.
 
 ## [1.5.0] - 2026-12-27
 

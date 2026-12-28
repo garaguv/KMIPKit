@@ -543,10 +543,13 @@ pub const PROXY_HEADER: [u8; 28] = *b"\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c\
 /// answer to another on one connection, and gives those answers, `<status>:<Content-Type>`
 /// with a space between two. `unreadable`: a JSON and an XML that cannot be read, and a
 /// *Query* in TTLV. `head`: a header with a space before its colon. `large`: the head of a
-/// request of more bytes than anything may have. `balanced`: the *Query* in TTLV, over a
+/// request of more bytes than anything may have. `once`: the *Query* in TTLV; `silent`: the
+/// same, after another connection that says nothing and stays until the answer. `balanced`: the
+/// *Query*, over a
 /// connection that starts, before the TLS, with the header of a balancer ([`PROXY_HEADER`]);
 /// `cut`: four bytes of that header, and the end; `slow`: that header, a byte each 50
-/// milliseconds. The two are `closed`. What every language tests its listener with.
+/// milliseconds. The two are `closed`, and so is a request to a listener that does not let
+/// this client in. What every language tests its listener with.
 pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
     let requests = match what {
         "unreadable" => vec![
@@ -562,7 +565,7 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
             );
             vec![head.into_bytes()]
         }
-        "balanced" => vec![posted_query()],
+        "balanced" | "once" | "silent" => vec![posted_query()],
         "cut" | "slow" => {
             let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
             if what == "cut" {
@@ -577,20 +580,24 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
             }
             return "closed".into();
         }
-        _ => panic!("unreadable, head, large, balanced, cut or slow, not {what}"),
+        _ => panic!("unreadable, head, large, once, silent, balanced, cut or slow, not {what}"),
     };
     let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
     tls.set_verify(SslVerifyMode::NONE);
     tls.set_certificate(&certificates.client.certificate)
         .unwrap();
     tls.set_private_key(&certificates.client.key).unwrap();
+    let _silent = (what == "silent").then(|| TcpStream::connect(("127.0.0.1", port)).unwrap());
     let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
     tcp.set_read_timeout(Some(std::time::Duration::from_secs(20)))
         .unwrap();
     if what == "balanced" {
         tcp.write_all(&PROXY_HEADER).unwrap();
     }
-    answers_to(tls.build().connect("localhost", tcp).unwrap(), &requests)
+    match tls.build().connect("localhost", tcp) {
+        Ok(stream) => answers_to(stream, &requests),
+        Err(_) => "closed".into(),
+    }
 }
 
 /// A request over HTTPS whose body is `body`.

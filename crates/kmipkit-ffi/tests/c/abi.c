@@ -37,6 +37,7 @@
 #include <errno.h>
 #include <netinet/in.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -2799,6 +2800,178 @@ static void common_listener_behind_a_balancer(void)
         CHECK(strcmp(posting.answers, cases[i].answers) == 0);
         kmip_listener_free(listener);
     }
+}
+
+/* What a client that posts to the listener is answered, in `answers`: the listener accepts it or,
+ * if `refused` is not null, refuses it with a message that has that text. */
+static void posted(const kmip_listener *listener, const char *what, const char *answers,
+                   const char *refused)
+{
+    struct posting posting = {kmip_listener_port(listener), what, {0}};
+    pthread_t thread;
+    pthread_create(&thread, NULL, post, &posting);
+    kmip_connection *connection = NULL;
+    kmip_error *failure = NULL;
+    kmip_status status = kmip_listener_accept(listener, &connection, &failure);
+    if (refused == NULL) {
+        CHECK(status == KMIP_STATUS_OK);
+        kmip_handler handler = KMIP_HANDLER_INIT;
+        OK(kmip_connection_serve(connection, &handler, NULL, &error));
+        kmip_connection_free(connection);
+    } else {
+        CHECK(status == KMIP_STATUS_TLS && connection == NULL);
+        CHECK(strstr(kmip_error_message(failure), refused) != NULL);
+    }
+    kmip_error_free(failure);
+    pthread_join(thread, NULL);
+    CHECK(strcmp(posting.answers, answers) == 0);
+}
+
+static const char good_post[] = "200:application/octet-stream";
+
+/* The client of the tests has the Common Name `client`, and no host name. */
+static void common_listener_that_knows_its_servers(void)
+{
+    static const char *const names[] = {"client", "kms.example.com", "client"};
+    for (size_t i = 0; i < 3; i++) {
+        kmip_listener_options listen = listener_options();
+        listen.https = true;
+        listen.server_names.items = &names[i];
+        listen.server_names.count = i == 1 ? 2 : 1;
+        if (i == 2) {
+            listen.server_names.items = &names[1];
+        }
+        kmip_listener *listener = NULL;
+        OK(kmip_listener_bind(&listen, &listener, &error));
+        posted(listener, "once", i == 2 ? "closed" : good_post,
+               i == 2 ? "ostname mismatch" : NULL);
+        kmip_listener_free(listener);
+    }
+    static const char *const wrong[] = {NULL, ""};
+    for (size_t i = 0; i < 2; i++) {
+        kmip_listener_options listen = listener_options();
+        listen.server_names.items = &wrong[i];
+        listen.server_names.count = 1;
+        kmip_listener *listener = NULL;
+        kmip_error *failure = NULL;
+        CHECK(kmip_listener_bind(&listen, &listener, &failure) ==
+              (i == 0 ? KMIP_STATUS_INVALID_ARGUMENT : KMIP_STATUS_CONFIGURATION));
+        CHECK(listener == NULL);
+        kmip_error_free(failure);
+    }
+}
+
+/* The bytes of a file, to free. */
+static uint8_t *file_bytes(const char *path, size_t *length)
+{
+    FILE *file = fopen(path, "rb");
+    CHECK(file != NULL);
+    uint8_t *bytes = malloc(1 << 16);
+    *length = fread(bytes, 1, 1 << 16, file);
+    fclose(file);
+    return bytes;
+}
+
+static void write_bytes(const char *path, const uint8_t *bytes, size_t length)
+{
+    FILE *file = fopen(path, "wb");
+    CHECK(file != NULL && fwrite(bytes, 1, length, file) == length);
+    fclose(file);
+}
+
+/* The file of the lists is read again for each connection. */
+static void common_listener_that_looks_for_what_was_revoked(void)
+{
+    size_t none_length, revoked_length, ca_length;
+    uint8_t *none = file_bytes(env("KMIP_TEST_CRL"), &none_length);
+    uint8_t *revoked = file_bytes(env("KMIP_TEST_REVOKED_CRL"), &revoked_length);
+    uint8_t *ca = file_bytes(env("KMIP_TEST_CA"), &ca_length);
+    char lists[1024];
+    snprintf(lists, sizeof lists, "%s.listener", env("KMIP_TEST_CRL"));
+    write_bytes(lists, none, none_length);
+
+    kmip_listener_options listen = listener_options();
+    listen.https = true;
+    listen.crl_file = lists;
+    kmip_listener *listener = NULL;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "once", good_post, NULL);
+    write_bytes(lists, revoked, revoked_length);
+    posted(listener, "once", "closed", "certificate revoked");
+    write_bytes(lists, none, none_length);
+    posted(listener, "once", good_post, NULL);
+    kmip_listener_free(listener);
+    remove(lists);
+
+    listen.crl_file = NULL;
+    listen.crl_pem.data = none;
+    listen.crl_pem.len = none_length;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "once", good_post, NULL);
+    kmip_listener_free(listener);
+    listen.crl_pem.data = revoked;
+    listen.crl_pem.len = revoked_length;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "once", "closed", "certificate revoked");
+    kmip_listener_free(listener);
+
+    /* A list among the authorities, where nobody would look at it. */
+    memcpy(ca + ca_length, none, none_length);
+    listen = listener_options();
+    listen.ca_file = NULL;
+    listen.ca_pem.data = ca;
+    listen.ca_pem.len = ca_length + none_length;
+    listener = NULL;
+    kmip_error *failure = NULL;
+    CHECK(kmip_listener_bind(&listen, &listener, &failure) == KMIP_STATUS_CONFIGURATION);
+    CHECK(strcmp(kmip_error_get_values(failure)->setting, "ca_pem") == 0);
+    kmip_error_free(failure);
+    free(none);
+    free(revoked);
+    free(ca);
+}
+
+struct posting_apart {
+    struct posting posting;
+    atomic_bool done;
+};
+
+static void *post_apart(void *argument)
+{
+    struct posting_apart *apart = argument;
+    post(&apart->posting);
+    atomic_store(&apart->done, true);
+    return NULL;
+}
+
+/* A connection that says nothing, and one that posts beside it. */
+static void common_listener_that_nobody_holds(void)
+{
+    kmip_listener_options listen = listener_options();
+    listen.https = true;
+    kmip_listener *listener = NULL;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "silent", good_post, NULL);
+    kmip_listener_free(listener);
+
+    listen.max_handshakes = 1;
+    listen.max_handshakes_per_address = 1;
+    listen.accept_timeout_ms = 300;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    struct posting_apart apart = {{kmip_listener_port(listener), "silent", {0}}, false};
+    pthread_t thread;
+    pthread_create(&thread, NULL, post_apart, &apart);
+    while (!atomic_load(&apart.done)) {
+        /* Its time ends, although a handshake is under way. */
+        kmip_connection *connection = NULL;
+        kmip_error *ended = NULL;
+        kmip_status status = kmip_listener_accept(listener, &connection, &ended);
+        CHECK(status == KMIP_STATUS_TIMEOUT || status == KMIP_STATUS_TLS);
+        kmip_error_free(ended);
+    }
+    pthread_join(thread, NULL);
+    CHECK(strcmp(apart.posting.answers, "closed") == 0);
+    kmip_listener_free(listener);
 }
 
 /* A client that comes back with the TLS session of its first connection. */
@@ -7144,6 +7317,9 @@ int main(void)
     test_one_by_one();
     common_listener_that_reads_what_it_cannot();
     common_listener_behind_a_balancer();
+    common_listener_that_knows_its_servers();
+    common_listener_that_looks_for_what_was_revoked();
+    common_listener_that_nobody_holds();
     common_listener_whose_client_comes_back();
     test_incoming();
     test_listener_close();

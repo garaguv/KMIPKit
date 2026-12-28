@@ -5209,6 +5209,13 @@ extern "C" {
 /* ---- serve ---- */
 
 /**
+ * Says that the request is accepted: what a 0 needs beside it when the
+ * `confirms` of the handler is set. Nothing without it. Null is accepted. From
+ * 1.6.0 on.
+ */
+void kmip_refusal_accept(kmip_refusal *refusal);
+
+/**
  * Sets the *Result Message* of a refusal.
  */
 void kmip_refusal_set_message(kmip_refusal *refusal, const char *message);
@@ -5272,6 +5279,15 @@ typedef struct kmip_handler {
      * understood. From 1.5.0 on.
      */
     uint32_t (*on_message_extensions)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item *, kmip_refusal *);
+    /**
+     * Whether a function that returns 0 accepts only if it called
+     * `kmip_refusal_accept` before: without it the request is refused with
+     * *General Failure*. It is for a language whose runtime may end a function
+     * before its first line and leave anything as what it returned, 0 too, as
+     * Python does when a signal arrives: the server is not told that a key was
+     * taken by a program that never saw it. False: 0 is enough. From 1.6.0 on.
+     */
+    bool confirms;
 } kmip_handler;
 
 /** A `kmip_handler` with nothing set. */
@@ -5373,7 +5389,10 @@ typedef struct kmip_listener_options {
      */
     const char *pkcs12_password;
     /**
-     * A file with the CAs whose servers are accepted, in PEM.
+     * A file with the CAs whose servers are accepted, in PEM. EVERY certificate
+     * of those CAs is accepted, also the one of another client of the KMS,
+     * unless `server_names` says which. A revocation list in it is refused: it
+     * goes in `crl_file`.
      */
     const char *ca_file;
     /**
@@ -5397,8 +5416,9 @@ typedef struct kmip_listener_options {
      */
     const char *https_path;
     /**
-     * How long to wait for a server to speak, in milliseconds, and for its
-     * whole TLS handshake. 0: the default, 30 seconds; negative: for ever.
+     * How long to wait for a server to speak, in milliseconds. 0: the default,
+     * 30 seconds; negative: for ever. Its TLS handshake has another limit
+     * (`handshake_timeout_ms`).
      */
     int64_t timeout_ms;
     /**
@@ -5438,8 +5458,10 @@ typedef struct kmip_listener_options {
      * How long the whole TLS handshake with a server that connected may
      * take, in milliseconds, however its reads and writes are spread: past
      * it, the handshake fails and the connection is closed. 0: the
-     * default, `timeout_ms`; negative: no bound beyond `timeout_ms` for
-     * each read and write.
+     * default, `timeout_ms` and 30 seconds at most; negative: no bound beyond
+     * `timeout_ms` for each read and write, and then `kmip_listener_accept`
+     * makes one handshake after another: a server that says nothing holds the
+     * rest.
      */
     int64_t handshake_timeout_ms;
     /**
@@ -5488,6 +5510,46 @@ typedef struct kmip_listener_options {
      * `kmip_connection_serve` ends with that error, unanswered. From 1.5.0 on.
      */
     bool hand_over_unreadable;
+    /**
+     * The names of the servers accepted, host names or IP addresses: only one
+     * whose certificate is for any of them is, as a client looks for the name of
+     * its server (in the *Subject Alternative Name*, or in the *Common Name* of
+     * a certificate that has no host name there). The rest fail the handshake,
+     * although a CA of `ca_file` signed their certificate. None by default: every
+     * certificate of those CAs is accepted, which is enough only if they sign
+     * nothing but the certificates of the servers. A null or empty text in the
+     * list is refused. From 1.6.0 on.
+     */
+    kmip_text_list server_names;
+    /**
+     * A PEM file with the revocation lists (CRL) that the certificate of whoever
+     * connects, and every one of its chain, is looked for in: the list of each
+     * CA of the chain, one after another, as the `crl_file` of
+     * `kmip_options`. It is read again for each connection, and the CAs with
+     * it. WHILE IT CANNOT BE USED, OR ITS *Next Update* HAS PASSED, NOBODY IS
+     * ACCEPTED: each handshake fails, and says why. Null: nothing is checked.
+     * From 1.6.0 on.
+     */
+    const char *crl_file;
+    /**
+     * The same lists, in memory: those of the listener while it lives. With both,
+     * every list counts. From 1.6.0 on.
+     */
+    kmip_bytes crl_pem;
+    /**
+     * How many servers may be between connecting and the end of their TLS
+     * handshake at once: those of `kmip_listener_accept`, and each
+     * `kmip_incoming` until its handshake ends or it is freed. Who connects past
+     * it is closed at once. 0: the default, 64; `SIZE_MAX`: no limit. From 1.6.0
+     * on.
+     */
+    size_t max_handshakes;
+    /**
+     * How many of them may come from one address, or from one network of 64 bits
+     * of IPv6. Behind a balancer or a NAT every server may come from the same:
+     * raise it there. 0: the default, 16; `SIZE_MAX`: no limit. From 1.6.0 on.
+     */
+    size_t max_handshakes_per_address;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */
@@ -5540,7 +5602,7 @@ bool kmip_listener_options_verifies_clients(const kmip_listener_options *options
  * before the TLS handshake: `incoming` receives it. A program that serves
  * many can look at who connected (`kmip_incoming_peer`) and make the
  * handshake (`kmip_incoming_handshake`) in a thread of the connection's
- * own, so that a slow one holds no other.
+ * own.
  */
 kmip_status kmip_listener_incoming(
     const kmip_listener *listener_pointer,
@@ -5596,6 +5658,14 @@ void kmip_incoming_free(kmip_incoming *incoming);
  * Waits for a server to connect and does the TLS handshake with it.
  * `connection` receives it, to free with `kmip_connection_free`.
  *
+ * A server that is not accepted, or whose handshake does not end in time
+ * (`handshake_timeout_ms` of the options), is `KMIP_STATUS_TLS`: anybody who
+ * reaches the port can cause it, and THE LISTENER IS STILL USABLE: a loop that
+ * serves servers calls this again. The handshakes of several servers go on
+ * beside each other, and the first that ends is the one given: a server that
+ * connects and says nothing holds no other (from 1.6.0 on). Those that did not
+ * end wait for the next call.
+ *
  * It waits for as long as `accept_timeout_ms` of the options says (5
  * minutes unless told otherwise), and then returns `KMIP_STATUS_TIMEOUT`
  * (no other failure of this function has that status). That is not a
@@ -5603,9 +5673,8 @@ void kmip_incoming_free(kmip_incoming *incoming);
  * calls this again. Once the listener is closed (`kmip_listener_close`,
  * or `kmip_listener_free` from another thread), a call that waits returns
  * `KMIP_STATUS_LISTENER_CLOSED` within a few milliseconds, and so does
- * every call after it: the end of accepting. A handshake already under
- * way is finished first (it has the `handshake_timeout_ms` of the options,
- * which is their `timeout_ms` unless set).
+ * every call after it: the end of accepting. The servers whose handshake was
+ * under way are closed.
  */
 kmip_status kmip_listener_accept(
     const kmip_listener *listener_pointer,

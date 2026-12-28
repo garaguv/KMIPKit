@@ -31,6 +31,20 @@ says so, and the heading of the release gives the new number.
   the default: 262,144, or one for each 64 bytes of `max_message_size` if that is more.
   `kmip_item_decode_within` reads an item with it.
   ([docs/c/options.md](../../docs/c/options.md#what-is-accepted))
+- `server_names` of `kmip_listener_options`: the names of the servers that a listener accepts,
+  host names or IP addresses. Without them every certificate of the authorities given is
+  accepted
+  ([docs/c/server-requests.md](../../docs/c/server-requests.md#what-the-listener-accepts)).
+- `crl_file` and `crl_pem` of `kmip_listener_options`: the revocation lists that the certificate
+  of whoever connects to a listener, and its chain, is looked for in. The file is read again for
+  each connection, and while it cannot be used nobody is accepted.
+- `max_handshakes` and `max_handshakes_per_address` of `kmip_listener_options`: how many servers
+  may be between connecting to a listener and the end of their TLS handshake at once, 64 in all
+  and 16 from one address unless told otherwise. Who connects past it is closed, and the
+  listener goes on.
+- `confirms` of `kmip_handler`, and `kmip_refusal_accept`: a function of the handler that returns
+  0 accepts only if it said so. It is for a language whose runtime can end a function before its
+  first line, and leave a 0 for it.
 
 ### Changed
 
@@ -71,6 +85,15 @@ says so, and the heading of the release gives the new number.
 - Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`check_use`) shows that it is the same key.
+- *Breaking*: a file or a text of authorities with a revocation list in it is refused, for a
+  client and for a listener, with a configuration error that says where the list goes
+  (`crl_file` or `crl_pem`). It was passed over, and nobody looked at it.
+- `kmip_listener_accept` makes the handshakes of several servers beside each other: one that
+  connects and says nothing holds no other. Closing the listener closes the ones under way
+  instead of finishing one of them.
+- The whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
+  says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- `kmip_listener_free` does not wait for a handshake that `kmip_listener_accept` was making.
 
 ### Fixed
 
@@ -94,6 +117,13 @@ says so, and the heading of the release gives the new number.
 - The error of a request that was sent, and could not be sent again after the connection was lost,
   is that of the attempt that may have reached the server: `kmip_error_nothing_was_sent` is false
   of it.
+- `kmip_listener_accept` passes over a connection that its other end gave up before it was
+  accepted, which some systems report as an error, and while the system has no descriptor for
+  another connection it waits and writes a line in the log.
+- The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
+  it only if it has at most 24 characters: it can be a piece of a message.
+- Looking whether an open connection can be used again takes a second at most, whatever the
+  server sends.
 
 ## [1.5.0] - 2026-12-27
 

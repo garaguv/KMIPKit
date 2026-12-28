@@ -244,7 +244,8 @@ impl TlsConfig {
     }
 
     /// Trusts the certificate authorities in a PEM file, instead of the
-    /// system's. May be called several times.
+    /// system's. May be called several times. A revocation list in it is an
+    /// error: it is given with [`crl_file`](TlsConfig::crl_file).
     pub fn ca_file(mut self, path: impl Into<PathBuf>) -> TlsConfig {
         self.context = None;
         self.authorities.push(Pem::File(path.into()));
@@ -697,7 +698,7 @@ impl TlsConfig {
         }
         if !self.authorities.is_empty() {
             // Replace the system's authorities, which the builder starts with.
-            builder.set_cert_store(trust_store(&self.authorities)?);
+            builder.set_cert_store(trust_store(&self.authorities, &[])?);
         }
         if !self.revocation_lists.is_empty() {
             check_revocation(builder.cert_store_mut(), &self.revocation_lists)?;
@@ -1076,13 +1077,31 @@ impl fmt::Display for TlsFailure {
 
 impl std::error::Error for TlsFailure {}
 
-/// A certificate store with the authorities of these PEMs and no others.
-pub(super) fn trust_store(authorities: &[Pem]) -> Result<X509Store, Error> {
+/// A certificate store with the authorities of these PEMs and no others, and
+/// these revocation lists, if there is any.
+pub(super) fn trust_store(
+    authorities: &[Pem],
+    revocation_lists: &[Pem],
+) -> Result<X509Store, Error> {
     let mut store = X509StoreBuilder::new().map_err(|e| not_started(&e))?;
     for authority in authorities {
         let setting = authority.setting("ca_file", "ca_pem");
-        let certificates = X509::stack_from_pem(&authority.read(setting)?)
-            .map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
+        let pem = authority.read(setting)?;
+        if has(&pem, b"-----BEGIN X509 CRL-----") {
+            let what = match authority {
+                Pem::File(path) => format!("the CA file {}", path.display()),
+                Pem::Bytes(_) => "the text of the CA certificates".into(),
+            };
+            return Err(Error::setting(
+                setting,
+                format!(
+                    "{what} has a revocation list, which nobody would look at there: take it out, \
+                     and give it with crl_file or crl_pem"
+                ),
+            ));
+        }
+        let certificates =
+            X509::stack_from_pem(&pem).map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
         if certificates.is_empty() {
             return Err(Error::setting(
                 setting,
@@ -1094,6 +1113,9 @@ pub(super) fn trust_store(authorities: &[Pem]) -> Result<X509Store, Error> {
                 .add_cert(certificate)
                 .map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
         }
+    }
+    if !revocation_lists.is_empty() {
+        check_revocation(&mut store, revocation_lists)?;
     }
     Ok(store.build())
 }
@@ -1194,8 +1216,12 @@ fn lacks_an_algorithm(error: &ErrorStack) -> bool {
 /// KEY`, RFC 5958) or OpenSSL's older form, which says so in a header
 /// (`Proc-Type: 4,ENCRYPTED`, RFC 1421).
 fn is_encrypted(pem: &[u8]) -> bool {
-    let has = |text: &[u8]| pem.windows(text.len()).any(|window| window == text);
-    has(b"-----BEGIN ENCRYPTED PRIVATE KEY-----") || has(b"Proc-Type: 4,ENCRYPTED")
+    has(pem, b"-----BEGIN ENCRYPTED PRIVATE KEY-----") || has(pem, b"Proc-Type: 4,ENCRYPTED")
+}
+
+/// Whether this text is in the PEM.
+fn has(pem: &[u8], text: &[u8]) -> bool {
+    pem.windows(text.len()).any(|window| window == text)
 }
 
 /// Reads a PEM private key, decrypted with `passphrase` if it is encrypted.
@@ -1329,12 +1355,23 @@ pub(super) fn say_goodbye(stream: &mut SslStream<Socket>) {
 pub(super) const LOOK: usize = 64;
 pub(super) const LOOKS: usize = 2;
 
+/// The most it takes: OpenSSL goes on for as long as the other end sends what is
+/// not data.
+const LOOK_TIME: Duration = Duration::from_secs(1);
+
 /// Whether the connection can carry another request, as far as can be seen
 /// without waiting: it was not closed, and no bytes but those that
 /// `encoding` lets follow a message wait on it. OpenSSL takes for itself
 /// what is not data, such as the session tickets of TLS 1.3.
 pub(super) fn still_open(stream: &mut SslStream<Socket>, encoding: Encoding) -> bool {
-    if stream.get_ref().set_nonblocking(true).is_err() {
+    still_open_within(stream, encoding, LOOK_TIME)
+}
+
+fn still_open_within(stream: &mut SslStream<Socket>, encoding: Encoding, limit: Duration) -> bool {
+    let limit = deadline(Some(limit));
+    if stream.get_ref().set_nonblocking(true).is_err()
+        || stream.get_mut().set_deadline(limit).is_err()
+    {
         return false;
     }
     let mut bytes = Zeroizing::new([0; LOOK]);
@@ -1345,7 +1382,9 @@ pub(super) fn still_open(stream: &mut SslStream<Socket>, encoding: Encoding) -> 
             Ok(_) => Some(false),
         })
         .unwrap_or(false);
-    stream.get_ref().set_nonblocking(false).is_ok() && quiet
+    let given_back = stream.get_mut().set_deadline(None).is_ok()
+        && stream.get_ref().set_nonblocking(false).is_ok();
+    given_back && quiet
 }
 
 /// OpenSSL's number for its own part that speaks TLS (`ERR_LIB_SSL`), and
@@ -2113,6 +2152,48 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The records that are not data are read by OpenSSL, as many as there are:
+    /// what ends the look is the time of the reads.
+    #[test]
+    fn a_look_at_a_connection_has_a_time() {
+        const KEY: [u8; 16] = [7; 16];
+        // Without certificates: a key that both have.
+        let context = |method| {
+            let mut context = SslContextBuilder::new(method).unwrap();
+            context
+                .set_max_proto_version(Some(SslVersion::TLS1_2))
+                .unwrap();
+            context.set_cipher_list("PSK-AES128-GCM-SHA256").unwrap();
+            context.set_psk_server_callback(|_, _, key| {
+                key[..KEY.len()].copy_from_slice(&KEY);
+                Ok(KEY.len())
+            });
+            context.set_psk_client_callback(|_, _, name, key| {
+                name[..2].copy_from_slice(b"a\0");
+                key[..KEY.len()].copy_from_slice(&KEY);
+                Ok(KEY.len())
+            });
+            Ssl::new(&context.build()).unwrap()
+        };
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let accepted = listener.accept().unwrap().0;
+        let server = context(SslMethod::tls_server());
+        let serving = std::thread::spawn(move || server.accept(accepted).unwrap());
+        let client = context(SslMethod::tls_client());
+        let mut client = client.connect(Socket::new(tcp)).unwrap();
+        let server = serving.join().unwrap();
+
+        assert!(still_open(&mut client, Encoding::Ttlv));
+        let none = Duration::ZERO;
+        assert!(!still_open_within(&mut client, Encoding::Ttlv, none));
+        // It is not left on the connection.
+        assert!(client.get_ref().deadline.is_none());
+        assert!(still_open(&mut client, Encoding::Ttlv));
+        drop(server);
+        assert!(!still_open(&mut client, Encoding::Ttlv));
     }
 
     /// The group is read from field [19] of the session, wherever it is,
