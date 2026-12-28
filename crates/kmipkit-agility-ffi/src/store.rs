@@ -28,7 +28,7 @@ use crate::steps::{kmip_bytes, version_of};
 use crate::{
     Failure, Slot, bytes_at, call, guard_at, guard_value, guard_void, kmip_agility_error,
     kmip_agility_guard, kmip_agility_policy, kmip_agility_trusted_key, kmip_status, may_wait,
-    mode_of, policy_at, required, sized, str_at, text, trusted,
+    mode_of, policy_at, required, signers, sized, str_at, text,
 };
 
 const UNAVAILABLE: kmip_status = 123;
@@ -578,7 +578,7 @@ pub unsafe extern "C" fn kmip_agility_store_new(
                 builder = builder.floor(Policy::clone(floor));
             }
             // SAFETY: the header's contract for `signed_by`.
-            for key in unsafe { trusted(options.signed_by, options.signed_by_count) }? {
+            for key in unsafe { signers(options.signed_by, options.signed_by_count) }? {
                 builder = builder.signed_by(key);
             }
             // SAFETY: the header's contract.

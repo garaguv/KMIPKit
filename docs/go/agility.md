@@ -507,7 +507,7 @@ What each does, and what to be careful with, in every language:
 | Option | What it is |
 |---|---|
 | `ReencryptOptions.ThroughTheClient` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and the slices of this module are wiped; but **those of the core's module, and what the Go runtime copied, are not**: they stay in the memory of the process until it is used again. |
-| `ReencryptOptions.CryptographicParameters` | Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); nil for the key's own. |
+| `ReencryptOptions.CryptographicParameters` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); nil for the key's own. |
 | `VerifyOptions.OneIsEnough` | Accepts one valid signature. |
 | `VerifyOptions.AcceptDenied` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `VerifyOptions.WithoutPrivateKey` | Accepts one whose private key the server does not say. |

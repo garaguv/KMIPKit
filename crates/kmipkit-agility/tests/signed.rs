@@ -634,3 +634,49 @@ fn a_version_whose_serial_cannot_be_kept_is_not_put_in_force() {
     let text = std::fs::read_to_string(kept.join("serials.json")).unwrap();
     assert!(text.contains("\"serial\": 8"), "{text}");
 }
+
+/// Two processes of one program keep their serials in one file: neither takes
+/// away what the other took.
+#[test]
+fn stores_that_share_a_file_of_serials_keep_the_highest_of_each() {
+    let (signing, trusted) = keys();
+    let folder = folder("serials-shared");
+    let serials = folder.join("serials.json");
+    let named = |name: &str, serial: u64| {
+        let text = format!("format: 1\nname: {name}\nserial: {serial}\n");
+        signing.sign(&text).unwrap()
+    };
+    // Each reads a folder of its own, as if the source gave them different
+    // versions.
+    let store = |own: &str| {
+        let own = folder.join(own);
+        std::fs::create_dir_all(&own).unwrap();
+        let store = Store::builder(Source::folder(&own))
+            .signed_by(trusted.clone())
+            .remember_serials(&serials)
+            .build();
+        (store, own)
+    };
+    let ((one, its), (other, others)) = (store("one"), store("other"));
+    for own in [&its, &others] {
+        write(own, "payments", &named("payments", 4));
+        write(own, "orders", &named("orders", 1));
+    }
+    let _guards = [&one, &other].map(|store| store.guard(Mode::Enforce).unwrap());
+    write(&its, "payments", &named("payments", 5));
+    assert_eq!(one.refresh()[0].kind, ChangeKind::Applied);
+    write(&others, "orders", &named("orders", 2));
+    assert_eq!(other.refresh()[0].kind, ChangeKind::Applied);
+
+    let kept = std::fs::read_to_string(&serials).unwrap();
+    let kept: serde_json::Value = serde_json::from_str(&kept).unwrap();
+    assert_eq!(kept["payments"]["serial"], 5, "{kept}");
+    assert_eq!(kept["orders"]["serial"], 2, "{kept}");
+    // After a restart, the older one is not taken.
+    let (again, _) = store("other");
+    let why = again.guard(Mode::Enforce).unwrap_err().to_string();
+    assert!(
+        why.contains("older than the version with serial 5"),
+        "{why}"
+    );
+}

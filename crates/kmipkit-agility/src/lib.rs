@@ -510,8 +510,7 @@ impl Guard {
                 message: text,
                 enforced: enforce,
             };
-            report(&finding, listener.as_ref());
-            finding
+            report(finding, listener.as_ref())
         };
         if let Some(why) = unavailable {
             let finding = own(
@@ -540,7 +539,7 @@ impl Guard {
                 message: found.message.clone(),
                 enforced,
             };
-            report(&finding, listener.as_ref());
+            report(finding, listener.as_ref());
         };
         for found in &outcome.found {
             match found.what {
@@ -769,14 +768,17 @@ fn attribute(item: &Ttlv, version: Version) -> Result<Attribute, Error> {
 }
 
 /// Logs `finding`, and tells `listener`: a panic in it does not decide the
-/// request.
-fn report(finding: &Finding, listener: Option<&Listener>) {
-    log_finding(finding);
+/// request. Its message, on one line: it may have a text of the request or of
+/// the server.
+fn report(mut finding: Finding, listener: Option<&Listener>) -> Finding {
+    finding.message = names::one_line(&finding.message);
+    log_finding(&finding);
     if let Some(listener) = listener
-        && std::panic::catch_unwind(AssertUnwindSafe(|| listener(finding))).is_err()
+        && std::panic::catch_unwind(AssertUnwindSafe(|| listener(&finding))).is_err()
     {
         log::error!(target: LOG_TARGET, "a listener of findings failed; the request goes on");
     }
+    finding
 }
 
 fn log_finding(finding: &Finding) {

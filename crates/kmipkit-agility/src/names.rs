@@ -4,10 +4,14 @@
 //! the tables `kmipkit` generates from the specification, so a field of any
 //! version is known.
 
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, PoisonError};
+
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, RotateName};
 use kmipkit::spec::{self, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
+use openssl::bn::BigNum;
 
 /// The largest value of an enumeration of the specification that is looked
 /// for by name, but for the tags, which *Attribute Reference* has as its
@@ -32,6 +36,31 @@ fn numbers() -> impl Iterator<Item = u32> {
     (0..=LARGEST_VALUE).chain(Tag::ENTRIES.iter().map(|entry| entry.value))
 }
 
+/// What was found of each tag, by its number.
+type Found<T> = LazyLock<Mutex<HashMap<u32, T>>>;
+
+/// What `find` finds of `tag`, looked for once: a policy may come from outside
+/// and ask it of a tag many times.
+fn once<T: Copy>(found: &Found<T>, tag: Tag, find: impl FnOnce() -> T) -> T {
+    let known = || found.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(it) = known().get(&tag.value()) {
+        return *it;
+    }
+    let it = find();
+    *known().entry(tag.value()).or_insert(it)
+}
+
+/// The values of the enumeration of `tag`, each with its name; none if it holds
+/// no enumeration.
+fn values(tag: Tag) -> &'static [(u32, &'static str)] {
+    static VALUES: Found<&[(u32, &str)]> = LazyLock::new(Mutex::default);
+    once(&VALUES, tag, || {
+        let named = |value| spec::value_name(tag, value).map(|name| (value, name));
+        // Kept for ever: the tables are, and there is one for each tag.
+        Vec::leak(numbers().filter_map(named).collect())
+    })
+}
+
 /// Whether `tag` holds the identifier of an object (*Unique Identifier*, the
 /// links of KMIP 3.0): a text, or a value of the *Unique Identifier*
 /// enumeration (*ID Placeholder*), which is compared by its name.
@@ -46,7 +75,7 @@ pub fn kind(tag: Tag) -> Kind {
         Kind::Mask
     } else if is_identifier(tag) {
         Kind::Other
-    } else if numbers().any(|value| spec::value_name(tag, value).is_some()) {
+    } else if !values(tag).is_empty() {
         Kind::Enumeration
     } else {
         Kind::Other
@@ -71,6 +100,11 @@ pub enum Scalar {
 /// for a field it cannot tell the type of (one that is a structure in every
 /// version, or that its structure does not take alone).
 pub fn scalar(tag: Tag) -> Option<Scalar> {
+    static SCALARS: Found<Option<Scalar>> = LazyLock::new(Mutex::default);
+    once(&SCALARS, tag, || try_scalar(tag))
+}
+
+fn try_scalar(tag: Tag) -> Option<Scalar> {
     if is_identifier(tag) {
         return Some(Scalar::Text);
     }
@@ -122,7 +156,8 @@ pub fn tag(name: &str) -> Option<Tag> {
 
 /// The value of the enumeration of `tag` the specification calls `name`.
 pub fn enumeration_value(tag: Tag, name: &str) -> Option<u32> {
-    numbers().find(|value| spec::value_name(tag, *value) == Some(name))
+    let named = values(tag).iter().find(|(_, known)| *known == name);
+    named.map(|(value, _)| *value)
 }
 
 /// The bit of the mask of `tag` the specification calls `name`.
@@ -136,9 +171,7 @@ pub fn mask_bit(tag: Tag, name: &str) -> Option<u32> {
 /// refusal of the policy lists, when there are few.
 pub fn value_names(tag: Tag) -> Vec<&'static str> {
     match kind(tag) {
-        Kind::Enumeration => numbers()
-            .filter_map(|value| spec::value_name(tag, value))
-            .collect(),
+        Kind::Enumeration => values(tag).iter().map(|(_, name)| *name).collect(),
         Kind::Mask => (0..32)
             .filter_map(|shift| spec::value_name(tag, 1u32 << shift))
             .collect(),
@@ -174,15 +207,31 @@ pub fn show(tag: Tag, value: &Value) -> String {
     }
 }
 
-/// [`show`], for what people read and for logs: a value the library hides
-/// there (a password, any bytes) is not said.
+/// [`show`], for what people read and for logs, on one line: a value the
+/// library hides there (a password, any bytes) is not said.
 pub fn told(tag: Tag, value: &Value) -> String {
     // The copy is erased when it is dropped, as every value is.
     let described = kmipkit::codec::describe(&Ttlv::new(tag, value.clone()));
     if described.trim_end().ends_with("hidden)") {
         return "(hidden)".to_string();
     }
-    show(tag, value)
+    one_line(&show(tag, value))
+}
+
+/// `text` on one line, as the errors and the log of `kmipkit` are: what would
+/// break a line or hide it (a line feed, an escape of the terminal) is
+/// escaped, and nothing else. What a server or a policy says cannot pass for a
+/// line of the library.
+pub fn one_line(text: &str) -> String {
+    let mut line = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
+            line.extend(c.escape_default());
+        } else {
+            line.push(c);
+        }
+    }
+    line
 }
 
 /// The number of a value that is one: an Integer, Long Integer, Interval or
@@ -193,6 +242,38 @@ pub fn number(value: &Value) -> Option<i64> {
         Value::LongInteger(number) | Value::DateTime(number) => Some(*number),
         Value::Interval(number) => Some(i64::from(*number)),
         _ => None,
+    }
+}
+
+/// Whether `written`, of a policy, is the bytes of a Byte String or a Big
+/// Integer: in hexadecimal, after `0x` or not, and of a Big Integer a whole
+/// number or, after `0x`, its bytes. The value, which may be a secret, is not
+/// copied.
+pub fn is_bytes(written: &str, value: &Value) -> bool {
+    let hex = written.strip_prefix("0x");
+    match value {
+        Value::ByteString(bytes) => {
+            let hex = hex.unwrap_or(written).as_bytes();
+            hex.len() == bytes.len() * 2
+                && hex.chunks(2).zip(bytes).all(|(pair, byte)| {
+                    let digit = |at: usize| char::from(pair[at]).to_digit(16);
+                    digit(0).zip(digit(1)) == Some((u32::from(byte >> 4), u32::from(byte & 15)))
+                })
+        }
+        Value::BigInteger(bytes) => {
+            let digits = hex.unwrap_or(written);
+            let radix = if hex.is_some() { 16 } else { 10 };
+            if digits.is_empty() || !digits.chars().all(|digit| digit.is_digit(radix)) {
+                return false;
+            }
+            let number = match radix {
+                16 => BigNum::from_hex_str(digits),
+                _ => BigNum::from_dec_str(digits),
+            };
+            let zeros = bytes.iter().take_while(|byte| **byte == 0).count();
+            number.is_ok_and(|number| number.to_vec() == bytes[zeros..])
+        }
+        _ => false,
     }
 }
 
@@ -388,6 +469,51 @@ mod tests {
             assert_eq!(kind(tag), Kind::Enumeration);
             assert_eq!(enumeration_value(tag, "Name"), Some(Tag::Name.value()));
         }
+    }
+
+    #[test]
+    fn bytes_are_compared_in_hexadecimal() {
+        let bytes = Value::ByteString(vec![0x0a, 0xff]);
+        for (written, is) in [
+            ("0aff", true),
+            ("0x0AFF", true),
+            ("aff", false),
+            ("0afe", false),
+            ("0aff00", false),
+            ("+aff", false),
+            ("", false),
+        ] {
+            assert_eq!(is_bytes(written, &bytes), is, "{written}");
+        }
+        assert!(is_bytes("", &Value::ByteString(Vec::new())));
+        // As the wire has it: in blocks of eight bytes.
+        let number = |low: &[u8]| Value::BigInteger([&vec![0; 8 - low.len()], low].concat());
+        for (written, low, is) in [
+            ("3", &[3][..], true),
+            ("0x3", &[3], true),
+            ("0x03", &[3], true),
+            ("65537", &[1, 0, 1], true),
+            ("0x10001", &[1, 0, 1], true),
+            ("10001", &[1, 0, 1], false),
+            ("0", &[], true),
+            ("3", &[1, 3], false),
+            ("3a", &[3], false),
+            ("0x", &[], false),
+        ] {
+            assert_eq!(is_bytes(written, &number(low)), is, "{written}");
+        }
+        let large = Value::BigInteger(vec![0, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+        assert!(is_bytes("18446744073709551616", &large));
+    }
+
+    #[test]
+    fn a_text_is_put_on_one_line() {
+        assert_eq!(
+            one_line("a\r\nb\u{1b}[2K\u{9b}\u{2028}c"),
+            "a\\r\\nb\\u{1b}[2K\\u{9b}\\u{2028}c"
+        );
+        let same = "C:\\keys \"\u{f1}\" '\u{4f60}'";
+        assert_eq!(one_line(same), same);
     }
 
     #[test]

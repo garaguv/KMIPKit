@@ -3,12 +3,13 @@
 //! name moves as a migration moves it. Nothing here revokes or destroys a
 //! certificate, and once there is a new one no later failure hides it.
 
-use std::collections::HashMap;
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name};
-use kmipkit::protocol::objects::ManagedObject;
+use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, ManagedObject};
 use kmipkit::protocol::operations::{
     ActivateRequest, AddAttributeRequest, CertifyRequest, GetAttributesResponse, GetRequest,
     ReCertifyRequest,
@@ -19,17 +20,21 @@ use kmipkit::spec::{
 };
 use kmipkit::{Client, Error};
 use openssl::asn1::{Asn1Object, Asn1Time, Asn1TimeRef};
+use openssl::bn::{BigNum, BigNumRef};
 use openssl::error::ErrorStack;
 use openssl::nid::Nid;
 use openssl::pkey::{PKey, Public};
+use openssl::rsa::Rsa;
 use openssl::x509::{X509, X509NameEntryRef, X509NameRef, X509Req};
 
-use crate::inventory::locate;
+use crate::inventory::{keep, locate};
 use crate::migration::{Half, Ready, add_name, is_aside, link, links, names_of};
+use crate::names::one_line;
 use crate::rotation::{
-    AnyClient, Failed, date, linked, names_in, now, public_key, search_all, state, today, unread,
+    AnyClient, Failed, date, linked, names_in, now, on_one_line, private_key, public_key,
+    search_all, state, today, unread,
 };
-use crate::{InventoryOptions, KeyError, RotationProblem, RotationProblemKind};
+use crate::{InventoryOptions, KeyError, LOG_TARGET, RotationProblem, RotationProblemKind};
 
 /// What is added to the name of a certificate to name the one a
 /// [`renew_certificate`] asks *Certify* for, until it has the name itself. It
@@ -39,6 +44,10 @@ pub const RENEWING_SUFFIX: &str = "-renewing";
 /// How far, in seconds, the clock of an authority may be ahead of this one: a
 /// certificate just issued begins now for it.
 const CLOCKS_APART: i64 = 300;
+
+/// The most names of a certificate a renewal moves: each takes several
+/// requests.
+const MOST_NAMES: usize = 64;
 
 /// The certificates of a server, as [`certificates`] read them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -536,16 +545,21 @@ fn raw_alternative_names(der: &[u8]) -> Option<Vec<&[u8]>> {
     None
 }
 
-/// The algorithm of the public key of the certificate `der` (RFC 5280, 4.1):
-/// the openssl crate says it only of a few.
-fn key_algorithm(der: &[u8]) -> Option<String> {
+/// The *SubjectPublicKeyInfo* of the certificate `der` (RFC 5280, 4.1).
+fn key_info(der: &[u8]) -> Option<Element<'_>> {
     const VERSION: u8 = 0xa0;
     let certificate = elements(der)?.first()?.value;
     let signed = elements(elements(certificate)?.first()?.value)?;
     // After the serial number, the signature, the issuer, the dates and the
     // subject.
     let before = 5 + usize::from(signed.first()?.tag == VERSION);
-    let key = elements(signed.get(before)?.value)?;
+    signed.into_iter().nth(before)
+}
+
+/// The algorithm of the public key of the certificate `der`: the openssl crate
+/// says it only of a few.
+fn key_algorithm(der: &[u8]) -> Option<String> {
+    let key = elements(key_info(der)?.value)?;
     let oid = elements(key.first()?.value)?.first()?.value;
     let oid = Asn1Object::from_str(&dotted(oid)?).ok()?;
     Some(match oid.nid() {
@@ -647,6 +661,7 @@ pub(crate) async fn certificates_of(
 ) -> Result<CertificateInventory, Failed> {
     let (found, complete) = locate(client, &[ObjectType::Certificate], options).await?;
     let mut certificates = Vec::new();
+    let mut kept = 0;
     // As the inventory of keys: no waiting for the same failure each time.
     let mut lost: Option<String> = None;
     for (_, id) in found {
@@ -660,13 +675,18 @@ pub(crate) async fn certificates_of(
                 text
             }),
         };
-        match read {
-            Ok(read) => certificates.extend(read.map(|read| read.entry)),
-            Err(why) => certificates.push(InventoryCertificate {
+        let one = match read {
+            Ok(None) => continue,
+            Ok(Some(read)) => read.entry,
+            Err(why) => InventoryCertificate {
                 error: Some(why),
                 ..unknown(&id)
-            }),
-        }
+            },
+        };
+        let lists = one.names.iter().chain(&one.alternative_names);
+        let said = [&one.subject, &one.issuer, &one.serial_number, &one.error];
+        keep(&mut kept, lists.chain(said.into_iter().flatten()))?;
+        certificates.push(one);
     }
     // One whose replacement is out of use warns again.
     let known: Known = certificates
@@ -773,6 +793,12 @@ pub(crate) async fn renewed(
 
     let old = Read::of(client, id, Duration::ZERO).await?;
     let old = old.ok_or_else(|| KeyError::NotKnown(format!("{id} is not a certificate")))?;
+    if old.entry.names.len() > MOST_NAMES {
+        return Err(refuse(format!(
+            "{id} has {} names, and at most {MOST_NAMES} are moved: take away those it does not need",
+            old.entry.names.len()
+        )));
+    }
     let Some(x509) = &old.x509 else {
         return Err(KeyError::NotKnown(format!(
             "{id} is not renewed without knowing what the new one has to be: {}",
@@ -816,6 +842,14 @@ pub(crate) async fn renewed(
     let new = match made {
         Some(new) => new,
         None => {
+            let public = match &of {
+                Some(Of::Object(public)) => Some(public),
+                Some(Of::Key(_)) => None,
+                None => old.entry.public_key.as_ref(),
+            };
+            if let Some(public) = public {
+                not_compromised(client, id, public).await?;
+            }
             issue(
                 client,
                 &old,
@@ -854,6 +888,44 @@ pub(crate) async fn renewed(
         }
     }
     Ok(finish(client, old, &new, &of, options).await)
+}
+
+/// Fails if the public key `public`, or its private key, is *Compromised*:
+/// *Revoke* changes the *State* of one object, not that of the certificate of
+/// the pair. What the server does not say is logged.
+async fn not_compromised(
+    client: &mut AnyClient<'_>,
+    certificate: &Identifier,
+    public: &Identifier,
+) -> Result<(), KeyError> {
+    let mut next = Some(public.clone());
+    while let Some(key) = next.take() {
+        let wanted = [Tag::State, Tag::Link, Tag::PrivateKeyLink].map(Into::into);
+        let unknown = match client.attributes(&key, wanted).await {
+            Err(why) if why.lost() => return Err(why.into()),
+            Err(why) => why.to_string(),
+            Ok(read) => {
+                if same(&key, public) {
+                    let private = private_key(public, &read.attributes);
+                    next = private.filter(|private| !same(private, public));
+                }
+                match state(&read.attributes) {
+                    Some(State::Compromised | State::DestroyedCompromised) => {
+                        return Err(refuse(format!(
+                            "{certificate} is not renewed for the public key {public}: {key} is Compromised. Renew it with another key"
+                        )));
+                    }
+                    Some(_) => continue,
+                    None => "the server does not say its State".to_string(),
+                }
+            }
+        };
+        let line = one_line(&format!(
+            "whether the key {key} of the certificate {certificate}, which is renewed, is Compromised is not known: {unknown}"
+        ));
+        log::warn!(target: LOG_TARGET, "{line}");
+    }
+    Ok(())
 }
 
 /// The certificate an earlier renewal made and did not link to the old one.
@@ -1007,7 +1079,59 @@ async fn issue(
     Ok(client.send(&request).await?.unique_identifier)
 }
 
+/// Whether the key of the certificate `x509` is the public key `block`; `None`
+/// if they cannot be compared.
+fn is_key_of(x509: &X509, block: &KeyBlock) -> Option<bool> {
+    let der = x509.to_der().ok()?;
+    let info = key_info(&der)?;
+    // After the algorithm, the key in a BIT STRING, whose first byte says how
+    // many bits are not used.
+    let plain = elements(info.value)?.get(1)?.value.get(1..)?;
+    let bytes = match block.key_material()? {
+        KeyMaterial::Bytes(bytes) => &bytes[..],
+        KeyMaterial::TransparentEcPublicKey { q_string, .. } => &q_string[..],
+        KeyMaterial::TransparentRsaPublicKey {
+            modulus,
+            public_exponent,
+        } => {
+            let rsa = x509.public_key().ok()?.rsa().ok()?;
+            let is = |own: &BigNumRef, its: &[u8]| {
+                BigNum::from_slice(its).is_ok_and(|its| its.ucmp(own) == Ordering::Equal)
+            };
+            return Some(is(rsa.n(), modulus) && is(rsa.e(), public_exponent));
+        }
+        _ => return None,
+    };
+    if bytes == info.whole || bytes == plain {
+        return Some(true);
+    }
+    // The same key may be written in more than one way.
+    let its = PKey::public_key_from_der(bytes)
+        .or_else(|_| Rsa::public_key_from_der_pkcs1(bytes).and_then(PKey::from_rsa))
+        .ok()?;
+    Some(x509.public_key().ok()?.public_eq(&its))
+}
+
+/// The public key `id`, in the format the server has it.
+async fn key_block(client: &mut AnyClient<'_>, id: &Identifier) -> Result<KeyBlock, Failed> {
+    // No Key Format Type: the clients of `Steps` do not know a Get with one.
+    let request = GetRequest {
+        unique_identifier: Some(id.clone()),
+        ..GetRequest::default()
+    };
+    match client.send(&request).await?.object {
+        ManagedObject::PublicKey(block) => Ok(block),
+        other => {
+            let kind = other.object_type().name();
+            Err(Error::UnexpectedResponse(format!("{id} is a {kind}")).into())
+        }
+    }
+}
+
 /// Why `new` is not of the key it has to be, if it is not.
+///
+/// The key inside the certificate is what counts, not its own link. If the
+/// public key cannot be compared with it, a link of the public key will do.
 ///
 /// An error is the public key that could not be read: that says nothing of
 /// whose the certificate is.
@@ -1022,16 +1146,45 @@ async fn not_of(client: &mut AnyClient<'_>, new: &Read, of: &Of) -> Result<Optio
                 .then(|| format!("{id} is not of the key it had to be"))
         }
         Of::Object(public) => {
-            let Some(its) = &new.entry.public_key else {
-                // The server has to write both links: the other one will do.
-                let wanted = [Tag::Link, Tag::CertificateLink].map(Into::into);
-                let read = client.attributes(public, wanted).await?;
-                let linked = links(&read, LinkType::CertificateLink).contains(&id.to_string());
-                return Ok((!linked)
-                    .then(|| format!("no link says that {id} is of the public key {public}")));
+            let its = new.entry.public_key.as_ref();
+            if let Some(its) = its.filter(|its| !same(its, public)) {
+                return Ok(Some(format!(
+                    "{id} is of the public key {its}, not of {public}"
+                )));
+            }
+            let Some(x509) = &new.x509 else {
+                return Ok(None);
             };
-            (!same(its, public))
-                .then(|| format!("{id} is of the public key {its}, not of {public}"))
+            let block = key_block(client, public).await;
+            if let Err(why) = &block
+                && why.lost()
+            {
+                return block.map(|_| None);
+            }
+            let is = block.as_ref().map(|block| is_key_of(x509, block));
+            if let Ok(Some(is)) = is {
+                return Ok((!is)
+                    .then(|| format!("the key of {id} is not that of the public key {public}")));
+            }
+            // The server has to write both links: that of the public key.
+            let wanted = [Tag::Link, Tag::CertificateLink].map(Into::into);
+            let read = client.attributes(public, wanted).await?;
+            if links(&read, LinkType::CertificateLink).contains(&id.to_string()) {
+                return Ok(None);
+            }
+            if its.is_none() {
+                return Ok(Some(format!(
+                    "no link says that {id} is of the public key {public}"
+                )));
+            }
+            let why = match block {
+                Err(why) => why.to_string(),
+                Ok(block) => format!("its format is {}", block.key_format_type),
+            };
+            return Err(Error::UnexpectedResponse(format!(
+                "the public key {public} cannot be compared with the one in {id} ({why}), and has no Certificate Link to it"
+            ))
+            .into());
         }
     })
 }
@@ -1059,6 +1212,7 @@ async fn finish(
                 kind: Unread,
                 message: format!("the new certificate {id} could not be read: {why}"),
             });
+            on_one_line(&mut problems);
             return Renewed {
                 created: InventoryCertificate {
                     error: Some(why),
@@ -1107,15 +1261,26 @@ async fn finish(
         .state
         .filter(|state| was_active && *state != State::Active)
     {
+        let key = |read: &Read| read.x509.as_ref().and_then(|x509| x509.public_key().ok());
+        let same_key = key(&old)
+            .zip(key(&new))
+            .is_none_or(|(old, new)| old.public_eq(&new));
+        let advice = match state {
+            State::Compromised | State::DestroyedCompromised if same_key => {
+                "do not install the new one if it is of the same key: renew it with another"
+            }
+            _ => "install the new one now",
+        };
         problems.push(RotationProblem {
             kind: ReplacedNotActive,
             message: format!(
-                "the server left the old certificate {} {}: install the new one now",
+                "the server left the old certificate {} {}: {advice}",
                 old.entry.unique_identifier,
                 state.name()
             ),
         });
     }
+    on_one_line(&mut problems);
     Renewed {
         created: new.entry,
         replaced: old.entry,
@@ -1173,7 +1338,7 @@ async fn settle(
             ),
         ));
     }
-    let has = names_to_compare(x509);
+    let has: HashSet<_> = names_to_compare(x509).into_iter().collect();
     let missing: Vec<String> = names_to_compare(before)
         .into_iter()
         .filter(|name| name.1.is_none() || !has.contains(name))
@@ -1322,6 +1487,13 @@ async fn settle(
                 format!("the names of {whose} cannot be read: they may not have moved to {id}");
             return Err((Unread, why));
         }
+    }
+    if new.entry.names.len() > MOST_NAMES {
+        let why = format!(
+            "the new certificate {id} has {} names, and at most {MOST_NAMES} are moved: none was",
+            new.entry.names.len()
+        );
+        return Err((NameNotMoved, why));
     }
     let mut names = old.entry.names.clone();
     // What it was left with where a name cannot be deleted is not one of its.

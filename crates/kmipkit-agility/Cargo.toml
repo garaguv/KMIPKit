@@ -24,6 +24,10 @@ openssl = "0.10"
 # The file of serials a store remembers; already a dependency of kmipkit.
 serde_json = "1"
 
+[target.'cfg(unix)'.dependencies]
+# O_NONBLOCK, to open a file that may be a pipe by now.
+libc = "0.2"
+
 [features]
 # `Guard::create_key_async`, for the asynchronous client of `kmipkit::aio`.
 tokio = ["kmipkit/tokio"]

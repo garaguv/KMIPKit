@@ -1846,3 +1846,93 @@ fn a_file_that_is_not_text_is_an_error_of_reading_with_its_cause() {
     let invalid = Policy::from_yaml("format: 2\n").unwrap_err();
     assert!(invalid.source().unwrap().to_string().contains("format"));
 }
+
+/// A field that KMIP writes in bytes, or as a large number, is compared too: a
+/// rule on it is never passed over.
+#[test]
+fn a_rule_on_bytes_and_on_a_large_number_is_applied() {
+    let register = |modulus: &[u8], exponent: &[u8]| {
+        let number = |tag, bytes: &[u8]| Ttlv::new(tag, Value::BigInteger(bytes.to_vec()));
+        let material = Ttlv::structure(
+            Tag::KeyMaterial,
+            vec![
+                number(Tag::Modulus, modulus),
+                number(Tag::PublicExponent, exponent),
+            ],
+        );
+        let item = RequestBatchItem::new(Operation::Register, vec![material]);
+        message(vec![item])
+    };
+    let guard = rules(
+        "  - {rule: three, field: Public Exponent, deny: 3}
+  - {rule: seventeen, field: Public Exponent, deny: 0x11}
+",
+    );
+    for (exponent, refused) in [(3, true), (17, true), (1, false), (0x13, false)] {
+        let verdict = guard.decide(&register(&[7], &[0, 0, 0, 0, 0, 0, 0, exponent]));
+        assert_eq!(matches!(verdict, Verdict::Refuse(_)), refused, "{exponent}");
+    }
+    let guard = rules("  - {rule: only, field: Public Exponent, allow: 65537}\n");
+    assert_eq!(guard.decide(&register(&[7], &[1, 0, 1])), Verdict::Send);
+    refusal(guard.decide(&register(&[7], &[3])));
+
+    let encrypt = |bytes: &[u8]| {
+        let iv = Ttlv::new(Tag::IvCounterNonce, Value::ByteString(bytes.to_vec()));
+        message(vec![RequestBatchItem::new(Operation::Encrypt, vec![iv])])
+    };
+    let guard = rules("  - {rule: zeros, field: IV/Counter/Nonce, deny: 0x0000}\n");
+    let why = refusal(guard.decide(&encrypt(&[0, 0])));
+    assert!(why.contains("(hidden) is denied"), "{why}");
+    assert_eq!(guard.decide(&encrypt(&[0, 1])), Verdict::Send);
+}
+
+/// Each recipe is put through each rule when a policy is read, and again when
+/// it is put with others: neither takes long, whatever the policy.
+#[test]
+fn a_policy_has_so_many_recipes_for_so_many_rules() {
+    let policy = |recipes: usize, rules: usize| {
+        let mut text = String::from("format: 1\nname: many\nrecipes:\n");
+        for number in 0..recipes {
+            text += &format!(
+                "  r{number}: {{object_type: Symmetric Key, attributes: {{Cryptographic Length: 1}}}}\n"
+            );
+        }
+        text += "rules:\n";
+        for number in 0..rules {
+            text += &format!(
+                "  - {{rule: r{number}, field: Cryptographic Length, warn: {{at_least: 0}}}}\n"
+            );
+        }
+        text
+    };
+    Policy::from_yaml(&policy(64, 1024)).unwrap();
+    let why = invalid(&policy(65, 1024));
+    assert!(why.contains("65 recipes and 1024 rules"), "{why}");
+}
+
+/// What a request or a policy says is no line of its own, in what the guard
+/// tells nor in an error.
+#[test]
+fn what_a_text_says_stays_on_one_line() {
+    let guard = rules("  - {rule: named, field: Name, deny: \"a*\", reason: \"x\\ny\"}\n");
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let sink = Arc::clone(&seen);
+    guard.on_finding(move |finding| sink.lock().unwrap().push(finding.message.clone()));
+    let text = "a\r\nanother line\u{1b}[2K\u{2028}";
+    let verdict = guard.decide(&message(vec![create(vec![name(text)])]));
+    let expected = "Name a\\r\\nanother line\\u{1b}[2K\\u{2028} is denied: x\\ny";
+    assert_eq!(*seen.lock().unwrap(), [expected]);
+    assert!(refusal(verdict).ends_with(expected));
+
+    for text in [
+        "\"a\\n\\e[2K\": 1\n\"a\\n\\e[2K\": 1\n",
+        "format: 1\nname: x\n\"a\\n\\e[2K\": 1\n",
+        "format: 1\nname: x\nrecipes: {\"a\\n\\e[2K\": {object_type: Key Pair, other: 1}}\n",
+    ] {
+        let Err(PolicyError::Invalid(problem)) = Policy::from_yaml(text) else {
+            panic!("{text}");
+        };
+        assert!(problem.key.contains("a\\n\\u{1b}[2K"), "{problem:?}");
+        assert!(!problem.to_string().contains(char::is_control), "{problem}");
+    }
+}

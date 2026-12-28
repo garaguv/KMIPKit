@@ -23,6 +23,7 @@ use crate::{Guard, KeyError, Mode, RulesToday};
 pub struct Encrypted {
     /// The key that encrypted it, as *Encrypt* answered; not its name, which
     /// leads to another key after a rotation or a migration.
+    /// [`Guard::reencrypt`] decrypts with whatever key is here.
     pub unique_identifier: Identifier,
     /// The data, encrypted.
     pub data: Vec<u8>,
@@ -161,8 +162,8 @@ pub struct ReencryptOptions {
     /// `None` (the default): the key's own. Those of the old data are not
     /// taken: they may be of another algorithm. For a mode with an IV, KMIP
     /// asks for *Random IV* here, or among the key's own, for the server to
-    /// make it. GCM, CCM, CTR or ChaCha20 without the IV in the answer is an
-    /// error.
+    /// make it. GCM, CCM, CTR, OFB, CFB or ChaCha20 without the IV in the
+    /// answer is an error.
     /// Those a rule refuses for this key are too, if the guard
     /// [enforces](Mode::Enforce), also if they are the key's own.
     pub cryptographic_parameters: Option<CryptographicParameters>,
@@ -245,10 +246,11 @@ impl Target<'_> {
         })
     }
 
-    /// Whether the key and the IV make a stream: one that does not say that
-    /// it authenticates.
+    /// Whether the key and the IV make a stream, of all the data or of its
+    /// first block: one that does not say that it authenticates.
     fn needs_iv(&self) -> bool {
-        self.mode == Some(BlockCipherMode::Ctr)
+        use BlockCipherMode::{Cfb, Ctr, Ofb};
+        matches!(self.mode, Some(Ctr | Ofb | Cfb))
             || self
                 .algorithms
                 .contains(&Some(CryptographicAlgorithm::ChaCha20))
@@ -396,6 +398,13 @@ impl Guard {
     /// A mode that does not authenticate (CBC, CTR) decrypts to something
     /// with the wrong IV or key too, and that is what is encrypted again:
     /// `data` has to be whole.
+    ///
+    /// **`data` is taken as it is**: its key and its *Cryptographic
+    /// Parameters* are not compared with those of `name`, and the new data has
+    /// a good tag whatever the old was. If somebody else may write where the
+    /// program keeps its data, the program looks first at whether the
+    /// identifier is of a key that `name` had, and gives the parameters it
+    /// knows instead of those it kept.
     pub fn reencrypt(
         &self,
         client: &mut Client,
