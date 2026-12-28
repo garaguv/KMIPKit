@@ -4479,7 +4479,7 @@ msgstr "`listener.Close()`, desde cualquier goroutine, para un bucle que acepta:
 
 #: docs/go/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first, within `ListenerOptions.HandshakeTimeout` (the `Timeout`, if not set). `Timeout` also bounds how long `Serve` waits for a server's next request (30 seconds unless said otherwise; negative: for ever): past it, `Serve` fails with `StatusTimeout`. So it does when a whole message takes longer than `ListenerOptions.MessageTimeout` (120 seconds, or `Timeout` if that is longer; no limit if that is off), however its bytes are spread."
-msgstr ""
+msgstr "Una negociación que ya había empezado cuando se cierra el listener se termina antes, dentro de `ListenerOptions.HandshakeTimeout` (el `Timeout`, si no se pone). `Timeout` limita además cuánto espera `Serve` a la siguiente petición de un servidor (30 segundos si no se dice otra cosa; negativo: para siempre): si se pasa, `Serve` falla con `StatusTimeout`. Lo mismo ocurre cuando un mensaje entero tarda más que `ListenerOptions.MessageTimeout` (120 segundos, o `Timeout` si es más largo; sin límite si ese está desactivado), se repartan como se repartan sus bytes."
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -4487,11 +4487,11 @@ msgstr "Un servidor también puede enviar sus peticiones por una conexión que a
 
 #: docs/go/server-requests.md
 msgid "It needs a connection straight over TLS that stays open (the default): over HTTPS, with a connection per request (`ConnectionPerRequest`) or over a [transport of the program's](1) that is no `Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `Timeout: -1` to wait for as long as it takes. The client is busy meanwhile: its other methods and `Close` wait for `Serve` to return."
-msgstr ""
+msgstr "Necesita una conexión directamente sobre TLS que se quede abierta (lo que hay por defecto): sobre HTTPS, con una conexión por petición (`ConnectionPerRequest`) o sobre un [transporte del programa](1) que no es un `Responder`, falla con `StatusConfiguration` antes de enviar nada. La espera a cada petición está sujeta al tiempo límite del cliente: créalo con `Timeout: -1` para esperar el tiempo que haga falta. Mientras tanto el cliente está ocupado: sus demás métodos y `Close` esperan a que vuelva `Serve`."
 
 #: docs/go/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the connection's KMIP version. `OnQuery` receives that answer, filled, and changes what it wants:"
-msgstr ""
+msgstr "Por defecto la biblioteca responde a *Query* con las cinco operaciones de arriba y todos los tipos de objeto de la versión de KMIP de la conexión. `OnQuery` recibe esa respuesta ya rellena y cambia lo que quiere:"
 
 #: docs/go/server-requests.md
 msgid "For a program that carries the messages itself, `kmipkit.Respond(handler, request)` turns one request message, in TTLV, into its response message, without touching a connection:"
@@ -4499,35 +4499,35 @@ msgstr "Para un programa que lleva él mismo los mensajes, `kmipkit.Respond(hand
 
 #: docs/go/server-requests.md
 msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`kmipkit.RespondWith` recibe además unas `*kmipkit.RespondOptions`: `TimeStamp`, el *Time Stamp* de la respuesta (cero: ahora), y `MaxMessageSize` y `MaxDepth`, los límites con los que se lee la petición (0: 16 MiB y 64 niveles). A una petición que los supera se responde con *Invalid Message*."
 
 #: docs/go/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive` returns nil when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "En una conexión de un listener, `Receive()` y `Reply(response)` hacen lo que hace `Serve`, un mensaje cada vez: es para un programa que hace algo entre dos de ellos. `Receive` devuelve nil cuando el servidor cerró la conexión. Los tiempos y los límites son los del listener."
 
 #: docs/go/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.HandOverUnreadable`, `Receive` gives an error of kind `StatusInvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `Reply`, and receive again. `Serve` ends with that error, unanswered; after `Reply` it can be called again. The answer to give is that of `Respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "A una petición sobre HTTPS cuyo JSON o XML no se puede leer se responde `400 Bad Request`, y el programa no se entera. Con `ListenerOptions.HandOverUnreadable`, `Receive` da un error del tipo `StatusInvalidResponse`, como sin HTTPS, y la conexión sigue: responde con `Reply`, y vuelve a recibir. `Serve` termina con ese error, sin responder; después de `Reply` se lo puede llamar otra vez. La respuesta que hay que dar es la de `Respond` a lo que no es KMIP, *Invalid Message*."
 
 #: docs/go/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `Receive` and `Serve` fail with the kind `StatusHTTP`, and the connection is over: the next `Receive` gives nil."
-msgstr ""
+msgstr "A una petición cuya cabecera HTTP no se puede leer se responde `400 Bad Request`, y a una que pasa del tamaño máximo, `413 Content Too Large`. Después `Receive` y `Serve` fallan con el tipo `StatusHTTP`, y la conexión ha terminado: el siguiente `Receive` da nil."
 
 #: docs/go/server-requests.md
 msgid "`Respond` also makes a `Transport` that answers like a client ([connecting](1)), which is how a test plays a server without one."
-msgstr ""
+msgstr "Con `Respond` se hace también un `Transport` que responde como un cliente ([conectar](1)), y así es como una prueba hace de servidor sin tener uno."
 
 #: docs/go/probe.md
 msgid "The probe from Go"
-msgstr ""
+msgstr "La sonda desde Go"
 
 #: docs/go/probe.md
 msgid "Part of the [Go guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Go uses it."
-msgstr ""
+msgstr "Parte de la [guía de Go](1). La sonda mide lo que un servidor KMIP necesita más allá del estándar y lo escribe como un [perfil](2), sin dejar en el servidor nada suyo que se pueda usar. [La guía de la sonda](3) dice cómo mide, qué deja, qué necesita su cuenta y cómo se lee su informe; esta página es cómo se usa desde Go."
 
 #: docs/go/probe.md
 msgid "the [command `kmipkit-probe`](1), in `cmd/kmipkit-probe`;"
-msgstr ""
+msgstr "el [comando `kmipkit-probe`](1), en `cmd/kmipkit-probe`;"
 
 #: docs/go/probe.md
 msgid "[`kmipkit.Probe`](1), to measure from the program's own code."
@@ -4535,19 +4535,19 @@ msgstr "[`kmipkit.Probe`](1), para medir desde el código del propio programa."
 
 #: docs/go/probe.md
 msgid "Both need a library built with the probe, as those of the releases are. For one built without it, the tag `kmipkit_no_probe` leaves them out ([build tags](1))."
-msgstr ""
+msgstr "Los dos necesitan una biblioteca compilada con la sonda, como las de las versiones publicadas. Para una compilada sin ella, el tag `kmipkit_no_probe` los deja fuera ([tags de compilación](1))."
 
 #: docs/go/probe.md
 msgid "With the native library where the package finds it ([installing](1)):"
-msgstr ""
+msgstr "Con la biblioteca nativa donde la encuentra el paquete ([instalar](1)):"
 
 #: docs/go/probe.md
 msgid "It is in every release from 0.3.0 on. From a clone, `go install ./cmd/kmipkit-probe` in `bindings/go`."
-msgstr ""
+msgstr "Está en todas las versiones desde la 0.3.0. Desde un clon, `go install ./cmd/kmipkit-probe` en `bindings/go`."
 
 #: docs/go/probe.md
 msgid "`kmipkit.ProbeCommand(ctx, arguments)` runs it inside a program and gives its exit code; the end of `ctx` stops it as Ctrl-C does."
-msgstr ""
+msgstr "`kmipkit.ProbeCommand(ctx, arguments)` lo ejecuta dentro de un programa y da su código de salida; el final de `ctx` lo para como Ctrl-C."
 
 #: docs/go/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`examples/probe`](1) is a whole program."
@@ -4555,11 +4555,11 @@ msgstr "Abre sus propias conexiones, así que recibe opciones y no un `Client`, 
 
 #: docs/go/probe.md
 msgid "**What is an error.** Only options that cannot be (`StatusInvalidArgument`, before anything is sent) and the end of the context. A setting the server refuses and a server that does not answer are results: `result.Exit` says how it ended and `result.Problems` why."
-msgstr ""
+msgstr "**Qué es un error.** Solo unas opciones imposibles (`StatusInvalidArgument`, antes de enviar nada) y el final del contexto. Un ajuste que rechaza el servidor y un servidor que no responde son resultados: `result.Exit` dice cómo terminó y `result.Problems`, por qué."
 
 #: docs/go/probe.md
 msgid "Zero value"
-msgstr ""
+msgstr "Valor cero"
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
@@ -4567,7 +4567,7 @@ msgstr "`Options` con `Host`, los campos de TLS, las esperas (`Timeout`, `Connec
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. Keep one in TTLV: JSON and XML are compared with it."
-msgstr ""
+msgstr "Qué maneras de hablar con el servidor se miden (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. Deja una en TTLV: JSON y XML se comparan con ella."
 
 #: docs/go/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExitFailed`."
@@ -4583,11 +4583,11 @@ msgstr "Una transcripción que se reproduce en lugar de hablar con un servidor, 
 
 #: docs/go/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The goroutine that called `Probe` calls it; a panic of it is dropped."
-msgstr ""
+msgstr "Una función a la que se avisa de cada petición antes de enviarla: su número y qué pregunta. La llama la goroutine que llamó a `Probe`; si entra en pánico, el pánico se descarta."
 
 #: docs/go/probe.md
 msgid "A copy in Go, with nothing to close. A text that is not there is `\"\"`."
-msgstr ""
+msgstr "Una copia en Go, en la que no hay nada que cerrar. Un texto que no está es `\"\"`."
 
 #: docs/go/probe.md
 msgid "A `ProbeExit`: `ProbeExitDone` (0), `ProbeExitFailed` (1) or `ProbeExitNeedsPerson` (2), [the exit codes of the command](1)."
@@ -4595,7 +4595,7 @@ msgstr "Un `ProbeExit`: `ProbeExitDone` (0), `ProbeExitFailed` (1) o `ProbeExitN
 
 #: docs/go/probe.md
 msgid "Whether the end of the context stopped it while it measured or cleaned up ([below](1))."
-msgstr ""
+msgstr "Si la paró el final del contexto mientras medía o limpiaba ([más abajo](1))."
 
 #: docs/go/probe.md
 msgid "Why it did not end with `ProbeExitDone`."
@@ -4639,15 +4639,15 @@ msgstr "`ProbeObject` tiene el `UniqueIdentifier`, el `Name` y el `Kind` del obj
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
-msgstr ""
+msgstr "Termine como termine la ejecución, sus objetos se destruyen antes de que vuelva `Probe`. Se puede pedir en cualquier momento: [la regla es la de todos los lenguajes](1)."
 
 #: docs/go/probe.md
 msgid "The end of the context stops it: what is under way is waited for (at most `Connection.Timeout` without hearing from the server, and `Connection.ExchangeTimeout` for a request and its whole answer), no other request is sent but those of the cleanup, and `Probe` returns **both** a result and an error, also if the context had ended before the call, when nothing is sent. The error is the context's for `errors.Is` (`context.Canceled`, `context.DeadlineExceeded`); the result has `Stopped`, `ProbeExitFailed`, no profile, the settings that were not reached as `ProbeOutcomeNotProbed`, and what remains of each object. If the progress function ends the context, the request it was told of is not sent:"
-msgstr ""
+msgstr "El final del contexto la para: se espera a lo que está en curso (como mucho, `Connection.Timeout` sin noticias del servidor, y `Connection.ExchangeTimeout` para una petición y toda su respuesta), no se envían más peticiones que las de la limpieza, y `Probe` devuelve **las dos cosas**, un resultado y un error, también si el contexto había terminado antes de la llamada, cuando no se envía nada. El error es el del contexto para `errors.Is` (`context.Canceled`, `context.DeadlineExceeded`); el resultado tiene `Stopped`, `ProbeExitFailed`, ningún perfil, los ajustes a los que no se llegó como `ProbeOutcomeNotProbed`, y lo que queda de cada objeto. Si es la función de progreso la que termina el contexto, la petición de la que se la avisó no se envía:"
 
 #: docs/go/probe.md
 msgid "**A Go program that does not catch a signal dies of it at once**, and the objects of the run stay on the server until they are cleaned up: `signal.NotifyContext` is what prevents it, and until its `stop` is called a second signal does nothing: call it after `Probe`, as above. `os.Exit` and a panic in another goroutine end the program at once too. Nothing is left running when `Probe` returns."
-msgstr ""
+msgstr "**Un programa de Go que no captura una señal muere enseguida con ella**, y los objetos de la ejecución se quedan en el servidor hasta que se limpian: lo que lo evita es `signal.NotifyContext`, y hasta que se llama a su `stop` una segunda señal no hace nada: llámalo después de `Probe`, como arriba. `os.Exit` y un pánico en otra goroutine también terminan el programa enseguida. Cuando vuelve `Probe` no queda nada en marcha."
 
 #: docs/go/probe.md
 msgid "With `Ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmipkit.ProbeCleanup` destroys what the file lists, and nothing else:"
@@ -4655,7 +4655,7 @@ msgstr "Con `Ledger`, la ejecución escribe en ese fichero el nombre de cada obj
 
 #: docs/go/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: the context is looked at before."
-msgstr ""
+msgstr "El servidor y los puertos tienen que ser los de la ejecución. Se puede repetir, y nada la para una vez que ha empezado: el contexto se mira antes."
 
 #: docs/go/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `Run` itself), `ProbeCleanup` with `Run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
@@ -4667,19 +4667,19 @@ msgstr "El registro de lo creado es el único fichero que escriben `Probe` y `Pr
 
 #: docs/go/vendors.md
 msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Go spells it."
-msgstr ""
+msgstr "Parte de la [guía de Go](1). KMIP permite que un fabricante añada tags y valores de enumeraciones propios. Un programa que solo usa lo que define KMIP no necesita nada de esta página. [vendors.md](2) tiene las reglas, que son las mismas en todos los lenguajes, y [lo que está incluido](3): hoy, las tablas de un producto, Cosmian KMS. Esta página es cómo se escribe en Go."
 
 #: docs/go/vendors.md
 msgid "A vendor's tag, found by the name the product gives it, as a `kmipkit.Tag`."
-msgstr ""
+msgstr "El tag de un fabricante, que se busca por el nombre que le da el producto, como un `kmipkit.Tag`."
 
 #: docs/go/vendors.md
 msgid "A vendor's value of an enumeration, as a number."
-msgstr ""
+msgstr "El valor de un fabricante en una enumeración, como un número."
 
 #: docs/go/vendors.md
 msgid "The full name of a product from its first word; every product the library has tables for."
-msgstr ""
+msgstr "El nombre completo de un producto a partir de la primera palabra; todos los productos de los que la biblioteca tiene tablas."
 
 #: docs/go/vendors.md
 msgid "Everything the product adds, each a `kmipkit.VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -4687,39 +4687,39 @@ msgstr "Todo lo que añade el producto, cada cosa un `kmipkit.VendorEntry` con s
 
 #: docs/go/vendors.md
 msgid "Tells a client."
-msgstr ""
+msgstr "Se lo dice a un cliente."
 
 #: docs/go/vendors.md
 msgid "Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it."
-msgstr ""
+msgstr "La *Certificate Attributes* de Cosmian KMS, con todos los campos: el sujeto y el emisor que lee su *Certify*, como los escribe `vendors::cosmian::CertificateAttributes` de la API de Rust."
 
 #: docs/go/vendors.md
 msgid "A vendor's fields of a request, sent after the request's own."
-msgstr ""
+msgstr "Los campos de un fabricante en una petición, que se envían detrás de los de la propia petición."
 
 #: docs/go/vendors.md
 msgid "Each product the library has tables for has a package of its own (`github.com/garaguv/KMIPKit/bindings/go/cosmian`) with its name (`cosmian.Product`) and a constant for each of its tags and values (`cosmian.TagCertificateAttributes`, `cosmian.CryptographicAlgorithmCovercrypt`...), generated from the same tables the library uses; `VendorTag` and `VendorValue` find the same numbers by name at run time, and return `false` for a name the product does not have. A vendor's structure that is more than a tag, and that a program needs to get right (every field, in the vendor's order), has a type of its own: today, Cosmian KMS's *Certificate Attributes*."
-msgstr ""
+msgstr "Cada producto del que la biblioteca tiene tablas tiene un paquete propio (`github.com/garaguv/KMIPKit/bindings/go/cosmian`), con su nombre (`cosmian.Product`) y una constante para cada uno de sus tags y valores (`cosmian.TagCertificateAttributes`, `cosmian.CryptographicAlgorithmCovercrypt`...), generadas de las mismas tablas que usa la biblioteca; `VendorTag` y `VendorValue` encuentran los mismos números por su nombre al ejecutar el programa, y devuelven `false` para un nombre que el producto no tiene. Una estructura de un fabricante que es más que un tag, y que un programa tiene que escribir bien (todos los campos, en el orden del fabricante), tiene un tipo propio: hoy, la *Certificate Attributes* de Cosmian KMS."
 
 #: docs/go/vendors.md
 msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file). [`examples/certificate`](2) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`). The standard way, one attribute per field (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says; Cosmian KMS 5.30.0 refuses it ([discrepancy D13](3))."
-msgstr ""
+msgstr "Los nombres son los que escribe el producto en JSON y XML ([`wire_name`](1) de su fichero). [`examples/certificate`](2) es un programa completo que envía un atributo de un fabricante (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`). La manera estándar, un atributo por campo (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), es lo que dice KMIP; Cosmian KMS 5.30.0 la rechaza ([discrepancia D13](3))."
 
 #: docs/go/vendors.md
 msgid "A vendor's field of a request (not an attribute) goes in `CallOptions.Extensions`, and is sent after the request's own fields: `client.SendWith(ctx, request, response, &kmipkit.CallOptions{Extensions: []*kmipkit.Item{field}})`."
-msgstr ""
+msgstr "El campo de un fabricante en una petición (no un atributo) va en `CallOptions.Extensions`, y se envía detrás de los campos de la propia petición: `client.SendWith(ctx, request, response, &kmipkit.CallOptions{Extensions: []*kmipkit.Item{field}})`."
 
 #: docs/go/vendors.md
 msgid "A request with a list of attributes takes one with the option `WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`: what is wrong with the value is then the error of the request. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "Una petición con una lista de atributos acepta uno con la opción `WithVendorAttribute(name, value)`, y `Attributes`, con `AddVendorAttribute(name, value)`: lo que esté mal en el valor es entonces el error de la petición. Los nombres de Cosmian KMS son constantes, cada una con su fabricante ([la lista](1)). Un certificado que vale un año:"
 
 #: docs/go/vendors.md
 msgid "The value is one of these; anything else is an error of kind `StatusInvalidArgument`:"
-msgstr ""
+msgstr "El valor es uno de estos; cualquier otra cosa es un error del tipo `StatusInvalidArgument`:"
 
 #: docs/go/vendors.md
 msgid "`int` of 32 bits, `int32`"
-msgstr ""
+msgstr "`int` de 32 bits, `int32`"
 
 #: docs/go/vendors.md
 msgid "`*Item` with the tag `TagAttributeValue`"
@@ -4727,23 +4727,23 @@ msgstr "`*Item` con el tag `TagAttributeValue`"
 
 #: docs/go/vendors.md
 msgid "For a server that was given another vendor, write the pair, with `cosmian.AttributeTag.AttributeName` as its name."
-msgstr ""
+msgstr "Para un servidor al que se dio otro fabricante, escribe el par, con `cosmian.AttributeTag.AttributeName` como nombre."
 
 #: docs/go/vendors.md
 msgid "`Product: \"cosmian\"` works too: a product is found by its full name or by its first word. A product the library has no tables for is an error of the kind `StatusInvalidArgument` when the client is made."
-msgstr ""
+msgstr "`Product: \"cosmian\"` también funciona: un producto se encuentra por su nombre completo o por la primera palabra. Un producto del que la biblioteca no tiene tablas es un error del tipo `StatusInvalidArgument` cuando se crea el cliente."
 
 #: docs/go/vendors.md
 msgid "`client.AddVendor(vendor)` tells a client that is already connected. From then on it checks requests against that product's version, reads the product's names in JSON and XML, and writes them with `ExtensionNamesByName`, as with a vendor of `Options.Vendors` from the start."
-msgstr ""
+msgstr "`client.AddVendor(vendor)` se lo dice a un cliente que ya está conectado. Desde ese momento comprueba las peticiones con la versión de ese producto, lee los nombres del producto en JSON y XML, y los escribe con `ExtensionNamesByName`, como con un fabricante de `Options.Vendors` desde el principio."
 
 #: docs/go/vendors.md
 msgid "Nothing is interpreted until the program asks. A vendor's attribute arrives among the others, as the item it is; a vendor's field of a response is in the response's `Extensions`:"
-msgstr ""
+msgstr "No se interpreta nada hasta que lo pide el programa. El atributo de un fabricante llega entre los demás, como el item que es; el campo de un fabricante en una respuesta está en las `Extensions` de la respuesta:"
 
 #: docs/go/vendors.md
 msgid "Printed, a vendor's tag is its number in hexadecimal (`0x540001` for Cosmian's *CertificateAttributes*): the description uses the names of the specification only. `EncodeNaming` writes the vendor's names."
-msgstr ""
+msgstr "Al imprimirlo, el tag de un fabricante es su número en hexadecimal (`0x540001` para el *CertificateAttributes* de Cosmian): la descripción solo usa los nombres de la especificación. Los nombres del fabricante los escribe `EncodeNaming`."
 
 #: docs/go/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `Options.ExtensionNames: kmipkit.ExtensionNamesByName`; for an item encoded by hand it is a `*kmipkit.Naming`:"
@@ -4754,10 +4754,8 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "Un producto que la biblioteca no tiene se describe en un fichero, un `vendor.yaml` en [el formato de las tablas de la propia biblioteca](1), que `LoadVendor` lee para el resto del programa (`ParseVendor`, su texto). A partir de ahí la biblioteca admite el nombre del producto allí donde admite uno:"
 
 #: docs/go/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "Los nombres en JSON y XML, el texto para una persona y la comprobación de la versión del producto son entonces como los de cualquier otro producto. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato, o que dice algo distinto de las tablas que tiene la biblioteca de ese producto, se rechaza con el motivo, y con la línea de lo que no cumple el formato: una `KmipException` del tipo `INVALID_ARGUMENT`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](1)). Desde la 1.5.0. Para tener las constantes del producto en la biblioteca, para todo el mundo: [añadir un fabricante](2)."
+msgstr "Los nombres en JSON y XML, el texto para una persona y la comprobación de la versión del producto son entonces como los de cualquier otro producto. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato se rechaza con todo lo que está mal, cada cosa con su línea y lo que tiene que ser, en el texto de un solo error (`kmipkit vendor check` dice lo mismo [antes de que lo haga un programa](1)); uno que dice algo distinto de las tablas que tiene la biblioteca de ese producto se rechaza también: un error del tipo `StatusInvalidArgument`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](2)). Desde la 1.5.0; un fichero de entonces, sin `format`, se sigue cargando."
 
 #: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
@@ -4769,19 +4767,19 @@ msgstr "Es una llamada como cualquier otra: la versión, las credenciales y la c
 
 #: docs/go/vendors.md
 msgid "Those of [vendors.md](1). In Go, also: a vendor's tag is a `kmipkit.Tag` and its values plain numbers, found at run time, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."
-msgstr ""
+msgstr "Los de [vendors.md](1). En Go, además: el tag de un fabricante es un `kmipkit.Tag` y sus valores, números sin más, que se encuentran al ejecutar el programa, así que el compilador no impide que un programa dé el valor de un fabricante a un servidor de otro, como sí hacen los tipos de Rust."
 
 #: docs/go/diagnostics.md
 msgid "Part of the [Go guide](1). How to find out why something does not work: the tools of [diagnostics.md](2), which are the same in every language, as Go spells them. The program that uses them all is [`examples/diagnostics`](3)."
-msgstr ""
+msgstr "Parte de la [guía de Go](1). Cómo averiguar por qué algo no funciona: las herramientas de [diagnostics.md](2), que son las mismas en todos los lenguajes, como las escribe Go. El programa que las usa todas es [`examples/diagnostics`](3)."
 
 #: docs/go/diagnostics.md
 msgid "`errors.Is(err, kmipkit.ErrServer)`, `errors.Is(err, kmipkit.ErrLibrary)`: [errors](1)"
-msgstr ""
+msgstr "`errors.Is(err, kmipkit.ErrServer)`, `errors.Is(err, kmipkit.ErrLibrary)`: [errores](1)"
 
 #: docs/go/diagnostics.md
 msgid "`failure.Kind`: [errors](1)"
-msgstr ""
+msgstr "`failure.Kind`: [errores](1)"
 
 #: docs/go/diagnostics.md
 msgid "`failure.Hint`: [below](1)"
@@ -4789,7 +4787,7 @@ msgstr "`failure.Hint`: [más abajo](1)"
 
 #: docs/go/diagnostics.md
 msgid "`failure.Detail()`: [errors](1)"
-msgstr ""
+msgstr "`failure.Detail()`: [errores](1)"
 
 #: docs/go/diagnostics.md
 msgid "`client.ValidateRequest(request, nil)`, `client.PreviewRequest(request, nil)`: [below](1)"
@@ -4801,7 +4799,7 @@ msgstr "`Options.Trace`: [más abajo](1)"
 
 #: docs/go/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit.EnableLogging`: [below](1)"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, o `kmipkit.EnableLogging`: [más abajo](1)"
 
 #: docs/go/diagnostics.md
 msgid "`response.RawTTLV`: [below](1)"
@@ -4813,31 +4811,31 @@ msgstr "`Options.KeepUnreadAnswer`, y después `failure.UnreadAnswer()`: [más a
 
 #: docs/go/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, `\"\"` when there is nothing to add. The library writes it once for every language; the binding puts Go's names in it (`Client.Locate`, `Options.CAFile`) in place of the C ABI's. It is not part of `Error()`, and its words may change between versions: print it, do not match on it ([errors](1))."
-msgstr ""
+msgstr "La pista es un consejo para quien escribe o ejecuta el programa, y es `\"\"` cuando no hay nada que añadir. La biblioteca la escribe una vez para todos los lenguajes; el binding pone en ella los nombres de Go (`Client.Locate`, `Options.CAFile`) en lugar de los de la ABI de C. No es parte de `Error()`, y sus palabras pueden cambiar de una versión a otra: imprímela, no la compares en el código ([errores](1))."
 
 #: docs/go/diagnostics.md
 msgid "The preview `examples/diagnostics` printed against the test server:"
-msgstr ""
+msgstr "La vista previa que imprimió `examples/diagnostics` contra el servidor de pruebas:"
 
 #: docs/go/diagnostics.md
 msgid "Neither sends anything, but both need a connected client: what is valid depends on the KMIP version the connection agreed on. `ValidateRequest` returns the error that sending would return before anything left: the kind `StatusInvalidRequest` for what the version does not have (with `NotInVersion`), or for what the declared product lacks; `StatusInvalidArgument` for a field the operation requires that was not given. On a KMIP 2.1 connection, a *Get* by name (KMIP 3.0's `NameID`) gives:"
-msgstr ""
+msgstr "Ninguno de los dos envía nada, pero los dos necesitan un cliente conectado: lo que es válido depende de la versión de KMIP que acordó la conexión. `ValidateRequest` devuelve el error que devolvería el envío antes de que saliera nada: el tipo `StatusInvalidRequest` para lo que la versión no tiene (con `NotInVersion`), o para lo que le falta al producto declarado; `StatusInvalidArgument` para un campo que la operación exige y que no se dio. En una conexión de KMIP 2.1, un *Get* por nombre (el `NameID` de KMIP 3.0) da:"
 
 #: docs/go/diagnostics.md
 msgid "What it checks, and what it does not (what a particular server supports), is in [diagnostics.md](1)."
-msgstr ""
+msgstr "Qué comprueba, y qué no (lo que admite un servidor concreto), está en [diagnostics.md](1)."
 
 #: docs/go/diagnostics.md
 msgid "Both take `*CallOptions` as a second argument (`nil` for none), and a `Pool` and an `AsyncPool` have both too: a `Pool`'s take one of its connections for the check and send nothing on it; an `AsyncPool`'s need no connection and send nothing. The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](1))."
-msgstr ""
+msgstr "Los dos reciben unas `*CallOptions` como segundo argumento (`nil` para ninguna), y también los tienen un `Pool` y un `AsyncPool`: los de un `Pool` toman una de sus conexiones para la comprobación y no envían nada por ella; los de un `AsyncPool` no necesitan una conexión y no envían nada. La vista previa es el mensaje entero como texto, credenciales incluidas, sin sus secretos ([qué no enseña nunca una traza](1))."
 
 #: docs/go/diagnostics.md
 msgid "The function is given an `Event` each time something happens. `event.Text` is what to log: its first line says what happened, and the message sent or received follows on the next lines. From `examples/diagnostics`, which writes every `Text` to standard error:"
-msgstr ""
+msgstr "La función recibe un `Event` cada vez que ocurre algo. `event.Text` es lo que hay que registrar: su primera línea dice qué ha ocurrido, y el mensaje que se envió o se recibió va en las siguientes. De `examples/diagnostics`, que escribe cada `Text` en la salida de error estándar:"
 
 #: docs/go/diagnostics.md
 msgid "and the response to a *Get* that worked, with the key replaced by its size:"
-msgstr ""
+msgstr "y la respuesta a un *Get* que funcionó, con la clave sustituida por su tamaño:"
 
 #: docs/go/diagnostics.md
 msgid "`Message`: the message alone."
@@ -4853,19 +4851,19 @@ msgstr "Se envía otra vez una petición ([cuáles](1)), o se intenta conectar o
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
-msgstr ""
+msgstr "Un evento de una biblioteca nativa más nueva que este paquete no conoce tiene un `Kind` con su propio número; su `Text` sigue diciendo qué es."
 
 #: docs/go/diagnostics.md
 msgid "**No logging package.** A trace writes nothing anywhere by itself: send `event.Text` to `log/slog`, `log`, zap or zerolog from the function. The library's own lines, for all its clients, are [its logs](1)."
-msgstr ""
+msgstr "**Ningún paquete de logs.** Una traza no escribe nada en ningún sitio por su cuenta: envía `event.Text` a `log/slog`, `log`, zap o zerolog desde la función. Las líneas de la propia biblioteca, para todos sus clientes, son [sus logs](1)."
 
 #: docs/go/diagnostics.md
 msgid "**Where it runs.** On the goroutine that called the client, inside the call. The clients of a `Pool` each call it, perhaps at the same time. The trace of an `AsyncPool` runs on the pool's thread, which every answer of the pool waits for: keep it quick ([which goroutine](1))."
-msgstr ""
+msgstr "**Dónde se ejecuta.** En la goroutine que llamó al cliente, dentro de la llamada. Cada cliente de un `Pool` la llama, quizá a la vez. La traza de un `AsyncPool` se ejecuta en el hilo del pool, al que esperan todas las respuestas del pool: que sea rápida ([qué goroutine](1))."
 
 #: docs/go/diagnostics.md
 msgid "**What it may do.** It cannot use the client it traces: an error of kind `StatusInvalidArgument` (the trace of an `AsyncPool` may change the pool, not wait for it or close it); a panic in it is recovered and the request goes on. The default `log/slog` logger gets it at `Error`: `a trace failed; the call goes on`, with the panic and its stack ([safety](1))."
-msgstr ""
+msgstr "**Qué puede hacer.** No puede usar el cliente que traza: un error del tipo `StatusInvalidArgument` (la traza de un `AsyncPool` puede cambiar el pool, no esperarlo ni cerrarlo); si entra en pánico, se recupera y la petición sigue. Lo recibe el registro por defecto de `log/slog`, en `Error`: `a trace failed; the call goes on`, con el pánico y su pila ([seguridad](1))."
 
 #: docs/go/diagnostics.md
 msgid "**Changing it.** `client.SetTrace(function)` replaces it on a client that is connected, and `client.SetTrace(nil)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `SetTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
@@ -4877,15 +4875,15 @@ msgstr "`examples/diagnostics` traza siempre, en la salida de error estándar; l
 
 #: docs/go/diagnostics.md
 msgid "**From the program**, `kmipkit.EnableLogging` gives each line to a `*slog.Logger`, or to `slog.Default()` if it is given `nil`:"
-msgstr ""
+msgstr "**Desde el programa**, `kmipkit.EnableLogging` da cada línea a un `*slog.Logger`, o a `slog.Default()` si se le da `nil`:"
 
 #: docs/go/diagnostics.md
 msgid "**Two levels.** The one given to `EnableLogging` is what the library writes; the handler of the logger has one of its own, which the line must pass too. That of `slog.Default()` is `slog.LevelInfo` unless the program sets another (`slog.SetLogLoggerLevel(slog.LevelDebug)`)."
-msgstr ""
+msgstr "**Dos niveles.** El que se da a `EnableLogging` es lo que escribe la biblioteca; el manejador del logger tiene uno propio, que la línea también tiene que pasar. El de `slog.Default()` es `slog.LevelInfo` si el programa no pone otro (`slog.SetLogLoggerLevel(slog.LevelDebug)`)."
 
 #: docs/go/diagnostics.md
 msgid "`kmipkit.DisableLogging()` turns the logs off: when it returns, no line is being given to a logger, and the lines that were in flight went to the one they were for, never to `slog.Default()` if that is not it. `kmipkit.LoggingLevel()` is the level in force, and whether they are on."
-msgstr ""
+msgstr "`kmipkit.DisableLogging()` desactiva los logs: cuando vuelve, no se está dando ninguna línea a ningún logger, y las que estaban en curso fueron a aquel para el que eran, nunca a `slog.Default()` si no es ese. `kmipkit.LoggingLevel()` es el nivel que está en vigor, y si están activados."
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
@@ -4893,115 +4891,115 @@ msgstr "Lo que pone el programa tiene prioridad sobre el entorno. Un valor de `K
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
-msgstr ""
+msgstr "Cada línea tiene en el atributo `target` la parte de la biblioteca que la escribió (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), y empieza por `conn=N call=M`: la conexión y la llamada de las que trata, para poder distinguir en un pool las líneas de una petición de las de otra."
 
 #: docs/go/diagnostics.md
 msgid "The handler is called inside the call the line is about, from any goroutine or thread, so it must not use the package. Only `EnableLogging` and `DisableLogging` may be called there (not from another goroutine it waits for); the lines of other goroutines are then not waited for. Anywhere else they wait for them, so do not call them holding a lock the handler needs. A panic in the handler is recovered and dropped. `AsyncPool.Close` returns an error there: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "Al manejador se lo llama dentro de la llamada de la que trata la línea, desde cualquier goroutine o hilo, así que no debe usar el paquete. Ahí solo se puede llamar a `EnableLogging` y a `DisableLogging` (no desde otra goroutine a la que él espere); entonces no se espera a las líneas de las demás goroutines. En cualquier otro sitio sí las esperan, así que no los llames mientras tengas un bloqueo que el manejador necesita. Un pánico en el manejador se recupera y se descarta. `AsyncPool.Close` devuelve ahí un error: la línea puede estar en el hilo del pool, al que él espera."
 
 #: docs/go/diagnostics.md
 msgid "Nothing has to be turned off before the program ends."
-msgstr ""
+msgstr "No hay que desactivar nada antes de que termine el programa."
 
 #: docs/go/diagnostics.md
 msgid "Every response, and `BatchResults` (`results.Raw(encoding)`), keeps the message it was read from, byte for byte, in the one of the three that is the connection's encoding; the other two are `nil`. Unlike the trace, it has everything in it, the key of a *Get* included. It is a `Secret`, so it prints as `<redacted>`; `Wipe` erases it ([secrets](1)). Do not log `[]byte(got.RawTTLV)`."
-msgstr ""
+msgstr "Toda respuesta, y `BatchResults` (`results.Raw(encoding)`), conserva el mensaje del que se leyó, byte a byte, en aquel de los tres que es la codificación de la conexión; los otros dos están a `nil`. A diferencia de la traza, lo tiene todo, también la clave de un *Get*. Es un `Secret`, así que se imprime como `<redacted>`; `Wipe` lo borra ([secretos](1)). No escribas en un registro `[]byte(got.RawTTLV)`."
 
 #: docs/go/diagnostics.md
 msgid "To read such a message, `kmipkit.Decode(kmipkit.EncodingTTLV, raw)` turns it into an `*Item`, and printing that gives the same text as the trace, secrets hidden. For a response the library refuses to read, the trace has already shown it: a message is traced before it is interpreted, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.SendRaw` (and `AsyncPool.SendRaw`, `AsyncPool.GoRaw`) returns the payload unread, every attribute in it ([requests](2))."
-msgstr ""
+msgstr "Para leer un mensaje así, `kmipkit.Decode(kmipkit.EncodingTTLV, raw)` lo convierte en un `*Item`, e imprimirlo da el mismo texto que la traza, con los secretos ocultos. En una respuesta que la biblioteca se niega a leer, la traza ya lo ha enseñado: un mensaje se traza antes de interpretarlo, siempre que sea KMIP en su codificación. JSON o XML que no es KMIP (`the server's answer is not KMIP in JSON: ...`) no da ningún evento de respuesta: el error dice dónde y qué se encontró, y en TTLV la misma petición puede que se lea ([diagnóstico](1)). `client.SendRaw` (y `AsyncPool.SendRaw`, `AsyncPool.GoRaw`) devuelve el contenido sin leer, con todos sus atributos ([peticiones](2))."
 
 #: docs/go/diagnostics.md
 msgid "An answer that is not valid TTLV, or JSON or XML that is not KMIP, has no response event and no raw message: the library never read it. To see it, keep its start in the error, on the connection while diagnosing, or on the one call that fails:"
-msgstr ""
+msgstr "Una respuesta que no es TTLV válido, o que es JSON o XML que no es KMIP, no tiene evento de respuesta ni mensaje sin tratar: la biblioteca no llegó a leerla. Para verla, guarda su comienzo en el error, en la conexión mientras diagnosticas, o solo en la llamada que falla:"
 
 #: docs/go/diagnostics.md
 msgid "Against a server that answers JSON with a tag KMIP does not have, and `KeepUnreadAnswer: 40`, it prints:"
-msgstr ""
+msgstr "Contra un servidor que responde en JSON con un tag que KMIP no tiene, y con `KeepUnreadAnswer: 40`, imprime:"
 
 #: docs/go/diagnostics.md
 msgid "The answer is kept only for that kind of failure (`StatusInvalidResponse` of an answer that arrived whole), up to `KeepUnreadAnswer` bytes and at most `kmipkit.UnreadAnswerMax` (1 MiB); a call can keep more, or nothing (`-1`), over what the connection says ([settings](1)). It is not in the message, the hint, the trace or anything `fmt` prints: what `UnreadAnswer()` gives is the program's, and can be the key of a *Get* ([errors](2))."
-msgstr ""
+msgstr "La respuesta solo se guarda en ese tipo de fallo (el `StatusInvalidResponse` de una respuesta que llegó entera), hasta `KeepUnreadAnswer` bytes y como mucho `kmipkit.UnreadAnswerMax` (1 MiB); una llamada puede guardar más, o nada (`-1`), diga lo que diga la conexión ([ajustes](1)). No está en el mensaje, ni en la pista, ni en la traza, ni en nada de lo que imprime `fmt`: lo que da `UnreadAnswer()` es del programa, y puede ser la clave de un *Get* ([errores](2))."
 
 #: docs/go/diagnostics.md
 msgid "These need no connection at all:"
-msgstr ""
+msgstr "Estos no necesitan ninguna conexión:"
 
 #: docs/go/diagnostics.md
 msgid "`kmipkit.LibraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the program was linked with, and `kmipkit.ABIVersion()` its binary interface (`2`) ([troubleshooting](1)). `kmipkit.LibraryPath()` (from 1.3.0 on) is the file it was loaded from, `\"\"` when it is linked into the program. `kmipkit.OpenSSLVersion()` (from 1.1.0 on) returns which OpenSSL that library runs with, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
-msgstr ""
+msgstr "`kmipkit.LibraryVersion()` es lo primero que hay que imprimir en una línea del registro al arrancar o en un informe de un fallo: dice con qué biblioteca nativa se enlazó el programa, y `kmipkit.ABIVersion()`, su interfaz binaria (`2`) ([solución de problemas](1)). `kmipkit.LibraryPath()` (desde la 1.3.0) es el fichero del que se cargó, `\"\"` cuando está enlazada dentro del programa. `kmipkit.OpenSSLVersion()` (desde la 1.1.0) devuelve con qué OpenSSL se ejecuta esa biblioteca, para saber si un aviso de seguridad de OpenSSL afecta al programa ([OpenSSL](2))."
 
 #: docs/go/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit.FIPSState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. It returns a `FIPSDetails`."
-msgstr ""
+msgstr "Desde la 1.5.0, `kmipkit.FIPSState()` pregunta al OpenSSL con el que se ejecuta la biblioteca: es para el registro de un programa cuando arranca, o para negarse a arrancar sin el módulo. Devuelve unos `FIPSDetails`."
 
 #: docs/go/telemetry.md
 msgid "Metrics and traces in Go"
-msgstr ""
+msgstr "Métricas y trazas en Go"
 
 #: docs/go/telemetry.md
 msgid "Every client gives its trace function (`Options.Trace`, [diagnostics](1)) an `Event` of kind `EventCall` when a call ends, and a pool one of kind `EventPoolWaited` when a call waited for a connection. An `EventCall` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `Duration`, `ErrorKind` (a `Status`, 0 when it succeeded) and `ResultReason` (the server's *Result Reason*, or empty); an `EventPoolWaited` has `Duration`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
-msgstr ""
+msgstr "Todo cliente da a su función de traza (`Options.Trace`, [diagnóstico](1)) un `Event` del tipo `EventCall` cuando termina una llamada, y un pool, uno del tipo `EventPoolWaited` cuando una llamada esperó a que hubiera una conexión. Un `EventCall` tiene `Operation` (`Create`, `Get`; `Batch`; `Message` para uno ya codificado), `Duration`, `ErrorKind` (un `Status`, 0 si salió bien) y `ResultReason` (el *Result Reason* del servidor, o vacío); un `EventPoolWaited` tiene `Duration`. `Pool.InUse` y `AsyncPool.InUse` dicen cuántas conexiones están prestadas, junto a `Idle` y `Size`."
 
 #: docs/go/telemetry.md
 msgid "The module `github.com/garaguv/KMIPKit/bindings/go/otel` turns those events into OpenTelemetry metrics and spans with `go.opentelemetry.io/otel`. It is a module of its own, so the binding does not depend on OpenTelemetry; it asks for the Go that OpenTelemetry asks for (1.26 today)."
-msgstr ""
+msgstr "El módulo `github.com/garaguv/KMIPKit/bindings/go/otel` convierte esos eventos en métricas y spans de OpenTelemetry con `go.opentelemetry.io/otel`. Es un módulo aparte, así que el binding no depende de OpenTelemetry; pide el Go que pide OpenTelemetry (hoy, 1.26)."
 
 #: docs/go/telemetry.md
 msgid "`otel.New(meterProvider, tracerProvider)` makes the instruments; `nil` takes the global provider. The meter and the tracer have the version of the library."
-msgstr ""
+msgstr "`otel.New(meterProvider, tracerProvider)` crea los instrumentos; con `nil` toma el proveedor global. El meter y el tracer tienen la versión de la biblioteca."
 
 #: docs/go/telemetry.md
 msgid "`Record` is the trace function: `options.Trace = telemetry.Record`. To log the trace as well, call it from your own function."
-msgstr ""
+msgstr "La función de traza es `Record`: `options.Trace = telemetry.Record`. Para registrar además la traza, llámala desde una función tuya."
 
 #: docs/go/telemetry.md
 msgid "`ObservePool(name, pool)` reports the connections of a `Pool` or an `AsyncPool` until the pool is closed or the function it returns is called. It holds the pool until then: do one of the two when you are done with it. A pool is reported once: observed again, it has its last name. A `nil` pool panics."
-msgstr ""
+msgstr "`ObservePool(name, pool)` informa de las conexiones de un `Pool` o de un `AsyncPool` hasta que se cierra el pool o se llama a la función que devuelve. Hasta entonces retiene el pool: haz una de las dos cosas cuando termines con él. De un pool se informa una vez: si se observa de nuevo, con su último nombre. Con un pool `nil` entra en pánico."
 
 #: docs/go/telemetry.md
 msgid "From 1.4.0 on, `Event.Context` is the `context.Context` of the call the event is of, and `Record` makes the span of the call under the span of that context. The second example above does it."
-msgstr ""
+msgstr "Desde la 1.4.0, `Event.Context` es el `context.Context` de la llamada de la que es el evento, y `Record` crea el span de la llamada debajo del span de ese contexto. Lo hace el segundo ejemplo de arriba."
 
 #: docs/go/telemetry.md
 msgid "What takes a `ctx` uses it: the operations, `Send`, `SendRaw`, `SendBatch`, those of a `Pool` and an `AsyncPool`, and every request of a crypto-agility task."
-msgstr ""
+msgstr "Lo que recibe un `ctx` lo usa: las operaciones, `Send`, `SendRaw`, `SendBatch`, los de un `Pool` y de un `AsyncPool`, y cada petición de una tarea de criptoagilidad."
 
 #: docs/go/telemetry.md
 msgid "What takes a client and no `ctx` (an `Envelope`, a `JWSKey`, `Transfer`, `BYOKWrap`, `DetectProfile`) and what takes no `ctx` at all (`AsyncPool.Go`, the `Sign` of a `SigningKey`) uses that of **`WithContext`**, as in `envelope.Seal(client.WithContext(ctx), data, nil)`."
-msgstr ""
+msgstr "Lo que recibe un cliente y ningún `ctx` (un `Envelope`, una `JWSKey`, `Transfer`, `BYOKWrap`, `DetectProfile`) y lo que no recibe ningún `ctx` (`AsyncPool.Go`, el `Sign` de una `SigningKey`) usa el de **`WithContext`**, como en `envelope.Seal(client.WithContext(ctx), data, nil)`."
 
 #: docs/go/telemetry.md
 msgid "`WithContext` gives a view: the same client, `Pool`, `AsyncPool` or `SigningKey`, whose calls have that context. It opens nothing and is cheap: make one for each task. Several goroutines may each have their own view of one client, which still does one call at a time. A `ctx` given to a call wins over that of the view. Closing a view closes what it is a view of, so close one of them, once."
-msgstr ""
+msgstr "`WithContext` da una vista: el mismo cliente, `Pool`, `AsyncPool` o `SigningKey`, cuyas llamadas tienen ese contexto. No abre nada y es barata: crea una para cada tarea. Varias goroutines pueden tener cada una su propia vista de un mismo cliente, que sigue haciendo una llamada a la vez. Un `ctx` que se da a una llamada gana al de la vista. Cerrar una vista cierra aquello de lo que es vista, así que cierra una de ellas, una sola vez."
 
 #: docs/go/telemetry.md
 msgid "The context of a view also cancels, as one given to the call does:"
-msgstr ""
+msgstr "El contexto de una vista también cancela, como uno que se da a la llamada:"
 
 #: docs/go/telemetry.md
 msgid "A call whose context has ended is not sent, and fails with the error of the context."
-msgstr ""
+msgstr "Una llamada cuyo contexto ha terminado no se envía, y falla con el error del contexto."
 
 #: docs/go/telemetry.md
 msgid "A call of a `Client` or a `Pool` that is under way is not stopped: the time limits of the [options](1) end it. Nor is the wait for a connection of a `Pool`: `Options.PoolWait` bounds it, and without it there is no limit."
-msgstr ""
+msgstr "Una llamada de un `Client` o de un `Pool` que está en curso no se detiene: la terminan los tiempos límite de las [opciones](1). Tampoco la espera a que haya una conexión en un `Pool`: la limita `Options.PoolWait`, y sin él no hay límite."
 
 #: docs/go/telemetry.md
 msgid "A request of an `AsyncPool` that something waits for (`Send`, `Get`...) is abandoned when it ends, and measured with `error.type` `CANCELLED`. One made with `Go`, `GoRaw` or `GoBatch` is not: `Pending.Cancel` does that."
-msgstr ""
+msgstr "Una petición de un `AsyncPool` a la que algo espera (`Send`, `Get`...) se abandona cuando termina, y se mide con `error.type` a `CANCELLED`. Una que se hizo con `Go`, `GoRaw` o `GoBatch`, no: eso lo hace `Pending.Cancel`."
 
 #: docs/go/telemetry.md
 msgid "`Event.Context` is nil if the call had none. It is there for a trace of your own as well, to log the identifier of a request, for one."
-msgstr ""
+msgstr "`Event.Context` es nil si la llamada no tenía ninguno. Está ahí también para una traza tuya, para registrar el identificador de una petición, por ejemplo."
 
 #: docs/go/telemetry.md
 msgid "[`examples/telemetry`](1) prints the events of a pool without OpenTelemetry."
-msgstr ""
+msgstr "[`examples/telemetry`](1) imprime los eventos de un pool sin OpenTelemetry."
 
 #: docs/go/post-quantum.md
 msgid "Post-quantum keys in Go"
-msgstr ""
+msgstr "Claves poscuánticas en Go"
 
 #: docs/go/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `NewCreateKeyPairRequest(algorithm, length)` is not used:"
@@ -5009,7 +5007,7 @@ msgstr "El algoritmo fija los tamaños, así que la petición no lleva longitud 
 
 #: docs/go/post-quantum.md
 msgid "Then activate each secret; each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "Después, activa cada secreto; cada lado deriva una clave de su secreto con [Derive Key](1), con el mismo método y la misma *Derivation Data*. Unos bytes alterados por el camino dan otro secreto y ningún error: usa la clave con AES-GCM o con un MAC, que sí lo notan."
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -5017,7 +5015,7 @@ msgstr "[`examples/post_quantum`](1) hace todo esto, hasta un mensaje que un lad
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
-msgstr ""
+msgstr "Firmar JSON Web Tokens en Go"
 
 #: docs/go/jwt.md
 msgid "A `JWSKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens, and it signs:"
@@ -5025,31 +5023,31 @@ msgstr "Un `JWSKey` es la clave pública, que se lee una sola vez con un *Get*. 
 
 #: docs/go/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which in place of `\"\"`: `\"RS384\"`, `\"RS512\"`, `\"PS256\"`, `\"PS384\"` or `\"PS512\"`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JWSKey` has nothing to close, and many goroutines use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "Una clave RSA firma con RS256; para otro algoritmo de RSA, di cuál en lugar de `\"\"`: `\"RS384\"`, `\"RS512\"`, `\"PS256\"`, `\"PS384\"` o `\"PS512\"`. Una clave Ed25519 o Ed448 dice `EdDSA`, o su propio nombre si se le pide: `\"Ed25519\"`. En una `JWSKey` no hay nada que cerrar, y muchas goroutines usan una a la vez, cada una con un cliente del [pool](1)."
 
 #: docs/go/jwt.md
 msgid "With go-jose"
-msgstr ""
+msgstr "Con go-jose"
 
 #: docs/go/jwt.md
 msgid "go-jose takes any signer that implements its interface `jose.OpaqueSigner`, whose `SignPayload` is one line over `JWSKey.Sign`: the type `kmsSigner` of [the example](1), to copy. Then `jwt.Signed(signer).Claims(claims).Serialize()` is the token. The binding does not depend on go-jose: the example is a module of its own."
-msgstr ""
+msgstr "go-jose acepta cualquier firmante que implemente su interfaz `jose.OpaqueSigner`, cuyo `SignPayload` es una línea sobre `JWSKey.Sign`: el tipo `kmsSigner` de [el ejemplo](1), para copiarlo. Después, `jwt.Signed(signer).Claims(claims).Serialize()` es el token. El binding no depende de go-jose: el ejemplo es un módulo aparte."
 
 #: docs/go/jwt.md
 msgid "go-jose has ML-DSA only when it is built with Go 1.27 or later."
-msgstr ""
+msgstr "go-jose solo tiene ML-DSA cuando se compila con Go 1.27 o posterior."
 
 #: docs/go/jwt.md
 msgid "`Sign` takes no `context`: it ends in the time the [settings](1) of the client give a call."
-msgstr ""
+msgstr "`Sign` no recibe ningún `context`: termina en el tiempo que dan a una llamada los [ajustes](1) del cliente."
 
 #: docs/go/jwt.md
 msgid "The same key given twice is there once. `key.JWK()` is the JSON Web Key of one alone."
-msgstr ""
+msgstr "La misma clave dada dos veces está una sola vez. `key.JWK()` es la JSON Web Key de una sola."
 
 #: docs/go/jwt.md
 msgid "An `*Error`, of these [kinds](1) besides those of any request:"
-msgstr ""
+msgstr "Un `*Error`, de uno de estos [tipos](1) además de los de cualquier petición:"
 
 #: docs/go/jwt.md
 msgid "From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
@@ -5057,47 +5055,47 @@ msgstr "De `ReadJWSKey`: no es una clave pública, JOSE no tiene un algoritmo pa
 
 #: docs/go/jwt.md
 msgid "[The example](1) signs with go-jose, verifies with it and changes the key."
-msgstr ""
+msgstr "[El ejemplo](1) firma con go-jose, verifica con él y cambia la clave."
 
 #: docs/go/platform-keys.md
 msgid "A key of the KMS as a crypto.Signer, in Go"
-msgstr ""
+msgstr "Una clave del KMS como un crypto.Signer, en Go"
 
 #: docs/go/platform-keys.md
 msgid "A `SigningKey` is a pair of the KMS. It is a `crypto.Signer`, and what takes one takes it:"
-msgstr ""
+msgstr "Una `SigningKey` es un par del KMS. Es un `crypto.Signer`, y la acepta todo lo que acepta uno:"
 
 #: docs/go/platform-keys.md
 msgid "`key.Public()` is the public key, read once, and `key.PrivateKeyID()` the `ID` of the private one. There is nothing to close, and many goroutines may use one key at once: each call takes a client of the pool, so **keep the pool open for as long as the key is used**."
-msgstr ""
+msgstr "`key.Public()` es la clave pública, que se lee una vez, y `key.PrivateKeyID()`, el `ID` de la privada. No hay nada que cerrar, y muchas goroutines pueden usar una clave a la vez: cada llamada toma un cliente del pool, así que **mantén abierto el pool mientras se use la clave**."
 
 #: docs/go/platform-keys.md
 msgid "`Public()` and `Sign` are all that `crypto/tls` needs, in a server and in a client with a certificate, and so `net/http`. `x509.CreateCertificate`, `CreateCertificateRequest` and `CreateRevocationList` take the key in their last argument. [The example](1) makes a certificate and serves TLS with it:"
-msgstr ""
+msgstr "`Public()` y `Sign` es todo lo que necesita `crypto/tls`, en un servidor y en un cliente con un certificado, y por tanto `net/http`. `x509.CreateCertificate`, `CreateCertificateRequest` y `CreateRevocationList` reciben la clave en su último argumento. [El ejemplo](1) crea un certificado y sirve TLS con él:"
 
 #: docs/go/platform-keys.md
 msgid "The message or the digest"
-msgstr ""
+msgstr "El mensaje o el hash"
 
 #: docs/go/platform-keys.md
 msgid "`Sign` is given a digest, as the interface says. `SignMessage` is given the message, and the KMS hashes it: that is `crypto.MessageSigner`, which `crypto/x509` uses **from Go 1.25 on** and `crypto/tls` **from Go 1.26 on**. With an older Go they send digests, which Utimaco ESKM 8.54.9 [does not sign well](1): with it, serve TLS with a program built with Go 1.26 or later."
-msgstr ""
+msgstr "`Sign` recibe un hash, como dice la interfaz. `SignMessage` recibe el mensaje, y el hash lo hace el KMS: eso es `crypto.MessageSigner`, que `crypto/x509` usa **desde Go 1.25** y `crypto/tls`, **desde Go 1.26**. Con un Go anterior envían hashes, que Utimaco ESKM 8.54.9 [no firma bien](1): con él, sirve TLS con un programa compilado con Go 1.26 o posterior."
 
 #: docs/go/platform-keys.md
 msgid "With `*rsa.PSSOptions`, set `SaltLength` to `rsa.PSSSaltLengthEqualsHash`. Its zero value is the longest salt there is, and is refused."
-msgstr ""
+msgstr "Con `*rsa.PSSOptions`, pon `SaltLength` a `rsa.PSSSaltLengthEqualsHash`. Su valor cero es la sal más larga que hay, y se rechaza."
 
 #: docs/go/platform-keys.md
 msgid "`key.Decrypter()` returns the `crypto.Decrypter` of an RSA key, and an error of kind `StatusConfiguration` for any other key. It takes `*rsa.OAEPOptions` only, with SHA-1, SHA-256, SHA-384 or SHA-512 and no `Label`, and the private key needs *Decrypt* in its *Cryptographic Usage Mask*. `MGFHash` says the hash of the mask, if it is not the same. The key itself is not a `crypto.Decrypter`: `crypto/tls` would take it as good for the key exchange of TLS 1.2 with RSA, which needs PKCS#1 v1.5."
-msgstr ""
+msgstr "`key.Decrypter()` devuelve el `crypto.Decrypter` de una clave RSA, y un error del tipo `StatusConfiguration` para cualquier otra clave. Solo acepta `*rsa.OAEPOptions`, con SHA-1, SHA-256, SHA-384 o SHA-512 y sin ninguna `Label`, y la clave privada necesita *Decrypt* en su *Cryptographic Usage Mask*. `MGFHash` dice el hash de la máscara, si no es el mismo. La propia clave no es un `crypto.Decrypter`: `crypto/tls` la daría por buena para el intercambio de claves de TLS 1.2 con RSA, que necesita PKCS#1 v1.5."
 
 #: docs/go/platform-keys.md
 msgid "`Sign` and `Decrypt` of the standard library take no `context`: they end in the time the [settings](1) of the pool give a call."
-msgstr ""
+msgstr "`Sign` y `Decrypt` de la biblioteca estándar no reciben ningún `context`: terminan en el tiempo que dan a una llamada los [ajustes](1) del pool."
 
 #: docs/go/byok.md
 msgid "Taking a key of the KMS to a cloud, in Go"
-msgstr ""
+msgstr "Llevar una clave del KMS a una nube, en Go"
 
 #: docs/go/byok.md
 msgid "`BYOKWrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -5105,11 +5103,11 @@ msgstr "`BYOKWrap` recibe el identificador de la clave en el KMS y la clave púb
 
 #: docs/go/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kekID`, the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "El *key transfer blob*, para `az keyvault key import --byok-file`. Necesita `kekID`, el `kid` de la clave de intercambio de claves, con su versión"
 
 #: docs/go/byok.md
 msgid "`Kind` of the error"
-msgstr ""
+msgstr "`Kind` del error"
 
 #: docs/go/byok.md
 msgid "`kekID` is missing for Azure, or given for another. Nothing was sent"
@@ -5117,11 +5115,11 @@ msgstr "Falta `kekID` para Azure, o se da para otra nube. No se envió nada"
 
 #: docs/go/byok.md
 msgid "`kekID` is empty for AWS and Google: here an empty one is none given. A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "`kekID` está vacío para AWS y Google: aquí, uno vacío es que no se da ninguno. Un `Client` es para una llamada a la vez; en un programa con un [pool](1), usa uno de él. [El ejemplo](2) crea una clave en el KMS y escribe el fichero para AWS:"
 
 #: docs/go/transfer.md
 msgid "Moving the keys of a server to another, in Go"
-msgstr ""
+msgstr "Trasladar las claves de un servidor a otro, en Go"
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
@@ -5129,63 +5127,63 @@ msgstr "`Transfer` recibe un cliente de cada servidor, un nombre para el origen 
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
-msgstr ""
+msgstr "Todo lo que puede ver el cliente. Con `Only` es un error"
 
 #: docs/go/transfer.md
 msgid "Only these objects, by their identifier in the source"
-msgstr ""
+msgstr "Solo estos objetos, por su identificador en el origen"
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""
-msgstr ""
+msgstr "La clave AES, en los dos servidores, que envuelve a las demás por el camino: un `TextID`. Un texto vacío se rechaza, y no significa «sin clave»"
 
 #: docs/go/transfer.md
 msgid "`TransferReport` has `Objects`, `Notes`, `Complete` and `Stopped`, and as text `Text`, `JSON` and `CSV`, the table of identifiers. Of each `TransferredObject`:"
-msgstr ""
+msgstr "`TransferReport` tiene `Objects`, `Notes`, `Complete` y `Stopped`, y como texto, `Text`, `JSON` y `CSV`, la tabla de identificadores. De cada `TransferredObject`:"
 
 #: docs/go/transfer.md
 msgid "A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. An object whose *Name* is an empty text looks the same as one with none: `JSON` has `null` for what there is not."
-msgstr ""
+msgstr "Un texto que no hay (`TargetID`, `Name`, `Reason`, `Stopped`) está vacío. Un objeto cuyo *Name* es un texto vacío se ve igual que uno que no lo tiene: `JSON` tiene `null` para lo que no hay."
 
 #: docs/go/transfer.md
 msgid "Neither client serves another goroutine meanwhile. [The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "Mientras tanto, ninguno de los dos clientes sirve a otra goroutine. [El ejemplo](1) hace un ensayo y traslada una clave:"
 
 #: docs/go/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Go."
-msgstr ""
+msgstr "Qué es un hook de peticiones, qué ve y sus reglas son lo mismo en todos los lenguajes y se explican una sola vez en [request-hook.md](1); esta página es cómo se escribe y se da en Go."
 
 #: docs/go/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Go](2)): it reads the file and gives the client its hook, `guard.Hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**Es una pieza con la que construir, no el sitio donde se escriben las políticas.** Para permitir solo algunos algoritmos, o para decir cómo se crea cada clave, escribe un fichero de política para [`kmipkit-agility`](1) ([en Go](2)): lee el fichero y da su hook al cliente, `guard.Hook()`, sin ningún código tuyo. Escribe tú un hook para lo que no cubre una política: una regla de tu propio programa, o un registro de lo que envía."
 
 #: docs/go/request-hook.md
 msgid "A request hook is a `kmipkit.RequestHook`, `func(message *kmipkit.Item) kmipkit.Verdict`. It is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "Un hook de peticiones es un `kmipkit.RequestHook`, `func(message *kmipkit.Item) kmipkit.Verdict`. Recibe el mensaje de petición como un `Item`, sin las credenciales de su cabecera, y devuelve un `Verdict`:"
 
 #: docs/go/request-hook.md
 msgid "The call fails with an `*Error` of `StatusRefused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "La llamada falla con un `*Error` de `StatusRefused`, cuyo mensaje lleva `reason`; no se envía nada."
 
 #: docs/go/request-hook.md
 msgid "The same, and `message` is wiped once it is written: for one made for this request, which may carry a key. An item in it that the program uses elsewhere is wiped too."
-msgstr ""
+msgstr "Lo mismo, y `message` se borra en cuanto se ha escrito: es para uno que se creó para esta petición, que puede llevar una clave. Un item suyo que el programa usa en otro sitio también se borra."
 
 #: docs/go/request-hook.md
 msgid "Anything else refuses the request too, with what went wrong as its reason: a panic in the hook, the zero `Verdict` (a hook that says nothing) and `Fill(nil)`. A request the rule could not judge is not sent."
-msgstr ""
+msgstr "Cualquier otra cosa también rechaza la petición, con lo que ha ido mal como motivo: que el hook entre en pánico, el `Verdict` cero (un hook que no dice nada) y `Fill(nil)`. Una petición que la regla no pudo juzgar no se envía."
 
 #: docs/go/request-hook.md
 msgid "The call fails with `StatusRefused` (`OriginLibrary`, `NothingWasSent` true), and nothing is sent:"
-msgstr ""
+msgstr "La llamada falla con `StatusRefused` (`OriginLibrary`, `NothingWasSent` verdadero), y no se envía nada:"
 
 #: docs/go/request-hook.md
 msgid "The `Item` the hook is given is its own, decoded for it: the hook can change it and return it in `Fill`, or build another. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "El `Item` que recibe el hook es suyo, decodificado para él: el hook puede cambiarlo y devolverlo en `Fill`, o montar otro. Este mete en un grupo la clave de cada *Create*, salvo que el programa nombrara uno (*Object Group*, que KMIP 3.0 no tiene: [una petición con él falla](1)):"
 
 #: docs/go/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call fail with `StatusRefused` ([the rules](1))."
-msgstr ""
+msgstr "Un mensaje que cambia o quita lo que escribió el programa hace que la llamada falle con `StatusRefused` ([las reglas](1))."
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
@@ -5193,71 +5191,71 @@ msgstr "En un cliente que ya existe, `client.SetRequestHook(hook)` pone otro a p
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
-msgstr ""
+msgstr "Las reglas en Go"
 
 #: docs/go/request-hook.md
 msgid "**It runs on the goroutine that makes the call**, inside it: every goroutine using a `Pool`, perhaps several at once, so what it shares must be safe for them. The client that asks it cannot be used in it: an error of kind `StatusInvalidArgument`. Another client can."
-msgstr ""
+msgstr "**Se ejecuta en la goroutine que hace la llamada**, dentro de ella: todas las goroutines que usan un `Pool`, quizá varias a la vez, así que lo que comparte tiene que ser seguro para ellas. El cliente que le pregunta no se puede usar en él: un error del tipo `StatusInvalidArgument`. Otro cliente sí."
 
 #: docs/go/request-hook.md
 msgid "**With an `AsyncPool` it runs on the pool's thread**: it must not block, nor wait for a `Pending` of the pool. `ValidateRequest` and `PreviewRequest` ask it on the goroutine that calls them, so it does not use the pool at all."
-msgstr ""
+msgstr "**Con un `AsyncPool` se ejecuta en el hilo del pool**: no debe bloquear, ni esperar a un `Pending` del pool. `ValidateRequest` y `PreviewRequest` le preguntan en la goroutine que los llama, así que no usa el pool en absoluto."
 
 #: docs/go/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*: the bytes it was decoded from are erased when the hook returns, but the `Item` stays in memory until it is collected (`item.Wipe()` erases it before; the hook of a `Guard` does)."
-msgstr ""
+msgstr "**El mensaje contiene los valores de la petición**, también el material de clave si es un *Register*: los bytes de los que se decodificó se borran cuando vuelve el hook, pero el `Item` se queda en memoria hasta que se lo lleva el recolector (`item.Wipe()` lo borra antes; lo hace el hook de un `Guard`)."
 
 #: docs/go/envelope.md
 msgid "Part of the [Go guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Go of it."
-msgstr ""
+msgstr "Parte de la [guía de Go](1). Desde la 1.1.0. Los datos se sellan en el programa con una clave propia, que se usa una sola vez, y el KMS solo cifra esa clave con una de las suyas. Qué es, cuándo usarlo y cuándo no, y qué cuesta cada ajuste, están en [envelope.md](2); los bytes, en [el formato](3). Esta página es cómo se hace en Go."
 
 #: docs/go/envelope.md
 msgid "It is synchronous only: it takes no `context.Context`, and a call cannot be cancelled. The example is [`envelope`](1)."
-msgstr ""
+msgstr "Es solo síncrono: no recibe ningún `context.Context`, y una llamada no se puede cancelar. El ejemplo es [`envelope`](1)."
 
 #: docs/go/envelope.md
 msgid "`kmipkit.NewEnvelope(id)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `Seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `Open` opens them with one *Decrypt*, into a `Secret` (`Wipe` erases it). `Close` frees the envelope and the data keys it kept; `Closed` (from 1.3.0 on) is whether it is closed."
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(id)` crea un sobre para la clave del KMS (su *Unique Identifier*: una clave AES, *Active*, que pueda *Encrypt* y *Decrypt*). `Seal` sella unos bytes con un *Encrypt* del cliente, atados a un *contexto*: unos bytes tuyos, que no se guardan y que tienen que ser los mismos para abrir. `Open` los abre con un *Decrypt*, en un `Secret` (`Wipe` lo borra). `Close` libera el sobre y las claves de datos que guardaba; `Closed` (desde la 1.3.0) es si está cerrado."
 
 #: docs/go/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with an `*Error` of kind `StatusIntegrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `StatusConfiguration` before anything is sent."
-msgstr ""
+msgstr "Unos datos que se cambiaron, o un contexto o una clave del KMS que no son aquellos con los que se sellaron, fallan con un `*Error` del tipo `StatusIntegrity`, con un único mensaje que no dice cuál de las cosas fue. Unos datos sellados con una clave del KMS que el sobre no acepta fallan con `StatusConfiguration` antes de enviar nada."
 
 #: docs/go/envelope.md
 msgid "An envelope is used by many goroutines at once, each with its own client: `pool.Acquire` gives them ([concurrency](1))."
-msgstr ""
+msgstr "Un sobre lo usan muchas goroutines a la vez, cada una con su propio cliente: los da `pool.Acquire` ([goroutines y pools](1))."
 
 #: docs/go/envelope.md
 msgid "It is of one column, serves many goroutines at once, and asks the KMS only when it is opened. `Close` erases its key. The fingerprint of `nil` is that of an empty value: for a column that can be `NULL`, use [`sqlfield`](1), whose `NullString` and `Bytes` keep `NULL` in both columns, or do not ask for one."
-msgstr ""
+msgstr "Es de una sola columna, sirve a muchas goroutines a la vez, y solo pregunta al KMS cuando se abre. `Close` borra su clave. La huella de `nil` es la de un valor vacío: para una columna que puede ser `NULL`, usa [`sqlfield`](1), cuyos `NullString` y `Bytes` conservan `NULL` en las dos columnas, o no pidas una huella para él."
 
 #: docs/go/envelope.md
 msgid "Each waits for the calls running."
-msgstr ""
+msgstr "Cada uno espera a las llamadas en curso."
 
 #: docs/go/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `time.Duration`."
-msgstr ""
+msgstr "Una misma clave de datos para un máximo de `messages` mensajes (2^32 como mucho) y una `time.Duration`."
 
 #: docs/go/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `time.Duration`."
-msgstr ""
+msgstr "Guarda hasta `entries` claves de datos ya abiertas, cada una durante una `time.Duration`."
 
 #: docs/go/envelope.md
 msgid "Zero for the number or the time of `ReuseDataKey` or `CacheDataKeys` turns it off. A time above zero and under a millisecond counts as one, and a negative one is an error of kind `StatusInvalidArgument`: here it is not \"for ever\", as in [`Options`](1). Up to 1.3.0 both turned it off."
-msgstr ""
+msgstr "Cero en el número o en el tiempo de `ReuseDataKey` o de `CacheDataKeys` lo desactiva. Un tiempo mayor que cero y menor que un milisegundo cuenta como uno, y uno negativo es un error del tipo `StatusInvalidArgument`: aquí no es «para siempre», como en [`Options`](1). Hasta la 1.3.0, los dos lo desactivaban."
 
 #: docs/go/envelope.md
 msgid "The numbers of the table are constants: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` and `EnvelopeMaxSegmentSize` (the default size of a segment and its two ends), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`. `envelope.Key()` is the identifier of the KMS key it seals with, an `ID`. All are from 1.4.0 on."
-msgstr ""
+msgstr "Los números de la tabla son constantes: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` y `EnvelopeMaxSegmentSize` (el tamaño por defecto de un segmento y sus dos extremos), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` y `EnvelopeMaxReuseBytes`. `envelope.Key()` es el identificador de la clave del KMS con la que sella, un `ID`. Todo ello, desde la 1.4.0."
 
 #: docs/go/envelope.md
 msgid "`Seal` seals `nil` as empty data, as any empty slice: look at the error of what read the data before sealing it."
-msgstr ""
+msgstr "`Seal` sella `nil` como unos datos vacíos, igual que cualquier slice vacío: mira el error de lo que leyó los datos antes de sellarlos."
 
 #: docs/go/envelope.md
 msgid "`SealStream` and `OpenStream` read an `io.Reader` to its end and write an `io.Writer`, a segment at a time. What a stream fails with, the call fails with; what it panics with, the call panics with (from 1.1.1 on). A stream can use neither the client of the call nor `Close` and the settings of the envelope: an error of kind `StatusInvalidArgument` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`SealStream` y `OpenStream` leen un `io.Reader` hasta el final y escriben en un `io.Writer`, segmento a segmento. Aquello con lo que falla un flujo es con lo que falla la llamada; si entra en pánico, la llamada entra en pánico con lo mismo (desde la 1.1.1). Un flujo no puede usar ni el cliente de la llamada ni el `Close` y los ajustes del sobre: un error del tipo `StatusInvalidArgument` (hasta la 1.3.0, esas dos cosas del sobre esperaban para siempre a la llamada). Lo mismo ocurre en una traza o en un hook de peticiones de ese cliente."
 
 #: docs/go/envelope.md
 msgid "A writer that takes fewer bytes than it was given and says no error breaks the rule of `io.Writer`: the call fails with `io.ErrShortWrite`. A reader ends with `io.EOF` only: its `io.ErrUnexpectedEOF`, that of the body of an HTTP answer cut short, is a failure (up to 1.3.0 what had come was sealed as if it were whole)."
