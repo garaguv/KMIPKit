@@ -32,7 +32,7 @@ const MODULES: [&str; 12] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 10] = [
+const AFTER_OPERATIONS: [&str; 11] = [
     "serve",
     "shortcuts",
     "detect",
@@ -41,6 +41,7 @@ const AFTER_OPERATIONS: [&str; 10] = [
     "jws",
     "signing",
     "byok",
+    "tape",
     "transfer",
     "probe",
 ];

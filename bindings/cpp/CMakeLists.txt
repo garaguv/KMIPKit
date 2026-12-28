@@ -100,6 +100,7 @@ add_library(kmipkit_cpp STATIC
     src/envelope.cpp
     src/jws.cpp
     src/byok.cpp
+    src/tape.cpp
     src/kmip_key.cpp
     src/generated/attributes.cpp
     src/generated/constants.cpp

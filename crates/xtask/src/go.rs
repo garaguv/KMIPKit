@@ -658,7 +658,7 @@ fn constants(spec: &Spec) -> Result<String, String> {
              // The values of {go}.\nconst ("
         );
         for (value, entry) in &table.entries {
-            let name = format!("{go}{}", go_camel(&entry.name)?);
+            let name = format!("{go}{}", ident::member(spec_name, &entry.name, go_camel)?);
             define(&name)?;
             let _ = writeln!(
                 out,
@@ -677,7 +677,7 @@ fn constants(spec: &Spec) -> Result<String, String> {
             let _ = writeln!(
                 out,
                 "\tcase {go}{}:\n\t\treturn {:?}",
-                go_camel(&entry.name)?,
+                ident::member(spec_name, &entry.name, go_camel)?,
                 entry.name
             );
         }

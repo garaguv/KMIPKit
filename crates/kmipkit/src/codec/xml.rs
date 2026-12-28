@@ -166,6 +166,7 @@ fn write_item(
             format!("structures are nested deeper than {max_depth} levels"),
         ));
     }
+    TagId::new(item.tag.raw()).map_err(|none| Error::new(&path, none.to_string()))?;
     let indent = "  ".repeat(depth - 1);
     let element = tag_name(item.tag, names).unwrap_or(TTLV_ELEMENT);
     out.push_str(&indent);

@@ -44,7 +44,9 @@ pub(crate) enum Case {
     LocateMaskOne,
     /// The same, and a mask of two bits.
     LocateMaskSeveral,
-    /// *Get* of an object that does not exist, as *PKCS#8* (`PKCS_8`).
+    /// *Get* of an object that does not exist.
+    Get,
+    /// The same, as *PKCS#8* (`PKCS_8`).
     GetPkcs8,
     /// *Locate* by the *Name* and a *Certificate Type* *X.509* (`X_509`).
     LocateX509,
@@ -76,6 +78,21 @@ impl Case {
         }
     }
 
+    /// The same request without what it measures, whose answer says what the
+    /// server answers to this one if it reads it. `None`: nothing is left
+    /// without it, and one that is read is done.
+    pub fn without_it(self) -> Option<Case> {
+        match self {
+            Case::GetPkcs8 => Some(Case::Get),
+            Case::LocateMaskOne
+            | Case::LocateMaskSeveral
+            | Case::LocateX509
+            | Case::LocateMaximum
+            | Case::LocateDate => Some(Case::LocateName),
+            Case::Query | Case::LocateName | Case::Get | Case::Placeholder => None,
+        }
+    }
+
     /// What it asks, in a few words, for the report.
     pub fn label(self) -> &'static str {
         match self {
@@ -83,6 +100,7 @@ impl Case {
             Case::LocateName => "Locate (a Name no object has)",
             Case::LocateMaskOne => "Locate (the Name; a mask of one bit, Encrypt)",
             Case::LocateMaskSeveral => "Locate (the Name; a mask of two bits, Encrypt|Decrypt)",
+            Case::Get => "Get (an object that does not exist)",
             Case::GetPkcs8 => "Get (an object that does not exist; Key Format Type PKCS_8)",
             Case::LocateX509 => "Locate (the Name; Certificate Type X_509)",
             Case::Placeholder => {
@@ -135,10 +153,11 @@ impl Case {
                     session.send_pair(channel, version, what, &forms, &locate, &request, settings),
                 )
             }
-            Case::GetPkcs8 => {
+            Case::Get | Case::GetPkcs8 => {
+                let format = (self == Case::GetPkcs8).then_some(KeyFormatType::Pkcs8);
                 let request = GetRequest {
                     unique_identifier: Some(absent.clone().into()),
-                    key_format_type: Some(KeyFormatType::Pkcs8.into()),
+                    key_format_type: format.map(Into::into),
                     ..GetRequest::default()
                 };
                 answer(session.send(channel, version, what, &forms, &request, settings, false))

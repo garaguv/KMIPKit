@@ -247,9 +247,8 @@ static outcome outcome_refused(const char *step, uint32_t reason, const char *sa
 
 bool is_transport_failure(kmip_status status)
 {
-    return status == KMIP_STATUS_CONFIGURATION || status == KMIP_STATUS_CONNECTION ||
-           status == KMIP_STATUS_TIMEOUT || status == KMIP_STATUS_TLS ||
-           status == KMIP_STATUS_HTTP;
+    return status == KMIP_STATUS_CONNECTION || status == KMIP_STATUS_TIMEOUT ||
+           status == KMIP_STATUS_TLS || status == KMIP_STATUS_HTTP;
 }
 
 outcome classify(const char *step, const failure *f)
@@ -268,6 +267,10 @@ outcome classify(const char *step, const failure *f)
     }
     if (is_transport_failure(f->status)) {
         return outcome_at(OUTCOME_TRANSPORT, step, "transport error", message);
+    }
+    if (f->status == KMIP_STATUS_CONFIGURATION) {
+        /* What the library cannot do with what it has: a public key it cannot read. */
+        return outcome_at(OUTCOME_LIBRARY, step, "library error", message);
     }
     char *what;
     if (f->status == KMIP_STATUS_INVALID_REQUEST || f->status == KMIP_STATUS_INVALID_ARGUMENT) {

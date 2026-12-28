@@ -10,13 +10,14 @@ use fake::Shared;
 use kmipkit::byok::{self, Cloud};
 use kmipkit::client::{CallOptions, Event, HeaderFields, Retry};
 #[cfg(feature = "profile-files")]
-use kmipkit::codec::{Naming, json};
+use kmipkit::codec::Naming;
+use kmipkit::codec::{json, xml};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::jws::JwsKey;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicDomainParameters, Name, RevocationReason, VendorAttribute,
-    WithAttributes,
+    AlternativeName, ApplicationSpecificInformation, Attribute, CryptographicDomainParameters,
+    Name, RevocationReason, VendorAttribute, WithAttributes,
 };
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
@@ -27,9 +28,10 @@ use kmipkit::protocol::operations::{
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::spec::{
-    CertificateType, CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction,
-    RevocationReasonCode, SecretDataType, Tag,
+    AlternativeNameType, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
+    Operation, QueryFunction, RevocationReasonCode, SecretDataType, Tag,
 };
+use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, ErrorKind, Version};
@@ -133,6 +135,28 @@ fn common_item_read_within_limits() {
 }
 
 #[test]
+fn common_item_of_pkcs11_by_its_name() {
+    for row in rows("item_of_pkcs11_by_its_name") {
+        let text = String::from_utf8(hex(row[1])).unwrap();
+        let read = match row[0] {
+            "xml" => xml::decode(&text),
+            _ => json::decode(&text),
+        };
+        if row[3] == "refused" {
+            assert!(read.is_err(), "{text}");
+            continue;
+        }
+        let item = read.unwrap();
+        assert_eq!(ttlv::encode(&item).unwrap(), hex(row[2]), "{text}");
+        let written = match row[0] {
+            "xml" => xml::encode(&item),
+            _ => json::encode(&item),
+        };
+        assert!(written.unwrap().contains(row[3]), "{text}");
+    }
+}
+
+#[test]
 fn common_structure_missing_or_unexpected() {
     for row in rows("structure_missing_or_unexpected") {
         let item = ttlv::decode(&hex(row[0])).unwrap();
@@ -165,9 +189,13 @@ fn common_vendor_attribute_by_its_name() {
         };
         let list: Vec<Attribute> = vec![
             VendorAttribute::new(("other", "tier"), "x").into(),
+            Attribute::Vendor(VendorAttribute {
+                attribute_value: None,
+                ..VendorAttribute::new(name, "")
+            }),
             VendorAttribute::new(name, value.clone()).into(),
         ];
-        let item = list[1].encode(Version::V2_1).unwrap();
+        let item = list[2].encode(Version::V2_1).unwrap();
         assert_eq!(ttlv::encode(&item).unwrap(), hex(row[2]), "{row:?}");
         assert_eq!(VendorAttribute::find(&list, name), Some(&value), "{row:?}");
         assert_eq!(VendorAttribute::find(&list, ("example", "other")), None);
@@ -731,6 +759,65 @@ fn common_envelope_time_under_a_millisecond() {
             "no data key was used twice"
         );
     }
+}
+
+fn tape_format(name: &str) -> TapeFormat {
+    match name {
+        "lto" => TapeFormat::Lto,
+        "lto4" => TapeFormat::Lto4,
+        "lto5" => TapeFormat::Lto5,
+        "lto6" => TapeFormat::Lto6,
+        "lto7" => TapeFormat::Lto7,
+        other => panic!("{other}"),
+    }
+}
+
+#[test]
+fn common_tape_key_attributes() {
+    for row in rows("tape_key_attributes") {
+        let (format, u, a) = (tape_format(row[0]), hex(row[1]), hex(row[2]));
+        let barcode = String::from_utf8(hex(row[3])).unwrap();
+        let name = Attribute::AlternativeName(AlternativeName {
+            value: barcode.clone(),
+            name_type: AlternativeNameType::UninterpretedTextString.into(),
+        });
+        let key = Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
+            namespace: row[4].into(),
+            data: Some(row[5].into()),
+        });
+        assert_eq!(tape::key_identifier(format, &u, &a).unwrap(), row[5]);
+        let located = tape::attributes_to_locate(format, &u, &a).unwrap();
+        assert_eq!(located, std::slice::from_ref(&key), "{row:?}");
+        let created = tape::attributes_to_create(format, &u, &a, &barcode).unwrap();
+        assert_eq!(created, [name, key], "{row:?}");
+    }
+}
+
+#[test]
+fn common_tape_key_refused() {
+    // Of the wrong arguments this is the kind in Rust.
+    let refused = |error: kmipkit::Error, words: &str| {
+        assert_eq!(error.kind(), ErrorKind::InvalidRequest, "{error}");
+        assert!(error.to_string().contains(words), "{error}");
+    };
+    for row in rows("tape_key_refused") {
+        let format = tape_format(row[0]);
+        let [u, a] = [row[1], row[2]].map(|size| vec![171; size.parse().unwrap()]);
+        let identifier = tape::key_identifier(format, &u, &a);
+        let created = tape::attributes_to_create(format, &u, &a, "XXA012A1");
+        let located = tape::attributes_to_locate(format, &u, &a);
+        if let Ok(length) = row[3].parse::<usize>() {
+            assert_eq!(identifier.unwrap().len(), length, "{row:?}");
+            assert_eq!((created.unwrap().len(), located.unwrap().len()), (2, 1));
+        } else {
+            let words = row[3].replace('_', " ");
+            refused(identifier.unwrap_err(), &words);
+            refused(created.unwrap_err(), &words);
+            refused(located.unwrap_err(), &words);
+        }
+    }
+    let empty = tape::attributes_to_create(TapeFormat::Lto4, &[1], &[2], "");
+    refused(empty.unwrap_err(), "the barcode of the tape is empty");
 }
 
 #[test]

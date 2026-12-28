@@ -434,6 +434,27 @@ fn enforces_limits() {
     assert!(matches!(encode(&deep), Err(EncodeError::TooDeep { .. })));
 }
 
+/// The tag that `kmipkit_c` marks an item with is of no message.
+#[test]
+fn the_tag_of_no_message_is_never_written() {
+    let marked = Ttlv::structure(
+        Tag::Attributes,
+        vec![Ttlv::new(TagId::REFUSED, Value::Integer(1))],
+    );
+    assert_eq!(
+        encode(&marked),
+        Err(EncodeError::InvalidTag(InvalidTag(TagId::REFUSED.raw())))
+    );
+    for text in [
+        crate::codec::json::encode(&marked),
+        crate::codec::xml::encode(&marked),
+    ] {
+        let error = text.unwrap_err();
+        assert_eq!(error.message, "0x0 is not a valid KMIP tag");
+        assert_eq!(error.path, "Attributes/0x000000");
+    }
+}
+
 #[test]
 fn a_limit_of_0_is_its_default() {
     let limits = Limits {

@@ -55,5 +55,6 @@ pub mod signing;
 pub mod stack;
 pub mod status;
 pub mod structures;
+pub mod tape;
 pub mod transfer;
 pub mod types;

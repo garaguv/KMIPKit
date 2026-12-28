@@ -170,8 +170,8 @@ usually not set, write the whole path). A key it does not know, or a
 secret (`password:`), is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
 editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
-[PKCS#11 module](pkcs11.md#configure) reads this file too, and `pool` and
-`pool-wait`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it.
+[PKCS#11 module](pkcs11.md#configure) reads this file too, and `pool`,
+`pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it.
 
 ## The commands
 

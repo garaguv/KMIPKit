@@ -256,7 +256,11 @@ mod tests {
                     repository.write(&format!("spec/{name}"), &text);
                 }
             }
-            for table in ["corrections.csv", "pkcs11-functions.csv"] {
+            for table in [
+                "corrections.csv",
+                "pkcs11-functions.csv",
+                "pkcs11-return-codes.csv",
+            ] {
                 let text = fs::read_to_string(source.join(table)).unwrap();
                 repository.write(&format!("spec/{table}"), &text);
             }

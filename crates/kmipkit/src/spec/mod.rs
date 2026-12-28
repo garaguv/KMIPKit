@@ -248,6 +248,17 @@ pub(crate) const fn enumeration_names<T: Enumeration>() -> TagValues {
     })
 }
 
+/// The names PKCS#11 gives to the values of a tag. They are read, as KMIP
+/// Profiles writes them (`C_Initialize`, `OK`), and never written: KMIP does
+/// not list them, and every server reads the number (docs/codegen.md).
+pub(crate) fn pkcs11_names(tag: Tag) -> Option<TagValues> {
+    match tag {
+        Tag::Pkcs11Function => Some(enumeration_names::<Pkcs11Function>()),
+        Tag::Pkcs11ReturnCode => Some(enumeration_names::<Pkcs11ReturnCode>()),
+        _ => None,
+    }
+}
+
 /// The name the specification gives to a value of the enumeration a tag
 /// holds (`"Symmetric Key"` for 2 in *Object Type*), or to one bit of the
 /// mask it holds (`"Encrypt"` for 4 in *Cryptographic Usage Mask*). `None`

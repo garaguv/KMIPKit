@@ -16,6 +16,18 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `spec::Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode::Ok` is 0),
+  for the return code of a *PKCS#11* answer.
+- A function and a return code of PKCS#11 are read by their names too in JSON and XML
+  (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them. They are still
+  written as their number, in hexadecimal.
+- `tape::attributes_to_create`, `tape::attributes_to_locate` and `tape::key_identifier`:
+  the attributes of the key of a tape, as the *Tape Library Client* profile of KMIP
+  asks. The barcode goes in an *Alternative Name*, and the KAD of the tape, as a text,
+  in the *Application Specific Information* by which the key is found
+  ([docs/rust/tape.md](../../docs/rust/tape.md)). With them the library claims that
+  profile, for the program that uses them
+  ([docs/client-profiles.md](../../docs/client-profiles.md#tape-library-client)).
 - The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
   ([the format](../../vendors/README.md)), which `vendors::load_file` and `vendors::load_str` read. Only the
   name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
@@ -29,6 +41,19 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   it must be and an example. `LoadError::others` has those after the first.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
   that of its attributes did.
+
+### Fixed
+
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+- The documentation of `VendorAttribute::find` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
+- `ttlv::encode`, and the encoders of JSON and XML, refuse an item whose tag is none of KMIP, with the
+  new `EncodeError::InvalidTag`: one could be made, of a constant that is not in the documentation, and
+  what was written could not be read.
+- The README counts the crates it depends on as they are, eight: `openssl-sys` and `foreign-types`, which
+  `openssl` already brought, were not in it. The example `async_pool` says when the first connection is
+  opened.
 
 ## [1.5.1] - 2026-12-28
 

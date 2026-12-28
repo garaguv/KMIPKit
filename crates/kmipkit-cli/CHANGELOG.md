@@ -13,6 +13,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- The configuration file can have `remember-labels`, a setting of the PKCS#11 module that the command line does
+  nothing with.
 - `--dry-run` in every command that changes something in the server: it shows the first request that would
   change it, without its secrets, and does not send it
   ([docs/cli.md](../../docs/cli.md#trying-it-first---dry-run)).

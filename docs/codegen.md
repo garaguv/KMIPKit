@@ -159,16 +159,33 @@ on them; they are recorded for the encoding work:
 - Some OASIS test vectors use names that the specification does not define
   (`ResultReason=NotAuthorized`, `CryptographicUsageMask=ContentCommitment`);
   see [testing.md](testing.md#known-deviations).
-- PKCS#11 function and return-code names used by the PKCS#11 operation are
-  defined by the PKCS#11 standard, not by KMIP, and are not in these tables.
-  Their values are written in hexadecimal in JSON and XML. The functions are
-  still constants of every language (`Pkcs11Function`), from
-  `spec/pkcs11-functions.csv`: KMIP numbers each by its place in
-  `CK_FUNCTION_LIST_3_0` (KMIP 2.1 §11.38), written from the `pkcs11f.h`
-  header of PKCS#11 3.0.
+- The functions and the return codes of the *PKCS#11* operation are defined by
+  the PKCS#11 standard, not by KMIP, and are not in its tables:
+  [below](#the-values-of-pkcs11).
 - The *Tag Enumeration* table of KMIP 3.0 names tag `0x420192`
   *Derivation Object Link*, while its §4.35.5 says *Derivation Base Object
   Link*. The table name is used.
+
+## The values of PKCS#11
+
+KMIP says what the numbers of the *PKCS#11* operation are and lists none of
+them. Two tables of their own have them, each written from a header of PKCS#11
+([where from](../spec/README.md)), and they are constants of every language as
+the rest:
+
+| Table | Enumeration | The numbers |
+|---|---|---|
+| `spec/pkcs11-functions.csv` | `Pkcs11Function` | The place of the function in `CK_FUNCTION_LIST_3_0`, from 1 (KMIP 2.1 §11.38). |
+| `spec/pkcs11-return-codes.csv` | `Pkcs11ReturnCode` | Its `CK_RV` (KMIP 2.1 §11.39). |
+
+In JSON and XML the library **writes these numbers in hexadecimal**, which
+every server has to read, and **reads the names too**: the examples of the
+*PKCS#11 Profiles* and the test case `PKCS11-M-1` have them. A function has the
+name of PKCS#11 (`C_Initialize`), and a return code that of its C macro without
+`CKR_` (`OK`, `BUFFER_TOO_SMALL`), as PKCS#11 Profiles 3.1 says in §4.3.1. Upper
+and lower case and underscores are read as in any other name: they do not
+matter, unless reading is strict. What is no name of these tables is refused,
+`CKR_OK` too.
 
 ## Vendor tables
 

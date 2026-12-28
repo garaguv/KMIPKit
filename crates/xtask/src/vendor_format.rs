@@ -416,7 +416,9 @@ mod tests {
             assert!(EXAMPLE.contains(&mark), "{} is not explained", one.name);
         }
         // Each `value` is explained: that of a tag, of a value and of a bit.
-        assert_eq!(EXAMPLE.matches("#> value\n").count(), 3);
+        // By lines: a checkout on Windows ends them with a carriage return too.
+        let values = EXAMPLE.lines().filter(|line| line.ends_with("#> value"));
+        assert_eq!(values.count(), 3);
         for name in format::ITEM_TYPES {
             assert!(file.tags.iter().any(|tag| tag.item_type == *name), "{name}");
         }

@@ -5968,6 +5968,70 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_TAPE_KEY_IDENTIFIER =
+        Library.function("kmip_tape_key_identifier", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The key identifier of a tape: its KAD as a text, two hexadecimal digits in
+     * upper case for each byte, first those of the unauthenticated KAD and then
+     * those of the authenticated one. It is the <em>Application Data</em> of the key.
+     * {@code identifier} receives it, to free with {@code kmip_string_free}. The KMS is not
+     * asked.
+     *
+     * {@code format} is one of {@code KMIP_TAPE_FORMAT_*}. Give each KAD with the length it has
+     * on the tape, not filled up to its maximum: other bytes are another key. One
+     * of the two can be empty. A KAD longer than the format allows, and both
+     * empty, fail with {@code KMIP_STATUS_INVALID_ARGUMENT}.
+     */
+    static int kmip_tape_key_identifier(int format, MemorySegment unauthenticatedKad, long unauthenticatedKadLen, MemorySegment authenticatedKad, long authenticatedKadLen, MemorySegment identifier, MemorySegment error) {
+        try {
+            return (int) KMIP_TAPE_KEY_IDENTIFIER.invokeExact(format, unauthenticatedKad, unauthenticatedKadLen, authenticatedKad, authenticatedKadLen, identifier, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TAPE_ATTRIBUTES_TO_CREATE =
+        Library.function("kmip_tape_attributes_to_create", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Adds to {@code attributes}, the list of the <em>Create</em> or the <em>Register</em> of the key
+     * of a tape, those that the profile asks for: the <em>Alternative Name</em> with the
+     * {@code barcode}, and the <em>Application Specific Information</em> with the namespace of
+     * {@code format} and the key identifier ({@code kmip_tape_key_identifier}, which says what
+     * is refused; an empty {@code barcode} is too). The algorithm, the length, the usage
+     * and a name are for the program to add.
+     *
+     * If it fails, the list stays as it was: do not make the key without them.
+     */
+    static int kmip_tape_attributes_to_create(int format, MemorySegment unauthenticatedKad, long unauthenticatedKadLen, MemorySegment authenticatedKad, long authenticatedKadLen, MemorySegment barcode, MemorySegment attributes, MemorySegment error) {
+        try {
+            return (int) KMIP_TAPE_ATTRIBUTES_TO_CREATE.invokeExact(format, unauthenticatedKad, unauthenticatedKadLen, authenticatedKad, authenticatedKadLen, barcode, attributes, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TAPE_ATTRIBUTES_TO_LOCATE =
+        Library.function("kmip_tape_attributes_to_locate", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Adds to {@code attributes}, the list of the <em>Locate</em> that finds the key of a tape,
+     * the <em>Application Specific Information</em> with the namespace of {@code format} and the
+     * key identifier ({@code kmip_tape_key_identifier}, which says what is refused).
+     * There is no barcode in it: the profile forbids to look for the key by it,
+     * since two keys can have the same.
+     *
+     * If it fails, the list stays as it was: a <em>Locate</em> without it finds other keys.
+     */
+    static int kmip_tape_attributes_to_locate(int format, MemorySegment unauthenticatedKad, long unauthenticatedKadLen, MemorySegment authenticatedKad, long authenticatedKadLen, MemorySegment attributes, MemorySegment error) {
+        try {
+            return (int) KMIP_TAPE_ATTRIBUTES_TO_LOCATE.invokeExact(format, unauthenticatedKad, unauthenticatedKadLen, authenticatedKad, authenticatedKadLen, attributes, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_TRANSFER =
         Library.function("kmip_transfer", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -7283,6 +7347,9 @@ final class Native {
         "kmip_signing_key_decrypt",
         "kmip_signing_key_free",
         "kmip_byok_wrap",
+        "kmip_tape_key_identifier",
+        "kmip_tape_attributes_to_create",
+        "kmip_tape_attributes_to_locate",
         "kmip_transfer",
         "kmip_transfer_report_complete",
         "kmip_transfer_report_dry_run",
