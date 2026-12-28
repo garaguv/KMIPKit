@@ -462,6 +462,27 @@ public sealed class ServeAndDiagnosticsTest
         Assert.DoesNotContain("hunter2", shown);
     }
 
+    /// <summary>A request of more items than the listener takes, and the same with no such limit.</summary>
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(0, true)]
+    public async Task CommonListenerThatTakesSoManyItems(int most, bool told)
+    {
+        var server = TestServer.Get();
+        ListenerOptions options = Listening(server, 10, 10).WithHttps().WithMaxMessageItems((nuint)most);
+        Assert.Equal(most != 0, options.ToString().Contains("MaxMessageItems"));
+        using var listener = Listener.Bind(options);
+        string command = $"posts {listener.Port} once";
+        var posting = Task.Run(() => server.Ask(command));
+        bool heard = false;
+        using (var connection = listener.Accept())
+        {
+            Assert.Equal(ServeEnd.Closed, connection.Serve(new Handler().OnMessage(_ => heard = true)));
+        }
+        Assert.Equal(Posted, await posting.WaitAsync(TimeSpan.FromSeconds(30)));
+        Assert.Equal(told, heard);
+    }
+
     /// <summary>A handler's function closes the connection it is called for: Serve ends when it returns.</summary>
     [Fact]
     public async Task AHandlerClosesItsConnection()

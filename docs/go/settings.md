@@ -505,6 +505,7 @@ Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
 | `MaxHandshakesPerAddress` | 16 | How many of them may come from one address (one network of 64 bits, in IPv6). 0 is the default; `math.MaxInt`, no limit. From 1.6.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest request read. |
 | `MaxDepth` | 64 levels | The most deeply nested request read. At most 128. |
+| `MaxMessageItems` | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. Negative is refused. |
 | `InsecureAcceptAnyone` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
 | `Naming` | `nil`: the forms of the standard, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a `*Naming`, below ([answering the server](server-requests.md#what-the-listener-accepts)). |
 

@@ -694,6 +694,7 @@ NAMES: dict[str, str] = {
     "kmip_listener_options.max_depth": "ListenerOptions.max_depth",
     "kmip_listener_options.max_handshakes": "ListenerOptions.max_handshakes",
     "kmip_listener_options.max_handshakes_per_address": "ListenerOptions.max_handshakes_per_address",
+    "kmip_listener_options.max_message_items": "ListenerOptions.max_message_items",
     "kmip_listener_options.max_message_size": "ListenerOptions.max_message_size",
     "kmip_listener_options.message_timeout_ms": "ListenerOptions.message_timeout_ms",
     "kmip_listener_options.minimum_tls_version": "ListenerOptions.minimum_tls_version",

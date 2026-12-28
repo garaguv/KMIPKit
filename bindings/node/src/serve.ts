@@ -409,6 +409,9 @@ export interface ListenerOptions {
   maxMessageSize?: number | undefined;
   /** The deepest nesting accepted. 0: the default, 64 levels. At most 128: more is taken as 128. */
   maxDepth?: number | undefined;
+  /** The most items a request may have, counting each structure and each field. 0: the default,
+   * 262,144, or one for each 64 bytes of `maxMessageSize` if that is more. From 1.6.0 on. */
+  maxMessageItems?: number | undefined;
   /** How the responses are written in JSON and XML, how strictly the requests are read, and which
    * products' names are understood. Not given: the forms of the standard, KMIP's names only. */
   naming?: Naming | null | undefined;
@@ -446,6 +449,7 @@ const LISTENER = {
     maxDepth: 'size_t',
     maxHandshakes: 'size_t',
     maxHandshakesPerAddress: 'size_t',
+    maxMessageItems: 'size_t',
   },
 } as const;
 const LISTENER_FIELDS: ReadonlySet<string> = new Set([

@@ -291,6 +291,12 @@ public sealed class ListenerOptions
     /// <summary>Maximum accepted structure nesting depth.</summary>
     public nuint MaxDepth { get; set; }
 
+    /// <summary>
+    /// The most items a request may have, counting each structure and each field. 0 uses the default: 262,144, or one
+    /// for each 64 bytes of <see cref="MaxMessageSize"/> if that is more. From 1.6.0 on.
+    /// </summary>
+    public nuint MaxMessageItems { get; set; }
+
     /// <summary>JSON/XML formatting and vendor naming options.</summary>
     public Naming? Naming { get; set; }
 
@@ -341,6 +347,9 @@ public sealed class ListenerOptions
     public ListenerOptions WithAcceptTimeout(TimeSpan? timeout) { AcceptTimeout = timeout; return this; }
     public ListenerOptions WithMaxMessageSize(nuint bytes) { MaxMessageSize = bytes; return this; }
     public ListenerOptions WithMaxDepth(nuint depth) { MaxDepth = depth; return this; }
+
+    /// <summary>Sets <see cref="MaxMessageItems"/>. From 1.6.0 on.</summary>
+    public ListenerOptions WithMaxMessageItems(nuint items) { MaxMessageItems = items; return this; }
     public ListenerOptions WithNaming(Naming? naming) { Naming = naming; return this; }
     public ListenerOptions WithHandOverUnreadable(bool handOver = true) { HandOverUnreadable = handOver; return this; }
 
@@ -387,6 +396,7 @@ public sealed class ListenerOptions
         o->CrlPem = arena.WriteBytes(_crlPem);
         o->MaxHandshakes = MaxHandshakes;
         o->MaxHandshakesPerAddress = MaxHandshakesPerAddress;
+        o->MaxMessageItems = MaxMessageItems;
         return (nint)o;
     }
 
@@ -422,7 +432,8 @@ public sealed class ListenerOptions
         "CrlFile", CrlFile,
         "CrlPem", _crlPem,
         "MaxHandshakes", MaxHandshakes == 0 ? null : MaxHandshakes,
-        "MaxHandshakesPerAddress", MaxHandshakesPerAddress == 0 ? null : MaxHandshakesPerAddress);
+        "MaxHandshakesPerAddress", MaxHandshakesPerAddress == 0 ? null : MaxHandshakesPerAddress,
+        "MaxMessageItems", MaxMessageItems == 0 ? null : MaxMessageItems);
 }
 
 /// <summary>

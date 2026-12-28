@@ -180,6 +180,7 @@ overwrites its secrets with zeros.
 | `cipher_list` / `cipher_suites` | `std::optional<std::string>` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `hand_over_unreadable` | `bool` | `false` | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#configuring-a-handler)). From 1.5.0 on. |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested request read. 0: the default. A depth of more than 128 is taken as 128. |
+| `max_message_items` | `std::size_t` | 0: 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `naming` | `std::optional<Naming>` | none: the forms of the standard | In JSON and XML, a `Naming`: how the answers are written and the requests read. |
 
 ## `Naming`

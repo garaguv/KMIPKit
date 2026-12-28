@@ -26,7 +26,7 @@ says so, and the heading of the release gives the new number.
   ([docs/c/request-hook.md](../../docs/c/request-hook.md#the-rules-in-c)).
 - `kmip_item_memory`: about how much memory an item takes, for a binding that tells its garbage
   collector ([docs/c/bindings.md](../../docs/c/bindings.md#memory-across-the-boundary)).
-- `max_message_items` of `kmip_options` and of `kmip_transport`: the most items a
+- `max_message_items` of `kmip_options`, of `kmip_transport` and of `kmip_listener_options`: the most items a
   message may have, counting each structure and each field, in TTLV, JSON and XML. 0 is
   the default: 262,144, or one for each 64 bytes of `max_message_size` if that is more.
   `kmip_item_decode_within` reads an item with it.
@@ -85,7 +85,7 @@ says so, and the heading of the release gives the new number.
 - Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`check_use`) shows that it is the same key.
-- *Breaking*: a file or a text of authorities with a revocation list in it is refused, for a
+- Breaking: a file or a text of authorities with a revocation list in it is refused, for a
   client and for a listener, with a configuration error that says where the list goes
   (`crl_file` or `crl_pem`). It was passed over, and nobody looked at it.
 - `kmip_listener_accept` makes the handshakes of several servers beside each other: one that

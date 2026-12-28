@@ -207,6 +207,7 @@ to continue; one that asks to undo is refused whole.
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list | The TLS 1.2 and TLS 1.3 suites accepted |
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |
+| `maxMessageItems` | 262,144, or one for each 64 bytes of `maxMessageSize` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `naming` | the standard's forms | How the answers are written in JSON and XML ([`Naming`](settings.md#naming)) |
 | `handOverUnreadable` | `false` | Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request`. From 1.5.0 on. |
 
@@ -282,6 +283,11 @@ A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the
 response in seconds since 1970 (not given: now), and `maxMessageSize` and
 `maxDepth`, the limits the request is read with (not given: 16 MiB and 64
 levels). A request over them is answered with *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`maxMessageSize` if that is more, which this call does not change. From 1.6.0
+on the answer has at most the bytes that the *Maximum Response Size* of the
+request says, and at most `maxMessageSize`, or 64 KiB if that is more: what
+does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `receive()` and `reply(response)` do what `serve`
 does, one message at a time: for a program that does something between two of

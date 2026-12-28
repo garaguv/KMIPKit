@@ -375,6 +375,7 @@ behind a firewall where others than the servers can reach it. From 1.6.0 on.
 | `minimum_tls_version` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`KMIP_STATUS_TLS` from `kmip_listener_accept`). From 1.2.0 on. |
 | `cipher_list`, `cipher_suites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels | The largest and most deeply nested request read. The depth is at most 128. |
+| `max_message_items` | 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `naming` | null: the forms of the standard | In JSON and XML, a `kmip_naming`: the forms the answers are written in, how strictly the requests are read, and which products' names are understood ([options](options.md#names-in-json-and-xml-kmip_naming)). |
 | `hand_over_unreadable` | false | Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([below](#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `insecure_accept_anyone` | `false` | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
@@ -685,6 +686,11 @@ KMIP error response for the server, and the call succeeds.
 since 1970 (null: now), and the largest size and the deepest nesting of the
 request (0: 16 MiB and 64 levels). A request over them is answered with
 *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`max_message_size` if that is more, which this call does not change. From
+1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+the request says, and at most `max_message_size`, or 64 KiB if that is more:
+what does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `kmip_connection_receive` and
 `kmip_connection_reply` do what `kmip_connection_serve` does, one message at a

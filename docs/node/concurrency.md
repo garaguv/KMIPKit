@@ -210,9 +210,15 @@ once through a pool of 4 uses 4 threads. What has no such turn takes one for
 each call in progress, however many there are: the `accept()` of a listener,
 the `serve` of each connection, and `validateRequest` and `previewRequest`
 of an `AsyncPool`. A call for which the system gives no
-thread rejects, and nothing was sent. They are not those of libuv
+thread rejects, and nothing was sent. The threads are not those of libuv
 (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files
 or DNS.
+
+A listener has 64 servers at most between connecting and the end of their
+handshake, and 16 from one address, those of `incoming()` too
+([`maxHandshakes`](server-requests.md#what-the-listener-accepts), from 1.6.0
+on). The connections it has let in have no such limit: the program says how many
+it serves at once.
 
 What runs on the event loop is short: checking and copying the arguments,
 and copying the answer. What asks nothing of the network is synchronous:

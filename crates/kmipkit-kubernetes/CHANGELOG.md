@@ -29,12 +29,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
   no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - A list of key exchange groups with one that the OpenSSL inside does not have is
   refused with the name of that group, and not with the whole list.
-- *Breaking*: the objects of a volume have 1 MiB at most, all together. For more, set `KMIPKIT_LOOK_BYTES` in
+- Breaking: the objects of a volume have 1 MiB at most, all together. For more, set `KMIPKIT_LOOK_BYTES` in
   the provider.
-- *Breaking*: a `secretData` that is in the KMS already when it is first seen must have the type and the value of its
+- Breaking: a `secretData` that is in the KMS already when it is first seen must have the type and the value of its
   Secret, or the reason is `Mismatch`. If that Secret is not there, the object is taken, and the message says that nobody
   compared them.
-- *Breaking*: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
+- Breaking: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
   reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`. Before, the
   resource went and the object stayed.
 - The operator looks at 2 resources of a kind of one namespace at once, and at 8 in all. It was 4 in all.

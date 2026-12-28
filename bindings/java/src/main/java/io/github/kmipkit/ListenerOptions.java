@@ -48,6 +48,7 @@ public final class ListenerOptions {
     private static final long CRL_PEM = offset("crl_pem");
     private static final long MAX_HANDSHAKES = offset("max_handshakes");
     private static final long MAX_HANDSHAKES_PER_ADDRESS = offset("max_handshakes_per_address");
+    private static final long MAX_MESSAGE_ITEMS = offset("max_message_items");
 
     private static long offset(String field) {
         return Layouts.offset(Structs.KMIP_LISTENER_OPTIONS, field);
@@ -84,6 +85,7 @@ public final class ListenerOptions {
     private byte[] crlPem;
     private long maxHandshakes;
     private long maxHandshakesPerAddress;
+    private long maxMessageItems;
 
     /**
      * Options to listen at {@code address}.
@@ -471,6 +473,20 @@ public final class ListenerOptions {
     }
 
     /**
+     * The most items a request may have, counting each structure and each
+     * field. 0: the default, 262,144, or one for each 64 bytes of
+     * {@link #maxMessageSize} if that is more. From 1.6.0 on.
+     *
+     * @param items how many
+     * @return these options
+     * @throws IllegalArgumentException if it is negative
+     */
+    public ListenerOptions maxMessageItems(long items) {
+        this.maxMessageItems = Marshal.size(items, "maxMessageItems");
+        return this;
+    }
+
+    /**
      * How the responses are written in JSON and XML, how strictly the
      * requests are read, and which products' names are understood: for a
      * server that reads only some of the forms KMIP allows, as the settings
@@ -550,6 +566,7 @@ public final class ListenerOptions {
         marshal.bytes(o, CRL_PEM, crlPem);
         o.set(JAVA_LONG, MAX_HANDSHAKES, maxHandshakes);
         o.set(JAVA_LONG, MAX_HANDSHAKES_PER_ADDRESS, maxHandshakesPerAddress);
+        o.set(JAVA_LONG, MAX_MESSAGE_ITEMS, maxMessageItems);
         return o;
     }
 
@@ -585,6 +602,7 @@ public final class ListenerOptions {
             "crlFile", crlFile,
             "crlPem", crlPem,
             "maxHandshakes", maxHandshakes == 0 ? null : maxHandshakes,
-            "maxHandshakesPerAddress", maxHandshakesPerAddress == 0 ? null : maxHandshakesPerAddress);
+            "maxHandshakesPerAddress", maxHandshakesPerAddress == 0 ? null : maxHandshakesPerAddress,
+            "maxMessageItems", maxMessageItems == 0 ? null : maxMessageItems);
     }
 }

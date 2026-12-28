@@ -2872,7 +2872,7 @@ static void call_kmip_respond_with(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_handler *, kmip_bytes, const int64_t *, size_t, size_t, kmip_buffer *, uint32_t *, kmip_error **))f)(a[0].p, a[1].s, a[2].p, (size_t)a[3].u, (size_t)a[4].u, a[5].p, a[6].p, a[7].p);
 }
-_Static_assert(sizeof(kmip_listener_options) == 304, "kmip_listener_options");
+_Static_assert(sizeof(kmip_listener_options) == 312, "kmip_listener_options");
 _Static_assert(offsetof(kmip_listener_options, size) == 0, "kmip_listener_options.size");
 _Static_assert(offsetof(kmip_listener_options, address) == 8, "kmip_listener_options.address");
 _Static_assert(offsetof(kmip_listener_options, certificate_file) == 16, "kmip_listener_options.certificate_file");
@@ -2905,6 +2905,7 @@ _Static_assert(offsetof(kmip_listener_options, crl_file) == 264, "kmip_listener_
 _Static_assert(offsetof(kmip_listener_options, crl_pem) == 272, "kmip_listener_options.crl_pem");
 _Static_assert(offsetof(kmip_listener_options, max_handshakes) == 288, "kmip_listener_options.max_handshakes");
 _Static_assert(offsetof(kmip_listener_options, max_handshakes_per_address) == 296, "kmip_listener_options.max_handshakes_per_address");
+_Static_assert(offsetof(kmip_listener_options, max_message_items) == 304, "kmip_listener_options.max_message_items");
 static void call_kmip_listener_bind(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_listener_options *, kmip_listener **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);

@@ -368,6 +368,11 @@ type ListenerOptions struct {
 	// server may come from the same: raise it there. 0: the default, 16;
 	// math.MaxInt: no limit. Negative is refused. From 1.6.0 on.
 	MaxHandshakesPerAddress int
+	// MaxMessageItems is the most items a request may have, counting each
+	// structure and each field. 0: the default, 262,144, or one for each 64
+	// bytes of MaxMessageSize if that is more. Negative is refused. From 1.6.0
+	// on.
+	MaxMessageItems int
 }
 
 // Listener is a port servers connect to. It can be used by several
@@ -470,6 +475,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.crl_pem = a.bytes(options.CRLPEM)
 	c.max_handshakes = a.count("ListenerOptions.MaxHandshakes", options.MaxHandshakes)
 	c.max_handshakes_per_address = a.count("ListenerOptions.MaxHandshakesPerAddress", options.MaxHandshakesPerAddress)
+	c.max_message_items = a.count("ListenerOptions.MaxMessageItems", options.MaxMessageItems)
 	if a.err != nil {
 		return nil, a.err
 	}

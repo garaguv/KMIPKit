@@ -759,6 +759,21 @@ test('common_listener_that_nobody_holds', { timeout: 60_000 }, async () => {
   assert.equal(await posting, 'closed');
 });
 
+// A request of more items than the listener takes, and the same with no such limit.
+test('common_listener_that_takes_so_many_items', { timeout: 60_000 }, async () => {
+  for (const maxMessageItems of [2, 0]) {
+    const listener = closing(await Listener.bind(listening({ https: true, maxMessageItems })));
+    const posting = server.say(`posts ${listener.port} once`, 'posts');
+    const connection = closing(await listener.accept());
+    const heard: number[] = [];
+    const handler: k.Handler = { onMessage: (version) => void heard.push(version) };
+    assert.equal(await connection.serve(handler), k.ServeEnd.CLOSED);
+    assert.equal(await posting, posted);
+    assert.equal(heard.length, maxMessageItems === 0 ? 1 : 0);
+  }
+  await assert.rejects(Listener.bind(listening({ maxMessageItems: -1 })), /maxMessageItems/);
+});
+
 test('common_listener_whose_client_comes_back', { timeout: 60_000 }, async () => {
   const listener = closing(await Listener.bind(listening({ https: true })));
   for (const session of ['ticket-1.3', 'ticket-1.2', 'id-1.2']) {

@@ -2947,6 +2947,7 @@ class kmip_listener_options(Structure):
         ("crl_pem", kmip_bytes),
         ("max_handshakes", c_size_t),
         ("max_handshakes_per_address", c_size_t),
+        ("max_message_items", c_size_t),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)

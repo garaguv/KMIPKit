@@ -357,6 +357,12 @@ server test
 do Connects to a listener over HTTPS and says nothing, and with that connection open posts a request over another. Then the same to a listener that takes one handshake at a time from each address.
 then The program accepts the one that posts, and answers it, with the silent one still there. In the second listener the one that posts is closed, and `accept` ends with its time.
 
+case listener_that_takes_so_many_items
+row Limits of the size, the depth and the items of a message
+server test
+do Posts a request in TTLV to a listener over HTTPS with 2 as the most items of a request, and the same to one that says none.
+then Both are answered. The program is told of the message by the second one only.
+
 # Pools.
 
 case pool_of_size_zero

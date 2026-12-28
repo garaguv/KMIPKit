@@ -379,8 +379,9 @@ pub unsafe extern "C" fn kmip_respond(
 /// the *Time Stamp* of the response, in seconds since 1970; null is the time
 /// of the system. `max_message_size`, in bytes, and `max_depth`, in levels, are
 /// the largest request and the deepest nesting read; 0 is the default, 16 MiB
-/// and 64 levels. A request over them is answered with an *Invalid Message*
-/// failure. From 1.5.0 on.
+/// and 64 levels. The most items of the request is the default, 262,144, or one
+/// for each 64 bytes of `max_message_size` if that is more. A request over them
+/// is answered with an *Invalid Message* failure. From 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_respond_with(
     handler_pointer: *const kmip_handler,
@@ -558,6 +559,10 @@ pub struct kmip_listener_options {
     /// of IPv6. Behind a balancer or a NAT every server may come from the same:
     /// raise it there. 0: the default, 16; `SIZE_MAX`: no limit. From 1.6.0 on.
     pub max_handshakes_per_address: usize,
+    /// The most items a request may have, counting each structure and each field.
+    /// 0: the default, 262,144, or one for each 64 bytes of `max_message_size` if
+    /// that is more. From 1.6.0 on.
+    pub max_message_items: usize,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -790,7 +795,9 @@ pub unsafe extern "C" fn kmip_listener_bind(
                 ));
             }
         };
-        config = config.limits(client::limits(options.max_message_size, options.max_depth));
+        let mut limits = client::limits(options.max_message_size, options.max_depth);
+        limits.max_message_items = options.max_message_items;
+        config = config.limits(limits);
         config = config.hand_over_unreadable(options.hand_over_unreadable);
         let bound = Listener::bind(address.as_str(), &config)?;
         let made = kmip_listener(Arc::new(Listening {

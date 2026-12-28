@@ -1016,6 +1016,33 @@ def test_common_listener_that_nobody_holds(servers: Servers) -> None:
         Listener(listening(servers, max_handshakes=-1))
 
 
+def test_common_listener_that_takes_so_many_items(servers: Servers) -> None:
+    """A request of more items than the listener takes, and the same with no such limit."""
+    for most in (2, 0):
+        heard: list[Version] = []
+
+        class Hears(Handler):
+            def on_message(self, version: Version) -> None:
+                heard.append(version)  # noqa: B023 - it is called in this turn
+
+        said: list[str] = []
+        with Listener(listening(servers, https=True, max_message_items=most)) as listener:
+            port = listener.port
+
+            def ask() -> None:
+                said.append(servers.posts(port, "once"))  # noqa: B023 - as above
+
+            posting = threading.Thread(target=ask)
+            posting.start()
+            with listener.accept() as connection:
+                assert connection.serve(Hears()) == ServeEnd.CLOSED
+            posting.join(30)
+        assert said == [GOOD]
+        assert len(heard) == (0 if most else 1)
+    with pytest.raises(ValueError, match="max_message_items"):
+        Listener(listening(servers, max_message_items=-1))
+
+
 def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bool:
     """One connection from a client to a listener: whether TLS agreed. If
     not, both sides say so with a `TlsError`."""

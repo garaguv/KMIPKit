@@ -606,6 +606,36 @@ func TestCommonListenerThatLooksForWhatWasRevoked(t *testing.T) {
 	expect(t, errors.As(err, &wrong) && wrong.Values != nil && wrong.Values.Setting == "ca_pem", fmt.Sprint(err))
 }
 
+// A request of more items than the listener takes, and the same with no such limit.
+func TestCommonListenerThatTakesSoManyItems(t *testing.T) {
+	s := needServer(t)
+	options := listening(s, 0)
+	options.HTTPS = true
+	for _, most := range []int{2, 0} {
+		options.MaxMessageItems = most
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		posting := make(chan string, 1)
+		go func() { posting <- s.ask(t, fmt.Sprint("posts ", listener.Port(), " once")) }()
+		connection, err := listener.Accept()
+		if err != nil {
+			t.Fatal(err)
+		}
+		heard := 0
+		how, err := connection.Serve(&kmipkit.Handler{OnMessage: func(kmipkit.Version) { heard++ }})
+		expect(t, err == nil && how == kmipkit.ServeEndClosed, fmt.Sprint(how, err))
+		answer := <-posting
+		expect(t, answer == goodPost && (heard == 1) == (most == 0), fmt.Sprint(most, answer, heard))
+		connection.Close()
+		listener.Close()
+	}
+	options.MaxMessageItems = -1
+	_, err := kmipkit.Listen(options)
+	expect(t, err != nil && strings.Contains(err.Error(), "MaxMessageItems"), fmt.Sprint(err))
+}
+
 // A connection that says nothing, and one that posts beside it.
 func TestCommonListenerThatNobodyHolds(t *testing.T) {
 	s := needServer(t)

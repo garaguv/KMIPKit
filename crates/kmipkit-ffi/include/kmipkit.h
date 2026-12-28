@@ -5338,8 +5338,9 @@ kmip_status kmip_respond(
  * the *Time Stamp* of the response, in seconds since 1970; null is the time
  * of the system. `max_message_size`, in bytes, and `max_depth`, in levels, are
  * the largest request and the deepest nesting read; 0 is the default, 16 MiB
- * and 64 levels. A request over them is answered with an *Invalid Message*
- * failure. From 1.5.0 on.
+ * and 64 levels. The most items of the request is the default, 262,144, or one
+ * for each 64 bytes of `max_message_size` if that is more. A request over them
+ * is answered with an *Invalid Message* failure. From 1.5.0 on.
  */
 kmip_status kmip_respond_with(
     const kmip_handler *handler_pointer,
@@ -5550,6 +5551,12 @@ typedef struct kmip_listener_options {
      * raise it there. 0: the default, 16; `SIZE_MAX`: no limit. From 1.6.0 on.
      */
     size_t max_handshakes_per_address;
+    /**
+     * The most items a request may have, counting each structure and each field.
+     * 0: the default, 262,144, or one for each 64 bytes of `max_message_size` if
+     * that is more. From 1.6.0 on.
+     */
+    size_t max_message_items;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */

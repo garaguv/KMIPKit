@@ -327,6 +327,7 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `MaxHandshakes` / `WithMaxHandshakes(nuint)`, `MaxHandshakesPerAddress` / `WithMaxHandshakesPerAddress(nuint)` | 64, 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on. |
 | `MaxMessageSize` / `WithMaxMessageSize(nuint)` | 16 MiB | Largest accepted request. |
 | `MaxDepth` / `WithMaxDepth(nuint)` | 64 (max 128) | Maximum structure nesting depth. |
+| `MaxMessageItems` / `WithMaxMessageItems(nuint)` | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more (`0` = default) | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `Naming` / `WithNaming(Naming?)` | standard | JSON/XML formatting and vendor names. |
 
 ## Naming

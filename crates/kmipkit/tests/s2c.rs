@@ -1352,6 +1352,44 @@ fn common_listener_that_looks_for_what_was_revoked() {
     );
 }
 
+/// Whether it was told of a message.
+#[derive(Default)]
+struct Told(bool);
+
+impl Handler for Told {
+    fn on_message(&mut self, _: Version) {
+        self.0 = true;
+    }
+
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+}
+
+/// A request of more items than the listener takes is answered, and is not the
+/// program's to see.
+#[test]
+fn common_listener_that_takes_so_many_items() {
+    let certificates = Certificates::new();
+    for (most, heard) in [(2, false), (0, true)] {
+        let mut limits = ttlv::Limits::default();
+        limits.max_message_items = most;
+        let config = listener_config(&certificates).https().limits(limits);
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let its = certificates.clone();
+        let posting = thread::spawn(move || servers::post_to(&its, port, "once"));
+        let mut told = Told::default();
+        s2c::serve(&mut listener.accept().unwrap(), &mut told).unwrap();
+        assert_eq!(posting.join().unwrap(), "200:application/octet-stream");
+        assert_eq!(told.0, heard);
+    }
+}
+
 /// A server that connects and says nothing holds no other, and past the limit it is
 /// the one that comes after that is closed.
 #[test]

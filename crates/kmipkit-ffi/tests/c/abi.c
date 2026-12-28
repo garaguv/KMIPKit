@@ -2974,6 +2974,39 @@ static void common_listener_that_nobody_holds(void)
     kmip_listener_free(listener);
 }
 
+static void told(void *user, uint32_t version)
+{
+    (void)version;
+    *(bool *)user = true;
+}
+
+/* A request of more items than the listener takes, and the same with no such limit. */
+static void common_listener_that_takes_so_many_items(void)
+{
+    for (size_t most = 0; most <= 2; most += 2) {
+        kmip_listener_options listen = listener_options();
+        listen.https = true;
+        listen.max_message_items = most;
+        kmip_listener *listener = NULL;
+        OK(kmip_listener_bind(&listen, &listener, &error));
+        struct posting posting = {kmip_listener_port(listener), "once", {0}};
+        pthread_t thread;
+        pthread_create(&thread, NULL, post, &posting);
+        kmip_connection *connection = NULL;
+        OK(kmip_listener_accept(listener, &connection, &error));
+        bool heard = false;
+        kmip_handler handler = KMIP_HANDLER_INIT;
+        handler.user = &heard;
+        handler.on_message = told;
+        OK(kmip_connection_serve(connection, &handler, NULL, &error));
+        kmip_connection_free(connection);
+        pthread_join(thread, NULL);
+        CHECK(strcmp(posting.answers, good_post) == 0);
+        CHECK(heard == (most == 0));
+        kmip_listener_free(listener);
+    }
+}
+
 /* A client that comes back with the TLS session of its first connection. */
 static void common_listener_whose_client_comes_back(void)
 {
@@ -7320,6 +7353,7 @@ int main(void)
     common_listener_that_knows_its_servers();
     common_listener_that_looks_for_what_was_revoked();
     common_listener_that_nobody_holds();
+    common_listener_that_takes_so_many_items();
     common_listener_whose_client_comes_back();
     test_incoming();
     test_listener_close();

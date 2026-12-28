@@ -687,6 +687,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_listener_options.max_depth': 'ListenerOptions.maxDepth',
   'kmip_listener_options.max_handshakes': 'ListenerOptions.maxHandshakes',
   'kmip_listener_options.max_handshakes_per_address': 'ListenerOptions.maxHandshakesPerAddress',
+  'kmip_listener_options.max_message_items': 'ListenerOptions.maxMessageItems',
   'kmip_listener_options.max_message_size': 'ListenerOptions.maxMessageSize',
   'kmip_listener_options.message_timeout_ms': 'ListenerOptions.messageTimeoutMs',
   'kmip_listener_options.minimum_tls_version': 'ListenerOptions.minimumTlsVersion',

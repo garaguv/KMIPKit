@@ -355,7 +355,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
-- Limits of the size, the depth and the items of a message: `message_of_too_many_items`.
+- Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.
 - The version an asynchronous pool speaks: `async_pool_says_its_version`.

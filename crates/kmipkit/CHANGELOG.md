@@ -71,7 +71,7 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   its use (`check_use`) shows that it is the same key.
 - On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
   ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
-- *Breaking*: a file or a text of authorities with a revocation list in it is refused, for a
+- Breaking: a file or a text of authorities with a revocation list in it is refused, for a
   client and for a listener, with a configuration error that says where the list goes
   (`crl_file` or `crl_pem`). It was passed over, and nobody looked at it.
 - `Listener::accept` makes the handshakes of several servers beside each other: one that

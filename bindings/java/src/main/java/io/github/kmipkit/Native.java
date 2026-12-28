@@ -4484,8 +4484,9 @@ final class Native {
      * the <em>Time Stamp</em> of the response, in seconds since 1970; null is the time
      * of the system. {@code max_message_size}, in bytes, and {@code max_depth}, in levels, are
      * the largest request and the deepest nesting read; 0 is the default, 16 MiB
-     * and 64 levels. A request over them is answered with an <em>Invalid Message</em>
-     * failure. From 1.5.0 on.
+     * and 64 levels. The most items of the request is the default, 262,144, or one
+     * for each 64 bytes of {@code max_message_size} if that is more. A request over them
+     * is answered with an <em>Invalid Message</em> failure. From 1.5.0 on.
      */
     static int kmip_respond_with(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, MemorySegment reply, MemorySegment role, MemorySegment error) {
         try {

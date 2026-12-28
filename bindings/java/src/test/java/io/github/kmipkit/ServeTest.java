@@ -621,6 +621,27 @@ class ServeTest {
         assertTrue(shown.contains("httpsPath=/kmip") && !shown.contains("hunter2"), shown);
     }
 
+    /** A request of more items than the listener takes, and the same with no such limit. */
+    @Test
+    void commonListenerThatTakesSoManyItems() throws Exception {
+        TestServer test = TestServer.get();
+        for (int most : new int[] {2, 0}) {
+            ListenerOptions options = listening(test).https(null).maxMessageItems(most);
+            assertEquals(most != 0, options.toString().contains("maxMessageItems=2"), options.toString());
+            AtomicReference<KmipVersion> heard = new AtomicReference<>();
+            try (Listener listener = Listener.bind(options)) {
+                String command = "posts " + listener.port() + " once";
+                CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
+                try (Connection connection = listener.accept()) {
+                    assertEquals(ServeEnd.CLOSED, connection.serve(new Handler().onMessage(heard::set)));
+                }
+                assertEquals(POSTED, posting.get(30, TimeUnit.SECONDS));
+            }
+            assertEquals(most == 0, heard.get() != null);
+        }
+        assertThrows(IllegalArgumentException.class, () -> listening(test).maxMessageItems(-1));
+    }
+
     /** A handler's function closes the connection it is called for: serve ends when it returns. */
     @Test
     void aHandlerClosesItsConnection() throws Exception {

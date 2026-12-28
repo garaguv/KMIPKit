@@ -339,6 +339,7 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.crl_pem = optional_bytes(opts.crl_pem);
     c.max_handshakes = opts.max_handshakes;
     c.max_handshakes_per_address = opts.max_handshakes_per_address;
+    c.max_message_items = opts.max_message_items;
     return c;
 }
 

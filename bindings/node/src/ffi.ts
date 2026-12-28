@@ -3057,7 +3057,7 @@ export const kmip_handler = {
 } as const;
 
 export const kmip_listener_options = {
-  size: 304,
+  size: 312,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3091,6 +3091,7 @@ export const kmip_listener_options = {
     crl_pem: [272, kmip_bytes],
     max_handshakes: [288, 'z'],
     max_handshakes_per_address: [296, 'z'],
+    max_message_items: [304, 'z'],
   },
 } as const;
 

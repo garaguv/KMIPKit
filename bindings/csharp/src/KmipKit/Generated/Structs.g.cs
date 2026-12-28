@@ -481,6 +481,7 @@ internal unsafe struct KmipListenerOptions
     public KmipBytes CrlPem;
     public nuint MaxHandshakes;
     public nuint MaxHandshakesPerAddress;
+    public nuint MaxMessageItems;
 }
 
 [StructLayout(LayoutKind.Sequential)]

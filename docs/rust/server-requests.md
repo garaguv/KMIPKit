@@ -180,7 +180,7 @@ behind a firewall where others than the servers can reach it. From 1.6.0 on.
 | `.accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`) | How long `listener.accept()` waits for a server to connect before it fails with a timeout (`is_accept_timeout`). The listener is still usable: accept again. `None` waits for as long as it takes; closing the listener interrupts it either way ([stopping](#stopping)). |
 | `.minimum_version(TlsVersion::..)` | TLS 1.2 | The oldest TLS accepted from whoever connects (`kmipkit::transport::tls::TlsVersion`). With `TlsVersion::Tls13`, one that offers only TLS 1.2 fails the handshake. |
 | `.cipher_list(list)`, `.cipher_suites(suites)` | Mozilla's "intermediate" list; the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`. |
-| `.limits(limits)` | 16 MiB, 64 levels | The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128). |
+| `.limits(limits)` | 16 MiB, 64 levels, 262,144 items (or one for each 64 bytes of `max_message_size` if that is more) | The largest and most deeply nested request read, and the most items it may have (from 1.6.0 on): `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128). |
 | `.naming(Naming)` | the forms of the standard, KMIP's names only | How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](../profiles.md)). Nothing changes in TTLV. |
 | `.hand_over_unreadable(true)` | `false` | Over HTTPS, what becomes of a request whose JSON or XML cannot be read. By default it is answered `400 Bad Request` and the program does not hear of it. With `true`, `connection.receive()` gives `Error::DecodeText`, as it does without HTTPS, and the program answers it with `connection.reply()`, in the encoding `connection.encoding()` says; `s2c::serve` ends with that error. From 1.5.0 on. |
 | `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called. |
@@ -427,6 +427,9 @@ connection, reading the request within `Limits::default()`;
 `s2c::respond_with(handler, request_bytes, now, &limits)` takes others.
 `s2c::serve`, `Client::serve` and a listener's connections read each
 request within the limits the connection was made with
-(`Responder::limits`). `kmipkit::protocol::message::request_version` reads,
+(`Responder::limits`). From 1.6.0 on an answer has at most the bytes that the
+*Maximum Response Size* of the request says, and at most `max_message_size`, or
+64 KiB if that is more: what does not fit is refused with *Response Too Large*.
+`kmipkit::protocol::message::request_version` reads,
 from 1.2.0 on, only the version of a decoded request, for a program that
 answers one it cannot otherwise read.

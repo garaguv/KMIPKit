@@ -581,6 +581,11 @@ func answer(handler *kmipkit.Handler, requestMessage []byte) ([]byte, error) {
 *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`,
 the limits the request is read with (0: 16 MiB and 64 levels). A request over
 them is answered with *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`MaxMessageSize` if that is more, which this call does not change. From 1.6.0
+on the answer has at most the bytes that the *Maximum Response Size* of the
+request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what
+does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve`
 does, one message at a time: for a program that does something between two of

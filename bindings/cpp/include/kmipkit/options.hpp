@@ -273,6 +273,9 @@ struct ListenerOptions {
     /// a balancer or a NAT every server may come from the same: raise it there. 0: 16; `SIZE_MAX`:
     /// no limit. From 1.6.0 on.
     std::size_t max_handshakes_per_address{0};
+    /// The most items a request may have, counting each structure and each field. 0: the default,
+    /// 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on.
+    std::size_t max_message_items{0};
 
     void wipe() noexcept {
         if (key_pem) key_pem->wipe();

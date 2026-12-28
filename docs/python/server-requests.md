@@ -275,6 +275,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on. |
 | `cipher_list`, `cipher_suites` | `None`: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `max_message_size`, `max_depth` | the library's (16 MiB, 64) | The largest and most deeply nested message accepted. The depth is at most 128. |
+| `max_message_items` | `0`: 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `naming` | `None`: the standard's forms, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a [`Naming`](settings.md#naming) ([below](#how-the-answers-are-written)). |
 
 In the other three times a 0 is refused (`ValueError`): `None` is the default.
@@ -595,6 +596,11 @@ Permission Denied keys are not replaced here
 since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the
 request is read with (0: 16 MiB and 64 levels). A request over them is answered
 with *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`max_message_size` if that is more, which this call does not change. From
+1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+the request says, and at most `max_message_size`, or 64 KiB if that is more:
+what does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `receive()` and `reply(response)` do what `serve`
 does, one message at a time: for a program that does something between two of

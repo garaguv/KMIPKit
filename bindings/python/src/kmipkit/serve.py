@@ -488,6 +488,9 @@ class ListenerOptions:
             from one network of 64 bits of IPv6. Behind a balancer or a NAT every
             server may come from the same: raise it there. 0: the default, 16.
             From 1.6.0 on.
+        max_message_items: The most items a request may have, counting each
+            structure and each field. 0: the default, 262,144, or one for each 64
+            bytes of `max_message_size` if that is more. From 1.6.0 on.
     """
 
     address: str
@@ -521,6 +524,7 @@ class ListenerOptions:
     crl_pem: bytes | None = None
     max_handshakes: int = 0
     max_handshakes_per_address: int = 0
+    max_message_items: int = 0
 
     @property
     def verifies_clients(self) -> bool:
@@ -586,6 +590,7 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "max_depth",
         "max_handshakes",
         "max_handshakes_per_address",
+        "max_message_items",
     ):
         set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
     for name in ("timeout_ms", "handshake_timeout_ms", "message_timeout_ms"):

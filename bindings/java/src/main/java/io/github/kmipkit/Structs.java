@@ -544,7 +544,8 @@ final class Structs {
         ADDRESS.withName("crl_file"),
         Structs.KMIP_BYTES.withName("crl_pem"),
         JAVA_LONG.withName("max_handshakes"),
-        JAVA_LONG.withName("max_handshakes_per_address"));
+        JAVA_LONG.withName("max_handshakes_per_address"),
+        JAVA_LONG.withName("max_message_items"));
 
     /**
      * What sealed data says of itself, read without the KMS

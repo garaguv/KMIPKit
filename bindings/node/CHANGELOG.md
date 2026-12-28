@@ -9,7 +9,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
-- `maxMessageItems` of `Options`, of a `Transport` and of `DecodeLimits`: the most items
+- `maxMessageItems` of `Options`, of `ListenerOptions`, of a `Transport` and of `DecodeLimits`: the most items
   a message may have, counting each structure and each field, in TTLV, JSON and XML. 0
   is the default: 262,144, or one for each 64 bytes of `maxMessageSize` if that is more.
   ([docs/node/settings.md](../../docs/node/settings.md))
@@ -65,7 +65,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`checkUse`) shows that it is the same key.
-- *Breaking*: a file or a text of authorities with a revocation list in it is refused, for a
+- Breaking: a file or a text of authorities with a revocation list in it is refused, for a
   client and for a listener, with a configuration error that says where the list goes (`crlFile`
   or `crlPem`). It was passed over, and nobody looked at it.
 - `Listener.accept` makes the handshakes of several servers beside each other: one that connects

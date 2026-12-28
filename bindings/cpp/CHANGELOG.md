@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `ClientOptions::max_message_items` and `Responder::max_message_items()`: the most
+- `ClientOptions::max_message_items`, `ListenerOptions::max_message_items` and `Responder::max_message_items()`: the most
   items a message may have, counting each structure and each field, in TTLV, JSON and
   XML. 0 is the default: 262,144, or one for each 64 bytes of `max_message_size` if that
   is more. `Item::decode_within` reads an item with it.
@@ -58,7 +58,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`check_use`) shows that it is the same key.
-- *Breaking*: a file or a text of authorities with a revocation list in it is refused, for a
+- Breaking: a file or a text of authorities with a revocation list in it is refused, for a
   client and for a listener, with a configuration error that says where the list goes
   (`crl_file` or `crl_pem`). It was passed over, and nobody looked at it.
 - `Listener::accept` makes the handshakes of several servers beside each other: one that

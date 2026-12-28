@@ -666,6 +666,27 @@ int main() {
             }
             KMIP_CHECK_EQ(posting.get(), "posts closed");
         }},
+        // A request of more items than the listener takes, and the same with no such limit.
+        {"common_listener_that_takes_so_many_items", [&] {
+            for (const std::size_t most : {2, 0}) {
+                auto options = listening(server);
+                options.https = true;
+                options.max_message_items = most;
+                const auto listener = Listener::bind(options);
+                auto posting = std::async(std::launch::async, [&] {
+                    return server.ask_server("posts " + std::to_string(listener.port()) + " once");
+                });
+                bool heard = false;
+                Handler handler{};
+                handler.on_message = [&](Version) { heard = true; };
+                {
+                    auto connection = listener.accept();
+                    KMIP_CHECK(connection.serve(handler) == ServeEnd::Closed);
+                }
+                KMIP_CHECK_EQ(posting.get(), POSTED);
+                KMIP_CHECK(heard == (most == 0));
+            }
+        }},
         // What a listener over HTTPS answers to requests that cannot be read, and what the program
         // is told.
         {"common_listener_that_reads_what_it_cannot", [&] {
