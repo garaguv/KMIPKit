@@ -67,7 +67,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   its use (`checkUse`) shows that it is the same key.
 - Breaking: a file or a text of authorities with a revocation list in it is refused, for a
   client and for a listener, with a configuration error that says where the list goes (`crlFile`
-  or `crlPem`). It was passed over, and nobody looked at it.
+  or `crlPem`). A revocation list is read only where
+  it is given as one.
 - `Listener.accept` makes the handshakes of several servers beside each other: one that connects
   and says nothing holds no other. Closing the listener closes the ones under way instead of
   finishing one of them.
