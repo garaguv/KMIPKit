@@ -60,9 +60,12 @@ pub fn address_file(object: &str) -> String {
     format!("-----BEGIN {label}-----\n{body}\n-----END {label}-----\n")
 }
 
-/// The configuration of OpenSSL that has the module as a provider, as
-/// docs/pkcs11.md says, in `provider.cnf`.
-pub fn provider_config(kms: &Kms) -> PathBuf {
+/// The configuration of OpenSSL that has the module as a provider of the keys with
+/// these names, as docs/pkcs11.md says, in `provider.cnf`.
+pub fn provider_config(kms: &Kms, names: &[&str]) -> PathBuf {
+    let keys: Vec<String> = (names.iter())
+        .map(|name| format!("pkcs11:token=default;object={name};type=private"))
+        .collect();
     let file = kms.directory.join("provider.cnf");
     let text = format!(
         "openssl_conf = openssl_init
@@ -81,8 +84,10 @@ activate = 1
 [kmipkit_sect]
 module = {}
 activate = 1
+keys = {}
 ",
-        module().display().to_string().replace('\\', "/")
+        module().display().to_string().replace('\\', "/"),
+        keys.join(", ")
     );
     fs::write(&file, text).unwrap();
     file

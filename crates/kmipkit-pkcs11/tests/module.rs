@@ -21,7 +21,8 @@ use cryptoki::session::{Session, SessionState, UserType};
 use cryptoki::slot::Slot;
 use cryptoki::types::AuthPin;
 use kmipkit::client::WithAttributes;
-use kmipkit::spec::{CryptographicAlgorithm, Operation, Tag};
+use kmipkit::protocol::attributes::{Attribute as Kmip, Name, RevocationReason};
+use kmipkit::spec::{CryptographicAlgorithm, Operation, RevocationReasonCode, Tag};
 use openssl::hash::{MessageDigest, hash};
 use openssl::nid::Nid;
 
@@ -581,22 +582,34 @@ fn links_that_are_wrong_or_missing() {
 }
 
 /// KMIP lets a key that is not yet *Active* do nothing. Its public key is still
-/// shown, because programs take from there what they need of the private one.
+/// shown, because programs take from there what they need of the private one. It is
+/// as the KMS says each time, though nothing else is asked of it to verify.
 #[test]
-fn a_public_key_verifies_once_it_is_active() {
+fn a_public_key_verifies_while_the_kms_lets_it() {
     let world = world();
-    let private = world.young.pair("young", CryptographicAlgorithm::Rsa, 2048);
+    let id = world.young.pair("young", CryptographicAlgorithm::Rsa, 2048);
     let mut client = world.young.client();
-    client.activate(&*private).send().unwrap();
+    client.activate(&*id).send().unwrap();
     let session = world.session("young");
-    find(&session, ObjectClass::PRIVATE_KEY, "young");
+    let private = find(&session, ObjectClass::PRIVATE_KEY, "young");
     let public = find(&session, ObjectClass::PUBLIC_KEY, "young-public");
     let read = session.get_attributes(public, &[AttributeType::Verify]);
     assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
-    assert_eq!(
-        code(session.verify(&Mechanism::Sha256RsaPkcs, public, b"data", &[0; 256])),
-        RvError::KeyFunctionNotPermitted
-    );
+    let mechanism = Mechanism::Sha256RsaPkcs;
+    let signature = session.sign(&mechanism, private, b"data").unwrap();
+    let verify = || session.verify(&mechanism, public, b"data", &signature);
+    assert_eq!(code(verify()), RvError::KeyFunctionNotPermitted);
+
+    let of = Kmip::Name(Name::new("young-public"));
+    let found = client.locate().attribute(of).send().unwrap();
+    let id = &found.unique_identifiers[0];
+    client.activate(id).send().unwrap();
+    verify().unwrap();
+    let why = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(id, why).send().unwrap();
+    verify().unwrap();
+    client.destroy(id).send().unwrap();
+    assert_eq!(code(verify()), RvError::KeyFunctionNotPermitted);
 }
 
 /// A *State* that cannot be read is not one the KMS does not say: it may be that

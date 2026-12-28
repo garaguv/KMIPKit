@@ -31,6 +31,9 @@ const NAMES: [&str; 4] = ["rsa", "p256", "p384", "p521"];
 const PLAIN: &str = "plain";
 /// The address of a key that the KMS has not.
 const NONE: &str = "none";
+/// That of a key that the KMS has, and the configuration of OpenSSL does not let the
+/// provider use.
+const OTHER: &str = "other";
 
 const PYTHON: &str = include_str!("provider/python.py");
 const NODE: &str = include_str!("provider/node.js");
@@ -88,6 +91,10 @@ fn kms() -> &'static Kms {
             &fs::read(kms.directory.join("p256.pem")).unwrap(),
         );
         write("none.key", common::address_file(NONE).as_bytes());
+        let other = certified(curve(Nid::X9_62_PRIME256V1), OTHER, authority, None, false);
+        kms.register(OTHER, &other.key_pem(), None);
+        write("other.pem", &other.certificate_pem());
+        write("other.key", common::address_file(OTHER).as_bytes());
         let plain = certified(
             curve(Nid::X9_62_PRIME256V1),
             PLAIN,
@@ -98,7 +105,7 @@ fn kms() -> &'static Kms {
         let both = [plain.certificate_pem(), plain.key_pem()].concat();
         write("plain.pem", &both);
         write("plain.key", &both);
-        common::provider_config(&kms);
+        common::provider_config(&kms, &[&NAMES[..], &[NONE]].concat());
         kms
     })
 }
@@ -132,6 +139,7 @@ fn run(program: &Path, arguments: &[String], names: &[&str], configured: bool) -
 
 /// Every program makes every handshake with the configuration, and without it only
 /// that of the key that is not in the KMS. A key that the KMS has not is an error,
+/// and so is one that the configuration does not let it use,
 /// that a program which prints the errors of OpenSSL says. `before` gives the
 /// program to start for each one that was named, and its first arguments.
 fn every_handshake(
@@ -154,9 +162,19 @@ fn every_handshake(
         let (without, _) = run(&program, &arguments, &names, false);
         let only = NAMES.iter().all(|name| answered(&without, name) == 0);
         let plain = answered(&without, PLAIN) == 2;
-        let (missing, ended_well) = run(&program, &arguments, &[NONE], true);
-        let said = !says_why || missing.contains("the KMS has not the private key \"none\"");
-        if !(ended && every && only && plain && !ended_well && said) {
+        let refused = [
+            (NONE, "the KMS has not the private key \"none\""),
+            (
+                OTHER,
+                "the private key \"other\" is not one that may be used",
+            ),
+        ]
+        .into_iter()
+        .all(|(name, why)| {
+            let (said, ended_well) = run(&program, &arguments, &[name], true);
+            !ended_well && (!says_why || said.contains(why))
+        });
+        if !(ended && every && only && plain && refused) {
             failed.push(named);
         }
     }

@@ -172,6 +172,7 @@ activate = 1
 [kmipkit_sect]
 module = {}
 activate = 1
+keys = *
 """
 
 

@@ -97,7 +97,7 @@ fn element(der: &[u8]) -> Option<(u8, &[u8], &[u8])> {
 
 /// Reads an address. What is not used here is refused, and not passed over: the
 /// key might be another.
-fn read(uri: &str) -> Result<Address, String> {
+pub fn read(uri: &str) -> Result<Address, String> {
     let path = uri
         .strip_prefix("pkcs11:")
         .ok_or("the address of the key does not begin with pkcs11:")?;
