@@ -4,7 +4,8 @@ Each KMIP operation is one self-contained file in
 `crates/kmipkit/src/protocol/operations/`, readable side by side with the
 specification: the payloads are declared as tables, like the specification's
 own. `revoke.rs` is a short complete example; `query.rs` shows nested
-structures; `register.rs` shows a payload written by hand.
+structures; `register.rs` shows a field without a tag of its own and a rule
+between two fields; `poll.rs` shows a payload written by hand.
 
 ## Steps
 
@@ -39,7 +40,10 @@ structures; `register.rs` shows a payload written by hand.
    operation!(RevokeRequest, Revoke, RevokeResponse);
    ```
 
-   Each line is `field: Rust type = kind[tag]`. The kinds and encodings are in
+   Each line is `field: Rust type = kind[tag]`. It gives the code that writes
+   and reads the field and its line of the description a program can ask for
+   ([`protocol::description`](rust/requests.md#what-a-message-is-made-of)), whose
+   text is the comment of the field. The kinds and encodings are in
    `protocol/layout.rs`:
 
    | Kind | Field | Rust type |
@@ -48,15 +52,19 @@ structures; `register.rs` shows a payload written by hand.
    | `Optional<E>` | may be absent | `Option<T>` |
    | `Repeated<E>` | zero or more times | `Vec<T>` |
    | `Target` | the *Unique Identifier* of a request: optional in 2.x, required in 3.0 | `Option<Identifier>` |
+   | `AnyObject`, without `[tag]` | a managed object, whose tag is its own | `ManagedObject` |
+   | `Rest`, without `[tag]` | what no other field took: the items a vendor defines | `Vec<Ttlv>` |
 
    | Encoding `E` | Value `T` |
    |---|---|
    | `Integer`, `LongInteger`, `Interval`, `Boolean`, `TextString`, `ByteString`, `BigInteger`, `DateTime`, `DateTimeExtended` | the matching Rust type |
    | `SecretByteString` | `Secret<Vec<u8>>`: a Byte String whose tag can hold a secret (*Data*, a seed...), erased from memory when dropped. See [secrets.md](secrets.md) |
+   | `SecretOf<E>` | the same for another encoding: `SecretOf<TextString>` is `Secret<String>` |
+   | `Any` | `Value`: an item of any type |
    | `Enumerate<X>` | `Enumerated<X>`, for a generated enumeration `X` |
    | `ExtensionEnumeration` | `u32`, for enumerations KMIP does not list |
    | `BitMask<X>` | a generated mask `X` |
-   | `Typed<X>` | any structure `X` (declared with `structure!`, or with a hand-written `Item`) |
+   | `Typed<X>` | any structure `X` (declared with `structure!`, or with a hand-written `Item` and its `description::Described`) |
    | `Attributes`, `OneAttribute`, `StorageMasks` | `Vec<Attribute>`, `Attribute`, `Vec<ProtectionStorageMask>` |
 
    An optional list is `Option<Vec<_>>`: an empty structure on the wire is
@@ -64,23 +72,32 @@ structures; `register.rs` shows a payload written by hand.
 
    Structures that only this operation uses are declared in the same file
    with `structure!` (same syntax, without `in ...`); those shared by several
-   operations live in `operations/data.rs`.
-4. **Declare it** in `operations/mod.rs` (`mod` and `pub use`).
+   operations live in `operations/data.rs`. Its name has to be that of a tag;
+   one that has none says its name (`pub struct KeyInformation as
+   "KeyInformation"`), and one whose `Debug` hides more than its `Secret`s is
+   declared `without Debug`.
+
+   A rule between two fields goes after the table: `check` and a function of
+   the payload, called before it is written and after it is read (`register.rs`).
+4. **Declare it** in `operations/mod.rs` (`mod` and `pub use`), and in the list
+   of `protocol/description/mod.rs`: the crate does not compile
+   while an operation of the specification is missing there.
 5. **Handle version differences.** Fields that merely do not exist in a
    version need no code: `Reader` and `Writer` check every tag against its
    generated `VersionSet`. A field whose rule changes between versions gets
    its own kind: a small type implementing `layout::Field` with an exhaustive
    `match` on `Version` (see `Target` in `layout.rs`, or `Reason` in
-   `revoke.rs`); see [versioning.md](versioning.md).
-6. **Write the payload by hand only if a table cannot express it**: a field
-   whose tag depends on its value (the managed object of *Register*), or a
-   payload that belongs to another operation (*Poll*). Implement `Payload`
+   `revoke.rs`), which says the same in its `REQUIRED`, its `FORMS` or its
+   `TAG_IN_3_0`; see [versioning.md](versioning.md).
+6. **Write the payload by hand only if a table cannot express it**: one that
+   belongs to another operation (*Poll*). Implement `Payload`
    with `fields::Reader` and `fields::Writer`, reusing the kinds for the
-   ordinary fields, and leave a comment saying why it is hand-written.
+   ordinary fields, and `description::Table` with the same fields, and leave a
+   comment saying why it is hand-written.
    A response written by hand also declares the fields `pub raw_ttlv`,
    `pub raw_json` and `pub raw_xml`, all `Raw` (the message it was read
    from; `payload!` adds them to the others), sets them to `Raw::default()`
-   when decoding, and implements `Response` to give them (see `get.rs`).
+   when decoding, and implements `Response` to give them (see `poll.rs`).
    It declares `pub extensions: Vec<Ttlv>` too: the fields with a vendor's
    tag, taken with `Reader::extensions` before `finish` and written back
    last ([vendors.md](vendors.md)).
@@ -101,6 +118,9 @@ structures; `register.rs` shows a payload written by hand.
      operation in the vectors must then round-trip;
    - add its call to `call_everything` in `tests/client_calls.rs`, which
      fails while an operation of the specification has no call;
+   - `cargo test -p kmipkit --lib description` builds payloads of the operation
+     from its description, and gives the library each with one fault: what it
+     says and what the code does have to be the same;
    - unit tests for what the vectors do not cover: fields they never use,
      rejection in versions that do not define the operation or a field;
    - if the fake server (`tests/fake/mod.rs`) can answer it in a few lines, a

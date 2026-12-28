@@ -6,14 +6,15 @@
 //! with an optional *Private Key Unique Identifier* (the ID Placeholder if
 //! absent), in 3.0 with a required *Unique Identifier*.
 
-use crate::Version;
 use crate::protocol::Identifier;
 use crate::protocol::attributes::Attribute;
+use crate::protocol::description::Form;
 use crate::protocol::fields::{Reader, Result, Writer};
 use crate::protocol::layout::{
     Attributes, Field, Interval, Optional, Required, StorageMasks, Target, Typed,
 };
 use crate::spec::{ProtectionStorageMask, Tag};
+use crate::version::VersionSet;
 
 payload! {
     /// The request payload of *Re-key Key Pair*.
@@ -57,25 +58,19 @@ payload! {
 /// *Unique Identifier* in 3.0, with the rules of [`Target`].
 struct PrivateKey;
 
-impl PrivateKey {
-    fn tag(version: Version) -> Tag {
-        match version {
-            Version::V2_0 | Version::V2_1 => Tag::PrivateKeyUniqueIdentifier,
-            Version::V3_0 => Tag::UniqueIdentifier,
-        }
-    }
-}
-
 impl Field for PrivateKey {
     type Value = Option<Identifier>;
+    const FORMS: &'static [Form] = Target::FORMS;
+    const REQUIRED: VersionSet = Target::REQUIRED;
+    const TAG_IN_3_0: Option<Tag> = Some(Tag::UniqueIdentifier);
 
-    fn put(request: &mut Writer, _tag: Tag, key: &Option<Identifier>) -> Result<()> {
-        let tag = PrivateKey::tag(request.version());
+    fn put(request: &mut Writer, tag: Tag, key: &Option<Identifier>) -> Result<()> {
+        let tag = PrivateKey::tag_in(tag, request.version());
         Target::put(request, tag, key)
     }
 
-    fn take(request: &mut Reader<'_>, _tag: Tag) -> Result<Option<Identifier>> {
-        let tag = PrivateKey::tag(request.version());
+    fn take(request: &mut Reader<'_>, tag: Tag) -> Result<Option<Identifier>> {
+        let tag = PrivateKey::tag_in(tag, request.version());
         Target::take(request, tag)
     }
 }

@@ -104,6 +104,10 @@ Rust type ([decision 0004](decisions/0004-generic-enums-with-version-metadata.md
   Identifier*). Each override cites the sentence of the specification it
   comes from, and an override naming an unknown tag or table is an error.
 
+- `operation_lines.rs` has a line for each operation, what it is for. It comes from
+  [`docs/operations.yaml`](operations.yaml), as its pages do, and
+  `protocol::description` gives it.
+
 Every entry carries a `VersionSet` with the versions whose table lists it.
 `(Reserved)`, `(Unused)` and `Extensions` rows are not entries. Each generated
 table keeps one line per specification row so that it reads like the document.

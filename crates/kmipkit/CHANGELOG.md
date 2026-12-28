@@ -14,6 +14,20 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Added
+
+- `protocol::description`: what the request and the response of each operation are made
+  of, for a program that runs. For a version of KMIP it gives the fields in their order,
+  with the tag, the types, whether each is required and repeated, and what it is made of,
+  down to the last structure, enumeration, mask and attribute, so a program that shows
+  messages or draws a form for them needs no operation written by hand
+  ([docs/rust/requests.md](../../docs/rust/requests.md#what-a-message-is-made-of)).
+
+### Changed
+
+- When a structure that is read has several faults at once, the error may name another
+  of them than before: its fields are read in the order of the standard.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

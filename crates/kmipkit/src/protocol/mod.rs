@@ -33,6 +33,7 @@ mod layout;
 
 pub mod attributes;
 pub mod credential;
+pub mod description;
 pub(crate) mod fields;
 mod identifier;
 pub mod message;

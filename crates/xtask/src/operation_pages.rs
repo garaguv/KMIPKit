@@ -1101,6 +1101,22 @@ fn csharp_types(root: &Path) -> Result<BTreeMap<String, Vec<(String, String)>>, 
 
 // --- operations.yaml -----------------------------------------------------------
 
+/// The line of each operation of the specification, as `docs/operations.yaml`
+/// has it: `(Rust variant, line)`. Of one that both sides send, the line it has
+/// as a request of the client.
+pub(crate) fn lines(root: &Path, operations: &[String]) -> Result<Vec<(String, String)>, String> {
+    let groups = entries(&read(root, TEXTS)?).map_err(|e| format!("{TEXTS}: {e}"))?;
+    let entries: Vec<_> = groups.iter().flat_map(|(_, entries)| entries).collect();
+    let of = |name: &String| {
+        let variant = ident::camel("Operation", name)?;
+        let snake = ffi::snake(&variant);
+        let found = entries.iter().find(|(of, _)| *of == snake);
+        let (_, entry) = found.ok_or_else(|| format!("{TEXTS} has no `{snake}`"))?;
+        Ok((variant, entry.short.clone()))
+    };
+    operations.iter().map(of).collect()
+}
+
 enum Node {
     Text(String),
     List(Vec<Node>),

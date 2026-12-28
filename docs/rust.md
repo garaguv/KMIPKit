@@ -268,7 +268,7 @@ What almost every program needs.
 | To | Read | Program |
 |---|---|---|
 | Connect: TLS, a client certificate, HTTPS, JSON or XML, a user name and password, a KMIP version | [Connecting](rust/connecting.md) | [`connect.rs`](../crates/kmipkit/examples/connect.rs) |
-| Write a request whole, read a response, build any structure of KMIP; send a request built by hand | [Requests, responses, attributes and items](rust/requests.md) | [`diagnostics.rs`](../crates/kmipkit/examples/diagnostics.rs) |
+| Write a request whole, read a response, build any structure of KMIP; send a request built by hand; ask what the messages of an operation are made of | [Requests, responses, attributes and items](rust/requests.md) | [`diagnostics.rs`](../crates/kmipkit/examples/diagnostics.rs) |
 | Write the requests programs write most: `create_aes_key(256).name(..)`, `encrypt(key, data)`; every call and refinement | [Shortcuts](rust/shortcuts.md) | [`key_lifecycle.rs`](../crates/kmipkit/examples/key_lifecycle.rs) |
 | Create a key, find it, activate it, rotate it, retire it | [Keys: the life of a key](rust/keys.md#the-life-of-a-key) | [`key_lifecycle.rs`](../crates/kmipkit/examples/key_lifecycle.rs) |
 | Read and change attributes; find objects with *Locate* | [Keys: attributes](rust/keys.md#attributes) | [`key_lifecycle.rs`](../crates/kmipkit/examples/key_lifecycle.rs) |

@@ -10,7 +10,7 @@ checks that the code agrees with itself is of little value.
 |---|---|---|
 | Unit tests | Small pieces of logic, edge cases, error paths. | `#[cfg(test)] mod tests` next to the code, or a `tests.rs` beside the module. |
 | Specification examples | The encoding examples printed in the Profiles. | `crates/kmipkit/tests/profiles_examples.rs` |
-| OASIS test vectors | Encoding of real KMIP messages from the official test cases, and their typed model. | `crates/kmipkit/tests/oasis_vectors.rs`, `oasis_messages.rs`, `oasis_attributes.rs`, `oasis_objects.rs` and `oasis_operations.rs`, vectors in `tests/vectors/oasis/` |
+| OASIS test vectors | Encoding of real KMIP messages from the official test cases, and their typed model. | `crates/kmipkit/tests/oasis_vectors.rs`, `oasis_messages.rs`, `oasis_attributes.rs`, `oasis_objects.rs`, `oasis_operations.rs` and `oasis_description.rs`, vectors in `tests/vectors/oasis/` |
 | Client tests | The client end to end against a small KMIP server written with the same `protocol` types: negotiation, operations, credentials, failures. | `crates/kmipkit/tests/client.rs`, server in `tests/fake/mod.rs` |
 | Transport tests | The same server behind a real TLS listener on localhost, with certificates made by the test: verification, client certificates, minimum TLS version, timeouts. For HTTPS, a small HTTP server written for the tests, which checks the requests against the *HTTPS Profiles* and answers as real servers may (keep-alive, close, chunked); every encoding on both transports. | `crates/kmipkit/tests/tls.rs`, `crates/kmipkit/tests/https.rs` |
 | Asynchronous client | The client of the feature `tokio` against the same loopback servers (`tests/servers/mod.rs`): the calls, batches, reconnection and retries, timeouts, the pool between tasks, the trace, and both transports in every encoding. Run by `cargo test --workspace` (the default feature of `kmipkit-ffi` turns `tokio` on for the whole workspace), or `cargo test -p kmipkit --features tokio`. | `crates/kmipkit/tests/aio.rs` |
@@ -110,6 +110,17 @@ belongs to an operation the library does not have. It has one known deviation:
 | Error | Files | Why |
 |---|---|---|
 | `unexpected Certificate Request in Request Payload` | 8 payloads of *Certify* and *Re-certify* in 2.x vectors | They carry the certificate request in a *Certificate Request* Byte String, as KMIP 1.x did; since 2.0 the field is *Certificate Request Value*. |
+
+`oasis_description.rs` compares the same payloads with what
+`protocol::description` says of their operation, with the public API alone:
+none has a field, a type, a value or a repetition that it does not say, and
+every one has the fields it says are required. The known deviation is the same.
+The description is held to the code by the unit tests beside it, for every
+operation and version: they build payloads from the description alone, which have
+to be written and read back equal, and then give the library each with one
+fault. A required field left out, a field twice that does not repeat, any
+other tag, any other type: each has to be refused, but for a short list of
+types that are read and not said.
 
 Where the vectors are more permissive than the tables without contradicting
 them, the types follow the vectors and their documentation says so: responses

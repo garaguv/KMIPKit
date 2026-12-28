@@ -191,6 +191,12 @@ The typed model of KMIP:
   The payloads are declared as tables with the `payload!` and `structure!`
   macros of `layout` (see [adding-an-operation.md](adding-an-operation.md));
   the few a table cannot express are written by hand and say why.
+- `description`: those same tables for a program that runs: the fields of every
+  request and response, the structures and the attributes, in each version
+  ([how to use it](rust/requests.md#what-a-message-is-made-of)). Each kind and
+  each encoding of `layout` says there, beside its code, which forms it takes.
+  `Item` and `Payload` are public traits that a program may implement, so what a
+  type is made of is in two traits of the crate, `Table` and `Described`.
   There are 66: the 64 client-to-server operations, and *Notify* and
   *Put*, which only servers send.
 - `layout`: the vocabulary of those tables. A field is `kind[tag]`: how often

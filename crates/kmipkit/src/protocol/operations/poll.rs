@@ -10,8 +10,9 @@ use std::fmt;
 
 use super::{Payload, Raw, RawMessages, Response};
 use crate::Version;
+use crate::protocol::description::{Row, Table};
 use crate::protocol::fields::Result;
-use crate::protocol::layout::{ByteString, Required};
+use crate::protocol::layout::{ByteString, Required, Rest};
 use crate::protocol::message::MessageExtension;
 use crate::ttlv::Ttlv;
 
@@ -99,6 +100,11 @@ impl PollResponse {
 }
 
 // Written by hand: the fields are those of another operation.
+impl Table for PollResponse {
+    const ROWS: &'static [Row] =
+        &[table_line!(row ["The fields of the response payload of the operation polled."] Rest)];
+}
+
 impl Response for PollResponse {
     fn set_raw(&mut self, raw: RawMessages) {
         self.raw_ttlv = raw.ttlv;

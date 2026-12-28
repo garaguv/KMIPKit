@@ -48,6 +48,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         ),
         ("masks.rs", generate_masks(&spec.masks)?),
         ("tag_values.rs", generate_tag_values(&spec)?),
+        ("operation_lines.rs", generate_operation_lines(root, &spec)?),
     ];
     let mut files: Vec<(String, String)> = files
         .into_iter()
@@ -642,6 +643,33 @@ pub(crate) const TAG_VALUE_OVERRIDES: &[(&str, &str)] = &[
     ("Split Key Base Link", "Unique Identifier"),
     ("Wrapping Key Link", "Unique Identifier"),
 ];
+
+/// The line `docs/operations.yaml` has for each operation, which is what
+/// `protocol::description` says of it.
+fn generate_operation_lines(root: &Path, spec: &Spec) -> Result<String, String> {
+    let operations = spec
+        .enumerations
+        .get("Operation")
+        .ok_or("the specification has no Operation")?;
+    let names: Vec<String> = operations
+        .entries
+        .values()
+        .map(|entry| entry.name.clone())
+        .collect();
+    let mut out = HEADER.replace("the tables in `spec/`", "`docs/operations.yaml`");
+    out.push_str(
+        "//! What each operation is for, in a line.\n\n\
+         use super::enumerations::Operation;\n\n\
+         /// What an operation is for, in a line, in Markdown.\n\
+         pub(crate) fn operation_line(operation: Operation) -> &'static str {\n\
+         match operation {\n",
+    );
+    for (variant, line) in crate::operation_pages::lines(root, &names)? {
+        let _ = writeln!(out, "Operation::{variant} => {line:?},");
+    }
+    out.push_str("}\n}\n");
+    Ok(out)
+}
 
 /// Maps each tag to the enumeration or mask that names its values: the table
 /// with the same name as the tag, or an entry of [`TAG_VALUE_OVERRIDES`].

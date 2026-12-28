@@ -132,6 +132,63 @@ with `codec::describe` instead ([safety](safety.md#secrets)). An item is an
 attribute as it is (`Attribute::Other(item)`), and the field of a call with
 `.extension_field(item)` ([vendors](vendors.md#sending)).
 
+## What a message is made of
+
+A program that shows messages, or that draws a form for one, can ask the
+library what each operation has, and needs none written by hand:
+`protocol::description` gives the fields of a request and of its response, in a
+version of KMIP.
+
+```rust
+use kmipkit::Version;
+use kmipkit::protocol::description::{self, FieldDescription, MadeOf};
+use kmipkit::spec::Enumeration;
+
+/// Shows fields, and those of the structures in them.
+fn show(fields: &[FieldDescription], version: Version, depth: usize) {
+    for field in fields {
+        // An object has no tag here: it is the name of each of its forms.
+        let name = field.tag.map_or("(object)", |tag| tag.wire_name());
+        let types: Vec<_> = field.forms.iter().map(|form| form.item_type.name()).collect();
+        let must = if field.required { "required" } else { "optional" };
+        println!("{:depth$}{name}: {}, {must}: {}", "", types.join(" or "), field.doc);
+        for form in &field.forms {
+            match form.made_of {
+                MadeOf::Structure(structure) => show(&structure.fields(version), version, depth + 2),
+                MadeOf::Enumeration(values) => {
+                    println!("{:depth$}  one of {}", "", values.entries(version).len());
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+let version = Version::V3_0;
+for operation in description::operations(version) {
+    println!("{}: {}", operation.operation.name(), operation.doc);
+    show(&operation.request, version, 2);
+}
+```
+
+| What | What it says |
+|---|---|
+| `description::operation(operation, version)`, `operations(version)` | An operation, or every one, with its `request` and its `response`: the fields, in the order they are written. |
+| `description::attributes(version)` | Every attribute: what a field that is `MadeOf::Attributes` has any number of. |
+| `FieldDescription` | The `tag` of a field, whether it is `required` and `repeated`, its `forms` and its `doc`, which is its documentation in this library. |
+| `Form` | A type the value may have, what it is `made_of`, and whether it is a `secret`. |
+| `MadeOf` | The values of an enumeration or of a mask (`entries`), the fields of a structure (`fields`), attributes, or nothing more. |
+
+A managed object has no tag of its own in the table: each of its forms is a
+structure with the name of its tag, and `ManagedObject::object_type_of` says its
+*Object Type*. The key inside it is the same with its *Key Format Type*: a Byte
+String, or the structure with the name of the format.
+
+It says what the library writes and reads, which is what the standard has. What
+it does not say: the rules between two fields (that an object is of the *Object
+Type* beside it), what a server takes of all that, and how many of an attribute
+an object may have.
+
 ## Sending any request: `send`
 
 `Client::send(&request)` sends any type that implements `Operation`: the

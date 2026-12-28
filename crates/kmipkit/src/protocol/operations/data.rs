@@ -7,15 +7,17 @@ use std::fmt;
 
 use crate::Version;
 use crate::protocol::attributes::{Attribute, CryptographicParameters, VendorAttributeName};
+use crate::protocol::description::{Described, Form, MadeOf, V2, V3, wire_name};
 use crate::protocol::fields::{self, Item, Reader, Result, Writer};
 use crate::protocol::layout::{
-    Attributes, ByteString, Enumerate, Integer, Optional, Repeated, Required, SecretByteString,
-    Typed,
+    Attributes, ByteString, Enumerate, Field, Integer, Optional, Repeated, Required,
+    SecretByteString, TextString, Typed,
 };
 use crate::protocol::objects::KeyInformation;
 use crate::protocol::{Enumerated, Error, Identifier};
 use crate::spec::{self, EncodingOption, ItemType, ObjectType, Operation, Tag, WrappingMethod};
 use crate::ttlv::{TagId, Ttlv, Value};
+use crate::version::VersionSet;
 
 /// *Attribute Reference*: names an attribute, without a value.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,6 +55,19 @@ impl From<VendorAttributeName> for AttributeReference {
             attribute_name: name.attribute_name,
         }
     }
+}
+
+impl Described for AttributeReference {
+    const FORMS: &'static [Form] = &[
+        Form::new(ItemType::Enumeration, MadeOf::Attribute),
+        Form::structure(
+            wire_name::<Tag>(Tag::AttributeReference as usize),
+            &[
+                table_line!(row ["*Vendor Identification*."] Required<TextString>, VendorIdentification),
+                table_line!(row ["*Attribute Name*."] Required<TextString>, AttributeName),
+            ],
+        ),
+    ];
 }
 
 impl Item for AttributeReference {
@@ -116,6 +131,14 @@ pub enum AdjustmentValue {
     Interval(u32),
 }
 
+impl Described for AdjustmentValue {
+    const FORMS: &'static [Form] = &[
+        Form::plain(ItemType::Integer),
+        Form::plain(ItemType::LongInteger),
+        Form::plain(ItemType::Interval),
+    ];
+}
+
 impl Item for AdjustmentValue {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
         let value = match *self {
@@ -136,76 +159,46 @@ impl Item for AdjustmentValue {
     }
 }
 
-/// *Key Wrapping Specification*: how the server must wrap a key it returns.
-///
-/// The names of the attributes to wrap with the key are *Attribute Name*
-/// fields in 2.x and *Attribute Reference* fields in 3.0, Text Strings in
-/// both.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeyWrappingSpecification {
-    /// *Wrapping Method*.
-    pub wrapping_method: Enumerated<WrappingMethod>,
-    /// *Encryption Key Information*: the key to encrypt with.
-    pub encryption_key_information: Option<KeyInformation>,
-    /// *MAC/Signature Key Information*: the key to MAC or sign with.
-    pub mac_signature_key_information: Option<KeyInformation>,
-    /// The names of the attributes to wrap together with the key material.
-    pub attribute_names: Vec<String>,
-    /// *Encoding Option*: how to encode the key value before wrapping (TTLV
-    /// if absent).
-    pub encoding_option: Option<Enumerated<EncodingOption>>,
-}
-
-/// The tag of the attribute names of a [`KeyWrappingSpecification`].
-fn attribute_name_tag(version: Version) -> Tag {
-    match version {
-        Version::V2_0 | Version::V2_1 => Tag::AttributeName,
-        Version::V3_0 => Tag::AttributeReference,
+structure! {
+    /// *Key Wrapping Specification*: how the server must wrap a key it returns.
+    ///
+    /// The names of the attributes to wrap with the key are *Attribute Name*
+    /// fields in 2.x and *Attribute Reference* fields in 3.0, Text Strings in
+    /// both.
+    pub struct KeyWrappingSpecification {
+        /// *Wrapping Method*.
+        pub wrapping_method: Enumerated<WrappingMethod> = Required<Enumerate<WrappingMethod>>[WrappingMethod],
+        /// *Encryption Key Information*: the key to encrypt with.
+        pub encryption_key_information: Option<KeyInformation> = Optional<Typed<KeyInformation>>[EncryptionKeyInformation],
+        /// *MAC/Signature Key Information*: the key to MAC or sign with.
+        pub mac_signature_key_information: Option<KeyInformation> = Optional<Typed<KeyInformation>>[MacSignatureKeyInformation],
+        /// The names of the attributes to wrap together with the key material.
+        pub attribute_names: Vec<String> = AttributeNames[AttributeName],
+        /// *Encoding Option*: how to encode the key value before wrapping (TTLV
+        /// if absent).
+        pub encoding_option: Option<Enumerated<EncodingOption>> = Optional<Enumerate<EncodingOption>>[EncodingOption],
     }
 }
 
-// Written by hand: the tag of one field depends on the version.
-impl Item for KeyWrappingSpecification {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut specification = Writer::new(tag, version)?;
-        specification.put_enumeration(Tag::WrappingMethod, self.wrapping_method)?;
-        if let Some(information) = &self.encryption_key_information {
-            specification.put_item(information.encode(Tag::EncryptionKeyInformation, version)?);
-        }
-        if let Some(information) = &self.mac_signature_key_information {
-            specification.put_item(information.encode(Tag::MacSignatureKeyInformation, version)?);
-        }
-        for name in &self.attribute_names {
-            specification.put(attribute_name_tag(version), Value::TextString(name.clone()))?;
-        }
-        specification.put_optional_enumeration(Tag::EncodingOption, self.encoding_option)?;
-        Ok(specification.finish())
+/// The attribute names of a [`KeyWrappingSpecification`]: KMIP 3.0 gives them
+/// another tag.
+struct AttributeNames;
+
+impl Field for AttributeNames {
+    type Value = Vec<String>;
+    const FORMS: &'static [Form] = <Repeated<TextString>>::FORMS;
+    const REQUIRED: VersionSet = <Repeated<TextString>>::REQUIRED;
+    const REPEATED: bool = true;
+    const TAG_IN_3_0: Option<Tag> = Some(Tag::AttributeReference);
+
+    fn put(specification: &mut Writer, tag: Tag, names: &Vec<String>) -> Result<()> {
+        let tag = AttributeNames::tag_in(tag, specification.version());
+        <Repeated<TextString>>::put(specification, tag, names)
     }
 
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<KeyWrappingSpecification> {
-        let mut specification = Reader::new(item, tag, version)?;
-        let mut information = |tag| {
-            specification
-                .optional(tag)
-                .map(|item| KeyInformation::decode(item, tag, version))
-                .transpose()
-        };
-        let decoded = KeyWrappingSpecification {
-            encryption_key_information: information(Tag::EncryptionKeyInformation)?,
-            mac_signature_key_information: information(Tag::MacSignatureKeyInformation)?,
-            wrapping_method: fields::enumeration(specification.required(Tag::WrappingMethod)?)?,
-            attribute_names: specification
-                .repeated(attribute_name_tag(version))
-                .into_iter()
-                .map(fields::text)
-                .collect::<Result<_>>()?,
-            encoding_option: specification
-                .optional(Tag::EncodingOption)
-                .map(fields::enumeration)
-                .transpose()?,
-        };
-        specification.finish()?;
-        Ok(decoded)
+    fn take(specification: &mut Reader<'_>, tag: Tag) -> Result<Vec<String>> {
+        let tag = AttributeNames::tag_in(tag, specification.version());
+        <Repeated<TextString>>::take(specification, tag)
     }
 }
 
@@ -233,6 +226,14 @@ impl<T: Into<Secret<Vec<u8>>>> From<T> for Data {
     fn from(bytes: T) -> Data {
         Data::Bytes(bytes.into())
     }
+}
+
+impl Described for Data {
+    const FORMS: &'static [Form] = &[
+        Form::plain(ItemType::ByteString).secret(),
+        Form::enumeration::<spec::Data>(),
+        Form::plain(ItemType::Integer),
+    ];
 }
 
 impl Item for Data {
@@ -294,6 +295,13 @@ pub enum LeaseTime {
     DateTime(i64),
 }
 
+impl Described for LeaseTime {
+    const FORMS: &'static [Form] = &[
+        Form::plain(ItemType::Interval),
+        Form::plain(ItemType::DateTime),
+    ];
+}
+
 impl Item for LeaseTime {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
         let value = match *self {
@@ -330,47 +338,42 @@ structure! {
     }
 }
 
-/// *Object Groups*: a list of object groups.
-///
-/// KMIP 2.x names each group with an *Object Group* Text String
-/// ([`Identifier::Id`]); KMIP 3.0 refers to each group object with a *Group
-/// Link*, a Reference or a Name Reference ([`Identifier::Reference`],
-/// [`Identifier::Name`]).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ObjectGroups {
-    /// The groups.
-    pub groups: Vec<Identifier>,
-}
-
-// Written by hand: the tag of the field depends on the version.
-impl Item for ObjectGroups {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut groups = Writer::new(tag, version)?;
-        for group in &self.groups {
-            groups.put_item(group.encode(group_tag(version), version)?);
-        }
-        Ok(groups.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<ObjectGroups> {
-        let mut groups = Reader::new(item, tag, version)?;
-        let decoded = ObjectGroups {
-            groups: groups
-                .repeated(group_tag(version))
-                .into_iter()
-                .map(|group| Identifier::decode(group, version))
-                .collect::<Result<_>>()?,
-        };
-        groups.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Object Groups*: a list of object groups.
+    ///
+    /// KMIP 2.x names each group with an *Object Group* Text String
+    /// ([`Identifier::Id`]); KMIP 3.0 refers to each group object with a *Group
+    /// Link*, a Reference or a Name Reference ([`Identifier::Reference`],
+    /// [`Identifier::Name`]).
+    #[derive(Default)]
+    pub struct ObjectGroups {
+        /// The groups.
+        pub groups: Vec<Identifier> = Groups[ObjectGroup],
     }
 }
 
-/// The tag of each group of an [`ObjectGroups`].
-fn group_tag(version: Version) -> Tag {
-    match version {
-        Version::V2_0 | Version::V2_1 => Tag::ObjectGroup,
-        Version::V3_0 => Tag::GroupLink,
+/// The groups of an [`ObjectGroups`]: KMIP 3.0 names them with links.
+struct Groups;
+
+impl Field for Groups {
+    type Value = Vec<Identifier>;
+    const FORMS: &'static [Form] = &[
+        Form::plain(ItemType::TextString).only(V2),
+        Form::plain(ItemType::Reference).only(V3),
+        Form::plain(ItemType::NameReference).only(V3),
+    ];
+    const REQUIRED: VersionSet = <Repeated<Typed<Identifier>>>::REQUIRED;
+    const REPEATED: bool = true;
+    const TAG_IN_3_0: Option<Tag> = Some(Tag::GroupLink);
+
+    fn put(groups: &mut Writer, tag: Tag, value: &Vec<Identifier>) -> Result<()> {
+        let tag = Groups::tag_in(tag, groups.version());
+        <Repeated<Typed<Identifier>>>::put(groups, tag, value)
+    }
+
+    fn take(groups: &mut Reader<'_>, tag: Tag) -> Result<Vec<Identifier>> {
+        let tag = Groups::tag_in(tag, groups.version());
+        <Repeated<Typed<Identifier>>>::take(groups, tag)
     }
 }
 
