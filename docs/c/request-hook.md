@@ -191,9 +191,12 @@ struct rule {
     const char *team;
 };
 
-struct rule rule = {.hook = my_hook, .team = "payments"};
-opts.request_hook = kmip_request_hook_answered;
-opts.request_hook_user = &rule;
+/* `rule` has its hook, and lives as long as the client. */
+static void judge_with(struct rule *rule, kmip_options *opts)
+{
+    opts->request_hook = kmip_request_hook_answered;
+    opts->request_hook_user = rule;
+}
 ```
 
 ## A whole program
