@@ -7,13 +7,14 @@ import os
 import threading
 import weakref
 from collections.abc import Callable, Iterator
-from contextlib import AbstractContextManager, contextmanager, suppress
+from contextlib import AbstractContextManager, contextmanager
 from ctypes import Array, addressof, c_uint8, c_void_p, memmove, memset, sizeof, string_at
 from enum import IntEnum
 from itertools import count
 from typing import Any, NoReturn
 
 from kmipkit import Id, Item
+from kmipkit._values import utf8
 from kmipkit.constants import IdKind
 
 from ._ffi import Identifier, lib
@@ -300,13 +301,7 @@ def c_text(text: str | os.PathLike[str] | None, what: str = "a text") -> bytes |
     text short at, is a `ValueError`, and so is what is not Unicode."""
     if text is None:
         return None
-    encoded = None
-    # The error is raised out of the `except`: the one there carries the whole
-    # text, which may be a password.
-    with suppress(UnicodeEncodeError):
-        encoded = os.fspath(text).encode("utf-8")
-    if encoded is None:
-        raise ValueError(f"{what}: it is not valid Unicode text")
+    encoded = utf8(os.fspath(text), what)
     if b"\0" in encoded:
         raise ValueError("a text holds a zero byte, which C cannot carry")
     return encoded

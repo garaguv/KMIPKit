@@ -831,7 +831,7 @@ def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:
     files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
     for name in ("key_passphrase", "pkcs12_password"):
         password: Any = {name: "a password\udcff"}
-        with pytest.raises(ValueError, match=f"^{name}: it is not valid Unicode text$") as raised:
+        with pytest.raises(ValueError, match=f"^{name} is not valid Unicode text$") as raised:
             CentralServer(tmp_path, *files, **password)
         assert type(raised.value) is ValueError
         assert raised.value.__context__ is None

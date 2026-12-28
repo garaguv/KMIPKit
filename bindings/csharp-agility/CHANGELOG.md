@@ -55,11 +55,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
   of the identifier.
 - The error of a `rotate_every` too long for a `TimeSpan` writes the name of the recipe with
   its control characters escaped.
-- A certificate that is renewed for a new public key is compared by the key inside it with that
-  public key, as the server gives it: a link that says so is not enough. If the server does not
-  give the public key, its own *Certificate Link* is.
+- The certificate of a renewal for a new public key is compared, by the key inside it, with that
+  public key as the server gives it. If the server does not give the public key, its own
+  *Certificate Link* says which certificate it is.
 - A certificate is not renewed for a key pair whose public or private key is *Compromised* in the
-  server, though the certificate itself is not.
+  server.
 - The messages about a key, a policy or a certificate (errors, problems, findings, the changes of a
   store and the lines of the log) are one line each, whatever a server, a policy or a request
   has in them: what would break the line is written as an escape.
