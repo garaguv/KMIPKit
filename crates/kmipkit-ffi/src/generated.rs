@@ -969,13 +969,10 @@ pub mod create {
 pub mod create_credential {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::objects::ManagedObject;
-    use kmipkit::protocol::operations::Payload;
     use kmipkit::protocol::{Enumerated, Identifier};
     use kmipkit::spec::{CredentialType, Tag};
-    use kmipkit::ttlv::Ttlv;
 
     use crate::attributes::kmip_attributes;
     use crate::convert::{Context, get, kmip_data, kmip_id, put};
@@ -2912,16 +2909,11 @@ pub mod encrypt {
 pub mod export {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
     use kmipkit::protocol::attributes::Attribute;
-    use kmipkit::protocol::message::MessageExtension;
     use kmipkit::protocol::objects::ManagedObject;
-    use kmipkit::protocol::operations::{
-        KeyWrappingSpecification, Payload, Raw, RawMessages, Response,
-    };
+    use kmipkit::protocol::operations::KeyWrappingSpecification;
     use kmipkit::protocol::{Enumerated, Identifier};
-    use kmipkit::spec::{KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, Tag};
-    use kmipkit::ttlv::Ttlv;
+    use kmipkit::spec::{KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType};
 
     use crate::attributes::kmip_attributes;
     use crate::convert::{Context, get, kmip_data, kmip_id, put};
@@ -3066,15 +3058,10 @@ pub mod export {
 pub mod get {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
-    use kmipkit::protocol::message::MessageExtension;
     use kmipkit::protocol::objects::ManagedObject;
-    use kmipkit::protocol::operations::{
-        KeyWrappingSpecification, Payload, Raw, RawMessages, Response,
-    };
+    use kmipkit::protocol::operations::KeyWrappingSpecification;
     use kmipkit::protocol::{Enumerated, Identifier};
-    use kmipkit::spec::{KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, Tag};
-    use kmipkit::ttlv::Ttlv;
+    use kmipkit::spec::{KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType};
 
     use crate::attributes::kmip_attributes;
     use crate::convert::{Context, get, kmip_data, kmip_id, put};
@@ -3802,13 +3789,10 @@ pub mod hash {
 pub mod import {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::objects::ManagedObject;
-    use kmipkit::protocol::operations::Payload;
     use kmipkit::protocol::{Enumerated, Identifier};
-    use kmipkit::spec::{KeyWrapType, ObjectType, Tag};
-    use kmipkit::ttlv::Ttlv;
+    use kmipkit::spec::{KeyWrapType, ObjectType};
 
     use crate::attributes::kmip_attributes;
     use crate::convert::{Context, get, kmip_data, kmip_id, put};
@@ -5793,13 +5777,10 @@ pub mod process {
 pub mod put {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::objects::ManagedObject;
-    use kmipkit::protocol::operations::Payload;
     use kmipkit::protocol::{Enumerated, Identifier};
-    use kmipkit::spec::{PutFunction, Tag};
-    use kmipkit::ttlv::Ttlv;
+    use kmipkit::spec::PutFunction;
 
     use crate::attributes::kmip_attributes;
     use crate::convert::{Context, get, kmip_data, kmip_id, put};
@@ -5918,14 +5899,13 @@ pub mod put {
 pub mod query {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
     use kmipkit::protocol::Enumerated;
     use kmipkit::protocol::attributes::RngParameters;
     use kmipkit::protocol::operations::{DefaultsInformation, ObjectGroups};
     use kmipkit::spec::{
         AttestationType, ClientRegistrationMethod, CredentialType, DestroyAction, ItemType,
         ObjectType, Operation, ProfileName, ProtectionStorageMask, QueryFunction, RngMode,
-        ShreddingAlgorithm, Tag, UnwrapMode, ValidationAuthorityType, ValidationType,
+        ShreddingAlgorithm, UnwrapMode, ValidationAuthorityType, ValidationType,
     };
     use kmipkit::ttlv::Ttlv;
 
@@ -6587,7 +6567,6 @@ pub mod re_key {
 pub mod re_key_key_pair {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
     use kmipkit::protocol::Identifier;
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::spec::{ProtectionStorageMask, Tag};
@@ -6984,13 +6963,10 @@ pub mod recover {
 pub mod register {
     use std::ffi::c_char;
 
-    use kmipkit::Version;
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::objects::ManagedObject;
-    use kmipkit::protocol::operations::Payload;
     use kmipkit::protocol::{Enumerated, Identifier};
-    use kmipkit::spec::{ObjectType, ProtectionStorageMask, Tag};
-    use kmipkit::ttlv::Ttlv;
+    use kmipkit::spec::{ObjectType, ProtectionStorageMask};
 
     use crate::attributes::kmip_attributes;
     use crate::convert::{Context, get, kmip_data, kmip_id, put};
