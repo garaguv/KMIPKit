@@ -62,6 +62,7 @@ mod session;
 mod vendor;
 mod wire;
 
+use std::fmt;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -77,9 +78,10 @@ use kmipkit::spec::QueryFunction;
 use kmipkit::transport::tls::TlsConfig;
 
 use crate::knobs::{Choice, Knob};
-use crate::ledger::{Held, Ledger, RUN_ID_RULE, is_run_id, server_text};
+use crate::ledger::{Held, Ledger, RUN_ID_RULE, is_run_id, server_text, without_digest};
 use crate::method::{Asked, Cell, Measure};
 use crate::objects::{Cleaned, Place, ToClean};
+use crate::output::for_terminal;
 use crate::session::{Answer, Session};
 
 pub use crate::ledger::{LedgerFile, MAX_OBJECTS, is_probe_name, ledger_file};
@@ -92,7 +94,7 @@ pub use crate::wire::{Channel, Transcript};
 /// What a run is told: where the server is, how to reach it, and what to
 /// measure. [`Options::new`] has the defaults; `options::parse` makes it
 /// from the command line.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[non_exhaustive]
 pub struct Options {
     /// The server.
@@ -155,6 +157,37 @@ pub struct Options {
     pub progress: Option<Progress>,
     /// The command line as the report shows it: without secrets or paths.
     pub command: String,
+}
+
+/// Where the server is and what is measured, without the query of the path, which
+/// may be a credential.
+impl fmt::Debug for Options {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let path = match self.https_path.split_once('?') {
+            Some((path, _)) => format!("{path}?..."),
+            None => self.https_path.clone(),
+        };
+        f.debug_struct("Options")
+            .field("host", &self.host)
+            .field("channels", &self.channels)
+            .field("versions", &self.versions)
+            .field("tls_port", &self.tls_port)
+            .field("https_port", &self.https_port)
+            .field("https_path", &path)
+            .field("tls", &self.tls)
+            .field("credentials", &self.credentials)
+            .field("per_request", &self.per_request)
+            .field("vendor", &self.vendor)
+            .field("read_only", &self.read_only)
+            .field("product", &self.product)
+            .field("product_version", &self.product_version)
+            .field("product_vendor", &self.product_vendor)
+            .field("run_id", &self.run_id)
+            .field("date", &self.date)
+            .field("ledger", &self.ledger)
+            .field("record", &self.record)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Options {
@@ -493,7 +526,7 @@ pub fn run(options: &Options) -> Probe {
     for checked in &left {
         problems.push(format!(
             "an object of the probe's own may still be usable on the server: {} ({}): {}; `kmipkit-probe --cleanup` destroys what the ledger lists",
-            checked.made.id,
+            for_terminal(&checked.made.id),
             checked.made.name,
             checked.remains.describe()
         ));
@@ -1154,6 +1187,17 @@ fn negotiation(reached: &Reached) -> Finding {
 /// change nothing ([`Options::read_only`]) or to play a transcript back
 /// ([`Options::replay`]).
 pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
+    cleanup_until(options, ledger, None)
+}
+
+/// [`cleanup`], but if `stop` becomes true before the server has answered, nothing
+/// more is asked of it: until then nothing was changed. Once it has answered, it
+/// goes on to its end.
+fn cleanup_until(
+    options: &Options,
+    ledger: &LedgerFile,
+    stop: Option<&Arc<AtomicBool>>,
+) -> Cleanup {
     let (here, unknown) = match server_text(&address(options)) {
         Ok(here) => (here, None),
         Err(problem) => (String::new(), Some(problem)),
@@ -1170,10 +1214,16 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
             .then(|| "the ledger does not say against which server its run was".to_string())
     } else {
         (!same(&ledger.server, &here)).then(|| {
-            format!(
-                "the ledger is of a run against another server ({}; here: {here})",
-                ledger.server
-            )
+            let (its, here) = (without_digest(&ledger.server), without_digest(&here));
+            match its == here {
+                true => format!(
+                    "the ledger is of a run against another server: the query of its HTTPS path \
+                     is not the one given ({here})"
+                ),
+                false => {
+                    format!("the ledger is of a run against another server ({its}; here: {here})")
+                }
+            }
         })
     };
     // What cannot change a server, or is not talking to it, cleans nothing.
@@ -1200,7 +1250,7 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
         link(options),
         options.credentials.clone(),
         vendor.unwrap_or(None),
-        None,
+        stop.cloned(),
         None,
     );
     session.per_request = options.per_request;
@@ -1217,6 +1267,10 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
         if !places.iter().any(|(known, _)| *known == place) {
             let now = reach(options, &ledger.run, place, &mut session, &mut tried);
             places.push((place, now));
+            // Nothing is done unless all of them are reached.
+            if now.is_none() {
+                break;
+            }
         }
     }
     // Every channel is tried for each: all of them are reached, or none.
@@ -1277,13 +1331,16 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
         .map(|checked| {
             format!(
                 "an object of the probe's own may still be usable on the server: {} ({}): {}",
-                checked.made.id,
+                for_terminal(&checked.made.id),
                 checked.made.name,
                 checked.remains.describe()
             )
         })
         .collect();
     problems.extend(lost.iter().map(Lost::describe));
+    if place.is_none() && session.interrupted() {
+        tried.push("the cleanup was told to stop".into());
+    }
     if place.is_none() {
         problems.push(format!(
             "no channel answered, so nothing was destroyed: {}",
@@ -1322,12 +1379,17 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
 pub fn cleanup_run(options: &Options) -> Result<Cleanup, String> {
     let (held, ledger) =
         LedgerFile::to_clean_held(options.ledger.as_deref(), options.run_id.as_deref())?;
-    Ok(finish(options, &ledger, held))
+    Ok(finish(options, &ledger, held, None))
 }
 
-/// [`cleanup`], and the file of the ledger marked when nothing is left.
-fn finish(options: &Options, ledger: &LedgerFile, held: Option<Held>) -> Cleanup {
-    let mut done = cleanup(options, ledger);
+/// [`cleanup_until`], and the file of the ledger marked when nothing is left.
+fn finish(
+    options: &Options,
+    ledger: &LedgerFile,
+    held: Option<Held>,
+    stop: Option<&Arc<AtomicBool>>,
+) -> Cleanup {
+    let mut done = cleanup_until(options, ledger, stop);
     if done.exit == Exit::Done
         && let Some(held) = held
         && let Err(why) = held.mark_clean()
@@ -1344,7 +1406,9 @@ fn finish(options: &Options, ledger: &LedgerFile, held: Option<Held>) -> Cleanup
 /// there, if the server still answers; else the first channel that answers in
 /// the standard forms, those of the same port and TTLV first; else the first
 /// in JSON or XML that answers in others. What was said where none did goes
-/// to `tried`.
+/// to `tried`. Until then nothing was changed, and the search ends when the run is
+/// told to stop. A channel where a request had no answer in time is not asked in
+/// other forms: they are many, and each would wait as long.
 fn reach(
     options: &Options,
     run: &str,
@@ -1374,6 +1438,10 @@ fn reach(
         .map(|channel| (*channel, versions.clone(), Choice::standard()));
     let mut opened = Vec::new();
     for (channel, versions, choice) in recorded.into_iter().chain(standard) {
+        if measure.session.interrupted() {
+            return None;
+        }
+        let timeouts = measure.session.timeouts;
         if let Err(why) = measure.session.opens(channel) {
             tried.push(format!("{}: {why}", channel.label()));
             continue;
@@ -1388,7 +1456,8 @@ fn reach(
             return Some(place);
         }
         tried.push(format!("{}: no version answered", channel.label()));
-        if channel.is_text() && !opened.contains(&channel) {
+        let waited = measure.session.timeouts > timeouts;
+        if channel.is_text() && !waited && !opened.contains(&channel) {
             opened.push(channel);
         }
     }

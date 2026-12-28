@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use kmipkit::logging::privileged;
+
 use crate::files;
 use crate::ledger::Held;
 use crate::options::{self, Cli, Command};
@@ -41,14 +43,20 @@ macro_rules! complain {
 
 /// Runs the command with `arguments` (without the name of the program) and
 /// the variables `KMIPKIT_PROBE_*` of the process, and returns the exit code
-/// of the process: that of [`Exit`].
+/// of the process: that of [`Exit`]. In a program with more rights than who
+/// started it (setuid) the variables are not read: that person would choose where
+/// it writes its files.
 ///
 /// When `stop` becomes true the measuring ends, the cleanup runs and the
 /// report is written. The cleanup itself does not end: with `--cleanup`, the
-/// run under way is finished and the next ones are left for another time.
+/// run under way is finished, if its server has answered, and the next ones are
+/// left for another time.
 pub fn run(arguments: impl IntoIterator<Item = String>, stop: &Arc<AtomicBool>) -> i32 {
-    let command = options::check_variables(std::env::vars_os())
-        .and_then(|()| options::parse(arguments, |name| std::env::var(name).ok()));
+    let command = match privileged() {
+        true => options::parse(arguments, |_| None),
+        false => options::check_variables(std::env::vars_os())
+            .and_then(|()| options::parse(arguments, |name| std::env::var(name).ok())),
+    };
     let command = match command {
         Ok(command) => command,
         Err(error) => {
@@ -198,7 +206,7 @@ fn new_transcript(path: &Path) -> Result<File, String> {
 /// Cleans up the run `--run` names, or every run with a ledger in `--out`
 /// that does not say it left nothing. What fails with one does not keep the
 /// others from their cleanup.
-fn cleanup(cli: Cli, stop: &AtomicBool) -> Result<Exit, String> {
+fn cleanup(cli: Cli, stop: &Arc<AtomicBool>) -> Result<Exit, String> {
     let mut exit = Exit::Done;
     let mut ledgers = Vec::new();
     if let Some(run) = &cli.run {
@@ -264,7 +272,7 @@ fn cleanup(cli: Cli, stop: &AtomicBool) -> Result<Exit, String> {
                 |path| path.display().to_string()
             )
         );
-        let cleanup = crate::finish(&cli.options, &ledger, held);
+        let cleanup = crate::finish(&cli.options, &ledger, held, Some(stop));
         for checked in &cleanup.objects {
             say!(
                 "  object {} ({}): {}",
