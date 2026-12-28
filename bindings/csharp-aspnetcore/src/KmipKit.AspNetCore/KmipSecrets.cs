@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using KmipKit.Spec;
 using Microsoft.Extensions.Configuration;
 
@@ -64,7 +65,7 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
                 foreach ((string key, string? reference) in wanted)
                 {
                     at = $"Secrets:{key}: {reference}";
-                    if (Read(client, key, reference!) is { } value)
+                    if (Read(client, key, reference!, options.ExchangeTimeout ?? TimeSpan.FromSeconds(120)) is { } value)
                     {
                         fresh[key] = value;
                     }
@@ -104,7 +105,15 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
     /// <summary>An identifier as the KMS wrote it, if it is of a kind that says an object; null otherwise.</summary>
     internal static Id? OfObject(Id id) => id.Kind is IdKind.Text or IdKind.Reference ? id : null;
 
-    private string? Read(Client client, string key, string reference)
+    /// <summary>An identifier for a message: what a server wrote stays in one line, and a short one (docs/diagnostics.md).</summary>
+    private static string Shown(Id id)
+    {
+        string text = id.ToString();
+        return Regex.Replace(text.Length > 128 ? text[..128] + "..." : text, @"[\p{Cc}\u2028\u2029]",
+            each => $"\\u{{{(int)each.Value[0]:x}}}");
+    }
+
+    private string? Read(Client client, string key, string reference, TimeSpan limit)
     {
         InvalidOperationException Refused(string why) => Wrong(key, $"{reference}: {why}");
 
@@ -124,7 +133,7 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
             LocateResponse located = client.Locate().WithName(name).Send();
             IReadOnlyList<Id> given = located.UniqueIdentifiers ?? [];
             candidates.AddRange(given
-                .Select(id => OfObject(id) ?? throw Refused($"the KMS answered with {id}, which is not the identifier of an object"))
+                .Select(id => OfObject(id) ?? throw Refused($"the KMS answered with {Shown(id)}, which is not the identifier of an object"))
                 .Distinct());
             // A server may give the first ones alone, and say how many there are.
             if (given.Count > 0 && located.LocatedItems > given.Count)
@@ -133,8 +142,15 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
             }
         }
         var found = new List<(Id Id, uint? State)>();
+        // Each is a request more, and the server says how many there are.
+        long start = Stopwatch.GetTimestamp();
         foreach (Id id in candidates)
         {
+            if (limit >= TimeSpan.Zero && Stopwatch.GetElapsedTime(start) > limit)
+            {
+                throw new KmipException(ErrorKind.Timeout, $"the KMS gave {candidates.Count} objects for that name, "
+                    + "and to look at them took longer than KmipKit:ExchangeTimeout");
+            }
             GetAttributesResponse answer;
             try
             {
@@ -150,7 +166,7 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
             // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
             if (answer.UnreadAttributes.Any(each => each.Tag is Tag.State or Tag.Name))
             {
-                throw Refused($"the KMS does not write the State or the Name of {id} as KMIP says");
+                throw Refused($"the KMS does not write the State or the Name of {Shown(id)} as KMIP says");
             }
             Attributes attributes = answer.Attributes!;
             uint? state = attributes.First(Tag.State)?.EnumerationValue;
@@ -160,19 +176,19 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
             {
                 found.Add((id, state));
             }
+            if (found.Count > 1)
+            {
+                throw Refused($"at least 2 objects of the KMS have that name: {string.Join(", ", found.Select(each => Shown(each.Id)))}");
+            }
         }
         if (found.Count == 0)
         {
             return optional ? null : throw Refused("the KMS has no such object, or shows none to this client");
         }
-        if (found.Count > 1)
-        {
-            throw Refused($"{found.Count} objects of the KMS have that name: {string.Join(", ", found.Select(each => each.Id))}");
-        }
         (Id one, uint? its) = found[0];
         if (its is State.Deactivated or State.Compromised)
         {
-            throw Refused($"{one} is {Kmip.ValueName(Tag.State, its.Value)}: it is not to be used any more");
+            throw Refused($"{Shown(one)} is {Kmip.ValueName(Tag.State, its.Value)}: it is not to be used any more");
         }
 
         Item value = client.Get(one).Send().Object!;
@@ -193,11 +209,11 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
                 }
                 break;
             default:
-                throw Refused($"{one} is a {Kmip.TagName(value.Tag)}: a setting takes a Secret Data, an Opaque Object or an X.509 certificate");
+                throw Refused($"{Shown(one)} is a {Kmip.TagName(value.Tag)}: a setting takes a Secret Data, an Opaque Object or an X.509 certificate");
         }
         if (bytes.Length == 0)
         {
-            throw Refused($"{one} is empty");
+            throw Refused($"{Shown(one)} is empty");
         }
         try
         {
@@ -206,7 +222,7 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         catch (DecoderFallbackException)
         {
             // Not the cause: its message has the bytes.
-            throw Refused($"{one} is not text in UTF-8");
+            throw Refused($"{Shown(one)} is not text in UTF-8");
         }
         finally
         {
