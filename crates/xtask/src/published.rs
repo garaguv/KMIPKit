@@ -24,6 +24,20 @@ const GO: &str = "github.com/garaguv/KMIPKit/bindings";
 /// How long between one question to a registry and the next.
 const AGAIN: Duration = Duration::from_secs(60);
 
+/// What the copy of a program has: the programs, and what they read of the
+/// repository, which is none of it the library. That of Rust has all but [`NOT_IN_RUST`].
+const COPIED: [&str; 5] = [
+    "verifications",
+    "tests/common",
+    "crates/kmipkit-ffi/examples",
+    "bindings/cpp/examples",
+    "bindings/csharp/examples",
+];
+
+/// The crates of the repository that the program of Rust uses and that ask for
+/// the library too: they get the published one, as the program does.
+const WITH_THE_LIBRARY: [&str; 1] = ["kmipkit-oasis-player"];
+
 /// What the copy of the program of Rust does not have: the sources of the
 /// library. The rest of the repository is there because it is a crate of its
 /// workspace, and takes some files of the tools and the examples.
@@ -444,10 +458,13 @@ fn program(
     }
     fs::create_dir_all(directory).map_err(failed)?;
     let archive = directory.join("program.tar");
-    let mut paths = vec!["verifications"];
-    if wanted.language == Language::Rust {
-        paths = [&["."][..], &NOT_IN_RUST].concat();
-    }
+    // Those of `COPIED` that the tag has: the older ones have not all.
+    let there = [&["ls-tree", "--name-only", &wanted.tag, "--"], &COPIED[..]].concat();
+    let there = git(root, &there)?;
+    let paths = match wanted.language {
+        Language::Rust => [&["."][..], &NOT_IN_RUST].concat(),
+        _ => there.lines().collect(),
+    };
     build(
         Command::new("git")
             .current_dir(root)
@@ -488,6 +505,16 @@ fn program(
                     .arg(format!("kmipkit@={version}"))
                     .arg(format!("kmipkit-agility@={agility_version}")),
             )?;
+            let manifest = fs::read_to_string(project.join("Cargo.toml")).map_err(failed)?;
+            for package in WITH_THE_LIBRARY {
+                if manifest.contains(package) {
+                    build(
+                        cargo()
+                            .args(["add", "--package", package])
+                            .arg(format!("kmipkit@={version}")),
+                    )?;
+                }
+            }
             let target = directory.join("target");
             build(cargo().args(["build", "--target-dir"]).arg(&target))?;
             command(
@@ -727,6 +754,114 @@ mod tests {
                 let files = matches!(language, Language::C | Language::Cpp);
                 assert_eq!(registry(package(&name).name).is_none(), files, "{name}");
             }
+        }
+    }
+
+    /// The paths of a text that go up from its folder, seen from the root of the repository.
+    fn paths_up(file: &Path, text: &str) -> Vec<String> {
+        let folder: Vec<_> = file.parent().unwrap().iter().collect();
+        let mut paths = Vec::new();
+        let mut rest = text;
+        while let Some(start) = rest.find("../") {
+            rest = &rest[start..];
+            let end = rest.find(|c: char| !c.is_ascii_alphanumeric() && !"./_-".contains(c));
+            let (path, after) = rest.split_at(end.unwrap_or(rest.len()));
+            let up = path.split('/').take_while(|part| *part == "..").count();
+            if let Some(left) = folder.len().checked_sub(up) {
+                let above = folder[..left].iter().map(|part| part.to_str().unwrap());
+                let below = path.split('/').skip(up).filter(|part| !part.is_empty());
+                paths.push(above.chain(below).collect::<Vec<_>>().join("/"));
+            }
+            rest = after;
+        }
+        paths
+    }
+
+    #[test]
+    fn what_the_programs_read_is_copied() {
+        // The library: the published packages are put in its place.
+        const LIBRARY: [&str; 9] = [
+            "bindings/cpp-agility",
+            "bindings/csharp/src",
+            "bindings/csharp-agility/src",
+            "bindings/go",
+            "bindings/go-agility",
+            "bindings/node",
+            "bindings/node-agility",
+            "bindings/python",
+            "bindings/python-agility",
+        ];
+        let root = crate::repo_root();
+        let tracked = git(&root, &["ls-files"]).unwrap();
+        let files = tracked.lines().map(Path::new);
+        let mut outside = 0;
+        for file in files
+            .clone()
+            .filter(|file| file.starts_with("verifications"))
+        {
+            // The copy of Rust is of the whole repository, and a page is not read.
+            if file.starts_with("verifications/rust") || file.extension().is_some_and(|e| e == "md")
+            {
+                continue;
+            }
+            let Ok(text) = fs::read_to_string(root.join(file)) else {
+                continue; // not a text
+            };
+            for path in paths_up(file, &text) {
+                let of_the_library = LIBRARY.iter().any(|library| {
+                    path == *library
+                        || library.ends_with("/src") && Path::new(&path).starts_with(library)
+                });
+                let is_there =
+                    !path.is_empty() && files.clone().any(|file| file.starts_with(&path));
+                if !is_there || of_the_library {
+                    continue;
+                }
+                outside += usize::from(!path.starts_with("verifications"));
+                assert!(
+                    COPIED
+                        .iter()
+                        .any(|copied| Path::new(&path).starts_with(copied)),
+                    "{} reads {path}, which `verify --published` does not copy: add it to COPIED",
+                    file.display()
+                );
+            }
+        }
+        assert!(
+            outside > 4,
+            "the programs read more than {outside} files of the repository"
+        );
+    }
+
+    #[test]
+    fn what_the_program_of_rust_uses_gets_the_published_library() {
+        let crates = crate::repo_root().join("crates");
+        let by_path = |manifest: PathBuf| -> Vec<String> {
+            let text = fs::read_to_string(manifest).unwrap();
+            let paths = text.lines().filter_map(|line| line.split_once("path = \""));
+            let folders = paths.map(|(_, rest)| rest.split_once('"').unwrap().0);
+            folders
+                .map(|folder| folder.rsplit('/').next().unwrap().to_string())
+                .collect()
+        };
+        let library = ["kmipkit", "kmipkit-agility"];
+        let used = by_path(crates.join("../verifications/rust/Cargo.toml"));
+        assert!(
+            library.iter().all(|name| used.iter().any(|u| u == name)),
+            "{used:?}"
+        );
+        for name in used.iter().filter(|name| !library.contains(&name.as_str())) {
+            assert!(
+                WITH_THE_LIBRARY.contains(&name.as_str()),
+                "the program of Rust uses {name}, whose library `verify --published` leaves out: \
+                 add it to WITH_THE_LIBRARY"
+            );
+            // The command gives it that crate and no other.
+            assert_eq!(
+                by_path(crates.join(name).join("Cargo.toml")),
+                ["kmipkit"],
+                "{name}"
+            );
         }
     }
 
