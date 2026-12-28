@@ -701,6 +701,24 @@ async function setByTheClient(s: Session): Promise<void> {
   for (const attribute of CLIENT_ATTRIBUTES) {
     let sent =
       `Create (AES-256, the attribute ${attribute.printed}); Get Attributes (the ` + 'attribute)';
+    // [attributes/set-with-create]
+    // The server keeps the attribute that the Create gives, and Get Attributes gives it back with
+    // the same value.
+    // It makes 28 checks: Activation Date | Alternative Name | Application Specific Information |
+    // Comment | and more.
+    // KMIP: Create (6.1.8); Get Attributes (6.1.20 in 2.0 and 2.1, 6.1.26 in 3.0).
+    // It sends, in KMIP 2.1, for Activation Date (in the others change ActivationDate,
+    // AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData and more):
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //     </Attributes>
+    //   </RequestPayload>
     await s.check(
       AREA,
       attribute.row,
@@ -714,6 +732,22 @@ async function setByTheClient(s: Session): Promise<void> {
       sent =
         `Create (AES-256); Add Attribute (${attribute.printed}), or Modify Attribute ` +
         'if the object has it already; Get Attributes (the attribute)';
+      // [attributes/set-on-an-object]
+      // An object that exists takes the attribute, or another value of it if it has one, and Get
+      // Attributes gives it back.
+      // It makes 22 checks: Activation Date | Alternative Name | Application Specific Information |
+      // Comment | and more.
+      // KMIP: Add Attribute (6.1.2); Modify Attribute (6.1.33 in 2.0, 6.1.34 in 2.1, 6.1.40 in
+      // 3.0).
+      // It sends, in KMIP 2.1, for Activation Date (in the others change ActivationDate,
+      // AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData and more):
+      //   <Operation type="Enumeration" value="AddAttribute"/>
+      //   <RequestPayload>
+      //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      //     <NewAttribute>
+      //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
+      //     </NewAttribute>
+      //   </RequestPayload>
       await s.check(
         AREA,
         attribute.row,
@@ -727,6 +761,19 @@ async function setByTheClient(s: Session): Promise<void> {
     sent =
       `Create (AES-256, the attribute ${attribute.printed}); Create another without ` +
       'it; Locate (the attribute)';
+    // [operations/locate/by-attribute]
+    // Of two keys, Locate finds the one that has the attribute, and not the other.
+    // It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+    // Information | by Comment | and more.
+    // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
+    // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
+    // AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData and more):
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
+    //     </Attributes>
+    //   </RequestPayload>
     await s.check(Area.OPERATION, 'Locate', `by ${attribute.row}`, sent, locateBy, attribute);
   }
 }
@@ -1280,6 +1327,22 @@ async function setByTheServer(s: Session): Promise<void> {
     // The name of a standard tag is always known.
     const name = tagName(attribute.tag);
     const made = attribute.fixture;
+    // [attributes/set-by-the-server]
+    // The server sets the attribute by itself after that operation, with the value that KMIP says
+    // it has then.
+    // It makes 48 checks: Activation Date: set by the server: Activation Date after Create
+    // (AES-256); Activate | Always Sensitive: set by the server: Always Sensitive after Create
+    // (AES-256) | Certificate Attributes: set by the server: Certificate Subject CN after Register
+    // (Certificate, X.509, self-signed here) | Certificate Attributes: set by the server:
+    // Certificate Issuer CN after Register (Certificate, X.509, self-signed here) | and more.
+    // KMIP: Get Attributes (6.1.20 in 2.0 and 2.1, 6.1.26 in 3.0).
+    // It sends, in KMIP 2.1, for Activation Date: set by the server: Activation Date after Create
+    // (AES-256); Activate (in the others change AttributeReference):
+    //   <Operation type="Enumeration" value="GetAttributes"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="ActivationDate"/>
+    //   </RequestPayload>
     await s.check(
       AREA,
       attribute.row,
@@ -1517,6 +1580,20 @@ async function activationDateInThePast(s: Session): Promise<boolean> {
 }
 
 async function specialCases(s: Session): Promise<void> {
+  // [attributes/rotate-name]
+  // The server takes a Rotate Name written as a text, and gives it back.
+  // KMIP: Rotate Name (4.53 in 2.1, 4.59 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="256"/>
+  //       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Rotate Name',
@@ -1526,6 +1603,14 @@ async function specialCases(s: Session): Promise<void> {
     rotateNameAsText,
   );
 
+  // [attributes/archive-date]
+  // A key that was archived has the date of it.
+  // KMIP: Archive (6.1.4); Archive Date (4.5).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Archive"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Archive Date',
@@ -1534,6 +1619,15 @@ async function specialCases(s: Session): Promise<void> {
     archiveDate,
   );
 
+  // [attributes/short-unique-identifier/set-by-the-server-as-the-library]
+  // The key has a Short Unique Identifier, as bytes, which the library reads.
+  // KMIP: Short Unique Identifier (4.49 in 2.0, 4.56 in 2.1, 4.62 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="ShortUniqueIdentifier"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Short Unique Identifier',
@@ -1541,6 +1635,16 @@ async function specialCases(s: Session): Promise<void> {
     'Create (AES-256); Get Attributes (Short Unique Identifier)',
     shortIdentifierAsRead,
   );
+  // [attributes/short-unique-identifier/set-by-the-server-accepting-a-text]
+  // The key has a Short Unique Identifier, and it is not empty, though it comes as text where KMIP
+  // has bytes.
+  // KMIP: Short Unique Identifier (4.49 in 2.0, 4.56 in 2.1, 4.62 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="ShortUniqueIdentifier"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Short Unique Identifier',
@@ -1561,6 +1665,22 @@ async function specialCases(s: Session): Promise<void> {
     value: false,
     thenRead: Tag.NEVER_EXTRACTABLE,
   };
+  // [attributes/sensitive]
+  // Get refuses a key that was made Sensitive, when it is not asked for wrapped, and gives one that
+  // was not.
+  // KMIP: Sensitive (4.48 in 2.0, 4.55 in 2.1, 4.61 in 3.0); Get (6.1.19 in 2.0 and 2.1, 6.1.25 in
+  // 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="256"/>
+  //       <Sensitive type="Boolean" value="true"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Sensitive',
@@ -1570,6 +1690,15 @@ async function specialCases(s: Session): Promise<void> {
     protectedKeyBody,
     sensitive,
   );
+  // [attributes/always-sensitive]
+  // A key that was made Sensitive is Always Sensitive.
+  // KMIP: Always Sensitive (4.3).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="AlwaysSensitive"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Always Sensitive',
@@ -1578,6 +1707,21 @@ async function specialCases(s: Session): Promise<void> {
     protectedKeyBody,
     alwaysSensitive,
   );
+  // [attributes/extractable]
+  // Get refuses a key that was made not Extractable, and gives one that was not.
+  // KMIP: Extractable (4.23 in 2.0 and 2.1, 4.26 in 3.0); Get (6.1.19 in 2.0 and 2.1, 6.1.25 in
+  // 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="256"/>
+  //       <Extractable type="Boolean" value="false"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Extractable',
@@ -1587,6 +1731,15 @@ async function specialCases(s: Session): Promise<void> {
     protectedKeyBody,
     notExtractable,
   );
+  // [attributes/never-extractable]
+  // A key that was made not Extractable is Never Extractable.
+  // KMIP: Never Extractable (4.33 in 2.0 and 2.1, 4.37 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="NeverExtractable"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Never Extractable',
@@ -1596,6 +1749,15 @@ async function specialCases(s: Session): Promise<void> {
     neverExtractable,
   );
 
+  // [attributes/fresh]
+  // Fresh is false once a Get has given the key.
+  // KMIP: Fresh (4.24 in 2.0 and 2.1, 4.27 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="Fresh"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Fresh',
@@ -1603,6 +1765,24 @@ async function specialCases(s: Session): Promise<void> {
     'Create (AES-256); Get; Get Attributes (Fresh)',
     freshAfterGet,
   );
+  // [attributes/usage-limits]
+  // A key for two objects encrypts two and refuses the third, and its count goes down.
+  // KMIP: Usage Limits (4.52 in 2.0, 4.59 in 2.1, 4.69 in 3.0); Encrypt (6.1.17 in 2.0 and 2.1,
+  // 6.1.23 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="256"/>
+  //       <UsageLimits>
+  //         <UsageLimitsTotal type="LongInteger" value="2"/>
+  //         <UsageLimitsUnit type="Enumeration" value="Object"/>
+  //       </UsageLimits>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Usage Limits',
@@ -1611,6 +1791,20 @@ async function specialCases(s: Session): Promise<void> {
       'IV/Counter/Nonce: 12 bytes) three times; Get Attributes (Usage Limits)',
     usageLimitsCount,
   );
+  // [attributes/activation-date]
+  // A key made with an Activation Date that is past is Active at once.
+  // KMIP: Activation Date (4.1); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="256"/>
+  //       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Activation Date',
@@ -1711,6 +1905,18 @@ async function digests(s: Session): Promise<void> {
     ['EC P-256, the private key', EC, true],
     ['EC P-256, the public key', EC, false],
   ] as const) {
+    // [attributes/digest-of-the-key-material]
+    // The Digest that the server says of a key is the hash of its Key Material in the format that
+    // the Digest names.
+    // It makes 5 checks: AES-256 | RSA-2048, the private key | RSA-2048, the public key | EC P-256,
+    // the private key | and more.
+    // KMIP: Digest (4.21 in 2.0 and 2.1, 4.24 in 3.0).
+    // It sends, in KMIP 2.1, for AES-256:
+    //   <Operation type="Enumeration" value="GetAttributes"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="Digest"/>
+    //   </RequestPayload>
     await s.check(
       AREA,
       'Digest: of the Key Material',

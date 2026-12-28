@@ -504,6 +504,9 @@ pub struct Record {
     pub outcome: Outcome,
     /// Facts worth showing next to the outcome.
     pub notes: Vec<String>,
+    /// What `recorded.rs` compares with what the comment of the check says.
+    #[cfg(test)]
+    pub seen: crate::recorded::Seen,
 }
 
 fn reason_name(reason: Option<protocol::Enumerated<ResultReason>>) -> String {
@@ -809,6 +812,7 @@ impl Session {
     /// and only failing both is failing. Then the record is the flexible
     /// way's, the furthest the check got (the server could read what it was
     /// sent), and the standard way's failure is a note if it was another.
+    #[track_caller]
     pub fn check(
         &mut self,
         area: Area,
@@ -823,6 +827,7 @@ impl Session {
     /// A check that cannot be done without some `needs`, each an option of
     /// the run (`--to-host`) or an operation of the server (`Re-key`). If one
     /// is not there it is not run, and the record says which.
+    #[track_caller]
     pub fn check_if(
         &mut self,
         area: Area,
@@ -842,10 +847,14 @@ impl Session {
         }
         self.notes.clear();
         let left = self.left_behind.len();
+        #[cfg(test)]
+        let begun = crate::recorded::begin();
         let mut outcome = match body(self) {
             Ok(()) => Outcome::Pass,
             Err(Fail(outcome)) => outcome,
         };
+        #[cfg(test)]
+        let seen = crate::recorded::end(&begun, std::panic::Location::caller());
         self.reach_as_the_run();
         // What the standard does not have in this version, no option adds; nor
         // what the server lacks.
@@ -882,12 +891,15 @@ impl Session {
             config: self.config,
             outcome,
             notes: std::mem::take(&mut self.notes),
+            #[cfg(test)]
+            seen,
         });
         self.clean_up();
     }
 
     /// A check that is tried one way only: no option of the library changes what
     /// it measures, and a second time could find another thing.
+    #[track_caller]
     pub fn check_once(
         &mut self,
         area: Area,
@@ -910,6 +922,7 @@ impl Session {
     }
 
     /// Records that a check was not run, and why.
+    #[track_caller]
     pub fn not_run(
         &mut self,
         area: Area,
@@ -932,6 +945,8 @@ impl Session {
             config: self.config,
             outcome,
             notes: Vec::new(),
+            #[cfg(test)]
+            seen: crate::recorded::Seen::nothing(),
         });
     }
 

@@ -1004,12 +1004,12 @@ def load_vendor(path: str | os.PathLike[str]) -> str:
     (`Vendor`, `Naming.vendors`, `vendor_tag`).
 
     The same table loaded again is the one loaded first. The file is refused
-    with `InvalidArgument`, whose message says the line and the key, if it is
-    not in the format, if it uses a number or a name KMIP does not leave to
-    vendors, if it says something else than the table the library has of that
-    product, or once the program has loaded 256. Its `attributes` are checked
-    and not kept: a vendor attribute is asked for with its two texts. Safe
-    from any thread. From 1.5.0 on."""
+    with `InvalidArgument`, whose message says all that is wrong, each with
+    its line and key, if it is not in the format, if it uses a number or a
+    name KMIP does not leave to vendors, if it says something else than the
+    table the library has of that product, or once the program has loaded 256.
+    Its `attributes` are checked and not kept: a vendor attribute is asked for
+    with its two texts. Safe from any thread. From 1.5.0 on."""
     if not isinstance(path, (str, os.PathLike)):
         raise TypeError(f"path is a str or a path, not {type(path).__name__}")
     return _loaded_vendor("kmip_vendor_load_file", _text(os.fspath(path)))
@@ -1052,8 +1052,10 @@ class VendorEntry:
         enumeration: The name of the enumeration in the specification; None
             for a tag.
         tags: The standard tags whose values are of that enumeration; empty
-            for a tag.
-        since: The first version of the product known to have it.
+            for a tag, and for an enumeration of the vendor's own, which has
+            the name of its tag.
+        since: The first version of the product known to have it; "0.0.0" if
+            its file says none.
         introduced: Whether the product introduced it in `since`; if not,
             that is the oldest version checked.
         until: The last version that has it, or None while it is still there.
@@ -1131,8 +1133,8 @@ def vendor_tag(product: str, name: str) -> int:
 
 
 def vendor_value(product: str, tag: int, name: str) -> int:
-    """The number of a value a vendor adds to the enumeration of the standard
-    tag `tag`; 0 if it is not known."""
+    """The number of a value a vendor adds to the enumeration of the tag `tag`,
+    of KMIP or of the vendor; 0 if it is not known."""
     value: int = _lib().kmip_vendor_value(_text(product), _tag(tag), _text(name))
     return value
 

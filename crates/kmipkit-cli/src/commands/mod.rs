@@ -12,6 +12,7 @@ mod run;
 mod send;
 mod server;
 mod transfer;
+mod vendor;
 
 use std::io::Write;
 
@@ -34,6 +35,7 @@ const GROUPS: &[&[Command]] = &[
     transfer::COMMANDS,
     policy::COMMANDS,
     run::COMMANDS,
+    vendor::COMMANDS,
     send::COMMANDS,
 ];
 

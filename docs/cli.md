@@ -104,7 +104,7 @@ configuration file. The first that says it wins.
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |
 | `--vendor NAME` | `KMIP_VENDOR` | `vendor` | The [vendor](vendors.md) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on. |
-| `--vendor-file FILE` | `KMIP_VENDOR_FILE` | `vendor-file` | The [file](../vendors/README.md) of a vendor the library does not know. From 1.6.0 on. |
+| `--vendor-file FILE` | `KMIP_VENDOR_FILE` | `vendor-file` | The [file](../vendors/README.md) of a vendor the library does not know; [`kmipkit vendor check`](cli/vendor.md) says what is wrong in it. From 1.6.0 on. |
 | `--transport NAME` | `KMIP_TRANSPORT` | `transport` | `ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`. |
 | `--https-path PATH` | `KMIP_HTTPS_PATH` | `https-path` | The path of the requests over HTTPS. Default `/kmip`. |
 | `--timeout SECONDS` | `KMIP_TIMEOUT` | `timeout` | The longest that connecting, a read or a write may take. Default 30, [that of the library](configuration.md#timeouts). |
@@ -190,6 +190,7 @@ Every command takes the options of the connection, `--policy`, `--trace`, `--jso
 | Move everything to another server | `transfer` | [Moving](cli/transfer.md) |
 | Know what there is, and what the policies say of it | `inventory`, `policy validate`, `check`, `inventory`, `rotate` | [Policies](cli/policy.md) |
 | Run a program with secrets of the KMS | `run` | [Running](cli/run.md) |
+| Check the file of a vendor | `vendor check` | [The names of a vendor](cli/vendor.md) |
 | Send any other operation of KMIP, or read a message | `send`, `message show`, `message convert` | [Any operation](cli/send.md) |
 
 What the library does, row by row, and with which command: [the whole table](cli/coverage.md).
@@ -266,7 +267,7 @@ The shape of each is in the page of its command. These are of all:
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
 | 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
-| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0. |
+| 3 | It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0. |
 
 ## In scripts and CI
 

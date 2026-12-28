@@ -9,6 +9,9 @@ on:
     # main, and the branches releases are made from (docs/branching.md).
     branches: [main, 'release/**', 'hotfix/**']
   pull_request:
+    # A pull request with the file of a vendor and nothing else is not merged as
+    # it is: it has a workflow of its own (vendors.yml; docs/vendors.md).
+    paths-ignore: ['vendors/*/vendor.yaml']
   # By hand: on main, builds and publishes again.
   workflow_dispatch:
 

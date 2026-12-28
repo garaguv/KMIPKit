@@ -529,7 +529,7 @@ static void common_vendor_of_the_program(void)
     CHECK(kmip_vendor_product_at(kmip_vendor_product_count() - 1) == product);
     rows("vendor_of_the_program", vendor_of_the_program);
 
-    static char text[8192];
+    static char text[65537];
     FILE *file = fopen(path, "r");
     CHECK(file != NULL);
     text[fread(text, 1, sizeof text - 1, file)] = '\0';
@@ -537,10 +537,17 @@ static void common_vendor_of_the_program(void)
     const char *again = NULL;
     OK(kmip_vendor_load_text(text, &again, &error));
     CHECK(again == product);
-    memcpy(strstr(text, "Rack Position"), "Rack Placemat", 13);
+    memcpy(strstr(text, "name: Rack Position"), "name: Rack Placemat", 19);
     kmip_error *error = NULL;
     CHECK(kmip_vendor_load_text(text, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(strstr(kmip_error_message(error), "something else") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    memcpy(strstr(text, "\"54A001\""), "\"420001\"", 8);
+    memcpy(strstr(text, "\"8000A002\""), "\"00000002\"", 10);
+    CHECK(kmip_vendor_load_text(text, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "420001") != NULL);
+    CHECK(strstr(kmip_error_message(error), "00000002") != NULL);
     kmip_error_free(error);
 }
 

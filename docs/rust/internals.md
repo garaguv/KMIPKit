@@ -50,7 +50,7 @@ a tag value outside generated code
 | Generated | From | By |
 |---|---|---|
 | `src/spec/generated/` | The tables of the specification in `spec/` | `cargo xtask codegen` ([codegen](../codegen.md)) |
-| `src/vendors/generated/` | The tables of each vendor in `vendors/` | `cargo xtask codegen` ([vendors](../vendors.md#the-tables)) |
+| `src/vendors/generated/` | The tables of each vendor in `vendors/` | `cargo xtask codegen` ([vendors](../vendors.md#for-the-maintainer)) |
 | `src/profiles/generated.rs` | The tables of each server profile in `profiles/` | `cargo xtask codegen` ([profiles](../profiles.md#adding-a-profile)) |
 | `tests/doc_examples.rs` | The Rust blocks of the documentation | `cargo xtask doc-examples` ([below](#how-the-documentation-is-checked)) |
 

@@ -1,0 +1,10 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - 54A001
+    - [54A001, A, Integer]
+    - { value: { hex: "54A001" }, name: A, type: Integer }
+#! 5:7 tags[0]: a row is a mapping of keys: `- { value: ..., name: ... }`
+#! 6:7 tags[1]: a row is a mapping of keys: `- { value: ..., name: ... }`
+#! 7:16 tags[2].value: a text was expected

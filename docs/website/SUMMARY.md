@@ -985,6 +985,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [The objects of a server moved to another](../cli/transfer.md)
   - [The keys of the server and the policies](../cli/policy.md)
   - [A program with secrets of the server](../cli/run.md)
+  - [The names of a vendor](../cli/vendor.md)
   - [Any operation of KMIP, and the messages themselves](../cli/send.md)
   - [What the library does, and with which command](../cli/coverage.md)
   - [Its README](../../crates/kmipkit-cli/README.md)
@@ -1031,6 +1032,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 # Tested KMS servers
 
 - [The servers, at a glance](../interop/README.md)
+- [What has passed against a real server](../verification-table.md)
 - [Cosmian KMS 5.31.0](../interop/cosmian-kms-5.31.0.md)
 - [Utimaco ESKM 8.54.9](../interop/utimaco-eskm-8.54.9.md)
 - [PQCToday KMIP server 0.17.0](../interop/pqctoday-kmip-0.17.0.md)

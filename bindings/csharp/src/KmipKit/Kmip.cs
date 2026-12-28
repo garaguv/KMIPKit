@@ -172,9 +172,9 @@ public static class Kmip
     /// any thread. From 1.5.0 on.
     /// </summary>
     /// <exception cref="KmipException">
-    /// Of kind <see cref="ErrorKind.InvalidArgument"/>, whose message says the line and the key: the file is not in the
-    /// format, uses a number or a name KMIP does not leave to vendors, says something else than the table the library
-    /// has of that product, or the program has loaded 256.
+    /// Of kind <see cref="ErrorKind.InvalidArgument"/>, whose message says all that is wrong, each with its line and
+    /// key: the file is not in the format, uses a number or a name KMIP does not leave to vendors, says something else
+    /// than the table the library has of that product, or the program has loaded 256.
     /// </exception>
     public static string LoadVendor(string path)
     {
@@ -246,7 +246,10 @@ public static class Kmip
         return Native.kmip_vendor_tag(arena.WriteText(product, nameof(product)), arena.WriteText(name, nameof(name)));
     }
 
-    /// <summary>Numeric enumeration value added by a vendor to <paramref name="tag"/>, or 0 if unknown.</summary>
+    /// <summary>
+    /// Numeric enumeration value added by a vendor to <paramref name="tag"/>, a tag of KMIP or of the vendor, or 0 if
+    /// unknown.
+    /// </summary>
     public static uint VendorValue(string product, uint tag, string name)
     {
         ArgumentNullException.ThrowIfNull(product);

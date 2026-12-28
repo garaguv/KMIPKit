@@ -192,7 +192,9 @@ that is not in these pages, is an error.
 | The settings of server compatibility, for a connection, a batch or one call | `--profile`. To come: `--setting` |
 | The profiles of the servers known, one from a file or a text, and finding which fits | `--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check` |
 | The tags, values, bits of masks and vendor attributes of a product, by name | `--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show` |
-| A vendor the library does not know, from its file | `--vendor-file`. To come: `kmipkit vendor check` |
+| A vendor the library does not know, from its file | `--vendor-file` |
+| All that is wrong in the file of a vendor, in one error | `kmipkit vendor check` |
+| The values of an enumeration of a vendor's own, by name | `kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file` |
 | An item as text for a person, with what is of a vendor by its name | `kmipkit message show`, `--trace` |
 | The list of them | To come: `kmipkit vendor list` |
 | Measuring what a server needs (probe) | `kmipkit-probe`, a [program of its own](../probe.md). To come: `kmipkit probe` |

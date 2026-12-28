@@ -47,12 +47,20 @@ func ipv6Address() string {
 }
 
 func checksConnection(s *session) {
+	// [connection/tls-1-2]
+	// The server answers a Query to a client that offers TLS 1.2 and nothing newer.
+	// No message here: what is tried is the handshake; the request is a Query of the Server
+	// Information.
 	s.check(areaConnection, "TLS 1.2", "nothing newer offered",
 		"Query (Server Information), offering TLS 1.2 at most",
 		func(s *session) bool {
 			s.reachAs(reach{maximumTLS: kmipkit.TLS12})
 			return connectionQuery(s)
 		})
+	// [connection/tls-1-3]
+	// The server answers a Query to a client that accepts TLS 1.3 and nothing older.
+	// No message here: what is tried is the handshake; the request is a Query of the Server
+	// Information.
 	s.check(areaConnection, "TLS 1.3", "nothing older accepted",
 		"Query (Server Information), accepting TLS 1.3 only",
 		func(s *session) bool {
@@ -61,6 +69,11 @@ func checksConnection(s *session) {
 		})
 	// The groups of OpenSSL before 3.5 have no hybrid post-quantum one.
 	if localOpenSSLVersion() >= 0x30500000 {
+		// [connection/tls-1-3-with-x25519mlkem768]
+		// The server agrees on X25519MLKEM768, a key exchange with a post-quantum part, when the
+		// client offers TLS 1.3 and no other group.
+		// No message here: what is tried is the handshake; the request is a Query of the Server
+		// Information.
 		s.check(areaConnection, "TLS 1.3 with X25519MLKEM768", "the hybrid post-quantum group alone",
 			"Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only",
 			func(s *session) bool {
@@ -87,6 +100,11 @@ func checksConnection(s *session) {
 			"needs --ipv6-host")
 		return
 	}
+	// [connection/ipv6]
+	// The server answers at the IPv6 address of --ipv6-host. Without that option the check is not
+	// run.
+	// No message here: what is tried is the network; the request is a Query of the Server
+	// Information.
 	s.check(areaConnection, "IPv6", "an IPv6 address of the server",
 		"Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host has)",
 		func(s *session) bool {
