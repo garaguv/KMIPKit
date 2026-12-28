@@ -192,6 +192,10 @@ makes `Listener.Bind` fail with `ErrorKind.Configuration`. **Only servers whose
 certificates chain to that CA are accepted** (unless `WithInsecureAcceptAnyone()`
 is enabled for tests).
 
+Every connection makes a whole handshake: the listener keeps no TLS session
+and gives no ticket for one, so the certificate, its dates and its authority
+are looked at each time.
+
 Every option on `ListenerOptions` is listed in
 [settings](settings.md#a-listener). `connection.Peer` returns the peer's
 `host:port`, `connection.PeerCertificate()` returns the peer's DER certificate

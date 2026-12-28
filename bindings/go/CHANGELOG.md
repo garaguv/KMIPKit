@@ -23,6 +23,12 @@ its shared library: the notes of each release say which release of
 - `kmipkit-library` fetches the C library 1.5.1, whose archives for macOS and Windows have
   OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

@@ -278,6 +278,10 @@ what arrives is key material, to be trusted only from a server the program
 trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are
 left out of the `repr` of `ListenerOptions`.
 
+Every connection makes a whole handshake: the listener keeps no TLS session
+and gives no ticket for one, so the certificate, its dates and its authority
+are looked at each time.
+
 ### How the answers are written
 
 Over JSON or XML, a listener writes its answers in the forms of the

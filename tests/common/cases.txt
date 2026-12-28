@@ -315,6 +315,12 @@ server test
 do Connects to a listener over HTTPS, sends the 28 bytes of a header of version 2 of the PROXY protocol, makes the TLS handshake and posts a request. Then sends four bytes of that header and closes; and sends it a byte each 50 milliseconds, to a listener whose handshake may take 300.
 then The program reads 16 bytes, and then as many as those say, before the handshake; the request is answered. The second is a lost connection, and the third a time that is over.
 
+case listener_whose_client_comes_back
+row A client that comes back to a listener with its TLS session
+server test
+do Posts a request to a listener over HTTPS, reads its answer, and connects again with the TLS session it was given, to post another: with a ticket of TLS 1.3, with one of TLS 1.2, and with an id of TLS 1.2.
+then Both connections make a whole handshake and are answered, and the program has the certificate of the client in each.
+
 # Pools.
 
 case pool_of_size_zero

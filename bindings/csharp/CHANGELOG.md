@@ -23,6 +23,12 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - A list of key exchange groups with one that the OpenSSL in use does not have is
   refused with the name of that group, and not with the whole list.
 
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

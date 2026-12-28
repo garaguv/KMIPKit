@@ -72,6 +72,7 @@ the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key c
 
 ```bash
 cargo add --package kmipkit-verify kmipkit@=$V kmipkit-agility@=$V
+cargo add --package kmipkit-oasis-player kmipkit@=$V
 cargo run -p kmipkit-verify -- OPTIONS
 ```
 

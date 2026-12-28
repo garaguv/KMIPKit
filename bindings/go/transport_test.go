@@ -1,6 +1,7 @@
 package kmipkit_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -446,6 +447,37 @@ func TestCommonListenerBehindABalancer(t *testing.T) {
 		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("once closed: ", err))
 		answers := <-posting
 		expect(t, answers == "posts "+each.answers, answers)
+		listener.Close()
+	}
+}
+
+// A client that comes back with the TLS session of its first connection.
+func TestCommonListenerWhoseClientComesBack(t *testing.T) {
+	s := needServer(t)
+	options := listening(s, 0)
+	options.HTTPS = true
+	for _, session := range []string{"ticket-1.3", "ticket-1.2", "id-1.2"} {
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		coming := make(chan string, 1)
+		go func() { coming <- s.ask(t, fmt.Sprint("posts ", listener.Port(), " ", session)) }()
+		var certificates [2][]byte
+		for i := range certificates {
+			connection, err := listener.Accept()
+			if err != nil {
+				t.Fatal(session, ": ", err)
+			}
+			certificates[i] = connection.PeerCertificate()
+			how, err := connection.Serve(&kmipkit.Handler{})
+			expect(t, err == nil && how == kmipkit.ServeEndClosed, fmt.Sprint(how, err))
+			connection.Close()
+		}
+		expect(t, len(certificates[0]) > 0 && bytes.Equal(certificates[0], certificates[1]),
+			session+": another certificate")
+		answers := <-coming
+		expect(t, answers == "posts 200:application/octet-stream 200:application/octet-stream", answers)
 		listener.Close()
 	}
 }
