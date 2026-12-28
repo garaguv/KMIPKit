@@ -2177,23 +2177,34 @@ mod tests {
             });
             Ssl::new(&context.build()).unwrap()
         };
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-        let accepted = listener.accept().unwrap().0;
-        let server = context(SslMethod::tls_server());
-        let serving = std::thread::spawn(move || server.accept(accepted).unwrap());
-        let client = context(SslMethod::tls_client());
-        let mut client = client.connect(Socket::new(tcp)).unwrap();
-        let server = serving.join().unwrap();
+        let connected = || {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+            let accepted = listener.accept().unwrap().0;
+            let server = context(SslMethod::tls_server());
+            let serving = std::thread::spawn(move || server.accept(accepted).unwrap());
+            let client = context(SslMethod::tls_client());
+            let client = client.connect(Socket::new(tcp)).unwrap();
+            (client, serving.join().unwrap())
+        };
 
+        let (mut client, server) = connected();
         assert!(still_open(&mut client, Encoding::Ttlv));
-        let none = Duration::ZERO;
-        assert!(!still_open_within(&mut client, Encoding::Ttlv, none));
-        // It is not left on the connection.
+        // The time of a look is not left on the connection.
         assert!(client.get_ref().deadline.is_none());
         assert!(still_open(&mut client, Encoding::Ttlv));
         drop(server);
         assert!(!still_open(&mut client, Encoding::Ttlv));
+
+        // One that runs out of time ends the connection for OpenSSL 4, and whoever
+        // looks does not use it any more.
+        let (mut client, _server) = connected();
+        assert!(!still_open_within(
+            &mut client,
+            Encoding::Ttlv,
+            Duration::ZERO
+        ));
+        assert!(client.get_ref().deadline.is_none());
     }
 
     /// The group is read from field [19] of the session, wherever it is,
