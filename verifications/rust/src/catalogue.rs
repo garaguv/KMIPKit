@@ -1401,6 +1401,9 @@ pub const TABLES: &[Table] = &[
             "send, an operation written in a file",
             "attribute add, get and delete",
             "key list of identifiers, and retire",
+            "key import and export, in PEM",
+            "certificate import and show",
+            "object backup and restore",
         ],
     },
     Table {

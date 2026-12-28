@@ -15,9 +15,12 @@ mod fake;
 mod servers;
 
 mod attribute;
+mod certificate;
 mod framework;
 mod key;
+mod objects;
 mod send;
+mod stored;
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -432,16 +435,13 @@ fn the_life_of_a_key() {
         code => assert!(code == 1 && pair.err.contains("error"), "{}", pair.err),
     }
 
-    // Nor is a symmetric key made of any other algorithm of key pairs.
+    // The raw bytes of a file are not a key of an algorithm of pairs.
     for algorithm in [
         "Ed25519",
         "ML-DSA-65",
         "Hash-SLH-DSA-SHA2-128s-with-SHA256",
         "X25519MLKEM768",
     ] {
-        let pair = lab.run(&["key", "create", "--algorithm", algorithm]);
-        assert_eq!(pair.code, 2, "{algorithm}: {}", pair.err);
-        assert!(pair.err.contains("it is of key pairs"), "{}", pair.err);
         let stored = lab.run(&[
             "key",
             "import",

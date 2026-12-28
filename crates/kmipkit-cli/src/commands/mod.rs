@@ -7,11 +7,13 @@ mod attribute;
 mod certificate;
 mod envelope;
 mod key;
+mod material;
 mod objects;
 mod policy;
 mod run;
 mod send;
 mod server;
+mod stored;
 mod transfer;
 mod vendor;
 
@@ -30,6 +32,7 @@ use crate::{Failure, items, plain};
 const GROUPS: &[&[Command]] = &[
     server::COMMANDS,
     objects::COMMANDS,
+    stored::COMMANDS,
     key::COMMANDS,
     attribute::COMMANDS,
     certificate::COMMANDS,

@@ -16,16 +16,16 @@ that is not in these pages, is an error.
 
 | What | With |
 |---|---|
-| *Create* | `kmipkit key create`. To come: `kmipkit secret create` |
+| *Create* | `kmipkit key create`, `kmipkit secret create` |
 | *Create Key Pair* | `kmipkit key create` |
-| *Register* | `kmipkit key import`. To come: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import` |
+| *Register* | `kmipkit key import`, `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import` |
 | *Re-key* | `kmipkit key rotate` |
-| *Derive Key* | `kmipkit send`. To come: `kmipkit key derive` |
-| *Certify* | `kmipkit certificate renew`. To come: `kmipkit certificate issue` |
+| *Derive Key* | `kmipkit key derive` |
+| *Certify* | `kmipkit certificate issue`, `kmipkit certificate renew` |
 | *Re-certify* | `kmipkit certificate renew` |
 | *Locate* | `kmipkit key list` |
 | *Check* | `kmipkit key check` |
-| *Get* | `kmipkit key export`. To come: `kmipkit certificate show` |
+| *Get* | `kmipkit key export`, `kmipkit certificate show` |
 | *Get Attributes* | `kmipkit attribute get`, `kmipkit key show` |
 | *Get Attribute List* | `kmipkit attribute list` |
 | *Add Attribute* | `kmipkit attribute add` |
@@ -38,7 +38,7 @@ that is not in these pages, is an error.
 | *Destroy* | `kmipkit key destroy` |
 | *Archive* | `kmipkit key archive` |
 | *Recover* | `kmipkit key recover` |
-| *Validate* | `kmipkit send`. To come: `kmipkit certificate validate` |
+| *Validate* | `kmipkit certificate validate` |
 | *Query* | `kmipkit info`, and all of it with `--all` |
 | *Cancel* | `kmipkit send`. To come: `kmipkit async cancel` |
 | *Poll* | `kmipkit send`. To come: `kmipkit async poll` |
@@ -55,10 +55,10 @@ that is not in these pages, is an error.
 | *RNG Retrieve* | `kmipkit send`. To come: `kmipkit crypto random` |
 | *RNG Seed* | `kmipkit send`. To come: `kmipkit crypto seed` |
 | *Hash* | `kmipkit send`. To come: `kmipkit crypto hash` |
-| *Create Split Key* | `kmipkit send`. To come: `kmipkit split-key create` |
-| *Join Split Key* | `kmipkit send`. To come: `kmipkit split-key join` |
-| *Import* | `kmipkit send`. To come: `kmipkit object restore` |
-| *Export* | `kmipkit send`. To come: `kmipkit object backup` |
+| *Create Split Key* | `kmipkit split-key create` |
+| *Join Split Key* | `kmipkit split-key join` |
+| *Import* | `kmipkit object restore` |
+| *Export* | `kmipkit object backup` |
 | *Log* | `kmipkit send`. To come: `kmipkit server log` |
 | *Login* | `kmipkit send`. To come: `kmipkit session login` |
 | *Logout* | `kmipkit send`. To come: `kmipkit session logout` |
@@ -134,15 +134,15 @@ that is not in these pages, is an error.
 | A vendor attribute, by its name (its vendor and its name): set, asked for, read and deleted | `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME` |
 | A method of its own for each attribute | `kmipkit attribute set` with the name of each |
 | Any object or structure, as items | `kmipkit send` |
-| With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | `kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import` |
-| The same: *Opaque Object* | `kmipkit send`. To come: `kmipkit opaque import` |
-| The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create` |
+| With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | `kmipkit key create`, `kmipkit key import`, `kmipkit certificate import`, `kmipkit secret import` |
+| The same: *Opaque Object* | `kmipkit opaque import` |
+| The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit split-key create`, `kmipkit send`. To come: `kmipkit credential create` |
 | The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit attribute set`, `kmipkit key revoke`, `kmipkit send`. To come: `kmipkit crypto sign` |
 | The same: *Attribute Reference* | `kmipkit attribute get`, `kmipkit attribute delete` |
-| The same: *Key Wrapping Specification* | `kmipkit send`. To come: `kmipkit key export` with `--wrapped-with` |
+| The same: *Key Wrapping Specification* | `kmipkit key export`, `kmipkit object backup` with `--wrapped-with` |
 | The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509... | `kmipkit attribute set` with the item in a file |
-| A *Key Block* whose key is bytes: *Raw*, *Opaque*, PKCS#1, PKCS#8, PKCS#12, X.509, *ECPrivateKey*... | `kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format` |
-| A *Key Block* that is wrapped, or whose key is transparent (RSA, DSA, DH, EC, symmetric) or a seed | `kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one |
+| A *Key Block* whose key is bytes: *Raw*, *Opaque*, PKCS#1, PKCS#8, PKCS#12, X.509, *ECPrivateKey*... | `kmipkit key import`, `kmipkit key export` with `--key-format` |
+| A *Key Block* that is wrapped, or whose key is transparent (RSA, DSA, DH, EC, symmetric) or a seed | `kmipkit key export`, `kmipkit key import` with `--wrapped-with`; `kmipkit send`, `kmipkit object backup` for a transparent one |
 | Reading an attribute the client does not understand: refused, or kept | `kmipkit attribute get` keeps it, and marks it |
 
 ## Credentials

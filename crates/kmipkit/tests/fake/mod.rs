@@ -95,6 +95,7 @@
 
 pub mod authority;
 pub mod jose;
+pub mod keeping;
 pub mod moving;
 pub mod post_quantum;
 mod real;
@@ -113,7 +114,7 @@ use kmipkit::protocol::message::{
     EphemeralSetting, RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader,
     ResponseMessage,
 };
-use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
+use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
     ActivateRequest, ActivateResponse, AddAttributeRequest, AddAttributeResponse,
     AttributeReference, CertifyRequest, CertifyResponse, CreateKeyPairRequest,
@@ -133,7 +134,7 @@ use kmipkit::spec;
 use kmipkit::spec::{
     BatchErrorContinuationOption, BlockCipherMode, CertificateType, CryptographicAlgorithm,
     KeyWrapType, LinkType, ObjectType, Operation, QueryFunction, ResultReason, ResultStatus,
-    RevocationReasonCode, RngAlgorithm, State, Tag,
+    RevocationReasonCode, RngAlgorithm, SecretDataType, State, Tag,
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, TagId, Ttlv, Value};
@@ -355,6 +356,9 @@ pub struct FakeServer {
     /// operations of `using.rs`: Check, Obtain Lease, Get Usage Allocation, Get
     /// Attribute List, Adjust Attribute and Obliterate. Not by default.
     pub units: Option<i64>,
+    /// Whether it splits keys, joins their parts and validates certificates
+    /// ([`keeping`]). Not by default.
+    pub keeps: bool,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
@@ -573,6 +577,7 @@ impl FakeServer {
             settings: None,
             agrees: false,
             units: None,
+            keeps: false,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -777,6 +782,9 @@ impl FakeServer {
             Some(Operation::SignatureVerify) if self.signs || self.computes => {
                 self.signature_verify(fields, version)
             }
+            Some(Operation::CreateSplitKey) if self.keeps => self.split(fields, version),
+            Some(Operation::JoinSplitKey) if self.keeps => self.join(fields, version),
+            Some(Operation::Validate) if self.keeps => self.validate(fields, version),
             Some(Operation::Create) => self.create(fields, version),
             Some(Operation::CreateKeyPair) if self.certifies || self.issues || self.computes => {
                 self.create_key_pair(fields, version)
@@ -874,7 +882,11 @@ impl FakeServer {
         if self.keeps_keys != KeepsKeys::No && !attributes.iter().any(says) {
             attributes.push(Attribute::Extractable(false));
         }
-        let id = self.store(ManagedObject::SymmetricKey(key), attributes);
+        let object = match request.object_type == ObjectType::SecretData {
+            true => ManagedObject::SecretData(SecretData::new(SecretDataType::Seed, key)),
+            false => ManagedObject::SymmetricKey(key),
+        };
+        let id = self.store(object, attributes);
         let id = self.named_for(Operation::Create, id);
         let response = CreateResponse {
             object_type: request.object_type,
@@ -2085,6 +2097,9 @@ impl FakeServer {
             (Operation::SetDefaults, settings),
             (Operation::Encapsulate, real),
             (Operation::Decapsulate, real),
+            (Operation::CreateSplitKey, self.keeps),
+            (Operation::JoinSplitKey, self.keeps),
+            (Operation::Validate, self.keeps),
         ]
         .into_iter()
         .filter(|(operation, does)| {
