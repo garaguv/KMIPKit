@@ -177,6 +177,10 @@ fn signed_by_the_user(s: &mut Session) {
                 let policy = Policy::from_signed_yaml(&text, &signers);
                 return of_the_store("the policy", policy).map(drop);
             }
+            // None signs nothing: a store that asks for no signature is not this check.
+            ensure(!signers.is_empty(), || {
+                "--policy-signers has no public key".into()
+            })?;
             let store = Store::builder(Source::folder(path)).every(Duration::from_secs(3600));
             let store = signers.into_iter().fold(store, |s, key| s.signed_by(key));
             let store = store.build();

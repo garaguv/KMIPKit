@@ -297,6 +297,10 @@ static bool are_signed(session *s, const char *path, const kmip_agility_trusted_
         kmip_agility_policy_free(read);
         return agility_settle(s, "the policy", status, said);
     }
+    /* None signs nothing: a store that asks for no signature is not this check. */
+    if (!ensure(s, count > 0, "--policy-signers has no public key")) {
+        return false;
+    }
     kmip_agility_store_options options = KMIP_AGILITY_STORE_OPTIONS_INIT;
     options.signed_by = signers;
     options.signed_by_count = count;

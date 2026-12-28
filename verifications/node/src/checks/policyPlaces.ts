@@ -177,6 +177,8 @@ const signedByTheUser = checked(async (s) => {
     await ofTheStore(s, 'the policy', () => Policy.fromSignedYaml(text, signers));
     return;
   }
+  // None signs nothing: a store that asks for no signature is not this check.
+  ensure(s, signers.length > 0, '--policy-signers has no public key');
   const open = () => new Store(Source.folder(path), { signedBy: signers });
   await withAStore(s, 'the policies', open, async (store) => {
     s.note(`${(await store.policies()).length} policies`);
