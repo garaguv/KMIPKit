@@ -3547,7 +3547,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "Lo que dijeron las opciones se puede cambiar mientras se usa el pool, con los métodos de un cliente conectado: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` y `SetRequestHook` ([qué hace cada uno](1)). Para renovar un ticket, por ejemplo:"
 
 #: docs/csharp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, for one) included, and so may the request hook when `ValidateRequest` or `PreviewRequest` asks it. The hook cannot call those two itself: it throws `InvalidOperationException`."
@@ -3555,7 +3555,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool.Over(transport, version)` is [`Client.Over`](1) for an `AsyncPool`. The transport is an `IAsyncTransport`: `ExchangeAsync` starts sending the message and returns the `Task<byte[]>` of the answer."
-msgstr ""
+msgstr "`AsyncPool.Over(transport, version)` es [`Client.Over`](1) para un `AsyncPool`. El transporte es un `IAsyncTransport`: `ExchangeAsync` empieza a enviar el mensaje y devuelve el `Task<byte[]>` de la respuesta."
 
 #: docs/csharp/concurrency.md
 msgid "The pool has one connection: `ExchangeAsync` is called for one request at a time, on the library's thread, and must not block. The task may end at once or later, on any thread."
@@ -3587,7 +3587,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Without a version (null), `AsyncPool.Over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "Sin una versión (null), `AsyncPool.Over` pregunta al otro lado y espera la respuesta: esta no debe necesitar el hilo que hizo la llamada."
 
 #: docs/csharp/concurrency.md
 msgid "Which thread runs your callbacks"
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "A request hook (`ClientOptions.RequestHook`, `Client.SetRequestHook`) of a `Client` or `Pool`"
-msgstr ""
+msgstr "Un hook de peticiones (`ClientOptions.RequestHook`, `Client.SetRequestHook`) de un `Client` o de un `Pool`"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client, before the request is sent."
@@ -3747,7 +3747,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Para leerlas (desde la 1.5.0), pon el `OnMessageExtensions` del `Handler`. Se llama una vez por cada petición que lleve alguna, antes de hacer ninguna petición del mensaje, con la operación, la lista de sus extensiones (cada una, un `MessageExtension`: *Vendor Identification*, *Criticality Indicator* y *Vendor Extension*) y la versión de KMIP. Devuelve las extensiones que se ponen en la respuesta, o null para ninguna. Si no entiende una que es crítica, lanza `KmipRefusal` con `ResultReason.UnknownMessageExtension`, y se rechaza el mensaje entero; ese mismo rechazo cuando ninguna es crítica significa que no se tienen en cuenta. Cualquier otro rechazo rechaza el mensaje entero."
 
 #: docs/csharp/server-requests.md
 msgid "`OnMessage` (`Action<KmipVersion>`) fires when each server message arrives, before its items are dispatched, so your `OnPut` callback knows the message's `KmipVersion`:"
@@ -3823,7 +3823,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "En una conexión de un listener, `Receive()` y `Reply(response)` hacen lo mismo que `Serve`, un mensaje cada vez: para un programa que hace algo entre dos de ellos. `Receive()` devuelve null cuando el servidor cerró la conexión. Los tiempos y los límites son los del listener."
 
 #: docs/csharp/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.HandOverUnreadable`, `Receive()` throws a `KmipException` with `ErrorKind.InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `Reply`, and receive again. `Serve` ends with that error, unanswered; after `Reply` it can be called again. The answer to give is that of `Kmip.Respond` to what is not KMIP, *Invalid Message*."
@@ -4559,7 +4559,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "Todo lo que añade el producto, cada cosa un `VendorEntry` con su número (`Value`), sus nombres (`Name` para personas, `WireName` en JSON y XML), el tipo de un tag (`ItemType`) o la enumeración de un valor (`Enumeration`, y los `Tags` que lo llevan), y las versiones del producto que lo tienen (`Since`, `Until`; `Introduced`, si apareció en la primera o esa es solo la más antigua que se comprobó) (desde la 1.4.0)."
 
 #: docs/csharp/vendors.md
 msgid "JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`."
@@ -4575,7 +4575,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "Una petición con una lista de atributos acepta uno con `.WithVendorAttribute(name, value)`, y `Attributes`, con `AddVendorAttribute(name, value)`. Los nombres de Cosmian KMS son constantes, cada una con su fabricante ([la lista](1)). Un certificado que vale un año:"
 
 #: docs/csharp/vendors.md
 msgid "`Item` with the tag `Tag.AttributeValue`"
@@ -4619,7 +4619,7 @@ msgstr "Un producto que la biblioteca no tiene se describe en un fichero, un `ve
 
 #: docs/csharp/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: a `KmipException` of the kind `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr ""
+msgstr "Los nombres en JSON y XML, el texto para una persona y la comprobación de la versión del producto son entonces como los de cualquier otro producto. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato, o que dice algo distinto de las tablas que tiene la biblioteca de ese producto, se rechaza con el motivo, y con la línea de lo que no cumple el formato: una `KmipException` del tipo `InvalidArgument`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](1)). Desde la 1.5.0. Para tener las constantes del producto en la biblioteca, para todo el mundo: [añadir un fabricante](2)."
 
 #: docs/csharp/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperationAsync`). What comes back is the *Response Payload* as the server sent it:"
@@ -4875,7 +4875,7 @@ msgstr ""
 
 #: docs/csharp/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.Call` when a call ends, and a pool one of kind `EventKind.PoolWaited` when a call waited for a connection. A `Call` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `DurationUs`, `ErrorKind` (null when it succeeded) and `ResultReason` (the server's *Result Reason*, or null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
-msgstr ""
+msgstr "Todo cliente da a su función de traza ([diagnóstico](1)) un evento del tipo `EventKind.Call` cuando termina una llamada, y un pool, uno del tipo `EventKind.PoolWaited` cuando una llamada esperó una conexión. Un `Call` tiene `Operation` (`Create`, `Get`; `Batch`; `Message` para uno ya codificado), `DurationUs`, `ErrorKind` (null si salió bien) y `ResultReason` (el *Result Reason* del servidor, o null); un `PoolWaited` tiene `DurationUs`. `Pool.InUse` y `AsyncPool.InUse` dicen cuántas conexiones están prestadas, junto a `Idle` y `Size`."
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and activities"

@@ -2867,7 +2867,7 @@ msgstr "Un `Client`"
 
 #: docs/node/concurrency.md
 msgid "An `AsyncPool`"
-msgstr ""
+msgstr "Un `AsyncPool`"
 
 #: docs/node/concurrency.md
 msgid "A `Pool`"
