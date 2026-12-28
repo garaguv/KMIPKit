@@ -16,6 +16,24 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the library inside the package comes before one installed on the system, which is the
+  last looked for. A program that uses the installed one names it, with `KMIPKIT_LIBRARY` or
+  `Kmip.LoadLibrary`
+  ([docs/csharp/install.md](../../docs/csharp/install.md#finding-the-native-library)).
+- Breaking: on Windows `kmipkit_c.dll` is not looked for in `PATH`: next to the program and in
+  `System32` only. Name it if it is elsewhere. OpenSSL's DLLs, for a library that needs them, may
+  still be there.
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
+  environment. It calls `Kmip.LoadLibrary`.
+
+### Fixed
+
+- The working directory is not searched for the library, not even for a name without a directory
+  in `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary`: write `./libkmipkit_c.so` for one there.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

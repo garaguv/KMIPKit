@@ -43,7 +43,7 @@ internal static unsafe partial class AgilityNative
         {
             IdKind.Reference => true,
             IdKind.Text => false,
-            _ => throw new ArgumentException($"it is an identifier or a reference, not {id}", name),
+            _ => throw new ArgumentException($"it is an identifier or a reference, not a {id.Kind}", name),
         };
     }
 
@@ -54,7 +54,7 @@ internal static unsafe partial class AgilityNative
         var tried = new List<string>();
         foreach (string candidate in Library.Candidates(null, EnvironmentVariable, LibraryName))
         {
-            if (NativeLibrary.TryLoad(candidate, out nint found))
+            if (Library.TryOpen(candidate, out nint found))
             {
                 // One the environment names must be right; one found may give way to the package's own.
                 if (Accepted(found, candidate, strict: named, tried))
@@ -67,11 +67,6 @@ internal static unsafe partial class AgilityNative
         }
         if (!named)
         {
-            if (NativeLibrary.TryLoad(LibraryName, typeof(AgilityNative).Assembly, null, out nint system)
-                && Accepted(system, LibraryName, strict: false, tried))
-            {
-                return system;
-            }
             try
             {
                 // The core's first: the libraries the packages carry take the same OpenSSL.
@@ -85,6 +80,11 @@ internal static unsafe partial class AgilityNative
             if (inside != 0 && Accepted(inside, LibraryName + " of the package", strict: true, tried))
             {
                 return inside;
+            }
+            if (Library.TryOpen(Library.NativeFileName(LibraryName), out nint installed)
+                && Accepted(installed, LibraryName, strict: false, tried))
+            {
+                return installed;
             }
         }
         throw new DllNotFoundException(
@@ -188,7 +188,8 @@ internal static unsafe partial class AgilityNative
         }
         catch (Exception failure)
         {
-            System.Diagnostics.Trace.WriteLine($"[Error] KmipKit.Agility: {failed}: {failure}");
+            System.Diagnostics.Trace.WriteLine(
+                $"[Error] KmipKit.Agility: {failed}: {Show.EscapeControl(failure.ToString())}");
         }
     });
 

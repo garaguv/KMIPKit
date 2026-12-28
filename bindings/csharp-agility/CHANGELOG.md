@@ -10,6 +10,23 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the library inside the package comes before one installed on the system, which is the
+  last looked for. A program that uses the installed one names it, with `KMIPKIT_AGILITY_LIBRARY`
+  ([docs/csharp/install.md](../../docs/csharp/install.md#finding-the-native-library)).
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_AGILITY_LIBRARY` is not read: who started it wrote its environment. It
+  uses the library inside the package.
+
+### Fixed
+
+- The working directory is not searched for the library, nor `PATH` on Windows.
+- What a listener of the program throws is written to the trace on one line, with its control
+  characters escaped.
+- The error of an identifier of a kind that a task does not take says the kind, and not the text
+  of the identifier.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

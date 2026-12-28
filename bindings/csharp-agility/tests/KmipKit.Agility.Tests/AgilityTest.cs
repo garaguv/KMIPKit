@@ -842,9 +842,9 @@ public sealed class AgilityTest
                 said.Enqueue(guard.Policies().Count);
                 said.Enqueue(Assert.Throws<AgilityException>(() => guard.OnFinding(null)).Status);
                 said.Enqueue(Assert.Throws<InvalidOperationException>(guard.Dispose).Message);
-                throw new InvalidOperationException("of the listener");
+                throw new InvalidOperationException("of the listener\u001b[2J\n[Error] another");
             });
-            // What it throws is traced, and the request goes on.
+            // What it throws is traced, on one line, and the request goes on.
             using var traced = new StringWriter();
             using var listener = new System.Diagnostics.TextWriterTraceListener(TextWriter.Synchronized(traced));
             System.Diagnostics.Trace.Listeners.Add(listener);
@@ -858,7 +858,7 @@ public sealed class AgilityTest
                 System.Diagnostics.Trace.Listeners.Remove(listener);
             }
             Assert.Contains("a listener of findings failed; the request goes on: "
-                + "System.InvalidOperationException: of the listener", traced.ToString());
+                + "System.InvalidOperationException: of the listener\\u{1b}[2J\\n[Error] another", traced.ToString());
         }
         object[] once = [1, AgilityStatus.InvalidArgument, "the guard cannot be closed by its own listener"];
         Assert.Equal([.. once, .. once], said);
