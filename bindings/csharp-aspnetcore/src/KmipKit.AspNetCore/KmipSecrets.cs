@@ -109,7 +109,7 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
     private static string Shown(Id id)
     {
         string text = id.ToString();
-        return Regex.Replace(text.Length > 128 ? text[..128] + "..." : text, @"[\p{Cc}\u2028\u2029]",
+        return Regex.Replace(text.Length > 128 ? text[..128] + "..." : text, @"[\p{Cc}\p{Zl}\p{Zp}]",
             each => $"\\u{{{(int)each.Value[0]:x}}}");
     }
 
