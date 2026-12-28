@@ -28,7 +28,7 @@ const TO: Flag = flag("to", "ID", "The KMS key to encrypt the data key for.");
 const FROM: Flag = flag(
     "from",
     "ID",
-    "The KMS key the files are sealed with now (rewrap-all).",
+    "The KMS key what is given is sealed with now. A file that names another is refused. Required.",
 );
 
 /// Its commands.
@@ -52,9 +52,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "rewrap",
         "FILE",
-        &[TO, OUT],
-        "Encrypts a sealed file's data key for another KMS key, without decrypting the data. In place unless --out.",
-        "kmipkit rewrap report.pdf.sealed --to 7d41be",
+        &[TO, FROM, OUT],
+        "Moves a sealed file from the KMS key --from to --to: encrypts its data key again, without decrypting the data. In place unless --out.",
+        "kmipkit rewrap report.pdf.sealed --from 1f0c2a --to 7d41be",
         Run::Client(seal),
     ),
     command(
@@ -137,18 +137,13 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
             }
         }
         _ => {
-            let to = args.needed("to")?;
+            let (to, from) = (args.needed("to")?, args.needed("from")?);
             let out = args.value("out").unwrap_or(source);
-            let info = envelope::info_file(source)?;
-            Envelope::new(info.key.clone())
-                .accept_any_key()
-                .rewrap_file(client, source, out, to)?;
+            // Only what --from sealed: to move any other would vouch for it.
+            Envelope::new(from).rewrap_file(client, source, out, to)?;
             Ok(Done::ok(
-                json!({"file": source, "out": out, "from": info.key, "to": to}),
-                format!(
-                    "{out}: its data key is now encrypted with {to} (was {})\n",
-                    info.key
-                ),
+                json!({"file": source, "out": out, "from": from, "to": to}),
+                format!("{out}: its data key is now encrypted with {to} (was {from})\n"),
             ))
         }
     }

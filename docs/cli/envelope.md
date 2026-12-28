@@ -26,9 +26,17 @@ what that key sealed; without, it opens with the key the file names. `--context`
 
 ## `kmipkit rewrap FILE`
 
-Encrypts the data key of a sealed file for another KMS key, `--to ID`,
-without decrypting the data: what to do after rotating a KMS key. In place,
+Moves a sealed file from the KMS key `--from ID` to another, `--to ID`: encrypts its data key again,
+without decrypting the data. It is what to do after rotating a KMS key. In place,
 or into `--out FILE`.
+
+`--from` is needed from 1.6.0 on, as in `rewrap-all`: a file that names another key is refused and
+left as it was. [`inspect`](#kmipkit-inspect-file) says which key a file names.
+
+```text
+$ kmipkit rewrap q4.pdf.sealed --from 9a1d... --to 8b02...
+q4.pdf.sealed: its data key is now encrypted with 8b02... (was 9a1d...)
+```
 
 ## `kmipkit rewrap-all PATH...`
 

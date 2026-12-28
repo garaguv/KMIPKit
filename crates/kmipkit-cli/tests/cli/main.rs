@@ -791,8 +791,19 @@ fn envelope_of_files() {
         1
     );
 
-    let rewrapped = lab.ok(&["rewrap", &sealed, "--to", &other, "--json"]);
-    assert_eq!(rewrapped["from"], key.as_str());
+    // Only what the key of --from sealed moves.
+    let before = std::fs::read(&sealed).unwrap();
+    let rewrap = |more: &[&str]| lab.run(&[&["rewrap", &sealed, "--to", &other], more].concat());
+    let ran = rewrap(&[]);
+    assert_eq!(ran.code, 2);
+    assert!(ran.err.contains("rewrap needs --from"), "{}", ran.err);
+    let ran = rewrap(&["--from", "another"]);
+    assert_eq!(ran.code, 1);
+    assert!(ran.err.contains("does not accept"), "{}", ran.err);
+    assert_eq!(std::fs::read(&sealed).unwrap(), before);
+    let rewrapped = rewrap(&["--from", &key, "--json"]);
+    assert_eq!(rewrapped.code, 0, "{}", rewrapped.err);
+    assert_eq!(rewrapped.json()["from"], key.as_str());
     assert_eq!(
         lab.bare(&["inspect", &sealed, "--json"], &[]).json()["key"],
         other.as_str()
