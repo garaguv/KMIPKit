@@ -99,6 +99,9 @@ children, and one of which may be the very OpenSSL it needs itself.
   searches are a *Locate* and what is new. Without *Located Items*, which neither
   Cosmian KMS 5.30.0 nor Utimaco ESKM 8.54.9 sends, one *Locate* more says that there
   are no others.
+- Which objects have a label may be remembered for some seconds, from 1.6.0 on
+  (`remember-labels`), for a program that looks its key up at each use. It is off by default: the
+  name may be another key's meanwhile, and only who runs the program knows whether that matters.
 - PKCS#11 waits for each answer, and so does the program: a server with one thread for
   many clients, as nginx, stops with the KMS. A short `timeout` is what there is, and from
   1.6.0 on `find-timeout` for a whole search, whose requests a server may answer in time and

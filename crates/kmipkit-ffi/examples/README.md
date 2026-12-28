@@ -33,6 +33,7 @@ they print.
 | [`signing_key.c`](signing_key.c) | The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool: it prints the public key and a signature, for any tool to verify ([the guide](../../../docs/c/platform-keys.md)). From 1.3.0 on |
 | [`tls_key.c`](tls_key.c) | A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC, [which it needs](#the-tls-server) ([the guide](../../../docs/c/platform-keys.md)). From 1.4.0 on |
 | [`byok.c`](byok.c) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/c/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
+| [`tape.c`](tape.c) | The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](../../../docs/c/tape.md)). From 1.6.0 on |
 | [`config_secret.c`](config_secret.c) | A setting of a program that comes from the KMS, read once when it starts: [`config_secret.h`](config_secret.h) has the function to copy ([the guide](../../../docs/c/keys.md#a-secret-for-the-programs-settings)). From 1.5.0 on |
 | [`transfer.c`](transfer.c) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/c/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 | [`listener.c`](listener.c) | The other direction: listen for a server, and answer the *Put* and *Notify* it sends. Uses nothing of the others. |
@@ -173,7 +174,7 @@ it at work:
 `cargo test -p kmipkit-ffi` runs these against the test server of the
 repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`,
 `profiles`, `listener` and `post_quantum`, comparing what they print with the
-guide, and `envelope`, `jwt`, `signing_key`, `byok`, `config_secret`, `transfer`, `probe` and
+guide, and `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` and
 `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and
 macOS ([`test_tls_key.cpp`](../../../bindings/cpp/tests/test_tls_key.cpp)). The other examples are built by CI with
 `make` and CMake, and run only against a real server, by hand.

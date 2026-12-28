@@ -93,7 +93,8 @@ but for the files a program loads (`profiles::load_file`, `vendors::load_file`, 
 Over `client` are the modules that do a whole task with it: `envelope` and
 `blind_index` ([envelope.md](envelope.md), [blind-index.md](blind-index.md)),
 `signing` and `jws` ([platform-keys.md](platform-keys.md), [jwt.md](jwt.md)),
-`byok` ([byok.md](byok.md)) and `transfer` ([transfer.md](transfer.md)).
+`byok` ([byok.md](byok.md)) and `transfer` ([transfer.md](transfer.md)). `tape`
+([tape.md](tape.md)) makes attributes, and sends nothing.
 `envelope` and `transfer` also read and write the files the program names.
 `telemetry` turns what a trace is told into metrics and spans
 ([telemetry.md](telemetry.md)).

@@ -1629,7 +1629,6 @@ impl Shared {
     /// listener that panics is logged, and the store goes on. Each message is
     /// put on one line: it may have a text of the server, or of a file.
     fn tell(&self, changes: &mut [Change]) {
-        let listener = lock(&self.listener).clone();
         for change in changes {
             change.message = one_line(&change.message);
             let line = format!(
@@ -1648,7 +1647,9 @@ impl Shared {
                     log::warn!(target: LOG_TARGET, "{line}")
                 }
             }
-            if let Some(listener) = &listener {
+            // Asked each time: told of the one before, it may have closed the store.
+            let listener = lock(&self.listener).clone();
+            if let Some(listener) = listener {
                 let outer = TELLING.replace(true);
                 let told = std::panic::catch_unwind(AssertUnwindSafe(|| listener(change)));
                 TELLING.set(outer);
@@ -2030,7 +2031,7 @@ impl Store {
 
     /// Ends the store although its guards are in use: its thread stops, once a
     /// refresh in progress ends (from a listener of changes, its own too,
-    /// that is not waited for), and its guards keep the policies they have; one that
+    /// that is not waited for), its listener is told nothing more, and its guards keep the policies they have; one that
     /// refuses for want of a policy ([`WhenUnavailable::Refuse`]) goes on
     /// refusing. The connection to a [`Source::central`] is not waited for: from
     /// then on it refuses what the server sends, and closes at the server's

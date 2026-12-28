@@ -915,6 +915,7 @@ fn constants(
                  writes one as people do (`'2.1'`)."
             }
             "Cloud" => "The cloud a key is wrapped for (`byok`). From 1.3.0 on.",
+            "TapeFormat" => "The format of a tape (`tape`). From 1.6.0 on.",
             "TransferOutcome" => {
                 "What happened to an object of a transfer (`transfer`). From 1.3.0 on."
             }

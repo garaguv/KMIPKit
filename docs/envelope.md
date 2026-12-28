@@ -228,7 +228,7 @@ that use it and without decrypting any data:
    destroyed.
 
 The command line does steps 3 and 4 for files:
-[the whole rotation](cli.md#kmipkit-rewrap-all-path), command by command.
+[the whole rotation](cli/envelope.md#kmipkit-rewrap-all-path), command by command.
 
 `info(sealed)` and `info_file(path)` say which KMS key a piece of sealed
 data names, and its sizes, without the KMS: to find what is left to
@@ -277,7 +277,7 @@ The same in every language: [Rust](rust/envelope.md#many-files-and-a-run-that-ca
 [Go](go/envelope.md#many-files-and-a-run-that-can-stop),
 [Node.js](node/envelope.md#rotating-the-kms-key-rewrap). From the
 terminal, `kmipkit rewrap-all` walks folders
-([cli.md](cli.md#kmipkit-rewrap-all-path)).
+([cli.md](cli/envelope.md#kmipkit-rewrap-all-path)).
 
 ### From the terminal
 

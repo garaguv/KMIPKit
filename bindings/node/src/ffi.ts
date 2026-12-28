@@ -3553,6 +3553,9 @@ export interface Functions {
   kmip_signing_key_decrypt(key: Memory, client: Memory, hashingAlgorithm: number, maskHashingAlgorithm: number, ciphertext: Memory, ciphertextLen: number | bigint, plaintext: Memory, error: Memory): number;
   kmip_signing_key_free(key: Memory): undefined;
   kmip_byok_wrap(client: Memory, key: Memory, cloud: number, wrappingKey: Memory, wrappingKeyLen: number | bigint, kekId: Memory, wrapped: Memory, error: Memory): number;
+  kmip_tape_key_identifier(format: number, unauthenticatedKad: Memory, unauthenticatedKadLen: number | bigint, authenticatedKad: Memory, authenticatedKadLen: number | bigint, identifier: Memory, error: Memory): number;
+  kmip_tape_attributes_to_create(format: number, unauthenticatedKad: Memory, unauthenticatedKadLen: number | bigint, authenticatedKad: Memory, authenticatedKadLen: number | bigint, barcode: Memory, attributes: Memory, error: Memory): number;
+  kmip_tape_attributes_to_locate(format: number, unauthenticatedKad: Memory, unauthenticatedKadLen: number | bigint, authenticatedKad: Memory, authenticatedKadLen: number | bigint, attributes: Memory, error: Memory): number;
   kmip_transfer(source: Memory, target: Memory, sourceName: Memory, journal: Memory, options: Memory, report: Memory, error: Memory): number;
   kmip_transfer_report_complete(report: Memory): boolean;
   kmip_transfer_report_dry_run(report: Memory): boolean;

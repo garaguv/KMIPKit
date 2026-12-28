@@ -79,13 +79,14 @@ Each server of the file is a token, whose label is its name. The one that
 and the others follow by name. If `default:` names none of them, the module does not
 start. Every setting of the command line works here ([the table](cli.md#the-connection), third column):
 `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if
-it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:
+it is not said, also over HTTPS, which Cosmian KMS has on 9998. Four more settings are only for the module:
 
 | | Default | |
 |---|---|---|
 | `pool` | 8 | The most connections to that server at once. Another thread waits for one |
 | `pool-wait` | For as long as it takes | Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR` |
 | `find-timeout` | 86400, a day | Seconds that a whole search may take, from 1.6.0 on ([below](#how-long-a-search-may-take)). Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR` |
+| `remember-labels` | It asks each time | Seconds that it remembers which objects have a label, from 1.6.0 on ([below](#a-program-that-looks-its-key-up-each-time)) |
 
 A program waits in its call to the module: with the time limits of the library, 30 seconds to
 connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long.
@@ -123,6 +124,26 @@ the key when the module is [a provider of OpenSSL](#as-a-provider-of-openssl).
 - The wait for a connection counts, but what ends it is `pool-wait`. A request that is lost is sent once more, with the time that
   was left to it, so a search may end somewhat later than this says.
 - A module or a `kmipkit` older than 1.6.0 refuses a file that has `find-timeout`.
+
+### A program that looks its key up each time
+
+Some programs look for the key by its label before each use, as [AWS's proxy for external key
+stores](aws-external-key-store.md) does. Each search is a *Locate* to the KMS: half of what is asked of it.
+With `remember-labels: 10`, the module asks once every ten seconds for each label, and in between gives
+what the KMS said. Another module, or another process, remembers its own.
+
+That *no* object has a label is not remembered: a key made now is found now. Nor is a search
+without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels.
+What it remembers takes up to 64 MiB: when it is full, the labels whose time ended are forgotten, and
+then all, and the KMS is asked again.
+
+> [!WARNING]
+> **For that time, a program may use a key that it should not.** When the name is given to another key (a
+> *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the
+> seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is
+> encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that
+> time, and look for what was encrypted in it. Give a few seconds. To stop a key at
+> once, revoke it: that, the KMS looks at in each use.
 
 ### The PIN
 
@@ -191,7 +212,8 @@ thousands of objects, give the client a certificate that sees only its own.
 The module makes, changes and destroys nothing: a program that asks for it gets
 `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the
 program ends. A key made later is found. One that was revoked is refused by the KMS
-when it is used. A signature is verified in the module, so when a verification begins the module asks the KMS for the *State* and
+when it is used. Which of them has a label it asks each time, unless
+[`remember-labels`](#a-program-that-looks-its-key-up-each-time) says otherwise. A signature is verified in the module, so when a verification begins the module asks the KMS for the *State* and
 the *Cryptographic Usage Mask* that the public key has then, from 1.6.0 on: one that was destroyed, or may no
 longer verify, does not. It is one request for each verification.
 
@@ -561,7 +583,7 @@ kept until the last one, and comes out then.
 | It says | Look at |
 |---|---|
 | `CKR_GENERAL_ERROR` when it starts | The configuration: `KMIPKIT_LOG=error` says the file and the line |
-| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli.md#kmipkit-config-check) with the same file. In a search, also [its time](#how-long-a-search-may-take) and the other limits of [what the KMS lists](#the-keys): the log says which |
+| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli/server.md#kmipkit-config-check) with the same file. In a search, also [its time](#how-long-a-search-may-take) and the other limits of [what the KMS lists](#the-keys): the log says which |
 | No objects | `KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given |
 | `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
 | `CKR_KEY_SIZE_RANGE`, `CKR_MECHANISM_PARAM_INVALID` | What OpenSSL [refuses to verify](#functions-and-mechanisms), its FIPS provider above all |

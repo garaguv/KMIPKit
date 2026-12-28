@@ -116,7 +116,7 @@ public:
     /// Every attribute with `tag` (an object may have several *Name* or *Link*).
     [[nodiscard]] std::vector<const Item*> all(Tag tag) const;
 
-    /// The value of the first vendor attribute with this name, or `nullptr` if it is not there:
+    /// The value of the first vendor attribute with this name that has one, or `nullptr` if none has:
     /// `vendor_attribute({"example", "tier"})`. Both parts of the name are compared exactly.
     [[nodiscard]] const Item* vendor_attribute(VendorAttributeName name) const noexcept;
 

@@ -2,13 +2,13 @@
 
 use std::fmt;
 
-use super::{HEADER_LEN, Limits, Ttlv, Value, padding};
+use super::{HEADER_LEN, Limits, TagId, Ttlv, Value, padding};
 use crate::spec::Enumeration;
 
 /// Encodes one item (usually a whole message) to bytes.
 ///
-/// Fails only if the tree is deeper than [`Limits::default`] allows or an item
-/// is longer than the 4-byte length field can express.
+/// Fails only if the tree is deeper than [`Limits::default`] allows, an item
+/// is longer than the 4-byte length field can express, or a tag is none.
 ///
 /// The buffer is allocated once, at its final size: a buffer that grows
 /// leaves copies of what it held, which nothing could erase afterwards.
@@ -19,6 +19,11 @@ pub fn encode(item: &Ttlv) -> Result<Vec<u8>, EncodeError> {
 /// Like [`encode`], for a tree as deep as `limits` allow: the TTLV of a
 /// JSON or XML message read with those limits.
 pub(crate) fn encode_within(item: &Ttlv, limits: &Limits) -> Result<Vec<u8>, EncodeError> {
+    // The only one that is no tag. Not in what calls itself, which would take stack
+    // for it in each level.
+    if item.find(TagId::REFUSED).is_some() {
+        return Err(EncodeError::InvalidTag);
+    }
     let length = encoded_length(item, 1, limits.depth())?;
     let mut out = Vec::with_capacity(length);
     write_item(&mut out, item)?;
@@ -86,6 +91,8 @@ pub enum EncodeError {
     },
     /// An item's value is longer than `u32::MAX` bytes.
     TooLong,
+    /// An item has no tag that KMIP allows.
+    InvalidTag,
 }
 
 impl fmt::Display for EncodeError {
@@ -95,6 +102,7 @@ impl fmt::Display for EncodeError {
                 write!(f, "structures are nested deeper than {max_depth} levels")
             }
             EncodeError::TooLong => f.write_str("an item is longer than 4 GiB"),
+            EncodeError::InvalidTag => f.write_str("an item has no tag that KMIP allows"),
         }
     }
 }

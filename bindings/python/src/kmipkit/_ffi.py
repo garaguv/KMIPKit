@@ -3407,6 +3407,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_signing_key_decrypt": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_signing_key_free": (None, (c_void_p,)),
     "kmip_byok_wrap": (c_uint32, (c_void_p, POINTER(kmip_id), c_uint32, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_tape_key_identifier": (c_uint32, (c_uint32, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_tape_attributes_to_create": (c_uint32, (c_uint32, c_void_p, c_size_t, c_void_p, c_size_t, c_char_p, c_void_p, POINTER(c_void_p))),
+    "kmip_tape_attributes_to_locate": (c_uint32, (c_uint32, c_void_p, c_size_t, c_void_p, c_size_t, c_void_p, POINTER(c_void_p))),
     "kmip_transfer": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, POINTER(kmip_transfer_options), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_transfer_report_complete": (c_bool, (c_void_p,)),
     "kmip_transfer_report_dry_run": (c_bool, (c_void_p,)),
@@ -3703,6 +3706,11 @@ KMIP_ENVELOPE_MAX_REUSE_BYTES = 0x10000000000
 KMIP_CLOUD_AWS = 0x1
 KMIP_CLOUD_AZURE = 0x2
 KMIP_CLOUD_GOOGLE = 0x3
+KMIP_TAPE_FORMAT_LTO = 0x1
+KMIP_TAPE_FORMAT_LTO4 = 0x2
+KMIP_TAPE_FORMAT_LTO5 = 0x3
+KMIP_TAPE_FORMAT_LTO6 = 0x4
+KMIP_TAPE_FORMAT_LTO7 = 0x5
 KMIP_TRANSFER_OUTCOME_MOVED = 0x1
 KMIP_TRANSFER_OUTCOME_ALREADY_THERE = 0x2
 KMIP_TRANSFER_OUTCOME_WOULD_MOVE = 0x3

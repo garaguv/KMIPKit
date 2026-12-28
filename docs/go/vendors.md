@@ -245,7 +245,7 @@ The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
 nothing. One that is not in the format is refused with all that is wrong, each thing with its line
 and what it must be, in the text of one error (`kmipkit vendor check` says the same
-[before a program does](../cli.md#kmipkit-vendor-check-file)); one that says something else than the tables the library
+[before a program does](../cli/vendor.md#kmipkit-vendor-check-file)); one that says something else than the tables the library
 has of that product is refused too:
 an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From

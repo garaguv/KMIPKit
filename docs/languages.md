@@ -257,6 +257,7 @@ language have a type as objects.
 | Signing JWT and JWS, and the public keys as a JWK Set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Wrapping a key for AWS, Azure or Google (BYOK) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Moving keys from a server to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -270,7 +271,7 @@ language have a type as objects.
 
 | [Crypto-agility](agility.md) | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Policies in YAML, signed or not [(24)](#notes); from a file, a folder, a KMS or a central server; refreshed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed [(24)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A store that remembers the serials of its policies in a file, the highest of each key that signed them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading them from a KMS over any connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -395,6 +396,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The sealed key of a blind index is of one column: `blind_index_key_of_a_column`.
 - Signing JWT and JWS: `jwt_vectors`.
 - Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
+- The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`.
 - Moving keys from a server to another: `transfer_of_a_key`.
 - Policies in YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`.
 - A store that remembers the serials of its policies: `agility_serials_of_each_key`.

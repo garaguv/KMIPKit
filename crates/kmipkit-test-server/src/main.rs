@@ -153,6 +153,7 @@
 //! `verifications/` run against, the second one for `--to-host`. Both have the
 //! certificate of an authority that signs, for `--issuer authority`. The client of
 //! other.pem has objects of its own, and no other sees them: for `--other-cert`.
+//! With `suites spoiled`, the public keys that the first one makes are no keys.
 //!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
@@ -430,8 +431,9 @@ fn main() {
                 let stored = server.state.lock().unwrap().stored();
                 format!("signing {} {stored}", server.port)
             }
-            _ if line == "suites" => {
+            _ if line == "suites" || line == "suites spoiled" => {
                 let two = servers::serve_suites(&certificates);
+                two[0].state.lock().unwrap().spoils_public_keys = line != "suites";
                 let answer = format!("suites {} {}", two[0].port, two[1].port);
                 moving.extend(two);
                 answer

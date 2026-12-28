@@ -407,7 +407,7 @@ CBOM has the keys only, as before:
 
 | Language | The CBOM with the certificates | The inventory without policies |
 |---|---|---|
-| The command line | `--format cbom --certificates` | [`kmipkit inventory`](cli.md#kmipkit-inventory) |
+| The command line | `--format cbom --certificates` | [`kmipkit inventory`](cli/policy.md#kmipkit-inventory) |
 | [Rust](rust/agility.md#what-is-in-the-kms-without-policies) | `Inventory::cbom_with` | `inventory`, `inventory_async` |
 | [C](c/agility.md#what-is-in-the-kms-without-policies) | `kmip_agility_inventory_cbom` | `kmip_agility_inventory_without_policies` |
 | [Java](java/agility.md#what-is-in-the-kms-without-policies) | `Inventory.cbom(certificates)` | `Inventory.read` |
@@ -482,7 +482,7 @@ cannot be read`): a key whose state is not known may be a compromised one.
 The command line [`kmipkit`](cli.md) (from 1.1.0 on) runs the same checks
 with no program to write: `policy validate` offline, `policy check` against
 the KMS, `policy inventory` (exit status 3 when a key breaks the policies;
-[`kmipkit inventory`](cli.md#kmipkit-inventory) is the one without policies)
+[`kmipkit inventory`](cli/policy.md#kmipkit-inventory) is the one without policies)
 and `policy rotate` of the keys that are due; `--policy` makes what any of
 its commands creates follow the policies.
 

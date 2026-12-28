@@ -101,6 +101,7 @@
 //! | Handle an error | [`Error`], [`ErrorKind`], [`Error::hint`] |
 //! | Take a key to AWS, Azure or Google | [`byok`] |
 //! | Move the keys of a server to another | [`transfer`](mod@transfer) |
+//! | Name the key of a tape, and find it by the tape | [`tape`] |
 //! | Use the server from several threads | [`Pool`](client::Pool) |
 //! | Use it from `async` code | `kmipkit::aio`, with the feature `tokio` |
 //! | Send several requests in one message | [`Batch`](client::Batch) |
@@ -195,6 +196,7 @@ pub mod s2c;
 pub mod secret;
 pub mod signing;
 pub mod spec;
+pub mod tape;
 #[cfg(feature = "opentelemetry")]
 pub mod telemetry;
 pub mod transfer;

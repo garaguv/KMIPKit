@@ -11,7 +11,7 @@ below, a version this page names or its count of the packages of
 
 | Question | Answer |
 |---|---|
-| How many crates does the Rust library bring? | 21 on Linux and macOS: 8 chosen, 13 that those bring. 16 end in your program; 5 only run in the compiler. On Windows, 20: without `nix`. With the asynchronous client, 6 more; with profile files, 4 more. |
+| How many crates does the Rust library bring? | 21 on Linux: 9 chosen, 12 that those bring. 16 end in your program; 5 only run in the compiler. The same on macOS; on Windows, 20: without `nix`. With the asynchronous client, 6 more; with profile files, 4 more. |
 | And the native library every other language loads? | Those 27 and the 4 of [profile files](#with-profile-files): 31 on Linux and macOS, and nothing else. |
 | What does each binding add? | Nothing beyond its language's standard library. |
 | What native code? | Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](../releases.md#openssl-in-the-prebuilt-libraries)). |

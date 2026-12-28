@@ -13,6 +13,12 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `remember-labels`: how many seconds the module remembers which objects have a label, for a program that looks its
+  key up at each use, as AWS's sample proxy for external key stores does. Without it, as before, the KMS is asked
+  each time. What it means for a key that is revoked, destroyed or replaced is in
+  [docs/pkcs11.md](../../docs/pkcs11.md#a-program-that-looks-its-key-up-each-time).
+- The configuration file may have `vendor` and `vendor-file`, the vendor whose tags and values are known by
+  their names, as for the command line ([docs/cli.md](../../docs/cli.md#the-connection)).
 - `find-timeout`, in the configuration of a server: the seconds that a whole search may take, with every page of the
   list and every object that is read. Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR`, nothing of the list is given, and the
   log says so ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
@@ -27,7 +33,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - Breaking: `C_VerifyInit` asks the KMS for the *State* and the *Cryptographic Usage Mask* that the public key has then. It is one
   request for each verification, which needs the KMS to answer.
 - The identifiers of a search take up to 64 MiB, and the objects that a token remembers up to 512 MiB. More is
-  `CKR_DEVICE_ERROR`.
+  `CKR_DEVICE_ERROR`. Those that `remember-labels` keeps take up to 64 MiB too: when they do not fit,
+  they are forgotten, and the KMS is asked again.
 
 ### Fixed
 

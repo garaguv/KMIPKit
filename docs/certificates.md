@@ -18,7 +18,7 @@ never asked for: it stays in the KMS.
 
 | Language | The list | The renewal |
 |---|---|---|
-| The command line | [`kmipkit certificate expiring`](cli.md#kmipkit-certificate-expiring) | [`kmipkit certificate renew ID`](cli.md#kmipkit-certificate-renew-id) |
+| The command line | [`kmipkit certificate expiring`](cli/certificate.md#kmipkit-certificate-expiring) | [`kmipkit certificate renew ID`](cli/certificate.md#kmipkit-certificate-renew-id) |
 | [Rust](rust/agility.md#certificates-that-expire-and-their-renewal) | `certificates` | `renew_certificate` |
 | [C](c/agility.md#certificates-that-expire-and-their-renewal) | `kmip_agility_certificates` | `kmip_agility_renew_certificate` |
 | [Java](java/agility.md#certificates-that-expire-and-their-renewal) | `Certificates.list` | `Certificates.renew` |

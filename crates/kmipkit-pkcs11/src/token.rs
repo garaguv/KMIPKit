@@ -33,9 +33,9 @@ use crate::operation::Job;
 /// The most objects of a class that are listed: a server that always gives
 /// others would never end.
 const MOST: usize = 1 << 20;
-/// The most bytes that their identifiers take, and that the objects a token
-/// remembers do: a server chooses how long each is. As much as if every one of
-/// [`MOST`] had 64 bytes, and 512.
+/// The most bytes that their identifiers take, as do those a token remembers by
+/// their label, and that the objects it remembers do: a server chooses how long each
+/// is. As much as if every one of [`MOST`] had 64 bytes, and 512.
 const MOST_LISTED: usize = 64 * MOST;
 const MOST_KEPT: usize = 512 * MOST;
 
@@ -87,6 +87,54 @@ pub struct Token {
     exchange_timeout: Duration,
     access: Mutex<Access>,
     objects: Mutex<Objects>,
+    remember_labels: Option<Duration>,
+    labels: Mutex<Labels>,
+}
+
+/// A class and a label.
+type Label = (CK_OBJECT_CLASS, String);
+
+/// The identifiers of what has each label, and when they were asked for.
+#[derive(Default)]
+struct Labels {
+    all: HashMap<Label, (Instant, Vec<String>)>,
+    /// What they take ([`Labels::taken`]).
+    bytes: usize,
+}
+
+impl Labels {
+    fn taken(label: &Label, uids: &[String]) -> usize {
+        let uids = uids.iter().map(|uid| size_of::<String>() + uid.len());
+        size_of::<(Label, Instant, Vec<String>)>() + label.1.len() + uids.sum::<usize>()
+    }
+
+    fn forget(&mut self, label: &Label) {
+        if let Some((_, uids)) = self.all.remove(label) {
+            self.bytes -= Labels::taken(label, &uids);
+        }
+    }
+
+    /// Remembers what a label has, in `most` bytes with the others. If it does not
+    /// fit, those asked for longer than `limit` ago are forgotten and, if that is not
+    /// enough, all of them: the KMS is asked again.
+    fn keep(&mut self, label: Label, found: (Instant, Vec<String>), limit: Duration, most: usize) {
+        self.forget(&label);
+        let bytes = Labels::taken(&label, &found.1);
+        if self.bytes + bytes > most {
+            self.all.retain(|_, (asked, _)| asked.elapsed() < limit);
+            let left = self.all.iter();
+            self.bytes = left
+                .map(|(label, (_, uids))| Labels::taken(label, uids))
+                .sum();
+        }
+        if self.bytes + bytes > most {
+            *self = Labels::default();
+        }
+        if bytes <= most {
+            self.bytes += bytes;
+            self.all.insert(label, found);
+        }
+    }
 }
 
 struct Access {
@@ -149,6 +197,8 @@ impl Token {
                 logged_in: false,
             }),
             objects: Mutex::default(),
+            remember_labels: server.remember_labels,
+            labels: Mutex::default(),
         }
     }
 
@@ -158,6 +208,7 @@ impl Token {
         let mut access = lock(&self.access);
         (access.builder, access.pool) = (None, None);
         *lock(&self.objects) = Objects::default();
+        *lock(&self.labels) = Labels::default();
     }
 
     /// Erases what makes the connections, in a child of the process whose token
@@ -251,6 +302,7 @@ impl Token {
         if self.needs_pin {
             access.pool = None;
         }
+        *lock(&self.labels) = Labels::default();
         std::mem::take(&mut access.logged_in)
     }
 
@@ -384,7 +436,7 @@ impl Search<'_> {
                 let half = self.unless_lost(id, read)?.and_then(|read| read.public);
                 vec![half.unwrap_or_else(|| id.to_string())]
             }
-            _ => self.locate(class, label)?,
+            _ => self.with_label(class, label)?,
         };
         let mut all = Vec::new();
         for uid in uids {
@@ -404,6 +456,29 @@ impl Search<'_> {
             }
             Err(why) => Err(failed("Find", &self.token.name, &why)),
         }
+    }
+
+    /// [`Search::locate`], or what it gave for that label if it is remembered
+    /// still. That no object has it is not: one may be made at any time.
+    fn with_label(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<String>> {
+        let (Some(label), Some(limit)) = (label, self.token.remember_labels) else {
+            return self.locate(class, label);
+        };
+        let key = (class, label.to_string());
+        if let Some((asked, uids)) = lock(&self.token.labels).all.get(&key)
+            && asked.elapsed() < limit
+        {
+            return Ok(uids.clone());
+        }
+        let asked = Instant::now();
+        let uids = self.locate(class, Some(label))?;
+        let mut labels = lock(&self.token.labels);
+        if uids.is_empty() {
+            labels.forget(&key);
+        } else {
+            labels.keep(key, (asked, uids.clone()), limit, MOST_LISTED);
+        }
+        Ok(uids)
     }
 
     /// The identifiers of the objects of a class, with a name if it is given,
@@ -1048,6 +1123,35 @@ mod tests {
         assert_eq!((objects.all.len(), objects.bytes), (3, most));
     }
 
+    #[test]
+    fn what_is_remembered_of_the_labels_has_an_end() {
+        let (hour, now) = (Duration::from_secs(3600), Instant::now());
+        let label = |name: &str| (CKO_SECRET_KEY, name.to_string());
+        let found = |length: usize| (now, vec!["a".repeat(length)]);
+        let most = 3 * Labels::taken(&label("1"), &found(1000).1);
+        let mut labels = Labels::default();
+        let names = |labels: &Labels| {
+            let mut all: Vec<String> = labels.all.keys().map(|label| label.1.clone()).collect();
+            all.sort();
+            all.concat()
+        };
+        for name in ["1", "2", "3", "2", "2"] {
+            labels.keep(label(name), found(1000), hour, most);
+        }
+        assert_eq!((&*names(&labels), labels.bytes), ("123", most));
+        // Those whose time ended leave first.
+        let old = now.checked_sub(hour).unwrap();
+        labels.all.get_mut(&label("1")).unwrap().0 = old;
+        labels.keep(label("4"), found(1000), hour, most);
+        assert_eq!((&*names(&labels), labels.bytes), ("234", most));
+        // Then all, and what does not fit alone is not remembered.
+        labels.keep(label("5"), found(1000), hour, most);
+        assert_eq!((&*names(&labels), labels.bytes), ("5", most / 3));
+        labels.keep(label("5"), found(4000), hour, most);
+        assert_eq!((labels.all.len(), labels.bytes), (0, 0));
+        labels.forget(&label("5"));
+    }
+
     /// The figures of [`config::FIND`] and of docs/pkcs11.md: a search that works is
     /// not cut, however much the token has.
     #[test]
@@ -1091,6 +1195,7 @@ mod tests {
             pool: 1,
             find_timeout: Duration::MAX,
             exchange_timeout: Duration::MAX,
+            remember_labels: None,
             address: "localhost:5696".into(),
         });
         lock(&token.objects).all.push(Arc::new(aes("1")));

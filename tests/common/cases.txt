@@ -124,8 +124,8 @@ data 420053010000003042005507000000016100000000000000420054050000000400000001000
 case vendor_attribute_by_its_name
 row A vendor attribute, by its name
 server none
-do For each line, adds to a list of attributes one of the vendor `other` whose name is `tier` and whose value is the text `x`; and then, with the call that takes the name and the value, one of the vendor `example` whose name is `tier` and whose value is that of the line, given as the type of the language (that of `long`, as an item). Makes the same attribute as an item. Reads `example`, `tier` from the list, and `example`, `other`. Then sends, over a transport of the program, a Create with the attribute of the line `integer`, and a Get Attributes and a Delete Attribute of `example`, `tier`. Gives, as a value, an item whose tag is Comment.
-then The second attribute of the list, and the item, have the bytes of the line. The value that is read is the end of those bytes, and `example`, `other` is not there. The Create has the bytes of `integer`; the other two, those of `reference`. The last value is refused.
+do For each line, adds to a list of attributes one of the vendor `other` whose name is `tier` and whose value is the text `x`; then, as an item, one of the vendor `example` whose name is `tier` and that has no value; and then, with the call that takes the name and the value, one of the vendor `example` whose name is `tier` and whose value is that of the line, given as the type of the language (that of `long`, as an item). Makes the same attribute as an item. Reads `example`, `tier` from the list, and `example`, `other`. Then sends, over a transport of the program, a Create with the attribute of the line `integer`, and a Get Attributes and a Delete Attribute of `example`, `tier`. Gives, as a value, an item whose tag is Comment.
+then The third attribute of the list, and the item, have the bytes of the line. The value that is read is the end of those bytes, and `example`, `other` is not there. The Create has the bytes of `integer`; the other two, those of `reference`. The last value is refused.
 data text 676f6c64 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b0700000004676f6c6400000000
 data integer 365 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b02000000040000016d00000000
 data boolean true 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b06000000080000000000000001
@@ -577,6 +577,36 @@ server test
 file docs/jwt/vectors.txt
 do Registers the two keys of each line that has a private one, reads the public key as one of JWS, and signs the input of the line.
 then The algorithm and the `kid` are those of the line. The signature is that of the line in base64url, without padding; those of ECDSA are others each time.
+
+case tape_key_attributes
+row The attributes of the key of a tape
+server none
+do For each line, with the format, the unauthenticated KAD, the authenticated one and the barcode: asks for the key identifier, for the attributes to create the key with and for those to locate it. The first line is the tape of the case TL-M-2 of the profiles.
+then The identifier is the last word of the line, as it is written there. Those to locate are one attribute, an Application Specific Information with the namespace of the line and that identifier; those to create are an Alternative Name with the barcode, of the type Uninterpreted Text String, and that same one.
+data lto 123456789ABCDEF123456789123456789ABCDEF123456789ABCDEF1234000000 - 5858413031324131 LIBRARY-LTO 123456789ABCDEF123456789123456789ABCDEF123456789ABCDEF1234000000
+data lto4 000fa0ff 0a0b 5858413031324131 LIBRARY-LTO4 000FA0FF0A0B
+data lto5 - c0ffee 4a42303432314c35 LIBRARY-LTO5 C0FFEE
+data lto6 7f 80 4a42303432314c36 LIBRARY-LTO6 7F80
+data lto7 0000000000000000000000000000000000000000000000000000000000000000 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 4a42303432314c37 LIBRARY-LTO7 0000000000000000000000000000000000000000000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+case tape_key_refused
+row The attributes of the key of a tape
+server none
+do For each line, with the format and two KADs of as many bytes as it says, unauthenticated and authenticated, all of them 171: asks for the same three, with the barcode `XXA012A1`. Then, of LTO-4 and with KADs of one byte, for the attributes to create with an empty barcode.
+then Where the line has a number, the identifier has that many characters, and there are attributes. Elsewhere each of the three is refused as a wrong argument, whose text has the words of the line, with _ for a space. So is the empty barcode, with `the barcode of the tape is empty`.
+data lto4 32 12 88
+data lto4 33 12 the_unauthenticated_KAD_of_LIBRARY-LTO4_has_at_most_32_bytes,_not_33
+data lto4 32 13 the_authenticated_KAD_of_LIBRARY-LTO4_has_at_most_12_bytes,_not_13
+data lto5 32 60 184
+data lto5 33 60 the_unauthenticated_KAD_of_LIBRARY-LTO5_has_at_most_32_bytes,_not_33
+data lto5 32 61 the_authenticated_KAD_of_LIBRARY-LTO5_has_at_most_60_bytes,_not_61
+data lto6 32 60 184
+data lto6 33 60 the_unauthenticated_KAD_of_LIBRARY-LTO6_has_at_most_32_bytes,_not_33
+data lto6 32 61 the_authenticated_KAD_of_LIBRARY-LTO6_has_at_most_60_bytes,_not_61
+data lto 33 61 188
+data lto7 33 61 188
+data lto 0 0 both_KADs_of_the_tape_are_empty,_and_identify_no_key
+data lto4 0 0 both_KADs_of_the_tape_are_empty,_and_identify_no_key
 
 case transfer_of_a_key
 row Moving keys from a server to another

@@ -346,6 +346,7 @@ mod tests {
             pool: 1,
             find_timeout: Duration::MAX,
             exchange_timeout: Duration::MAX,
+            remember_labels: None,
             address: "localhost:5696".into(),
         }])
     }

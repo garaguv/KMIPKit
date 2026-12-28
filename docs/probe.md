@@ -381,7 +381,8 @@ password is in any file the probe writes.
 
 A form of JSON or XML **works** when the server answers a request written
 that way as it answers the same request in TTLV, where there is only one
-form. If TTLV is refused too, the request says nothing and is not used.
+form. If TTLV is refused too, the request says nothing and is not used. A server
+without TTLV is measured [in another way](#without-ttlv).
 
 | Setting | The requests | Object |
 |---|---|---|
@@ -402,10 +403,26 @@ standard forms and tries each setting with each of its values, the others
 as found so far, until a round changes nothing. A setting no value of which
 works alone is tried together with each other one. If the server answers no
 message at all in the standard forms, the probe first looks for the forms
-it does answer, the fewest changes first; if there is no channel in TTLV to
-compare with, those are what the profile has. Where the standard form works,
+it does answer, the fewest changes first, and starts from them. Where the standard form works,
 it stays. At the end, the settings needed anywhere are tried all together on
 each channel: where they do not work together, they are a conflict.
+
+### Without TTLV
+
+A server with nothing but JSON or XML over HTTPS gets a profile too (from kmipkit-probe
+1.6.0 on; before, only the forms without which it answered nothing were in it).
+Each request is then compared with **the same request without what the setting
+changes**, over the same channel: a *Locate* with a mask, with the *Locate* of the
+name alone; a *Get* that asks for `PKCS_8`, with one that asks for no format, which
+is refused because the object does not exist. Where nothing is left without it
+(*Query*, the *Locate* of the name, the *ID Placeholder* of the probe's key), the
+form works if the server does what is asked, as KMIP says.
+
+It shows less in one case. If a request works in no form, nobody can say whether
+the server reads none of them or does not do what is asked, which TTLV tells
+apart. The request is not used, and a setting with no other is **not probed**,
+where with TTLV it would be *no value works*. If the server has TTLV
+at some port, measure it too.
 
 **What it cannot see.** A server that ignores what it does not understand,
 and answers as if nothing had happened, looks like one that read it. That
@@ -529,7 +546,7 @@ started it (setuid) reads none of the variables, from 1.6.0 on.
 | Option | What it is |
 |---|---|
 | `--host HOST` | The server. The only one required. |
-| `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. Keep one in TTLV: JSON and XML are compared with it. |
+| `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. One in TTLV says more: JSON and XML are compared with it ([without it](#without-ttlv)). |
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: all. |
 | `--tls-port`, `--https-port`, `--https-path` | Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |

@@ -20,6 +20,15 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `TapeAttributesToCreate`, `TapeAttributesToLocate`, `TapeKeyIdentifier` and
+  `TapeFormat`: the attributes of the key of a tape, as the *Tape Library Client*
+  profile of KMIP asks. The barcode goes in an *Alternative Name*, and the KAD of the
+  tape, as a text, in the *Application Specific Information* by which the key is found
+  ([docs/go/tape.md](../../docs/go/tape.md)).
+- The profile probe: a server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
+  with, each request is compared with the same one without what the setting changes; before, the profile had only
+  the forms without which the server answered nothing, and every setting was *not probed*. What it
+  cannot tell without TTLV is in [docs/probe.md](../../docs/probe.md#without-ttlv).
 - The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
   ([the format](../../vendors/README.md)), which `LoadVendor` and `ParseVendor` read. Only the
   name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
@@ -103,6 +112,10 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+- The documentation of `Attributes.VendorAttribute` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
 - A `SealedInfo` is printed as one line (`String`), with the key that the data names quoted.
 - `Envelope.ClearDataKeys` does not wait behind a setting or a close that waits for the calls
   running: a stream that stopped does not hold it.

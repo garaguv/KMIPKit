@@ -20,6 +20,14 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `kmipkit.tape` and `TapeFormat`: the attributes of the key of a tape, as the
+  *Tape Library Client* profile of KMIP asks. The barcode goes in an *Alternative Name*,
+  and the KAD of the tape, as a text, in the *Application Specific Information* by which
+  the key is found ([docs/python/tape.md](../../docs/python/tape.md)).
+- The profile probe: a server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
+  with, each request is compared with the same one without what the setting changes; before, the profile had only
+  the forms without which the server answered nothing, and every setting was *not probed*. What it
+  cannot tell without TTLV is in [docs/probe.md](../../docs/probe.md#without-ttlv).
 - The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
   ([the format](../../vendors/README.md)), which `load_vendor` and `load_vendor_text` read. Only the
   name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
@@ -102,6 +110,10 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+- The documentation of `Attributes.vendor_attribute` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
 - The working directory is not searched for the library on macOS either: one installed on the
   system is looked for in `/usr/local/lib` and where `ctypes.util.find_library` gives a whole path
   ([docs/python/install.md](../../docs/python/install.md#how-the-library-is-found)).

@@ -504,6 +504,31 @@ public final class Abi {
     public static final int CLOUD_GOOGLE = 3;
 
     /**
+     * {@code LIBRARY-LTO}: any format. The profile gives it no limits.
+     */
+    public static final int TAPE_FORMAT_LTO = 1;
+
+    /**
+     * {@code LIBRARY-LTO4}: at most 32 unauthenticated and 12 authenticated bytes.
+     */
+    public static final int TAPE_FORMAT_LTO4 = 2;
+
+    /**
+     * {@code LIBRARY-LTO5}: at most 32 unauthenticated and 60 authenticated bytes.
+     */
+    public static final int TAPE_FORMAT_LTO5 = 3;
+
+    /**
+     * {@code LIBRARY-LTO6}: at most 32 unauthenticated and 60 authenticated bytes.
+     */
+    public static final int TAPE_FORMAT_LTO6 = 4;
+
+    /**
+     * {@code LIBRARY-LTO7}. The profile gives it no limits.
+     */
+    public static final int TAPE_FORMAT_LTO7 = 5;
+
+    /**
      * This run put the object in the target, and both servers say the same of it.
      */
     public static final int TRANSFER_OUTCOME_MOVED = 1;

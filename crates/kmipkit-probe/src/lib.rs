@@ -817,9 +817,28 @@ fn measure(
             if measure.session.interrupted() {
                 break;
             }
-            let cell = measure.cell(*channel, version, reached.forms(*channel));
+            let forms = reached.forms(*channel);
+            let mut cell = measure.cell(*channel, version, forms);
+            // Without TTLV, objects are made over the first channel in JSON or
+            // XML, with what works there. Then the requests that name the
+            // probe's key can be sent there too.
+            if state.place.is_none() {
+                state.place = Some(Place {
+                    channel: *channel,
+                    version,
+                    choice: lenient(cell.baseline),
+                });
+                object = make_object(options, &mut measure, state, ledger);
+                if object.is_some() {
+                    cell = measure.cell(*channel, version, forms);
+                }
+            }
             state.cells.push(cell);
         }
+    }
+    if state.place.is_none() {
+        // Interrupted before the first: it says so.
+        object = make_object(options, &mut measure, state, ledger);
     }
     let mut findings = Vec::new();
     for knob in Knob::WRITTEN {
@@ -869,16 +888,6 @@ fn measure(
     // negotiation: an answer that cannot be read before the version agreed.
     findings.push(negotiation(&reached));
 
-    // Without TTLV, objects are made over the first channel in JSON or XML,
-    // with what works there.
-    if control.is_none() {
-        state.place = state.cells.first().map(|cell| Place {
-            channel: cell.channel,
-            version: cell.version,
-            choice: lenient(cell.baseline),
-        });
-        object = make_object(options, &mut measure, state, ledger);
-    }
     let place = state.place;
     let mut unreadable = Finding {
         setting: Knob::UnreadableAttributes.name(),

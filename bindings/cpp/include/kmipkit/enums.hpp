@@ -180,6 +180,21 @@ enum class Cloud : std::uint32_t {
     Google = 3u,
 };
 
+/// The format of a tape (`Tape`): which *Application Namespace* its key is in, and how long its KAD can
+/// be. From 1.6.0 on.
+enum class TapeFormat : std::uint32_t {
+    /// `LIBRARY-LTO`: any format. The profile gives it no limits.
+    Lto = 1u,
+    /// `LIBRARY-LTO4`: at most 32 unauthenticated and 12 authenticated bytes.
+    Lto4 = 2u,
+    /// `LIBRARY-LTO5`: at most 32 unauthenticated and 60 authenticated bytes.
+    Lto5 = 3u,
+    /// `LIBRARY-LTO6`: at most 32 unauthenticated and 60 authenticated bytes.
+    Lto6 = 4u,
+    /// `LIBRARY-LTO7`. The profile gives it no limits.
+    Lto7 = 5u,
+};
+
 /// What happened to an object of a `Transfer`. From 1.3.0 on, as the two after it.
 enum class TransferOutcome : std::uint32_t {
     /// This run put the object in the target, and both servers say the same of it.

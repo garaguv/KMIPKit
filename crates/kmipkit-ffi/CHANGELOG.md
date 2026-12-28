@@ -21,6 +21,16 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_tape_attributes_to_create`, `kmip_tape_attributes_to_locate` and
+  `kmip_tape_key_identifier`, with `KMIP_TAPE_FORMAT_*`: the attributes of the key of a
+  tape, as the *Tape Library Client* profile of KMIP asks. The barcode goes in an
+  *Alternative Name*, and the KAD of the tape, as a text, in the
+  *Application Specific Information* by which the key is found
+  ([docs/c/tape.md](../../docs/c/tape.md)).
+- The profile probe: a server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
+  with, each request is compared with the same one without what the setting changes; before, the profile had only
+  the forms without which the server answered nothing, and every setting was *not probed*. What it
+  cannot tell without TTLV is in [docs/probe.md](../../docs/probe.md#without-ttlv).
 - The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
   ([the format](../../vendors/README.md)), which `kmip_vendor_load_file` and `kmip_vendor_load_text` read. Only the
   name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
@@ -115,6 +125,12 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+- The documentation of `kmip_attributes_get_vendor_attribute` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
+- An item that refused what was added to it can never be written as part of a message: the
+  encoders refuse its mark too, which the functions that take an item already did.
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
   transfer (`kmipkit-transfer:`): it is told under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so

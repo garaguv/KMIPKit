@@ -230,6 +230,8 @@ jobs:
           cmake --build bindings/cpp-agility/build --parallel 4
           cd bindings/python-agility
           uv venv --python 3.10
+          # The example `signing_key` needs `cryptography`: the one of the verification, with its hashes.
+          uv pip install --require-hashes --only-binary :all: -r ../../verifications/python/requirements.txt
           uv pip install --only-binary :all: --build-constraints ../python/requirements-build.txt --no-deps -e . -e ../python # NOSONAR
           cd ../node
           npm ci --ignore-scripts --no-audit --no-fund

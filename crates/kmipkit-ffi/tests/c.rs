@@ -1452,6 +1452,18 @@ fn a_key_wrapped_from_c_is_opened_as_each_cloud_does() {
     assert_eq!(written.len(), 384);
 }
 
+/// The key of a tape: the example makes one, and finds it by what the tape says.
+#[test]
+fn the_key_of_a_tape_is_found_from_c() {
+    let ground = Ground::new("c-tape");
+    let printed = ground.run_example("tape");
+    assert!(
+        printed.contains("found the key of the tape: 256 bits"),
+        "{printed}"
+    );
+    assert_eq!(ground.stored(), 0);
+}
+
 /// The objects of a server moved to another, from C (`tests/c/transfer.c`), with
 /// each of the two ways, and the example.
 #[test]

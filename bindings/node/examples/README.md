@@ -38,6 +38,7 @@ what it prints, and what `batch.ts` and `reencrypt.ts` print is in
 | [`jwt.ts`](jwt.ts) | JSON Web Tokens signed with a key that never leaves the KMS, verified from the JWK Set alone, through the change of the key ([the guide](../../../docs/node/jwt.md)). |
 | [`signing-key.ts`](signing-key.ts) | A private key that stays in the KMS, for a library that takes a function that signs ([the guide](../../../docs/node/platform-keys.md)). |
 | [`byok.ts`](byok.ts) | A key of the KMS wrapped by the KMS for AWS KMS, in the file that AWS imports ([the guide](../../../docs/node/byok.md)). `WRAPPING_KEY` is the file with the public key AWS gave. |
+| [`tape.ts`](tape.ts) | The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](../../../docs/node/tape.md)). From 1.6.0 on. |
 | [`transfer.ts`](transfer.ts) | A key moved to another KMIP server, wrapped on the way: the rehearsal, the transfer, its report and the table of identifiers ([the guide](../../../docs/node/transfer.md)). `KMIP_TARGET_*` name the other server. |
 | [`telemetry.ts`](telemetry.ts) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry` of `kmipkit/telemetry`, [the guide](../../../docs/node/telemetry.md)). It needs `@opentelemetry/api`, `@opentelemetry/sdk-metrics`, `@opentelemetry/sdk-trace` and `@opentelemetry/context-async-hooks`. |
 | [`post-quantum.ts`](post-quantum.ts) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/node/post-quantum.md)). It needs a KMIP 3.0 server. |
@@ -99,7 +100,7 @@ No KMIP server at hand? The test server of the repository answers *Create*,
 not a cipher), *Discover Versions* and *Query* (without saying which
 product it is) ([how](../../../docs/testing.md#the-fake-server)): enough for
 `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`,
-`request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `connect.ts`, `key-lifecycle.ts` and
+`request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and
 `config-secret.ts` (these last two with `KMIP_PROFILE="Cosmian KMS 5.30.0"`) and `profiles.ts` (its HTTPS port
 as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it
 does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`,

@@ -48,12 +48,15 @@ struct World {
     listed: Kms,
     /// `known`: one that is shown an encrypted key and a device.
     known: Kms,
+    /// `labels` and `brief`: one whose labels are remembered for an hour by the
+    /// first token, and for a second by the other.
+    labels: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody, links, mut young, garbled, listed, known) = (
+        let (kms, again, user, moody, links, mut young, garbled, listed, known, labels) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
@@ -63,6 +66,7 @@ fn world() -> &'static World {
             Kms::new("module-garbled"),
             Kms::new("module-listed"),
             Kms::new("module-known"),
+            Kms::new("module-labels"),
         );
         young.activates = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
@@ -98,7 +102,7 @@ fn world() -> &'static World {
         let paged_settings = paged.settings(paged.server.port);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  endless:\n{}    find-timeout: 2\n  stuck:\n{}    find-timeout: 2\n  hurried:\n{paged_settings}    find-timeout: 1\n  patient:\n{paged_settings}    find-timeout: 60\n",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  labels:\n{}    remember-labels: 3600\n  brief:\n{}    remember-labels: 1\n  endless:\n{}    find-timeout: 2\n  stuck:\n{}    find-timeout: 2\n  hurried:\n{paged_settings}    find-timeout: 1\n  patient:\n{paged_settings}    find-timeout: 60\n",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -113,6 +117,8 @@ fn world() -> &'static World {
             known.directory.join("phrase").display(),
             known.directory.join("device").display(),
             kms.settings(slow),
+            labels.settings(labels.server.port),
+            labels.settings(labels.server.port),
             endless.settings(endless.server.port),
             stuck.settings(stuck.server.port),
         ));
@@ -138,6 +144,7 @@ fn world() -> &'static World {
             garbled,
             listed,
             known,
+            labels,
         }
     })
 }
@@ -237,11 +244,13 @@ fn the_tokens_are_the_servers_of_the_file() {
     let expected = [
         ("default", false),
         ("again", false),
+        ("brief", false),
         ("down", false),
         ("endless", false),
         ("garbled", false),
         ("hurried", false),
         ("known", false),
+        ("labels", false),
         ("links", false),
         ("listed", false),
         ("moody", false),
@@ -704,6 +713,55 @@ fn what_is_not_there_is_not_found() {
     ] {
         assert_eq!(session.find_objects(&template).unwrap(), [], "{template:?}");
     }
+}
+
+/// With `remember-labels` the KMS is asked once which key has a label, until the
+/// time ends; and never remembered is that no key has it. Without it, each time.
+/// How long the steps take changes nothing: an hour does not end meanwhile, and a
+/// second always has after a longer wait.
+#[test]
+fn a_label_is_remembered_for_as_long_as_it_is_told() {
+    let world = world();
+    let kms = &world.labels;
+    let (hour, second) = (world.session("labels"), world.session("brief"));
+    let root = [
+        Attribute::Class(ObjectClass::SECRET_KEY),
+        Attribute::Label(b"root".to_vec()),
+    ];
+    let find = |session: &Session| session.find_objects(&root).unwrap();
+    // How many times it was asked for that label.
+    let asked = |kms: &Kms| {
+        let root = kmipkit::ttlv::Value::TextString("root".into());
+        let named = |field: &kmipkit::ttlv::Ttlv| {
+            (field.find(Tag::NameValue)).is_some_and(|name| name.value == root)
+        };
+        let state = kms.server.state.lock().unwrap();
+        let items = state.received.iter().flat_map(|sent| &sent.batch_items);
+        items
+            .filter(|item| item.operation == Operation::Locate && item.payload.iter().any(named))
+            .count()
+    };
+    assert_eq!(find(&hour), []);
+    let first = kms.aes("root", 256);
+    let old = find(&hour);
+    assert_eq!((old.len(), asked(kms)), (1, 2));
+    let old_of_second = find(&second);
+    assert_eq!((old_of_second.len(), asked(kms)), (1, 3));
+    // Another key has the name now.
+    let why = kmipkit::spec::RevocationReasonCode::Superseded;
+    let why = kmipkit::protocol::attributes::RevocationReason::new(why);
+    kms.client().retire(&*first, why).send().unwrap();
+    kms.aes("root", 256);
+    assert_eq!((find(&hour), asked(kms)), (old, 3));
+    thread::sleep(std::time::Duration::from_millis(1500));
+    let new = find(&second);
+    assert_eq!((new.len(), asked(kms)), (1, 4));
+    assert_ne!(new, old_of_second);
+
+    let session = world.session("default");
+    world.kms.aes("root", 256);
+    assert_eq!([find(&session).len(), find(&session).len()], [1, 1]);
+    assert_eq!(asked(&world.kms), 2);
 }
 
 #[test]

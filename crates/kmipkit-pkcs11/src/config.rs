@@ -44,6 +44,9 @@ pub struct Server {
     pub find_timeout: Duration,
     /// How long one request may take, as `builder` has it.
     pub exchange_timeout: Duration,
+    /// For how long the token remembers which objects have a label; `None`: it
+    /// asks each time.
+    pub remember_labels: Option<Duration>,
     /// What tells two servers apart, for the serial number of the token.
     pub address: String,
 }
@@ -141,6 +144,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
         pool,
         find_timeout: seconds("find-timeout")?.unwrap_or(FIND),
         exchange_timeout: seconds("exchange-timeout")?.unwrap_or(DEFAULT_EXCHANGE_TIMEOUT),
+        remember_labels: seconds("remember-labels")?,
         address: format!("{host}:{port}"),
     })
 }

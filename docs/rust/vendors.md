@@ -74,8 +74,8 @@ println!("{:?}", VendorAttribute::find(&read.attributes, tier));
 client.delete_attribute(&key, tier).send()?;
 ```
 
-`VendorAttribute::find` gives the *Attribute Value*, or `None` if the
-attribute is not there. A request with a list of attributes takes one with
+`VendorAttribute::find` gives the *Attribute Value* of the first attribute
+with this name that has one, or `None` if none has. A request with a list of attributes takes one with
 `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is
 valid for a year:
@@ -228,7 +228,7 @@ The file is loaded for the rest of the program, and `vendors::find` and
 `vendors::all` have it too. The same file loaded again changes nothing. One that
 is not in the format is refused with all that is wrong, each thing with its line and what it must
 be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first
-(`kmipkit vendor check` says the same [before a program does](../cli.md#kmipkit-vendor-check-file)).
+(`kmipkit vendor check` says the same [before a program does](../cli/vendor.md#kmipkit-vendor-check-file)).
 One that says something else than the tables the library has of that product is refused too.
 Its vendor attributes are checked and not kept: they need no table
 ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From 1.5.0 on; a file of

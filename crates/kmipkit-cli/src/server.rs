@@ -8,9 +8,11 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use kmipkit::client::{ClientBuilder, Connection};
+use kmipkit::profiles::Profile;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::transport::{self, Encoding};
+use kmipkit::vendors::{self, Vendor};
 use kmipkit::{Client, Secret, Version, profiles};
 
 /// The settings of a connection, by flag name, and their variables.
@@ -48,6 +50,8 @@ pub const SETTINGS: &[(&str, &str)] = &[
     ("network-identifier", "KMIP_NETWORK_IDENTIFIER"),
     ("machine-identifier", "KMIP_MACHINE_IDENTIFIER"),
     ("media-identifier", "KMIP_MEDIA_IDENTIFIER"),
+    ("vendor", "KMIP_VENDOR"),
+    ("vendor-file", "KMIP_VENDOR_FILE"),
 ];
 
 /// The secrets, and the variables the command line reads them from. None is a
@@ -61,7 +65,7 @@ pub const SECRETS: &[(&str, &str)] = &[
 
 /// What only the PKCS#11 module reads of a server (docs/pkcs11.md): the
 /// command line takes them and does nothing with them.
-pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait", "find-timeout"];
+pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait", "find-timeout", "remember-labels"];
 
 /// What is wrong with a setting, with a hint or, if it is badly written, none.
 pub struct Problem {
@@ -550,6 +554,24 @@ pub fn builder(
             .ok_or_else(|| Problem::usage(format!("{flag}kmip-version {text}: 2.0, 2.1 or 3.0")))?;
         builder = builder.version(version);
     }
+    if let Some(profile) = profile(flag, &get)? {
+        builder = builder.profile(profile);
+    } else if get("profile-file").is_some() {
+        return Err(Problem::usage(format!(
+            "{flag}profile-file is named with {flag}profile \"PRODUCT VERSION\""
+        )));
+    }
+    if let Some(vendor) = vendor(flag, &get)? {
+        builder = builder.vendor(vendor);
+    }
+    Ok(builder)
+}
+
+/// The profile of `profile`, once that of `profile-file` is read.
+pub fn profile(
+    flag: &str,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Option<Profile>, Problem> {
     if let Some(path) = get("profile-file") {
         profiles::load_file(&path).map_err(|error| {
             Problem::new(
@@ -558,21 +580,44 @@ pub fn builder(
             )
         })?;
     }
-    if let Some(named) = get("profile") {
-        let (product, version) = named.rsplit_once(' ').unwrap_or((&named, ""));
-        let profile = profiles::find(product, version).map_err(|error| {
-            Problem::new(
-                format!("{flag}profile {named}: {error}"),
-                "kmipkit info suggests the profile of a server",
-            )
-        })?;
-        builder = builder.profile(profile);
-    } else if get("profile-file").is_some() {
-        return Err(Problem::usage(format!(
-            "{flag}profile-file is named with {flag}profile \"PRODUCT VERSION\""
-        )));
-    }
-    Ok(builder)
+    let Some(named) = get("profile") else {
+        return Ok(None);
+    };
+    let (product, version) = named.rsplit_once(' ').unwrap_or((&named, ""));
+    let profile = profiles::find(product, version).map_err(|error| {
+        Problem::new(
+            format!("{flag}profile {named}: {error}"),
+            "kmipkit info suggests the profile of a server",
+        )
+    })?;
+    Ok(Some(profile))
+}
+
+/// The vendor of `vendor`, one of the library or that of `vendor-file`, which is
+/// read first and needs no other name.
+pub fn vendor(
+    flag: &str,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Option<&'static Vendor>, Problem> {
+    let loaded = get("vendor-file")
+        .map(|path| {
+            vendors::load_file(&path).map_err(|error| {
+                let what = format!("{flag}vendor-file {path}: {error}");
+                Problem::new(what, "docs/vendors.md")
+            })
+        })
+        .transpose()?;
+    let Some(name) = get("vendor") else {
+        return Ok(loaded);
+    };
+    let known = || {
+        let all: Vec<&str> = vendors::all().iter().map(|vendor| vendor.product).collect();
+        Problem::new(
+            format!("{flag}vendor {name}: no such vendor"),
+            &format!("those there are: {}", all.join(", ")),
+        )
+    };
+    vendors::find(&name).ok_or_else(known).map(Some)
 }
 
 #[cfg(test)]

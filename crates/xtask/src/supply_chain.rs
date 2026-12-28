@@ -8,7 +8,9 @@
 //!   in `Cargo.lock`) ``, must be a package of `Cargo.lock` at that version
 //!   (or, for the second, the build metadata of it: `openssl-src`'s
 //!   `400.0.3+4.0.4` carries OpenSSL 4.0.4);
-//! - the sentence that counts the packages of `Cargo.lock` must count them.
+//! - the sentence that counts the packages of `Cargo.lock` must count them;
+//! - each page of `DIRECT` must count and name the crates that the library
+//!   depends on without a feature.
 //!
 //! And the `Cargo.lock` of what runs in Kubernetes, a project of its own, has
 //! the `kmipkit` and the `openssl-src` of this one: its image says so.
@@ -29,6 +31,24 @@ use crate::published::download;
 
 /// The page.
 pub const DOC: &str = "docs/evaluating/supply-chain.md";
+
+/// The manifest of the library.
+const MANIFEST: &str = "crates/kmipkit/Cargo.toml";
+
+/// Where the pages count those crates: the page, the words of it (`{}` is the
+/// count in words, `{n}` in digits) and, if it names them after those words,
+/// what the names end at.
+const DIRECT: [(&str, &str, Option<&str>); 5] = [
+    (
+        "crates/kmipkit/README.md",
+        "By default it depends on {} crates: ",
+        Some(". "),
+    ),
+    ("docs/rust.md", "{} crates and what they need: ", Some(". ")),
+    ("CONTRIBUTING.md", "The library has {} (", None),
+    (DOC, " on Linux: {n} chosen, ", None),
+    (DOC, "### The {} that were chosen ", Some(" ### ")),
+];
 
 /// The other `Cargo.lock` whose OpenSSL is released.
 const NESTED: &str = "crates/kmipkit-kubernetes/Cargo.lock";
@@ -61,8 +81,58 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
         }
     }
     let mut found: Vec<String> = found.into_iter().map(|p| format!("{DOC}: {p}")).collect();
+    let manifest = read(MANIFEST)?;
+    let direct = direct(&manifest);
+    for (file, words, names_end) in DIRECT {
+        let wrong = counts(&read(file)?, words, names_end, &direct);
+        found.extend(wrong.map(|problem| format!("{file}: {problem}")));
+    }
     found.extend(apart(&locked, &lock(&read(NESTED)?)?));
     Ok(found)
+}
+
+/// The crates a manifest depends on, those of some systems alone among them, but
+/// the optional ones.
+fn direct(manifest: &str) -> Vec<&str> {
+    let mut inside = false;
+    manifest
+        .lines()
+        .filter(|line| {
+            if line.starts_with('[') {
+                inside = *line == "[dependencies]"
+                    || line.starts_with("[target.") && line.ends_with(".dependencies]");
+            }
+            inside && !line.starts_with(['[', '#']) && !line.contains("optional = true")
+        })
+        .filter_map(|line| Some(line.split_once(" = ")?.0))
+        .collect()
+}
+
+/// What `page` says of the crates of `direct` that is not so (`DIRECT`).
+fn counts(page: &str, words: &str, names_end: Option<&str>, direct: &[&str]) -> Option<String> {
+    const NUMBERS: [&str; 13] = [
+        "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve",
+    ];
+    let digits = direct.len().to_string();
+    let number = NUMBERS
+        .get(direct.len())
+        .map_or(digits.clone(), |word| (*word).into());
+    let words = words.replace("{}", &number).replace("{n}", &digits);
+    // One line, and in lower case: a count may begin a sentence.
+    let page = page.split_whitespace().collect::<Vec<_>>().join(" ");
+    let page = page.to_lowercase();
+    let Some((_, after)) = page.split_once(&words.to_lowercase()) else {
+        return Some(format!("it must say \"{}\"", words.trim()));
+    };
+    let names = after.split(names_end?).next()?;
+    let missing = direct
+        .iter()
+        .find(|name| !names.contains(&format!("`{name}`")))?;
+    Some(format!(
+        "it does not name `{missing}` after \"{}\"",
+        words.trim()
+    ))
 }
 
 /// `cargo xtask openssl`: whether the OpenSSL inside the packages has support and
@@ -424,6 +494,33 @@ mod tests {
         let found = mentions(&wrong, &locked);
         assert_eq!(found.len(), 3, "{found:?}");
         assert!(found[0].contains("Cargo.lock has zeroize 1.9.2"));
+    }
+
+    #[test]
+    fn the_crates_of_the_library_are_counted_and_named() {
+        let manifest = "[package]\nname = \"x\"\n\n[dependencies]\n# A note.\nlog = \"0.4\"\n\
+                        tokio = { version = \"1\", optional = true }\nopenssl = \"0.10\"\n\n\
+                        [target.'cfg(unix)'.dependencies]\nnix = \"0.32\"\n\n\
+                        [dev-dependencies]\njosekit = \"0.11\"\n";
+        let direct = direct(manifest);
+        assert_eq!(direct, ["log", "openssl", "nix"]);
+        let said = |page: &str| counts(page, "It has {} crates: ", Some(". "), &direct);
+        assert_eq!(
+            said("Three.\nIt has three\ncrates: `openssl`, `nix` and\n`log`. More."),
+            None
+        );
+        assert_eq!(
+            said("It has one crates: `log`.").unwrap(),
+            "it must say \"It has three crates:\""
+        );
+        assert_eq!(
+            said("It has three crates: `log` and `nix`. And `openssl`.").unwrap(),
+            "it does not name `openssl` after \"It has three crates:\""
+        );
+        assert_eq!(
+            counts("there are 3 of them", "are {n} of", None, &direct),
+            None
+        );
     }
 
     #[test]

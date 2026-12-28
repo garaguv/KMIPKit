@@ -274,7 +274,7 @@ impl TagId {
     const MAX: u32 = 0x00FF_FFFF;
 
     /// No tag of any message: marks, in an item of `kmipkit_c`, what its
-    /// structure refused.
+    /// structure refused. No encoder writes it.
     #[doc(hidden)]
     pub const REFUSED: TagId = TagId(0);
 
