@@ -14,8 +14,10 @@ the start unless asked, stands: naming a secret is asking)
 > alone (`@ConfigurationProperties`, the settings of Spring Boot): it is how an expression of
 > Spring starts, a secret is never one, and no way to escape it suits both the Binder and an
 > `@Value`. As in point 7, only the stack tells who asks; when it does not say that it is the
-> Binder, the value is refused, and there is no setting for it. Going through the objects that a server gives for a name has a
-> limit, that of a request (`exchange-timeout`), and counts then as a KMS that does not answer.
+> Binder, the value is refused, and there is no setting for it.
+>
+> Going through the objects that a server gives for a name has a limit, that of a request
+> (`exchange-timeout`), and counts then as a KMS that does not answer.
 
 ## Context
 

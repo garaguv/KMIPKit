@@ -215,7 +215,8 @@ record Mail(String password) {}
 > [!WARNING]
 > Do not write a secret inside an expression of yours, nor right after a `#`:
 > `@Value("#{'${kmip@name=tokens}'.split(',')}")`. Its text would be part of the
-> expression, whatever it says. Take the secret whole, and split it in the code.
+> expression, whatever it says. Take the secret whole, and split it in the code. Nor give one
+> to a setting that a library evaluates as an expression.
 
 **When it is read**: the first time something asks for the setting, with a
 connection of its own to the KMS, before the pool of the starter exists. A
