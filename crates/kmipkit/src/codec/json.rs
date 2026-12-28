@@ -478,7 +478,8 @@ impl Visitor<'_> for Unexpected {
         Ok(None)
     }
 
-    fn visit_string<E>(self, digits: String) -> Result<Option<Number>, E> {
+    // `visit_string`, which is what is called, comes here by itself.
+    fn visit_str<E>(self, digits: &str) -> Result<Option<Number>, E> {
         Ok(digits.parse().ok())
     }
 }
