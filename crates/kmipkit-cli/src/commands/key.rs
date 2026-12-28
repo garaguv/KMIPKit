@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use super::{ALGORITHM, DRY_RUN, GROUP, NAME, YES, describe, line, named};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::server::every_page;
-use crate::{Done, Failure};
+use crate::{Done, Failure, one_line};
 
 const STATE: Flag = flag(
     "state",
@@ -137,7 +137,11 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
             json!({"id": id, "error": error})
         });
         text.push_str(&match key["error"].as_str() {
-            Some(error) => format!("{id}  (its attributes could not be read: {error})\n"),
+            Some(error) => {
+                one_line(&format!(
+                    "{id}  (its attributes could not be read: {error})"
+                )) + "\n"
+            }
             None => line(&key),
         });
         keys.push(key);
@@ -252,7 +256,9 @@ fn rotate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         );
         Ok(Done::ok(
             json!({"replaced": id.to_string(), "private_key": private.to_string(), "public_key": public.to_string()}),
-            format!("{id} is replaced by the private key {private} and the public key {public}\n"),
+            one_line(&format!(
+                "{id} is replaced by the private key {private} and the public key {public}"
+            )) + "\n",
         ))
     } else if kind == "Public Key" {
         Err(Failure::Usage(format!(
@@ -262,7 +268,7 @@ fn rotate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         let new = client.re_key(&id).send()?.unique_identifier;
         Ok(Done::ok(
             json!({"replaced": id.to_string(), "id": new.to_string()}),
-            format!("{id} is replaced by {new}\n"),
+            one_line(&format!("{id} is replaced by {new}")) + "\n",
         ))
     }
 }

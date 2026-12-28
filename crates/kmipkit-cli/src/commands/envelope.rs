@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use super::{OUT, OWNER_ONLY, SHOW};
 use crate::args::{Args, Command, Flag, Run, command, flag};
-use crate::{Done, Failure};
+use crate::{Done, Failure, one_line};
 
 const KEY_ID: Flag = flag("key-id", "ID", "The KMS key, by its Unique Identifier.");
 const ANY_KEY: Flag = flag(
@@ -132,7 +132,10 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
                     }
                     Ok(Done::ok(
                         json!({"file": source, "out": out, "key": info.key}),
-                        format!("{source} opened with {} into {out}{OWNER_ONLY}\n", info.key),
+                        format!(
+                            "{source} opened with {} into {out}{OWNER_ONLY}\n",
+                            one_line(&info.key)
+                        ),
                     ))
                 }
                 (None, true) => {
@@ -272,7 +275,10 @@ fn inspect(args: &Args) -> Result<Done, Failure> {
         format!(
             "{path}: sealed with the KMS key {} (as the file says, not yet verified)\n\
              segments of {} bytes; {} bytes sealed, {} bytes of plaintext\n",
-            info.key, info.segment_size, info.sealed_size, info.plaintext_size
+            one_line(&info.key),
+            info.segment_size,
+            info.sealed_size,
+            info.plaintext_size
         ),
     ))
 }

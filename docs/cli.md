@@ -305,4 +305,10 @@ and a password comes from `KMIP_PASSWORD` or a password file.
   Windows they get the folder's permissions.
 - **No password on the command line or in the configuration file**
   ([above](#the-connection)).
+- **What a server or a sealed file says stays on its line**: an identifier, a name or an error with a
+  line break is shown with `\n` in its place, and other control characters are escaped too. A
+  hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`;
+  if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole.
+- **What the configuration file says of a server is for its host alone**
+  ([above](#a-server-of-the-file-is-for-its-host)).
 - **No color**, so `NO_COLOR` and pipes need nothing.

@@ -168,6 +168,15 @@ impl Lab {
         self.given(&all, &[], input)
     }
 
+    /// A client of the library of this lab's server.
+    fn client(&self) -> kmipkit::Client {
+        let tls = kmipkit::transport::tls::TlsConfig::new()
+            .ca_file(self.path("ca.pem"))
+            .identity_files(self.path("client.pem"), self.path("client.key"));
+        let client = kmipkit::Client::builder("localhost").port(self.server.port);
+        client.tls(tls).connect().unwrap()
+    }
+
     fn ok(&self, args: &[&str]) -> Value {
         let ran = self.run(args);
         assert_eq!(ran.code, 0, "{args:?}: {}{}", ran.out, ran.err);
@@ -799,6 +808,52 @@ fn envelope_of_files() {
     assert_eq!(lab.bare(&["inspect", &plain], &[]).code, 1);
 }
 
+/// What the server and a sealed file say is on the line it belongs to, and is
+/// no part of a command to be pasted.
+#[test]
+fn an_identifier_begins_no_line_and_no_command() {
+    let lab = Lab::new("lines");
+    lab.server.state.lock().unwrap().identifiers = "a\nb; c ";
+    let one_line = |ran: &Ran| {
+        assert_eq!(ran.code, 0, "{}", ran.err);
+        assert_eq!(ran.out.lines().count(), 1, "{}", ran.out);
+        assert!(ran.out.contains("a\\nb; c "), "{}", ran.out);
+    };
+    one_line(&lab.run(&["key", "create", "--activate"]));
+    let id = lab.ok(&["key", "list", "--json"])["keys"][0]["id"].clone();
+    let id = id.as_str().unwrap();
+    assert_eq!(id, "a\nb; c 1");
+    one_line(&lab.run(&["key", "rotate", id]));
+    let raw = lab.path("raw.key");
+    std::fs::write(&raw, [7; 32]).unwrap();
+    one_line(&lab.run(&["key", "import", &raw]));
+    one_line(&lab.run(&["key", "create", "--algorithm", "EC"]));
+
+    let (sealed, opened) = (lab.path("sealed"), lab.path("opened"));
+    lab.ok(&["encrypt", &raw, "--key-id", id, "--out", &sealed, "--json"]);
+    let inspected = lab.bare(&["inspect", &sealed], &[]);
+    assert_eq!(inspected.out.lines().count(), 2, "{}", inspected.out);
+    one_line(&lab.run(&["decrypt", &sealed, "--any-key", "--out", &opened]));
+
+    // One whose attributes cannot be read, as the others.
+    let keys = lab.run(&["key", "list"]).out.lines().count();
+    lab.server.state.lock().unwrap().unreadable = vec![id.to_string()];
+    let listed = lab.run(&["key", "list"]).out;
+    assert!(listed.contains("could not be read"), "{listed}");
+    assert_eq!(listed.lines().count(), keys, "{listed}");
+
+    // The hint has the identifier only if a shell takes it as it is.
+    lab.server.state.lock().unwrap().refuses = vec![Operation::Activate];
+    let create = || lab.run(&["key", "create", "--activate"]).err;
+    let refused = create();
+    let hint = "hint: kmipkit key activate ID, or kmipkit key destroy ID\n";
+    assert!(refused.ends_with(hint), "{refused}");
+    assert_eq!(refused.lines().count(), 2, "{refused}");
+    lab.server.state.lock().unwrap().identifiers = "fake-";
+    let refused = create();
+    assert!(refused.contains("kmipkit key activate fake-"), "{refused}");
+}
+
 #[test]
 fn a_folder_moves_to_a_new_key() {
     let lab = Lab::new("rewrap-all");
@@ -1073,6 +1128,38 @@ fn policies() {
 
     let due = lab.ok(&["policy", "rotate", &policy, "--dry-run", "--json"]);
     assert!(due["due"].is_array() && due["rotated"] == serde_json::json!([]));
+}
+
+/// The name of a key that is due is of its line, in what is asked and in what
+/// was done.
+#[test]
+fn a_key_that_is_due_has_one_line() {
+    let lab = Lab::new("due");
+    let policy = lab.path("test.yaml");
+    let old = "Symmetric Key\n    attributes";
+    let new = "Symmetric Key\n    rotate_every: 90 days\n    attributes";
+    std::fs::write(&policy, POLICY.replace(old, new)).unwrap();
+    let name = "one\ndue: other (fake-9), recipe dek";
+    let recipe = ["--policy", &policy, "--recipe", "dek", "--name", name];
+    let made = lab.ok(&[&["key", "create", "--activate", "--json"], &recipe[..]].concat());
+    let long_ago = kmipkit::protocol::operations::SetAttributeRequest {
+        unique_identifier: Some(made["id"].as_str().unwrap().into()),
+        new_attribute: Attribute::InitialDate(978_307_200),
+    };
+    lab.client().send(&long_ago).unwrap();
+    let said = "due: one\\ndue: other (fake-9), recipe dek (fake-1), recipe dek\n";
+    let asked = lab.run(&["policy", "rotate", &policy]);
+    assert_eq!(asked.code, 2);
+    let asked_for = format!("kmipkit: error (usage): {said}This rotates the 1 keys above.\n");
+    assert!(asked.err.starts_with(&asked_for), "{}", asked.err);
+    let done = lab.run(&["policy", "rotate", &policy, "--yes"]);
+    assert_eq!(done.code, 0, "{}", done.err);
+    let rotated = "rotated one\\ndue: other (fake-9), recipe dek: fake-1 -> fake-2\n";
+    assert!(
+        done.out.starts_with(&format!("{said}{rotated}")),
+        "{}",
+        done.out
+    );
 }
 
 #[test]
@@ -1494,15 +1581,7 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     } else {
         r#"printf %s "$DB_PASSWORD""#
     };
-    let mut client = kmipkit::Client::builder("localhost")
-        .port(lab.server.port)
-        .tls(
-            kmipkit::transport::tls::TlsConfig::new()
-                .ca_file(lab.path("ca.pem"))
-                .identity_files(lab.path("client.pem"), lab.path("client.key")),
-        )
-        .connect()
-        .unwrap();
+    let mut client = lab.client();
     let password = |value: &[u8]| {
         ManagedObject::SecretData(SecretData::new(
             SecretDataType::Password,

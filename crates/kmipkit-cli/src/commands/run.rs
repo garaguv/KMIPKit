@@ -11,7 +11,7 @@ use kmipkit::{Client, Secret};
 
 use crate::args::{Args, Command, Run, command};
 use crate::connection::Settings;
-use crate::{Done, Failure};
+use crate::{Done, Failure, one_line};
 
 /// Its commands.
 pub const COMMANDS: &[Command] = &[command(
@@ -53,6 +53,7 @@ fn run_program(args: &Args, settings: &Settings) -> Result<Done, Failure> {
         for (variable, reference) in named {
             let at = |why: String, hint| {
                 let variable = variable.display();
+                let why = one_line(&why);
                 Failure::Other(format!("{variable}: {SECRET}{reference}: {why}"), hint)
             };
             let value = secret(&mut client, &reference).map_err(|failure| match failure {

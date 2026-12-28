@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use super::{DRY_RUN, YES, line};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::guard;
-use crate::{Done, FINDINGS, Failure};
+use crate::{Done, FINDINGS, Failure, one_line};
 
 const FORMAT: Flag = flag(
     "format",
@@ -272,7 +272,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
     for key in &keys {
         if guard.is_none() {
             let why = key["error"].as_str();
-            let why = why.map(|why| format!("  not read: {}", why.replace('\n', "\\n")));
+            let why = why.map(|why| format!("  not read: {}", one_line(why)));
             text.push_str(&format!(
                 "{}  quantum-safe: {}{}\n",
                 line(key).trim_end(),
@@ -304,7 +304,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
                 .unwrap_or_default(),
             yes_no(&key["due"]),
         );
-        text.push_str(&(one.replace('\n', "\\n") + "\n"));
+        text.push_str(&(one_line(&one) + "\n"));
     }
     if !inventory.complete {
         text.push_str(&format!("{NOT_COMPLETE}\n"));
@@ -338,10 +338,10 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         .collect();
     let mut text: String = due
         .iter()
-        .map(|(id, name, recipe)| format!("due: {name} ({id}), recipe {recipe}\n"))
+        .map(|(id, name, recipe)| one_line(&format!("due: {name} ({id}), recipe {recipe}")) + "\n")
         .collect();
     for id in &unnamed {
-        text.push_str(&format!("due, not rotated: {id} has no Name\n"));
+        text.push_str(&format!("due, not rotated: {} has no Name\n", one_line(id)));
     }
     let code = |failed: bool| {
         if failed || !unnamed.is_empty() {
@@ -374,18 +374,17 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         match guard.rotate(client, recipe, name, RotateOptions::default()) {
             Ok(done) => {
                 let problems: Vec<String> = done.problems.iter().map(ToString::to_string).collect();
-                text.push_str(&format!(
-                    "rotated {name}: {id} -> {}\n",
-                    done.created.unique_identifier
-                ));
+                let new = &done.created.unique_identifier;
+                text.push_str(&one_line(&format!("rotated {name}: {id} -> {new}")));
+                text.push('\n');
                 for problem in &problems {
-                    text.push_str(&format!("  problem: {problem}\n"));
+                    text.push_str(&format!("  problem: {}\n", one_line(problem)));
                 }
                 rotated.push(json!({"name": name, "replaced": id, "id": done.created.unique_identifier.to_string(), "problems": problems}));
             }
             Err(error) => {
                 failed = true;
-                text.push_str(&format!("not rotated {name}: {error}\n"));
+                text.push_str(&(one_line(&format!("not rotated {name}: {error}")) + "\n"));
                 rotated.push(json!({"name": name, "replaced": id, "error": error.to_string()}));
             }
         }

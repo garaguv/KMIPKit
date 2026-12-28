@@ -23,7 +23,7 @@ use kmipkit::{Client, Version};
 use serde_json::{Value, json};
 
 use crate::args::{Args, Command, Flag, flag};
-use crate::{Failure, items, plain};
+use crate::{Failure, items, one_line};
 
 /// The commands of each group, in the order `--help` lists them.
 const GROUPS: &[&[Command]] = &[
@@ -208,7 +208,7 @@ pub fn line(key: &Value) -> String {
         .flatten()
         .filter_map(Value::as_str)
         .collect();
-    plain(&format!(
+    one_line(&format!(
         "{}  {}  {} {}  {}  {}",
         text("id"),
         text("type"),
@@ -222,9 +222,7 @@ pub fn line(key: &Value) -> String {
         } else {
             names.join(",")
         }
-    ))
-    .replace('\n', "\\n")
-        + "\n"
+    )) + "\n"
 }
 
 /// The number a flag gives, which is not negative.

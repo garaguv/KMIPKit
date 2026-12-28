@@ -46,6 +46,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   which opens it with the key it names, as before without either
   ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-decrypt-file)).
 
+### Fixed
+
+- A text of the server or of a sealed file (an identifier, a name, an error) stays on its line in the
+  output of every command and in the question of `kmipkit policy rotate`: a line break in it is
+  shown as `\n`. Some commands did it already.
+- The commands that `kmipkit key create --activate` suggests when the key is not activated have its
+  identifier only if it is of letters, digits and `-_.:`; if not, they say `ID`.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

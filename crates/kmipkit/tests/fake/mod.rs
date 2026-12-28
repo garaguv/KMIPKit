@@ -284,6 +284,8 @@ pub struct FakeServer {
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
     pub sends_names: bool,
+    /// What the identifiers it gives begin with. `fake-` by default.
+    pub identifiers: &'static str,
     /// The most identifiers *Locate* answers with, whatever it is asked.
     pub longest_page: usize,
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
@@ -542,6 +544,7 @@ impl FakeServer {
             garbles: Vec::new(),
             refers: false,
             sends_names: false,
+            identifiers: "fake-",
             longest_page: usize::MAX,
             ignores_offset_items: false,
             says_located_items: true,
@@ -1913,7 +1916,7 @@ impl FakeServer {
         let begun = attributes.iter().any(
             |attribute| matches!(attribute, Attribute::ActivationDate(date) if *date <= today()),
         );
-        let id = format!("fake-{}", self.created);
+        let id = format!("{}{}", self.identifiers, self.created);
         let stored = Stored {
             number: self.created,
             object,
