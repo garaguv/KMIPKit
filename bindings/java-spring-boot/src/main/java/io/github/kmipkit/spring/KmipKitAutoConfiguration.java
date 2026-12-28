@@ -24,8 +24,10 @@ import java.nio.file.Files;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -147,14 +149,20 @@ public class KmipKitAutoConfiguration {
             if (pool == null) {
                 return () -> { };
             }
-            List<byte[]> indexKeys;
-            try {
-                indexKeys = properties.getEnvelope().getIndexKeys().stream().map(Base64.getDecoder()::decode).toList();
-            } catch (IllegalArgumentException failure) {
-                throw wrong("kmipkit.envelope.index-keys", "not in base64: " + failure.getMessage());
-            }
-            KmipFieldEncryption.use(chosen, pool, indexKeys);
+            Map<String, List<byte[]>> columnIndexKeys = new HashMap<>();
+            properties.getEnvelope().getColumnIndexKeys().forEach((context, keys) -> columnIndexKeys.put(context,
+                decoded("kmipkit.envelope.column-index-keys[" + context + "]", keys)));
+            KmipFieldEncryption.use(chosen, pool,
+                decoded("kmipkit.envelope.index-keys", properties.getEnvelope().getIndexKeys()), columnIndexKeys);
             return () -> KmipFieldEncryption.forget(chosen, pool);
+        }
+
+        private static List<byte[]> decoded(String property, List<String> keys) {
+            try {
+                return keys.stream().map(Base64.getDecoder()::decode).toList();
+            } catch (IllegalArgumentException failure) {
+                throw wrong(property, "not in base64: " + failure.getMessage());
+            }
         }
 
         /** The entity managers wait for the envelope: a bean may read an entity while the context starts. */

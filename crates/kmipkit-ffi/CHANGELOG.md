@@ -45,6 +45,12 @@ says so, and the heading of the release gives the new number.
 - `confirms` of `kmip_handler`, and `kmip_refusal_accept`: a function of the handler that returns
   0 accepts only if it said so. It is for a language whose runtime can end a function before its
   first line, and leave a 0 for it.
+- The sealed key of a blind index can be of one column: `kmip_blind_index_new_key_for` makes it
+  with the name of the column, and it opens for no other. One that opens for any, as every one of
+  1.5, is still read by `kmip_blind_index_open`, which says so in the logs;
+  `kmip_blind_index_bind_key` seals it again for its column, with the same fingerprints, and
+  `kmip_blind_index_open_bound` takes no other
+  ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
 
 ### Changed
 

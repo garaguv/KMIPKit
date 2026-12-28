@@ -16,8 +16,8 @@ import { bytes } from './values.ts';
 /**
  * The fingerprints of one column: an HMAC-SHA-256 of each value, always the same for the same value.
  *
- *     const sealedKey = await BlindIndex.newKey(envelope, client); // once, and kept
  *     const context = Buffer.from('customers.iban');
+ *     const sealedKey = await BlindIndex.newKey(envelope, client, context); // once, and kept
  *     const ibans = await BlindIndex.open(envelope, client, sealedKey, context);
  *     ibans.fingerprint('ES9121000418450200051332');
  *
@@ -39,15 +39,45 @@ export class BlindIndex {
     );
   }
 
-  /** A new random key for the fingerprints, sealed by `envelope` with one *Encrypt* of `client`. The
-   * program keeps it, and every program that uses the column needs the same: if it is lost, every
-   * fingerprint must be computed again. `Envelope.rewrap` moves it to another KMS key, and the
-   * fingerprints do not change. */
-  static async newKey(envelope: Envelope, client: Client): Promise<Buffer> {
+  /** A new random key for the fingerprints of the column that `context` names, as `customers.iban`,
+   * sealed by `envelope` with one *Encrypt* of `client`: it opens for that column alone. The program
+   * keeps it, and every program that uses the column needs the same: if it is lost, every fingerprint
+   * must be computed again. `Envelope.rewrap` moves it to another KMS key, and the fingerprints do not
+   * change.
+   *
+   * Without `context`, which is from 1.6.0 on, it opens for any column, as those of 1.5: for a key
+   * that several columns share, or that a program older than 1.6.0 reads. */
+  static async newKey(envelope: Envelope, client: Client, context?: Uint8Array): Promise<Buffer> {
+    const bound = context === undefined ? null : bytes(context, 'context');
     return await Envelope.within(envelope, client, (keep) => {
       const out = keep.struct(ffi.kmip_buffer);
+      const c = bound === null ? null : keep.bytes(bound);
       return {
-        call: (given, of, error) => off().kmip_blind_index_new_key(given, of, out.address, error),
+        call: (given, of, error) =>
+          bound === null
+            ? off().kmip_blind_index_new_key(given, of, out.address, error)
+            : off().kmip_blind_index_new_key_for(given, of, c, bound.length, out.address, error),
+        read: () => takeBuffer(out),
+      };
+    });
+  }
+
+  /** The key `sealedKey`, of no column or already of the one `context` names, sealed again for that
+   * column alone, with one *Decrypt* and one *Encrypt* of `client`. **The fingerprints do not
+   * change.** One key that several columns share gives one for each. From 1.6.0 on. */
+  static async bindKey(
+    envelope: Envelope,
+    client: Client,
+    sealedKey: Uint8Array,
+    context: Uint8Array,
+  ): Promise<Buffer> {
+    const [sealed, bound] = [bytes(sealedKey, 'sealedKey'), bytes(context, 'context')];
+    return await Envelope.within(envelope, client, (keep) => {
+      const [s, sl, c, cl] = [keep.bytes(sealed), sealed.length, keep.bytes(bound), bound.length];
+      const out = keep.struct(ffi.kmip_buffer);
+      return {
+        call: (given, of, error) =>
+          off().kmip_blind_index_bind_key(given, of, s, sl, c, cl, out.address, error),
         read: () => takeBuffer(out),
       };
     });
@@ -55,24 +85,31 @@ export class BlindIndex {
 
   /** The index of one column, with one *Decrypt* of `client`. `sealedKey` is what `newKey` gave, and
    * `context` names the column, as `customers.iban`: equal values of columns with different contexts
-   * have different fingerprints. The envelope and the client are not needed after this. An
-   * `Integrity` if it is not such a key. */
+   * have different fingerprints, and the key of another column does not open. The envelope and the
+   * client are not needed after this. An `Integrity` if it is not such a key. A key of no column opens
+   * for any, and a line of the logs says so: `openBound` takes none. */
   static async open(
     envelope: Envelope,
     client: Client,
     sealedKey: Uint8Array,
     context: Uint8Array,
   ): Promise<BlindIndex> {
-    const [sealed, bound] = [bytes(sealedKey, 'sealedKey'), bytes(context, 'context')];
-    return await Envelope.within(envelope, client, (keep) => {
-      const [s, sl, c, cl] = [keep.bytes(sealed), sealed.length, keep.bytes(bound), bound.length];
-      const out = keep.cell('p');
-      return {
-        call: (given, of, error) =>
-          off().kmip_blind_index_open(given, of, s, sl, c, cl, out.address, error),
-        read: () => new BlindIndex(out.get('value')!),
-      };
-    });
+    return await opened(envelope, client, sealedKey, context, (...given) =>
+      off().kmip_blind_index_open(...given),
+    );
+  }
+
+  /** The index with a key that is of the column `context` names, and no other: one of no column, as
+   * every key before 1.6.0, is an `Integrity` until `bindKey` binds it. From 1.6.0 on. */
+  static async openBound(
+    envelope: Envelope,
+    client: Client,
+    sealedKey: Uint8Array,
+    context: Uint8Array,
+  ): Promise<BlindIndex> {
+    return await opened(envelope, client, sealedKey, context, (...given) =>
+      off().kmip_blind_index_open_bound(...given),
+    );
   }
 
   /** The fingerprint of a value, a string being its UTF-8: 64 hexadecimal digits in lower case; null
@@ -109,4 +146,23 @@ export class BlindIndex {
   [Symbol.dispose](): void {
     this.dispose();
   }
+}
+
+/** The index that one of the two functions of C gives. */
+async function opened(
+  envelope: Envelope,
+  client: Client,
+  sealedKey: Uint8Array,
+  context: Uint8Array,
+  open: ReturnType<typeof off>['kmip_blind_index_open'],
+): Promise<BlindIndex> {
+  const [sealed, bound] = [bytes(sealedKey, 'sealedKey'), bytes(context, 'context')];
+  return await Envelope.within(envelope, client, (keep) => {
+    const [s, sl, c, cl] = [keep.bytes(sealed), sealed.length, keep.bytes(bound), bound.length];
+    const out = keep.cell('p');
+    return {
+      call: (given, of, error) => open(given, of, s, sl, c, cl, out.address, error),
+      read: () => new BlindIndex(out.get('value')!),
+    };
+  });
 }

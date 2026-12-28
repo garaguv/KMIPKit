@@ -251,6 +251,7 @@ language have a type as objects.
 | Its limits as constants, and the key it seals with | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Envelope encryption with nonces made inside the cryptographic module (`suite` 2, from 1.5.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Blind index | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The sealed key of a blind index is of one column, and one of 1.5 is still read and can be bound to its own (from 1.6.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Signing JWT and JWS, and the public keys as a JWK Set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Wrapping a key for AWS, Azure or Google (BYOK) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -383,7 +384,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - A log, and an event for each call and each wait: `trace_that_throws`.
 - Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`.
 - Its limits as constants: `envelope_limits`.
-- Blind index: `blind_index_vectors`, `blind_index_with_a_new_key`.
+- Blind index: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`.
+- The sealed key of a blind index is of one column: `blind_index_key_of_a_column`.
 - Signing JWT and JWS: `jwt_vectors`.
 - Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
 - Moving keys from a server to another: `transfer_of_a_key`.

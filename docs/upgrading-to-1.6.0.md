@@ -7,8 +7,10 @@ changelog of each package, under *Changed*, first word *Breaking*.
 Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program
 safer](releases.md#where-a-minor-may-be-stricter): these changes are that.
 
-What 1.x stored is still read: envelopes, sealed files and columns, signed policies, and the journals of a
-transfer that only their owner can write.
+What 1.x stored is still read: envelopes, sealed files and columns, the sealed keys of blind indexes, signed policies,
+and the journals of a transfer that only their owner can write. The other way round, a program of 1.5 does not open the
+key of a blind index that 1.6.0 made [for one column](blind-index.md#of-one-column-or-of-any): update every program that
+uses the column first.
 
 **Update every package of KMIPKit that a program uses together**, crypto-agility too.
 

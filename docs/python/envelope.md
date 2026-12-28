@@ -51,7 +51,7 @@ from kmipkit import BlindIndex, Envelope
 
 with Envelope(key) as envelope:
     # Once, and kept with the settings of every program that uses the column.
-    sealed_key = BlindIndex.new_key(envelope, client)
+    sealed_key = BlindIndex.new_key(envelope, client, b"customers.iban")
     # When the program starts, for each column: one Decrypt.
     ibans = BlindIndex(envelope, client, sealed_key, b"customers.iban")
 with ibans:  # at the end, its key is erased; or ibans.close()
@@ -60,6 +60,12 @@ with ibans:  # at the end, its key is erased; or ibans.close()
 
 It is of one column, serves many threads at once, and asks the KMS only when it is
 opened. `fingerprint` takes a `str` or bytes, and gives `None` for `None`.
+
+From 1.6.0 on the sealed key opens for its column alone. `new_key` without the column makes
+one that opens for any, as those of 1.5, which `BlindIndex(...)` still reads.
+`BlindIndex.bind_key(envelope, client, sealed_key, b"customers.iban")` seals one of those
+again for its column, with the same fingerprints, and `BlindIndex.open_bound` takes no other:
+[of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## Settings
 

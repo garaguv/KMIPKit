@@ -165,9 +165,9 @@ import { BlindIndex, Envelope } from 'kmipkit';
 
 const envelope = new Envelope(key);
 // Once, and kept with the settings of every program that uses the column.
-const sealedKey = await BlindIndex.newKey(envelope, client);
-// When the program starts, for each column: one Decrypt.
 const context = Buffer.from('customers.iban');
+const sealedKey = await BlindIndex.newKey(envelope, client, context);
+// When the program starts, for each column: one Decrypt.
 const ibans = await BlindIndex.open(envelope, client, sealedKey, context);
 const fingerprint = ibans.fingerprint('ES9121000418450200051332'); // 64 hexadecimal digits
 ibans.dispose(); // erases its key
@@ -176,6 +176,12 @@ await envelope.close();
 
 It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous,
 and gives `null` for `null`.
+
+From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes
+one that opens for any, as those of 1.5, which `open` still reads.
+`BlindIndex.bindKey(envelope, client, sealedKey, context)` seals one of those again for its
+column, with the same fingerprints, and `BlindIndex.openBound` takes no other:
+[of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## What sealed data says of itself
 

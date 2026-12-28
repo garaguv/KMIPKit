@@ -21,13 +21,19 @@ public sealed unsafe class BlindIndex : IDisposable
 
     /// <summary>The index of one column, with one <em>Decrypt</em>. The envelope and the client are not needed after
     /// this. Throws <see cref="KmipException"/> of kind <see cref="ErrorKind.Integrity"/> if it is not such a
-    /// key.</summary>
+    /// key. One of no column opens for any, and a line of the logs says so: <see cref="OpenBound"/> takes none.</summary>
     /// <param name="envelope">The envelope that sealed the key, or that accepts its KMS key.</param>
     /// <param name="client">The client, its own or one of a pool.</param>
-    /// <param name="sealedKey">What <see cref="NewKey"/> gave.</param>
+    /// <param name="sealedKey">What <see cref="NewKey(Envelope, Client, ReadOnlySpan{byte})"/> gave.</param>
     /// <param name="context">The name of the column, as <c>customers.iban</c>: equal values of columns with different
-    /// contexts have different fingerprints.</param>
+    /// contexts have different fingerprints, and the key of another column does not open.</param>
     public BlindIndex(Envelope envelope, Client client, ReadOnlySpan<byte> sealedKey, ReadOnlySpan<byte> context)
+        : this(envelope, client, sealedKey, context, bound: false)
+    {
+    }
+
+    private BlindIndex(
+        Envelope envelope, Client client, ReadOnlySpan<byte> sealedKey, ReadOnlySpan<byte> context, bool bound)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         fixed (byte* s = sealedKey, c = context)
@@ -38,7 +44,10 @@ public sealed unsafe class BlindIndex : IDisposable
             {
                 nint outPtr = arena.AllocPointer();
                 KmipException.Check(
-                    Native.kmip_blind_index_open(sealer, handle, sp, (nuint)sl, cp, (nuint)cl, outPtr, error), error);
+                    bound
+                        ? Native.kmip_blind_index_open_bound(sealer, handle, sp, (nuint)sl, cp, (nuint)cl, outPtr, error)
+                        : Native.kmip_blind_index_open(sealer, handle, sp, (nuint)sl, cp, (nuint)cl, outPtr, error),
+                    error);
                 return *(nint*)outPtr;
             });
             _lock = new HandleLock(opened, handle => Native.kmip_blind_index_free(handle), "blind index");
@@ -54,18 +63,66 @@ public sealed unsafe class BlindIndex : IDisposable
 
     ~BlindIndex() => _lock?.FreeFromFinalizer(this);
 
+    /// <summary>The index with a key that is of the column <paramref name="context"/> names, and no other: one of no
+    /// column, as every key before 1.6.0, throws a <see cref="KmipException"/> of kind
+    /// <see cref="ErrorKind.Integrity"/> until <see cref="BindKey"/> binds it. From 1.6.0 on.</summary>
+    /// <param name="envelope">The envelope that sealed the key, or that accepts its KMS key.</param>
+    /// <param name="client">The client, its own or one of a pool.</param>
+    /// <param name="sealedKey">The sealed key of the column.</param>
+    /// <param name="context">The name of the column.</param>
+    public static BlindIndex OpenBound(
+        Envelope envelope, Client client, ReadOnlySpan<byte> sealedKey, ReadOnlySpan<byte> context) =>
+        new(envelope, client, sealedKey, context, bound: true);
+
     /// <summary>
-    /// A new random key for the fingerprints, sealed by <paramref name="envelope"/> with one <em>Encrypt</em>. The
-    /// program keeps it, and every program that uses the column needs the same: if it is lost, every fingerprint must
-    /// be computed again. <see cref="Envelope.Rewrap(Client, ReadOnlySpan{byte}, Id)"/> moves it to another KMS key, and the fingerprints do not change.
+    /// A new random key for the fingerprints of the column that <paramref name="context"/> names, sealed by
+    /// <paramref name="envelope"/> with one <em>Encrypt</em>: it opens for that column alone. The program keeps it, and
+    /// every program that uses the column needs the same: if it is lost, every fingerprint must be computed again.
+    /// <see cref="Envelope.Rewrap(Client, ReadOnlySpan{byte}, Id)"/> moves it to another KMS key, and the fingerprints
+    /// do not change. From 1.6.0 on.
     /// </summary>
-    public static byte[] NewKey(Envelope envelope, Client client)
+    public static byte[] NewKey(Envelope envelope, Client client, ReadOnlySpan<byte> context)
+    {
+        fixed (byte* c = context)
+        {
+            nint cp = (nint)c;
+            int cl = context.Length;
+            return Sealed(envelope, client, (sealer, handle, buffer, error) =>
+                Native.kmip_blind_index_new_key_for(sealer, handle, cp, (nuint)cl, buffer, error));
+        }
+    }
+
+    /// <summary>
+    /// A new random key that opens for any column, as those of 1.5: for one that several columns share, or that a
+    /// program older than 1.6.0 reads. For any other, <see cref="NewKey(Envelope, Client, ReadOnlySpan{byte})"/>.
+    /// </summary>
+    public static byte[] NewKey(Envelope envelope, Client client) =>
+        Sealed(envelope, client, Native.kmip_blind_index_new_key);
+
+    /// <summary>
+    /// The key <paramref name="sealedKey"/>, of no column or already of the one <paramref name="context"/> names, sealed
+    /// again for that column alone, with one <em>Decrypt</em> and one <em>Encrypt</em>. <b>The fingerprints do not
+    /// change.</b> One key that several columns share gives one for each. From 1.6.0 on.
+    /// </summary>
+    public static byte[] BindKey(
+        Envelope envelope, Client client, ReadOnlySpan<byte> sealedKey, ReadOnlySpan<byte> context)
+    {
+        fixed (byte* s = sealedKey, c = context)
+        {
+            nint sp = (nint)s, cp = (nint)c;
+            int sl = sealedKey.Length, cl = context.Length;
+            return Sealed(envelope, client, (sealer, handle, buffer, error) =>
+                Native.kmip_blind_index_bind_key(sealer, handle, sp, (nuint)sl, cp, (nuint)cl, buffer, error));
+        }
+    }
+
+    private static byte[] Sealed(Envelope envelope, Client client, Func<nint, nint, nint, nint, uint> seal)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         return envelope.Call(client, (sealer, handle, arena, error) =>
         {
             KmipBuffer* buffer = arena.AllocBuffer();
-            uint status = Native.kmip_blind_index_new_key(sealer, handle, (nint)buffer, error);
+            uint status = seal(sealer, handle, (nint)buffer, error);
             if (status != 0)
             {
                 Native.kmip_buffer_free((nint)buffer);

@@ -407,6 +407,28 @@ impl Envelope {
         Ok(opened)
     }
 
+    /// [`Envelope::open`] of data sealed with one of `contexts`, and which: one
+    /// *Decrypt* too, however many there are.
+    pub(crate) fn open_one_of(
+        &self,
+        client: &mut Client,
+        mut sealed: &[u8],
+        contexts: &[&[u8]],
+    ) -> Result<(Secret<Vec<u8>>, usize), Error> {
+        let header = Header::read(&mut sealed)?;
+        let keys = self.opened_keys(client, &header)?;
+        for (which, context) in contexts.iter().enumerate() {
+            let mut opened = Secret::new(Vec::with_capacity(sealed.len()));
+            let mut writer = SecretWriter(&mut opened);
+            match open_with(&keys, &header, &mut &*sealed, &mut writer, context) {
+                Ok(()) => return Ok((opened, which)),
+                Err(Error::Integrity(_)) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Err(changed())
+    }
+
     /// Seals what `reader` gives until its end, to `writer`, a segment at
     /// a time.
     pub fn seal_stream(

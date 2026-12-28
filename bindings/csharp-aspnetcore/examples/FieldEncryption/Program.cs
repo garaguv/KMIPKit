@@ -20,7 +20,7 @@ builder.Services.AddDbContext<Shop>(options => options.UseSqlite(connection));
 builder.Services.AddSingleton(services =>
 {
     using Client client = services.GetRequiredService<Pool>().Get();
-    return new IndexKey(BlindIndex.NewKey(services.GetRequiredService<Envelope>(), client));
+    return new IndexKey(BlindIndex.NewKey(services.GetRequiredService<Envelope>(), client, "customers.iban"u8));
 });
 using IHost host = builder.Build();
 
@@ -65,7 +65,7 @@ internal sealed class Shop(DbContextOptions<Shop> options, Envelope envelope, Po
     {
         customer.Property(each => each.Iban).IsEncryptedWithKmip(envelope, pool, "customers.iban");
         customer.Property(each => each.IbanSearch)
-            .IsFingerprintedWithKmip(envelope, pool, key.Sealed, "customers.iban");
+            .IsFingerprintedWithKmip(envelope, pool, key.Sealed, "customers.iban", bound: true);
         customer.HasIndex(each => each.IbanSearch);
     });
 }

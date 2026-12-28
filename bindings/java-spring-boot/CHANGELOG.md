@@ -11,6 +11,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `kmipkit.envelope.column-index-keys`: the keys of the fingerprints by column, `[customers.iban]`,
+  for `KmipFieldEncryption.index`, and `KmipFieldEncryption.use` takes them too. A key there that is not of
+  its column is an error. `index-keys` stays, for the columns it does not name
+  ([docs/java/field-encryption.md](../../docs/java/field-encryption.md#where-the-keys-are)).
+
 ### Changed
 
 - Breaking: a secret of the KMS that has `#{` in it is given as it is to `@ConfigurationProperties` and to

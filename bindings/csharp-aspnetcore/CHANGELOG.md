@@ -10,6 +10,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `IsFingerprintedWithKmip` with `bound: true` takes only a sealed key that is of that column
+  ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
+
 ### Changed
 
 - `AddKmipSecrets` goes through the objects that the KMS gives for the name of a secret for as long as

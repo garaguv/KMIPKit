@@ -22,6 +22,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   between connecting to a listener and the end of their TLS handshake at once, 64 in all and 16
   from one address unless told otherwise. Who connects past it is closed, and the listener goes
   on.
+- The sealed key of a blind index can be of one column: `BlindIndex::new_key` with a context makes
+  it with the name of the column, and it opens for no other. One that opens for any, as every one
+  of 1.5, is still read by the constructor, which says so in the logs; `BlindIndex::bind_key`
+  seals it again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no
+  other ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
 
 ### Changed
 

@@ -2,7 +2,8 @@
 
 **Status:** Accepted · 2026-12-22. Adds to
 [0049](0049-field-encryption.md) (its point 4, no deterministic encryption,
-stands: the sealed column does not change)
+stands: the sealed column does not change). Amended 2026-12-28: a sealed key
+is of [one column](#amendment-2026-12-28-the-sealed-key-is-of-one-column)
 
 ## Context
 
@@ -88,3 +89,30 @@ not to use it.
   a value that is not there.
 - `verifications/` gets no check: the KMS sees one *Encrypt* and one *Decrypt* of
   the envelope, whose checks are there.
+
+## Amendment, 2026-12-28: the sealed key is of one column
+
+From 1.6.0 on. Point 2 sealed every key with one fixed context, so a sealed key
+opened for any column, and nothing said that it was in the place of another. What
+was left out above, a key for each column, is what a program should have.
+
+1. **A second sealed form**, whose context is `kmipkit blind index key 2 ` and the
+   context of the column. It is written when the program gives the column to
+   `new_key`. It is an envelope as the first one, so `rewrap`, the files and the
+   command line do with it what they did.
+2. **The first form is read for ever**, and written when no column is given: for a
+   key that columns share, and for programs older than 1.6.0. Opening tries both
+   contexts with one *Decrypt*, since the context is checked in the program. One of
+   the first form is said in the logs, at `info`.
+3. **`bind_key`** goes from the first form to the second with the same key, so no
+   fingerprint changes and no row is written.
+4. **`open_bound`** takes only the second form. It is not what `open` does, because
+   what 1.x wrote is read by every 1.x; it is what the pages show.
+5. **The name is not empty** in the new calls: a key of no name would be of any
+   column again. `open` still takes an empty one.
+6. **Spring Boot has a setting by column**, `column-index-keys`, and takes only the
+   second form there. `index-keys` is one list for all, and stays as it was. EF
+   Core, SQLAlchemy and Go had a key for each column already.
+7. **No mark of the time a key was made.** A former key of the same column opens.
+   The page says how a program notices it, with the fingerprint of a fixed text,
+   which needs nothing new.

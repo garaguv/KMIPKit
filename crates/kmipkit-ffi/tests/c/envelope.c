@@ -3,7 +3,7 @@
  * fake server of tests/c.rs with Encrypt and Decrypt that authenticate
  * their additional data. The environment is that of abi.c, and
  * KMIP_TEST_VECTORS, the directory of the test vectors
- * (docs/envelope/vectors).
+ * (docs/envelope/vectors), and KMIP_TEST_CASES, the list of the common tests.
  */
 
 /* strdup; and mkdtemp, which macOS hides from a program of POSIX only */
@@ -18,6 +18,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "cases.h"
 #include "kmipkit.h"
 
 static _Atomic int failures = 0;
@@ -780,6 +781,110 @@ static void common_blind_index_vectors(kmip_client *client, const char *key)
     kmip_envelope_free(envelope);
 }
 
+/* The index of `sealed` for the column `context`; taking any key, and only one of that column. Its
+ * fingerprint of `a` in `print`, empty if the key is not of the column. */
+static void index_of(kmip_envelope *envelope, kmip_client *client, const kmip_buffer *sealed,
+                     const char *context, bool bound, char print[65])
+{
+    kmip_blind_index *index = NULL;
+    kmip_error *error = NULL;
+    char *fingerprint = NULL;
+    const kmip_status status = (bound ? kmip_blind_index_open_bound : kmip_blind_index_open)(
+        envelope, client, sealed->data, sealed->len, (const uint8_t *)context, strlen(context),
+        &index, &error);
+    print[0] = '\0';
+    if (status == KMIP_STATUS_OK) {
+        OK(kmip_blind_index_fingerprint(index, (const uint8_t *)"a", 1, &fingerprint, &error));
+        snprintf(print, 65, "%s", fingerprint);
+        kmip_string_free(fingerprint);
+        kmip_blind_index_free(index);
+    } else {
+        CHECK(status == KMIP_STATUS_INTEGRITY && index == NULL);
+        kmip_error_free(error);
+    }
+}
+
+/* What `sealed_by_hand` seals with. */
+static kmip_envelope *of_the_rows;
+static kmip_client *asking;
+
+static void sealed_by_hand(const row *row)
+{
+    uint8_t context[FIELD], key[32];
+    char any[65], bound[65];
+    kmip_buffer sealed = KMIP_BUFFER_INIT;
+    memset(key, 7, sizeof key);
+    const size_t len = unhex(row->field[0], context);
+    OK(kmip_envelope_seal(of_the_rows, asking, key, sizeof key, context, len, &sealed, &error));
+    index_of(of_the_rows, asking, &sealed, "customers.iban", false, any);
+    index_of(of_the_rows, asking, &sealed, "customers.iban", true, bound);
+    CHECK(strcmp(any, row->field[1][0] == '-' ? "" : row->field[2]) == 0);
+    CHECK(strcmp(bound, strcmp(row->field[1], "bound") == 0 ? row->field[2] : "") == 0);
+    kmip_buffer_free(&sealed);
+}
+
+static void common_blind_index_key_of_a_column(kmip_client *client, const char *key)
+{
+    static const char IBAN[] = "customers.iban", EMAIL[] = "customers.email";
+    const uint8_t *iban = (const uint8_t *)IBAN, *email = (const uint8_t *)EMAIL;
+    const size_t iban_len = sizeof IBAN - 1, email_len = sizeof EMAIL - 1;
+    kmip_buffer of_iban = KMIP_BUFFER_INIT, of_any = KMIP_BUFFER_INIT, of_email = KMIP_BUFFER_INIT;
+    kmip_envelope *envelope = NULL;
+    kmip_error *error = NULL;
+    char any[65], bound[65], before[65];
+    OK(kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error));
+
+    OK(kmip_blind_index_new_key_for(envelope, client, iban, iban_len, &of_iban, &error));
+    index_of(envelope, client, &of_iban, IBAN, false, any);
+    index_of(envelope, client, &of_iban, IBAN, true, bound);
+    CHECK(strlen(any) == 64 && strcmp(any, bound) == 0);
+    index_of(envelope, client, &of_iban, EMAIL, false, any);
+    index_of(envelope, client, &of_iban, EMAIL, true, bound);
+    CHECK(any[0] == '\0' && bound[0] == '\0');
+
+    OK(kmip_blind_index_new_key(envelope, client, &of_any, &error));
+    index_of(envelope, client, &of_any, IBAN, false, any);
+    index_of(envelope, client, &of_any, IBAN, true, bound);
+    CHECK(any[0] != '\0' && bound[0] == '\0');
+    index_of(envelope, client, &of_any, EMAIL, false, before);
+    CHECK(before[0] != '\0');
+
+    OK(kmip_blind_index_bind_key(envelope, client, of_any.data, of_any.len, email, email_len,
+                                 &of_email, &error));
+    index_of(envelope, client, &of_email, EMAIL, false, any);
+    index_of(envelope, client, &of_email, EMAIL, true, bound);
+    CHECK(strcmp(any, before) == 0 && strcmp(bound, before) == 0);
+    index_of(envelope, client, &of_email, IBAN, false, any);
+    index_of(envelope, client, &of_email, IBAN, true, bound);
+    CHECK(any[0] == '\0' && bound[0] == '\0');
+
+    kmip_buffer none = KMIP_BUFFER_INIT;
+    kmip_blind_index *index = NULL;
+    CHECK(STATUS(kmip_blind_index_new_key_for(envelope, client, NULL, 0, &none, &error)) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(STATUS(kmip_blind_index_bind_key(envelope, client, of_any.data, of_any.len, NULL, 0,
+                                           &none, &error)) == KMIP_STATUS_CONFIGURATION);
+    CHECK(STATUS(kmip_blind_index_open_bound(envelope, client, of_iban.data, of_iban.len, NULL, 0,
+                                             &index, &error)) == KMIP_STATUS_CONFIGURATION);
+    CHECK(none.data == NULL && index == NULL);
+    /* Nowhere to write it. */
+    CHECK(STATUS(kmip_blind_index_new_key_for(envelope, client, iban, iban_len, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_blind_index_bind_key(envelope, client, of_any.data, of_any.len, iban,
+                                           iban_len, NULL, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_blind_index_open_bound(envelope, client, of_iban.data, of_iban.len, iban,
+                                             iban_len, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+
+    of_the_rows = envelope;
+    asking = client;
+    rows("blind_index_key_of_a_column", sealed_by_hand);
+    kmip_buffer_free(&of_iban);
+    kmip_buffer_free(&of_any);
+    kmip_buffer_free(&of_email);
+    kmip_envelope_free(envelope);
+}
+
 int main(void)
 {
     kmip_options opts = options();
@@ -799,6 +904,7 @@ int main(void)
     test_vectors_of_suite_2();
     test_pool(key);
     common_blind_index_vectors(client, other);
+    common_blind_index_key_of_a_column(client, other);
     common_envelope_cleared_while_calls_run(client, key);
     test_data_keys_kept(client, key);
     free(key);

@@ -46,7 +46,7 @@ use it with a database library.
 ```csharp
 using var envelope = new Envelope(key);
 // Once, and kept with the settings of every program that uses the column.
-byte[] sealedKey = BlindIndex.NewKey(envelope, client);
+byte[] sealedKey = BlindIndex.NewKey(envelope, client, "customers.iban"u8);
 // When the program starts, for each column: one Decrypt.
 using var ibans = new BlindIndex(envelope, client, sealedKey, "customers.iban"u8);
 string fingerprint = ibans.Fingerprint("ES9121000418450200051332"); // 64 hexadecimal digits
@@ -55,6 +55,12 @@ string fingerprint = ibans.Fingerprint("ES9121000418450200051332"); // 64 hexade
 It is of one column, serves many threads at once, and asks the KMS only when it is
 opened. `Fingerprint` takes a text or a `byte[]`, and gives null for null; a text with
 half of a surrogate pair fails with `ErrorKind.InvalidArgument`.
+
+From 1.6.0 on the sealed key opens for its column alone. `NewKey` without the column makes
+one that opens for any, as those of 1.5, which the constructor still reads.
+`BlindIndex.BindKey(envelope, client, sealedKey, "customers.iban"u8)` seals one of those
+again for its column, with the same fingerprints, and `BlindIndex.OpenBound` takes no other:
+[of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## Settings
 

@@ -133,7 +133,8 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.envelope.key` | none | The KMS key of the `Envelope` bean; without it there is none. |
 | `kmipkit.envelope.accept` | none | Other KMS keys whose sealed data is opened too: the former keys. |
 | `kmipkit.envelope.suite` | 1 | The [suite](../envelope.md#the-two-suites) of what is sealed: `2` is for programs that must use approved cryptography, and versions before 1.5.0 do not open it. |
-| `kmipkit.envelope.index-keys` | none | The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](field-encryption.md#finding-a-row-by-its-value) (from 1.3.0 on): one, or two while it is being changed. |
+| `kmipkit.envelope.index-keys` | none | The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](field-encryption.md#finding-a-row-by-its-value) (from 1.3.0 on): one, or two while it is being changed. They are of every column that `column-index-keys` does not name. |
+| `kmipkit.envelope.column-index-keys` | none | The same of one column each, by its name between brackets: `kmipkit.envelope.column-index-keys[customers.iban]`. A key that is not of that column [is an error](field-encryption.md#where-the-keys-are). From 1.6.0 on. |
 | `kmipkit.agility.policy` | none | A policy file applied to every request (with `kmipkit-agility`). |
 | `kmipkit.agility.mode` | `enforce` | `enforce`, `warn` or `off`. |
 | `kmipkit.telemetry` | `false` | `true`: [metrics and spans](telemetry.md#spring-boot) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on. |

@@ -409,6 +409,20 @@ BlindIndex::BlindIndex(const Envelope& envelope, Client& client,
         &error);
 }
 
+BlindIndex::BlindIndex(std::unique_ptr<detail::BlindIndexState> state) noexcept : state_(std::move(state)) {}
+
+BlindIndex BlindIndex::open_bound(const Envelope& envelope, Client& client,
+    std::span<const std::uint8_t> sealed_key, std::string_view context) {
+    auto opened = std::make_unique<detail::BlindIndexState>();
+    const Sharing sharing(live(envelope.state_));
+    const detail::Use use(client.state_);
+    kmip_error* error = nullptr;
+    check(kmip_blind_index_open_bound(open_handle(envelope.state_), use.handle(), sealed_key.data(),
+              sealed_key.size(), bytes(context), context.size(), &opened->handle, &error),
+        &error);
+    return BlindIndex(std::move(opened));
+}
+
 BlindIndex::BlindIndex(BlindIndex&& other) noexcept = default;
 BlindIndex& BlindIndex::operator=(BlindIndex&& other) noexcept = default;
 BlindIndex::~BlindIndex() noexcept = default;
@@ -419,6 +433,30 @@ std::vector<std::uint8_t> BlindIndex::new_key(const Envelope& envelope, Client& 
     Buffer out(false);
     kmip_error* error = nullptr;
     check(kmip_blind_index_new_key(open_handle(envelope.state_), use.handle(), &out.buffer, &error), &error);
+    return {out.buffer.data, out.buffer.data + out.buffer.len};
+}
+
+std::vector<std::uint8_t> BlindIndex::new_key(
+    const Envelope& envelope, Client& client, std::string_view context) {
+    const Sharing sharing(live(envelope.state_));
+    const detail::Use use(client.state_);
+    Buffer out(false);
+    kmip_error* error = nullptr;
+    check(kmip_blind_index_new_key_for(open_handle(envelope.state_), use.handle(), bytes(context),
+              context.size(), &out.buffer, &error),
+        &error);
+    return {out.buffer.data, out.buffer.data + out.buffer.len};
+}
+
+std::vector<std::uint8_t> BlindIndex::bind_key(const Envelope& envelope, Client& client,
+    std::span<const std::uint8_t> sealed_key, std::string_view context) {
+    const Sharing sharing(live(envelope.state_));
+    const detail::Use use(client.state_);
+    Buffer out(false);
+    kmip_error* error = nullptr;
+    check(kmip_blind_index_bind_key(open_handle(envelope.state_), use.handle(), sealed_key.data(),
+              sealed_key.size(), bytes(context), context.size(), &out.buffer, &error),
+        &error);
     return {out.buffer.data, out.buffer.data + out.buffer.len};
 }
 

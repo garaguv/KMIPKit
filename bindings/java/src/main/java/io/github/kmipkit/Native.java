@@ -5727,11 +5727,11 @@ final class Native {
         Library.function("kmip_blind_index_new_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * A new random key for the fingerprints, sealed by {@code envelope}, with one
-     * <em>Encrypt</em> of {@code client}: {@code sealed_key} receives it. The program keeps it, and
-     * every program that uses the column needs the same: if it is lost, every
-     * fingerprint must be computed again. {@code kmip_envelope_rewrap} moves it to
-     * another KMS key, and the fingerprints do not change.
+     * A new random key for the fingerprints that opens for any column, as those
+     * of 1.5, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client}: {@code sealed_key}
+     * receives it. For one that several columns share, or that a program older
+     * than 1.6.0 reads; for any other, {@code kmip_blind_index_new_key_for}. The program
+     * keeps it: if it is lost, every fingerprint must be computed again.
      */
     static int kmip_blind_index_new_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, MemorySegment error) {
         try {
@@ -5741,20 +5741,77 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY_FOR =
+        Library.function("kmip_blind_index_new_key_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * A new random key for the fingerprints of the column that {@code context} names,
+     * as {@code kmip_blind_index_open} is given it, sealed by {@code envelope}, with one
+     * <em>Encrypt</em> of {@code client}: {@code sealed_key} receives it. It opens for that column
+     * alone. The program keeps it, and every program that uses the column needs
+     * the same: if it is lost, every fingerprint must be computed again.
+     * {@code kmip_envelope_rewrap} moves it to another KMS key, and the fingerprints do
+     * not change. From 1.6.0 on.
+     */
+    static int kmip_blind_index_new_key_for(MemorySegment envelopePointer, MemorySegment client, MemorySegment context, long contextLen, MemorySegment sealedKey, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_NEW_KEY_FOR.invokeExact(envelopePointer, client, context, contextLen, sealedKey, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_BIND_KEY =
+        Library.function("kmip_blind_index_bind_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The key {@code sealed_key}, of no column ({@code kmip_blind_index_new_key}, and every
+     * one before 1.6.0) or already of the column that {@code context} names, sealed
+     * again for that column alone, with one <em>Decrypt</em> and one <em>Encrypt</em> of
+     * {@code client}: {@code bound_key} receives it. The fingerprints do not change. One key
+     * that several columns share gives one for each. From 1.6.0 on.
+     */
+    static int kmip_blind_index_bind_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment boundKey, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_BIND_KEY.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, boundKey, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BLIND_INDEX_OPEN =
         Library.function("kmip_blind_index_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
 
     /**
-     * The index of one column, with the key that {@code kmip_blind_index_new_key}
-     * gave, with one <em>Decrypt</em> of {@code client}. {@code context} names the column, as
-     * {@code customers.iban}: equal values of columns with different contexts have
-     * different fingerprints. {@code index} receives it. The envelope and the client
-     * are not needed after this. What is not such a key fails with
-     * {@code KMIP_STATUS_INTEGRITY}.
+     * The index of one column, with the key that {@code kmip_blind_index_new_key_for}
+     * or {@code kmip_blind_index_new_key} gave, with one <em>Decrypt</em> of {@code client}. {@code context}
+     * names the column, as {@code customers.iban}: equal values of columns with different
+     * contexts have different fingerprints, and the key of another column does not
+     * open. {@code index} receives it. The envelope and the client are not needed after
+     * this. What is not such a key fails with {@code KMIP_STATUS_INTEGRITY}. A key of no
+     * column opens for any, and a line of the logs says so
+     * ({@code kmip_blind_index_open_bound} takes none).
      */
     static int kmip_blind_index_open(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment index, MemorySegment error) {
         try {
             return (int) KMIP_BLIND_INDEX_OPEN.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, index, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_OPEN_BOUND =
+        Library.function("kmip_blind_index_open_bound", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_blind_index_open} of a key that is of the column {@code context} names, and
+     * no other: one of no column, as every one before 1.6.0, fails with
+     * {@code KMIP_STATUS_INTEGRITY} until {@code kmip_blind_index_bind_key} binds it. From
+     * 1.6.0 on.
+     */
+    static int kmip_blind_index_open_bound(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment index, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_OPEN_BOUND.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, index, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -7375,7 +7432,10 @@ final class Native {
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
         "kmip_blind_index_new_key",
+        "kmip_blind_index_new_key_for",
+        "kmip_blind_index_bind_key",
         "kmip_blind_index_open",
+        "kmip_blind_index_open_bound",
         "kmip_blind_index_fingerprint",
         "kmip_blind_index_free",
         "kmip_jws_key_read",

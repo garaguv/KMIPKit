@@ -57,9 +57,11 @@ the value of the row, once opened, with the one that was looked for.
 ## The key
 
 The fingerprints have a key of their own, 32 random bytes, which encrypts
-nothing. `new_key` makes it and gives it **sealed by your
+nothing. `new_key`, given [the name of the column](#the-context-which-column-it-is-of),
+makes it and gives it **sealed by your
 [envelope](envelope.md)**, so it can be kept with the settings of the program
-or in a table: only the KMS can open it.
+or in a table: only the KMS can open it, and from 1.6.0 on **it opens for that
+column alone**.
 
 - **Make it once.** Every program that writes or searches the column needs the
   same one, in whatever language.
@@ -73,20 +75,56 @@ or in a table: only the KMS can open it.
   the sealed key as any other sealed value. The fingerprints stay as they are.
 
 Each language makes it with one call. The [command line](cli.md) does it too,
-since what is sealed is only 32 random bytes with a fixed context (this is for
-Linux and macOS):
+since what is sealed is only 32 random bytes with a context that has the name of
+the column at its end (this is for Linux and macOS):
 
 ```bash
-openssl rand 32 | kmipkit encrypt /dev/stdin --key-id KMS-KEY-ID --context "kmipkit blind index key 1" --out index.key
+openssl rand 32 | kmipkit encrypt /dev/stdin --key-id KMS-KEY-ID --context "kmipkit blind index key 2 customers.iban" --out index.key
 base64 -w0 index.key     # for a setting in text
+```
+
+### Of one column, or of any
+
+| The sealed key | Who makes it | What it opens for |
+|---|---|---|
+| **Of one column**, from 1.6.0 on | `new_key` with the name of the column (`new_key_for` in Rust, `kmip_blind_index_new_key_for` in C, `NewBlindIndexKeyFor` in Go); `bind_key` | That column. For another it is an error, `Integrity` |
+| **Of any column** | `new_key` without a name; every version before 1.6.0 | Any column. For a key that several columns share, or that a program older than 1.6.0 reads: those do not open the other form |
+
+`open` reads both, and for ever. When the key is of any column it says so in a line
+of the [logs](diagnostics.md#the-librarys-logs), at `info`. `open_bound` takes only
+a key of the column: use it once yours are.
+
+**To move the keys you have to the new form**, `bind_key` opens the sealed key and
+seals it again for one column, with one *Decrypt* and one *Encrypt*. The key inside
+is the same: **the fingerprints do not change, and no row is written**.
+
+1. Update every program that uses the column to 1.6.0.
+2. For each column, `bind_key(envelope, client, sealed_key, "customers.iban")`, and
+   keep what it gives in the place of the old one. If several columns shared the
+   key, each has its own from then on: in Spring Boot,
+   [`column-index-keys`](java/field-encryption.md#finding-a-row-by-its-value).
+3. Open them with `open_bound` (`bound: true` in `IsFingerprintedWithKmip`), and
+   delete every copy of the old one.
+
+### Knowing that it is the key of the column
+
+A former key made with the same name opens too, and then nothing is found, without
+an error. To notice it when the program starts, make the fingerprint of a fixed text,
+such as `check`, when the key is new. Keep it in the program, and not beside the
+sealed key; it says nothing of the key. Then compare it each time the index is
+opened, and stop if it is another:
+
+```text
+index.fingerprint("check") == "5f0c...the 64 digits it gave when the key was made"
 ```
 
 ## The context: which column it is of
 
 An index is opened for one column, by the name given as its context,
 `customers.iban` by custom. The context goes into every fingerprint, so equal
-values of two columns do not match. As with sealing, choose it once: under
-another context nothing is found, **and there is no error**.
+values of two columns do not match. As with sealing, choose it once. Under
+another context a key [of one column](#of-one-column-or-of-any) does not open; one
+of any column does, nothing is found, **and there is no error**.
 
 To join two columns by their value, give both the same context, knowing that
 the equal values of the two then show.
@@ -141,7 +179,8 @@ keys](envelope.md#reusing-a-data-key-and-caching-opened-ones)). It is done
 without stopping the program, with a new column:
 
 1. Make the key and add an empty column, `iban_fingerprint_2`, that takes
-   `NULL`.
+   `NULL`. If the key is changed because someone may have seen it, give the new
+   index a name of its own, `customers.iban.2`: the old key does not open for it.
 2. Deploy the program writing **both** columns, and still searching by the old
    one (if there was one). Wait until no older copy of the program runs: it
    would change a value and leave its new fingerprint behind.
@@ -154,9 +193,8 @@ without stopping the program, with a new column:
 4. Make the unique index, if there is one, and deploy the program searching by
    the new column, still writing both.
 5. When no copy searches by the old column, stop writing it, drop it, and
-   delete the old key, with every copy of it, sealed too: the library opens the
-   sealed key it is given, and does not know which column or which time it is
-   of.
+   delete the old key, with every copy of it, sealed too: it still opens for
+   the name it was made with.
 
 Do it when the key may have been seen by someone. The backups made before keep
 the old fingerprints. There is no need to change it on a calendar, nor when the
@@ -186,8 +224,16 @@ the operation) and store the result: it is only another way to fill the column.
 
 `HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the
 context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in
-lower case. The key is 32 bytes, [sealed](envelope/format.md) with the context
-`kmipkit blind index key 1`: do not use that context for anything else.
+lower case. The key is 32 bytes, [sealed](envelope/format.md) with one of two
+contexts: do not use one that starts like them for anything else.
+
+| Context of the sealed key | Written | Read |
+|---|---|---|
+| `kmipkit blind index key 2 ` (with the space), and the bytes of the context of the column | For a key of one column, from 1.6.0 on | From 1.6.0 on |
+| `kmipkit blind index key 1` | For a key of any column | Always |
+
+Opening is one *Decrypt* whichever it is: the KMS gives the data key, and the
+context is checked in the program.
 
 [`vectors.txt`](blind-index/vectors.txt) has values with their fingerprints,
 computed with Python's `hmac` and not with KMIPKit. The tests of the eight
@@ -198,9 +244,12 @@ languages check all of them.
 | What | Kind |
 |---|---|
 | The sealed key is not one: another sealed value, or changed | `Integrity` |
+| It is of another column | `Integrity` |
+| It is of any column, and only one of the column was asked for (`open_bound`) | `Integrity` |
+| The name of the column is empty, for a new key, `bind_key` or `open_bound` | `Configuration` |
 | It is under a KMS key the envelope does not accept | `Configuration` |
 | The KMS refused, or cannot be reached | Its own, as for [any call](envelope.md#errors) |
-| Another key or another context than the one the column was written with | **None: nothing is found** |
+| Another key of the same column, or a key of any column under another context than the one it was written with | **None: nothing is found** ([how to notice](#knowing-that-it-is-the-key-of-the-column)) |
 
 ## What there is not
 
