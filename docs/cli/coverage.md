@@ -256,7 +256,7 @@ that is not in these pages, is an error.
 
 | What | With |
 |---|---|
-| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
+| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`, `--trusted`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
 | Reading them from a KMS over any connection | To come: `kmipkit policy fetch` |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | Not for a command line: it is code of the program; a command connects once |
 | Refusing or reporting what the policy does not allow; tagging what is made | `--policy`. To come: `--policy-mode` |

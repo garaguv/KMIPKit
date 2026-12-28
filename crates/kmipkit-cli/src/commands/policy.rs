@@ -100,10 +100,7 @@ fn validate(args: &Args) -> Result<Done, Failure> {
     };
     let mut text = String::new();
     for problem in &problems {
-        text.push_str(&format!(
-            "{}\n",
-            problem["message"].as_str().unwrap_or_default()
-        ));
+        text.push_str(&(one_line(problem["message"].as_str().unwrap_or_default()) + "\n"));
     }
     let valid = problems.is_empty();
     if valid {

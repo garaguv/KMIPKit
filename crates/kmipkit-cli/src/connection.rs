@@ -176,19 +176,6 @@ impl Settings {
                 found.insert(*name, value);
             }
         }
-        // Whose the variable is, nobody knows, and it would be sent.
-        for (name, of) in [
-            ("password-file", "KMIP_PASSWORD"),
-            ("device-password-file", "KMIP_DEVICE_PASSWORD"),
-        ] {
-            if let (Some(server), Some((_, "file"))) = (args.value("server"), found.get(name))
-                && variable(of).is_some()
-            {
-                return Err(Failure::Usage(format!(
-                    "server {server} has its {name}, and {of} is set: unset it, or name the server with KMIP_SERVER to send it"
-                )));
-            }
-        }
         let in_file = (file_settings.get("insecure")).is_some_and(|value| value == "true");
         let insecure = (args.on("insecure").then_some("flag")).or(in_file.then_some("file"));
         Ok(Settings {
@@ -278,6 +265,25 @@ impl Settings {
         Ok(None)
     }
 
+    /// Refuses the password of a variable for a server that `--server` names and
+    /// that has its own: whose it is, nobody knows, and it would be sent.
+    fn one_password(&self, args: &Args) -> Result<(), Failure> {
+        let named = args.value("server").filter(|_| !self.target);
+        for (name, of) in [
+            ("password-file", "KMIP_PASSWORD"),
+            ("device-password-file", "KMIP_DEVICE_PASSWORD"),
+        ] {
+            if let (Some(server), Some((_, "file"))) = (named, self.found.get(name))
+                && variable(of).is_some()
+            {
+                return Err(Failure::Usage(format!(
+                    "server {server} has its {name}, and {of} is set: unset it, or name the server with KMIP_SERVER to send it"
+                )));
+            }
+        }
+        Ok(())
+    }
+
     /// How the items of a vendor are read and written: by the names of the one
     /// of the settings, or of the product of the profile.
     pub fn names(&self) -> Result<Naming, Failure> {
@@ -298,6 +304,7 @@ impl Settings {
                 "no server: give --host, KMIP_HOST, or a server of the configuration file (kmipkit config check)".into(),
             )
         })?;
+        self.one_password(args)?;
         let get = |name: &str| self.get(name).map(str::to_string);
         let secret = |name: &str| self.secret(name);
         let insecure = self.insecure.is_some();

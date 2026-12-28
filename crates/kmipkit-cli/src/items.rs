@@ -13,8 +13,8 @@ use kmipkit::ttlv::{self, Limits, Ttlv};
 use kmipkit::{Secret, Version};
 use serde_json::{Map, Value, json};
 
-use crate::Failure;
 use crate::args::Args;
+use crate::{Failure, one_line};
 
 /// How the arguments that [`attributes`] reads are written, for the errors.
 const FORMS: &str = "NAME=VALUE, VENDOR:NAME=VALUE, or @FILE, an item of KMIP in JSON, XML or TTLV";
@@ -51,7 +51,7 @@ pub fn bytes(path: &str) -> Result<Secret<Vec<u8>>, Failure> {
 }
 
 /// An item of KMIP, and the encoding it was in, which its first byte says:
-/// `{` is JSON, `<` is XML, and the rest TTLV.
+/// `{` is JSON, `<` is XML, and the rest TTLV. Why it is none is in one line.
 pub fn item(text: &[u8], names: &Naming) -> Result<(Ttlv, Encoding), String> {
     let first = text.iter().find(|byte| !byte.is_ascii_whitespace());
     let encoding = match first {
@@ -70,7 +70,7 @@ pub fn item(text: &[u8], names: &Naming) -> Result<(Ttlv, Encoding), String> {
         }
     };
     let text = std::str::from_utf8(text).map_err(|error| format!("not UTF-8: {error}"))?;
-    let item = decode(text, &limits, names).map_err(|error| error.to_string())?;
+    let item = decode(text, &limits, names).map_err(|error| one_line(&error.to_string()))?;
     Ok((item, encoding))
 }
 
@@ -354,12 +354,12 @@ pub fn shown_value(item: &Ttlv, names: &Naming) -> Value {
 pub fn in_a_line(value: &Value) -> String {
     match value {
         Value::Null => "-".into(),
-        Value::String(text) => text.replace('\n', "\\n"),
+        Value::String(text) => one_line(text),
         Value::Array(all) if all.iter().all(Value::is_string) => {
             let all: Vec<&str> = all.iter().filter_map(Value::as_str).collect();
-            all.join(", ").replace('\n', "\\n")
+            one_line(&all.join(", "))
         }
-        other => other.to_string(),
+        other => one_line(&other.to_string()),
     }
 }
 

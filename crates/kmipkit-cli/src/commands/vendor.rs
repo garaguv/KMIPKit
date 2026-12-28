@@ -5,7 +5,7 @@
 use serde_json::{Value, json};
 
 use crate::args::{Args, Command, Run, command};
-use crate::{Done, FINDINGS, Failure, OK};
+use crate::{Done, FINDINGS, Failure, OK, one_line};
 
 /// Its commands.
 pub const COMMANDS: &[Command] = &[command(
@@ -43,7 +43,7 @@ fn check(args: &Args) -> Result<Done, Failure> {
         .collect();
     let valid = problems.is_empty();
     let mut text: String = (problems.iter())
-        .map(|problem| format!("{}\n", problem["message"].as_str().unwrap_or_default()))
+        .map(|problem| one_line(problem["message"].as_str().unwrap_or_default()) + "\n")
         .collect();
     if valid {
         text = format!("{path}: valid\n");
