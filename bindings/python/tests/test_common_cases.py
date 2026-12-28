@@ -285,6 +285,15 @@ def test_common_vendor_of_the_program() -> None:
         kmipkit.load_vendor_text(whole.replace("Rack Position", "Rack Place"))
 
 
+def test_common_profile_that_is_refused() -> None:
+    for text, shown in rows("profile_that_is_refused"):
+        with pytest.raises(InvalidArgument) as refused:
+            kmipkit.Profile.load_text(unhex(text).decode())
+        message = str(refused.value)
+        assert shown in message
+        assert not any(c in message for c in "\n\x1b\u2028")
+
+
 def test_common_request_with_an_empty_identifier() -> None:
     client, sent = in_memory()
     batch = client.batch()

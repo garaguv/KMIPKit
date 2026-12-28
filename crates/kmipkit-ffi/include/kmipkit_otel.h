@@ -368,12 +368,17 @@ inline void record(kmip_otel &telemetry, const kmip_event &event) {
     if (failed) {
         attributes.emplace("error.type", error);
     }
+    Labels measured = attributes;
     if (event.result_reason != nullptr) {
-        attributes.emplace("kmip.result_reason", event.result_reason);
+        const std::string reason = event.result_reason;
+        attributes.emplace("kmip.result_reason", reason);
+        /* A number KMIP does not name (0x80000001) is the server's to choose, and each value of
+         * an attribute is one more series that a backend keeps. */
+        measured.emplace("kmip.result_reason", reason.rfind("0x", 0) == 0 ? "_OTHER" : reason);
     }
     /* The span that is active here is the one of the program: where the call was made. */
     const auto current = opentelemetry::context::RuntimeContext::GetCurrent();
-    telemetry.calls->Record(seconds, attributes, current);
+    telemetry.calls->Record(seconds, measured, current);
     const auto system_end = std::chrono::system_clock::now();
     const auto steady_end = std::chrono::steady_clock::now();
     opentelemetry::trace::StartSpanOptions options;

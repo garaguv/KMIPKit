@@ -176,9 +176,10 @@ operations on the server ([cryptography](cryptography.md)) rather than calling
 **In logs and `ToString()`.**
 
 - `ClientOptions.ToString()` and `ListenerOptions.ToString()` redact `KeyPem`,
-  `Pkcs12`, `KeyPassphrase`, and `Password` as `<set>`.
+  `Pkcs12`, `KeyPassphrase`, and `Password` as `<set>`. From 1.6.0 on they
+  show `HttpsPath` without its query, which may hold a token.
 - Request and response `ToString()` methods show `<N bytes>` in place of byte
-  arrays.
+  arrays, and a text on one line: a line break is written `\n`.
 - `Item.ToString()` and `Item.Describe()` hide byte strings, passwords and one
   time passwords, and a vendor's texts and numbers, which KMIP does not say what
   they are.

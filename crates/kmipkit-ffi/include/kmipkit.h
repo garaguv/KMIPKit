@@ -503,7 +503,8 @@ typedef struct kmip_buffer {
 void kmip_buffer_free(kmip_buffer *buffer);
 
 /**
- * Frees text the library returned as `char *`. Null is accepted.
+ * Frees text the library returned as `char *`, and erases it: it may be a
+ * password (`kmip_item_copy_text`). Null is accepted.
  */
 void kmip_string_free(char *text);
 

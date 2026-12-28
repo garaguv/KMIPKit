@@ -964,6 +964,19 @@ static void test_sizes(void)
     kmip_client_free(client);
 }
 
+/* A Password credential with the password salted, which only KMIP 3.0 has. */
+static kmip_item *salted_password(void)
+{
+    static const uint8_t salted[] = {1, 2, 3, 4};
+    kmip_item *value = kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE);
+    kmip_item_add(value, kmip_item_bytes(KMIP_TAG_SALTED_PASSWORD, salted, sizeof salted));
+    kmip_item *credential = kmip_item_structure(KMIP_TAG_CREDENTIAL);
+    kmip_item_add(credential,
+                  kmip_item_enumeration(KMIP_TAG_CREDENTIAL_TYPE, KMIP_CREDENTIAL_TYPE_PASSWORD));
+    kmip_item_add(credential, value);
+    return credential;
+}
+
 /* KMIP 3.0: identifiers are their own type, and an object is named in more
  * ways than by its identifier. */
 static void test_kmip_3_0(void)
@@ -974,12 +987,32 @@ static void test_kmip_3_0(void)
     opts.port = (uint16_t)atoi(env("KMIP_TEST_HTTPS_PORT"));
     opts.https_path = "/kmip"; /* it turns `https` on */
     opts.encoding = KMIP_ENCODING_JSON;
+
+    /* A credential of the options is read before the version is agreed: the
+     * same item stops it all the same. */
+    kmip_item *salted = salted_password();
+    const kmip_item *given[] = {salted};
+    opts.credentials.items = given;
+    opts.credentials.count = 1;
+    kmip_client *knows = NULL;
+    OK(kmip_connect(&opts, &knows, &error));
+    CHECK(kmip_client_version(knows) == KMIP_VERSION_3_0);
+    bool removed = false;
+    OK(kmip_client_remove_credential(knows, salted, &removed, &error));
+    CHECK(removed);
+    OK(kmip_client_remove_credential(knows, salted, &removed, &error));
+    CHECK(!removed);
+    kmip_client_free(knows);
+    kmip_item_free(salted);
+    opts.credentials.count = 0;
+
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));
     if (client == NULL) {
         return;
     }
     CHECK(kmip_client_version(client) == KMIP_VERSION_3_0);
+
     char *id = create_key(client, "abi-3-0-key");
     CHECK(id != NULL);
     if (id != NULL) {
@@ -4623,6 +4656,21 @@ static void test_async_pool_changes(void)
     OK(kmip_async_pool_new(&with, 1, &knows, &error));
     CHECK(would_send(knows, "eva"));
     kmip_async_pool_free(knows);
+    /* Read before the version is agreed, and stopped by the same item. */
+    kmip_item *salted = salted_password();
+    given[0] = salted;
+    kmip_options newest = with;
+    newest.port = (uint16_t)atoi(env("KMIP_TEST_HTTPS_PORT"));
+    newest.https_path = "/kmip";
+    newest.encoding = KMIP_ENCODING_JSON;
+    OK(kmip_async_pool_new(&newest, 1, &knows, &error));
+    CHECK(would_send(knows, "SaltedPassword"));
+    OK(kmip_async_pool_remove_credential(knows, salted, &removed, &error));
+    CHECK(removed);
+    CHECK(!would_send(knows, "SaltedPassword"));
+    kmip_async_pool_free(knows);
+    kmip_item_free(salted);
+    given[0] = eva;
     kmip_pool *lends = NULL;
     OK(kmip_pool_new(&with, 2, &lends, &error));
     for (int i = 0; i < 2; i++) {

@@ -85,6 +85,9 @@ of the package (docs/releases.md).
   finishing one of them.
 - The whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
   says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
+  no longer as its number, which the server chooses: a backend keeps a series for each value. The span
+  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 
 ### Fixed
 
@@ -145,6 +148,11 @@ of the package (docs/releases.md).
   whole, as before ([docs/python/errors.md](../../docs/python/errors.md)).
 - A message or a hint of more than 4096 characters, which none of the library's
   own has, stays as it is: the names in it are not rewritten in those of Python.
+- What stops sending a credential that the options gave does so whatever the version of KMIP that was
+  agreed on, also for a *Password* credential with a salted password.
+- To read an item with many items inside, one by one, takes as long as there are.
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 

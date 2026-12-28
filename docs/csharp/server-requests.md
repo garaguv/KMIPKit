@@ -122,7 +122,9 @@ file paths, stack traces, or internal details from leaking over the wire):
 `Upcalls` catches them at the `[UnmanagedCallersOnly]` boundary and replies with
 the redacted generic refusal `"the client failed to handle the request"`, while
 keeping the connection intact. The exception itself, with its stack trace, is
-written to `System.Diagnostics.Trace`, on this side only.
+written to `System.Diagnostics.Trace`, on this side only; from 1.6.0 on in one
+line, with a line break as `\n`: what the exception quotes of the request cannot
+pass for another line.
 
 Requests passed to callbacks (`PutRequest`, `NotifyRequest`, `QueryRequest`) are
 managed copies valid even after the callback returns. An object delivered by

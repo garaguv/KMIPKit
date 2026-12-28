@@ -168,14 +168,15 @@ the program's to erase.
 
 So: log errors, events and typed values freely; never log a raw tree, a
 raw message or a kept unread answer. The raw trees of a response (its
-`extensions` and `unread_attributes`, and the `fields` of a `PollResponse`)
-and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request
-hook is given) show in its `{:?}` with the size of each byte string and big
-integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole:
-`Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a
-*Server Information* and the `extensions` of `CallOptions`. Print those, and any
-tree taken out of a response, with `kmipkit::codec::describe`, which hides
-what may be secret.
+`extensions` and `unread_attributes`, and the `fields` of a `PollResponse`),
+the payloads of a `RequestMessage` or a `ResponseMessage` (what a request
+hook is given), and from 1.6.0 on those of `Attribute::Vendor` and
+`Attribute::Other`, of the `vendor_specific` items of a *Server Information* and
+of the `extensions` of `CallOptions`, show in the `{:?}` of what holds them with
+the size of each byte string and big
+integer in its place, and passwords hidden. A tree or a `ttlv::Value` taken out
+of any of them (the `attribute_value` of a vendor attribute) shows everything:
+print it with `kmipkit::codec::describe`, which hides what may be secret.
 
 **On the wire.** Everything travels inside TLS. A program that turns
 verification off (`insecure_skip_verification`) has encryption without

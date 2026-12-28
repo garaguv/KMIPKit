@@ -67,6 +67,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   instead of finishing one of them.
 - The whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
+  no longer as its number, which the server chooses: a backend keeps a series for each value. The span
+  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 
 ### Fixed
 
@@ -107,6 +110,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   whole, as before ([docs/cpp/errors.md](../../docs/cpp/errors.md)).
 - A message or a hint of more than 4096 characters, which none of the library's
   own has, stays as it is: the names in it are not rewritten in those of C++.
+- What an exception of a handler, a trace or a function given for an answer says is one line of the
+  logs: a line break or another control character in it is written as an escape (`\n`)
+  ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
+- What stops sending a credential that the options gave does so whatever the version of KMIP that was
+  agreed on, also for a *Password* credential with a salted password.
+- To read an item with many items inside, one by one, takes as long as there are.
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 

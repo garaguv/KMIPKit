@@ -97,10 +97,14 @@ pub(crate) fn not_added(what: impl Display, to: impl Display, why: &str) -> Stri
     said
 }
 
-/// What `item` has directly inside, without the mark of what it refused.
-fn inside(item: &kmip_item) -> impl Iterator<Item = &kmip_item> {
-    let children = item.children().iter();
-    children.filter(|child| child.tag != TagId::REFUSED)
+/// `children` without the mark of what their structure refused, which is
+/// always the last ([`refuse`]): what is asked for by its place is found at
+/// once, however many there are.
+fn unmarked(children: &[Ttlv]) -> &[Ttlv] {
+    match children {
+        [items @ .., last] if last.tag == TagId::REFUSED => items,
+        items => items,
+    }
 }
 
 /// An empty structure. Null if `tag` is not a tag.
@@ -324,9 +328,12 @@ pub unsafe extern "C" fn kmip_item_text_of(
     })
 }
 
-/// The mark of what a structure refused (`given` looks for it).
-fn refused(why: String) -> Ttlv {
-    Ttlv::new(TagId::REFUSED, Value::TextString(why))
+/// Marks the structure of `children` with what it refused (`given` looks for
+/// the mark): the first thing, if there were several.
+fn refuse(children: &mut Vec<Ttlv>, why: String) {
+    if unmarked(children).len() == children.len() {
+        children.push(Ttlv::new(TagId::REFUSED, Value::TextString(why)));
+    }
 }
 
 /// Adds `child` at the end of the structure `parent`, which becomes its
@@ -365,15 +372,15 @@ pub unsafe extern "C" fn kmip_item_add(parent: *mut kmip_item, child: *mut kmip_
             };
             let why = not_added(what, tag, why);
             if let Value::Structure(children) = &mut parent.value {
-                children.push(refused(why));
+                refuse(children, why);
             }
             return false;
         };
         if let Some(why) = unfit(&child) {
-            children.push(refused(not_added(what, tag, why)));
+            refuse(children, not_added(what, tag, why));
             return false;
         }
-        children.push(*child);
+        children.insert(unmarked(children).len(), *child);
         true
     })
 }
@@ -439,7 +446,9 @@ pub unsafe extern "C" fn kmip_item_type(item: *const kmip_item) -> u32 {
 /// How many items a structure has; 0 if it is not one.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_count(item: *const kmip_item) -> usize {
-    guard_value(0, || borrowed(item).map_or(0, |item| inside(item).count()))
+    guard_value(0, || {
+        borrowed(item).map_or(0, |item| unmarked(item.children()).len())
+    })
 }
 
 fn or_null(item: Option<&kmip_item>) -> *const kmip_item {
@@ -451,7 +460,7 @@ fn or_null(item: Option<&kmip_item>) -> *const kmip_item {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_at(item: *const kmip_item, index: usize) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
-        or_null(borrowed(item).and_then(|item| inside(item).nth(index)))
+        or_null(borrowed(item).and_then(|item| unmarked(item.children()).get(index)))
     })
 }
 
@@ -459,10 +468,10 @@ pub unsafe extern "C" fn kmip_item_at(item: *const kmip_item, index: usize) -> *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_child(item: *const kmip_item, tag: u32) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
-        or_null(
-            borrowed(item)
-                .and_then(|item| item.children().iter().find(|child| child.tag.raw() == tag)),
-        )
+        or_null(borrowed(item).and_then(|item| {
+            let mut items = unmarked(item.children()).iter();
+            items.find(|child| child.tag.raw() == tag)
+        }))
     })
 }
 
@@ -503,11 +512,12 @@ pub unsafe extern "C" fn kmip_item_at_mut(item: *mut kmip_item, index: usize) ->
             Some(Ttlv {
                 value: Value::Structure(children),
                 ..
-            }) => children
-                .iter_mut()
-                .filter(|child| child.tag != TagId::REFUSED)
-                .nth(index)
-                .map_or(ptr::null_mut(), |child| child),
+            }) => {
+                let items = unmarked(children).len();
+                children[..items]
+                    .get_mut(index)
+                    .map_or(ptr::null_mut(), |child| child)
+            }
             _ => ptr::null_mut(),
         }
     })

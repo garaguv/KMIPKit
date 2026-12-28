@@ -650,6 +650,23 @@ static void vendor_of_the_program(const row *row)
     kmip_item_free(back);
 }
 
+static void profile_that_is_refused(const row *row)
+{
+    char text[FIELD] = "";
+    unhex(row->field[0], (uint8_t *)text);
+    kmip_error *refused = NULL;
+    CHECK(kmip_profile_load_text(text, NULL, NULL, &refused) == KMIP_STATUS_INVALID_ARGUMENT);
+    const char *message = kmip_error_message(refused);
+    CHECK(strstr(message, row->field[1]) != NULL);
+    CHECK(strpbrk(message, "\n\x1b") == NULL && strstr(message, "\xe2\x80\xa8") == NULL);
+    kmip_error_free(refused);
+}
+
+static void common_profile_that_is_refused(void)
+{
+    rows("profile_that_is_refused", profile_that_is_refused);
+}
+
 static void common_vendor_of_the_program(void)
 {
     const char *path = getenv("KMIP_TEST_VENDOR");
@@ -1355,6 +1372,7 @@ int main(void)
     common_vendor_attribute_by_its_name();
     common_message_extensions();
     common_vendor_of_the_program();
+    common_profile_that_is_refused();
     common_request_with_an_empty_identifier();
     common_request_with_an_empty_text();
     common_request_with_limits_of_zero();

@@ -36,7 +36,7 @@ body:
     id: what
     attributes:
       label: What the server does
-      description: The operation, what was sent and what came back (a trace or a preview of KMIPKit; with the setting `keep_unread_answer`, an answer it could not read), and the error KMIPKit gave.
+      description: The operation, what was sent and what came back (a trace or a preview of KMIPKit; with the setting `keep_unread_answer`, an answer it could not read), and the error KMIPKit gave. **An answer kept with `keep_unread_answer` is what the server sent, with nothing hidden: before you paste it, take out every key, password, certificate and name of yours in it**, or get it again with a key made for the test.
       render: text
     validations:
       required: true

@@ -154,7 +154,9 @@ without stopping the program, with a new column:
 4. Make the unique index, if there is one, and deploy the program searching by
    the new column, still writing both.
 5. When no copy searches by the old column, stop writing it, drop it, and
-   delete the old key.
+   delete the old key, with every copy of it, sealed too: the library opens the
+   sealed key it is given, and does not know which column or which time it is
+   of.
 
 Do it when the key may have been seen by someone. The backups made before keep
 the old fingerprints. There is no need to change it on a calendar, nor when the

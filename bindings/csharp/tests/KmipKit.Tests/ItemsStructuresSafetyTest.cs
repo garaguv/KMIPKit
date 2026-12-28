@@ -223,6 +223,48 @@ public sealed class ItemsStructuresSafetyTest
             traced.ToString());
     }
 
+    /// <summary>What an exception quotes of the server cannot pass for another line of the logs.</summary>
+    [Fact]
+    public void WhatFailsIsSaidOnOneLine()
+    {
+        using var client = Client.Connect(EnvelopeTest.Options());
+        using var traced = new System.IO.StringWriter();
+        using var listener = new System.Diagnostics.TextWriterTraceListener(System.IO.TextWriter.Synchronized(traced));
+        client.SetTrace(_ => throw new InvalidOperationException("no key a\n[Error] KmipKit: b\u001b[0m\u2028"));
+        System.Diagnostics.Trace.Listeners.Add(listener);
+        try
+        {
+            client.DiscoverVersions(new DiscoverVersionsRequest());
+        }
+        finally
+        {
+            System.Diagnostics.Trace.Listeners.Remove(listener);
+        }
+        string[] lines = traced.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Contains(lines, line => line.StartsWith("[Error] KmipKit: a trace failed; the call goes on: ", StringComparison.Ordinal)
+            && line.Contains(@"no key a\n[Error] KmipKit: b\u{1b}[0m\u{2028}", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, line => line.StartsWith("[Error] KmipKit: b", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ATextOfTheServerStaysOnItsLine()
+    {
+        const string Shown = @"a\nb\u{1b}[0m\u{2028}\\";
+        var sent = Id.Of("a\nb\u001b[0m\u2028\\");
+        Assert.Equal($"X{{Id={Shown}, Ids=[Id.Name({Shown})]}}",
+            Show.Structure("X", "Id", sent, "Ids", new[] { Id.Name(sent.Text!) }));
+        // The identifier itself is the text.
+        Assert.Equal(sent.Text, sent.ToString());
+    }
+
+    [Fact]
+    public void TheQueryOfThePathIsNotShown()
+    {
+        string shown = new ClientOptions("h").WithHttpsPath("/kmip?token=hunter2").ToString();
+        Assert.Contains("HttpsPath=\"/kmip\"", shown);
+        Assert.DoesNotContain("hunter2", shown);
+    }
+
     [Fact]
     public void DataThatIsAnOutputShowsOfWhat() =>
         Assert.Equal("OperationData.OutputOf(1)", OperationData.OutputOf(1).ToString());

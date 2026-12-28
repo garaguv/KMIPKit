@@ -192,8 +192,8 @@ The full account, with what is not erased, is
 
 **In memory.** The library overwrites with zeros what it allocated for
 key material, passwords and the data of cryptographic operations, when
-the response or the `kmip_buffer` that holds them is freed. It does not
-erase what `kmip_string_free` frees. What the program holds itself (the
+the response or the `kmip_buffer` that holds them is freed, and from 1.6.0
+on the text that `kmip_string_free` frees. What the program holds itself (the
 buffers it filled a request from, a copy of a field) is the program's to
 erase; the library copies what it is given and erases its own copy.
 

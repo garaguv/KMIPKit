@@ -79,6 +79,15 @@ its shared library: the notes of each release say which release of
   finishing one of them.
 - The whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
+  no longer as its number, which the server chooses: a backend keeps a series for each value. The span
+  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- *Breaking*: `WithReplacing(nil)` and `WithWrapping(nil)` are refused when the request is sent, as
+  `WithAttribute(nil)` is: `Name` of a text that cannot be a name is nil. A program that gives nil for
+  "none" leaves the option out.
+- *Breaking*: an `Item` of type Integer, Enumeration or Interval whose `Number` does not fit in 32
+  bits is refused when it is sent.
+- An `Options` has a `Format`: it prints `HTTPSPath` without its query, which may hold a token.
 
 ### Fixed
 
@@ -118,6 +127,13 @@ its shared library: the notes of each release say which release of
   whole, as before ([docs/go/errors.md](../../docs/go/errors.md)).
 - A message or a hint of more than 4096 characters, which none of the library's
   own has, stays as it is: the names in it are not rewritten in those of Go.
+- `ProbeOptions` prints its `Connection` with the passwords and the keys as `<redacted>`, whatever
+  the verb.
+- What stops sending a credential that the options gave does so whatever the version of KMIP that was
+  agreed on, also for a *Password* credential with a salted password.
+- To read an item with many items inside, one by one, takes as long as there are.
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 

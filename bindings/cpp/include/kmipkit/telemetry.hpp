@@ -214,12 +214,17 @@ private:
         if (failed) {
             attributes.emplace("error.type", error);
         }
+        auto measured = attributes;
         if (!event.result_reason.empty()) {
             attributes.emplace("kmip.result_reason", event.result_reason);
+            // A number KMIP does not name (0x80000001) is the server's to choose, and each value of
+            // an attribute is one more series that a backend keeps.
+            measured.emplace("kmip.result_reason",
+                event.result_reason.starts_with("0x") ? "_OTHER" : event.result_reason);
         }
         // The span that is active here is the one of the program: where the call was made.
         const auto current = opentelemetry::context::RuntimeContext::GetCurrent();
-        state.calls->Record(seconds, attributes, current);
+        state.calls->Record(seconds, measured, current);
         const auto system_end = std::chrono::system_clock::now();
         const auto steady_end = std::chrono::steady_clock::now();
         opentelemetry::trace::StartSpanOptions options;

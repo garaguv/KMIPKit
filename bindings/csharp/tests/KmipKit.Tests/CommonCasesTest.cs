@@ -337,6 +337,18 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonProfileThatIsRefused()
+    {
+        foreach (string[] row in Rows("profile_that_is_refused"))
+        {
+            string text = System.Text.Encoding.UTF8.GetString(Unhex(row[0]));
+            string message = Assert.ThrowsAny<KmipException>(() => Profile.LoadText(text)).Message;
+            Assert.Contains(row[1], message, StringComparison.Ordinal);
+            Assert.DoesNotContain(message, c => char.IsControl(c) || c == 0x2028);
+        }
+    }
+
+    [Fact]
     public void CommonRequestWithAnEmptyIdentifier()
     {
         (Client client, List<Item> sent) = Connected();

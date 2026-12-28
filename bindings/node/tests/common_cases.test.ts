@@ -230,6 +230,18 @@ test('common_vendor_of_the_program', () => {
   );
 });
 
+test('common_profile_that_is_refused', () => {
+  for (const [text, shown] of rows('profile_that_is_refused')) {
+    assert.throws(
+      () => k.Profile.loadText(unhex(text!).toString('utf8')),
+      (error) =>
+        error instanceof k.InvalidArgument &&
+        error.message.includes(shown!) &&
+        !['\n', '\x1b', '\u2028'].some((each) => error.message.includes(each)),
+    );
+  }
+});
+
 test('common_request_with_an_empty_identifier', async () => {
   const { client, sent } = await inMemory();
   const batch = client.batch();

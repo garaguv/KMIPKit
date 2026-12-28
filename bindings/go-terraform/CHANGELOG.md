@@ -17,6 +17,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
   no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - A list of key exchange groups with one that the OpenSSL inside does not have is
   refused with the name of that group, and not with the whole list.
+- The search of an object by its name is left after 20 minutes, or if the identifiers the server
+  gives are more than 16 MiB together: the error says to give the Unique Identifier
+  ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)).
+
+### Fixed
+
+- An error of `key`, or of `KMIP_KEY`, says what is wrong and not what was written there, which may be
+  the key itself.
+- An identifier that is not a plain word is quoted in the warnings and the errors, with its control
+  characters as escapes.
+- An error that lists the objects with one name lists twenty.
 
 ## [1.5.0] - 2026-12-27
 

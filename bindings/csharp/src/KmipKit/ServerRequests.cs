@@ -416,7 +416,7 @@ public sealed class ListenerOptions
         "InsecureAcceptAnyone", InsecureAcceptAnyone ? true : null,
         "Encoding", Encoding,
         "Https", Https ? true : null,
-        "HttpsPath", HttpsPath?.Split('?')[0], // a query may have a token
+        "HttpsPath", Show.WithoutQuery(HttpsPath),
         "Timeout", Timeout,
         "AcceptTimeout", AcceptTimeout,
         "HandshakeTimeout", HandshakeTimeout,

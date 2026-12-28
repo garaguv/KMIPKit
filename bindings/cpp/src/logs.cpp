@@ -3,12 +3,16 @@
 #include "detail/convert.hpp"
 #include "detail/state.hpp"
 
+#include <array>
 #include <cstdint>
+#include <cstdio>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <shared_mutex>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "kmipkit.h"
@@ -161,6 +165,46 @@ ScopedLogger::~ScopedLogger() noexcept {
     }
 }
 
+namespace {
+
+/// `text` as the library writes its own lines: on one, with a control character, U+2028 and U+2029 as
+/// an escape. What the server sent and an exception quotes cannot pass for another line.
+std::string on_one_line(std::string_view text) {
+    std::string line;
+    for (std::size_t at = 0; at < text.size();) {
+        const auto octet = [&](std::size_t next) {
+            return at + next < text.size() ? static_cast<unsigned char>(text[at + next]) : 0U;
+        };
+        unsigned code = octet(0);
+        std::size_t bytes = 1;
+        if (code == 0xC2 && octet(1) >= 0x80 && octet(1) < 0xA0) {
+            code = octet(1);
+            bytes = 2;
+        } else if (code == 0xE2 && octet(1) == 0x80 && (octet(2) == 0xA8 || octet(2) == 0xA9)) {
+            code = 0x2028 + (octet(2) - 0xA8);
+            bytes = 3;
+        } else if (code >= 0x20 && code != 0x7F) {
+            line += text[at++];
+            continue;
+        }
+        at += bytes;
+        if (code == '\n') {
+            line += "\\n";
+        } else if (code == '\r') {
+            line += "\\r";
+        } else if (code == '\t') {
+            line += "\\t";
+        } else {
+            std::array<char, 12> escape{};
+            std::snprintf(escape.data(), escape.size(), "\\u{%x}", code);
+            line += escape.data();
+        }
+    }
+    return line;
+}
+
+} // namespace
+
 namespace detail {
 
 void log_failure(const char* message, const char* what) noexcept {
@@ -173,7 +217,7 @@ void log_failure(const char* message, const char* what) noexcept {
         const std::shared_lock<std::shared_mutex> line(g_own_line);
         const Inside own(&g_own_line);
         const Inside inside(&kCallback);
-        const LogRecord record{LogLevel::Error, "kmipkit", std::string(message) + ": " + what};
+        const LogRecord record{LogLevel::Error, "kmipkit", std::string(message) + ": " + on_one_line(what)};
         if (const auto callback = current_callback()) {
             (*callback)(record);
         } else if (log_level() != LogLevel::Off) {

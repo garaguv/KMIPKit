@@ -95,6 +95,11 @@ says so, and the heading of the release gives the new number.
 - The whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
   says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 - `kmip_listener_free` does not wait for a handshake that `kmip_listener_accept` was making.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
+  no longer as its number, which the server chooses: a backend keeps a series for each value. The span
+  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `kmip_string_free` erases the text before it frees it, and no other copy of it is made: that of
+  `kmip_item_copy_text` may be a password ([docs/c/memory.md](../../docs/c/memory.md#buffers-and-text)).
 
 ### Fixed
 
@@ -129,6 +134,12 @@ says so, and the heading of the release gives the new number.
   characters of each identifier and, if it has more, how many. `requested_identifier`
   and `answered_identifier` of `kmip_error_values` are
   whole, as before ([docs/c/errors.md](../../docs/c/errors.md)).
+- `kmip_client_remove_credential` and `kmip_async_pool_remove_credential` remove a credential of
+  `kmip_options` whatever the version of KMIP that was agreed on, also a *Password* credential with a
+  salted password.
+- `kmip_item_at` and `kmip_item_at_mut` find an item by its place at once, however many there are.
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 

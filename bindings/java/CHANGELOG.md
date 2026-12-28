@@ -91,6 +91,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   finishing one of them.
 - The whole TLS handshake with a listener has 30 seconds at most unless `handshakeTimeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
+  no longer as its number, which the server chooses: a backend keeps a series for each value. The span
+  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `ClientOptions.toString()` shows `httpsPath` without its query, which may hold a token.
 
 ### Fixed
 
@@ -141,6 +145,13 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   own has, stays as it is: the names in it are not rewritten in those of Java.
 - `Event.text()` and `Event.error()` have what the server wrote as it wrote it:
   only the hint is rewritten in the names of Java.
+- The `toString()` of a request, a response and the options writes each text on one line: a line
+  break or another control character is an escape (`\n`), as in an `Item`.
+- What stops sending a credential that the options gave does so whatever the version of KMIP that was
+  agreed on, also for a *Password* credential with a salted password.
+- To read an item with many items inside, one by one, takes as long as there are.
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 

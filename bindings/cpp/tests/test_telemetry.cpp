@@ -135,6 +135,19 @@ std::uint64_t measures(memory::SimpleAggregateInMemoryMetricData& data, const st
     return count;
 }
 
+/// How many measures of a call have this *Result Reason*.
+std::uint64_t measures_of(
+    memory::SimpleAggregateInMemoryMetricData& data, const std::string& reason) {
+    std::uint64_t count = 0;
+    for (const auto& [attributes, point] : data.Get("kmipkit", "rpc.client.call.duration")) {
+        const auto found = attributes.find("kmip.result_reason");
+        if (found != attributes.end() && nostd::get<std::string>(found->second) == reason) {
+            count += nostd::get<sdk::metrics::HistogramPointData>(point).count_;
+        }
+    }
+    return count;
+}
+
 /// The last value of `name` whose attributes have every one of `wanted`, or -1.
 std::int64_t value(
     memory::SimpleAggregateInMemoryMetricData& data,
@@ -242,6 +255,40 @@ int main() {
 
             export_to(*metrics, *meters);
             KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), std::uint64_t{3});
+        }},
+        // The server chooses the number: the span says it, and the measure, whose attributes a
+        // backend keeps, does not.
+        {"a_reason_kmip_does_not_name_is_one_value_of_the_measure", [&] {
+            const nostd::shared_ptr<opentelemetry::metrics::MeterProvider> own_meters(meters);
+            const nostd::shared_ptr<otel::TracerProvider> own_tracers(tracers);
+            kmip_otel* in_c = kmip_otel_new_with(&own_meters, &own_tracers);
+            const auto in_cpp = telemetry.trace();
+            (void)ended(*spans);
+            for (const char* reason : {"0x80000001", "0x80000002"}) {
+                kmip_event event{};
+                event.size = sizeof event;
+                event.kind = KMIP_EVENT_CALL;
+                event.operation = "Get";
+                event.error_kind = KMIP_STATUS_SERVER;
+                event.result_reason = reason;
+                kmip_otel_trace(in_c, &event);
+                TraceEvent same{};
+                same.kind = EventKind::Call;
+                same.operation = "Get";
+                same.error_kind = ErrorKind::Server;
+                same.result_reason = reason;
+                in_cpp(same);
+            }
+            std::vector<std::string> said;
+            for (const Call& call : ended(*spans)) {
+                said.push_back(call.reason);
+            }
+            KMIP_CHECK(said == std::vector<std::string>(
+                {"0x80000001", "0x80000001", "0x80000002", "0x80000002"}));
+            export_to(*metrics, *meters);
+            KMIP_CHECK_EQ(measures_of(*metrics, "_OTHER"), std::uint64_t{4});
+            KMIP_CHECK_EQ(measures_of(*metrics, "0x80000001"), std::uint64_t{0});
+            kmip_otel_free(in_c);
         }},
         {"a_request_of_an_asynchronous_pool_is_under_the_span_where_it_was_made", [&] {
             auto options = server.tls_options();

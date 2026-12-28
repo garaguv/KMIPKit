@@ -684,6 +684,24 @@ pub(crate) fn credential(
         .map_err(|error| Failure::detailed(&error))
 }
 
+/// What `item` is as a credential in each version of KMIP that reads it, for
+/// one to stop sending: one of the options was read before a version was
+/// agreed on, and may be another value in the version of the connection. If
+/// none reads it, why `version` does not.
+pub(crate) fn readings(
+    item: *const kmip_item,
+    version: Version,
+) -> Result<Vec<Credential>, Failure> {
+    let readings: Vec<Credential> = Version::ALL
+        .into_iter()
+        .filter_map(|version| credential(item, version).ok())
+        .collect();
+    match readings.is_empty() {
+        true => credential(item, version).map(|one| vec![one]),
+        false => Ok(readings),
+    }
+}
+
 /// The product a `kmip_vendor` of the caller names.
 ///
 /// # Safety
@@ -2387,8 +2405,10 @@ pub unsafe extern "C" fn kmip_client_remove_credential(
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
         let client = unsafe { kmip_client::of(client) }?;
-        let credential = self::credential(credential, client.version())?;
-        let was = client.remove_credential(&credential);
+        let mut was = false;
+        for reading in readings(credential, client.version())? {
+            was |= client.remove_credential(&reading);
+        }
         if !removed.is_null() {
             // SAFETY: the caller gave a place for one bool.
             unsafe { removed.write(was) };

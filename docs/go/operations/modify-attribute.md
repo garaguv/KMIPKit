@@ -55,7 +55,9 @@ func renameKey(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, from
 }
 ```
 
-Any other error is returned as it is.
+Any other error is returned as it is. If `from` cannot be a name (it has a zero
+byte, or is not UTF-8), nothing is sent, from 1.6.0 on: without the current name
+the server would change whichever the key has.
 
 <!-- generated: reference -->
 

@@ -153,6 +153,13 @@ data 42005705000000048000a00100000000 TokenVault
 data 42005c05000000048000a00100000000 Tokenize
 data 42002c02000000040100000400000000 Tokenize
 
+case profile_that_is_refused
+row The profiles of the servers known, one from a file or a text
+server none
+do Loads, as the text of a profile, that of each line, which has a key twice.
+then It is refused, and the message is one line that has the key as the line writes it: what is in a file cannot pass for another line of the library.
+data 22785c6e795c655b33316d5c75323032387a223a20310a22785c6e795c655b33316d5c75323032387a223a20320a x\ny\u{1b}[31m\u{2028}z:
+
 case request_with_an_empty_identifier
 row An identifier that is an empty text is sent
 server none

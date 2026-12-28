@@ -51,7 +51,8 @@ What a function throws, other than a `Refusal`, refuses the request with
 request`: the text of the exception may say what only this side should know. It
 goes to [the logs](diagnostics.md#the-librarys-logs) instead, if they are on: a
 line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler
-failed; the request is refused` and the exception's `what()`. `on_message` has
+failed; the request is refused` and the exception's `what()`, from 1.6.0 on with
+a line break or another control character in it as an escape (`\n`). `on_message` has
 nothing to refuse: what it throws is only logged.
 
 Serving uses the functions the `Handler` has when it starts: a change of them is

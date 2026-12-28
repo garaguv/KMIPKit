@@ -586,7 +586,7 @@ public final class ListenerOptions {
             "insecureAcceptAnyone", insecureAcceptAnyone ? true : null,
             "encoding", encoding,
             "https", https ? true : null,
-            "httpsPath", httpsPath == null ? null : httpsPath.split("\\?", 2)[0], // a query may have a token
+            "httpsPath", Show.withoutQuery(httpsPath),
             "timeout", timeout,
             "acceptTimeout", acceptTimeout,
             "handshakeTimeout", handshakeTimeout,

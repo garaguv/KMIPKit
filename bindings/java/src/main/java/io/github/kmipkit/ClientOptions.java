@@ -1164,7 +1164,10 @@ public final class ClientOptions {
         return o;
     }
 
-    /** The options, without the secrets: the password and the keys are only said to be set. */
+    /**
+     * The options, without the secrets: the password and the keys are only said to be set, and the query of
+     * {@link #httpsPath(String)} is left out.
+     */
     @Override
     public String toString() {
         return Show.structure("ClientOptions",
@@ -1190,7 +1193,7 @@ public final class ClientOptions {
             "minimumTlsVersion", minimumTlsVersion,
             "maximumTlsVersion", maximumTlsVersion,
             "https", https ? true : null,
-            "httpsPath", httpsPath,
+            "httpsPath", Show.withoutQuery(httpsPath),
             "encoding", encoding,
             "versions", versions.isEmpty() ? null : versions,
             "version", version,
