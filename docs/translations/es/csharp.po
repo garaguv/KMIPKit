@@ -4847,7 +4847,7 @@ msgstr "Los nombres que hay en las pistas de las líneas de nivel de error se ca
 
 #: docs/csharp/diagnostics.md
 msgid "`AppDomain.CurrentDomain.ProcessExit` automatically disables the managed log sink during shutdown so no native callback fires into a torn-down runtime."
-msgstr ""
+msgstr "`AppDomain.CurrentDomain.ProcessExit` desactiva automáticamente el receptor gestionado de los logs durante el cierre, para que ningún callback nativo salte en un runtime que ya se está desmontando."
 
 #: docs/csharp/diagnostics.md
 msgid "Log lines never contain keys, passwords, plaintexts, or ciphertexts, though they do contain hostnames, object names, and identifiers."
@@ -4855,7 +4855,7 @@ msgstr "Las líneas de los logs nunca contienen claves, contraseñas, textos en 
 
 #: docs/csharp/diagnostics.md
 msgid "`AsyncPool.Dispose()` throws `InvalidOperationException` in a sink: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "`AsyncPool.Dispose()` lanza `InvalidOperationException` en un receptor de logs: la línea puede estar en el hilo del pool, al que él espera."
 
 #: docs/csharp/diagnostics.md
 msgid "Every `Response` and `BatchResults` retains a copy of the wire bytes in the connection's encoding (`null` in the other two). **Raw bytes contain everything the server sent, including raw key material** — never log them ([secrets](1)). You can decode them with `Item.Decode(Encoding.Ttlv, raw)` and call `.Describe()` for a redacted view."
@@ -5703,7 +5703,7 @@ msgstr "Un valor nuevo de `ErrorKind`"
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `error.Kind`."
-msgstr ""
+msgstr "Pon una rama `default` / `_` donde decidas por `error.Kind`."
 
 #: docs/csharp/stability.md
 msgid "New `EventKind` value (`Call` and `PoolWaited` in 1.2.0)"
@@ -5711,7 +5711,7 @@ msgstr "Un valor nuevo de `EventKind` (`Call` y `PoolWaited` en la 1.2.0)"
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `ev.Kind`: a trace receives every kind."
-msgstr ""
+msgstr "Pon una rama `default` / `_` donde decidas por `ev.Kind`: una traza recibe todos los tipos."
 
 #: docs/csharp/stability.md
 msgid "New exception wording or hints"
