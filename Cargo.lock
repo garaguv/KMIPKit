@@ -436,6 +436,7 @@ version = "1.5.1"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
+ "log",
  "nix",
  "openssl",
  "serde_json",

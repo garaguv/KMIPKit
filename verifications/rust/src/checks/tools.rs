@@ -22,6 +22,7 @@ use openssl::bn::BigNum;
 use openssl::ecdsa::EcdsaSig;
 use openssl::pkey::PKey;
 
+use crate::checks::policy_places;
 use crate::harness::{Area, Checked, Fail, Outcome, Session, Transport, ensure, https_path};
 use crate::kit;
 use crate::local::{self, Folder};
@@ -399,6 +400,33 @@ fn command_line(s: &mut Session) {
                 })?;
             }
             Ok(())
+        },
+    );
+    // [tools-cli/policy-fetch-of-a-policy-that-the-server-keeps]
+    // `kmipkit policy fetch` reads a policy that the server keeps, by its name, and writes the
+    // same text.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "policy fetch, of a policy that the server keeps",
+        "a policy, in an Opaque Object",
+        "Register (Opaque Object); kmipkit policy fetch",
+        needs,
+        |s| {
+            let folder = Folder::new(s)?;
+            let name = s.name();
+            let text = policy_places::version(&name, 1, 256);
+            policy_places::publish(s, &name, &text)?;
+            let out = folder.file("policies");
+            let to = out.to_string_lossy();
+            let fetch = ["policy", "fetch", &name, "--out", &to];
+            kmipkit(s, &folder, &fetch, |_| {})?;
+            let written = local::io(fs::read_dir(&out))?.filter_map(Result::ok);
+            let written: Vec<_> = written.map(|file| fs::read(file.path())).collect();
+            ensure(
+                matches!(&written[..], [Ok(read)] if read == text.as_bytes()),
+                || "the file written is not the policy that was kept".into(),
+            )
         },
     );
 }

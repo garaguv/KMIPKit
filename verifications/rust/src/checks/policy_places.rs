@@ -39,7 +39,7 @@ pub fn run(s: &mut Session) {
 }
 
 /// The policy of the checks, with a name and a number of version.
-fn version(name: &str, serial: u32, length: u32) -> String {
+pub fn version(name: &str, serial: u32, length: u32) -> String {
     let named = format!("name: {name}\nserial: {serial}");
     policy_text(length).replacen("name: interop", &named, 1)
 }
@@ -113,7 +113,7 @@ fn in_the_kms(s: &mut Session) {
 }
 
 /// Keeps a policy in the server under exactly this name.
-fn publish(s: &mut Session, name: &str, text: &str) -> Checked<Identifier> {
+pub fn publish(s: &mut Session, name: &str, text: &str) -> Checked<Identifier> {
     let object = ManagedObject::OpaqueObject(OpaqueObject {
         opaque_data_type: POLICY_DATA_TYPE,
         opaque_data_value: text.as_bytes().to_vec().into(),

@@ -255,28 +255,28 @@ that is not in these pages, is an error.
 
 | What | With |
 |---|---|
-| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
-| Reading them from a KMS over any connection | To come: `kmipkit policy fetch` |
+| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`; `kmipkit policy validate`, `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
+| Reading them from a KMS over any connection | `kmipkit policy fetch` |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | Not for a command line: it is code of the program; a command connects once |
-| Refusing or reporting what the policy does not allow; tagging what is made | `--policy`. To come: `--policy-mode` |
-| Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
+| Refusing or reporting what the policy does not allow; tagging what is made | `--policy` refuses and tags: one that is given is always applied. `kmipkit policy inventory` reports what it would refuse |
+| Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`, `kmipkit policy migrate`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`. To come: `kmipkit crypto reencrypt` |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | `kmipkit inventory`, `kmipkit policy inventory` |
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |
 | The certificates that end soon, and renewing them | `kmipkit certificate expiring`, `kmipkit certificate renew` |
 | These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
-| A task that is cancelled once the server made the key says which | `kmipkit policy rotate`. To come: `kmipkit policy migrate` |
+| A task that is cancelled once the server made the key says which | `kmipkit policy rotate`, `kmipkit policy migrate` |
 | A task over the asynchronous pool that makes nothing: to cancel it ends the request under way | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A store that the program lets go goes on while one of its guards is in use; closing it ends it, from its own listener too | Not for a command line: a command ends its store when it ends |
 | The keys that a server of KMIP 3.0 names with a *Reference*: they say so in every result | Every command: an identifier of the server is a text |
 | The key to verify, decrypt or renew with, as a *Reference* of KMIP 3.0, and the pairs of a server that names them so | `kmipkit certificate renew` with `--public-key` |
 | Whether a server can make the keys of a policy | `kmipkit policy check` |
-| The central server of policies, its commands and its state | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` |
-| Its certificate in PKCS#12 or from memory | To come: `kmipkit policy server` |
-| Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` |
-| Its status, field by field, and whether something in it needs a person | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` with `status` |
-| A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` |
-| All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` with `status` |
-| What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | To come: `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies |
+| The central server of policies, its commands and its state | `kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](../agility/central-server.md) |
+| Its certificate in PKCS#12 or from memory | `kmipkit policy server` with `--pkcs12`; from memory is for a program |
+| Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | `kmipkit policy server` with `--timeout`, `--message-timeout`, `--handshake-timeout`; without limit, and the size and the depth, are for a program |
+| Its status, field by field, and whether something in it needs a person | `kmipkit policy server status` |
+| A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | `kmipkit policy server`: an option that is not given is the default, and a zero is refused |
+| All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | `kmipkit policy server status`, and the log of `kmipkit policy server`; the object of each delivery is for a program |
+| What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies |
 
 ## Examples
 

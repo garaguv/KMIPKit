@@ -1,0 +1,525 @@
+//! `kmipkit policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` and
+//! `verify-dual`. The older ones are in `main.rs`, and the central server in
+//! `central.rs`.
+
+use super::*;
+
+use kmipkit::Client;
+use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
+use openssl::pkey::PKey;
+
+/// A key that signs policies, as `NAME.key` and `NAME.pub` of the lab, and the
+/// text of its private key that no output may have.
+pub fn signing(lab: &Lab, name: &str) -> (String, String, String) {
+    let key = PKey::generate_ed25519().unwrap();
+    let private = String::from_utf8(key.private_key_to_pem_pkcs8().unwrap()).unwrap();
+    let public = lab.path(&format!("{name}.pub"));
+    std::fs::write(&public, key.public_key_to_pem().unwrap()).unwrap();
+    let hidden = private.lines().nth(1).unwrap().to_string();
+    (lab.secret(&format!("{name}.key"), &private), public, hidden)
+}
+
+fn write(lab: &Lab, name: &str, text: &str) -> String {
+    let path = lab.path(name);
+    std::fs::write(&path, text).unwrap();
+    path
+}
+
+/// The keys of an object of `--json`, in order.
+pub fn names(json: &Value) -> Vec<&str> {
+    let mut names: Vec<&str> = json.as_object().unwrap().keys().map(|k| &**k).collect();
+    names.sort_unstable();
+    names
+}
+
+#[test]
+fn a_policy_is_signed_and_verified() {
+    let lab = Lab::new("policy-sign");
+    let (key, public, hidden) = signing(&lab, "one");
+    let (_, other, _) = signing(&lab, "other");
+    // With the line ends of Windows, which the signature covers too.
+    let policy = write(&lab, "test.yaml", &POLICY.replace('\n', "\r\n"));
+    let out = lab.path("signed.yaml");
+    let sign = [
+        "policy",
+        "sign",
+        &policy,
+        "--sign-with",
+        &key,
+        "--out",
+        &out,
+        "--json",
+    ];
+    let ran = lab.bare(&sign, &[]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    let made = ran.json();
+    assert_eq!(names(&made), ["file", "policy", "serial", "version"]);
+    assert_eq!(
+        (&made["policy"], &made["serial"]),
+        (&"test".into(), &0.into())
+    );
+    assert_eq!(made["file"], out.as_str());
+    assert!(!ran.out.contains(&hidden) && !ran.err.contains(&hidden));
+    let text = std::fs::read_to_string(&out).unwrap();
+    assert!(text.starts_with(&POLICY.replace('\n', "\r\n")), "{text}");
+    assert!(text.contains("# kmipkit-signature: "), "{text}");
+    // It is still a policy, and no file is written over.
+    assert_eq!(lab.bare(&["policy", "validate", &out], &[]).code, 0);
+    assert_eq!(lab.bare(&sign, &[]).code, 1);
+
+    let good = lab.bare(
+        &[
+            "policy",
+            "verify",
+            &out,
+            "--trusted",
+            &other,
+            "--trusted",
+            &public,
+            "--json",
+        ],
+        &[],
+    );
+    assert_eq!(good.code, 0, "{}{}", good.out, good.err);
+    let good = good.json();
+    assert_eq!(names(&good), ["path", "policies", "verified"]);
+    let one = &good["policies"][0];
+    assert_eq!(
+        names(one),
+        ["file", "policy", "problem", "serial", "verified", "version"]
+    );
+    assert_eq!(
+        (&one["verified"], &one["problem"]),
+        (&true.into(), &Value::Null)
+    );
+    assert_eq!(one["version"], made["version"]);
+
+    // Of another key, changed, or not signed: each is a finding.
+    let changed = write(&lab, "changed.yaml", &text.replace("256}", "128}"));
+    for (file, trusted) in [(&out, &other), (&changed, &public), (&policy, &public)] {
+        let bad = ["policy", "verify", file, "--trusted", trusted, "--json"];
+        let bad = lab.bare(&bad, &[]);
+        assert_eq!(bad.code, 3, "{}{}", bad.out, bad.err);
+        assert_eq!(bad.json()["verified"], false);
+        assert_eq!(bad.json()["policies"][0]["policy"], Value::Null);
+        assert!(bad.json()["policies"][0]["problem"].is_string());
+    }
+
+    // Of a folder, each one, but for who gets which.
+    let folder = lab.path("folder");
+    std::fs::create_dir(&folder).unwrap();
+    let verify = || lab.bare(&["policy", "verify", &folder, "--trusted", &public], &[]);
+    assert_eq!(verify().code, 1, "nothing is not a good policy");
+    std::fs::copy(&out, lab.path("folder/a.yaml")).unwrap();
+    write(&lab, "folder/clients.yaml", "format: 1\n");
+    assert_eq!(verify().code, 0, "{}", verify().out);
+    std::fs::copy(&policy, lab.path("folder/b.yaml")).unwrap();
+    let ran = verify();
+    assert_eq!(ran.code, 3);
+    assert!(ran.out.contains("not signed"), "{}", ran.out);
+}
+
+#[test]
+fn what_is_signed_is_a_policy_with_a_digest_of_its_own() {
+    let lab = Lab::new("policy-sign-digest");
+    let key = PKey::from_rsa(openssl::rsa::Rsa::generate(2048).unwrap()).unwrap();
+    let private = String::from_utf8(key.private_key_to_pem_pkcs8().unwrap()).unwrap();
+    let public = lab.path("rsa.pub");
+    std::fs::write(&public, key.public_key_to_pem().unwrap()).unwrap();
+    let rsa = lab.secret("rsa.key", &private);
+    let policy = write(&lab, "test.yaml", POLICY);
+    let sign = |policy: &str, out: &str, more: &[&str]| {
+        let args = ["policy", "sign", policy, "--sign-with", &rsa, "--out", out];
+        lab.bare(&[&args[..], more].concat(), &[])
+    };
+    let out = lab.path("signed.yaml");
+    assert_eq!(sign(&policy, &out, &["--digest", "sha384"]).code, 0);
+    let text = std::fs::read_to_string(&out).unwrap();
+    assert!(text.contains("signature: sha384:"), "{text}");
+    let verify = ["policy", "verify", &out, "--trusted", &public];
+    assert_eq!(lab.bare(&verify, &[]).code, 0);
+
+    let never = lab.path("never.yaml");
+    assert_eq!(sign(&policy, &never, &["--digest", "md5"]).code, 1);
+    let wrong = write(&lab, "wrong.yaml", "format: 1\nnombre: x\n");
+    assert_eq!(sign(&wrong, &never, &[]).code, 1);
+    assert!(!std::path::Path::new(&never).exists());
+
+    // The command line: what is missing, and two things from one input.
+    for wrong in [
+        &["policy", "sign", &policy, "--out", &never][..],
+        &["policy", "sign", &policy, "--sign-with", &rsa],
+        &["policy", "sign", "-", "--sign-with", "-", "--out", &never],
+        &["policy", "verify", &out],
+    ] {
+        assert_eq!(lab.bare(wrong, &[]).code, 2, "{wrong:?}");
+    }
+    // The key from the standard input, as a vault gives it.
+    let args = [
+        "policy",
+        "sign",
+        &policy,
+        "--sign-with",
+        "-",
+        "--out",
+        &never,
+    ];
+    let ran = lab.given(&args, &[], Some(private.as_bytes()));
+    assert_eq!(ran.code, 0, "{}", ran.err);
+}
+
+/// Keeps `text` in the server as the *Opaque Object* `name`.
+fn keep(lab: &Lab, name: &str, text: &str, kind: u32) {
+    let object = ManagedObject::OpaqueObject(OpaqueObject {
+        opaque_data_type: kind,
+        opaque_data_value: text.as_bytes().into(),
+    });
+    let mut client = Client::builder("localhost")
+        .port(lab.server.port)
+        .tls(lab.certificates.config())
+        .connect()
+        .unwrap();
+    client.register(object).name(name).send().unwrap();
+}
+
+#[test]
+fn policies_are_fetched_from_a_server() {
+    const POLICY_TYPE: u32 = kmipkit_agility::POLICY_DATA_TYPE;
+    let lab = Lab::new("policy-fetch");
+    keep(&lab, "test", POLICY, POLICY_TYPE);
+    // Two policies of one set do not have a recipe of the same name.
+    let other = POLICY.replace("test", "other").replace("dek", "other-dek");
+    keep(&lab, "other", &other, 0x8000_0007);
+    keep(&lab, "note", "a secret: hunter2", 0x8000_0007);
+    let out = lab.path("policies");
+    let fetched = lab.ok(&["policy", "fetch", "test", "other", "--out", &out, "--json"]);
+    assert_eq!(names(&fetched), ["folder", "others", "policies"]);
+    assert_eq!(fetched["folder"], out.as_str());
+    let one = &fetched["policies"][0];
+    let keys = ["deprecated", "id", "policy", "problem", "serial", "version"];
+    assert_eq!(names(one), keys);
+    assert_eq!(
+        (&one["policy"], &one["deprecated"]),
+        (&"test".into(), &false.into())
+    );
+    assert_eq!(
+        std::fs::read_to_string(lab.path("policies/test.yaml")).unwrap(),
+        POLICY
+    );
+    // What it wrote is what --policy takes.
+    let small = lab.run(&["key", "create", "--length", "128", "--policy", &out]);
+    assert!(small.err.contains("aes-256"), "{}", small.err);
+    assert_eq!(lab.run(&["policy", "fetch", "test", "--out", &out]).code, 1);
+
+    // Without names, only what says that it is a policy is read, and nothing of
+    // the rest is shown.
+    let ran = lab.run(&["policy", "fetch"]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert!(ran.out.starts_with("test ") && ran.out.contains("2 opaque objects do not say"));
+    assert!(!ran.out.contains("hunter2") && !ran.err.contains("hunter2"));
+
+    // One that is not good: none is written.
+    let (_, public, _) = signing(&lab, "one");
+    let never = lab.path("never");
+    let ran = lab.run(&[
+        "policy",
+        "fetch",
+        "test",
+        "--trusted",
+        &public,
+        "--out",
+        &never,
+        "--json",
+    ]);
+    assert_eq!(ran.code, 3, "{}{}", ran.out, ran.err);
+    assert_eq!(ran.json()["folder"], Value::Null);
+    assert!(
+        ran.json()["policies"][0]["problem"]
+            .as_str()
+            .unwrap()
+            .contains("not signed")
+    );
+    assert!(!std::path::Path::new(&never).exists());
+    let none = lab.run(&["policy", "fetch", "nobody"]);
+    assert_eq!(none.code, 1);
+    assert!(none.err.contains("nobody"), "{}", none.err);
+}
+
+/// `POLICY` when its keys were of 128 bits.
+fn before() -> String {
+    POLICY.replace("256", "128")
+}
+
+#[test]
+fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
+    let lab = Lab::new("policy-migrate");
+    let (old, new) = (
+        write(&lab, "old.yaml", &before()),
+        write(&lab, "new.yaml", POLICY),
+    );
+    let create = |policy: &str, name: &str| {
+        let made = lab.ok(&[
+            "key",
+            "create",
+            "--policy",
+            policy,
+            "--recipe",
+            "dek",
+            "--name",
+            name,
+            "--activate",
+            "--json",
+        ]);
+        made["id"].as_str().unwrap().to_string()
+    };
+    let (first, _) = (create(&old, "data"), create(&new, "right"));
+    let nothing = lab.ok(&[
+        "policy", "migrate", &old, "--name", "data", "--recipe", "dek", "--json",
+    ]);
+    assert_eq!(nothing["to_migrate"], serde_json::json!([]));
+
+    let dry = lab.ok(&["policy", "migrate", &new, "--dry-run", "--json"]);
+    assert_eq!(names(&dry), ["complete", "migrated", "to_migrate"]);
+    let found = dry["to_migrate"].as_array().unwrap();
+    assert_eq!(
+        (found.len(), names(&found[0])),
+        (1, vec!["id", "name", "recipe", "why"])
+    );
+    assert_eq!(
+        (&found[0]["id"], &found[0]["name"]),
+        (&first.as_str().into(), &"data".into())
+    );
+    assert_eq!(
+        found[0]["why"],
+        "its Cryptographic Length is 128, and the recipe says 256"
+    );
+    assert_eq!(dry["migrated"], serde_json::json!([]));
+
+    // It asks, and says what it would touch.
+    let asked = lab.run(&["policy", "migrate", &new]);
+    assert_eq!(asked.code, 2, "{}", asked.out);
+    assert!(
+        asked.err.contains(&first) && asked.err.contains("--yes"),
+        "{}",
+        asked.err
+    );
+    assert_eq!(
+        lab.ok(&["key", "show", &first, "--json"])["names"][0],
+        "data"
+    );
+
+    let done = lab.ok(&["policy", "migrate", &new, "--yes", "--json"]);
+    let one = &done["migrated"][0];
+    assert_eq!(names(one), ["error", "id", "name", "problems", "replaced"]);
+    assert_eq!(one["replaced"], first.as_str());
+    assert_eq!(
+        (&one["error"], &one["problems"]),
+        (&Value::Null, &serde_json::json!([]))
+    );
+    let key = lab.ok(&["key", "show", one["id"].as_str().unwrap(), "--json"]);
+    assert_eq!(
+        (&key["length"], &key["names"][0]),
+        (&256.into(), &"data".into())
+    );
+    // The old one keeps its data.
+    let kept = lab.ok(&["key", "show", &first, "--json"]);
+    assert_eq!(
+        (&kept["state"], &kept["names"]),
+        (&"Active".into(), &serde_json::json!([]))
+    );
+    let again = lab.run(&["policy", "migrate", &new, "--yes"]);
+    assert_eq!(
+        (again.code, &*again.out),
+        (0, "every key is what its recipe says\n")
+    );
+
+    // A key that no policy marked: with its name and its recipe.
+    lab.ok(&[
+        "key",
+        "create",
+        "--name",
+        "bare",
+        "--length",
+        "128",
+        "--activate",
+        "--json",
+    ]);
+    let bare = ["policy", "migrate", &new, "--name", "bare", "--yes"];
+    assert_eq!(lab.run(&bare).code, 2, "--recipe is missing");
+    let of = |recipe| lab.run(&[&bare[..], &["--recipe", recipe]].concat());
+    assert_eq!(of("no-such-recipe").code, 1);
+    // One that the server refuses is said, and it is not a success.
+    lab.server.state.lock().unwrap().refuses = vec![Operation::Create];
+    let refused = of("dek");
+    assert_eq!(refused.code, 1, "{}", refused.out);
+    assert!(
+        refused.out.contains("not migrated bare: "),
+        "{}",
+        refused.out
+    );
+    lab.server.state.lock().unwrap().refuses.clear();
+    let ran = of("dek");
+    assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains("\nmigrated bare: "), "{}", ran.out);
+    let gone = [
+        "policy", "migrate", &new, "--name", "nobody", "--recipe", "dek",
+    ];
+    assert_eq!(lab.run(&gone).code, 1);
+}
+
+/// One that stopped before the new key had the name is gone on with.
+#[test]
+fn a_migration_that_stopped_is_found() {
+    for version in [Version::V2_1, Version::V3_0] {
+        goes_on(version);
+    }
+}
+
+fn goes_on(version: Version) {
+    let lab = Lab::new("policy-migrate-stopped");
+    lab.server.state.lock().unwrap().versions = vec![version];
+    let (old, new) = (
+        write(&lab, "old.yaml", &before()),
+        write(&lab, "new.yaml", POLICY),
+    );
+    lab.ok(&[
+        "key",
+        "create",
+        "--policy",
+        &old,
+        "--recipe",
+        "dek",
+        "--name",
+        "data",
+        "--activate",
+        "--json",
+    ]);
+    lab.server.state.lock().unwrap().refuses =
+        vec![Operation::DeleteAttribute, Operation::ModifyAttribute];
+    let migrate = ["policy", "migrate", &new, "--yes", "--json"];
+    let stopped = lab.run(&migrate);
+    assert_eq!(stopped.code, 1, "{}{}", stopped.out, stopped.err);
+    let stopped = stopped.json()["migrated"][0].clone();
+    assert!(
+        !stopped["problems"].as_array().unwrap().is_empty(),
+        "{stopped}"
+    );
+    lab.server.state.lock().unwrap().refuses.clear();
+    let done = lab.ok(&migrate);
+    assert_eq!(done["to_migrate"][0]["name"], "data");
+    assert_eq!(done["to_migrate"][0]["why"], "a migration of it stopped");
+    // The same new key, not a third.
+    assert_eq!(done["migrated"][0]["id"], stopped["id"]);
+    assert_eq!(done["migrated"][0]["problems"], serde_json::json!([]));
+}
+
+const PAIRS: &str = "format: 1
+name: pairs
+recipes:
+  rsa:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: RSA, Cryptographic Length: 3072}
+    private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+    public_key_attributes: {Cryptographic Usage Mask: [Verify]}
+  ed:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: Ed25519, Cryptographic Length: 256}
+    private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+    public_key_attributes: {Cryptographic Usage Mask: [Verify]}
+";
+
+#[test]
+fn two_keys_sign_and_both_signatures_are_verified() {
+    let lab = Lab::new("policy-dual");
+    let policy = write(&lab, "pairs.yaml", PAIRS);
+    let mut publics = Vec::new();
+    for (recipe, name) in [("rsa", "one"), ("ed", "other")] {
+        let made = lab.ok(&[
+            "key",
+            "create",
+            "--policy",
+            &policy,
+            "--recipe",
+            recipe,
+            "--name",
+            name,
+            "--activate",
+            "--json",
+        ]);
+        publics.push(made["public_key"].clone());
+    }
+    let data = write(&lab, "contract", "a contract");
+    let out = lab.path("contract.sig");
+    let sign = [
+        "policy",
+        "sign-dual",
+        &policy,
+        &data,
+        "--with",
+        "rsa=one",
+        "--out",
+    ];
+    let made = lab.ok(&[&sign[..], &[&out, "--with", "ed=other", "--json"]].concat());
+    assert_eq!(names(&made), ["file", "signatures"]);
+    assert_eq!(made["file"], out.as_str());
+    for (at, public) in publics.iter().enumerate() {
+        let one = &made["signatures"][at];
+        assert_eq!(names(one), ["name", "public_key", "recipe", "signature"]);
+        assert_eq!(&one["public_key"], public);
+    }
+
+    let verify = |data: &str, more: &[&str]| {
+        let args = ["policy", "verify-dual", &policy, data, &out, "--json"];
+        lab.run(&[&args[..], more].concat())
+    };
+    let good = verify(&data, &[]);
+    assert_eq!(good.code, 0, "{}{}", good.out, good.err);
+    let good = good.json();
+    assert_eq!(names(&good), ["message", "signatures", "verified"]);
+    assert_eq!(
+        (&good["verified"], &good["message"]),
+        (&true.into(), &Value::Null)
+    );
+    assert_eq!(
+        names(&good["signatures"][1]),
+        ["check", "public_key", "why"]
+    );
+    assert_eq!(good["signatures"][1]["check"], "valid");
+
+    let other = write(&lab, "other", "another contract");
+    let bad = verify(&other, &["--one-is-enough", "--without-private-key"]);
+    assert_eq!(bad.code, 3, "{}{}", bad.out, bad.err);
+    assert_eq!(bad.json()["verified"], false);
+    assert_eq!(bad.json()["signatures"][0]["check"], "invalid");
+    // The policies are applied: a key they refuse now does not count.
+    let strict = format!(
+        "{}rules:\n  - rule: no-rsa\n    field: Cryptographic Algorithm\n    deny: [RSA]\n",
+        PAIRS.replace("RSA", "ECDSA").replace("3072", "256")
+    );
+    let strict = write(&lab, "strict.yaml", &strict);
+    let denied = lab.run(&["policy", "verify-dual", &strict, &data, &out, "--json"]);
+    assert_eq!(denied.code, 3, "{}{}", denied.out, denied.err);
+    assert_eq!(denied.json()["signatures"][0]["check"], "denied");
+    assert!(denied.json()["signatures"][0]["why"].is_string());
+
+    // One key, or none that is a pair: nothing is written.
+    let never = lab.path("never.sig");
+    let before = lab.server.state.lock().unwrap().received.len();
+    let once = lab.run(&[&sign[..], &[&never]].concat());
+    assert_eq!(once.code, 2, "{}", once.err);
+    let sent = lab.server.state.lock().unwrap().received.split_off(before);
+    let signed =
+        |item: &kmipkit::protocol::message::RequestBatchItem| item.operation == Operation::Sign;
+    assert!(
+        !sent
+            .iter()
+            .flat_map(|message| &message.batch_items)
+            .any(signed)
+    );
+    let gone = lab.run(&[&sign[..], &[&never, "--with", "ed=nobody"]].concat());
+    assert_eq!(gone.code, 1);
+    assert!(!std::path::Path::new(&never).exists());
+    let not_one = lab.run(&["policy", "verify-dual", &policy, &data, &data]);
+    assert_eq!(not_one.code, 1);
+    assert!(not_one.err.contains("not the file of"), "{}", not_one.err);
+}

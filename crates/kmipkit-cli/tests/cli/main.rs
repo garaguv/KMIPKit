@@ -14,7 +14,9 @@ mod fake;
 #[path = "../../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
+mod central;
 mod framework;
+mod policy;
 mod send;
 
 use std::path::PathBuf;

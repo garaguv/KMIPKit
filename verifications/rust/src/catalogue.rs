@@ -1399,6 +1399,7 @@ pub const TABLES: &[Table] = &[
             "encrypt and decrypt",
             "run, with a secret of the server",
             "send, an operation written in a file",
+            "policy fetch, of a policy that the server keeps",
         ],
     },
     Table {

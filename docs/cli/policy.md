@@ -1,6 +1,12 @@
 # The keys of the server and the policies
 
-What there is in the server, and the policies of [crypto-agility](../agility.md) over it.
+What there is in the server, and the policies of [crypto-agility](../agility.md) over it. The program that
+gives them to others is in [The central server of policies](central.md).
+
+From 1.6.0 on: `policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` and `verify-dual`.
+
+The policies you give are always applied, whole: no option leaves one out. What they would refuse of the
+keys there are is told by [`policy inventory`](#kmipkit-policy-inventory-path), which changes nothing.
 
 ## `kmipkit inventory`
 
@@ -41,6 +47,64 @@ policies/payments.yaml:14:17: line 14, column 17: rules[0].deny: ...
 ```
 
 With no policy yet, start from [one for a standard](../agility/packs.md).
+
+## `kmipkit policy sign FILE|-`
+
+Signs a policy, so that whoever takes it knows who wrote it and that it has not changed. The policy is
+checked first, and one that is not valid is not signed. The signature is its last line, a comment for YAML:
+a signed policy is a policy like the others, and signing it again changes that line.
+
+| Option | |
+|---|---|
+| `--sign-with FILE` | The private key, in PEM and not encrypted: RSA, ECDSA, Ed25519, ML-DSA... `-` is the standard input, for a key that a vault gives. Required |
+| `--out FILE` | The new file for the signed policy. Required, and never one that exists |
+| `--digest NAME` | What is signed with a key that signs a digest: `sha256` (default), `sha384`, `sha512`, `sha3-256`, `sha3-384`, `sha3-512` or `sm3`. Not for Ed25519, Ed448, ML-DSA nor SLH-DSA |
+
+Raise its `serial` before you sign a new version: who asks for signatures does not take an older one, nor
+another with the same serial.
+
+```text
+$ kmipkit policy sign payments.yaml --sign-with signing.key --out signed/payments.yaml
+signed/payments.yaml: policy payments 716b700de44b0493, serial 2, signed
+```
+
+> [!WARNING]
+> **Whoever has the private key decides the cryptography of every program that trusts it.** Keep it out of
+> the machine that serves the policies.
+
+## `kmipkit policy verify PATH`
+
+Whether a policy is signed by a key you trust, and has not changed since. Of a folder, each of its policies;
+its `clients.yaml` is not signed and is left out. Exit status 3 when one is not.
+
+`--trusted FILE` is a public key, in PEM. Give it several times while you change the key: one of them is
+enough.
+
+```text
+$ kmipkit policy verify signed/ --trusted signing.pub
+signed/billing.yaml: not a valid policy: the policy is not signed: its last line is not "# kmipkit-signature: ..."
+signed/payments.yaml: signed: policy payments 716b700de44b0493, serial 2
+```
+
+## `kmipkit policy fetch [NAME...]`
+
+Reads the policies that a server keeps, each an *Opaque Object* with the name of the policy, and checks them.
+Without names, all those that a [central server](central.md) gives to your certificate; of the objects of
+another server, only those marked as policies are looked at, and it says how many others there are.
+
+| Option | |
+|---|---|
+| `--trusted FILE` | Only one signed by this public key is good. May be given several times |
+| `--out FOLDER` | A new folder to write them in, for `--policy` and the other commands of this page |
+
+If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what
+the others refuse.
+
+```text
+$ kmipkit policy fetch payments --trusted signing.pub --out policies
+payments 716b700de44b0493  serial 2
+policies: 1 written
+```
 
 ## `kmipkit policy check PATH`
 
@@ -84,10 +148,85 @@ is [`kmipkit inventory`](#kmipkit-inventory).
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
 has passed). It says which first and asks; `--dry-run` only says.
 
+> [!WARNING]
+> **It may touch many keys.** Look at `--dry-run` first. What was encrypted with a key that is replaced
+> needs that key: do not destroy it.
+
 ```text
 $ kmipkit policy rotate policies/ --dry-run
 due: payments (3f6c...), recipe payments-dek
 ```
+
+## `kmipkit policy migrate PATH`
+
+A rotation gives a key new material, and not another algorithm or length. When the recipe of a key changes,
+this makes a new key by the recipe as it is now, links it to the old one and gives it the name
+([replacing a key](../agility.md#replacing-a-key)). It does it for every *Active* key that a policy marked and
+whose algorithm, length or usage is not that of its recipe, and it goes on with a migration that stopped. It
+says which first, with the reason, and asks.
+
+| Option | |
+|---|---|
+| `--name NAME`, `--recipe NAME` | Only the key with this name, with this recipe: also one that was made without policies |
+| `--dry-run` | Only says which |
+| `--yes` | Does not ask |
+
+```text
+$ kmipkit policy migrate payments.yaml --dry-run
+to migrate: payments (3f6c...), recipe payments-dek: its Cryptographic Length is 128, and the recipe says 256
+$ kmipkit policy migrate payments.yaml --yes
+to migrate: payments (3f6c...), recipe payments-dek: its Cryptographic Length is 128, and the recipe says 256
+migrated payments: 3f6c... -> 8b02...
+```
+
+> [!WARNING]
+> **It may touch many keys, and the data stay under the old ones: do not destroy them.** The old key is still
+> *Active*, without its name. What it encrypted goes to the new key only when you encrypt it again
+> ([re-encrypting](../agility.md#re-encrypting-what-the-old-key-encrypted)).
+
+- For a moment no key has the name: a program that asks for the key by its name tries again.
+- The exit status is 1 if a key was not migrated, or its migration stopped. Run it again: it goes on with the
+  same new key.
+- A key migrated with a `problem` of another kind has its new name: read what it says.
+- Run it from one place at a time.
+
+## `kmipkit policy sign-dual PATH FILE|-`
+
+Signs the data with two keys, of two recipes of the policies, for the time when some verifiers do not know
+the new algorithm yet ([two signatures](../agility.md#two-signatures)). The data travel to the server. Give
+`--with RECIPE=NAME` twice; the keys have to be of two kinds, as RSA and Ed25519. Each signs with its own
+*Cryptographic Parameters*: if a policy has a rule on the hash, they have to say it.
+
+Both signatures go to the new file of `--out`, in JSON, each with the identifier of its public key. If
+either fails, there is no file.
+
+```text
+$ kmipkit policy sign-dual policies/ contract.pdf --with rsa=contracts --with ed=contracts-ed --out contract.sig
+signed with contracts, public key 51e2...
+signed with contracts-ed, public key a7d0...
+contract.sig: both signatures
+```
+
+## `kmipkit policy verify-dual PATH FILE|- SIGNATURES`
+
+Whether both signatures of a `policy sign-dual` are good: the server verifies each, its keys are not
+*Compromised*, and the policies allow them today. Exit status 3 when they are not.
+
+| Option | |
+|---|---|
+| `--one-is-enough` | One good signature is enough. Whoever can forge one of the two algorithms can then forge the whole |
+| `--without-private-key` | Accepts a public key whose private key the server does not have. Whether that one is *Compromised*, you have to know |
+
+```text
+$ kmipkit policy verify-dual policies/ contract.pdf contract.sig
+51e2...: valid
+a7d0...: valid
+verified
+```
+
+> [!WARNING]
+> **It says that those keys signed, and not whose they are.** A file of signatures that comes with the data
+> from somebody else may name keys of theirs: compare its public keys with those you expect.
 
 ## JSON
 
@@ -97,6 +236,12 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 |---|---|
 | `inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "quantum_safe": true/false/null, "error"}], "complete"}` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which |
+| `policy sign` | `{"policy", "version", "serial", "file"}` |
+| `policy verify` | `{"path", "verified", "policies": [{"file", "policy", "version", "serial", "verified", "problem"}]}`; of one that is not good, `problem` says why and the three before are null |
+| `policy fetch` | `{"policies": [{"id", "policy", "version", "serial", "deprecated", "problem"}], "others", "folder"}`; `others` is how many objects do not say that they are policies, and `folder` is null if nothing was written |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
 | `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
+| `policy migrate` | `{"to_migrate": [{"id", "name", "recipe", "why"}], "complete", "migrated": [{"name", "replaced", "id", "problems", "error"}]}`; `replaced` and `id` are the old key and the new one, null with an `error` |
+| `policy sign-dual` | `{"signatures": [{"recipe", "name", "public_key", "signature"}], "file"}`; `signature` in hexadecimal. The file has the same without `file` |
+| `policy verify-dual` | `{"verified", "message", "signatures": [{"public_key", "check": "valid"/"invalid"/"denied"/"unknown", "why"}]}`; `message` is null if they are verified, and `check` if they were not looked at, being of one kind of key |

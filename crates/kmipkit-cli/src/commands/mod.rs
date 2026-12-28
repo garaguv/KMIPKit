@@ -3,6 +3,7 @@
 //! shapes of `--json` are in docs/cli.md: a key may be added to them, none
 //! changed. What several groups use is here.
 
+mod central;
 mod certificate;
 mod envelope;
 mod key;
@@ -34,6 +35,7 @@ const GROUPS: &[&[Command]] = &[
     envelope::COMMANDS,
     transfer::COMMANDS,
     policy::COMMANDS,
+    central::COMMANDS,
     run::COMMANDS,
     vendor::COMMANDS,
     send::COMMANDS,
