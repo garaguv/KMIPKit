@@ -4,14 +4,13 @@ its functions and structures with the types of `kmipkit_agility.h`.
 Where it is looked for, in this order: the path given to `load_library`
 before anything else is used; the path in the environment variable
 `KMIPKIT_AGILITY_LIBRARY`; a copy inside the package, in
-`kmipkit_agility/_lib/` (what a wheel carries); the system's loader
-(`ctypes.util.find_library("kmipkit_agility_c")`, then the bare file name).
+`kmipkit_agility/_lib/` (what a wheel carries); one installed on the
+system, as the core's is looked for (`kmipkit._library`).
 """
 
 from __future__ import annotations
 
 import ctypes
-import ctypes.util
 import os
 import sys
 import threading
@@ -33,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from kmipkit import Id
+from kmipkit._library import from_environment, installed, open_library
 from kmipkit.constants import IdKind
 
 ENVIRONMENT = "KMIPKIT_AGILITY_LIBRARY"
@@ -410,22 +410,16 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
             return _library
         if path is not None:
             candidates = [os.fspath(path)]
-        elif os.environ.get(ENVIRONMENT):
-            candidates = [os.environ[ENVIRONMENT]]
+        elif named := from_environment(ENVIRONMENT):
+            candidates = [named]
         else:
             bundled = Path(__file__).parent / "_lib"
             candidates = [str(bundled / n) for n in _file_names() if (bundled / n).is_file()]
-            found = ctypes.util.find_library("kmipkit_agility_c")
-            if found is not None:
-                candidates.append(found)
-            candidates.extend(_file_names())
+            candidates += installed("kmipkit_agility_c", _file_names())
         problems: list[str] = []
         for candidate in candidates:
             try:
-                if sys.platform == "win32" and os.path.isdir(os.path.dirname(candidate)):
-                    # The DLLs it needs (OpenSSL's) are looked for next to it too.
-                    os.add_dll_directory(os.path.dirname(os.path.abspath(candidate)))
-                library = ctypes.CDLL(candidate)
+                library = open_library(candidate)
                 break
             except OSError as why:
                 problems.append(f"{candidate}: {why}")

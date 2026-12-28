@@ -10,6 +10,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_AGILITY_LIBRARY` is not read: who started it wrote its environment. It
+  calls `kmipkit_agility.load_library(path)`.
+
+### Fixed
+
+- The working directory is not searched for the library on macOS either
+  ([docs/python/install.md](../../docs/python/install.md#how-the-library-is-found)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

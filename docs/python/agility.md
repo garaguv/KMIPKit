@@ -52,7 +52,7 @@ this one may use what is not released yet of `kmipkit`.
 `KMIPKIT_LIBRARY` names the core's ([installation](install.md));
 `kmipkit_agility.load_library(path)`, called first, does the same. Without
 either, it is the one inside the package, if the package came as a wheel;
-then the library is looked for by its name where the system's loader looks.
+then one installed on the system, where the core's is looked for.
 
 ## The pieces
 
