@@ -103,6 +103,8 @@ configuration file. The first that says it wins.
 | `--kmip-version X.Y` | `KMIP_VERSION` | `kmip-version` | 2.0, 2.1 or 3.0. Default: negotiated. |
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |
+| `--vendor NAME` | `KMIP_VENDOR` | `vendor` | The [vendor](vendors.md) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on. |
+| `--vendor-file FILE` | `KMIP_VENDOR_FILE` | `vendor-file` | The [file](../vendors/README.md) of a vendor the library does not know. From 1.6.0 on. |
 | `--transport NAME` | `KMIP_TRANSPORT` | `transport` | `ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`. |
 | `--https-path PATH` | `KMIP_HTTPS_PATH` | `https-path` | The path of the requests over HTTPS. Default `/kmip`. |
 | `--timeout SECONDS` | `KMIP_TIMEOUT` | `timeout` | The longest that connecting, a read or a write may take. Default 30, [that of the library](configuration.md#timeouts). |
@@ -188,6 +190,7 @@ Every command takes the options of the connection, `--policy`, `--trace`, `--jso
 | Move everything to another server | `transfer` | [Moving](cli/transfer.md) |
 | Know what there is, and what the policies say of it | `inventory`, `policy validate`, `check`, `inventory`, `rotate` | [Policies](cli/policy.md) |
 | Run a program with secrets of the KMS | `run` | [Running](cli/run.md) |
+| Send any other operation of KMIP, or read a message | `send`, `message show`, `message convert` | [Any operation](cli/send.md) |
 
 ### Identifiers from the standard input
 

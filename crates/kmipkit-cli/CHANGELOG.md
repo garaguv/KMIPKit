@@ -21,6 +21,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   ([docs/cli.md](../../docs/cli.md#identifiers-from-the-standard-input)).
 - `--trace`: each message sent and received, as text without its secrets, on standard error.
 - `kmipkit key --help` lists the commands that begin with `key`.
+- `kmipkit send FILE`: any operation of KMIP or of a vendor, written in JSON, XML or TTLV: the payload of one,
+  several in one message, or a whole message, sent as it is. It asks before what may not be undone, and
+  tells the answer without its secrets, unless `--show` or `--out`
+  ([docs/cli/send.md](../../docs/cli/send.md)).
+- `kmipkit message show` and `message convert`: a message or any item of KMIP as text without its secrets,
+  or in another encoding, without a server.
+- `--vendor` and `--vendor-file` (`KMIP_VENDOR`, `KMIP_VENDOR_FILE`, `vendor`, `vendor-file`): the vendor whose
+  tags and values are known by their names.
 
 ## [1.5.1] - 2026-12-28
 

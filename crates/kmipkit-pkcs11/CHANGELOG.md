@@ -11,6 +11,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The configuration file may have `vendor` and `vendor-file`, the vendor whose tags and values are known by
+  their names, as for the command line ([docs/cli.md](../../docs/cli.md#the-connection)).
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

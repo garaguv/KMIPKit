@@ -86,7 +86,7 @@ pub const fn flag(name: &'static str, value: &'static str, help: &'static str) -
 }
 
 /// An option that may be given several times.
-#[allow(dead_code)] // of the commands to come
+#[allow(dead_code)] // for the commands that come next
 pub const fn many(name: &'static str, value: &'static str, help: &'static str) -> Flag {
     Flag {
         name,
@@ -198,6 +198,16 @@ pub const GLOBAL: &[Flag] = &[
         "profile-file",
         "FILE",
         "A profile file to load first, which --profile then names. Variable KMIP_PROFILE_FILE.",
+    ),
+    flag(
+        "vendor",
+        "NAME",
+        "The vendor whose tags, values and operations are known by their names, when the profile does not say it: cosmian, or that of --vendor-file. Variable KMIP_VENDOR.",
+    ),
+    flag(
+        "vendor-file",
+        "FILE",
+        "The file of a vendor the library does not know (docs/vendors.md). Variable KMIP_VENDOR_FILE.",
     ),
     flag(
         "transport",

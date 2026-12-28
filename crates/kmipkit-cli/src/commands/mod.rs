@@ -9,6 +9,7 @@ mod key;
 mod objects;
 mod policy;
 mod run;
+mod send;
 mod server;
 mod transfer;
 
@@ -33,6 +34,7 @@ const GROUPS: &[&[Command]] = &[
     transfer::COMMANDS,
     policy::COMMANDS,
     run::COMMANDS,
+    send::COMMANDS,
 ];
 
 /// Every command.

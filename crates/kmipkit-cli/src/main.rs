@@ -9,7 +9,7 @@ mod completions;
 mod connection;
 mod dry_run;
 mod each;
-#[allow(dead_code)] // until each group of commands uses it
+#[allow(dead_code)] // what reads and shows attributes is for the commands that come next
 mod items;
 mod server;
 

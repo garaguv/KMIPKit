@@ -9,6 +9,7 @@ use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+use kmipkit::Version;
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
@@ -340,6 +341,51 @@ fn command_line(s: &mut Session) {
             ensure(said.trim_end() == secret, || {
                 "the program does not get the secret that was registered".into()
             })
+        },
+    );
+    // [tools-cli/send-an-operation-written-in-a-file]
+    // `kmipkit send` asks for the attributes of a key with a request written by hand, in JSON and in
+    // XML, and the answer names the key.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "send, an operation written in a file",
+        "Get Attributes, in JSON and in XML",
+        "Create, Activate; kmipkit send",
+        needs,
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?.to_string();
+            // KMIP 3.0 has a type for what names an object.
+            let kind = match s.version() {
+                Version::V3_0 => "Identifier",
+                _ => "TextString",
+            };
+            let written = [
+                (
+                    "request.json",
+                    format!(
+                        r#"{{"tag":"RequestPayload","value":[{{"tag":"UniqueIdentifier","type":"{kind}","value":"{id}"}}]}}"#
+                    ),
+                ),
+                (
+                    "request.xml",
+                    format!(
+                        r#"<RequestPayload><UniqueIdentifier type="{kind}" value="{id}"/></RequestPayload>"#
+                    ),
+                ),
+            ];
+            for (name, text) in written {
+                let file = folder.file(name);
+                local::io(fs::write(&file, text))?;
+                let file = file.to_string_lossy();
+                let send = ["send", &file, "--operation", "Get Attributes"];
+                let said = kmipkit(s, &folder, &send, |_| {})?;
+                ensure(said.contains(&id), || {
+                    format!("the answer does not name the key: {said}")
+                })?;
+            }
+            Ok(())
         },
     );
 }

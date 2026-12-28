@@ -10,6 +10,11 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The schema of the configuration file of `kmipkit` knows `vendor` and `vendor-file`: the vendor whose tags and
+  values are known by their names.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

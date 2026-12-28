@@ -15,6 +15,7 @@ mod fake;
 mod servers;
 
 mod framework;
+mod send;
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};

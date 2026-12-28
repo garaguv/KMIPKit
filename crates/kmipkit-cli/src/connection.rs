@@ -7,6 +7,7 @@ use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
 use kmipkit::client::Verdict;
+use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
 use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
@@ -244,6 +245,19 @@ impl Settings {
             return ask(&format!("Password for {username} at {host}: ")).map(Some);
         }
         Ok(None)
+    }
+
+    /// How the items of a vendor are read and written: by the names of the one
+    /// of the settings, or of the product of the profile.
+    pub fn names(&self) -> Result<Naming, Failure> {
+        let get = |name: &str| self.get(name).map(str::to_string);
+        let mut names = Naming::default();
+        names.vendor_names = true;
+        names.vendors.extend(server::vendor("--", get)?);
+        let profile = server::profile("--", get)?;
+        let product = profile.and_then(|profile| profile.product());
+        names.vendors.extend(product.map(|product| product.vendor));
+        Ok(names)
     }
 
     /// Connects, through the policies of `--policy` if it is given.
