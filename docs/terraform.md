@@ -104,6 +104,8 @@ only its names, `vendors = ["Cosmian KMS 5.30.0"]`.
 `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates
 it another way.
 
+`key` can be the key itself, so no error says what was written there, only what is wrong with it.
+
 The names, the custom attributes and the activation change in place. KMIP lets
 nobody change the algorithm, the length, the curve, the usage or the value of an
 object: changing one **replaces** the object, with a warning.
@@ -156,6 +158,10 @@ import {
   id = "name=payments"
 }
 ```
+
+A search by name, here and in the data source `kmip_object`, asks the server for the objects with
+the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server
+gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search.
 
 If an apply fails because the answer of the server did not arrive (a timeout, a
 connection that dropped), the server may have made the object, and the state

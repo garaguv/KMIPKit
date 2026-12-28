@@ -58,6 +58,24 @@ func TestSettingsThatAreWrong(t *testing.T) {
 	}
 }
 
+// What is said as the key may be the key, in a form that is not PEM text: an
+// error says what is wrong with it, and not what was said.
+func TestTheKeyIsInNoError(t *testing.T) {
+	kms := startFake(t)
+	const key = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASC"
+	for _, cert := range []string{filepath.Join(kms.dir, "client.pem"), "-----BEGIN CERTIFICATE-----"} {
+		settings := kms.settings(kms.tls)
+		settings["cert"], settings["key"] = cert, key
+		diagnostics := newCore(t).configure(settings)
+		says(t, diagnostics, "It is neither PEM text nor a file that can be read")
+		for _, each := range diagnostics {
+			if strings.Contains(each.Summary+each.Detail, key) {
+				t.Errorf("%s: %s", each.Summary, each.Detail)
+			}
+		}
+	}
+}
+
 func TestSettingsFromTheEnvironment(t *testing.T) {
 	kms := startFake(t)
 	for variable, value := range map[string]string{
