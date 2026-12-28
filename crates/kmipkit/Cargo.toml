@@ -20,7 +20,7 @@ log = "0.4"
 opentelemetry = { version = "0.33", default-features = false, features = ["metrics", "trace"], optional = true }
 openssl = "0.10"
 # What `openssl` has no function for (src/module.rs); those `openssl` uses.
-foreign-types = "0.3.1"
+foreign-types = "0.5.0"
 openssl-sys = "0.9.115"
 roxmltree = "0.21"
 # `unbounded_depth`: the JSON decoder checks the depth itself, on the text,
