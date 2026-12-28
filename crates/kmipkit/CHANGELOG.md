@@ -33,10 +33,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
-- A list of key exchange groups with one that the OpenSSL in use does not have is
-  refused with the name of that group, and not with the whole list. A list that
-  OpenSSL refuses though it has every group of it (more key shares than it
-  sends, say) is refused as a list, and the error names no group.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
   was raised (one more for each 64 bytes) or the program sets the new limit. An item
   takes 8 bytes of a message and up to some 180 of memory once it is read.
@@ -91,9 +87,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
-- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
   transfer (`kmipkit-transfer:`): it is told under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
@@ -129,6 +122,21 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list. A list that
+  OpenSSL refuses though it has every group of it (more key shares than it
+  sends, say) is refused as a list, and the error names no group.
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
 
 ## [1.5.0] - 2026-12-27
 
@@ -1308,7 +1316,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.3.0

@@ -38,10 +38,6 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
-- The OpenSSL inside the jar, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
-  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
-- A list of key exchange groups with one that the OpenSSL in use does not have is
-  refused with the name of that group, and not with the whole list.
 - Breaking: the library inside the jar comes before one installed on the system, which is the last
   looked for. A program that uses the installed one names it, with `-Dkmipkit.library.path` or
   `KMIPKIT_LIBRARY`
@@ -97,9 +93,6 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
-- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The working directory is not searched for the library: the entries of `java.library.path` that
   are not whole paths are left out.
 - On Windows the directory that the library of the jar is copied to is open to its user only,
@@ -162,6 +155,22 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the jar, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library, which the
+  jar carries: one of your own has to be `kmipkit_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -1250,7 +1259,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   one, and otherwise build it with cargo; they delete the directories they
   make in the system's temporary directory.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.3.0

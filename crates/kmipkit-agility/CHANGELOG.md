@@ -62,9 +62,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that
   public key as the server gives it. If the server does not give the public key, its own
   *Certificate Link* says which certificate it is.
@@ -106,6 +103,18 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   cut: its folder is written to the disk too.
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- It needs `kmipkit` 1.5.1.
+
+### Fixed
+
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
 
 ## [1.5.0] - 2026-12-27
 
@@ -322,7 +331,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.2.0

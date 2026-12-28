@@ -76,6 +76,10 @@ async function ipv6(s: Session, address: string): Promise<boolean> {
 
 export async function run(s: Session): Promise<void> {
   const area = Area.CONNECTION;
+  // [connection/tls-1-2]
+  // The server answers a Query to a client that offers TLS 1.2 and nothing newer.
+  // No message here: what is tried is the handshake; the request is a Query of the Server
+  // Information.
   await s.check(
     area,
     'TLS 1.2',
@@ -83,6 +87,10 @@ export async function run(s: Session): Promise<void> {
     'Query (Server Information), offering TLS 1.2 at most',
     tls12,
   );
+  // [connection/tls-1-3]
+  // The server answers a Query to a client that accepts TLS 1.3 and nothing older.
+  // No message here: what is tried is the handshake; the request is a Query of the Server
+  // Information.
   await s.check(
     area,
     'TLS 1.3',
@@ -95,6 +103,11 @@ export async function run(s: Session): Promise<void> {
   const sent =
     'Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only';
   if (hasTheGroup()) {
+    // [connection/tls-1-3-with-x25519mlkem768]
+    // The server agrees on X25519MLKEM768, a key exchange with a post-quantum part, when the client
+    // offers TLS 1.3 and no other group.
+    // No message here: what is tried is the handshake; the request is a Query of the Server
+    // Information.
     await s.check(area, row, variant, sent, hybrid);
   } else {
     s.notRun(area, row, variant, sent, 'the OpenSSL of this program is older than 3.5');
@@ -109,5 +122,10 @@ export async function run(s: Session): Promise<void> {
     s.notRun(area, ...ofIpv6, 'needs --ipv6-host');
     return;
   }
+  // [connection/ipv6]
+  // The server answers at the IPv6 address of --ipv6-host. Without that option the check is not
+  // run.
+  // No message here: what is tried is the network; the request is a Query of the Server
+  // Information.
   await s.check(area, ...ofIpv6, ipv6, address);
 }

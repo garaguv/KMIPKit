@@ -38,10 +38,6 @@ of the package (docs/releases.md).
 
 ### Changed
 
-- The OpenSSL inside the wheels is 4.0.4. It was 3.6.3, whose line has
-  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
-- A list of key exchange groups with one that the OpenSSL in use does not have is
-  refused with the name of that group, and not with the whole list.
 - Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
   capabilities) `KMIPKIT_LIBRARY` is not read: who started it wrote its environment. It calls
   `load_library(path)`.
@@ -90,9 +86,6 @@ of the package (docs/releases.md).
 
 ### Fixed
 
-- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The working directory is not searched for the library on macOS either: one installed on the
   system is looked for in `/usr/local/lib` and where `ctypes.util.find_library` gives a whole path
   ([docs/python/install.md](../../docs/python/install.md#how-the-library-is-found)).
@@ -164,6 +157,22 @@ of the package (docs/releases.md).
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the wheels is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library, which a
+  wheel carries: one of your own has to be `kmipkit_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -1273,7 +1282,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.3.0

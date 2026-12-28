@@ -774,6 +774,7 @@ test('common_listener_that_takes_so_many_items', { timeout: 60_000 }, async () =
   await assert.rejects(Listener.bind(listening({ maxMessageItems: -1 })), /maxMessageItems/);
 });
 
+// A client that comes back, with a TLS session of another server to offer.
 test('common_listener_whose_client_comes_back', { timeout: 60_000 }, async () => {
   const listener = closing(await Listener.bind(listening({ https: true })));
   for (const session of ['ticket-1.3', 'ticket-1.2', 'id-1.2']) {

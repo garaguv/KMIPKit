@@ -552,6 +552,28 @@ fn a_list_of_groups_that_is_wrong_as_a_whole_names_none() {
     assert!(!error.contains("is not one this OpenSSL has"), "{error}");
 }
 
+/// The value of `groups` that docs/upgrading-to-1.5.1.md gives is taken, also by a
+/// provider that lacks one of them.
+#[test]
+fn the_groups_of_the_upgrade_page_are_taken() {
+    if openssl::version::number() < 0x3050_0000 {
+        eprintln!("not tried: its marks are of OpenSSL 3.5");
+        return;
+    }
+    let page = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/upgrading-to-1.5.1.md"
+    );
+    let page = fs::read_to_string(page).unwrap();
+    let mut lines = page.lines();
+    let list = lines.find(|line| line.starts_with("?*X25519MLKEM768/"));
+    let list = list.expect("the page gives the list");
+    TlsConfig::new().groups(list).check().unwrap();
+    let without = list.replace("x448", "NO-SUCH-GROUP");
+    assert_ne!(without, list);
+    TlsConfig::new().groups(without).check().unwrap();
+}
+
 /// A key that has the parameters of its curve written out, as some old programs
 /// write it, and not the name of the curve: read if they are those of a known one.
 /// OpenSSL 4 reads no other.

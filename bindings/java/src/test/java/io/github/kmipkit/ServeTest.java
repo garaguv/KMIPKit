@@ -503,7 +503,7 @@ class ServeTest {
         }
     }
 
-    /** A client that comes back with the TLS session of its first connection. */
+    /** A client that comes back, with a TLS session of another server to offer. */
     @Test
     void commonListenerWhoseClientComesBack() throws Exception {
         TestServer test = TestServer.get();

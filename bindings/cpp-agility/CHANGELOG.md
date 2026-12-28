@@ -19,8 +19,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- `KMIPKIT_AGILITY_CPP_FETCH_C` fetches the C libraries 1.5.1, whose archives for macOS and Windows have
-  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the
   answer to a check may be larger: `max_message_size` of `CentralOptions` says how much, 2 MiB if
   it is not given or is 0. The largest that the library sends has 1 MiB.
@@ -59,9 +57,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that
   public key as the server gives it. If the server does not give the public key, its own
   *Certificate Link* says which certificate it is.
@@ -106,6 +101,20 @@ A change to the package adds a line under **Unreleased** in the same commit.
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- `KMIPKIT_AGILITY_CPP_FETCH_C` fetches the C libraries 1.5.1, whose archives for macOS and Windows have
+  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it
+  was refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library: it needs
+  `kmipkit_agility_c` 1.5.1. The ABI is the same, so an older one loads too, without the fix.
 
 ## [1.5.0] - 2026-12-27
 
@@ -345,7 +354,8 @@ source package for CMake (`find_package(kmipkit-agility-cpp)`), and needs
   `Policy::check`, `Store::check_with` and `CentralServer::check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-agility-v1.3.0

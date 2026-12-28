@@ -792,6 +792,10 @@ def _theirs(s: Session, path: Path) -> None:
 
 
 def _their_recipes(s: Session, guard: Guard) -> None:
+    # [agility-policies/of-the-option/can-make]
+    # With the policies of --policy, what the library says that the server can make is what the
+    # server does.
+    # No message here: it is what those policies say.
     s.check(
         Area.POLICIES,
         _CAN,
@@ -823,6 +827,9 @@ def _their_recipes(s: Session, guard: Guard) -> None:
             s.not_run(Area.ROTATE, rotated, "of --policy", "nothing", why)
         for recipe in some:
             variant = f"the recipe {recipe.name} of --policy"
+            # [agility-policies/of-the-option/recipe]
+            # Each recipe of --policy makes its key, as it says.
+            # No message here: it is what those policies say.
             s.check(
                 Area.POLICIES,
                 made,
@@ -831,6 +838,9 @@ def _their_recipes(s: Session, guard: Guard) -> None:
                 lambda s, its: guarded(s, guard, lambda: _as_the_recipe_says(s, guard, its)),
                 recipe,
             )
+            # [agility-rotate/of-the-option]
+            # A key of each recipe of --policy is rotated, and its name is that of the new one.
+            # No message here: it is what those policies say.
             s.check(
                 Area.ROTATE,
                 rotated,
@@ -887,6 +897,29 @@ def run(s: Session) -> None:
     ) -> None:
         ours(s, area, row, variant, sent, lambda s, _: _under_policy(s, length, body, mode))
 
+    # [agility-policies/a-key-by-recipe]
+    # The program asks for the recipe and says no algorithm: the server has a key of the algorithm
+    # and the length that the policy says, with the name of the program.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Create"/>
+    #   <RequestPayload>
+    #     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     <Attributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #       <ApplicationSpecificInformation>
+    #         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    #         <ApplicationData type="TextString"
+    #             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+    #       </ApplicationSpecificInformation>
+    #       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+    #     </Attributes>
+    #   </RequestPayload>
     check(
         Area.POLICIES,
         "Policy: a key by recipe",
@@ -895,6 +928,35 @@ def run(s: Session) -> None:
         "Length); Locate (Name)",
         _key_by_recipe,
     )
+    # [agility-policies/a-key-pair-by-recipe]
+    # Both keys of the pair are as the recipe says, and each is found by its name.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="CreateKeyPair"/>
+    #   <RequestPayload>
+    #     <CommonAttributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    #       <CryptographicLength type="Integer" value="2048"/>
+    #       <ApplicationSpecificInformation>
+    #         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    #         <ApplicationData type="TextString"
+    #             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (172 characters)"/>
+    #       </ApplicationSpecificInformation>
+    #     </CommonAttributes>
+    #     <PrivateKeyAttributes>
+    #       <CryptographicUsageMask type="Integer" value="Sign"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #     </PrivateKeyAttributes>
+    #     <PublicKeyAttributes>
+    #       <CryptographicUsageMask type="Integer" value="Verify"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0-public"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #     </PublicKeyAttributes>
+    #   </RequestPayload>
     check(
         Area.POLICIES,
         "Policy: a key pair by recipe",
@@ -902,6 +964,16 @@ def run(s: Session) -> None:
         "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
         _pair_by_recipe,
     )
+    # [agility-policies/whether-the-server-can-make-its-keys]
+    # What the library says that the server can make, before anything is made, is what the server
+    # does.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Query"/>
+    #   <RequestPayload>
+    #     <QueryFunction type="Enumeration" value="QueryOperations"/>
+    #     <QueryFunction type="Enumeration" value="QueryObjects"/>
+    #     <QueryFunction type="Enumeration" value="QueryServerInformation"/>
+    #   </RequestPayload>
     check(
         Area.POLICIES,
         "Policy: whether the server can make its keys",
@@ -909,6 +981,19 @@ def run(s: Session) -> None:
         "Query; Create and Create Key Pair (as each recipe says)",
         _whether_it_can,
     )
+    # [agility-policies/what-a-rule-refuses-is-not-sent]
+    # The library refuses a key shorter than the policy says, with the reason, and the server never
+    # has it.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Locate"/>
+    #   <RequestPayload>
+    #     <Attributes>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #     </Attributes>
+    #   </RequestPayload>
     check(
         Area.POLICIES,
         "Policy: what a rule refuses is not sent",
@@ -916,6 +1001,28 @@ def run(s: Session) -> None:
         "Create (AES-128, refused before it is sent); Locate (Name)",
         _refused_before_sent,
     )
+    # [agility-policies/a-field-a-rule-fills]
+    # The rule adds an attribute that the program did not write, and the key has it.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Create"/>
+    #   <RequestPayload>
+    #     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     <Attributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <CryptographicLength type="Integer" value="256"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+    #       <ApplicationSpecificInformation>
+    #         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    #         <ApplicationData type="TextString"
+    #             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (133 characters)"/>
+    #       </ApplicationSpecificInformation>
+    #     </Attributes>
+    #   </RequestPayload>
     check(
         Area.POLICIES,
         "Policy: a field a rule fills in",
@@ -923,6 +1030,23 @@ def run(s: Session) -> None:
         "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
         _filled_in,
     )
+    # [agility-policies/warn-mode-sends-and-reports]
+    # In warn mode the request goes as the program wrote it, and the program is told what the rule
+    # would have added.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Create"/>
+    #   <RequestPayload>
+    #     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     <Attributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <CryptographicLength type="Integer" value="256"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #     </Attributes>
+    #   </RequestPayload>
     check(
         Area.POLICIES,
         "Policy: warn mode sends and reports",
@@ -931,6 +1055,28 @@ def run(s: Session) -> None:
         _warned,
         mode=Mode.WARN,
     )
+    # [agility-policies/the-mark-of-the-policies-in-a-key]
+    # A key made by a recipe says which one, and is found by it.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Create"/>
+    #   <RequestPayload>
+    #     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     <Attributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #       <ApplicationSpecificInformation>
+    #         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    #         <ApplicationData type="TextString"
+    #             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+    #       </ApplicationSpecificInformation>
+    #       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+    #     </Attributes>
+    #   </RequestPayload>
     check(
         Area.POLICIES,
         "Policy: the mark of the policies in a key",
@@ -939,6 +1085,18 @@ def run(s: Session) -> None:
         "Information); Locate (by it)",
         _mark,
     )
+    # [agility-inventory/the-inventory]
+    # The inventory has every key, and says which was made under the policy in force, which the
+    # policy would refuse today and which resist a quantum computer. Both forms, CSV and CBOM, have
+    # them.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Locate"/>
+    #   <RequestPayload>
+    #     <MaximumItems type="Integer" value="500"/>
+    #     <Attributes>
+    #       <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     </Attributes>
+    #   </RequestPayload>
     ours(
         s,
         Area.INVENTORY,
@@ -949,6 +1107,29 @@ def run(s: Session) -> None:
         "Attributes of every key",
         _inventory,
     )
+    # [agility-store/a-new-version-while-the-program-runs]
+    # When the file of the policy changes, the next key is made as the new version says, without
+    # starting the program again.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Create"/>
+    #   <RequestPayload>
+    #     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     <Attributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #       <ApplicationSpecificInformation>
+    #         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    #         <ApplicationData type="TextString"
+    #             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+    #       </ApplicationSpecificInformation>
+    #       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+    #     </Attributes>
+    #   </RequestPayload>
     ours(
         s,
         Area.STORE,
@@ -958,6 +1139,14 @@ def run(s: Session) -> None:
         "AES-256); Get Attributes (Cryptographic Length)",
         _from_folder,
     )
+    # [agility-rotate/a-key-rotated-by-its-name]
+    # The program goes on with the same name: it is now that of the new key. What the old one
+    # encrypted can still be decrypted.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="ReKey"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #   </RequestPayload>
     check(
         Area.ROTATE,
         "Policy: a key rotated by its name",
@@ -966,6 +1155,13 @@ def run(s: Session) -> None:
         "with the old key; Encrypt and Decrypt with the new one",
         _rotated,
     )
+    # [agility-rotate/a-key-pair-rotated-by-its-name]
+    # The name is now that of the new pair.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="ReKeyKeyPair"/>
+    #   <RequestPayload>
+    #     <PrivateKeyUniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #   </RequestPayload>
     check(
         Area.ROTATE,
         "Policy: a key pair rotated by its name",
@@ -973,6 +1169,32 @@ def run(s: Session) -> None:
         "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
         _pair_rotated,
     )
+    # [agility-rotate/a-key-that-is-not-due-is-not-rotated]
+    # A key that was just made is not rotated when the policy says every 90 days.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="GetAttributes"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <AttributeReference type="Enumeration" value="Name"/>
+    #     <AttributeReference type="Enumeration" value="State"/>
+    #     <AttributeReference type="Enumeration" value="ObjectType"/>
+    #     <AttributeReference type="Enumeration" value="CryptographicAlgorithm"/>
+    #     <AttributeReference type="Enumeration" value="CryptographicLength"/>
+    #     <AttributeReference type="Enumeration" value="CryptographicUsageMask"/>
+    #     <AttributeReference type="Enumeration" value="Sensitive"/>
+    #     <AttributeReference type="Enumeration" value="Extractable"/>
+    #     <AttributeReference type="Enumeration" value="InitialDate"/>
+    #     <AttributeReference type="Enumeration" value="ActivationDate"/>
+    #     <AttributeReference type="Enumeration" value="ProtectStopDate"/>
+    #     <AttributeReference type="Enumeration" value="DeactivationDate"/>
+    #     <AttributeReference type="Enumeration" value="Link"/>
+    #     <AttributeReference type="Enumeration" value="ApplicationSpecificInformation"/>
+    #     <AttributeReference>
+    #       <VendorIdentification type="TextString" value="kmipkit"/>
+    #       <AttributeName type="TextString" value="agility-policy"/>
+    #     </AttributeReference>
+    #     <AttributeReference type="Enumeration" value="Description"/>
+    #   </RequestPayload>
     check(
         Area.ROTATE,
         "Policy: a key that is not due is not rotated",
@@ -980,6 +1202,14 @@ def run(s: Session) -> None:
         "Create (as the recipe says); Activate; Get Attributes (its dates)",
         _not_due,
     )
+    # [agility-rotate/a-key-rotated-over-the-asynchronous-pool]
+    # The same rotation, with a client of the asynchronous pool: the name is now that of the new
+    # key.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="ReKey"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #   </RequestPayload>
     check(
         Area.ROTATE,
         "Policy: a key rotated over the asynchronous pool",
@@ -988,6 +1218,29 @@ def run(s: Session) -> None:
         "key by its name",
         _rotated_over_the_pool,
     )
+    # [agility-migrate/a-key-migrated-to-what-the-recipe-says]
+    # When the recipe asks for another length, a new key takes the name and the links, the old one
+    # still decrypts, and doing it again does nothing.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Create"/>
+    #   <RequestPayload>
+    #     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     <Attributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0-migrating"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #       <ApplicationSpecificInformation>
+    #         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    #         <ApplicationData type="TextString"
+    #             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+    #       </ApplicationSpecificInformation>
+    #       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+    #     </Attributes>
+    #   </RequestPayload>
     check(
         Area.MIGRATE,
         "Policy: a key migrated to what the recipe says now",
@@ -1010,6 +1263,28 @@ def run(s: Session) -> None:
             True,
         ),
     ):
+        # [agility-migrate/data-encrypted-again]
+        # What the old key encrypted is encrypted with the new one, in one message that does not
+        # give the plaintext or through the program, and is decrypted with it.
+        # It makes 2 checks: Policy: data encrypted again inside the server: in one batch, without
+        # giving the plaintext | Policy: data encrypted again through the program: the plaintext
+        # comes and goes back.
+        # It sends, in KMIP 2.1, for Policy: data encrypted again inside the server: in one batch,
+        # without giving the plaintext (in the others change Data, Ephemeral):
+        #   <Operation type="Enumeration" value="Decrypt"/>
+        #   <Ephemeral type="Boolean" value="true"/>
+        #   <RequestPayload>
+        #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        #     <CryptographicParameters>
+        #       <BlockCipherMode type="Enumeration" value="GCM"/>
+        #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        #       <RandomIV type="Boolean" value="true"/>
+        #       <TagLength type="Integer" value="16"/>
+        #     </CryptographicParameters>
+        #     <Data type="ByteString" value="(32 bytes)"/>
+        #     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        #     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+        #   </RequestPayload>
         check(
             Area.MIGRATE,
             row,
@@ -1018,6 +1293,23 @@ def run(s: Session) -> None:
             "and Encrypt with the new one; Decrypt",
             _encrypted_again(through_the_client),
         )
+    # [agility-migrate/two-signatures-of-a-document]
+    # The document has two signatures, of two keys. If one is altered, the two are not taken for
+    # valid, and one is enough only if the policy says so.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Sign"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <CryptographicParameters>
+    #       <PaddingMethod type="Enumeration" value="PSS"/>
+    #       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    #       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    #       <SaltLength type="Integer" value="32"/>
+    #       <MaskGenerator type="Enumeration" value="MGF1"/>
+    #       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+    #     </CryptographicParameters>
+    #     <Data type="ByteString" value="(22 bytes)"/>
+    #   </RequestPayload>
     check(
         Area.MIGRATE,
         "Policy: two signatures of a document",
@@ -1026,6 +1318,17 @@ def run(s: Session) -> None:
         "both; the same with one altered",
         _two_signatures,
     )
+    # [agility-migrate/two-signatures-one-of-them-post-quantum]
+    # The document has a signature of today and a post-quantum one, and the server verifies both.
+    # It sends, in KMIP 3.0:
+    #   <Operation type="Enumeration" value="Sign"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <CryptographicParameters>
+    #       <CryptographicAlgorithm type="Enumeration" value="ML_DSA_65"/>
+    #     </CryptographicParameters>
+    #     <Data type="ByteString" value="(22 bytes)"/>
+    #   </RequestPayload>
     ours(
         s,
         Area.MIGRATE,
@@ -1034,6 +1337,17 @@ def run(s: Session) -> None:
         "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both",
         _hybrid_signatures,
     )
+    # [agility-certificates/the-one-that-ends-soon]
+    # Of the certificates of the server, the list says that the one of 30 days ends within 60, and
+    # when.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Locate"/>
+    #   <RequestPayload>
+    #     <MaximumItems type="Integer" value="500"/>
+    #     <Attributes>
+    #       <ObjectType type="Enumeration" value="Certificate"/>
+    #     </Attributes>
+    #   </RequestPayload>
     s.check(
         Area.CERTIFICATES,
         "Certificates: the one that ends soon",
@@ -1042,6 +1356,13 @@ def run(s: Session) -> None:
         "every certificate",
         _certificate_ends_soon,
     )
+    # [agility-certificates/one-issued-again]
+    # The library asks for the certificate again: there is another one, and the two are linked.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="ReCertify"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #   </RequestPayload>
     s.check(
         Area.CERTIFICATES,
         "Certificates: one issued again",
@@ -1050,6 +1371,16 @@ def run(s: Session) -> None:
         "server refuses without one; Get and Get Attributes of both; their links",
         _certificate_issued_again,
     )
+    # [agility-inventory/without-policies-with-the-certificates]
+    # Without any policy, the inventory has a key and a certificate, and both are in one CBOM.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Locate"/>
+    #   <RequestPayload>
+    #     <MaximumItems type="Integer" value="500"/>
+    #     <Attributes>
+    #       <ObjectType type="Enumeration" value="SymmetricKey"/>
+    #     </Attributes>
+    #   </RequestPayload>
     s.check(
         Area.INVENTORY,
         "Inventory: without policies, with the certificates",
@@ -1059,6 +1390,20 @@ def run(s: Session) -> None:
         _without_policies,
         needs=("Create", "Register", "Locate", "Get Attributes", "Get"),
     )
+    # [agility-certificates/one-of-the-authority-of-issuer]
+    # The authority of the server that --issuer names signs a certificate request made here.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Certify"/>
+    #   <RequestPayload>
+    #     <CertificateRequestType type="Enumeration" value="PKCS_10"/>
+    #     <CertificateRequestValue type="ByteString" value="(bytes)"/>
+    #     <Attributes>
+    #       <Link>
+    #         <LinkType type="Enumeration" value="CertificateLink"/>
+    #         <LinkedObjectIdentifier type="TextString" value="authority"/>
+    #       </Link>
+    #     </Attributes>
+    #   </RequestPayload>
     s.check(
         Area.CERTIFICATES,
         "Certificates: one of the authority of --issuer",

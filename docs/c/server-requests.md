@@ -404,9 +404,10 @@ In the four times a 0 is one not given: its default. A negative one is no limit.
 | `kmip_connection_close` | Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. A function of the handler may call it for its own connection. `kmip_error_closed_here` of the error is then true (from 1.5.0 on): the program closed the connection, it was not lost. It frees nothing. |
 | `kmip_connection_free`, `kmip_listener_free` | Close the connection; stop listening and free the listener (interrupting an accept that waits, as `kmip_listener_close` does, and waiting for it to return). |
 
-Every connection makes a whole handshake: the listener keeps no TLS session
-and gives no ticket for one, so the certificate, its dates and its authority
-are looked at each time.
+From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
+TLS session and gives no ticket for one. Unless it accepts anyone
+(`insecure_accept_anyone`), the certificate, its dates and its authority are
+looked at each time.
 
 A server that is not accepted makes `kmip_listener_accept` fail with
 `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no

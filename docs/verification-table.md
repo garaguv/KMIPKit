@@ -1,0 +1,1428 @@
+# What has passed against a real server
+
+One row for each check of the [verification programs](../verifications/README.md), by its
+suite, and one column for each language.
+
+- ✅ The check passed, at some time, in the program of that language, against a KMS that is not ours. The
+  last column says against which, and the last date it did: a green of long ago is one of long ago.
+- ❌ No run that is kept shows it. It is red until a server answers what it has to: because no server that
+  was tried does it, because nobody has run it in that language yet, or because that language has no such
+  thing ([what each language has](languages.md)).
+
+What it says, and what it does not:
+
+- **A check that expects a refusal** (an old TLS, a key that was destroyed) passes when the server
+  refuses as it must. Green is always *the check passed*.
+- **It passed in some configuration**: a version of KMIP, a transport, an encoding. It may have needed the
+  options that adapt the library to that server. Which ones, and what else that server does, is in
+  [its page](interop/README.md).
+- **The test server of this repository does not count**: it is ours.
+- **`security` and `oasis` have a dash and not a mark**: what `security` finds in a product is told to its
+  maker, and to nobody else, and of the cases of OASIS the page of each server says how many pass.
+  Their checks are listed, and no result of them is kept.
+- **Only the servers whose pages have every check already are here**: Cosmian KMS, and the laboratory
+  server of PQCToday. What the programs find in another product is for its maker.
+- **It is no comparison of products.** Each was tried in what it offers, on some day, with some
+  settings.
+- The suites `oasis`, `security`, `load` and `tools`, and the cases in files, are only in the program
+  in Rust, which measures the server with them
+  ([decision 0082](decisions/0082-the-verification-in-suites.md)).
+
+`post-quantum` has no table of its own: its checks are of the other suites
+([which](../verifications/README.md#the-suites)).
+
+## How it is fed
+
+A run against one of those servers adds what passed, in the languages it ran:
+
+```bash
+cargo xtask verify --keep --name cosmian-kms-5.31.0 \
+    --host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem \
+    --suite all --vendor cosmian --transports ttlv-tls --output reports/
+```
+
+- `--name` is the product and its version, as in the page of the server. Another server is refused.
+- What passed is kept in [`verifications/results/`](../verifications/results/),
+  a file for each server, and this page is written from there. A green is never taken away while the
+  check exists; its date changes when it passes again.
+- `cargo xtask verification-table --add reports/ --from "where they were run"` does the same with
+  reports that are already there, one folder for each language. So do those of the workflow of every
+  night, which keeps them for 30 days:
+  `gh run download <run> --name interop-cosmian-kms-5.31.0 --dir reports`.
+- A report of before counts for a check only if the check is still the same: its name, and what it sends.
+- `cargo xtask verification-table --check`, in the continuous integration, fails if this page is not
+  what those files say.
+
+<!-- What follows is written by `cargo xtask verification-table`. -->
+
+## The servers and the runs
+
+| | Server | Date | KMIPKit | Languages | Where |
+|---|---|---|---|---|---|
+| C5.31 | [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | [a run of interop-published.yml](https://github.com/garaguv/KMIPKit/actions/runs/52200082398), with the published packages |
+| C5.31 | [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | a machine of the project, with the sources |
+| P0.17 | [PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | a machine of the project, with the sources |
+
+## How many
+
+| Suite | Checks | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `kmip` | 627 | 501 | 501 | 501 | 501 | 501 | 501 | 501 | 501 |
+| `agility` | 27 | 23 | 23 | 23 | 23 | 23 | 23 | 23 | 23 |
+| `data` | 20 | 20 | 19 | 19 | 19 | 20 | 20 | 20 | 19 |
+| `signing` | 13 | 13 | 12 | 13 | 12 | 12 | 12 | 13 | 12 |
+| `transfer` | 13 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
+| `client` | 22 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 |
+| `vendor` | 25 | 23 | 22 | 22 | 22 | 22 | 22 | 22 | 22 |
+| `oasis` | 253 | — | — | — | — | — | — | — | — |
+| `security` | 20 | — | — | — | — | — | — | — | — |
+| `load` | 9 | 9 | — | — | — | — | — | — | — |
+| `tools` | 10 | 8 | — | — | — | — | — | — | — |
+
+## Suite `kmip`
+
+### Operations by KMIP version
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Activate: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Add Attribute: a single-valued attribute not yet set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Add Attribute: another instance of a multi-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Adjust Attribute: increment an Interval | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Archive: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Cancel: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Certify: a public key, subject as KMIP attributes | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Certify: a PKCS#10 certificate request, signed by an issuer on the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Certify: a PKCS#10 certificate request, signed by an authority of the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Check: Cryptographic Usage Mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Create: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Create Credential: a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Create Credential: a device | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Create Credential: a one time password (TOTP) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Create Credential: a hashed password | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Create Credential: a certificate | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Create Group: with a Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Create Key Pair: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Create Split Key: a new key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Create Split Key: a new key, Polynomial Sharing GF(2^8) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Create Split Key: a new key, Polynomial Sharing GF(2^16) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Create Split Key: a new key, Polynomial Sharing Prime Field | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Create Split Key: an existing key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Create User: with a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Deactivate: an Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Decapsulate: ML-KEM-768 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Decapsulate: RSA-2048, RSASVE | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Decrypt: AES-256-GCM, encrypted here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Delegated Login: rights over one operation | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Delete Attribute: by Attribute Reference | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Delete Attribute: by Current Attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Derive Key: PBKDF2 with HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Destroy: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Destroy: an Active key is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Discover Versions: without a list | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Discover Versions: with the client's list | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Encapsulate: ML-KEM-768 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Encapsulate: RSA-2048, RSASVE | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Encrypt: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Export: a symmetric key with its attributes, as the library reads it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Export: a symmetric key with its attributes, accepting a Text String as Short Unique Identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get: a Deactivated key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Get: a Compromised key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Attribute List: a symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Attributes: named attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Attributes: all attributes, as the library reads them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Attributes: all attributes, accepting a Text String as Short Unique Identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Constraints: with no constraints set by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Usage Allocation: a key with Usage Limits | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Hash: SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Import: what Export returned, under a new identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Import: Replace Existing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Import: a Deactivated key of another server, with its dates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Interop: Begin | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Join Split Key: the threshold of the parts of an existing key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Join Split Key: the threshold of the parts of an existing key, Polynomial Sharing GF(2^8) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Join Split Key: the threshold of the parts of an existing key, Polynomial Sharing GF(2^16) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Join Split Key: the threshold of the parts of an existing key, Polynomial Sharing Prime Field | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Activation Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Locate: by Alternative Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Application Specific Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate: by Comment | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Contact Information | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Cryptographic Parameters | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Cryptographic Usage Mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Locate: by Deactivation Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Locate: by Description | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Extractable | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Link | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Locate: by NIST Key Type | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Object Group | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Locate: by PKCS#12 Friendly Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Process Start Date | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Protect Stop Date | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Protection Level | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Protection Period | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Protection Storage Mask | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Quantum Safe | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Rotate Automatic | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Rotate Interval | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Rotate Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate: by Rotate Offset | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Sensitive | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Usage Limits | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Vendor Attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Locate: by Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate: by several attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Locate: Maximum Items and Offset Items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate: without Maximum Items: the server's own limit, and Offset Items past it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate: by State | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Log: a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Login: a ticket that authenticates later requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Logout: the ticket stops working | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| MAC: HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| MAC Verify: HMAC-SHA256, computed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Modify Attribute: a single-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Modify Attribute: one instance of a multi-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Notify: sent by the client | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Obliterate: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Obtain Lease: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| PKCS#11: C_Initialize | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Ping: plain | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Poll: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Process: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Process: a pending Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Put: sent by the client | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Query: operations, objects, server information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Application Namespaces | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Extension List | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Query: Query Extension Map | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Query: Query Attestation Types | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query RNGs | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Validations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Profiles | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Capabilities | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Client Registration Methods | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Defaults Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Storage Protection Masks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Query: Query Credential Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Query Asynchronous Requests: all requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Query Asynchronous Requests: a pending Create is listed | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| RNG Retrieve: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RNG Seed: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Re-Provision: never sent | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Re-certify: a certificate the server issued | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Re-key: an Active AES key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Re-key: with an Offset | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Re-key Key Pair: an Active RSA-2048 pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Recover: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Register: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Register: a key of another server, with its dates and an Alternative Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Revoke: Cessation of Operation | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Revoke: Key Compromise with a Compromise Occurrence Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Set Attribute: replace the value of an attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Set Constraints: a constraint every object of this suite satisfies, then those of before | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Set Defaults: a default Cryptographic Length for symmetric keys | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Set Defaults: Query Defaults Information returns them | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Set Endpoint Role: the client asks to be the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Sign: RSA-2048, RSASSA-PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Signature Verify: RSA-2048, RSASSA-PSS with SHA-256, signed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Validate: a certificate in the request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Validate: a certificate on the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### Messages: batches and the Asynchronous Indicator
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Batch: several operations in one message: Create, Create and Query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Batch: ID Placeholder: written as the Unique Identifier Enumeration value ID Placeholder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Batch: ID Placeholder: by leaving the Unique Identifier out | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Batch Error Continuation Option: Stop (and the default): no Batch Error Continuation Option | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Batch Error Continuation Option: Stop (and the default): Stop | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Batch Error Continuation Option: Continue: a failure in the middle | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Batch Error Continuation Option: Undo: a failure after a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Asynchronous Indicator: Prohibited: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Asynchronous Indicator: Optional: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Asynchronous Indicator: Mandatory: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Maximum Response Size: on a Query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Client Correlation Value: on a Query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Message Extension: not critical | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Message Extension: critical | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Connection: TLS and the network
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| TLS 1.2: nothing newer offered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| TLS 1.3: nothing older accepted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| TLS 1.3 with X25519MLKEM768: the hybrid post-quantum group alone | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| IPv6: an IPv6 address of the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Managed objects
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Certificate: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Certificate Request: Register and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Symmetric Key: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Symmetric Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Public Key: Create Key Pair and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Public Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Private Key: Create Key Pair and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Private Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Split Key: Register and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Split Key: Get a part that Create Split Key made | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Secret Data: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Secret Data: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Opaque Object: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| PGP Key: Create, Get, and Register what Get returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| PGP Key: Register a key block made here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| User: with a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Group: with a Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Password Credential: a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Device Credential: a device | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| One Time Password Credential: a one time password (TOTP) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Hashed Password Credential: a hashed password | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Base objects
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Attribute: a vendor attribute, set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Credential: Username and Password in the request header | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Credential: Device in the request header | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Credential: none in the request header | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Credential: a ticket that authenticates later requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Key Block: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Key Value: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Key Wrapping Data: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key Wrapping Specification: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Server Information: operations, objects, server information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Extension Information: returned by Query Extension List | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Extension Information: returned by Query Extension Map | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Data: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Data Length: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Signature Data: RSA-2048, RSASSA-PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| MAC Data: HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Nonce: IV/Counter/Nonce given by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Correlation Value: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Correlation Value: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Correlation Value: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Init Indicator: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Init Indicator: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Init Indicator: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Final Indicator: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Final Indicator: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Final Indicator: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RNG Parameters: returned by Query RNGs | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Profile Information: returned by Query Profiles | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Validation Information: returned by Query Validations | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Capability Information: returned by Query Capabilities | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Authenticated Encryption Additional Data: AES-GCM with additional data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Authenticated Encryption Tag: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Transparent key structures
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Symmetric Key: Register in this structure, Get in it and in Raw | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Symmetric Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| DSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| DSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Private Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| DH Private Key: Register in this structure and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| DH Public Key: Register in this structure and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| EC Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Private Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Public Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Key format types
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Symmetric Key: Raw: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Symmetric Key: Raw: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Symmetric Key: Transparent Symmetric Key: Register in this structure, Get in it and in Raw | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Symmetric Key: Transparent Symmetric Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Symmetric Key: Opaque: Get asking for the format | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Secret Data: Raw: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Secret Data: Opaque: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Private Key: PKCS#1: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Private Key: PKCS#1: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Private Key: PKCS#1: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Private Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Private Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Private Key: Transparent RSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Private Key: Transparent RSA Private Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: PKCS#1: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: PKCS#1: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: PKCS#1: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Public Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Public Key: Transparent RSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Public Key: Transparent RSA Public Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: X.509: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Public Key: X.509: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Private Key: Transparent EC Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Private Key: Transparent EC Private Key: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Private Key: Transparent EC Private Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Private Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Private Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Private Key: ECPrivateKey: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Private Key: ECPrivateKey: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Public Key: Transparent EC Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Public Key: Transparent EC Public Key: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Public Key: Transparent EC Public Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Public Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Public Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Public Key: X.509: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Public Key: X.509: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| DSA Private Key: Transparent DSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| DSA Public Key: Transparent DSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Certificate: X.509: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Certificate: X.509: Signature Verify with a registered certificate | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Certificate Request: PKCS#10: Register and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Private Key: PKCS#12: Import an archive with a key and its certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ML-KEM Private Key: Seed Private Key: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-KEM Private Key: Seed Private Key: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-KEM Private Key: PKCS#8: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-KEM Private Key: PKCS#8: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-KEM Public Key: X.509: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-KEM Public Key: X.509: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-DSA Private Key: Seed Private Key: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-DSA Private Key: Seed Private Key: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-DSA Private Key: PKCS#8: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-DSA Private Key: PKCS#8: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-DSA Public Key: X.509: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-DSA Public Key: X.509: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Key Compression Type: EC Public Key Type Uncompressed: Get asking for it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key Compression Type: EC Public Key Type X9.62 Compressed Prime: Get asking for it | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Algorithms: symmetric key generation (Create)
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| AES-128: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-192: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-512 (for XTS): Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ChaCha20-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ChaCha20-Poly1305-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA1: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA224: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA384: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA512: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-512: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| 3DES-168: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Camellia-256: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ARIA-256: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| SM4-128: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Twofish-256: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Secret Data (Create): Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### Algorithms: key pairs (Create Key Pair)
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| RSA-1024: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-2048: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-3072: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-4096: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC P-192: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC P-224: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC P-256: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC P-256: ECDSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC P-256: ECDH | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC P-256: EC, the curve implied by the length | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| EC P-384: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC P-521: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC secp256k1: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC brainpoolP256r1: EC | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| X25519: ECDH with CURVE25519 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| X25519: EC with CURVE25519 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| X448: ECDH with CURVE448 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Ed25519: Cryptographic Algorithm Ed25519 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Ed25519: Cryptographic Algorithm Ed25519 with CURVE25519 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Ed448: Cryptographic Algorithm Ed448 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| DSA-2048: DSA | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| DH-2048: DH | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ML-KEM-512: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ML-KEM-512: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ML-KEM-768: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ML-KEM-768: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ML-KEM-1024: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ML-KEM-1024: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ML-DSA-44: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ML-DSA-44: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ML-DSA-65: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ML-DSA-65: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ML-DSA-87: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ML-DSA-87: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SLH-DSA-SHA2-128s: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| SLH-DSA-SHA2-128s: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Algorithms and modes: Encrypt and Decrypt
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| AES-GCM: AES-256, without Tag Length | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-GCM: AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-GCM: AES-192 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-GCM: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-CBC (PKCS#5 padding): AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-CBC (PKCS#5 padding): AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-CBC (PKCS#5 padding): AES-256, no Padding Method: the server pads (the standard gives no default) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES-CBC (no padding): AES-256, Padding Method None | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-ECB: AES-256, Padding Method None | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-ECB: AES-256, PKCS5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-CTR: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| AES-CFB: AES-256 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| AES-OFB: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| AES-CCM: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| AES-XTS: a 512-bit key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES-XTS: a 256-bit key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap (RFC 3394) as a mode of Encrypt: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ChaCha20-Poly1305: a ChaCha20-Poly1305 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ChaCha20-Poly1305: a ChaCha20 key, Cryptographic Algorithm ChaCha20Poly1305 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ChaCha20: a 12-byte nonce (RFC 8439) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ChaCha20: an 8-byte nonce (the original ChaCha20) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| 3DES-CBC: a 192-bit key, PKCS5 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| RSA-OAEP: Hashing Algorithm SHA-1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-OAEP: Hashing Algorithm SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA-OAEP: Hashing Algorithm SHA-384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA-OAEP: Hashing Algorithm SHA-512 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA-OAEP: SHA-256, without Mask Generator Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA PKCS#1 v1.5: Padding Method PKCS1 v1.5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### Algorithms: Sign and Signature Verify
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| RSASSA-PSS, SHA-256: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSASSA-PSS, SHA-256: Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSASSA-PSS, SHA-256: without Mask Generator Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSASSA-PSS, SHA-384: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSASSA-PSS, SHA-512: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA PKCS#1 v1.5, SHA-1: Padding Method PKCS1 v1.5 and Hashing Algorithm | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| RSA PKCS#1 v1.5, SHA-256: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| RSA PKCS#1 v1.5, SHA-256: Digital Signature Algorithm SHA-256 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA PKCS#1 v1.5, SHA-384: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| RSA PKCS#1 v1.5, SHA-384: Digital Signature Algorithm SHA-384 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA PKCS#1 v1.5, SHA-512: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| RSA PKCS#1 v1.5, SHA-512: Digital Signature Algorithm SHA-512 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECDSA P-256, SHA-256: Cryptographic Algorithm ECDSA and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECDSA P-256, SHA-256: Digital Signature Algorithm ECDSA with SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECDSA P-256, SHA-256: no Cryptographic Parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECDSA P-384, SHA-384: Cryptographic Algorithm ECDSA and Hashing Algorithm | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ECDSA P-384, SHA-384: Digital Signature Algorithm ECDSA with SHA384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECDSA P-521, SHA-512: Cryptographic Algorithm ECDSA and Hashing Algorithm | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ECDSA P-521, SHA-512: Digital Signature Algorithm ECDSA with SHA512 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECDSA secp256k1, SHA-256: Cryptographic Algorithm ECDSA and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Ed25519: a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Ed448: a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Digested Data (RSASSA-PSS, SHA-256): the digest computed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Digested Data (RSA PKCS#1 v1.5, SHA-256): the digest computed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Digested Data (ECDSA P-256, SHA-256): the digest computed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ML-DSA-65: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| ML-DSA-65: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ML-DSA-65: with a Context String | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| SLH-DSA-SHA2-128s: by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| SLH-DSA-SHA2-128s: by the KMIP 3.0 value, in this version's message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Algorithms: MAC and MAC Verify
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| HMAC-MD5: Cryptographic Algorithm in the parameters | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| HMAC-MD5: no Cryptographic Parameters: the key's algorithm | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| HMAC-MD5: Hashing Algorithm in the parameters | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| HMAC-SHA1: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA1: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA1: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA224: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA224: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA224: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA256: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA256: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA256: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA384: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA384: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA384: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA512: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA512: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA512: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-224: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-224: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-224: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-256: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-256: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-256: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-384: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-384: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-384: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-512: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-512: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-512: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-CMAC: AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES-CMAC: AES-192 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES-CMAC: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### Algorithms: Hash
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| MD5: one request | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| SHA-1: one request | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| SHA-224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| SHA-256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA-384: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA-512: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA-512/224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| SHA-512/256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| SHA3-224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA3-256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA3-384: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA3-512: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RIPEMD-160: one request | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Algorithms: Derive Key
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| PBKDF2, SHA-1: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| PBKDF2, SHA-256: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| PBKDF2, SHA-512: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HKDF, SHA-256: with Salt and Derivation Data as info | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HKDF, SHA-512: with Salt and Derivation Data as info | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HASH, SHA-256: the hash of the base key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC, SHA-256: HMAC of the Derivation Data under the base key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| ENCRYPT: from an AES-256 key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| NIST 800-108-C: from an AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| NIST 800-108-F: from an AES-256 key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| NIST 800-108-DPI: from an AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Asymmetric Key: key agreement between two X25519 pairs, from both sides | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AWS Signature Version 4: from an AES-256 key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Algorithms: key wrapping (Get, Export, Register, Import)
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| AES Key Wrap (RFC 3394): Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap (RFC 3394): Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap (RFC 3394): Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap (RFC 3394): Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap with Padding (RFC 5649): Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap with Padding (RFC 5649): Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap with Padding (RFC 5649): Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap with Padding (RFC 5649): Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES-GCM: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| AES-GCM: Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| AES-GCM: Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| AES-GCM: Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| RSA-OAEP: Get wrapped (SHA-256); unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-OAEP: Get wrapped (SHA-1); unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-OAEP: Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA PKCS#1 v1.5: Get wrapped (Padding Method PKCS1 v1.5); unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Wrapped for a cloud (RSA-OAEP, then RFC 5649): a private key, PKCS#8; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Encoding Option: TTLV Encoding: Get wrapped, Encoding Option TTLV Encoding | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Encoding Option: TTLV Encoding: Get wrapped with no Encoding Option (the standard's default is TTLV Encoding) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Wrapping Method: MAC/sign: Get with a MAC over the key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Attributes
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Activation Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Activation Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Activation Date: set by the server: Activation Date after Create (AES-256); Activate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Activation Date: a date in the past at Create makes the key Active | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Alternative Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Alternative Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Always Sensitive: set by the server: Always Sensitive after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Always Sensitive: true for a key created sensitive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Application Specific Information: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Application Specific Information: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Archive Date: set by the server: Archive Date after Archive | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Certificate Attributes: set by the server: Certificate Subject CN after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Certificate Attributes: set by the server: Certificate Issuer CN after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Certificate Attributes: set by the server: Certificate Subject CN after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Certificate Length: set by the server: Certificate Length after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Certificate Length: set by the server: Certificate Length after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Certificate Type: set by the server: Certificate Type after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Certificate Type: set by the server: Certificate Type after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Certify Counter: 0 for a key never used | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Comment: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Comment: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Compromise Date: set by the server: Compromise Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Compromise Occurrence Date: set by the server: Compromise Occurrence Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Contact Information: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Contact Information: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Credential Link: set by the client when a user is created | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Cryptographic Algorithm: set by the server: Cryptographic Algorithm after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Cryptographic Domain Parameters: set by the server: Cryptographic Domain Parameters after Create Key Pair (EC, P-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cryptographic Length: set by the server: Cryptographic Length after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Cryptographic Parameters: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cryptographic Parameters: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cryptographic Usage Mask: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Deactivation Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Deactivation Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Deactivation Date: set by the server: Deactivation Date after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Deactivation Reason: set by the server: the one Deactivate gave | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Decrypt Counter: 0 for a key never used | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Description: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Description: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Destroy Date: set by the server: Destroy Date after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Digest: set by the server: Digest after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Digest: of the Key Material: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Digest: of the Key Material: RSA-2048, the private key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Digest: of the Key Material: RSA-2048, the public key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Digest: of the Key Material: EC P-256, the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Digest: of the Key Material: EC P-256, the public key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Digital Signature Algorithm: set by the server: Digital Signature Algorithm after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Digital Signature Algorithm: set by the server: Digital Signature Algorithm after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Encrypt Counter: goes up with each Encrypt | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Extractable: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Extractable: set by the server: Extractable after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Extractable: a key that is not extractable is not returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Fresh: set by the server: Fresh after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Fresh: false once the key has been returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Group Link: set by the client when a key is created | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Initial Date: set by the server: Initial Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Key Format Type: set by the server: Key Format Type after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Key Value Location: set by the server: Key Value Location after Register (AES-256 key without its Key Value, with a Key Value Location) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key Value Present: set by the server: Key Value Present after Register (AES-256 key without its Key Value, with a Key Value Location) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Last Change Date: set by the server: Last Change Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Lease Time: set by the server: Lease Time after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Link: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Link: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Link: set by the server: Link after Certify (of a public key the server holds) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Link: set by the server: Link after Create Key Pair (EC, P-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Never Extractable: set by the server: Never Extractable after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Never Extractable: true for a key created not extractable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| NIST Key Type: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| NIST Security Category: 3, for ML-DSA-65 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Object Class: User, for a key created without it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Object Group: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Object Group: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Object Type: set by the server: Object Type after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Opaque Data Type: set by the server: Opaque Data Type after Register (Opaque Object) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Original Creation Date: set by the server: Original Creation Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| PKCS#12 Friendly Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| PKCS#12 Friendly Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Process Start Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Process Start Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Protect Stop Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Protect Stop Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Protection Level: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Protection Level: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Protection Period: set with Create and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Protection Period: set on an existing object and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Protection Storage Mask: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Quantum Safe: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Quantum Safe: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Random Number Generator: set by the server: Random Number Generator after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Revocation Reason: set by the server: Revocation Reason after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Rotate Automatic: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Rotate Date: set by the server: Rotate Date after Create (AES-256); Activate; Re-key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Rotate Generation: set by the server: Rotate Generation after Create (AES-256); Activate; Re-key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Rotate Interval: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Rotate Interval: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Rotate Latest: set by the server: Rotate Latest after Create (AES-256); Activate; Re-key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Rotate Latest: not true on the key that was replaced | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Rotate Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Rotate Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Rotate Name: written as a Text String, as KMIP 3.0 writes it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Rotate Offset: set with Create and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Rotate Offset: set on an existing object and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Sensitive: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Sensitive: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Sensitive: set by the server: Sensitive after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Sensitive: a sensitive key is not returned in the clear | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Short Unique Identifier: set by the server, as the library reads it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Short Unique Identifier: set by the server, accepting a Text String where the standard has a Byte String | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Sign Counter: goes up with each Sign | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Signature Verify Counter: goes up with each Signature Verify | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| State: set by the server: State after Create (AES-256); Activate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| State: set by the server: State after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Unique Identifier: set by the server: Unique Identifier after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Usage Limits: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Usage Limits: the count goes down with use | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Vendor Attribute: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Vendor Attribute: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Vendor Attribute: a vendor attribute, set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| X.509 Certificate Identifier: set by the server: X.509 Certificate Identifier after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| X.509 Certificate Identifier: set by the server: X.509 Certificate Identifier after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| X.509 Certificate Issuer: set by the server: X.509 Certificate Issuer after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| X.509 Certificate Issuer: set by the server: X.509 Certificate Issuer after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| X.509 Certificate Subject: set by the server: X.509 Certificate Subject after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| X.509 Certificate Subject: set by the server: X.509 Certificate Subject after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### What each KMIP version defines
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Query Operations: only operations of the version: the answer in this version | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query Objects: only object types of the version: the answer in this version | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Attributes: every attribute as the version defines it: all those of a symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Links: Link (2.0, 2.1), an attribute for each type (3.0): between the keys of a pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Groups: Object Group (2.0, 2.1), Group Link (3.0): Locate finds the objects of a group | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Unique Identifier: a Name Reference (3.0): Get of an object by its Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Changing keys and algorithms: what the server does by itself
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Re-key: the Name moves to the new key: an Active AES key with a Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Re-key: the old key still decrypts: what it encrypted before | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Re-key: a new Cryptographic Length: AES-128 to AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Locate by Name and State: the key in use after Re-key: Name and State Active | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate by Rotate Name and Rotate Latest: after Re-key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Batch: Decrypt with Ephemeral, then Encrypt of its output: from one AES key to another | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Replacement links written by the client: Replacement Object and Replaced Object | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Rotate Automatic: a short interval rotates the key: Rotate Interval of 3 seconds, 4 seconds later | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Quantum Safe: AES-128 for 13 years is refused (QS-M-2): Protection Level High, Protection Period 409968000 seconds, Quantum Safe true | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Opaque Object: Last Change Date follows a change: a Name added | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Protect Stop Date: past it, Encrypt is refused: 5 seconds after Create, 7 seconds later | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Set Constraints: a Create outside them is refused: symmetric keys of 256 bits only | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Application Specific Information: two instances in one Create: two namespaces | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Application Specific Information: 1024 characters of Application Data: a JSON text of 1024 characters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Application Specific Information: in the common attributes of Create Key Pair: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Application Specific Information: kept by Register: an AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Application Specific Information: Re-key gives it to the new key: an Active AES key with one | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+## Suite `agility`
+
+### Crypto-agility: what recipes make and rules refuse
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Policy: a key by recipe: AES-256, named by the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a key pair by recipe: RSA-2048, each key with its Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: whether the server can make its keys: what the check says, and what the server does | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: what a rule refuses is not sent: an AES-128 key, where the policy asks for 256 bits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a field a rule fills in: Contact Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Policy: warn mode sends and reports: a field it would fill in | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: the mark of the policies in a key: Application Specific Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Crypto-agility: rotating keys
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Policy: a key rotated by its name: AES-256, with what the old key encrypted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a key pair rotated by its name: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Policy: a key that is not due is not rotated: just made, with rotate_every 90 days | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a key rotated over the asynchronous pool: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Crypto-agility: moving to another algorithm
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Policy: a key migrated to what the recipe says now: AES-128 to AES-256, with what the old key encrypted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: data encrypted again inside the server: in one batch, without giving the plaintext | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Policy: data encrypted again through the program: the plaintext comes and goes back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: two signatures of a document: RSA-2048 and RSA-3072, PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: two signatures, one of them post-quantum: RSA-2048 (PSS with SHA-256) and ML-DSA-65 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+
+### Crypto-agility: the inventory
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Policy: the inventory: a key made under the policy, and one the policy would refuse today; whether each resists a quantum computer; the inventory as CSV and as a CBOM | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Inventory: without policies, with the certificates: a key and a certificate, in one CBOM | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Crypto-agility: certificates
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Certificates: the one that ends soon: of 30 days, asked for those that end within 60 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Certificates: one issued again: a certificate the server issued | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Certificates: one of the authority of --issuer: of a PKCS#10 request made here | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Crypto-agility: where policies are kept
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Policy: a new version while the program runs: from a folder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Store: a policy kept in the KMS, and its new version: an Opaque Object, found by its Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Store: signed policies only: a folder; one changed without the key, and an older one, are refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Store: the policies of --policy are signed: with a key of --policy-signers | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Crypto-agility: the central server
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Central: a policy and its new version reach the program: a central server on this machine, which pushes the version | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Central: what the KMS of a program can make: asked by a central server on this machine | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+## Suite `data`
+
+### Data: envelope encryption
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Envelope: seal and open: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: a changed byte or another context is refused: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: rewrap to another key: two Active AES-256 keys | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: rewrap of files, resumable: three files sealed with one Active AES-256 key, moved to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: the two suites: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: a data key used again: 5 messages with one data key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: streams read in pieces: the 11 sizes of the common test | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: a writer that takes a part each time: 100000 bytes, 1000 at most each time | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: a writer that fails: after 1000 bytes of 100000 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: a reader that fails: after 1000 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: a large file: of --file-size bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: the same file twice in a rewrap: with a file that is no sealed data, twice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: data keys forgotten in the middle of a stream: a writer that forgets them each time | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Data: encrypted columns
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Columns: a value opens in its column and in no other: a text in users.iban | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Columns: values moved to another KMS key: a value of the old key, and one of the new | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Data: the blind index
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Blind index: a new key, opened twice: the bytes 61 00 ff, and 61 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Blind index: its key moved to another KMS key: the fingerprints do not change | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Data: secrets of a configuration
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Secrets: one by its Name: a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Secrets: one by its identifier: a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Secrets: a revoked one is refused: a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+## Suite `signing`
+
+### Signing: tokens
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| JWS: RS256: a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| JWS: PS256: a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| JWS: ES256: a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| JWS: EdDSA (Ed25519): a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| JWK Set: the old key and the new one after a change: two pairs of P-256, ES256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### Signing: a key of the KMS as a private key of the platform
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Platform key: RSA, PKCS#1 v1.5 and PSS: a message, with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Platform key: RSA, PKCS#1 v1.5 and PSS: a digest made here, of SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Platform key: EC P-256: a message, with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Platform key: EC P-256: a digest made here, of SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Platform key: Ed25519: a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Platform key: decrypts RSA-OAEP: SHA-256, of what OpenSSL encrypted here with the public key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Platform key: a certificate request: PKCS#10 of a P-256 key, with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Platform key: a TLS server: TLS 1.3 on this machine, with a P-256 key | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ | C5.31 2026-12-28 |
+
+## Suite `transfer`
+
+### Transfer: a key for a cloud
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Cloud: an AES key for AWS: AES-256, RSA-OAEP with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cloud: a private key for AWS: RSA-2048, RSA AES key wrap with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cloud: a private key for AWS: EC P-256, RSA AES key wrap with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cloud: a private key for Azure: RSA-2048, RSA AES key wrap with SHA-1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cloud: a private key for Azure: EC P-256, RSA AES key wrap with SHA-1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cloud: an AES key for Google: AES-256, RSA-OAEP with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cloud: a private key for Google: RSA-2048, RSA AES key wrap with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cloud: a private key for Google: EC P-256, RSA AES key wrap with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### Transfer: keys to another server
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Transfer: a key, within the server: AES-256, in clear, with Register | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Transfer: a rehearsal writes nothing: AES-256, within the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Transfer: a key, a pair and a secret to another server: AES-256, a pair of P-256 and a password, in clear, and used in both | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Transfer: a second run makes nothing again: AES-256, in clear, with the same journal | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Transfer: a key that goes wrapped: AES-256, with an AES-256 key that both servers have | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+## Suite `client`
+
+### Client: the pool
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Pool: shared by threads: --concurrency threads over 2 connections, 3 keys each | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Pool: closed with a client lent: a pool of 2 connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Client: the asynchronous pool
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Asynchronous pool: many calls at once: --concurrency calls over 2 connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Asynchronous pool: one client kept for several calls: a key made, read and destroyed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Client: cancelling
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Cancel: the pool goes on after it: 3 of 6 requests over 1 connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Client: batches
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Batch: each request has its answer: two keys of other lengths and, between them, an object that is not there | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Client: a connection that is lost
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Retry: a connection that was closed is opened again: closed by the other end between two requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Retry: a Get whose answer was lost is sent again: closed once the server has answered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Retry: a Create that may have arrived is not sent again: closed when it is sent, before the server has it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### Client: hooks, events and the log
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Hook: refuses a request: every Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Hook: fills a field: a Name in every Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Telemetry: an event for each call: 4 calls, one of them refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Log: no secret in it: a password registered and read, with everything logged | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Client: errors
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Error: what the server refuses: an object that is not there | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Error: what was closed: a client, a pool, an asynchronous pool and an envelope, closed twice | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Client: calls written by the program
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Call: what is shown is what is sent: a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Call: a message already encoded: written by the program in TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Call: the answer as the server wrote it: the payload of a Get Attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Call: an object retired: an Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Client: requests of the server
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Listener: a Notify or a Put of the server: at --listen, 30 seconds after a key changes | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+### Client: the profile of the server
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Profile: the one that fits: by what the server says it is | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Profile: a key with it: a key made, read and destroyed | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+
+## Suite `vendor`
+
+### What Cosmian KMS adds to KMIP
+
+| Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| Certify: the subject in its Certificate Attributes: a public key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Vendor Attribute: requested_validity_days: 7 days | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Vendor Attribute: x509-extension: Basic Constraints | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Import: a PKCS#12 with its password in the link: an EC P-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Vendor Attribute: tag: set, read and located by | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Vendor Attribute: tag: deleted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Opaque Data Type: Vendor: 100 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Recommended Curve: Curve Ed25519 and Curve Ed448: Ed25519 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Recommended Curve: Curve Ed25519 and Curve Ed448: Ed448 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES-GCM-SIV: AES-256, Cosmian's Block Cipher Mode 0x80000002 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES-GMAC, the IV before the tag: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-OAEP with AES-128-GCM (hybrid): an RSA key, Cryptographic Algorithm AES | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ECIES (NIST curves): P-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECIES (NIST curves): P-384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECIES (NIST curves): P-521 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECIES (NIST curves): Get wrapped with a P-256 public key; Import it back with the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Salsa sealed box (X25519): an X25519 pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Salsa sealed box (X25519): Get wrapped with a X25519 public key; Import it back with the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP): Get wrapped (Padding Method None, SHA-256); unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+
+### The cases in files
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| Those of the product: AES-GCM-SIV-1 | ✅ | C5.31 2026-12-28 |
+| Those of --vendor-cases: DESTROYED-1 | ❌ |  |
+
+## Suite `oasis`
+
+### OASIS: the cases of each profile
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| BL-M: Baseline: BL-M-1 | — | not published |
+| BL-M: Baseline: BL-M-2 | — | not published |
+| BL-M: Baseline: BL-M-3 | — | not published |
+| BL-M: Baseline: BL-M-4 | — | not published |
+| BL-M: Baseline: BL-M-5 | — | not published |
+| BL-M: Baseline: BL-M-6 | — | not published |
+| BL-M: Baseline: BL-M-7 | — | not published |
+| BL-M: Baseline: BL-M-8 | — | not published |
+| BL-M: Baseline: BL-M-9 | — | not published |
+| BL-M: Baseline: BL-M-10 | — | not published |
+| BL-M: Baseline: BL-M-11 | — | not published |
+| BL-M: Baseline: BL-M-12 | — | not published |
+| BL-M: Baseline: BL-M-13 | — | not published |
+| BL-M: Baseline: BL-M-14 | — | not published |
+| BL-M: Baseline: BL-M-15 | — | not published |
+| BL-M: Baseline: BL-M-16 | — | not published |
+| BL-M: Baseline: BL-M-17 | — | not published |
+| BL-M: Baseline: BL-M-18 | — | not published |
+| BL-M: Baseline: BL-M-19 | — | not published |
+| BL-M: Baseline: BL-M-20 | — | not published |
+| BL-M: Baseline: BL-M-21 | — | not published |
+| MSGENC-HTTPS-M: HTTPS: MSGENC-HTTPS-M-1 | — | not published |
+| MSGENC-XML-M: XML: MSGENC-XML-M-1 | — | not published |
+| MSGENC-JSON-M: JSON: MSGENC-JSON-M-1 | — | not published |
+| SKLC-M: Symmetric Key Lifecycle: SKLC-M-1 | — | not published |
+| SKLC-M: Symmetric Key Lifecycle: SKLC-M-2 | — | not published |
+| SKLC-M: Symmetric Key Lifecycle: SKLC-M-3 | — | not published |
+| SKLC-O: Symmetric Key Lifecycle, the optional cases: SKLC-O-1 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-1 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-2 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-3 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-4 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-5 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-6 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-7 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-8 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-9 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-10 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-11 | — | not published |
+| SKFF-M: Symmetric Key Foundry: SKFF-M-12 | — | not published |
+| AKLC-M: Asymmetric Key Lifecycle: AKLC-M-1 | — | not published |
+| AKLC-M: Asymmetric Key Lifecycle: AKLC-M-2 | — | not published |
+| AKLC-M: Asymmetric Key Lifecycle: AKLC-M-3 | — | not published |
+| AKLC-O: Asymmetric Key Lifecycle, the optional cases: AKLC-O-1 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-CHACHA20-1 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-CHACHA20-2 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-CHACHA20-3 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-CHACHA20-4 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-CHACHA20POLY1305-1 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-GCM-1 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-GCM-2 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-GCM-3 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-1 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-2 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-3 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-4 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-5 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-6 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-7 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-8 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-9 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-10 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-11 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-12 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-13 | — | not published |
+| CS-BC-M: Basic Cryptographic: CS-BC-M-14 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-1 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-2 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-3 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-4 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-5 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-6 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-7 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-8 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-9 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-OAEP-10 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-1 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-2 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-3 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-4 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-5 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-6 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-7 | — | not published |
+| CS-AC-M: Advanced Cryptographic: CS-AC-M-8 | — | not published |
+| CS-RNG-M: RNG Cryptographic: CS-RNG-M-1 | — | not published |
+| CS-RNG-O: RNG Cryptographic, the optional cases: CS-RNG-O-1 | — | not published |
+| CS-RNG-O: RNG Cryptographic, the optional cases: CS-RNG-O-2 | — | not published |
+| CS-RNG-O: RNG Cryptographic, the optional cases: CS-RNG-O-3 | — | not published |
+| CS-RNG-O: RNG Cryptographic, the optional cases: CS-RNG-O-4 | — | not published |
+| OMOS-M: Opaque Managed Object Store: OMOS-M-1 | — | not published |
+| OMOS-O: Opaque Managed Object Store, the optional cases: OMOS-O-1 | — | not published |
+| SASED-M: Storage Array with Self-Encrypting Drives: SASED-M-1 | — | not published |
+| SASED-M: Storage Array with Self-Encrypting Drives: SASED-M-2 | — | not published |
+| SASED-M: Storage Array with Self-Encrypting Drives: SASED-M-3 | — | not published |
+| TL-M: Tape Library: TL-M-1 | — | not published |
+| TL-M: Tape Library: TL-M-2 | — | not published |
+| TL-M: Tape Library: TL-M-3 | — | not published |
+| AX-M: AES XTS: AX-M-1 | — | not published |
+| AX-M: AES XTS: AX-M-2 | — | not published |
+| QS-M: Quantum Safe: QS-M-1 | — | not published |
+| QS-M: Quantum Safe: QS-M-2 | — | not published |
+| PKCS11-M: PKCS#11: PKCS11-M-1 | — | not published |
+
+### OASIS: the KMIP Test Cases
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| TC-ADJUSTATTR: TC-ADJUSTATTR-1 | — | not published |
+| TC-ADJUSTATTR: TC-ADJUSTATTR-2 | — | not published |
+| TC-ADJUSTATTR: TC-ADJUSTATTR-3 | — | not published |
+| TC-ADJUSTATTR: TC-ADJUSTATTR-4 | — | not published |
+| TC-ADJUSTATTR: TC-ADJUSTATTR-5 | — | not published |
+| TC-AESXTS: TC-AESXTS-1 | — | not published |
+| TC-ASYNC: TC-ASYNC-1 | — | not published |
+| TC-ASYNC: TC-ASYNC-2 | — | not published |
+| TC-ASYNC: TC-ASYNC-3 | — | not published |
+| TC-ASYNC: TC-ASYNC-4 | — | not published |
+| TC-ASYNC: TC-ASYNC-5 | — | not published |
+| TC-ASYNC: TC-ASYNC-6 | — | not published |
+| TC-ASYNC: TC-ASYNC-7 | — | not published |
+| TC-ASYNC: TC-ASYNC-8 | — | not published |
+| TC-ASYNC: TC-ASYNC-9 | — | not published |
+| TC-ASYNC: TC-ASYNC-10 | — | not published |
+| TC-CERTATTR: TC-CERTATTR-1 | — | not published |
+| TC-CREATE: TC-CREATE-SD-1 | — | not published |
+| TC-CREG: TC-CREG-1 | — | not published |
+| TC-CREG: TC-CREG-2 | — | not published |
+| TC-CREG: TC-CREG-3 | — | not published |
+| TC-CS: TC-CS-CORVAL-1 | — | not published |
+| TC-DERIVEKEY: TC-DERIVEKEY-1 | — | not published |
+| TC-DERIVEKEY: TC-DERIVEKEY-2 | — | not published |
+| TC-DERIVEKEY: TC-DERIVEKEY-3 | — | not published |
+| TC-DERIVEKEY: TC-DERIVEKEY-4 | — | not published |
+| TC-DERIVEKEY: TC-DERIVEKEY-5 | — | not published |
+| TC-DERIVEKEY: TC-DERIVEKEY-6 | — | not published |
+| TC-DIGESTS: TC-DIGESTS-1 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-1 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-2 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-3 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-4 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-5 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-6 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-7 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-8 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-9 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-10 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-11 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-12 | — | not published |
+| TC-DLOGIN: TC-DLOGIN-13 | — | not published |
+| TC-ECC: TC-ECC-1 | — | not published |
+| TC-ECC: TC-ECC-2 | — | not published |
+| TC-ECC: TC-ECC-3 | — | not published |
+| TC-ECDSA: TC-ECDSA-SIGN-DIGESTEDDATA-1 | — | not published |
+| TC-ECDSA: TC-ECDSA-SIGN-1 | — | not published |
+| TC-EXTRACTABLE: TC-EXTRACTABLE-1 | — | not published |
+| TC-I18N: TC-I18N-1 | — | not published |
+| TC-I18N: TC-I18N-2 | — | not published |
+| TC-I18N: TC-I18N-3 | — | not published |
+| TC-IMPEXP: TC-IMPEXP-1 | — | not published |
+| TC-IMPEXP: TC-IMPEXP-2 | — | not published |
+| TC-IMPEXP: TC-IMPEXP-3 | — | not published |
+| TC-IMPEXP: TC-IMPEXP-4 | — | not published |
+| TC-IMPEXP: TC-IMPEXP-5 | — | not published |
+| TC-LOGIN: TC-LOGIN-1 | — | not published |
+| TC-LOGIN: TC-LOGIN-2 | — | not published |
+| TC-LOGIN: TC-LOGIN-3 | — | not published |
+| TC-MD: TC-MD-1 | — | not published |
+| TC-MD: TC-MD-2 | — | not published |
+| TC-MD: TC-MD-3 | — | not published |
+| TC-MD: TC-MD-4 | — | not published |
+| TC-MD: TC-MD-5 | — | not published |
+| TC-MD: TC-MD-6 | — | not published |
+| TC-MD: TC-MD-21 | — | not published |
+| TC-MD: TC-MD-22 | — | not published |
+| TC-MD: TC-MD-23 | — | not published |
+| TC-MD: TC-MD-24 | — | not published |
+| TC-MDO: TC-MDO-1 | — | not published |
+| TC-MDO: TC-MDO-2 | — | not published |
+| TC-MDO: TC-MDO-3 | — | not published |
+| TC-OFFSET: TC-OFFSET-1 | — | not published |
+| TC-OFFSET: TC-OFFSET-2 | — | not published |
+| TC-OTP: TC-OTP-1-SETUP | — | not published |
+| TC-OTP: TC-OTP-1 | — | not published |
+| TC-OTP: TC-OTP-1-CLEANUP | — | not published |
+| TC-OTP: TC-OTP-2-SETUP | — | not published |
+| TC-OTP: TC-OTP-2 | — | not published |
+| TC-OTP: TC-OTP-3 | — | not published |
+| TC-OTP: TC-OTP-4 | — | not published |
+| TC-OTP: TC-OTP-5 | — | not published |
+| TC-OTP: TC-OTP-2-CLEANUP | — | not published |
+| TC-PGP: TC-PGP-1 | — | not published |
+| TC-PING: TC-PING-1 | — | not published |
+| TC-PKCS12: TC-PKCS12-1 | — | not published |
+| TC-PKCS12: TC-PKCS12-2 | — | not published |
+| TC-PKCS12: TC-PKCS12-3 | — | not published |
+| TC-Q: TC-Q-CAP-1 | — | not published |
+| TC-Q: TC-Q-CAP-2 | — | not published |
+| TC-Q: TC-Q-CRED-1 | — | not published |
+| TC-Q: TC-Q-CREG-1 | — | not published |
+| TC-Q: TC-Q-PROF-1 | — | not published |
+| TC-Q: TC-Q-PROF-2 | — | not published |
+| TC-Q: TC-Q-PROF-3 | — | not published |
+| TC-Q: TC-Q-RNGS-1 | — | not published |
+| TC-Q: TC-Q-RNGS-2 | — | not published |
+| TC-Q: TC-Q-RNGS-3 | — | not published |
+| TC-Q: TC-Q-RNGS-4 | — | not published |
+| TC-Q: TC-Q-RNGS-5 | — | not published |
+| TC-Q: TC-Q-RNGS-6 | — | not published |
+| TC-Q: TC-Q-S2C-PROF-1 | — | not published |
+| TC-Q: TC-Q-S2C-PROF-2 | — | not published |
+| TC-Q: TC-Q-S2C-1 | — | not published |
+| TC-Q: TC-Q-S2C-2 | — | not published |
+| TC-Q: TC-Q-VAL-1 | — | not published |
+| TC-Q: TC-Q-VAL-2 | — | not published |
+| TC-REENCRYPT: TC-REENCRYPT-1 | — | not published |
+| TC-REENCRYPT: TC-REENCRYPT-2 | — | not published |
+| TC-REENCRYPT: TC-REENCRYPT-3 | — | not published |
+| TC-REENCRYPT: TC-REENCRYPT-4 | — | not published |
+| TC-REENCRYPT: TC-REENCRYPT-5 | — | not published |
+| TC-REENCRYPT: TC-REENCRYPT-6 | — | not published |
+| TC-REKEY: TC-REKEY-1 | — | not published |
+| TC-REKEY: TC-REKEY-2 | — | not published |
+| TC-REKEY: TC-REKEY-3 | — | not published |
+| TC-REKEY: TC-REKEY-4 | — | not published |
+| TC-REKEY: TC-REKEY-5 | — | not published |
+| TC-REKEY: TC-REKEY-6 | — | not published |
+| TC-REKEY: TC-REKEY-7 | — | not published |
+| TC-REKEY: TC-REKEY-8 | — | not published |
+| TC-REKEY: TC-REKEY-9 | — | not published |
+| TC-REKEY: TC-REKEY-10 | — | not published |
+| TC-REKEY: TC-REKEY-11 | — | not published |
+| TC-REKEY: TC-REKEY-12 | — | not published |
+| TC-RNG: TC-RNG-ATTR-1 | — | not published |
+| TC-RNG: TC-RNG-ATTR-2 | — | not published |
+| TC-RSA: TC-RSA-SIGN-DIGESTEDDATA-1 | — | not published |
+| TC-SENSITIVE: TC-SENSITIVE-1 | — | not published |
+| TC-SETATTR: TC-SETATTR-1 | — | not published |
+| TC-SETATTR: TC-SETATTR-2 | — | not published |
+| TC-SETATTR: TC-SETATTR-3 | — | not published |
+| TC-SETATTR: TC-SETATTR-4 | — | not published |
+| TC-SJ: TC-SJ-1 | — | not published |
+| TC-SJ: TC-SJ-2 | — | not published |
+| TC-SJ: TC-SJ-3 | — | not published |
+| TC-SJ: TC-SJ-4 | — | not published |
+| TC-SJ: TC-SJ-5 | — | not published |
+| TC-SJ: TC-SJ-6 | — | not published |
+| TC-STREAM: TC-STREAM-ENC-1 | — | not published |
+| TC-STREAM: TC-STREAM-ENC-2 | — | not published |
+| TC-STREAM: TC-STREAM-ENCDEC-1 | — | not published |
+| TC-STREAM: TC-STREAM-HASH-1 | — | not published |
+| TC-STREAM: TC-STREAM-HASH-2 | — | not published |
+| TC-STREAM: TC-STREAM-HASH-3 | — | not published |
+| TC-STREAM: TC-STREAM-MAC-1 | — | not published |
+| TC-STREAM: TC-STREAM-SIGN-1 | — | not published |
+| TC-STREAM: TC-STREAM-SIGNVFY-1 | — | not published |
+| TC-WRAP: TC-WRAP-1 | — | not published |
+| TC-WRAP: TC-WRAP-2 | — | not published |
+| TC-WRAP: TC-WRAP-3 | — | not published |
+
+## Suite `security`
+
+### Security: who is let in
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| TLS 1.0 is refused: nothing newer offered | — | not published |
+| TLS 1.1 is refused: nothing newer offered | — | not published |
+| A client without a certificate is refused: nor a credential | — | not published |
+| A certificate of another authority is refused: one made here | — | not published |
+| A certificate that has ended is refused: that of --ended-cert | — | not published |
+
+### Security: a second client and a key of the first
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| Locate: a key of the first client | — | not published |
+| Get: a key of the first client | — | not published |
+| Get Attributes: a key of the first client | — | not published |
+| Encrypt: a key of the first client | — | not published |
+| Add Attribute: a key of the first client | — | not published |
+| Revoke: a key of the first client | — | not published |
+| Destroy: a key of the first client | — | not published |
+
+### Security: messages that are wrong
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| Cut: its first four bytes: sent once, with a connection of another client open | — | not published |
+| Cut: half of it: sent once, with a connection of another client open | — | not published |
+| Too long: it says that it has 2 GB: sent once, with a connection of another client open | — | not published |
+| Too long: a text of 8 MB: sent once, with a connection of another client open | — | not published |
+| Too deep: 10,000 structures: sent once, with a connection of another client open | — | not published |
+| Wrong length: an item longer than its structure: sent once, with a connection of another client open | — | not published |
+| Wrong length: an Integer of 8 bytes: sent once, with a connection of another client open | — | not published |
+| Wrong length: a negative one: sent once, with a connection of another client open | — | not published |
+
+## Suite `load`
+
+### Load: each operation, over one connection
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| Query: Server Information | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get: an AES-256 key | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get Attributes: its State | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate: by its name | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Encrypt: 1 KB, AES-GCM | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Create and Destroy: an AES-256 key, both | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### Load: more connections at once
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| Get: 1 connection | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get: 4 connections at once | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get: 16 connections at once | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+## Suite `tools`
+
+### The command line, kmipkit
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| info: the server and its operations | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| key create, list, revoke and destroy: an AES-256 key | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| encrypt and decrypt: a file, with envelope encryption | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| run, with a secret of the server: a Secret Data, in a variable of the program | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### The probe, kmipkit-probe
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| Read only: one version and one transport, and then a key with the profile it wrote | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| A whole run: one version and one transport, and then a key with the profile it wrote | ✅ | C5.31 2026-12-28 |
+
+### The PKCS#11 module
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| Signing: ECDSA with P-256 and SHA-256 | ✅ | C5.31 2026-12-28 |
+| Encrypting: AES-256-GCM | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+
+### The Terraform provider
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| apply, plan and destroy: an AES-256 key | ❌ |  |
+
+### The operator of Kubernetes
+
+| Check | Rust | Last passed |
+|---|:-:|---|
+| A KmipObject, made and destroyed: an AES-256 key | ❌ |  |
+
+<!-- End of the table of the verifications. -->

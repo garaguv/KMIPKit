@@ -19,8 +19,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
-  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - Breaking: the library inside the package comes before one installed on the system, which is the
   last looked for. A program that uses the installed one names it, with `KMIPKIT_AGILITY_LIBRARY`
   ([docs/csharp/install.md](../../docs/csharp/install.md#finding-the-native-library)).
@@ -67,9 +65,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The working directory is not searched for the library, nor `PATH` on Windows.
 - What a listener of the program throws is written to the trace on one line, with its control
   characters escaped.
@@ -121,6 +116,20 @@ A change to the package adds a line under **Unreleased** in the same commit.
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it
+  was refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library, which the
+  package carries: one of your own has to be `kmipkit_agility_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -352,7 +361,8 @@ package carries.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.3.0

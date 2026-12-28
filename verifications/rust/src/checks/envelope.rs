@@ -33,6 +33,23 @@ const PLAINTEXT: &[u8] = b"kmipkit envelope";
 const CONTEXT: &[u8] = b"table=users;column=iban";
 
 pub fn run(s: &mut Session) {
+    // [data-envelope/seal-and-open]
+    // What is sealed with a new data key, which a key of the KMS encrypts, is opened again.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: seal and open",
@@ -48,6 +65,25 @@ pub fn run(s: &mut Session) {
             })
         },
     );
+    // [data-envelope/a-changed-byte-or-another-context]
+    // Sealed data are refused if one byte changes, or if they are opened for something else than
+    // they were sealed for.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Decrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: a changed byte or another context is refused",
@@ -64,6 +100,24 @@ pub fn run(s: &mut Session) {
             refused(s, "Open of a changed byte", changed)
         },
     );
+    // [data-envelope/rewrap-to-another-key]
+    // The data key goes to another key of the KMS, and the data are opened with it without being
+    // encrypted again.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: rewrap to another key",
@@ -83,6 +137,25 @@ pub fn run(s: &mut Session) {
             })
         },
     );
+    // [data-envelope/rewrap-of-files-resumable]
+    // Files that are moved to another key of the KMS, and a run that was stopped goes on where it
+    // was.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Decrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: rewrap of files, resumable",
@@ -94,6 +167,23 @@ pub fn run(s: &mut Session) {
             rewrap_files(s, &folder)
         },
     );
+    // [data-envelope/the-two-suites]
+    // Both formats of sealed data are opened, and each has the size that is documented.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: the two suites",
@@ -128,6 +218,23 @@ pub fn run(s: &mut Session) {
 
 /// A data key for more than one message.
 fn data_keys(s: &mut Session) {
+    // [data-envelope/a-data-key-used-again]
+    // Five messages with one data key ask the KMS to encrypt once, and the five are opened.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: a data key used again",
@@ -177,6 +284,24 @@ fn encrypts(s: &mut Session, body: impl FnOnce(&mut Session) -> Checked) -> Chec
 /// envelope_streams_in_pieces, _written_in_parts, _writer_that_fails,
 /// _reader_that_fails and _cleared_from_a_stream.
 fn streams(s: &mut Session) {
+    // [data-envelope/streams-read-in-pieces]
+    // A stream of any size, read in pieces of any length, is opened as it was, and is refused in
+    // another context.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000000010"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: streams read in pieces",
@@ -217,6 +342,23 @@ fn streams(s: &mut Session) {
             Ok(())
         },
     );
+    // [data-envelope/a-writer-that-takes-a-part-each-time]
+    // A destination that takes a part of what it is given each time has it all at the end.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: a writer that takes a part each time",
@@ -238,6 +380,23 @@ fn streams(s: &mut Session) {
             })
         },
     );
+    // [data-envelope/a-writer-that-fails]
+    // When the destination fails, the program has its error, and not one of the library.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: a writer that fails",
@@ -251,6 +410,23 @@ fn streams(s: &mut Session) {
             says(s, sealed, "the disk is full")
         },
     );
+    // [data-envelope/a-reader-that-fails]
+    // When the source fails, the program has its error, and not one of the library.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: a reader that fails",
@@ -264,6 +440,23 @@ fn streams(s: &mut Session) {
             says(s, sealed, "the line was cut")
         },
     );
+    // [data-envelope/data-keys-forgotten-in-the-middle]
+    // A stream that began goes on though the program tells the envelope to forget its data keys.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: data keys forgotten in the middle of a stream",
@@ -288,6 +481,24 @@ fn streams(s: &mut Session) {
 
 /// The common cases envelope_of_a_large_file and envelope_same_file_twice.
 fn files(s: &mut Session) {
+    // [data-envelope/a-large-file]
+    // A file of --file-size bytes is sealed and opened in pieces, the same. In another context it
+    // is refused, and nothing is left of it.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: a large file",
@@ -317,6 +528,25 @@ fn files(s: &mut Session) {
             })
         },
     );
+    // [data-envelope/the-same-file-twice-in-a-rewrap]
+    // A file that is named twice is moved once, and one that is no sealed data is told as a failure
+    // each time.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Decrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         AREA,
         "Envelope: the same file twice in a rewrap",

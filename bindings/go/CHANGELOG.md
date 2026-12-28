@@ -37,8 +37,6 @@ its shared library: the notes of each release say which release of
 
 ### Changed
 
-- `kmipkit-library` fetches the C library 1.5.1, whose archives for macOS and Windows have
-  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - Breaking: a message with more than 262,144 items is refused, unless `MaxMessageSize`
   was raised (one more for each 64 bytes) or the program sets the new limit. An item
   takes 8 bytes of a message and up to some 180 of memory once it is read.
@@ -90,9 +88,6 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
-- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - A `SealedInfo` is printed as one line (`String`), with the key that the data names quoted.
 - `Envelope.ClearDataKeys` does not wait behind a setting or a close that waits for the calls
   running: a stream that stopped does not hold it.
@@ -145,6 +140,20 @@ its shared library: the notes of each release say which release of
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- `kmipkit-library` fetches the C library 1.5.1, whose archives for macOS and Windows have
+  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library: it needs
+  `kmipkit_c` 1.5.1. The ABI is the same, so an older one loads too, without the fix.
 
 ## [1.5.0] - 2026-12-27
 
@@ -1251,7 +1260,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   Cosmian's subject structure when it names Cosmian KMS. `common.Retire`
   and `key_lifecycle` use `client.Retire`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.3.0

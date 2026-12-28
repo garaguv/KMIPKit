@@ -48,10 +48,6 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
-- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
-  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
-- A list of key exchange groups with one that the OpenSSL in use does not have is
-  refused with the name of that group, and not with the whole list.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
   was raised (one more for each 64 bytes) or the program sets the new limit. An item
   takes 8 bytes of a message and up to some 180 of memory once it is read.
@@ -103,11 +99,6 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
-- The archives for macOS and Windows have the licence of the OpenSSL inside,
-  `LICENSE-OpenSSL.txt`. Those of the versions before, from 0.1.0 on, did not.
-- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
   transfer (`kmipkit-transfer:`): it is told under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
@@ -152,6 +143,23 @@ says so, and the heading of the release gives the new number.
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 0.1.0 on, did not.
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
 
 ## [1.5.0] - 2026-12-27
 
@@ -1297,7 +1305,8 @@ server, Cosmian KMS 5.30.0.
   rpath, so the program is linked with `-Wl,-rpath,<archive>/lib`
   (docs/c/building.md).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0

@@ -359,9 +359,11 @@ opened by the program, so that firewalls and NAT are no obstacle.
   and no older version than the one in force.
 - **Mutual TLS**: the server accepts only programs whose certificate is
   signed by an authority of `--ca`, and the programs only a server their
-  client trusts. Every connection makes a whole handshake: the server gives
-  no TLS ticket and keeps no session, so the certificate, its dates and its
-  authority are looked at each time. In Rust, a listener that accepts anyone
+  client trusts. From 1.5.1 on, every connection makes a whole handshake: the
+  server gives no TLS ticket and keeps no session, so the certificate, its
+  dates and its authority are looked at each time. In the other languages this
+  is in the native library, which has to be `kmipkit_agility_c` 1.5.1 or newer.
+  In Rust, a listener that accepts anyone
   (`insecure_accept_anyone`) keeps the server from starting.
 - **A program sees only the policies its line gives it**: it cannot list
   or read the others. Who a program is, is the Common Name of its

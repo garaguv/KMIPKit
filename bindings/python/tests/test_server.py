@@ -1366,7 +1366,7 @@ def test_common_listener_behind_a_balancer(
 
 @pytest.mark.parametrize("session", ["ticket-1.3", "ticket-1.2", "id-1.2"])
 def test_common_listener_whose_client_comes_back(servers: Servers, session: str) -> None:
-    """It comes back with the TLS session of its first connection."""
+    """It has a TLS session of another server to offer."""
     said: list[str] = []
     certificates: list[bytes | None] = []
     with Listener(listening(servers, https=True)) as listener:

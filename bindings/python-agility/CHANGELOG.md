@@ -19,8 +19,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- The OpenSSL inside the wheels is 4.0.4. It was 3.6.3, whose line has
-  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
   capabilities) `KMIPKIT_AGILITY_LIBRARY` is not read: who started it wrote its environment. It
   calls `kmipkit_agility.load_library(path)`.
@@ -64,9 +62,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The working directory is not searched for the library on macOS either
   ([docs/python/install.md](../../docs/python/install.md#how-the-library-is-found)).
 - The copy of the credentials that a connection of a store makes, that of the *Cryptographic
@@ -120,6 +115,20 @@ A change to the package adds a line under **Unreleased** in the same commit.
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the wheels is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it
+  was refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library, which a
+  wheel carries: one of your own has to be `kmipkit_agility_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -377,7 +386,8 @@ library.
   `Policy.check`, `Store.check_with` and `CentralServer.check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.3.0

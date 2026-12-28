@@ -1173,7 +1173,7 @@ fn what_comes_before_the_tls_can_be_read() {
     assert_eq!(connection.receive().unwrap(), Some(sent));
 }
 
-/// A client that comes back with the TLS session of its first connection is
+/// A client that comes back, with a TLS session of another server to offer, is
 /// let in, by a whole handshake: its certificate is looked at each time.
 #[test]
 fn common_listener_whose_client_comes_back() {

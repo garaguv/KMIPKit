@@ -12,8 +12,8 @@ C++20 client library for **KMIP 2.0, 2.1, and 3.0** over the KMIPKit C ABI (`kmi
 
 ## Installing
 
-The release [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0)
-has the sources, `kmipkit-cpp-1.5.0.tar.gz`, and
+The release [`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1)
+has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and
 the library `kmipkit_c` for your platform. Build the first against the second
 with CMake
 ([how](../../docs/cpp/install.md#from-a-release-archive)); from 1.1.0 on,

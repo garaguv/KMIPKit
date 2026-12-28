@@ -23,8 +23,6 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
-  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - Breaking: an array of trusted keys that is not null and has no key, in `kmip_agility_store_options`,
   in `kmip_agility_central_options` or in `kmip_agility_validate`, is
   `KMIP_STATUS_INVALID_ARGUMENT`. Give null to ask for no signature.
@@ -63,11 +61,6 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- The archives for macOS and Windows have the licence of the OpenSSL inside,
-  `LICENSE-OpenSSL.txt`. Those of the versions before, from 1.0.0 on, did not.
-- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that
   public key as the server gives it. If the server does not give the public key, its own
   *Certificate Link* says which certificate it is.
@@ -114,6 +107,21 @@ A change to the library adds a line under **Unreleased** in the same commit.
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 1.0.0 on, did not.
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
 
 ## [1.5.0] - 2026-12-27
 
@@ -370,7 +378,8 @@ program links `kmipkit_c` 1.0.0 (ABI 1), or a newer one of that ABI, too.
   (x86-64), with the header, the shared and the static library and
   `kmipkit_agility.pc`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.2.0

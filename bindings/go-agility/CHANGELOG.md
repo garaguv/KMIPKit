@@ -19,8 +19,6 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- It is tested with the C libraries 1.5.1, whose archives for macOS and Windows have
-  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - Breaking: a list of trusted keys that is empty and not nil is an error of
   `StatusInvalidArgument` in `StoreOptions.SignedBy`, `CentralOptions.SignedBy` and
   `Validate`. To ask for no signature, leave it nil. A list that nothing was appended to is
@@ -62,9 +60,6 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - A `Connection` with `Options` prints them with their secrets as `<redacted>` for every verb
   of `fmt`.
 - The error for an identifier that is neither a text nor a *Reference* writes it quoted, with
@@ -113,6 +108,20 @@ A change to the module adds a line under **Unreleased** in the same commit.
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- It is tested with the C libraries 1.5.1, whose archives for macOS and Windows have
+  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it
+  was refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library: it needs
+  `kmipkit_agility_c` 1.5.1. The ABI is the same, so an older one loads too, without the fix.
 
 ## [1.5.0] - 2026-12-27
 
@@ -371,7 +380,8 @@ of those ABIs.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `*Error`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.2.0

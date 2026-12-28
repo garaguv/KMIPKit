@@ -372,27 +372,104 @@ void what_the_kms_can(Session& s) {
 void checks_policy_places(session* raw) {
     using namespace kmipkit::verify;
     Session s(raw);
+    // [agility-store/a-policy-kept-in-the-kms-and-its-new]
+    // A policy that is kept in the KMS is read from there by its name, and so is the one that takes
+    // its place: each makes the keys it says.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="OpaqueObject"/>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <OpaqueObject>
+    //       <OpaqueDataType type="Enumeration" value="0x80000001"/>
+    //       <OpaqueDataValue type="ByteString" value="(bytes)"/>
+    //     </OpaqueObject>
+    //   </RequestPayload>
     ours(
         s, AREA_STORE, "Store: a policy kept in the KMS, and its new version",
         "an Opaque Object, found by its Name",
         "Register (Opaque Object, Name); Locate and Get; Create (as the recipe says: AES-128); "
         "Destroy; Register (the new version); Locate and Get; Create (AES-256)",
         in_the_kms);
+    // [agility-store/signed-policies-only]
+    // Only policies signed by who may are taken: one that was changed without the key is refused,
+    // and so is one older than the last.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="128"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    //         <ApplicationData type="TextString"
+    //             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+    //       </ApplicationSpecificInformation>
+    //       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+    //     </Attributes>
+    //   </RequestPayload>
     ours(
         s, AREA_STORE, "Store: signed policies only",
         "a folder; one changed without the key, and an older one, are refused",
         "Create (as the signed recipe says: AES-128); Create (as its new version says: AES-256)",
         signed_only);
     static constexpr const char* SIGNERS[] = {"--policy", "--policy-signers", nullptr};
+    // [agility-store/the-policies-of-policy-are-signed]
+    // The policies of --policy are signed with a key of --policy-signers.
+    // No message here: nothing is sent.
     s.check_if(
         AREA_STORE, "Store: the policies of --policy are signed", "with a key of --policy-signers",
         "nothing", SIGNERS, signed_by_the_user);
+    // [agility-central/a-policy-and-its-new-version-reach]
+    // A program that takes its policies from a central server makes its keys as they say, and as
+    // the new version says when the server sends it.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="128"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    //         <ApplicationData type="TextString"
+    //             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+    //       </ApplicationSpecificInformation>
+    //       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+    //     </Attributes>
+    //   </RequestPayload>
     ours(
         s, AREA_CENTRAL, "Central: a policy and its new version reach the program",
         "a central server on this machine, which pushes the version",
         "Create (as the recipe says: AES-128); Create (as the new version says: AES-256); the "
         "central server is not the KMS",
         reaches_the_program);
+    // [agility-central/what-the-kms-of-a-program-can-make]
+    // The central server asks the program what its KMS can make, and has the answer for each
+    // recipe.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Query"/>
+    //   <RequestPayload>
+    //     <QueryFunction type="Enumeration" value="QueryOperations"/>
+    //     <QueryFunction type="Enumeration" value="QueryObjects"/>
+    //     <QueryFunction type="Enumeration" value="QueryServerInformation"/>
+    //   </RequestPayload>
     ours(
         s, AREA_CENTRAL, "Central: what the KMS of a program can make",
         "asked by a central server on this machine",

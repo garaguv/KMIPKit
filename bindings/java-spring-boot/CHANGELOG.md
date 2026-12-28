@@ -13,7 +13,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- It brings `kmipkit` and `kmipkit-agility` 1.5.1, with OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - Breaking: a secret of the KMS that has `#{` in it is given as it is to `@ConfigurationProperties` and to
   the settings of Spring Boot, and is an error in an `@Value` and in `Environment.getProperty`: bind it with
   `@ConfigurationProperties`.
@@ -29,6 +28,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - An identifier that the KMS gave is on one line in the errors of a secret, and cut at 128 characters.
 - `KmipFieldEncryption.index`: a thread that asks for the index of a column for the first time waits for the
   pool and the KMS as long as their settings say, and not for the other threads before it.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- It brings `kmipkit` 1.5.1, with OpenSSL 4.0.4 inside
+  ([what a program may notice](../../docs/upgrading-to-1.5.1.md)) and a listener that
+  lets in a client that comes back with a TLS ticket. It does not bring `kmipkit-agility`: a program
+  that uses it updates it to 1.5.1 too.
 
 ## [1.5.0] - 2026-12-27
 
@@ -136,7 +144,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.3.0

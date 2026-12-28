@@ -100,9 +100,13 @@ for (;;) {
   `peer` (the address of the server) and `peerCertificate` (in DER). The
   handshakes of several servers go on beside each other: one that connects and says
   nothing holds no other.
-- Every connection makes a whole handshake: the listener keeps no TLS session
-  and gives no ticket for one, so the certificate, its dates and its authority
-  are looked at each time.
+- From 1.5.1 on, every connection makes a whole handshake: the listener keeps
+  no TLS session and gives no ticket for one. Unless it accepts anyone
+  (`insecureAcceptAnyone`), the certificate, its dates and its authority are
+  looked at each time. This is in the native library: the one inside the
+  package does it, and one of your own ([which is
+  used](install.md#how-the-library-is-found)) has to be `kmipkit_c` 1.5.1 or
+  newer.
 - `incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an
   `Incoming`: its `peer` is the address of the server, and its
   `handshake()` gives the `AcceptedConnection`: for a program that looks at who

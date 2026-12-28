@@ -289,6 +289,24 @@ const whatItCan = checked((s) =>
 );
 
 export async function run(s: Session): Promise<void> {
+  // [agility-store/a-policy-kept-in-the-kms-and-its-new]
+  // A policy that is kept in the KMS is read from there by its name, and so is the one that takes
+  // its place: each makes the keys it says.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Register"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="OpaqueObject"/>
+  //     <Attributes>
+  //       <Name>
+  //         <NameValue type="TextString" value="$NAME_0"/>
+  //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+  //       </Name>
+  //     </Attributes>
+  //     <OpaqueObject>
+  //       <OpaqueDataType type="Enumeration" value="0x80000001"/>
+  //       <OpaqueDataValue type="ByteString" value="(bytes)"/>
+  //     </OpaqueObject>
+  //   </RequestPayload>
   await ours(
     s,
     Area.STORE,
@@ -298,6 +316,29 @@ export async function run(s: Session): Promise<void> {
       'Destroy; Register (the new version); Locate and Get; Create (AES-256)',
     inTheKms,
   );
+  // [agility-store/signed-policies-only]
+  // Only policies signed by who may are taken: one that was changed without the key is refused, and
+  // so is one older than the last.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="128"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //       <Name>
+  //         <NameValue type="TextString" value="$NAME_0"/>
+  //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+  //       </Name>
+  //       <ApplicationSpecificInformation>
+  //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+  //         <ApplicationData type="TextString"
+  //             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+  //       </ApplicationSpecificInformation>
+  //       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await ours(
     s,
     Area.STORE,
@@ -306,6 +347,9 @@ export async function run(s: Session): Promise<void> {
     'Create (as the signed recipe says: AES-128); Create (as its new version says: AES-256)',
     signed,
   );
+  // [agility-store/the-policies-of-policy-are-signed]
+  // The policies of --policy are signed with a key of --policy-signers.
+  // No message here: nothing is sent.
   await s.check(
     Area.STORE,
     'Store: the policies of --policy are signed',
@@ -315,6 +359,29 @@ export async function run(s: Session): Promise<void> {
     undefined,
     ['--policy', '--policy-signers'],
   );
+  // [agility-central/a-policy-and-its-new-version-reach]
+  // A program that takes its policies from a central server makes its keys as they say, and as the
+  // new version says when the server sends it.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="128"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //       <Name>
+  //         <NameValue type="TextString" value="$NAME_0"/>
+  //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+  //       </Name>
+  //       <ApplicationSpecificInformation>
+  //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+  //         <ApplicationData type="TextString"
+  //             value="{&quot;policies&quot;:[{&quot;name&quot;:&quot;int... (168 characters)"/>
+  //       </ApplicationSpecificInformation>
+  //       <ContactInformation type="TextString" value="kmipkit-interop@example.com"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await ours(
     s,
     Area.CENTRAL,
@@ -324,6 +391,15 @@ export async function run(s: Session): Promise<void> {
       'central server is not the KMS',
     pushed,
   );
+  // [agility-central/what-the-kms-of-a-program-can-make]
+  // The central server asks the program what its KMS can make, and has the answer for each recipe.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Query"/>
+  //   <RequestPayload>
+  //     <QueryFunction type="Enumeration" value="QueryOperations"/>
+  //     <QueryFunction type="Enumeration" value="QueryObjects"/>
+  //     <QueryFunction type="Enumeration" value="QueryServerInformation"/>
+  //   </RequestPayload>
   await ours(
     s,
     Area.CENTRAL,

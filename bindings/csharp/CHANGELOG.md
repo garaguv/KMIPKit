@@ -35,10 +35,6 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
-- The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
-  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
-- A list of key exchange groups with one that the OpenSSL in use does not have is
-  refused with the name of that group, and not with the whole list.
 - Breaking: the library inside the package comes before one installed on the system, which is the
   last looked for. A program that uses the installed one names it, with `KMIPKIT_LIBRARY` or
   `Kmip.LoadLibrary`
@@ -95,9 +91,6 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
-- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
-  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
 - The working directory is not searched for the library, not even for a name without a directory
   in `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary`: write `./libkmipkit_c.so` for one there.
 - `SealedInfo.ToString` is one line: a control character of the key that the data names is escaped.
@@ -153,6 +146,22 @@ interface the binding was generated for (`Abi.AbiVersion`).
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library, which the
+  package carries: one of your own has to be `kmipkit_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -711,7 +720,8 @@ or a newer one of that ABI, which the package does not carry
 - No dependency on another package, and nothing that keeps a program from
   native AOT.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.3.0

@@ -16,7 +16,7 @@
 //!     package count of `Cargo.lock`, and the lock file of
 //!     `kmipkit-kubernetes` has the same OpenSSL (`supply_chain.rs`);
 //!   - the tests and the OASIS cases that `docs/client-profiles.md` names
-//!     exist (`client_profiles.rs`);
+//!     exist, and the README has its table (`client_profiles.rs`);
 //!   - the texts of the library and of the bindings are ASCII (`ascii.rs`);
 //!   - every language has the names of every product of `vendors/`
 //!     (`vendor_names.rs`).
@@ -68,8 +68,17 @@
 //! - `server-pages [--check] [--report FILE]...`: the page of each tested
 //!   server in `docs/interop`: the tables and checks of its report, with a
 //!   comment on each row from its analysis (`server_pages.rs`).
+//! - `verification-table [--check | --add DIR [--from TEXT]]`: the page of the
+//!   checks that passed against a real server, in each language, from
+//!   `verifications/results`; `--add` keeps there what the reports of a run say
+//!   (`verification_table.rs`).
 //! - `measured [--check]`: generates the table of the keys each tested
 //!   server makes, for `kmipkit-agility`, from those pages (`measured.rs`).
+//! - `check-comments [--check]`: writes the comment above each check of the
+//!   verification programs from `verifications/checks.txt`
+//!   (`check_comments.rs`).
+//! - `client-profiles [--check]`: writes the table of the client profiles of the
+//!   README from `docs/client-profiles.md` (`client_profiles.rs`).
 //! - `changelog --since <rev>`: every package whose shipped code changed
 //!   since `<rev>` has a line more in its changelog (`changelog.rs`).
 //! - `openssl`: whether the OpenSSL that the packages carry has support and is the
@@ -87,6 +96,7 @@ mod ascii;
 mod attributes;
 mod branches;
 mod changelog;
+mod check_comments;
 mod client_profiles;
 mod codegen;
 mod common_tests;
@@ -120,6 +130,7 @@ mod supply_chain;
 mod unsafe_code;
 mod vendor_names;
 mod vendors;
+mod verification_table;
 mod verifications;
 mod verify;
 
@@ -128,7 +139,7 @@ mod verify;
 pub(crate) const VERSIONS: [&str; 3] = ["2.0", "2.1", "3.0"];
 
 /// The commands that write files and take only `--check`.
-const WRITERS: [&str; 11] = [
+const WRITERS: [&str; 13] = [
     "generate",
     "codegen",
     "go",
@@ -140,6 +151,8 @@ const WRITERS: [&str; 11] = [
     "doc-examples",
     "operation-pages",
     "measured",
+    "client-profiles",
+    "check-comments",
 ];
 
 type Generator = fn(&Path, bool) -> Result<(), String>;
@@ -230,9 +243,12 @@ fn main() -> ExitCode {
         Some("site") => report(site::run(&repo_root(), &args[1..])),
         Some("verify") => report(verify::run(&repo_root(), &args[1..])),
         Some("server-pages") => report(server_pages::run(&repo_root(), &args[1..])),
+        Some("verification-table") => report(verification_table::run(&repo_root(), &args[1..])),
         Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
         Some("openssl") => report(supply_chain::openssl(&repo_root())),
+        Some("check-comments") => report(check_comments::run(&repo_root(), checking)),
+        Some("client-profiles") => report(client_profiles::run(&repo_root(), checking)),
         Some("changelog") => report(changelog::run(&repo_root(), &args[1..])),
         Some("help" | "--help" | "-h") | None => {
             print_help();
@@ -276,8 +292,13 @@ fn print_help() {
          whether a pull request from <head> into <base> is allowed by the branch model\n  \
          branches rules           the branch names a pull request may come from, and where each may go\n  \
          server-pages [--check] [--report FILE]   the page of each tested server: tables, comments from its analysis, checks\n  \
+         verification-table [--check | --add DIR [--from TEXT]]\n                           \
+         the page of the checks that passed against a real server, in each language; --add keeps what the reports of a run say\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
          openssl                  whether the OpenSSL inside the packages has support and is the newest of its line, by OpenSSL's page (reads the network)\n  \
+         check-comments [--check] write the comment above each check of the verification programs from verifications/checks.txt (--check: fail if out of date)\n  \
+         client-profiles [--check]\n                           \
+         write the table of the client profiles of the README from docs/client-profiles.md (--check: fail if out of date)\n  \
          common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more in its changelog\n  \
          site                     build the website of the documentation in target/site/book, checking every link\n  \
