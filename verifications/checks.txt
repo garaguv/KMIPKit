@@ -6349,6 +6349,16 @@ tests `kmipkit send` asks for the attributes of a key with a request written by 
 none the messages are those of the program.
 row tools-cli | send, an operation written in a file | Get Attributes, in JSON and in XML | Create, Activate; kmipkit send
 
+check tools-cli/crypto-encrypt-and-decrypt
+tests `kmipkit crypto encrypt` has the server encrypt a file, and `kmipkit crypto decrypt` gives it back with the IV and the tag that the first said.
+none the messages are those of the program.
+row tools-cli | crypto encrypt and decrypt | a file, encrypted by the server with AES-GCM | Create, Activate; kmipkit crypto encrypt, kmipkit crypto decrypt
+
+check tools-cli/crypto-sign-and-verify
+tests `kmipkit crypto sign` has the server sign a file; `kmipkit crypto verify` and OpenSSL say that the signature is valid.
+none the messages are those of the program.
+row tools-cli | crypto sign and verify | a file, with RSA-2048, PKCS#1 v1.5 and SHA-256 | Create Key Pair, Activate; kmipkit crypto sign, kmipkit crypto verify; Get
+
 check tools-probe/run
 tests `kmipkit-probe` measures the server and writes its profile, with which a key is made and destroyed.
 none the messages are those of the program.

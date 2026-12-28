@@ -46,15 +46,15 @@ that is not in these pages, is an error.
 | *Put* | `kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it |
 | *Re-key Key Pair* | `kmipkit key rotate` |
 | *Discover Versions* | `kmipkit info` |
-| *Encrypt* | `kmipkit send`. To come: `kmipkit crypto encrypt` |
-| *Decrypt* | `kmipkit send`. To come: `kmipkit crypto decrypt` |
-| *Sign* | `kmipkit send`. To come: `kmipkit crypto sign` |
-| *Signature Verify* | `kmipkit send`. To come: `kmipkit crypto verify` |
-| *MAC* | `kmipkit send`. To come: `kmipkit crypto mac` |
-| *MAC Verify* | `kmipkit send`. To come: `kmipkit crypto mac-verify` |
-| *RNG Retrieve* | `kmipkit send`. To come: `kmipkit crypto random` |
-| *RNG Seed* | `kmipkit send`. To come: `kmipkit crypto seed` |
-| *Hash* | `kmipkit send`. To come: `kmipkit crypto hash` |
+| *Encrypt* | `kmipkit crypto encrypt` |
+| *Decrypt* | `kmipkit crypto decrypt` |
+| *Sign* | `kmipkit crypto sign` |
+| *Signature Verify* | `kmipkit crypto verify` |
+| *MAC* | `kmipkit crypto mac` |
+| *MAC Verify* | `kmipkit crypto mac-verify` |
+| *RNG Retrieve* | `kmipkit crypto random` |
+| *RNG Seed* | `kmipkit crypto seed` |
+| *Hash* | `kmipkit crypto hash` |
 | *Create Split Key* | `kmipkit send`. To come: `kmipkit split-key create` |
 | *Join Split Key* | `kmipkit send`. To come: `kmipkit split-key join` |
 | *Import* | `kmipkit send`. To come: `kmipkit object restore` |
@@ -80,8 +80,8 @@ that is not in these pages, is an error.
 | *Create User* | `kmipkit send`. To come: `kmipkit user create` |
 | *Create Credential* | `kmipkit send`. To come: `kmipkit credential create` |
 | *Deactivate* | `kmipkit key revoke` over KMIP 3.0, for any reason but a compromise |
-| *Encapsulate* | `kmipkit send`. To come: `kmipkit crypto encapsulate` |
-| *Decapsulate* | `kmipkit send`. To come: `kmipkit crypto decapsulate` |
+| *Encapsulate* | `kmipkit crypto encapsulate` |
+| *Decapsulate* | `kmipkit crypto decapsulate` |
 
 ## Messages
 
@@ -136,7 +136,7 @@ that is not in these pages, is an error.
 | With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | `kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import` |
 | The same: *Opaque Object* | `kmipkit send`. To come: `kmipkit opaque import` |
 | The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create` |
-| The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign` |
+| The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit key revoke`, `kmipkit crypto sign`, `kmipkit send`. To come: `kmipkit attribute set` |
 | The same: *Attribute Reference* | `kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete` |
 | The same: *Key Wrapping Specification* | `kmipkit send`. To come: `kmipkit key export` with `--wrapped-with` |
 | The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509... | `kmipkit send`. To come: `kmipkit attribute set` with the item in a file |
@@ -238,8 +238,8 @@ that is not in these pages, is an error.
 | Envelope encryption: values, files, streams, changing the key, data keys reused and kept | `kmipkit encrypt`, `kmipkit decrypt`, `kmipkit rewrap`, `kmipkit rewrap-all` |
 | Its limits as constants, and the key it seals with | `kmipkit inspect` |
 | Envelope encryption with nonces made inside the cryptographic module (`suite` 2, from 1.5.0 on) | `kmipkit encrypt` with `--suite 2` |
-| Blind index | To come: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint` |
-| Signing JWT and JWS, and the public keys as a JWK Set | To come: `kmipkit jwt sign`, `kmipkit jwt jwks` |
+| Blind index | `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint` |
+| Signing JWT and JWS, and the public keys as a JWK Set | `kmipkit jwt sign`, `kmipkit jwt jwks` |
 | Wrapping a key for AWS, Azure or Google (BYOK) | `kmipkit key byok` |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | Every command: an identifier of the server is a text |
 | Moving keys from a server to another | `kmipkit transfer` |
@@ -259,7 +259,7 @@ that is not in these pages, is an error.
 | Reading them from a KMS over any connection | To come: `kmipkit policy fetch` |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | Not for a command line: it is code of the program; a command connects once |
 | Refusing or reporting what the policy does not allow; tagging what is made | `--policy`. To come: `--policy-mode` |
-| Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
+| Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`, `kmipkit crypto reencrypt`. To come: `kmipkit policy migrate`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | `kmipkit inventory`, `kmipkit policy inventory` |
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |
 | The certificates that end soon, and renewing them | `kmipkit certificate expiring`, `kmipkit certificate renew` |

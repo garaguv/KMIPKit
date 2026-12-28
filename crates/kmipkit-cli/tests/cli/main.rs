@@ -14,8 +14,10 @@ mod fake;
 #[path = "../../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
+mod crypto;
 mod framework;
 mod send;
+mod tokens;
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};

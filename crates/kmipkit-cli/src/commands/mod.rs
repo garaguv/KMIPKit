@@ -4,6 +4,7 @@
 //! changed. What several groups use is here.
 
 mod certificate;
+mod crypto;
 mod envelope;
 mod key;
 mod objects;
@@ -11,6 +12,7 @@ mod policy;
 mod run;
 mod send;
 mod server;
+mod tokens;
 mod transfer;
 mod vendor;
 
@@ -32,6 +34,8 @@ const GROUPS: &[&[Command]] = &[
     key::COMMANDS,
     certificate::COMMANDS,
     envelope::COMMANDS,
+    crypto::COMMANDS,
+    tokens::COMMANDS,
     transfer::COMMANDS,
     policy::COMMANDS,
     run::COMMANDS,

@@ -82,6 +82,9 @@
 //! Locate finds the objects that have every attribute of the request, equal
 //! (a *Name*, an *Object Type*, a *State*...), in the order they were made.
 //!
+//! [`FakeServer::hashes`] and [`FakeServer::streams`] add MAC, MAC Verify, Hash,
+//! RNG Retrieve and RNG Seed, and data in several parts (`streaming.rs`).
+//!
 //! [`FakeServer::moves`] makes it a server that objects are moved from and to,
 //! with *Export* and *Import* (`moving.rs`).
 //!
@@ -98,6 +101,7 @@ pub mod jose;
 pub mod moving;
 pub mod post_quantum;
 mod real;
+mod streaming;
 pub mod wrapping;
 
 use std::collections::HashMap;
@@ -120,7 +124,7 @@ use kmipkit::protocol::operations::{
     DeactivateResponse, DecryptRequest, DecryptResponse, DeleteAttributeRequest,
     DeleteAttributeResponse, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
     DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetAttributesRequest,
-    GetAttributesResponse, GetRequest, GetResponse, LocateRequest, LocateResponse,
+    GetAttributesResponse, GetRequest, GetResponse, HashRequest, LocateRequest, LocateResponse,
     ModifyAttributeRequest, ModifyAttributeResponse, Payload, ProtocolVersion, QueryRequest,
     QueryResponse, ReKeyKeyPairRequest, ReKeyKeyPairResponse, ReKeyRequest, ReKeyResponse,
     RegisterRequest, RegisterResponse, RevokeRequest, RevokeResponse, ServerInformation,
@@ -198,6 +202,12 @@ pub struct FakeServer {
     pub names_certificates: bool,
     /// Whether it answers Sign and Signature Verify. False by default.
     pub signs: bool,
+    /// Whether it answers MAC, MAC Verify, Hash, RNG Retrieve and RNG Seed
+    /// (`streaming.rs`). False by default.
+    pub hashes: bool,
+    /// Whether it takes the data of an operation in several parts
+    /// (`streaming.rs`). False by default.
+    pub streams: bool,
     /// Whether it makes ML-DSA-65 and ML-KEM-768 key pairs and does with
     /// them, for real, what `post_quantum.rs` says. False by default; it
     /// needs [`post_quantum::available`].
@@ -364,6 +374,9 @@ pub struct FakeServer {
     /// The output of the last Encrypt and of the last Decrypt of the batch,
     /// for a later request to name (`Data::OutputOf`).
     outputs: HashMap<spec::Data, Vec<u8>>,
+    /// The operations in several parts that have not ended, by their
+    /// *Correlation Value*.
+    parts: HashMap<Vec<u8>, streaming::Stream>,
 }
 
 /// Leaves out of a response payload what the *Ephemeral* of its request
@@ -507,6 +520,8 @@ impl FakeServer {
             misnames: None,
             names_certificates: true,
             signs: false,
+            hashes: false,
+            streams: false,
             post_quantum: false,
             signs_tokens: false,
             ecdsa_as_two_numbers: false,
@@ -569,6 +584,7 @@ impl FakeServer {
             ivs: 0,
             placeholder: None,
             outputs: HashMap::new(),
+            parts: HashMap::new(),
         }
     }
 
@@ -724,6 +740,11 @@ impl FakeServer {
     }
 
     fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
+        if self.streams
+            && let Some(answer) = self.part(item, version)
+        {
+            return answer;
+        }
         let fields = &item.payload;
         let payload = match item.operation.known() {
             Some(operation) if self.refuses.contains(&operation) => Err((
@@ -797,6 +818,13 @@ impl FakeServer {
             Some(Operation::ReKeyKeyPair) => self.re_key_key_pair(fields, version),
             Some(Operation::Encrypt) => self.encrypt(fields, version),
             Some(Operation::Decrypt) => self.decrypt(fields, version),
+            Some(
+                operation @ (Operation::Mac
+                | Operation::MacVerify
+                | Operation::Hash
+                | Operation::RngRetrieve
+                | Operation::RngSeed),
+            ) if self.hashes => self.hash(operation, fields, version),
             Some(Operation::DiscoverVersions) => self.discover_versions(fields, version),
             Some(Operation::Query) => self.query(fields, version),
             Some(
@@ -2052,6 +2080,11 @@ impl FakeServer {
                 Operation::SignatureVerify,
                 real || self.signs || self.computes,
             ),
+            (Operation::Mac, self.hashes),
+            (Operation::MacVerify, self.hashes),
+            (Operation::Hash, self.hashes),
+            (Operation::RngRetrieve, self.hashes),
+            (Operation::RngSeed, self.hashes),
             (Operation::Export, export),
             (Operation::Import, export),
             (Operation::GetConstraints, settings),
