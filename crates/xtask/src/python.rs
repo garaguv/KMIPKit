@@ -225,6 +225,12 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on.",
     ),
     (
+        "KMIP_TAPE_FORMAT_",
+        "TapeFormat",
+        "",
+        "The format of a tape (kmipkit.tape). From 1.6.0 on.",
+    ),
+    (
         "KMIP_TRANSFER_OUTCOME_",
         "TransferOutcome",
         "",

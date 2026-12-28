@@ -93,6 +93,7 @@ from its constructor or `default()` and changed field by field:
 | `transport::tls::TlsDetails` | Something more of a connection. |
 | `envelope::{Info, RewrapReport}` | Something more of sealed data, or of a run. |
 | `byok::Cloud` | A cloud. |
+| `tape::TapeFormat` | A format of a tape. |
 | `transfer::{TransferOutcome, TransferWay, TransferMaterial, TransferredObject, TransferReport}` | An outcome, a way, a field of the report. |
 | `s2c::{End, Refusal, Reply}` | An end of a request a server sends; a field. |
 | `protocol::{Credential, Identifier, ManagedObject, KeyMaterial, Attribute, AdjustmentValue, Data, LeaseTime, EphemeralSetting}` | A kind of credential, object, key material or attribute a later KMIP adds. |

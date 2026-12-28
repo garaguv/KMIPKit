@@ -521,3 +521,78 @@ test('common_envelope_limits', async () => {
   assert.equal(envelope.key, 'a-key');
   await envelope.close();
 });
+
+// The attributes of the keys of tapes.
+
+const FORMATS: Record<string, k.TapeFormat> = {
+  lto: k.TapeFormat.LTO,
+  lto4: k.TapeFormat.LTO4,
+  lto5: k.TapeFormat.LTO5,
+  lto6: k.TapeFormat.LTO6,
+  lto7: k.TapeFormat.LTO7,
+};
+
+test('common_tape_key_attributes', () => {
+  for (const row of rows('tape_key_attributes')) {
+    const [name, uHex, aHex, barcodeHex, namespace, identifier] = row as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    const [format, u, a] = [FORMATS[name]!, unhex(uHex), unhex(aHex)];
+    const barcode = unhex(barcodeHex).toString();
+    const alternative = Item.structure(
+      Tag.ALTERNATIVE_NAME,
+      Item.text(Tag.ALTERNATIVE_NAME_VALUE, barcode),
+      Item.enumeration(Tag.ALTERNATIVE_NAME_TYPE, k.AlternativeNameType.UNINTERPRETED_TEXT_STRING),
+    );
+    const key = Item.structure(
+      Tag.APPLICATION_SPECIFIC_INFORMATION,
+      Item.text(Tag.APPLICATION_NAMESPACE, namespace),
+      Item.text(Tag.APPLICATION_DATA, identifier),
+    );
+    const written = (list: Iterable<k.Item>) => [...list].map((item) => item.encode());
+    assert.equal(k.tape.keyIdentifier(format, u, a), identifier);
+    assert.deepEqual(written(k.tape.attributesToLocate(format, u, a)), written([key]));
+    assert.deepEqual(
+      written(k.tape.attributesToCreate(format, u, a, barcode)),
+      written([alternative, key]),
+    );
+  }
+});
+
+test('common_tape_key_refused', () => {
+  const refused = (call: () => unknown, words: string) => {
+    assert.throws(call, (error: Error) => {
+      assert.ok(error instanceof k.InvalidArgument, String(error));
+      assert.ok(error.message.includes(words), error.message);
+      return true;
+    });
+  };
+  for (const [name, unauthenticated, authenticated, said] of rows('tape_key_refused')) {
+    const format = FORMATS[name!]!;
+    const u = Buffer.alloc(Number(unauthenticated), 171);
+    const a = Buffer.alloc(Number(authenticated), 171);
+    const calls = [
+      () => k.tape.keyIdentifier(format, u, a),
+      () => k.tape.attributesToCreate(format, u, a, 'XXA012A1'),
+      () => k.tape.attributesToLocate(format, u, a),
+    ];
+    if (/^\d+$/.test(said!)) {
+      assert.deepEqual(
+        calls.map((call) => call().length),
+        [Number(said), 2, 1],
+      );
+    } else {
+      for (const call of calls) refused(call, said!.replaceAll('_', ' '));
+    }
+  }
+  const one = Uint8Array.of(1);
+  refused(
+    () => k.tape.attributesToCreate(k.TapeFormat.LTO4, one, one, ''),
+    'the barcode of the tape is empty',
+  );
+});

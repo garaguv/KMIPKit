@@ -11,6 +11,7 @@ import time
 import traceback
 from collections.abc import Callable
 from datetime import datetime, timezone
+from functools import partial
 from typing import Any
 
 import pytest
@@ -40,8 +41,10 @@ from kmipkit import (
     Retry,
     SecretData,
     byok,
+    tape,
 )
 from kmipkit.constants import (
+    AlternativeNameType,
     CertificateType,
     Cloud,
     CryptographicAlgorithm,
@@ -54,6 +57,7 @@ from kmipkit.constants import (
     RevocationReasonCode,
     SecretDataType,
     Tag,
+    TapeFormat,
     Version,
 )
 from kmipkit.operations import (
@@ -581,3 +585,49 @@ def test_common_envelope_limits() -> None:
         assert getattr(Envelope, name.upper()) == int(value), name
     with Envelope("a-key") as envelope:
         assert envelope.key == "a-key"
+
+
+# The attributes of the keys of tapes.
+
+
+def test_common_tape_key_attributes() -> None:
+    for name, u_hex, a_hex, barcode_hex, namespace, identifier in rows("tape_key_attributes"):
+        format, u, a = TapeFormat[name.upper()], unhex(u_hex), unhex(a_hex)
+        barcode = unhex(barcode_hex).decode()
+        text = AlternativeNameType.UNINTERPRETED_TEXT_STRING
+        alternative = Item.structure(
+            Tag.ALTERNATIVE_NAME,
+            Item.text(Tag.ALTERNATIVE_NAME_VALUE, barcode),
+            Item.enumeration(Tag.ALTERNATIVE_NAME_TYPE, text),
+        )
+        key = Item.structure(
+            Tag.APPLICATION_SPECIFIC_INFORMATION,
+            Item.text(Tag.APPLICATION_NAMESPACE, namespace),
+            Item.text(Tag.APPLICATION_DATA, identifier),
+        )
+        assert tape.key_identifier(format, u, a) == identifier
+        assert list(tape.attributes_to_locate(format, u, a)) == [key]
+        assert list(tape.attributes_to_create(format, u, a, barcode)) == [alternative, key]
+
+
+def test_common_tape_key_refused() -> None:
+    for name, unauthenticated, authenticated, said in rows("tape_key_refused"):
+        given = (
+            TapeFormat[name.upper()],
+            b"\xab" * int(unauthenticated),
+            b"\xab" * int(authenticated),
+        )
+        calls: list[Callable[[], Any]] = [
+            partial(tape.key_identifier, *given),
+            partial(tape.attributes_to_create, *given, "XXA012A1"),
+            partial(tape.attributes_to_locate, *given),
+        ]
+        if said.isdigit():
+            assert [len(call()) for call in calls] == [int(said), 2, 1]
+            continue
+        for call in calls:
+            with pytest.raises(InvalidArgument) as refused:
+                call()
+            assert said.replace("_", " ") in str(refused.value)
+    with pytest.raises(InvalidArgument, match="the barcode of the tape is empty"):
+        tape.attributes_to_create(TapeFormat.LTO4, b"\x01", b"\x01", "")
