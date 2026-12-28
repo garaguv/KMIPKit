@@ -85,11 +85,11 @@ says so, and the heading of the release gives the new number.
   client and for a listener, with a configuration error that says where the list goes
   (`crl_file` or `crl_pem`). A revocation list is read only where
   it is given as one.
+- Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
+  says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 - `kmip_listener_accept` makes the handshakes of several servers beside each other: one that
   connects and says nothing holds no other. Closing the listener closes the ones under way
   instead of finishing one of them.
-- The whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
-  says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 - `kmip_listener_free` does not wait for a handshake that `kmip_listener_accept` was making.
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
   the server chooses its number: a backend keeps a series for each value. The span still has the

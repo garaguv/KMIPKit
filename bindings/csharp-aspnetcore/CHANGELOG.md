@@ -13,7 +13,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
 ### Changed
 
 - `AddKmipSecrets` goes through the objects that the KMS gives for the name of a secret for as long as
-  `KmipKit:ExchangeTimeout` at most, and no further than the second that has the name. After that time it is
+  `KmipKit:ExchangeTimeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
   as if the KMS did not answer.
 
 ### Fixed

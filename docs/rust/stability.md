@@ -13,7 +13,7 @@ is what they mean for a Rust program.
 | Version | `1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
 | Changelog | [`crates/kmipkit/CHANGELOG.md`](../../crates/kmipkit/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). On `main`, between two releases, the interface can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). On `main`, between two releases, the interface can change from one commit to the next. |
 
 A program that takes the crate from crates.io has a version:
 `kmipkit = "1"` takes every later 1.x and never a 2.0, and
@@ -58,7 +58,8 @@ These are fixed, and a test or a generator holds each:
 
 Everything public of the crate stays as it is until a MAJOR release: the
 names of methods and types, what a builder takes, the fields of a response.
-A MINOR release adds to it, in the ways below. What may change in any
+A MINOR release adds to it, in the ways below, and
+may [be stricter](../releases.md#where-a-minor-may-be-stricter). What may change in any
 release, because no program should decide by it, is the text of a message, a
 hint, a line of the logs or a report, and what `{:?}` prints.
 
@@ -113,7 +114,7 @@ destructures them and what they hold is fixed:
 
 | Type | Why |
 |---|---|
-| The request and response payload structs of `kmipkit::protocol` | Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](../releases.md#what-a-version-number-says)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway. |
+| The request and response payload structs of `kmipkit::protocol` | Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0 went further, and gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](../releases.md#what-a-version-number-says)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway. |
 | `protocol::{KeyValue, AttributeReference, Enumerated<T>}` | A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways. |
 | `transport::Received`, `ttlv::Ttlv` | A tag, a type and a value: the TTLV item itself, which has no more parts. |
 | The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`) | Rows of generated tables, written as literals by the generator. |

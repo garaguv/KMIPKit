@@ -4,6 +4,9 @@
 trust. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the
 changelog of each package, under *Changed*, first word *Breaking*.
 
+Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program
+safer](releases.md#where-a-minor-may-be-stricter): these changes are that.
+
 What 1.x stored is still read: envelopes, sealed files and columns, signed policies, and the journals of a
 transfer that only their owner can write.
 
@@ -42,7 +45,7 @@ The names are those of Rust, C, C++ and Python; each language has them in its ow
 | A key that the server says is not *Sensitive*, or is *Extractable*, against its recipe | Is not what the recipe says: a rotation refuses it, and a migration makes another | Migrate it ([another algorithm](agility.md#another-algorithm-migration)) |
 | `reencrypt` with OFB or CFB | Needs the IV in the server's answer | Ask for *Random IV* in the parameters |
 | A rule on a field of bytes or on a Big Integer | Is applied | Look at the rules that name one ([the format](agility/policy-format.md)) |
-| Very large sources | 1,024 policies and 16 MiB for each source; 65,536 recipes times rules; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
+| Very large sources | 1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
 
 Of a central server, inside a program or `kmipkit-agility-server`:
 

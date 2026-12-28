@@ -755,7 +755,7 @@ policy, or a KMS's every *Opaque Object* would be read.
 - **A source gives at most 1,024 policies**, of 16 MiB in all (from 1.6.0 on), and a
   server at most ten minutes to read them: past that, the policies cannot be had. Of
   what a server pushes under a name it does not give, nothing is kept if it can
-  never be put in force (not signed, say).
+  never be put in force (not signed, say). Of why a version was refused, 4,096 bytes are kept.
 - **When the policies cannot be had** (the folder or the server cannot be
   read, the folder holds none, two objects have one name, or the server says
   it found more objects than it gave; from a

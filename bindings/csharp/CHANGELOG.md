@@ -79,11 +79,11 @@ interface the binding was generated for (`Abi.AbiVersion`).
   client and for a listener, with a configuration error that says where the list goes (`CrlFile`
   or `CrlPem`). A revocation list is read only where
   it is given as one.
+- Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
+  otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 - `Listener.Accept` makes the handshakes of several servers beside each other: one that connects
   and says nothing holds no other. Closing the listener closes the ones under way instead of
   finishing one of them.
-- The whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
-  otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 - `Telemetry` measures a *Result Reason* that KMIP does not name as `_OTHER`, since the server chooses its
   number: a backend keeps a series for each value. The activity still has the number
   ([docs/telemetry.md](../../docs/telemetry.md#names)).

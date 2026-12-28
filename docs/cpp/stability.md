@@ -15,10 +15,12 @@ program can rely on ([what a version number says](../releases.md#what-a-version-
 - **MINOR (`1.Y.0`)**: additions, such as an operation, a setting or a field. A
   program builds again without a change. Name the fields when you make a
   request (`.unique_identifier = id`), so that one added later does not matter.
+  One exception: it may make the library stricter where that makes a program safer
+  ([where](../releases.md#where-a-minor-may-be-stricter)).
 - **MAJOR (`2.0.0`)**: the only one that may remove, rename or change what a
   program uses. What is deprecated is said one MINOR before.
 
-1.5.0 is the one MINOR that breaks a program
+1.5.0 is the one version that went further
 ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)).
 
 The promise is about the source: the binding is compiled into the program, so

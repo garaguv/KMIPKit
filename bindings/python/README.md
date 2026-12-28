@@ -51,7 +51,7 @@ Version 1.5.1 (the first stable release was 1.0.0), with one
 maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the
 sdist and the wheels here ([releases](https://github.com/garaguv/KMIPKit/blob/python-v1.5.1/docs/releases.md#pypi)); what
 changes is in the [changelog](https://github.com/garaguv/KMIPKit/blob/python-v1.5.1/bindings/python/CHANGELOG.md). Only a
-MAJOR version breaks a program
+MAJOR version breaks a program, though a MINOR may be stricter
 ([stability](https://github.com/garaguv/KMIPKit/blob/python-v1.5.1/docs/python/stability.md)).
 
 ## Installing

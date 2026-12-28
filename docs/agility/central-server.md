@@ -387,6 +387,10 @@ opened by the program, so that firewalls and NAT are no obstacle.
   of a client without a line 4 KiB; the answer to a check, 2 MiB
   (`--max-message-size`) and 16,384 items. Large messages are read a few at a
   time, over all the connections.
+- **So has what it keeps** (from 1.6.0 on): it reads 256 MiB of its journal at most, and
+  the command `status` 64 MiB of `status.json`; 8 [checks](#asking-what-the-kmss-can-do)
+  are under way at once; a problem in its status is cut at 4,096 characters, and a line of
+  the log of `kmipkit-agility-server` at 8,192.
 - **A connection ends with the certificate** of the program that opened it,
   as a new one would be refused.
 - **A connection that says nothing is closed**: within 5 seconds if its

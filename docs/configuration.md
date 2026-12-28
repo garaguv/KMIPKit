@@ -434,14 +434,25 @@ Not everything fixed is a decision of the client's:
 - **What protects the client from a broken server and no program needs to
   tune.** A line of an HTTP response longer than 8 KiB, or more than 100
   headers, is refused. From 1.6.0 on, so is an element of XML with more than four
-  attributes, those KMIP writes, or in more than 32 declarations of namespaces.
+  attributes, those KMIP writes, or in more than 32 declarations of namespaces; and
+  looking whether an open connection can be used again [takes a second at
+  most](connections.md#a-lost-connection-is-opened-again).
+- **How large an answer to a server is** (from 1.6.0 on): what the *Maximum Response
+  Size* of its request says, and at most `max_message_size`, or 64 KiB if that is more
+  ([the requests of a server](rust/server-requests.md)).
 - **How much of a text of the server is shown** (from 1.6.0 on). An item or a
   message as text is cut at 1 MiB, the message of an error in a line of the log
   at 8,192 characters, and an identifier in an error at 128. Each says so where
   it is cut, and the value itself has everything.
 - **What crypto-agility takes from outside** (from 1.6.0 on): its limits are in
-  [its page](agility.md) and in that of
+  [its page](agility.md), in those of [the format of a policy](agility/policy-format.md)
+  and of [certificates](certificates.md), and in that of
   [the central server](agility/central-server.md#limits).
+- **How much is taken from a KMS that goes on giving** (from 1.6.0 on), which each page
+  says: [a transfer](transfer.md), [the probe](probe.md), [the PKCS#11
+  module](pkcs11.md), [the Terraform provider](terraform.md), [the operator and the
+  provider of Kubernetes](kubernetes.md#what-one-namespace-may-take), and [the
+  secrets](config-secrets.md#how-a-secret-is-named) of Spring Boot and ASP.NET Core.
 - **`TCP_NODELAY`**, always on: a KMIP request is one small write that must
   leave at once.
 - **How often a listener looks for a connection or a close**: every 10 ms.

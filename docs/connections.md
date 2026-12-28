@@ -66,7 +66,8 @@ two cases. A client is never left unusable.
 - **The server closed the connection while it was idle.** Before it writes a
   request, the client looks, without waiting, at whether the connection was
   closed, or holds bytes nobody asked for (an answer to them could be taken
-  for the answer to the request). If so, it opens another and sends the
+  for the answer to the request). From 1.6.0 on the look takes a second at most,
+  whatever the server sends. If so, it opens another and sends the
   request there, **whatever the request is**: nothing had been sent. It is not
   a repetition, so it does not depend on `retry`.
 - **An exchange fails.** The client discards the connection, and the next

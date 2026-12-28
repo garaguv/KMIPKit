@@ -74,8 +74,6 @@ its shared library: the notes of each release say which release of
 - `Listener.Accept` makes the handshakes of several servers beside each other: one that connects
   and says nothing holds no other. Closing the listener closes the ones under way instead of
   finishing one of them.
-- The whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
-  otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
   the server chooses its number: a backend keeps a series for each value. The span still has the
   number ([docs/telemetry.md](../../docs/telemetry.md#names)).
@@ -84,6 +82,8 @@ its shared library: the notes of each release say which release of
   "none" leaves the option out.
 - Breaking: an `Item` of type Integer, Enumeration or Interval whose `Number` does not fit in 32
   bits is refused when it is sent.
+- Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
+  otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 - An `Options` has a `Format`: it prints `HTTPSPath` without its query, which may hold a token.
 
 ### Fixed

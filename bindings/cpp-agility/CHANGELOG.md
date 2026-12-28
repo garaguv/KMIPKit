@@ -39,9 +39,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   hexadecimal, and that of a Big Integer also as a whole number (`deny: 3`, on *Public Exponent*).
 - Breaking: limits on what a program takes from outside. A source of policies gives 1,024 of them
   at most, of 16 MiB in all, and a server has ten minutes to give them; a policy has at most
-  65,536 recipes times rules, and so do all those in force together; an inventory, or a list of
-  certificates, has 256 MiB of text at most; a certificate with more than 64 names is not
-  renewed.
+  65,536 recipes times rules, and so do all those in force together, and its name has 1,024 bytes
+  at most; an inventory, or a list of certificates, has 256 MiB of text at most; a certificate with
+  more than 64 names is not renewed.
 - The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
   a tab or the end of a line, or that begins with a sign in full width.
 - The documentation says that `identity` and `why`, in the reports and in the status of a
@@ -52,6 +52,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
   keeps 32 connections of them open, all together. A few large messages at a time are decoded, over
   all the connections.
+- A central server reads 256 MiB of its journal at most, has 8 checks under way at once, and cuts a
+  problem in its status at 4,096 characters. A store keeps 4,096 bytes of why a version was refused.
 - With `signed_by`, a central server warns if its state folder is in the folder of the policies, or
   if its journal has nothing in it.
 

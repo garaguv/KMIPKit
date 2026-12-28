@@ -17,7 +17,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   the settings of Spring Boot, and is an error in an `@Value` and in `Environment.getProperty`: bind it with
   `@ConfigurationProperties`.
 - The objects that the KMS gives for the name of a secret are gone through for as long as
-  `kmipkit.exchange-timeout` at most, and no further than the second that has the name. After that time it is
+  `kmipkit.exchange-timeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
   as if the KMS did not answer.
 
 ### Fixed
