@@ -65,7 +65,7 @@ pub const SECRETS: &[(&str, &str)] = &[
 
 /// What only the PKCS#11 module reads of a server (docs/pkcs11.md): the
 /// command line takes them and does nothing with them.
-pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait"];
+pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait", "remember-labels"];
 
 /// What is wrong with a setting, with a hint or, if it is badly written, none.
 pub struct Problem {

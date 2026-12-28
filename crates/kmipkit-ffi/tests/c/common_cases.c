@@ -381,13 +381,17 @@ static void vendor_attribute(const row *row)
     }
     kmip_attributes *list = kmip_attributes_new();
     CHECK(kmip_attributes_add_vendor_attribute(list, "other", "tier", kmip_item_text(tag, "x")));
+    kmip_item *no_value = kmip_item_structure(KMIP_TAG_ATTRIBUTE);
+    CHECK(kmip_item_add(no_value, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, "example")));
+    CHECK(kmip_item_add(no_value, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, "tier")));
+    CHECK(kmip_attributes_add_item(list, no_value));
     CHECK(kmip_attributes_add_vendor_attribute(list, "example", "tier", values[0]));
-    CHECK(encodes(kmip_attributes_at(list, 1), digits));
+    CHECK(encodes(kmip_attributes_at(list, 2), digits));
     kmip_item *item = kmip_item_vendor_attribute("example", "tier", values[1]);
     CHECK(encodes(item, digits));
     const kmip_item *read = kmip_attributes_get_vendor_attribute(list, "example", "tier");
     CHECK(read != NULL && kmip_item_tag(read) == tag);
-    CHECK(read == kmip_item_child(kmip_attributes_at(list, 1), tag));
+    CHECK(read == kmip_item_child(kmip_attributes_at(list, 2), tag));
     CHECK(kmip_attributes_get_vendor_attribute(list, "example", "other") == NULL);
     kmip_item_free(item);
     CHECK(kmip_item_vendor_attribute("example", "tier", kmip_item_integer(KMIP_TAG_COMMENT, 1)) == NULL);

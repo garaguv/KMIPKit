@@ -30,6 +30,19 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
   that of its attributes did.
 
+### Fixed
+
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+- The documentation of `VendorAttribute::find` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
+- `ttlv::encode`, and the encoders of JSON and XML, refuse an item whose tag is none of KMIP, with the
+  new `EncodeError::InvalidTag`: one could be made, of a constant that is not in the documentation, and
+  what was written could not be read.
+- The README counts the crates it depends on as they are, eight: `openssl-sys` and `foreign-types`, which
+  `openssl` already brought, were not in it. The example `async_pool` says when the first connection is
+  opened.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

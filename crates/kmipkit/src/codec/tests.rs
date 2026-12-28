@@ -942,6 +942,34 @@ mod shared {
         assert!(json::decode(&own).is_ok());
     }
 
+    /// `serde_json` gives a number as an object with a member of its own when
+    /// a crate of the program turns `arbitrary_precision` on, as
+    /// `--features serde_json/arbitrary_precision` does here. The same object
+    /// in the text of a server is no number, with the feature and without it.
+    #[test]
+    fn an_object_is_never_read_as_a_number() {
+        let read = |value: &str| {
+            json::decode(&format!(
+                r#"{{"tag":"ProtocolVersionMajor","type":"Integer","value":{value}}}"#
+            ))
+        };
+        assert_eq!(read("2").unwrap().value, Value::Integer(2));
+        for key in [
+            "$serde_json::private::Number",
+            r"\u0024serde_json::private::Number",
+        ] {
+            for value in [r#""2""#, r#""\u0032""#, "2", r#"{"tag":"BatchItem"}"#] {
+                let text = format!(r#"{{"{key}":{value}}}"#);
+                let error = read(&text).unwrap_err();
+                assert_eq!(
+                    error.message, "invalid Integer value: a JSON object",
+                    "{text}"
+                );
+                assert!(json::decode(&text).is_err(), "{text}");
+            }
+        }
+    }
+
     #[test]
     fn errors_never_quote_a_key() {
         // A 32-byte key whose last digit is wrong.
