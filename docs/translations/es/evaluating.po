@@ -130,8 +130,8 @@ msgid "**Attack surface.** What a peer can make it parse: TTLV, JSON, XML, HTTP/
 msgstr "**Superficie de ataque.** Lo que el otro extremo puede hacerle interpretar: TTLV, JSON, XML, HTTP/1.1 y mensajes KMIP; el propio TLS es de OpenSSL. Con la feature `profile-files`, también los ficheros de perfiles y de fabricantes que carga un programa. Todo ello con límites de tamaño, profundidad y tiempo ([qué se lee](1))."
 
 #: docs/evaluating/README.md
-msgid "**Fuzzing.** Eleven fuzzers over all of that, on every change and every night ([`fuzz.yml`](1), [how](2)); the files of crypto-agility, a package apart, are not fuzzed."
-msgstr "**Fuzzing.** Once fuzzers sobre todo eso, con cada cambio y cada noche ([`fuzz.yml`](1), [cómo](2)); a los ficheros de la criptoagilidad, un paquete aparte, no se les aplica fuzzing."
+msgid "**Fuzzing.** Twelve fuzzers over all of that, on every change and every night ([`fuzz.yml`](1), [how](2)); the files of crypto-agility, a package apart, are not fuzzed."
+msgstr "**Fuzzing.** Doce fuzzers sobre todo eso, con cada cambio y cada noche ([`fuzz.yml`](1), [cómo](2)); a los ficheros de la criptoagilidad, un paquete aparte, no se les aplica fuzzing."
 
 #: docs/evaluating/README.md
 msgid "**`unsafe`.** Refused by the compiler in the library but in one file (from 1.5.0 on), a few calls that the crate `openssl` does not have: the state of the FIPS module, a nonce that the module makes, a key derivation, and a revocation list given as text. Confined, besides, to the two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs under sanitizers, and to the PKCS#11 module ([the boundary](1))."
@@ -5302,8 +5302,8 @@ msgid "How much stack each call of the library uses, measured: what a thread mus
 msgstr "Cuánta pila usa cada llamada de la biblioteca, medida: lo que le tiene que quedar a un hilo cuando llama, desde cualquier lenguaje. Las llamadas se ejecutan en el hilo que las hace, salvo las de la [sonda](1) y lo que hace un pool asíncrono en el suyo."
 
 #: docs/evaluating/stack.md
-msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 194 KB), with room for what differs between systems."
-msgstr "En breve, para la compilación en modo release: una llamada normal usa menos de 40 KB, y una respuesta tan profunda como permite el `max_depth` por defecto (64 niveles de estructuras), 106 KB. A un hilo que llama a la biblioteca deberían quedarle libres 320 KB: es suficiente para el mensaje más profundo que puede permitir un programa (128 niveles, 194 KB), con margen para lo que cambia de un sistema a otro."
+msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
+msgstr "En breve, para la compilación en modo release: una llamada normal usa menos de 40 KB, y una respuesta tan profunda como permite el `max_depth` por defecto (64 niveles de estructuras), 106 KB. A un hilo que llama a la biblioteca deberían quedarle libres 320 KB: es suficiente para el mensaje más profundo que puede permitir un programa (128 niveles, 201 KB), con margen para lo que cambia de un sistema a otro."
 
 #: docs/evaluating/stack.md
 msgid "Ordinary calls"
@@ -5526,8 +5526,8 @@ msgid "How many crates does the Rust library bring?"
 msgstr "¿Cuántos crates trae la biblioteca de Rust?"
 
 #: docs/evaluating/supply-chain.md
-msgid "20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
-msgstr "20 en Linux: 7 elegidos, 13 que traen esos. 15 acaban en tu programa; 5 solo se ejecutan en el compilador. Con el cliente asíncrono, 6 más; con los ficheros de perfiles, 4 más."
+msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
+msgstr "20 en Linux: 8 elegidos, 12 que traen esos. 15 acaban en tu programa; 5 solo se ejecutan en el compilador. Con el cliente asíncrono, 6 más; con los ficheros de perfiles, 4 más."
 
 #: docs/evaluating/supply-chain.md
 msgid "And the native library every other language loads?"

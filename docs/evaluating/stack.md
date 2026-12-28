@@ -8,7 +8,7 @@ pool does in its own.
 In short, for the release build: an ordinary call uses less than 40 KB, and an
 answer as deep as the default `max_depth` allows (64 levels of structures),
 106 KB. A thread that calls the library should have 320 KB free: that is
-enough for the deepest message a program can allow (128 levels, 194 KB), with
+enough for the deepest message a program can allow (128 levels, 201 KB), with
 room for what differs between systems.
 
 ## Ordinary calls
