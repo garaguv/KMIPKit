@@ -10,8 +10,15 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
 ### Fixed
 
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 1.0.0 on, did not.
 - A central server lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
   handshake, in which its certificate is looked at.

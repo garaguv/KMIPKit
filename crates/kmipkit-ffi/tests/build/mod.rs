@@ -12,6 +12,7 @@ use std::process::Command;
 pub fn library_dir() -> PathBuf {
     let built = Command::new(env!("CARGO"))
         .args(["build", "--package", "kmipkit-ffi", "--quiet"])
+        .args(cfg!(feature = "vendored-openssl").then_some("--features=vendored-openssl"))
         .status()
         .expect("cargo runs");
     assert!(built.success(), "`cargo build -p kmipkit-ffi` failed");

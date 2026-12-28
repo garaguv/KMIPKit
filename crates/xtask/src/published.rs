@@ -355,7 +355,7 @@ fn asset(package: &Package, version: &str, file: &str, tags: &[&str]) -> Result<
         .ok_or_else(|| format!("its program needs {file}, and no release of GitHub has it"))
 }
 
-fn download(url: &str) -> Result<Vec<u8>, String> {
+pub(crate) fn download(url: &str) -> Result<Vec<u8>, String> {
     curl(&[], url)
 }
 

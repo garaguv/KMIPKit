@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `KMIPKIT_CPP_FETCH_C` fetches the C library 1.5.1, whose archives for macOS and Windows have
+  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
 ### Fixed
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
