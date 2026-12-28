@@ -1,61 +1,240 @@
-# What a product adds to KMIP: the example of docs/vendors.md, "Adding a
-# vendor". Acme KMS does not exist. Copy this file to
-# vendors/<product>/vendor.yaml, change it, and delete what yours does not
-# have. vendors/README.md says what each key is.
+# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-vendor.schema.json
+#
+# What a product adds to KMIP: a whole example to copy, to change and to cut. Acme KMS
+# does not exist. It has every block, every type of value and every key there is; yours
+# needs only the lines that say something of your product: five lines are a good file
+# (vendors/README.md). The line above makes an editor help you while you write.
+#
+#   1. Copy it: `vendors/<short name>/vendor.yaml` in KMIPKit, any other name elsewhere.
+#   2. Change what it says, and delete what your product does not have.
+#   3. Check it: `kmipkit vendor check vendor.yaml` says all that is wrong at once.
+#   4. Send it: docs/vendors.md. That file is all we need: the code of the eight languages
+#      is made from it.
+#
+# Each key is explained above the first line that has it.
+
+# The number of this format, so that it can grow.
+# Required.
+# Common mistake: leaving it out. A program takes the file for one of KMIPKit 1.5.0,
+# whose keys had other names.
+format: 1
+
+# The name of the product, as people say it. It is how a program names the product.
+# Required.
+# Common mistake: a version in the name (Acme KMS 2.1). Versions go in `since` and
+# `until`.
 product: Acme KMS
-source: https://example.com/acme-kms
-# The oldest version you looked at, and what you know of the ones before it:
-# `verified`, nothing; `introduced`, that they do not have it.
+
+# What the product is called in code: `acme` gives `Acme.Tag.RACK_POSITION` in Java and
+# Python, `acme::Tag::RackPosition` in Rust and C++.
+# If left out: it is made from `product`: `Acme KMS` gives `acme_kms`, and
+# `AcmeKms.Tag.RACK_POSITION`.
+# Common mistake: changing it later. Every program that uses the constants would have to
+# change.
+short_name: acme
+
+# The page of the product, for whoever reads the file or the documentation of the code.
+# If left out: no page is given.
+# Common mistake: a page that needs an account.
+website: https://example.com/acme-kms
+
+# The first version of the product that has it. Said for the file or for a table, it
+# holds for all its rows, but for those that say their own.
+# If left out: every version has it, as far as anybody knows.
+# Common mistake: two numbers (2.1). A version has three.
 since: "2.1.0"
+
+# What is known of the versions before `since`: `introduced`, that they do not have it,
+# and a request that uses it is not sent to them; `verified`, nothing, because `since`
+# is only the oldest version that was looked at.
+# If left out: it is `introduced`.
+# Common mistake: leaving it out when the product is not yours and you looked at one
+# version only. Write `verified`.
 since_is: verified
 
-# Fields and attributes with a tag of the vendor: 540000 to 54FFFF.
-tags:
-  source: Administration guide, 2026-03, page 12
-  rows:
-    - value: "54A001"
-      name: Rack Position
-      wire_name: RackPosition
-      type: Integer
+# ---------------------------------------------------------------------------------------
+# Tags: 540000 to 54FFFF
+# ---------------------------------------------------------------------------------------
 
-# Values of KMIP's enumerations: 80000000 to 8FFFFFFF.
+# What has a tag of its own: a field of a request or of an answer, an attribute, a
+# structure.
+# If left out: the product has none.
+# Common mistake: the rows without `rows:` above them.
+tags:
+  # What shows that it is so: a page of a manual and its date, a file of public sources
+  # and its version. Said for a table, it holds for all its rows, but for those that say
+  # their own. It helps a reader to check a file that was not written by whoever makes
+  # the product.
+  # If left out: nothing is missing if the product is yours: the file is your word.
+  # Common mistake: a place where code should go. Nothing in this file says where code
+  # goes.
+  evidence: Administration guide, 2026-03, page 12
+
+  # The list, a row for each thing.
+  # Required.
+  # Common mistake: forgetting the `-` that begins each row.
+  rows:
+    # The number of the tag.
+    # Required.
+    # Common mistake: a number that begins with 42. Those are the tags of KMIP.
+    - value: "54A001"
+      # Its name for people, from which each language makes its own: `Rack Position`
+      # gives `RackPosition` or `RACK_POSITION`.
+      # Required.
+      # Common mistake: two names that differ only in their spaces or their capitals.
+      # Some language would write both the same.
+      name: Rack Position
+      # How the product writes it in JSON and in XML, to the letter.
+      # If left out: it is written there as a number, which is what KMIP says for what
+      # is not of KMIP.
+      # Common mistake: writing what you suppose. Look at a message of the product. A
+      # name that KMIP gives to something else is left out.
+      wire_name: RackPosition
+      # The type of its value, by the name KMIP gives it.
+      # Required.
+      # Common mistake: the name a language gives it (string, int32).
+      type: Integer
+      # What it is and when it is used, in one line of English. It goes in the
+      # documentation of the constant in every language.
+      # If left out: the documentation has only its name, its number and its versions.
+      # Common mistake: repeating the name.
+      description: Where the unit is, counted from the bottom of the rack.
+
+    # A structure: a tag with others inside. The library makes its tag and says in the
+    # documentation what goes inside; a program puts the fields in and reads them by tag.
+    - value: "54A002"
+      name: Rack Location
+      wire_name: RackLocation
+      type: Structure
+      # For a tag of type `Structure`: the names of the tags that go inside, of KMIP or
+      # of this file.
+      # If left out: the documentation does not say what is inside.
+      # Common mistake: the numbers of the tags. Here go their names.
+      fields: [Rack Name, Rack Color, Unique Identifier]
+      description: Where the object is kept.
+
+    - value: "54A003"
+      name: Rack Name
+      wire_name: RackName
+      type: Text String
+
+    # An enumeration of your own: its values are below, in `enumerations`, under this name.
+    - value: "54A004"
+      name: Rack Color
+      wire_name: RackColor
+      type: Enumeration
+
+    # The other types of KMIP, one of each. An Interval is a number of seconds; a Date Time
+    # Extended, a time in microseconds.
+    - { value: "54A005", name: Token Count, wire_name: TokenCount, type: Long Integer }
+    - { value: "54A006", name: Seal Number, wire_name: SealNumber, type: Big Integer }
+    - { value: "54A007", name: Door Open, wire_name: DoorOpen, type: Boolean }
+    - { value: "54A008", name: Seal, wire_name: Seal, type: Byte String }
+    - { value: "54A009", name: Installed On, wire_name: InstalledOn, type: Date Time }
+    - { value: "54A00A", name: Check Every, wire_name: CheckEvery, type: Interval }
+
+    # A row may say its own versions, and its own evidence, in place of what is said above.
+    - value: "54A00B"
+      name: Last Opened
+      type: Date Time Extended
+      since: "2.2.0"
+      since_is: introduced
+      # The last version of the product that has it.
+      # If left out: the product still has it.
+      # Common mistake: taking the row away in its place. Whoever has an older version
+      # still needs it.
+      until: "3.4.0"
+      evidence: Release notes of 2.2.0 and of 3.5.0
+
+# ---------------------------------------------------------------------------------------
+# Values of enumerations: 80000000 to 8FFFFFFF
+# ---------------------------------------------------------------------------------------
+
+# The values the product adds to the enumerations of KMIP, a table for each, under the
+# name KMIP gives it (`Object Type`). An operation is a value of `Operation`. The values
+# of an enumeration of your own go under the name of its tag, which is in `tags` with
+# the type `Enumeration`.
+# If left out: the product adds none.
+# Common mistake: the name without its spaces (ObjectType).
 enumerations:
   Object Type:
-    source: Administration guide, 2026-03, page 14
+    evidence: Administration guide, 2026-03, page 14
     rows:
+      # The number of the value.
+      # Required.
+      # Common mistake: fewer than eight digits, or `0x` before them.
       - value: "8000A001"
         name: Token Vault
         wire_name: TokenVault
+
+  # Operations. A program sends one by its number, with the fields it puts in the request.
   Operation:
-    source: Administration guide, 2026-03, page 15
+    evidence: Administration guide, 2026-03, page 15
     rows:
       - value: "8000A001"
         name: Tokenize
         wire_name: Tokenize
+        description: Gives a token for a text; the request has the Data, and the answer too.
       - value: "8000A002"
         name: Detokenize
         wire_name: Detokenize
         since: "2.2.0"
         since_is: introduced
 
-# Bits of KMIP's masks: one of those the specification leaves to vendors.
-masks:
-  Cryptographic Usage Mask:
-    source: Administration guide, 2026-03, page 16
+  # The values of the tag Rack Color, above.
+  Rack Color:
     rows:
+      - { value: "80000001", name: Dark Red, wire_name: DarkRed }
+      - { value: "80000002", name: Blue, wire_name: Blue }
+
+# ---------------------------------------------------------------------------------------
+# Bits of masks: those that no version of KMIP uses
+# ---------------------------------------------------------------------------------------
+
+# The bits the product adds to the masks of KMIP, a table for each, under the name KMIP
+# gives it (`Cryptographic Usage Mask`).
+# If left out: the product adds none.
+# Common mistake: a mask under `enumerations`.
+masks:
+  # 01000000, 02000000, 04000000... 80000000 are free here. In Storage Status Mask,
+  # Protection Storage Mask and Object Class Mask, from 00010000 to 80000000.
+  Cryptographic Usage Mask:
+    rows:
+      # The bit, one only, of those that no version of KMIP uses.
+      # Required.
+      # Common mistake: the place of the bit (24) in place of its number (01000000).
       - value: "01000000"
         name: Tokenize
         wire_name: Tokenize
+        description: The key may be used to make tokens.
 
-# Vendor Attributes, which have a name instead of a tag.
+# ---------------------------------------------------------------------------------------
+# Vendor Attributes: a name in place of a tag
+# ---------------------------------------------------------------------------------------
+
+# The Vendor Attributes of the product: attributes that have a name in place of a tag.
+# If left out: the product has none.
+# Common mistake: an attribute that has a tag of its own. That one goes in `tags`.
 attributes:
+  # The Vendor Identification of these attributes, as it travels: the one of the product
+  # when nobody has changed it.
+  # Required.
+  # Common mistake: the name of the product with its spaces. KMIP allows letters,
+  # digits, `_` and `.` only.
   vendor_identification: acme
-  source: Administration guide, 2026-03, page 20
+  evidence: Administration guide, 2026-03, page 20
   rows:
+    # The Attribute Name, as it travels, to the letter.
+    # Required.
+    # Common mistake: the name for people. That one is `name`.
     - attribute_name: rack-room
       name: Rack Room
       type: Text String
+      # Who writes it: `sets`, a client may send it; `reads`, only the server writes it.
+      # Required.
+      # Common mistake: `reads` for one that a client may set and read. That is `sets`.
       client: sets
+      description: The room where the unit is.
     - attribute_name: tokens-left
       name: Tokens Left
       type: Integer

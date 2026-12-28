@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-vendor.schema.json
+#
+# What a product adds to KMIP: a whole example to copy, to change and to cut. Acme KMS
+# does not exist. It has every block, every type of value and every key there is; yours
+# needs only the lines that say something of your product: five lines are a good file
+# (vendors/README.md). The line above makes an editor help you while you write.
+#
+#   1. Copy it: `vendors/<short name>/vendor.yaml` in KMIPKit, any other name elsewhere.
+#   2. Change what it says, and delete what your product does not have.
+#   3. Check it: `kmipkit vendor check vendor.yaml` says all that is wrong at once.
+#   4. Send it: docs/vendors.md. That file is all we need: the code of the eight languages
+#      is made from it.
+#
+# Each key is explained above the first line that has it.
+
+#> format
+format: 1
+
+#> product
+product: Acme KMS
+
+#> short_name
+short_name: acme
+
+#> website
+website: https://example.com/acme-kms
+
+#> since
+since: "2.1.0"
+
+#> since_is
+since_is: verified
+
+# ---------------------------------------------------------------------------------------
+# Tags: 540000 to 54FFFF
+# ---------------------------------------------------------------------------------------
+
+#> tags
+tags:
+  #> evidence
+  evidence: Administration guide, 2026-03, page 12
+
+  #> rows
+  rows:
+    #> value
+    - value: "54A001"
+      #> name
+      name: Rack Position
+      #> wire_name
+      wire_name: RackPosition
+      #> type
+      type: Integer
+      #> description
+      description: Where the unit is, counted from the bottom of the rack.
+
+    # A structure: a tag with others inside. The library makes its tag and says in the
+    # documentation what goes inside; a program puts the fields in and reads them by tag.
+    - value: "54A002"
+      name: Rack Location
+      wire_name: RackLocation
+      type: Structure
+      #> fields
+      fields: [Rack Name, Rack Color, Unique Identifier]
+      description: Where the object is kept.
+
+    - value: "54A003"
+      name: Rack Name
+      wire_name: RackName
+      type: Text String
+
+    # An enumeration of your own: its values are below, in `enumerations`, under this name.
+    - value: "54A004"
+      name: Rack Color
+      wire_name: RackColor
+      type: Enumeration
+
+    # The other types of KMIP, one of each. An Interval is a number of seconds; a Date Time
+    # Extended, a time in microseconds.
+    - { value: "54A005", name: Token Count, wire_name: TokenCount, type: Long Integer }
+    - { value: "54A006", name: Seal Number, wire_name: SealNumber, type: Big Integer }
+    - { value: "54A007", name: Door Open, wire_name: DoorOpen, type: Boolean }
+    - { value: "54A008", name: Seal, wire_name: Seal, type: Byte String }
+    - { value: "54A009", name: Installed On, wire_name: InstalledOn, type: Date Time }
+    - { value: "54A00A", name: Check Every, wire_name: CheckEvery, type: Interval }
+
+    # A row may say its own versions, and its own evidence, in place of what is said above.
+    - value: "54A00B"
+      name: Last Opened
+      type: Date Time Extended
+      since: "2.2.0"
+      since_is: introduced
+      #> until
+      until: "3.4.0"
+      evidence: Release notes of 2.2.0 and of 3.5.0
+
+# ---------------------------------------------------------------------------------------
+# Values of enumerations: 80000000 to 8FFFFFFF
+# ---------------------------------------------------------------------------------------
+
+#> enumerations
+enumerations:
+  Object Type:
+    evidence: Administration guide, 2026-03, page 14
+    rows:
+      #> value
+      - value: "8000A001"
+        name: Token Vault
+        wire_name: TokenVault
+
+  # Operations. A program sends one by its number, with the fields it puts in the request.
+  Operation:
+    evidence: Administration guide, 2026-03, page 15
+    rows:
+      - value: "8000A001"
+        name: Tokenize
+        wire_name: Tokenize
+        description: Gives a token for a text; the request has the Data, and the answer too.
+      - value: "8000A002"
+        name: Detokenize
+        wire_name: Detokenize
+        since: "2.2.0"
+        since_is: introduced
+
+  # The values of the tag Rack Color, above.
+  Rack Color:
+    rows:
+      - { value: "80000001", name: Dark Red, wire_name: DarkRed }
+      - { value: "80000002", name: Blue, wire_name: Blue }
+
+# ---------------------------------------------------------------------------------------
+# Bits of masks: those that no version of KMIP uses
+# ---------------------------------------------------------------------------------------
+
+#> masks
+masks:
+  # 01000000, 02000000, 04000000... 80000000 are free here. In Storage Status Mask,
+  # Protection Storage Mask and Object Class Mask, from 00010000 to 80000000.
+  Cryptographic Usage Mask:
+    rows:
+      #> value
+      - value: "01000000"
+        name: Tokenize
+        wire_name: Tokenize
+        description: The key may be used to make tokens.
+
+# ---------------------------------------------------------------------------------------
+# Vendor Attributes: a name in place of a tag
+# ---------------------------------------------------------------------------------------
+
+#> attributes
+attributes:
+  #> vendor_identification
+  vendor_identification: acme
+  evidence: Administration guide, 2026-03, page 20
+  rows:
+    #> attribute_name
+    - attribute_name: rack-room
+      name: Rack Room
+      type: Text String
+      #> client
+      client: sets
+      description: The room where the unit is.
+    - attribute_name: tokens-left
+      name: Tokens Left
+      type: Integer
+      client: reads

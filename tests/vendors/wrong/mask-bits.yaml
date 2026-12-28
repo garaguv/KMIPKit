@@ -1,0 +1,19 @@
+format: 1
+product: Acme KMS
+masks:
+  Cryptographic Usage Mask:
+    rows:
+      - { value: "00000004", name: Of KMIP }
+      - { value: "00800000", name: Of KMIP Too }
+      - { value: "03000000", name: Two Bits }
+      - { value: "24", name: Its Place }
+  Storage Status Mask:
+    rows:
+      - { value: "00000010", name: Of KMIP 3 }
+      - { value: "00000000", name: None }
+#! 6:18 masks.Cryptographic Usage Mask[0].value: 00000004 is not one of the bits KMIP leaves to vendors in Cryptographic Usage Mask (FF000000), one only: `value: "01000000"`
+#! 7:18 masks.Cryptographic Usage Mask[1].value: 00800000 is not one of the bits KMIP leaves to vendors in Cryptographic Usage Mask (FF000000), one only: `value: "01000000"`
+#! 8:18 masks.Cryptographic Usage Mask[2].value: 03000000 is not one of the bits KMIP leaves to vendors in Cryptographic Usage Mask (FF000000), one only: `value: "01000000"`
+#! 9:18 masks.Cryptographic Usage Mask[3].value: "24" is not right
+#! 12:18 masks.Storage Status Mask[0].value: 00000010 is not one of the bits KMIP leaves to vendors in Storage Status Mask (FFFF0000), one only: `value: "00010000"`
+#! 13:18 masks.Storage Status Mask[1].value: 00000000 is not one of the bits KMIP leaves to vendors in Storage Status Mask (FFFF0000), one only: `value: "00010000"`

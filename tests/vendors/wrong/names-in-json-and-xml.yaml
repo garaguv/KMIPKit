@@ -1,0 +1,20 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "54A001", name: A, wire_name: UniqueIdentifier, type: Integer }
+    - { value: "54A002", name: B, wire_name: Rack Position, type: Integer }
+    - { value: "54A003", name: C, wire_name: x540001, type: Integer }
+    - { value: "54A004", name: D, wire_name: TTLV, type: Integer }
+    - { value: "54A005", name: E, wire_name: Rack, type: Integer }
+    - { value: "54A006", name: F, wire_name: Rack, type: Integer }
+enumerations:
+  Cryptographic Algorithm:
+    rows:
+      - { value: "80000001", name: G, wire_name: A_ES }
+#! 5:46 tags[0].wire_name: "UniqueIdentifier" is the name of a tag of KMIP: leave `wire_name` out, and it is written as a number
+#! 6:46 tags[1].wire_name: "Rack Position" is not right
+#! 7:46 tags[2].wire_name: "x540001" is not right
+#! 8:46 tags[3].wire_name: "TTLV" is not right
+#! 10:46 tags[5].wire_name: "Rack" appears twice: line 9 has it too
+#! 14:50 enumerations.Cryptographic Algorithm[0].wire_name: "A_ES" is the name of a value of KMIP: leave `wire_name` out, and it is written as a number

@@ -1,7 +1,9 @@
 # 0012. Vendor extensions are tables per vendor, named by type
 
 **Status:** Accepted · 2026-12-08. Amended 2026-12-27: the tables of a vendor are one YAML
-file ([below](#amendment-2026-12-27-one-yaml-file-for-each-vendor)).
+file ([below](#amendment-2026-12-27-one-yaml-file-for-each-vendor)), and that file has a
+format with a number, which a vendor fills in alone
+([below](#amendment-2026-12-27-a-file-that-a-vendor-writes-alone)).
 
 ## Context
 
@@ -87,3 +89,49 @@ specification by a program, and people do not write them.
   same checks: for a product that is not here yet, or that may not be. A second way of
   describing a vendor, in structures of C, would have been one more format for the same
   thing. What is loaded is never freed nor replaced, as a loaded profile is not.
+
+## Amendment, 2026-12-27: a file that a vendor writes alone
+
+For 1.6.0. The file was written by us, from the sources of others, and it showed: it asked
+every row for its `source`, which a vendor took for the place where the code should go; what was
+wrong was said one thing at a time; and adding a product was a guide of seven steps, with a
+compiler, a generator and ten changelogs.
+
+- **The format has a number, `format: 1`, and is written once**: a table of its keys in the
+  reader of the library (`crates/kmipkit/src/vendors/format.rs`), with what each is, what its value
+  may be, what happens without it, a common mistake and an example. The errors of the reader, the JSON
+  Schema of the editors, the example to fill in and the tables of the page are made from it.
+- **`source` is `evidence`, and optional**: what shows that a value is so. It helps when whoever
+  writes the file did not make the product. The word is that of the profiles. Nothing in the
+  file says where code goes: the block and the type of a row do. `since` and `since_is` are
+  optional too, and `description` goes in the documentation of the constant in every language.
+- **The reader is the validator, and says everything at once.** What only the generator refused
+  (a name that some language cannot write, two that some language writes the same) is refused by the
+  reader, so that `kmipkit vendor check`, with no clone, says what our CI would.
+- **A file of 1.5.0 is still loaded.** It has no `format`, and is read with the keys of then and with
+  what was asked then. From 1.5.0 on only a MAJOR version breaks a program, and one that
+  carries such a file is a program that would stop. The cost is a branch in a few places of the
+  reader. The files of `vendors/` are of the format of now, and no other is taken there.
+- **An enumeration of the vendor's own** has its values under the name of its tag: KMIP has a field for it
+  (*Extension Enumeration*), and without it a tag of the type *Enumeration* had no names.
+- **The fields of a structure are documentation.** A type with the fields by name, in eight
+  languages, stays written by hand where many programs need it.
+
+**A vendor's pull request has that file alone, and is not the one that is merged.** The generated code is
+committed for every language (Go is taken from git, and no build runs a generator), and `main` is
+green at every commit, so file and code go in together. The workflow `vendors.yml` checks the
+file, makes the code and compiles it, with a token that only reads; the other workflows ignore such a pull
+request, so the checks `main` requires stay pending and it cannot go in alone. A maintainer makes the
+one that is merged with `cargo xtask vendor take`, which takes the file as data, with the generator of
+`main`, and keeps the commits of the vendor with their author and their sign-off.
+
+Weighed and not done:
+
+- **`pull_request_target`, or a second workflow after the first**, to write the code into the pull
+  request: GitHub says not to use them with what comes from a fork, and what they save is one
+  command.
+- **Pushing the code to the branch of the vendor**: GitHub allows it for the fork of a person and not for
+  that of an organization, which is what a company has.
+- **A button in GitHub** that runs the same command, with a token that can write: possible, and it would
+  be the only standing workflow that can write to the code.
+- **Not committing the code**: every build would need the generator, and Go could not be built.

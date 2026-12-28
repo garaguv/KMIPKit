@@ -30,7 +30,8 @@
 //!   `node`. After any change of `spec/`, `vendors/`, `profiles/` or the
 //!   operations, it is the only one that has to be run.
 //! - `codegen [--check]`: generates Rust from `spec/`, `vendors/` and
-//!   `profiles/`, and the JSON Schema of the profile files (see
+//!   `profiles/`, and what says how the files of these two are written: the
+//!   JSON Schemas, `vendors/example.yaml` and the tables of its page (see
 //!   `docs/codegen.md`, `docs/vendors.md` and `docs/profiles.md`).
 //! - `python [--check]`: generates the Python binding's ctypes declarations,
 //!   constants and operations from the C ABI (see `docs/python.md`).
@@ -74,6 +75,9 @@
 //!   (`verification_table.rs`).
 //! - `measured [--check]`: generates the table of the keys each tested
 //!   server makes, for `kmipkit-agility`, from those pages (`measured.rs`).
+//! - `vendor check [FILE...] | take <number>`: checks the files of the vendors,
+//!   and makes the branch with the code of one that came in a pull request
+//!   (`vendor_take.rs`; see `docs/vendors.md`).
 //! - `check-comments [--check]`: writes the comment above each check of the
 //!   verification programs from `verifications/checks.txt`
 //!   (`check_comments.rs`).
@@ -128,7 +132,9 @@ mod server_pages;
 mod site;
 mod supply_chain;
 mod unsafe_code;
+mod vendor_format;
 mod vendor_names;
+mod vendor_take;
 mod vendors;
 mod verification_table;
 mod verifications;
@@ -247,6 +253,7 @@ fn main() -> ExitCode {
         Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
         Some("openssl") => report(supply_chain::openssl(&repo_root())),
+        Some("vendor") => report(vendor_take::run(&repo_root(), &args[1..])),
         Some("check-comments") => report(check_comments::run(&repo_root(), checking)),
         Some("client-profiles") => report(client_profiles::run(&repo_root(), checking)),
         Some("changelog") => report(changelog::run(&repo_root(), &args[1..])),
@@ -296,6 +303,8 @@ fn print_help() {
          the page of the checks that passed against a real server, in each language; --add keeps what the reports of a run say\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
          openssl                  whether the OpenSSL inside the packages has support and is the newest of its line, by OpenSSL's page (reads the network)\n  \
+         vendor check [FILE...]   all that is wrong in the files of vendors/, or in those files\n  \
+         vendor take <number>     from the pull request of a vendor, which has its file alone, the branch with the code\n  \
          check-comments [--check] write the comment above each check of the verification programs from verifications/checks.txt (--check: fail if out of date)\n  \
          client-profiles [--check]\n                           \
          write the table of the client profiles of the README from docs/client-profiles.md (--check: fail if out of date)\n  \

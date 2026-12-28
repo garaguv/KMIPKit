@@ -1,0 +1,15 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "420001", name: Of KMIP, type: Integer }
+    - { value: "0x54A001", name: With Prefix, type: Integer }
+    - { value: "54A1", name: Short, type: Integer }
+    - { value: "54A00G", name: Not Hexadecimal, type: Integer }
+    - { value: "54A002", name: First, type: Integer }
+    - { value: "54a002", name: The Same, type: Integer }
+#! 5:16 tags[0].value: "420001" is not right
+#! 6:16 tags[1].value: "0x54A001" is not right
+#! 7:16 tags[2].value: "54A1" is not right
+#! 8:16 tags[3].value: "54A00G" is not right
+#! 10:16 tags[5].value: "54A002" appears twice: line 9 has it too

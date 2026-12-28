@@ -272,9 +272,12 @@ class CommonCasesTest {
         String text = Files.readString(path);
         assertEquals(acme, Kmip.loadVendorText(text));
         KmipException refused = assertThrows(KmipException.class,
-            () -> Kmip.loadVendorText(text.replace("Rack Position", "Rack Place")));
+            () -> Kmip.loadVendorText(text.replace("name: Rack Position", "name: Rack Place")));
         assertEquals(ErrorKind.INVALID_ARGUMENT, refused.kind());
         assertTrue(refused.getMessage().contains("something else"), refused.getMessage());
+        String wrong = text.replace("\"54A001\"", "\"420001\"").replace("8000A002", "00000002");
+        String all = assertThrows(KmipException.class, () -> Kmip.loadVendorText(wrong)).getMessage();
+        assertTrue(all.contains("420001") && all.contains("00000002"), all);
     }
 
     @Test
