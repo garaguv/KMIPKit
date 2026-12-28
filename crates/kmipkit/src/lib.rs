@@ -184,6 +184,7 @@ pub mod byok;
 pub mod client;
 pub mod codec;
 pub mod envelope;
+mod files;
 mod fips;
 pub mod jws;
 pub mod logging;

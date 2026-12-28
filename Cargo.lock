@@ -384,6 +384,7 @@ dependencies = [
  "foreign-types",
  "josekit",
  "log",
+ "nix",
  "openssl",
  "openssl-sys",
  "opentelemetry",

@@ -33,6 +33,7 @@
 //! [`docs/envelope.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/envelope.md
 
 use std::collections::HashSet;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Seek, Write};
 use std::path::{Path, PathBuf};
@@ -48,6 +49,9 @@ use openssl::pkey::Id;
 use openssl::pkey_ctx::PkeyCtx;
 use openssl::symm::{self, Cipher};
 
+#[cfg(unix)]
+use crate::files::folder_of;
+use crate::files::{Folder, open_regular};
 use crate::protocol::Identifier;
 use crate::protocol::attributes::CryptographicParameters;
 use crate::spec::{BlockCipherMode, CryptographicAlgorithm, ResultReason};
@@ -528,7 +532,9 @@ impl Envelope {
     /// (on Unix), renamed to `target` only once the last segment is
     /// verified: a failure leaves `target` as it was and removes what was
     /// written, but for the one after the rename, whose error says that
-    /// `target` was replaced ([`Envelope::seal_file`]).
+    /// `target` was replaced ([`Envelope::seal_file`]). `source` is a regular
+    /// file: a pipe or a device is an error, and [`Envelope::open_stream`]
+    /// opens what it gives.
     pub fn open_file(
         &self,
         client: &mut Client,
@@ -536,7 +542,7 @@ impl Envelope {
         target: impl AsRef<Path>,
         context: &[u8],
     ) -> Result<(), Error> {
-        let input = open_input(source.as_ref())?;
+        let input = open_sealed(source.as_ref())?;
         let mut output = Partial::beside(target.as_ref())?;
         self.open_stream(client, input, &mut output.file, context)?;
         output.finish()
@@ -562,9 +568,13 @@ impl Envelope {
     /// (which may be `source`), written whole or not at all. A `target` that
     /// exists keeps its permissions, its owner and its group (on Unix); one
     /// whose owner, or a group with permissions on it, the system does not
-    /// let this program set is left as it was, and the call fails. If it is
-    /// a link, the file it points to is the one replaced. An error after the
-    /// rename says so, as in [`Envelope::seal_file`].
+    /// let this program set is left as it was, and the call fails. An error
+    /// after the rename says so, as in [`Envelope::seal_file`].
+    ///
+    /// `source` is a regular file, or a link to one. A `target` that is a link
+    /// is an error, unless it leads to `source`: then the file both lead to is
+    /// the one rewrapped. If another file takes its place meanwhile, that one
+    /// is left as it is and the call fails (on Unix).
     pub fn rewrap_file(
         &self,
         client: &mut Client,
@@ -572,23 +582,39 @@ impl Envelope {
         target: impl AsRef<Path>,
         new_key: impl Into<Identifier>,
     ) -> Result<(), Error> {
-        let input = open_input(source.as_ref())?;
-        let target = target.as_ref();
-        let followed = match fs::canonicalize(target) {
-            Ok(followed) => followed,
-            // A link to nothing: it would be the one replaced.
-            Err(error) if target.is_symlink() => {
-                let what = format!("the link `{}` cannot be followed", target.display());
-                return Err(io_error(&what, &error));
+        let (source, target) = (source.as_ref(), target.as_ref());
+        // In place, the path is followed here and never again: the file that is
+        // read is the one of that name in that folder, and so is the one that is
+        // replaced, whatever the path leads to by then.
+        let place = fs::canonicalize(target)
+            .ok()
+            .filter(|place| fs::canonicalize(source).is_ok_and(|its| its == *place));
+        let target = place.as_deref().unwrap_or(target);
+        let (input, mut output) = if place.is_some() {
+            let folder = folder(target)?;
+            let input = (folder.open(name_of(target)?)).map_err(|error| unread(target, &error))?;
+            (input, Partial::within(folder, target)?)
+        } else {
+            let input = open_sealed(source)?;
+            if target.is_symlink() {
+                return Err(Error::Envelope(format!(
+                    "`{}` is a link: give the file it leads to",
+                    target.display()
+                )));
             }
-            Err(_) => target.to_path_buf(),
+            (input, Partial::beside(target)?)
         };
-        let mut output = Partial::beside(&followed)?;
-        self.rewrap_stream(client, input, &mut output.file, &new_key.into())?;
+        self.rewrap_stream(client, &input, &mut output.file, &new_key.into())?;
         #[cfg(unix)]
-        if let Ok(old) = fs::metadata(&followed) {
+        if place.is_some() {
+            output.keep_owner_and_mode(&output.of_target(&input)?)?;
+        } else if let Ok(old) = fs::symlink_metadata(target)
+            && old.is_file()
+        {
             output.keep_owner_and_mode(&old)?;
         }
+        // Windows may not replace a file that is open.
+        drop(input);
         output.finish()
     }
 
@@ -832,9 +858,9 @@ pub fn info(sealed: &[u8]) -> Result<Info, Error> {
     described(header, header_size, sealed.len() as u64)
 }
 
-/// [`info`] of a file.
+/// [`info`] of a regular file: a pipe or a device is an error.
 pub fn info_file(path: impl AsRef<Path>) -> Result<Info, Error> {
-    let mut file = open_input(path.as_ref())?;
+    let mut file = open_sealed(path.as_ref())?;
     let size = file
         .metadata()
         .map_err(|error| io_error("the sealed file cannot be read", &error))?
@@ -846,7 +872,7 @@ pub fn info_file(path: impl AsRef<Path>) -> Result<Info, Error> {
 }
 
 fn described(header: Header, header_size: u64, sealed_size: u64) -> Result<Info, Error> {
-    // A pipe has no length to subtract from.
+    // A file that was cut while it was read is shorter than its header.
     let payload = sealed_size
         .checked_sub(header_size)
         .ok_or_else(|| not_sealed("it ends too early"))?;
@@ -1360,45 +1386,87 @@ impl<R: Read> Read for Counted<R> {
     }
 }
 
+fn unread(path: &Path, error: &io::Error) -> Error {
+    io_error(&format!("`{}` cannot be read", path.display()), error)
+}
+
+fn unwritten(path: &Path, error: &io::Error) -> Error {
+    io_error(&format!("`{}` cannot be written", path.display()), error)
+}
+
+/// What is sealed: a pipe too.
 fn open_input(path: &Path) -> Result<File, Error> {
-    File::open(path)
-        .map_err(|error| io_error(&format!("`{}` cannot be read", path.display()), &error))
+    File::open(path).map_err(|error| unread(path, &error))
+}
+
+/// A file of sealed data.
+fn open_sealed(path: &Path) -> Result<File, Error> {
+    open_regular(OpenOptions::new().read(true), path, true).map_err(|error| unread(path, &error))
+}
+
+fn folder(target: &Path) -> Result<Folder, Error> {
+    Folder::of(target).map_err(|error| unwritten(target, &error))
+}
+
+fn name_of(target: &Path) -> Result<&OsStr, Error> {
+    target
+        .file_name()
+        .ok_or_else(|| Error::Envelope(format!("`{}` is not a file", target.display())))
 }
 
 /// A file written beside its target and renamed to it at the end; removed
 /// if it is dropped before.
 struct Partial {
     file: File,
-    path: PathBuf,
+    /// Where both are.
+    folder: Folder,
+    name: OsString,
     target: PathBuf,
     done: bool,
 }
 
 impl Partial {
     fn beside(target: &Path) -> Result<Partial, Error> {
-        let name = target
-            .file_name()
-            .ok_or_else(|| Error::Envelope(format!("`{}` is not a file", target.display())))?;
+        name_of(target)?;
+        Partial::within(folder(target)?, target)
+    }
+
+    /// As [`Partial::beside`], with the folder of `target`.
+    fn within(folder: Folder, target: &Path) -> Result<Partial, Error> {
         let mut random = [0; 8];
         openssl::rand::rand_bytes(&mut random).map_err(|error| crypto(&error))?;
         let suffix: String = random.iter().map(|byte| format!("{byte:02x}")).collect();
-        let mut temporary = std::ffi::OsString::from(".");
-        temporary.push(name);
-        temporary.push(format!(".kmipkit-{suffix}.tmp"));
-        let path = target.with_file_name(temporary);
-        let mut options = OpenOptions::new();
-        options.write(true).create_new(true);
-        #[cfg(unix)]
-        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        let file = options.open(&path).map_err(|error| {
-            io_error(&format!("`{}` cannot be written", path.display()), &error)
-        })?;
+        let mut name = OsString::from(".");
+        name.push(name_of(target)?);
+        name.push(format!(".kmipkit-{suffix}.tmp"));
+        let file = (folder.create(&name))
+            .map_err(|error| unwritten(&target.with_file_name(&name), &error))?;
         Ok(Partial {
             file,
-            path,
+            folder,
+            name,
             target: target.to_path_buf(),
             done: false,
         })
+    }
+
+    /// What `input`, the target when it was opened, is; an error if the target
+    /// is another file now, which would be lost.
+    #[cfg(unix)]
+    fn of_target(&self, input: &File) -> Result<fs::Metadata, Error> {
+        use std::os::unix::fs::MetadataExt;
+        let failed = |error: io::Error| unread(&self.target, &error);
+        let now = (self.folder.open(name_of(&self.target)?))
+            .and_then(|now| now.metadata())
+            .map_err(failed)?;
+        let old = input.metadata().map_err(failed)?;
+        match (old.dev(), old.ino()) == (now.dev(), now.ino()) {
+            true => Ok(old),
+            false => Err(Error::Envelope(format!(
+                "`{}` was left as it is: another file took its place while it was rewrapped",
+                self.target.display()
+            ))),
+        }
     }
 
     /// Gives the new file the owner, the group and the mode of `old`, the
@@ -1407,12 +1475,7 @@ impl Partial {
     #[cfg(unix)]
     fn keep_owner_and_mode(&self, old: &fs::Metadata) -> Result<(), Error> {
         use std::os::unix::fs::{MetadataExt, fchown};
-        let failed = |error: io::Error| {
-            io_error(
-                &format!("`{}` cannot be written", self.path.display()),
-                &error,
-            )
-        };
+        let failed = |error: io::Error| unwritten(&self.path(), &error);
         let new = self.file.metadata().map_err(failed)?;
         let target = self.target.display();
         // Before the mode, some bits of which a change of owner clears; the
@@ -1442,33 +1505,20 @@ impl Partial {
         self.file.set_permissions(old.permissions()).map_err(failed)
     }
 
+    /// The path of the new file, to name it in an error.
+    fn path(&self) -> PathBuf {
+        self.target.with_file_name(&self.name)
+    }
+
     fn finish(mut self) -> Result<(), Error> {
-        let failed = |error: io::Error, path: &Path| {
-            io_error(&format!("`{}` cannot be written", path.display()), &error)
-        };
-        self.file
-            .sync_all()
-            .map_err(|error| failed(error, &self.path))?;
-        replace_file(&self.path, &self.target).map_err(|error| failed(error, &self.target))?;
+        (self.file.sync_all()).map_err(|error| unwritten(&self.path(), &error))?;
+        (self.folder.rename(&self.name, name_of(&self.target)?))
+            .map_err(|error| unwritten(&self.target, &error))?;
         self.done = true;
-        // The rename is durable once the directory is written. A system that
-        // cannot open or sync one (Windows, some network disks) is let be.
+        // The rename is durable once the folder is written, where a system can.
         #[cfg(unix)]
-        {
-            let parent = self
-                .target
-                .parent()
-                .filter(|parent| !parent.as_os_str().is_empty());
-            let parent = parent.unwrap_or(Path::new("."));
-            if let Err(error) = File::open(parent).map_or(Ok(()), |folder| folder.sync_all())
-                && !matches!(
-                    error.kind(),
-                    io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
-                )
-            {
-                return Err(not_durable(&self.target, parent, &error));
-            }
-        }
+        (self.folder.sync())
+            .map_err(|error| not_durable(&self.target, folder_of(&self.target), &error))?;
         Ok(())
     }
 }
@@ -1493,7 +1543,7 @@ pub fn replace_file(from: &Path, to: &Path) -> io::Result<()> {
 impl Drop for Partial {
     fn drop(&mut self) {
         if !self.done {
-            drop(fs::remove_file(&self.path));
+            drop(self.folder.remove(&self.name));
         }
     }
 }

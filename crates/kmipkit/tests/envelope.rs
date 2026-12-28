@@ -866,7 +866,7 @@ fn a_folder_moves_to_the_new_key_and_a_stopped_run_goes_on() {
 #[test]
 fn a_rewrap_in_place_keeps_the_mode_and_follows_a_link() {
     use std::os::unix::fs::{PermissionsExt, symlink};
-    let (mut client, _shared) = connected();
+    let (mut client, shared) = connected();
     let old = kms_key(&mut client);
     let new = kms_key(&mut client);
     let directory = std::env::temp_dir().join(format!("kmipkit-link-{}", std::process::id()));
@@ -894,18 +894,166 @@ fn a_rewrap_in_place_keeps_the_mode_and_follows_a_link() {
         .unwrap();
     assert_eq!(mode(&copy), 0o600);
 
-    // A link to nothing is neither followed nor replaced.
-    let nowhere = directory.join("nowhere");
-    symlink("missing", &nowhere).unwrap();
-    let refused = envelope
-        .rewrap_file(&mut client, &real, &nowhere, &new)
-        .unwrap_err();
-    assert!(
-        refused.to_string().contains("cannot be followed"),
-        "{refused}"
-    );
-    assert!(fs::symlink_metadata(&nowhere).unwrap().is_symlink());
+    // A target that is a link to another file, or to nothing, is neither
+    // followed nor replaced, and the KMS is not asked; one to the source is
+    // the source.
+    let other = directory.join("other");
+    fs::write(&other, "of somebody").unwrap();
+    let requests = count(&shared, Operation::Decrypt);
+    for (name, to) in [("elsewhere", "other"), ("nowhere", "missing")] {
+        let link = directory.join(name);
+        symlink(to, &link).unwrap();
+        let refused = envelope
+            .rewrap_file(&mut client, &real, &link, &new)
+            .unwrap_err();
+        assert!(refused.to_string().contains("is a link"), "{refused}");
+        assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
+    }
+    assert_eq!(count(&shared, Operation::Decrypt), requests);
+    assert_eq!(fs::read(&other).unwrap(), b"of somebody");
+    envelope
+        .rewrap_file(&mut client, &real, &link, &new)
+        .unwrap();
+    assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
+    assert_eq!(mode(&real), 0o640);
     fs::remove_dir_all(&directory).unwrap();
+}
+
+/// A connection that does something before its first *Decrypt*: what happens
+/// to a file while the KMS is asked.
+#[cfg(unix)]
+struct Meanwhile<F: FnOnce() + Send>(Shared, Option<F>);
+
+#[cfg(unix)]
+impl<F: FnOnce() + Send> kmipkit::transport::Transport for Meanwhile<F> {
+    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, kmipkit::transport::Error> {
+        if let Some(act) = self.1.take() {
+            act();
+        }
+        self.0.exchange(request)
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_rewrap_in_place_replaces_only_the_file_it_read() {
+    use std::os::unix::fs::symlink;
+    let (mut client, shared) = connected();
+    let old = kms_key(&mut client);
+    let new = kms_key(&mut client);
+    let directory = std::env::temp_dir().join(format!("kmipkit-place-{}", std::process::id()));
+    let (folder, other) = (directory.join("folder"), directory.join("other"));
+    fs::create_dir_all(&folder).unwrap();
+    fs::create_dir_all(&other).unwrap();
+    let sealed = Envelope::new(&old)
+        .seal(&mut client, b"data", CONTEXT)
+        .unwrap();
+    let file = folder.join("file");
+    fs::write(other.join("file"), "of somebody").unwrap();
+    let envelope = Envelope::new(&new).accept(&old);
+    let names = |folder: &std::path::Path| fs::read_dir(folder).unwrap().count();
+
+    // Another file takes its place while the KMS is asked: it stays.
+    fs::write(&file, &sealed).unwrap();
+    let next = folder.join("next");
+    fs::write(&next, "the next one").unwrap();
+    let meanwhile = {
+        let (next, file) = (next.clone(), file.clone());
+        move || fs::rename(next, file).unwrap()
+    };
+    let transport = Meanwhile(shared.clone(), Some(meanwhile));
+    let mut slow = Client::over(transport, Version::V2_1);
+    let refused = envelope
+        .rewrap_file(&mut slow, &file, &file, &new)
+        .unwrap_err();
+    assert!(refused.to_string().contains("took its place"), "{refused}");
+    assert_eq!(fs::read(&file).unwrap(), b"the next one");
+    assert_eq!(names(&folder), 1);
+
+    // Its path leads to another folder meanwhile: the file that was read is
+    // the one replaced, where it is.
+    fs::write(&file, &sealed).unwrap();
+    let moved = directory.join("moved");
+    let meanwhile = {
+        let (folder, moved) = (folder.clone(), moved.clone());
+        move || {
+            fs::rename(&folder, moved).unwrap();
+            symlink("other", folder).unwrap();
+        }
+    };
+    let transport = Meanwhile(shared.clone(), Some(meanwhile));
+    let mut slow = Client::over(transport, Version::V2_1);
+    envelope.rewrap_file(&mut slow, &file, &file, &new).unwrap();
+    assert_eq!(fs::read(other.join("file")).unwrap(), b"of somebody");
+    assert_eq!(
+        envelope::info_file(moved.join("file")).unwrap().key,
+        new,
+        "it was not rewrapped where it is"
+    );
+    assert_eq!((names(&other), names(&moved)), (1, 1));
+    fs::remove_dir_all(&directory).unwrap();
+}
+
+/// A pipe nobody writes in would be waited for without end.
+#[cfg(unix)]
+#[test]
+fn a_pipe_is_not_waited_for() {
+    let (mut client, _) = connected();
+    let old = kms_key(&mut client);
+    let new = kms_key(&mut client);
+    let directory = std::env::temp_dir().join(format!("kmipkit-pipe-{}", std::process::id()));
+    fs::create_dir_all(&directory).unwrap();
+    let (pipe, file) = (directory.join("pipe"), directory.join("file"));
+    let made = std::process::Command::new("mkfifo")
+        .arg(&pipe)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let sealed = Envelope::new(&old)
+        .seal(&mut client, b"data", CONTEXT)
+        .unwrap();
+    fs::write(&file, sealed).unwrap();
+    let (done, ended) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let envelope = Envelope::new(&new).accept(&old);
+        let opened = directory.join("opened");
+        for refused in [
+            envelope::info_file(&pipe).map(drop),
+            envelope.open_file(&mut client, &pipe, &opened, CONTEXT),
+            envelope.rewrap_file(&mut client, &pipe, &pipe, &new),
+            envelope.rewrap_file(&mut client, &pipe, &opened, &new),
+        ] {
+            let why = refused.unwrap_err();
+            assert!(matches!(why, Error::Envelope(_)), "{why}");
+            assert!(why.to_string().contains("not a regular file"), "{why}");
+        }
+        assert!(!opened.exists());
+        // It fails, and the file after it moves.
+        let report = envelope.rewrap_files(&mut client, [&pipe, &file]);
+        assert_eq!((report.rewrapped, report.failed.len()), (1, 1));
+        fs::remove_dir_all(&directory).unwrap();
+        done.send(()).unwrap();
+    });
+    ended
+        .recv_timeout(Duration::from_secs(30))
+        .expect("it ends without waiting for the pipe");
+}
+
+/// Whoever wrote the data chose the key it names.
+#[test]
+fn the_info_of_sealed_data_is_one_line() {
+    let (mut client, _) = connected();
+    let key = kms_key(&mut client);
+    let sealed = Envelope::new(&key).seal(&mut client, b"", b"").unwrap();
+    let at = (sealed.windows(key.len()))
+        .position(|bytes| bytes == key.as_bytes())
+        .unwrap();
+    let mut changed = sealed.clone();
+    changed[at] = b'\n';
+    let info = envelope::info(&changed).unwrap();
+    assert!(info.key.starts_with('\n'));
+    let text = format!("{info:?}");
+    assert!(!text.contains('\n') && text.contains("\\n"), "{text}");
 }
 
 /// The vectors of suite 2, whose KMS key a server has: every language does
