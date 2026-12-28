@@ -48,10 +48,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    env:
-      CARGO_TERM_COLOR: always
-      # The perl OpenSSL's build needs on Windows is Strawberry's, not Git's.
-      OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,8 +65,11 @@ jobs:
           echo 'OPENSSL_LIB_DIR=C:\Program Files\OpenSSL\lib\VC\x64\MD' >> "$GITHUB_ENV"
           echo 'OPENSSL_INCLUDE_DIR=C:\Program Files\OpenSSL\include' >> "$GITHUB_ENV"
       - name: Test
+        env:
+          # The perl OpenSSL's build needs on Windows is Strawberry's, not Git's.
+          OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
         run: >
           cargo test --locked --no-fail-fast -p kmipkit -p kmipkit-agility
           -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-pkcs11
           -p kmipkit-cli -p kmipkit-probe
-          --features kmipkit-ffi/vendored-openssl,kmipkit-agility-ffi/vendored-openssl,kmipkit-pkcs11/vendored-openssl
+          --features "kmipkit-ffi/vendored-openssl,kmipkit-agility-ffi/vendored-openssl,kmipkit-pkcs11/vendored-openssl"
