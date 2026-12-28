@@ -25,7 +25,7 @@ openssl = "0.10"
 serde_json = "1"
 
 [target.'cfg(unix)'.dependencies]
-# O_NONBLOCK, to open a file that may be a pipe by now.
+# Opening a file that may have been changed for a pipe, without waiting.
 libc = "0.2"
 
 [features]

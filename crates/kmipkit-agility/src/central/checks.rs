@@ -3,23 +3,23 @@
 //! and, for the command `check`, through the server's state folder.
 
 use std::collections::{BTreeSet, HashSet};
-use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::sync::mpsc::{self, Sender};
 use std::time::{Duration, Instant};
 
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
 use kmipkit::protocol::operations::{Payload, QueryRequest};
 use kmipkit::spec::{Operation, QueryFunction};
-use kmipkit::transport::{Responder, Transport};
+use kmipkit::transport::Responder;
 use kmipkit::ttlv;
 use kmipkit::{Secret, Version};
 use serde_json::{Value as Json, json};
 
-use super::{CentralServer, Order, Reversed, State, lock};
+use super::{CentralServer, Order, Reversed, State, cut, lock};
 use crate::LOG_TARGET;
-use crate::admin::write_whole;
+use crate::admin::{read_file, write_whole};
 use crate::check::{self, Capability, CheckOutcome, KmsCheck};
 use crate::names::glob;
 use crate::policy::{Policy, PolicyError};
@@ -37,6 +37,14 @@ const LONGEST_WAIT: Duration = Duration::from_secs(3600);
 
 /// How old a file of [`FOLDER`] is when nobody waits for it any more.
 const LEFTOVER: Duration = Duration::from_secs(2 * 3600);
+
+/// How many questions of [`FOLDER`] are asked at once: each has a thread that
+/// waits. The others stay where they are until one ends.
+const AT_ONCE: usize = 8;
+
+/// The largest the answers of all the programs to one check may be, as JSON:
+/// those past it say so in their place.
+const MAX_ANSWERS: usize = 16 * 1024 * 1024;
 
 /// How soon a program is asked again: twice as long each time, up to the
 /// second.
@@ -103,7 +111,7 @@ impl CheckAnswer {
 
 /// Text of a program or of a KMS, without what would break a line or the
 /// terminal.
-pub(super) fn shown(text: &str) -> String {
+pub fn shown(text: &str) -> String {
     text.chars()
         .flat_map(|c| match c {
             '"' | '\'' | '\\' => vec![c],
@@ -222,13 +230,14 @@ impl Asked {
     /// given no policy, and this is one.
     pub(super) fn ask(
         &mut self,
+        state: &State,
         number: u64,
         named: bool,
         connection: &mut Reversed,
         version: Version,
     ) -> Result<bool, String> {
         let outcome = match named {
-            true => exchange(connection, version, &self.question.body)?,
+            true => exchange(state, connection, version, &self.question.body)?,
             false => Some(CheckOutcome::Failed(
                 "not asked: no line of clients.yaml names it any more".into(),
             )),
@@ -241,7 +250,7 @@ impl Asked {
         match &outcome {
             // The program's words, quoted and cut: they may hold anything.
             CheckOutcome::Failed(why) | CheckOutcome::Invalid(why) => {
-                let why: String = why.chars().take(500).collect();
+                let why = cut(why);
                 log::warn!(target: LOG_TARGET, "connection {number}: check {}: {why:?}", outcome.word());
             }
             _ => log::info!(target: LOG_TARGET, "connection {number}: check: {}", outcome.word()),
@@ -254,6 +263,7 @@ impl Asked {
 /// Sends a *Query* with `question` in a *Message Extension*, and reads the
 /// answer: `None` if it is not ready. Nothing of it is trusted.
 fn exchange(
+    state: &State,
     connection: &mut Reversed,
     version: Version,
     question: &Json,
@@ -271,17 +281,18 @@ fn exchange(
     let request = ttlv::encode(&request).map_err(|error| error.to_string())?;
     let limits = lock(&connection.0).limits();
     let reply = connection
-        .exchange(&request)
+        .ask(&request)
         .map(Secret::new)
         .map_err(|error| error.to_string())?;
+    let _share = state.reading_now.start(reply.len());
     let tree = ttlv::decode_with(&reply, &limits).map_err(|error| error.to_string())?;
     let response = ResponseMessage::decode(&tree).map_err(|error| error.to_string())?;
     let [item] = &response.batch_items[..] else {
         return Err("not the answer to one request".into());
     };
     if !item.is_success() {
-        let why = item.result_message.clone().unwrap_or_default();
-        return Ok(Some(CheckOutcome::Failed(why)));
+        let why = item.result_message.as_deref().unwrap_or_default();
+        return Ok(Some(CheckOutcome::Failed(cut(why))));
     }
     let Some(extension) = item
         .message_extensions
@@ -378,6 +389,7 @@ impl State {
         // The connections hold the only senders left: once each answered or
         // ended, there is nothing to wait for.
         drop(question);
+        let mut room = MAX_ANSWERS;
         while let Ok((number, outcome)) =
             answers.recv_timeout(until.saturating_duration_since(Instant::now()))
         {
@@ -385,7 +397,14 @@ impl State {
                 .iter_mut()
                 .find(|answer| answer.connection == Some(number))
             {
-                answer.outcome = outcome;
+                let left = room.checked_sub(outcome.to_json().to_string().len());
+                answer.outcome = match left {
+                    Some(_) => outcome,
+                    None => CheckOutcome::Failed(format!(
+                        "the answers to this check are over {MAX_ANSWERS} bytes"
+                    )),
+                };
+                room = left.unwrap_or(room);
             }
         }
         known.retain(|name| glob(cn, name) && !asked.iter().any(|answer| answer.cn == *name));
@@ -456,17 +475,17 @@ fn wait_for(question: &Path, answer: &Path, wait: Duration) -> Result<Json, Stri
         wait + Duration::from_secs(10),
     );
     loop {
-        match std::fs::read_to_string(answer) {
-            Ok(text) => return serde_json::from_str(&text).map_err(|error| error.to_string()),
+        // Twice: the names of the programs go with their answers.
+        match read_file(answer, 2 * MAX_ANSWERS) {
+            Ok(text) => return serde_json::from_slice(&text).map_err(|error| error.to_string()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
             Err(error) => return Err(format!("{}: {error}", answer.display())),
         }
         let elapsed = started.elapsed();
         if elapsed > taken_by && question.exists() {
-            return Err(
-                "no central server took the question: is one running with that state folder?"
-                    .into(),
-            );
+            return Err(format!(
+                "no central server took the question: is one running with that state folder, and with fewer than {AT_ONCE} checks under way?"
+            ));
         }
         if elapsed > answered_by {
             return Err(
@@ -488,17 +507,19 @@ fn answer_of(path: &Path) -> PathBuf {
 /// questions taken that are still there: they could not be removed, and are
 /// not taken again.
 pub(super) fn take(state: &Arc<State>, seen: &mut HashSet<PathBuf>) {
-    let Ok(entries) = std::fs::read_dir(state.state.join(FOLDER)) else {
+    let folder = state.state.join(FOLDER);
+    // Whoever can write beside it may have put a link in its place, and what
+    // is removed would be another's.
+    if !std::fs::symlink_metadata(&folder).is_ok_and(|metadata| metadata.is_dir()) {
+        return;
+    }
+    let Ok(entries) = std::fs::read_dir(folder) else {
         return;
     };
     let mut there = HashSet::new();
     for entry in entries.flatten() {
         let path = entry.path();
-        let old = entry
-            .metadata()
-            .and_then(|metadata| metadata.modified())
-            .is_ok_and(|changed| changed.elapsed().is_ok_and(|age| age > LEFTOVER));
-        if old {
+        if is_of_a_check(&entry) && is_leftover(&entry) {
             let _ = std::fs::remove_file(&path);
             continue;
         }
@@ -506,25 +527,26 @@ pub(super) fn take(state: &Arc<State>, seen: &mut HashSet<PathBuf>) {
             continue;
         }
         there.insert(path.clone());
-        if !seen.insert(path.clone()) {
+        if seen.contains(&path) || state.checking.load(Ordering::SeqCst) >= AT_ONCE {
             continue;
         }
+        seen.insert(path.clone());
         let question = read_question(&path);
         if let Err(error) = std::fs::remove_file(&path) {
-            log::warn!(target: LOG_TARGET, "{}: it cannot be removed: {error}", path.display());
+            log::warn!(target: LOG_TARGET, "{}: it cannot be removed: {error}", shown(&path.to_string_lossy()));
         }
         let (policy, cn, wait) = match question {
             Ok(question) => question,
             Err(why) => {
-                log::warn!(target: LOG_TARGET, "{}: not a question for a check: {why}; left out", path.display());
+                log::warn!(target: LOG_TARGET, "{}: not a question for a check: {why}; left out", shown(&path.to_string_lossy()));
                 continue;
             }
         };
-        let state = Arc::clone(state);
+        let checking = Checking::new(state);
         let spawned = std::thread::Builder::new()
             .name("kmipkit-agility-central-check".into())
             .spawn(move || {
-                let answers = match state.check_programs(&policy, &cn, wait) {
+                let answers = match checking.0.check_programs(&policy, &cn, wait) {
                     Ok(answers) => {
                         json!({ "answers": answers.iter().map(CheckAnswer::to_value).collect::<Vec<_>>() })
                     }
@@ -532,7 +554,7 @@ pub(super) fn take(state: &Arc<State>, seen: &mut HashSet<PathBuf>) {
                 };
                 let answer = answer_of(&path);
                 if let Err(error) = write_whole(&answer, answers.to_string().as_bytes()) {
-                    log::error!(target: LOG_TARGET, "{}: {error}", answer.display());
+                    log::error!(target: LOG_TARGET, "{}: {error}", shown(&answer.to_string_lossy()));
                 }
             });
         if let Err(error) = spawned {
@@ -542,23 +564,50 @@ pub(super) fn take(state: &Arc<State>, seen: &mut HashSet<PathBuf>) {
     seen.retain(|path| there.contains(path));
 }
 
+/// One of the [`AT_ONCE`], until it is dropped.
+struct Checking(Arc<State>);
+
+impl Checking {
+    fn new(state: &Arc<State>) -> Checking {
+        state.checking.fetch_add(1, Ordering::SeqCst);
+        Checking(Arc::clone(state))
+    }
+}
+
+impl Drop for Checking {
+    fn drop(&mut self) {
+        self.0.checking.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// Whether it is a file with a name that a check gives: a question, an answer,
+/// or either half written ([`write_whole`]).
+fn is_of_a_check(entry: &std::fs::DirEntry) -> bool {
+    let name = entry.file_name();
+    let name = name.to_string_lossy();
+    let whole = match name.strip_suffix(".new") {
+        Some(half) => half.rsplit_once('.').map_or("", |(whole, _)| whole),
+        None => &name,
+    };
+    (whole.ends_with(QUESTION) || whole.ends_with(ANSWER))
+        && entry.file_type().is_ok_and(|kind| kind.is_file())
+}
+
+fn is_leftover(entry: &std::fs::DirEntry) -> bool {
+    entry
+        .metadata()
+        .and_then(|metadata| metadata.modified())
+        .is_ok_and(|changed| changed.elapsed().is_ok_and(|age| age > LEFTOVER))
+}
+
 /// The policy, the Common Names and the wait of the question in `path`.
 fn read_question(path: &Path) -> Result<(String, String, Duration), String> {
     let metadata = std::fs::symlink_metadata(path).map_err(|error| error.to_string())?;
-    // Opening a pipe would wait for whoever writes in it.
+    // Nor a link to one.
     if !metadata.is_file() {
         return Err("not a file".into());
     }
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)
-        .and_then(|file| {
-            file.take(check::MAX_QUESTION as u64 + 1)
-                .read_to_end(&mut bytes)
-        })
-        .map_err(|error| error.to_string())?;
-    if bytes.len() > check::MAX_QUESTION {
-        return Err(format!("over {} bytes", check::MAX_QUESTION));
-    }
+    let bytes = read_file(path, check::MAX_QUESTION).map_err(|error| error.to_string())?;
     let question: Json = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
     let text = |key: &str| question[key].as_str().map(ToString::to_string);
     text("policy")

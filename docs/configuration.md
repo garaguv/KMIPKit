@@ -402,7 +402,10 @@ cipher suites, how long it waits for each read and write and for a connection,
 how long a whole message may take, and the largest message and the deepest
 nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
-the other languages, in its own options.
+the other languages, in its own options. The program takes messages of 2 MiB at
+most (`--max-message-size`), all that a central server needs: in a Rust program,
+give the listener the same
+(`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`).
 
 **Zero, and not given**, are the same in these settings, in every language: a
 time, a number or a size of zero is the default (in Rust, not the times of the

@@ -80,14 +80,7 @@ fn listen(connect: &Connect, channel: &mut Channel) {
         Ok(client) => client,
         Err(error) => {
             log::warn!(target: LOG_TARGET, "cannot connect to the central server: {error}");
-            // The store may have nothing else that finds out: reading its
-            // policies now says they cannot be had, if so it is, once.
-            // `on_message` reads them again when the server is back.
-            if let Some(shared) = live(&channel.shared)
-                && !shared.lost()
-            {
-                shared.refresh();
-            }
+            find_out(channel);
             return;
         }
     };
@@ -102,6 +95,21 @@ fn listen(connect: &Connect, channel: &mut Channel) {
         Err(_) => {
             log::error!(target: LOG_TARGET, "serving the central server panicked; the connection is opened again")
         }
+    }
+    // Opened and lost without a word of the server: as if it had not been.
+    if !channel.served {
+        find_out(channel);
+    }
+}
+
+/// The store may have nothing else that finds out that its server is gone:
+/// reading its policies now says they cannot be had, if so it is, once.
+/// `on_message` reads them again when the server is back.
+fn find_out(channel: &Channel) {
+    if let Some(shared) = live(&channel.shared)
+        && !shared.lost()
+    {
+        shared.refresh();
     }
 }
 

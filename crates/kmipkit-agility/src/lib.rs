@@ -113,11 +113,17 @@ use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error, Version};
 
 pub use admin::{deprecate, restore, validate};
+// For the program `kmipkit-agility-server`.
+#[doc(hidden)]
+pub use admin::{mark, read_file};
+#[doc(hidden)]
+pub use central::shown;
 pub use central::{
     Answer, CLIENTS_FILE, CentralBuilder, CentralServer, CheckAnswer, ClientReport, ClientStatus,
     DEFAULT_EVERY, DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES, DEFAULT_HANDSHAKES_PER_ADDRESS,
-    DEFAULT_MAX_CONNECTIONS, DEFAULT_PING, Delivery, ENDED_KEPT, POLICY_DATA_TYPE, PolicyState,
-    PolicyStatus, STATE_FOLDER, STATUS_FILE, Status, check_with_server,
+    DEFAULT_MAX_CONNECTIONS, DEFAULT_MAX_CONNECTIONS_PER_CLIENT, DEFAULT_MAX_MESSAGE_SIZE,
+    DEFAULT_PING, Delivery, ENDED_KEPT, POLICY_DATA_TYPE, PolicyState, PolicyStatus, STATE_FOLDER,
+    STATUS_FILE, Status, check_with_server,
 };
 pub use certificates::{
     CertificateInventory, InventoryCertificate, RENEWING_SUFFIX, RenewOptions, Renewed,
