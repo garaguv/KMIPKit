@@ -34,7 +34,10 @@ print(program, loaded, flush=True)
 # Without the configuration, which is for the handshakes.
 plain = {name: value for name, value in os.environ.items() if name != "OPENSSL_CONF"}
 said = subprocess.check_output([program, "version"], text=True, env=plain)
-if said.split()[1] != loaded.split()[1]:
+# A program that runs with another library than it was built with names both.
+mark = "Library: OpenSSL "
+runs_with = said.split(mark)[1].split()[0] if mark in said else said.split()[1]
+if runs_with != loaded.split()[1]:
     sys.exit(f"the program is of another OpenSSL: {said}")
 
 
