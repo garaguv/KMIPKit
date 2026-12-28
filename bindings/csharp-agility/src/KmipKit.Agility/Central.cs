@@ -116,7 +116,7 @@ public sealed class CentralOptions(string folder)
     /// </summary>
     public TimeSpan? AcceptTimeout { get; init; }
 
-    /// <summary>The largest message accepted, in bytes; 16 MiB by default (or 0).</summary>
+    /// <summary>The largest message accepted, in bytes; 2 MiB by default, or with 0 (16 MiB before 1.6.0).</summary>
     public int MaxMessageSize { get; init; }
 
     /// <summary>The deepest nesting accepted, at most 128; 64 by default (or 0).</summary>

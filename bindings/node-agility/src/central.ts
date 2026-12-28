@@ -89,7 +89,7 @@ export interface CentralOptions {
   /** How long each wait for a connection lasts before the server waits again, in milliseconds (5
    * minutes); negative, for as long as it takes. */
   acceptTimeoutMs?: number | null | undefined;
-  /** The largest message it accepts, in bytes (16 MiB). */
+  /** The largest message it accepts, in bytes (2 MiB; 16 MiB before 1.6.0). */
   maxMessageSize?: number | null | undefined;
   /** The deepest nesting it accepts (64), at most 128. */
   maxDepth?: number | null | undefined;

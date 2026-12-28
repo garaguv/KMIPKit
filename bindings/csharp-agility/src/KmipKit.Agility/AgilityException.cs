@@ -56,7 +56,10 @@ public enum AgilityStatus : uint
     /// <summary>More than one <i>Active</i> key has the name.</summary>
     Several = 126,
 
-    /// <summary>The key is not what the recipe says, or its mark names another recipe.</summary>
+    /// <summary>
+    /// The key is not what the recipe says (from 1.6.0 on, <i>Sensitive</i> and not <i>Extractable</i> too), or its mark
+    /// names another recipe.
+    /// </summary>
     NotAsRecipe = 127,
 
     /// <summary>The server did not say something that has to be known, or says what cannot be.</summary>

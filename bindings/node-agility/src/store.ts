@@ -287,7 +287,7 @@ export const ChangeKind = {
   APPLIED: 1,
   /** A new version is invalid, or below the floor: the previous one stays. */
   INVALID: 2,
-  /** The policy cannot be had. */
+  /** The policy cannot be had, or the serial of its new version cannot be written. */
   UNAVAILABLE: 3,
   /** It can be had again, unchanged. */
   AVAILABLE: 4,
@@ -329,7 +329,8 @@ export interface StoreOptions {
    * second and 5 minutes). */
   reconnectMs?: readonly [shortest: number, longest: number] | null | undefined;
   /** With `signedBy`, a file (JSON) where the highest serial of each policy is kept, so that none
-   * goes down across restarts. */
+   * goes down across restarts. From 1.6.0 on the processes of one program may give the same file; two
+   * programs, two files. */
   rememberSerials?: string | null | undefined;
   /** What it does while a policy cannot be had. */
   whenUnavailable?: Unavailable | undefined;

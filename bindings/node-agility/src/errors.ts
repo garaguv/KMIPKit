@@ -36,7 +36,8 @@ export const AgilityStatus = {
   NOT_FOUND: 125,
   /** More than one *Active* key has the name. */
   SEVERAL: 126,
-  /** The key is not what the recipe says, or its mark names another recipe. */
+  /** The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable* too), or
+   * its mark names another recipe. */
   NOT_AS_RECIPE: 127,
   /** The server did not say something that has to be known, or says what cannot be. */
   NOT_KNOWN: 128,

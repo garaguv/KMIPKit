@@ -76,7 +76,8 @@ struct StoreOptions {
     /// The longest; zero for 5 minutes.
     std::chrono::milliseconds reconnect_longest{0};
     /// With signatures: the file that keeps the highest serial taken of each policy, so that an
-    /// older version is refused after a restart.
+    /// older version is refused after a restart. From 1.6.0 on the processes of one program may
+    /// give the same file; two programs, two files.
     std::optional<std::string> remember_serials{};
     Unavailable when_unavailable{Unavailable::KeepLast};
 };
@@ -90,7 +91,7 @@ struct Change {
         Applied = 1u,
         /// A new version is invalid, or below the floor: the previous one stays.
         Invalid = 2u,
-        /// The policy cannot be had.
+        /// The policy cannot be had, or the serial of its new version cannot be written.
         Unavailable = 3u,
         /// It can be had again, unchanged.
         Available = 4u,

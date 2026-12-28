@@ -92,7 +92,7 @@ struct CentralOptions {
     /// How long each wait for a connection lasts before the server waits again; 5 minutes by
     /// default. Negative: for as long as it takes.
     std::chrono::milliseconds accept_timeout{0};
-    /// The largest message accepted, in bytes; 16 MiB by default.
+    /// The largest message accepted, in bytes; 2 MiB by default (16 MiB before 1.6.0).
     std::size_t max_message_size{0};
     /// The deepest nesting accepted, at most 128; 64 by default.
     std::size_t max_depth{0};

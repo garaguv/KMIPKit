@@ -244,7 +244,7 @@ class ChangeKind(IntEnum):
     APPLIED = 1
     #: A new version is invalid, or below the floor: the previous one stays.
     INVALID = 2
-    #: The policy cannot be had.
+    #: The policy cannot be had, or the serial of its new version cannot be written.
     UNAVAILABLE = 3
     #: It can be had again, unchanged.
     AVAILABLE = 4
@@ -329,7 +329,8 @@ class Store(Owned):
         the shortest and longest wait before connecting again to a central
         server (1 second and 5 minutes). `remember_serials`: with
         `signed_by`, a file (JSON) where the highest serial of each policy
-        is kept, so that none goes down across restarts.
+        is kept, so that none goes down across restarts; from 1.6.0 on the
+        processes of one program may give the same file; two programs, two files.
         `when_unavailable`: what it does while a policy cannot be had.
 
         Nothing is read yet: the first `guard()` raises `AgilityError` with

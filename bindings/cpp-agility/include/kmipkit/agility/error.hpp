@@ -44,7 +44,8 @@ enum class Status : std::uint32_t {
     NotFound = 125u,
     /// More than one *Active* key has the name.
     Several = 126u,
-    /// The key is not what the recipe says, or its mark names another recipe.
+    /// The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable*
+    /// too), or its mark names another recipe.
     NotAsRecipe = 127u,
     /// The server did not say something that has to be known, or says what cannot be.
     NotKnown = 128u,

@@ -92,7 +92,8 @@ type CentralOptions struct {
 	// AcceptTimeout is how long each wait for a connection lasts before the
 	// server waits again; 0: 5 minutes. Negative: for as long as it takes.
 	AcceptTimeout time.Duration
-	// MaxMessageSize is the largest message accepted, in bytes; 0: 16 MiB.
+	// MaxMessageSize is the largest message accepted, in bytes; 0: 2 MiB (16 MiB
+	// before 1.6.0).
 	MaxMessageSize int
 	// MaxDepth is the deepest nesting accepted, at most 128; 0: 64.
 	MaxDepth int

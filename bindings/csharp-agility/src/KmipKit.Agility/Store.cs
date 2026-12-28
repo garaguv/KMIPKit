@@ -258,7 +258,7 @@ public sealed class StoreOptions
 
     /// <summary>
     /// With signatures: the file that keeps the highest serial taken of each policy, so that an older version is refused
-    /// after a restart.
+    /// after a restart. From 1.6.0 on the processes of one program may give the same file; two programs, two files.
     /// </summary>
     public string? RememberSerials { get; init; }
 
@@ -278,7 +278,7 @@ public enum ChangeKind : uint
     /// <summary>A new version is invalid, or below the floor: the previous one stays.</summary>
     Invalid = 2,
 
-    /// <summary>The policy cannot be had.</summary>
+    /// <summary>The policy cannot be had, or the serial of its new version cannot be written.</summary>
     Unavailable = 3,
 
     /// <summary>It can be had again, unchanged.</summary>

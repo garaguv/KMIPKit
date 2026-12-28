@@ -410,7 +410,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(21)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
 - **(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](rust/agility.md#with-a-pool-and-with-the-asynchronous-client), and the key is looked for by its name.
 - **(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
-- **(24)** A list of the keys that sign policies with no key in it is refused: it would ask for no signature. Rust, C and C++ cannot tell it from one that is not given: in Rust each key is given with a call of its own, and in C and C++ the number of keys says it. There the program has to look at whether it has any.
+- **(24)** A list of the keys that sign policies with no key in it is refused: it would ask for no signature. In C it is a pointer that is not null with a count of 0, and the tests of the C library hold it. Rust and C++ cannot tell it from one that is not given: in Rust each key is given with a call of its own, and in C++ the number of keys says it. There the program has to look at whether it has any.
 
 ## How it is known
 

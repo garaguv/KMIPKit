@@ -990,7 +990,7 @@ its commands.
 | `handshakes`, `handshakeTimeoutMs`, `maxConnections` | `[64, 8]`, 5 s, 2048 | TLS handshakes at once in all and from one address, how long one may take, and connections open |
 | `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below |
 | `acceptTimeoutMs` | 5 min | How long each wait for a connection lasts before the server waits again; negative, for as long as it takes |
-| `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
+| `maxMessageSize`, `maxDepth` | 2 MiB (16 MiB before 1.6.0), 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |

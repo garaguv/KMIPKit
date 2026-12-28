@@ -179,6 +179,8 @@ public final class Store extends Owned {
         /**
          * With signatures: the file that keeps the highest serial taken of
          * each policy, so that an older version is refused after a restart.
+         * From 1.6.0 on the processes of one program may give the same file;
+         * two programs, two files.
          *
          * @param file the file
          * @return this builder

@@ -306,7 +306,8 @@ type StoreOptions struct {
 	ReconnectShortest time.Duration
 	ReconnectLongest  time.Duration
 	// RememberSerials is a file where the serial of each policy is kept,
-	// so that none goes down across restarts; "": none.
+	// so that none goes down across restarts; "": none. From 1.6.0 on the
+	// processes of one program may give the same file; two programs, two files.
 	RememberSerials string
 	// WhenUnavailable is what it does while a policy cannot be had.
 	WhenUnavailable Unavailable
@@ -321,7 +322,8 @@ const (
 	// ChangeInvalid: a new version is invalid, or below the floor: the
 	// previous one stays.
 	ChangeInvalid ChangeKind = 2
-	// ChangeUnavailable: the policy cannot be had.
+	// ChangeUnavailable: the policy cannot be had, or the serial of its new
+	// version cannot be written.
 	ChangeUnavailable ChangeKind = 3
 	// ChangeAvailable: it can be had again, unchanged.
 	ChangeAvailable ChangeKind = 4
