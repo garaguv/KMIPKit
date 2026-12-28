@@ -45,6 +45,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Breaking: `kmipkit decrypt` needs `--key-id ID`, the KMS key that sealed the file, or `--any-key`,
   which opens it with the key it names, as before without either
   ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-decrypt-file)).
+- Breaking: what the configuration file says of a server is for the `host` of that server alone. If
+  `--host` or `KMIP_HOST` says another, the server of `default:` is not used at all: neither its user name,
+  password and certificates, nor its `ca`, `server-name` and `insecure`. If the server was named, with
+  `--server` or `KMIP_SERVER`, it is wrong usage. A server without `host` is for any
+  ([docs/cli.md](../../docs/cli.md#a-server-of-the-file-is-for-its-host)).
+- Breaking: with `--server` and a server that has its own `password-file`, a `KMIP_PASSWORD` that is set is
+  wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD`.
+  With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
 
 ### Fixed
 

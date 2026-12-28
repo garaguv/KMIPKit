@@ -22,6 +22,7 @@ use std::process::{Command, Stdio};
 
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
+use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::{Operation, RecommendedCurve, Tag};
 use serde_json::Value;
 
@@ -1257,6 +1258,110 @@ fn configuration_file_and_precedence() {
             nobody.err
         );
     }
+}
+
+/// What the file says of a server is of its host: another host gets neither its
+/// password nor what it trusts.
+#[test]
+fn the_settings_of_a_server_of_the_file_are_of_its_host_alone() {
+    let lab = Lab::new("own-host");
+    let port = lab.server.port.to_string();
+    let (ca, cert, key) = (
+        lab.path("ca.pem"),
+        lab.path("client.pem"),
+        lab.path("client.key"),
+    );
+    let password = lab.secret("password", "of the file");
+    let config = |host: &str, trust: &str| {
+        let path = lab.path("config.yaml");
+        let text = format!(
+            "default: lab\nservers:\n  lab:\n{host}    port: {port}\n    cert: {cert}\n    key: {key}\n    \
+             username: ana\n    password-file: {password}\n{trust}"
+        );
+        std::fs::write(&path, text).unwrap();
+        path
+    };
+    let trusts = format!("    ca: {ca}\n    server-name: localhost\n");
+    let (own, insecure) = ("    host: localhost\n", "    insecure: true\n");
+    let run = |config: &str, more: &[&str], env: &[(&str, &str)]| {
+        lab.bare(&[&["info", "--config", config], more].concat(), env)
+    };
+    // The password that the server was given since the last time.
+    let sent = || {
+        let received = std::mem::take(&mut lab.server.state.lock().unwrap().received);
+        let mut all = received.iter().flat_map(|one| &one.header.credentials);
+        all.find_map(|credential| match credential {
+            Credential::UsernameAndPassword { password, .. } => password.clone(),
+            _ => None,
+        })
+    };
+
+    // Its own host, whatever the case; and one that names none is of any.
+    for (host, more) in [
+        (own, &[][..]),
+        (own, &["--host", "LOCALHOST"]),
+        (own, &["--server", "lab", "--host", "localhost"]),
+        ("", &["--host", "127.0.0.1"]),
+        ("", &["--server", "lab", "--host", "127.0.0.1"]),
+    ] {
+        for trust in [trusts.as_str(), insecure] {
+            let ran = run(&config(host, trust), more, &[]);
+            assert_eq!(ran.code, 0, "{more:?}: {}", ran.err);
+            assert_eq!(sent().unwrap().as_str(), "of the file");
+        }
+    }
+
+    // Another host is not trusted for what the file says of this one, and one
+    // that is trusted is not given the password.
+    let flags = ["--host", "127.0.0.1", "--port", &port];
+    let mine = [
+        &flags[..],
+        &["--ca", &ca, "--cert", &cert, "--key", &key],
+        &["--server-name", "localhost"],
+    ]
+    .concat();
+    for trust in [trusts.as_str(), insecure] {
+        let config = config(own, trust);
+        let ran = run(&config, &flags, &[]);
+        assert_eq!(ran.code, 1, "{}", ran.out);
+        assert!(ran.err.contains("certificate"), "{}", ran.err);
+        let ran = run(&config, &flags[2..], &[("KMIP_HOST", "127.0.0.1")]);
+        assert_eq!(ran.code, 1, "{}", ran.out);
+        assert!(sent().is_none());
+        let ran = run(&config, &mine, &[("KMIP_PASSWORD", "mine")]);
+        assert_eq!(ran.code, 0, "{}", ran.err);
+        assert!(sent().is_none());
+    }
+    let config = config(own, &trusts);
+    let check = [&["config", "check", "--config", &config], &mine[..]].concat();
+    let said = lab.bare(&check, &[]).out;
+    assert!(
+        said.contains("(server lab, not used: it is localhost)"),
+        "{said}"
+    );
+
+    // One that was named is not left aside: the two do not go together.
+    for (more, env) in [
+        (&["--server", "lab", "--host", "127.0.0.1"][..], &[][..]),
+        (&["--server", "lab"], &[("KMIP_HOST", "127.0.0.1")]),
+        (&["--host", "127.0.0.1"], &[("KMIP_SERVER", "lab")]),
+    ] {
+        let ran = run(&config, more, env);
+        assert_eq!(ran.code, 2, "{more:?}: {}", ran.err);
+        let said = "server lab is localhost, and --host or KMIP_HOST says 127.0.0.1";
+        assert!(ran.err.contains(said), "{}", ran.err);
+    }
+
+    // Nor is the password of a variable, which may be another's, sent to a
+    // server named by its flag that has its own.
+    let variable = ("KMIP_PASSWORD", "of the variable");
+    let ran = run(&config, &["--server", "lab"], &[variable]);
+    assert_eq!(ran.code, 2, "{}", ran.err);
+    assert!(ran.err.contains("KMIP_PASSWORD is set"), "{}", ran.err);
+    assert!(sent().is_none());
+    let ran = run(&config, &[], &[variable, ("KMIP_SERVER", "lab")]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(sent().unwrap().as_str(), "of the variable");
 }
 
 /// Runs `kmipkit run` with `env`, in a shell that prints DB_PASSWORD.

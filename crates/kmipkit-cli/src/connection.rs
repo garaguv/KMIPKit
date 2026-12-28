@@ -1,6 +1,6 @@
 //! The connection: each setting from a flag, else a variable `KMIP_...`,
-//! else the server named in the configuration file. A password is never a
-//! flag nor in that file.
+//! else the server named in the configuration file, whose settings are of its
+//! own host alone. A password is never a flag nor in that file.
 
 use std::collections::BTreeMap;
 use std::io::IsTerminal;
@@ -42,6 +42,9 @@ pub struct Settings {
     target: bool,
     /// The configuration file read, and the server of it.
     pub file: Option<(PathBuf, String)>,
+    /// The host of that server, if it is another than the one to connect to:
+    /// nothing of it is used then.
+    unused: Option<String>,
 }
 
 fn other(message: impl Into<String>, hint: &str) -> Failure {
@@ -82,6 +85,7 @@ impl Settings {
                 .is_some_and(|value| value == "true")
                 .then_some("file"),
             file: Some((path, name.to_string())),
+            unused: None,
             target: true,
         })
     }
@@ -112,7 +116,7 @@ impl Settings {
             .or_else(|| variable("KMIP_CONFIG"));
         let path = named.clone().map(PathBuf::from).or_else(default_config);
         let mut file_settings = BTreeMap::new();
-        let mut file = None;
+        let (mut file, mut unused) = (None, None);
         if let Some(path) = path.filter(|path| named.is_some() || path.exists()) {
             let text = std::fs::read_to_string(&path).map_err(|error| {
                 other(
@@ -126,12 +130,12 @@ impl Settings {
                     "docs/cli.md#the-configuration-file says its format",
                 )
             })?;
-            let server = args
+            let named = args
                 .value("server")
                 .map(str::to_string)
-                .or_else(|| variable("KMIP_SERVER"))
-                .or(default);
-            if let Some(server) = server {
+                .or_else(|| variable("KMIP_SERVER"));
+            let is_named = named.is_some();
+            if let Some(server) = named.or(default) {
                 file_settings = servers.remove(&server).ok_or_else(|| {
                     let names: Vec<&String> = servers.keys().collect();
                     other(
@@ -139,6 +143,16 @@ impl Settings {
                         &format!("its servers: {names:?}"),
                     )
                 })?;
+                if let Some((own, given)) = other_host(args, &file_settings) {
+                    if is_named {
+                        return Err(Failure::Usage(format!(
+                            "{}: server {server} is {own}, and --host or KMIP_HOST says {given}: give one of the two",
+                            path.display()
+                        )));
+                    }
+                    file_settings.clear();
+                    unused = Some(own);
+                }
                 file = Some((path, server));
             }
         } else if args.value("server").is_some() {
@@ -162,6 +176,19 @@ impl Settings {
                 found.insert(*name, value);
             }
         }
+        // Whose the variable is, nobody knows, and it would be sent.
+        for (name, of) in [
+            ("password-file", "KMIP_PASSWORD"),
+            ("device-password-file", "KMIP_DEVICE_PASSWORD"),
+        ] {
+            if let (Some(server), Some((_, "file"))) = (args.value("server"), found.get(name))
+                && variable(of).is_some()
+            {
+                return Err(Failure::Usage(format!(
+                    "server {server} has its {name}, and {of} is set: unset it, or name the server with KMIP_SERVER to send it"
+                )));
+            }
+        }
         let in_file = (file_settings.get("insecure")).is_some_and(|value| value == "true");
         let insecure = (args.on("insecure").then_some("flag")).or(in_file.then_some("file"));
         Ok(Settings {
@@ -169,6 +196,7 @@ impl Settings {
             insecure,
             target: false,
             file,
+            unused,
         })
     }
 
@@ -203,9 +231,12 @@ impl Settings {
         let mut json = serde_json::Map::new();
         let mut text = String::new();
         if let Some((path, server)) = &self.file {
+            let unused = self.unused.as_ref();
+            let unused = unused.map(|own| format!(", not used: it is {own}"));
             text.push_str(&format!(
-                "configuration: {} (server {server})\n",
-                path.display()
+                "configuration: {} (server {server}{})\n",
+                path.display(),
+                unused.unwrap_or_default()
             ));
         }
         for (name, (value, from)) in &self.found {
@@ -310,6 +341,15 @@ impl Settings {
     }
 }
 
+/// The host of a server of the file and the one that `--host` or `KMIP_HOST`
+/// says, if it is another. A server without a host is of whichever is said.
+fn other_host(args: &Args, server: &BTreeMap<String, String>) -> Option<(String, String)> {
+    let own = server.get("host")?;
+    let given = args.value("host").map(str::to_string);
+    let given = given.or_else(|| variable("KMIP_HOST"))?;
+    (!given.eq_ignore_ascii_case(own)).then(|| (own.clone(), given))
+}
+
 /// The policies of a file, or of a folder of them, enforced.
 pub fn guard(path: &str) -> Result<Guard, Failure> {
     if Path::new(path).is_dir() {
@@ -386,6 +426,7 @@ mod tests {
                 insecure: None,
                 target: false,
                 file: None,
+                unused: None,
             }
         };
         assert!(at(None).is_same_server(&at(Some("/kmip"))));

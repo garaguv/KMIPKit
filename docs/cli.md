@@ -82,7 +82,8 @@ kmipkit completions powershell >> $PROFILE
 ## The connection
 
 Each setting comes from, in this order: a flag, a variable, the
-configuration file. The first that says it wins.
+configuration file. The first that says it wins. What the file says of a server
+is for the `host` of that server alone ([below](#a-server-of-the-file-is-for-its-host)).
 
 | Flag | Variable | In the file | What it is |
 |---|---|---|---|
@@ -124,7 +125,10 @@ copied and shared. It comes from `KMIP_PASSWORD`, else from the password
 file, which must be readable by its owner only (`chmod 600`; the tool refuses
 it otherwise), else it is asked on the terminal without echo (on Windows the
 prompt echoes it: use the variable or the file there). Without a terminal
-and without those, no password is sent.
+and without those, no password is sent. If `--server NAME` names a server of the
+configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of
+another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the
+*Device* password). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins.
 
 The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`,
 `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files.
@@ -172,6 +176,21 @@ secret (`password:`), is an error with its line. Its JSON Schema,
 editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
 [PKCS#11 module](pkcs11.md#configure) reads this file too, and `pool`,
 `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it.
+
+#### A server of the file is for its host
+
+From 1.6.0 on, everything written under a server (its password file, its certificates, its
+`ca`, its `server-name`, `insecure: true`, its profile and its vendor...) is for its `host` and for no other. If
+`--host` or `KMIP_HOST` says another host:
+
+- The server of `default:` is left out whole. The connection is made of flags, variables and
+  defaults, as with no file, and [`kmipkit config check`](cli/server.md#kmipkit-config-check) says so.
+- A server named with `--server` or `KMIP_SERVER` is wrong usage (exit status 2), and the error says
+  both hosts: nothing says which of the two was meant.
+
+For a second host with the same settings, write it as a second server: until 1.5 `--host` was
+enough. A server without `host` is for whichever `--host` or `KMIP_HOST` says: write one so only if all of
+those hosts may have its password. Another `--port` is still the same host.
 
 ## The commands
 
