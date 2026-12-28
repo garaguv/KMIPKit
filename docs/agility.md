@@ -604,11 +604,20 @@ way with Cosmian KMS 5.30.0.
 - New data shorter than the old allows is an error.
 - A mode that does not authenticate (CBC, CTR) decrypts to something also
   with a wrong IV, and nobody can tell. Give the data whole.
-- **What is given is taken as it is**: the server is asked to decrypt with the key and
-  the parameters that come with the data, whatever they are, and what it gives has a
-  good tag under the new key. If somebody else may write where the program keeps its
-  data, look first at whether the identifier is of a key the name had, and give the
-  parameters the program knows, not those it kept.
+- **What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the
+  new data has a good tag whatever the old was. The data is decrypted only if its key is the
+  one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM,
+  ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the
+  mode, the server chooses it, and the tag has to be there. Other data is refused, and no
+  *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in
+  use back, up to 64 of them: a rotation and a migration write it.
+- **Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic
+  Parameters* of its data: then the key and the parameters of the data have to be those of one of
+  them, all the parameters, and the links are not looked at. It is what needs the data
+  of a server that does not keep the links, or of a mode that does not authenticate (CBC,
+  CTR). Write the list from what the program knows, and not from what it
+  kept with the data, unless something else says that nobody changed it. If the mode
+  authenticates, the tag has to be there all the same, as long as the *Tag Length* says.
 - The parameters of the new data are the program's to say, or the key's own.
   They cannot be written in a recipe. What those of the program leave out,
   the server may take from the key's own: a rule that refuses what those say

@@ -11,6 +11,7 @@ use crate::central::{shown, version_id};
 use crate::clients::Clients;
 use crate::folder::read_file;
 use crate::policy::{Policy, PolicyError, combine};
+use crate::seen::{Seen, counted, last, not_after, see};
 use crate::signature::{SigningKey, TrustedKey};
 use crate::yaml::Problem;
 
@@ -23,27 +24,61 @@ pub(crate) const HISTORY: &str = "history";
 /// The largest journal read: some hundreds of thousands of versions.
 const MAX_JOURNAL: usize = 256 * 1024 * 1024;
 
-/// The last version published of each policy, as the journal says: its
-/// serial and its *Unique Identifier*.
-pub(crate) type Published = HashMap<String, (u64, String)>;
+/// What the journal says of each policy published.
+pub(crate) type Published = HashMap<String, Journaled>;
+
+/// The versions published of a policy, each by its *Unique Identifier*.
+#[derive(Clone)]
+pub(crate) struct Journaled {
+    /// The last one, whoever signed it.
+    pub(crate) last: Seen,
+    /// The highest of each key.
+    each: Vec<Seen>,
+}
+
+impl Journaled {
+    /// Puts `one`, published now, among those of `known`.
+    pub(crate) fn add(known: &mut Published, policy: &str, one: Seen) {
+        let mut each = known
+            .remove(policy)
+            .map_or_else(Vec::new, |known| known.each);
+        see(&mut each, one.clone());
+        known.insert(policy.to_string(), Journaled { last: one, each });
+    }
+
+    /// The versions that count for who trusts the keys `trusted`; without any,
+    /// the last one.
+    pub(crate) fn counted(&self, trusted: &[TrustedKey]) -> Vec<&Seen> {
+        match trusted {
+            [] => vec![&self.last],
+            trusted => counted(&self.each, trusted),
+        }
+    }
+
+    /// The last version that counts.
+    pub(crate) fn last(&self, trusted: &[TrustedKey]) -> Option<&Seen> {
+        last(&self.counted(trusted))
+    }
+
+    /// The highest of each key.
+    pub(crate) fn each(&self) -> &[Seen] {
+        &self.each
+    }
+}
 
 /// Why the version `id` of a policy, of serial `serial`, may not come after
-/// `last`, the one published last: its serial is below, or, with signatures,
-/// the same. The serial is looked at whatever `id` says, which is only the
-/// start of a SHA-256.
-pub(crate) fn not_above(
-    last: Option<&(u64, String)>,
-    id: &str,
-    serial: u64,
-    signed: bool,
-) -> Option<String> {
-    let (last, version) = last?;
-    let older = serial < *last || (signed && serial == *last && version != id);
-    older.then(|| {
-        format!(
-            "serial {serial} is not above {last}, that of the version published last ({version})"
-        )
-    })
+/// those `counted`: its serial is below the last, or, with signatures, the
+/// same. The serial is looked at whatever `id` says, which is only the start of
+/// a SHA-256.
+pub(crate) fn not_above(counted: &[&Seen], id: &str, serial: u64, signed: bool) -> Option<String> {
+    let last = match signed {
+        true => not_after(counted, serial, id)?,
+        false => last(counted).filter(|last| serial < last.serial)?,
+    };
+    Some(format!(
+        "serial {serial} is not above {}, that of the version published last ({})",
+        last.serial, last.version
+    ))
 }
 
 /// Reads the journal in `state`: none if there is no journal yet. A last
@@ -72,7 +107,7 @@ pub(crate) fn read_journal(state: &Path, repair: bool) -> Result<Published, Stri
     }
     let text =
         String::from_utf8(bytes).map_err(|_| format!("{}: not UTF-8 text", path.display()))?;
-    let mut last = HashMap::new();
+    let mut published = Published::new();
     for (index, line) in text.lines().enumerate() {
         if line.trim().is_empty() {
             continue;
@@ -100,9 +135,20 @@ pub(crate) fn read_journal(state: &Path, repair: bool) -> Result<Published, Stri
                 wrong()
             ));
         }
-        last.insert(policy.to_string(), (serial, version.to_string()));
+        // A line of a version before 1.6.0, or of a policy not signed: no key.
+        let key = match &entry["key"] {
+            serde_json::Value::Null => None,
+            key => Some(key.as_str().ok_or_else(wrong)?.to_string()),
+        };
+        let one = Seen {
+            key,
+            serial,
+            version: version.to_string(),
+            deprecated: entry["deprecated"].as_bool().unwrap_or_default(),
+        };
+        Journaled::add(&mut published, policy, one);
     }
-    Ok(last)
+    Ok(published)
 }
 
 /// One version published: a line of the journal, and the version itself
@@ -113,6 +159,8 @@ pub(crate) struct Entry<'a> {
     pub(crate) version: &'a str,
     pub(crate) serial: u64,
     pub(crate) deprecated: bool,
+    /// The key that signed it.
+    pub(crate) key: Option<&'a str>,
     pub(crate) file: &'a Path,
     pub(crate) text: &'a [u8],
 }
@@ -125,7 +173,7 @@ pub(crate) fn record(state: &Path, entry: &Entry<'_>) -> std::io::Result<()> {
         &kept(state, entry.policy, entry.serial, entry.version),
         entry.text,
     )?;
-    let line = serde_json::json!({
+    let mut line = serde_json::json!({
         "time": entry.time,
         "policy": entry.policy,
         "version": entry.version,
@@ -133,6 +181,9 @@ pub(crate) fn record(state: &Path, entry: &Entry<'_>) -> std::io::Result<()> {
         "deprecated": entry.deprecated,
         "file": entry.file.display().to_string(),
     });
+    if let Some(key) = entry.key {
+        line["key"] = key.into();
+    }
     let mut journal = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -304,9 +355,10 @@ fn mistakes(
         match read_journal(state, false) {
             Ok(published) => {
                 for (name, found) in &policies {
-                    let last = published.get(name);
+                    let seen = published.get(name);
+                    let seen = seen.map_or_else(Vec::new, |known| known.counted(trusted));
                     for (path, policy, id) in found {
-                        let why = not_above(last, id, policy.serial(), !trusted.is_empty());
+                        let why = not_above(&seen, id, policy.serial(), !trusted.is_empty());
                         mistakes.extend(why.map(|why| format!("{}: {why}", path.display())));
                     }
                 }
@@ -468,8 +520,8 @@ fn marked(
         ));
     }
     let id = version_id(name, &crate::store::sha256(&file.bytes)?);
-    let last = published.get(name);
-    if let Some(why) = not_above(last, &id, policy.serial(), signing.is_some()) {
+    let last = published.get(name).map(|known| &known.last);
+    if let Some(why) = not_above(last.as_slice(), &id, policy.serial(), signing.is_some()) {
         return Err(format!(
             "{path}: {why}: it is an older version; put back the last one, which the server keeps in {HISTORY}/ of its state folder"
         ));
@@ -565,9 +617,13 @@ mod tests {
     /// The identifier is the start of a SHA-256: two texts may have one.
     #[test]
     fn a_lower_serial_is_never_published_after() {
-        let last = Some((7, "payments-00".to_string()));
-        let refused =
-            |id: &str, serial, signed| not_above(last.as_ref(), id, serial, signed).is_some();
+        let last = Seen {
+            key: None,
+            serial: 7,
+            version: "payments-00".to_string(),
+            deprecated: false,
+        };
+        let refused = |id: &str, serial, signed| not_above(&[&last], id, serial, signed).is_some();
         for signed in [false, true] {
             assert!(refused("payments-11", 6, signed));
             assert!(refused("payments-00", 6, signed));
@@ -576,7 +632,7 @@ mod tests {
         }
         assert!(refused("payments-11", 7, true));
         assert!(!refused("payments-11", 7, false));
-        assert_eq!(not_above(None, "payments-11", 0, true), None);
+        assert_eq!(not_above(&[], "payments-11", 0, true), None);
     }
 
     #[test]

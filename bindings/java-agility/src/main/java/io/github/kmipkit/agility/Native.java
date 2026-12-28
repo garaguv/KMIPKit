@@ -248,13 +248,17 @@ final class Native {
         JAVA_LONG.withName("size"), ID.withName("public_key"), BYTES.withName("signature"),
         BYTES.withName("cryptographic_parameters"));
 
+    static final StructLayout OLD_KEY = MemoryLayout.structLayout(
+        JAVA_LONG.withName("size"), ID.withName("unique_identifier"), BYTES.withName("cryptographic_parameters"));
+
     static final StructLayout TASK = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("kind"), JAVA_INT.withName("page_size"),
         ADDRESS.withName("recipe"), ADDRESS.withName("name"), ADDRESS.withName("offset"),
         JAVA_INT.withName("options"), MemoryLayout.paddingLayout(4), ADDRESS.withName("encrypted"),
         BYTES.withName("cryptographic_parameters"), BYTES.withName("data"),
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("keys"),
-        MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"));
+        MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"),
+        ADDRESS.withName("old_keys"), JAVA_LONG.withName("old_keys_count"));
 
     static final StructLayout RENEWAL = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ID.withName("certificate"), ADDRESS.withName("offset"),

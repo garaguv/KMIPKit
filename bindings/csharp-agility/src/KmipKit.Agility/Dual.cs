@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 
 namespace KmipKit.Agility;
 
@@ -118,6 +119,27 @@ public sealed unsafe record Encrypted(
     public override string ToString() => $"Encrypted[{UniqueIdentifier}, <{Data.Length} bytes>]";
 }
 
+/// <summary>
+/// An old key, and how the data under it was encrypted: what the program knows of it, and not what the data says
+/// (<see cref="ReencryptOptions.OldKeys"/>). From 1.6.0 on.
+/// </summary>
+/// <param name="UniqueIdentifier"><see cref="Id.Of"/> or <see cref="Id.Reference"/>.</param>
+/// <param name="CryptographicParameters">
+/// Those the data under it has to say, all of them; null if it has to say none, and they are the key's own.
+/// </param>
+public sealed unsafe record OldKey(Id UniqueIdentifier, Item? CryptographicParameters = null)
+{
+    internal nint Write(MarshalArena arena)
+    {
+        _ = AgilityNative.IsReference(UniqueIdentifier);
+        var made = (KmipAgilityOldKey*)arena.Alloc((nuint)sizeof(KmipAgilityOldKey));
+        made->Size = (nuint)sizeof(KmipAgilityOldKey);
+        made->UniqueIdentifier = arena.WriteId(UniqueIdentifier, nameof(UniqueIdentifier));
+        made->CryptographicParameters = Steps.Parameters(arena, CryptographicParameters);
+        return (nint)made;
+    }
+}
+
 /// <summary>The options of <see cref="Guard.Reencrypt"/>.</summary>
 public sealed record ReencryptOptions
 {
@@ -131,6 +153,13 @@ public sealed record ReencryptOptions
     /// <i>Random IV</i>.
     /// </summary>
     public Item? CryptographicParameters { get; init; }
+
+    /// <summary>
+    /// The old keys whose data is encrypted again, each with the parameters of its data: the key and the parameters that the
+    /// data says have to be those of one of them. Null or empty, the key has to be the one in use, or one it replaced, as
+    /// the server's links say, and the data has to have a tag that the server checks. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<OldKey>? OldKeys { get; init; }
 }
 
 /// <summary>One of the two keys of a <see cref="Guard.SignDual"/>: the one in use named <paramref name="Name"/>.</summary>

@@ -224,7 +224,7 @@ void data_is_encrypted_again_inside_the_server() {
     KMIP_CHECK(!on.guard.reencrypt(on.client, "dek", "cpp-inside", moved));
     // The server refuses data that is not whole: the client's own exception.
     Encrypted wrong = kept;
-    wrong.authenticated_encryption_tag = std::vector<std::uint8_t>{0, 0};
+    wrong.authenticated_encryption_tag = std::vector<std::uint8_t>(16);
     for (const bool through : {false, true}) {
         bool thrown = false;
         try {
@@ -267,11 +267,16 @@ void data_without_a_tag_is_wrong() {
     for (const bool through : {false, true}) {
         Payments on(server().port);
         const std::string name = through ? "cpp-wrong-through" : "cpp-wrong";
-        const Encrypted kept = on.encrypted(name);
-        fails(Status::WrongData, [&] {
-            (void)on.guard.reencrypt(
-                on.client, "dek", name, kept, {.through_the_client = through});
-        });
+        Encrypted kept = on.encrypted(name);
+        kept.cryptographic_parameters.reset();
+        ReencryptOptions again{.through_the_client = through};
+        const auto reencrypt = [&] {
+            (void)on.guard.reencrypt(on.client, "dek", name, kept, again);
+        };
+        fails(Status::Refused, reencrypt);
+        // Also if the program says that this key encrypts without one.
+        again.old_keys = {{.unique_identifier = kept.unique_identifier}};
+        fails(Status::WrongData, reencrypt);
     }
 }
 

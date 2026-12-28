@@ -126,7 +126,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         state.encrypts_names = name == "migration-forgets";
         state.makes_ivs = name == "migration-forgets";
         state.repeats_names = name == "rotation"; // two keys are "twice"
-        state.authenticates = name == "migration";
+        state.authenticates = name == "migration" || name == "common";
     }
     let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("agility-{name}"));
     fs::create_dir_all(&directory).unwrap();
@@ -136,6 +136,10 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         path
     };
     let (signing, trusted) = policy_keys();
+    let (other_signing, other_trusted) = policy_keys();
+    let policies = directory.join("policies");
+    let _ = fs::remove_dir_all(&policies);
+    fs::create_dir_all(&policies).unwrap();
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/c/{source}.c"));
     let program = directory.join(name);
     compile(&source, &program, link);
@@ -156,6 +160,15 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         )
         .env("KMIP_TEST_SIGNING_KEY", write("signing.pem", signing))
         .env("KMIP_TEST_TRUSTED_KEY", write("trusted.pem", trusted))
+        .env(
+            "KMIP_TEST_OTHER_SIGNING_KEY",
+            write("other-signing.pem", other_signing),
+        )
+        .env(
+            "KMIP_TEST_OTHER_TRUSTED_KEY",
+            write("other-trusted.pem", other_trusted),
+        )
+        .env("KMIP_TEST_FOLDER", &policies)
         .env("KMIP_TEST_REFERENCES_PORT", references.port.to_string())
         .env(
             "KMIP_TEST_CASES",

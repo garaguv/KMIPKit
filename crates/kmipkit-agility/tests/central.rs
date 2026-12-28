@@ -1716,3 +1716,103 @@ fn a_connection_lost_before_the_server_speaks_is_said() {
     assert_eq!(next().1, ChangeKind::Unavailable);
     assert!(guard_refuses_rc4(&guard));
 }
+
+/// The journal keeps the serials of each key, as the file of a store does: a key
+/// that is trusted no more does not count, and counts again once it is.
+#[test]
+fn the_journal_has_the_serials_of_each_key() {
+    let certificates = Certificates::new();
+    let folder = folder("journal-of-each-key");
+    let pair = || {
+        let key = openssl::pkey::PKey::generate_ed25519().unwrap();
+        let pem = key.private_key_to_pem_pkcs8().unwrap();
+        (
+            kmipkit_agility::SigningKey::from_pem(&pem).unwrap(),
+            kmipkit_agility::TrustedKey::from_pem(&key.public_key_to_pem().unwrap()).unwrap(),
+        )
+    };
+    let ((old, old_trusted), (new, new_trusted)) = (pair(), pair());
+    let publish = |signing: &kmipkit_agility::SigningKey, serial: u64| {
+        let text = policy("payments", "DES", "AES");
+        let text = text.replace("rules:", &format!("serial: {serial}\nrules:"));
+        write(&folder, "payments", &signing.sign(&text).unwrap());
+    };
+    everyone(&folder, &["payments"]);
+    let start = |keys: &[&kmipkit_agility::TrustedKey]| {
+        let builder = builder(&certificates, &folder);
+        let builder = keys
+            .iter()
+            .fold(builder, |builder, key| builder.signed_by((*key).clone()));
+        builder.start().unwrap()
+    };
+    let serial = |server: &CentralServer| server.status().policies[0].serial;
+    let state = folder.join(".state");
+    let mistakes = |keys: &[&kmipkit_agility::TrustedKey]| {
+        let keys: Vec<_> = keys.iter().map(|key| (*key).clone()).collect();
+        kmipkit_agility::validate(&folder, None, &keys, Some(&state))
+    };
+    let (both, only) = ([&old_trusted, &new_trusted], [&new_trusted]);
+
+    publish(&new, 2);
+    let server = start(&both);
+    publish(&old, 900);
+    assert_eq!(server.refresh(), ["payments"]);
+    assert_eq!(serial(&server), 900);
+    drop(server);
+
+    // The file of the first key is not published, and the last of the second is
+    // given again.
+    let server = start(&only);
+    assert_eq!(serial(&server), 2);
+    // Which is now the last line: what `deprecate` starts from.
+    let lines = std::fs::read_to_string(state.join("journal.jsonl")).unwrap();
+    assert!(
+        lines.lines().last().unwrap().contains("\"serial\":2,"),
+        "{lines}"
+    );
+    publish(&new, 1);
+    assert!(
+        mistakes(&only)[0].contains("serial 1 is not above 2"),
+        "{:?}",
+        mistakes(&only)
+    );
+    assert_eq!(server.refresh(), [""; 0]);
+    publish(&new, 3);
+    assert_eq!(mistakes(&only), [""; 0]);
+    assert_eq!(server.refresh(), ["payments"]);
+    assert_eq!(serial(&server), 3);
+    drop(server);
+
+    // Put back, its serial counts again.
+    assert!(mistakes(&both)[0].contains("serial 3 is not above 900"));
+    let server = start(&both);
+    assert_eq!(serial(&server), 900);
+    publish(&old, 899);
+    assert_eq!(server.refresh(), [""; 0]);
+    drop(server);
+
+    // The lines of a version before 1.6.0 do not say the key: they count always.
+    let journal = state.join("journal.jsonl");
+    let lines = std::fs::read_to_string(&journal).unwrap();
+    let old_lines: String = lines
+        .lines()
+        .map(|line| {
+            let mut line: serde_json::Value = serde_json::from_str(line).unwrap();
+            assert!(line.as_object_mut().unwrap().remove("key").is_some());
+            format!("{line}\n")
+        })
+        .take(2)
+        .collect();
+    std::fs::write(&journal, old_lines).unwrap();
+    publish(&new, 4);
+    assert!(mistakes(&only)[0].contains("serial 4 is not above 900"));
+    publish(&new, 901);
+    let server = start(&only);
+    assert_eq!(serial(&server), 901);
+    let lines = std::fs::read_to_string(&journal).unwrap();
+    assert_eq!(lines.lines().count(), 3);
+    assert!(
+        lines.lines().last().unwrap().contains("\"key\":\""),
+        "{lines}"
+    );
+}

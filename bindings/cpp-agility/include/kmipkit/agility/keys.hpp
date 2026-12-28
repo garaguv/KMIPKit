@@ -260,6 +260,18 @@ struct Encrypted {
     bool operator==(const Encrypted&) const = default;
 };
 
+/// An old key, and how the data under it was encrypted: what the program knows of it, and not what
+/// the data says (`ReencryptOptions::old_keys`). From 1.6.0 on.
+struct OldKey {
+    /// The identifier of the key.
+    std::string unique_identifier{};
+    /// The *Cryptographic Parameters* the data under it has to say, all of them; none if it has to
+    /// say none, and they are the key's own.
+    std::optional<Item> cryptographic_parameters{};
+    /// Whether `unique_identifier` is a *Reference* of KMIP 3.0, as in `Encrypted`.
+    bool reference{false};
+};
+
 /// The options of `Guard::reencrypt`.
 struct ReencryptOptions {
     /// Whether the plaintext may come to this program and go back, if the server cannot do
@@ -267,6 +279,11 @@ struct ReencryptOptions {
     bool through_the_client{false};
     /// Those of the new data; none for the key's own. For a mode with an IV, with *Random IV*.
     std::optional<Item> cryptographic_parameters{};
+    /// The old keys whose data is encrypted again, each with the parameters of its data: the key and
+    /// the parameters that the data says have to be those of one of them. Without any, the key has to
+    /// be the one in use, or one it replaced, as the server's links say, and the data has to have a
+    /// tag that the server checks. From 1.6.0 on.
+    std::vector<OldKey> old_keys{};
 };
 
 /// One of the two keys of a `Guard::sign_dual`: the one in use named `name`.

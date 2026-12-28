@@ -106,3 +106,68 @@ func TestCommonAgilityPageOfSizeZero(t *testing.T) {
 	}
 	t.Errorf("%s is not among %d keys", made, len(inventory.Keys))
 }
+
+func TestCommonAgilitySerialsOfEachKey(t *testing.T) {
+	folder, serials := t.TempDir(), filepath.Join(t.TempDir(), "serials.json")
+	signs, trusts := map[string]*agility.SigningKey{}, map[string]*agility.TrustedKey{}
+	for _, name := range []string{"one", "two"} {
+		private, public := keyPair(t)
+		signs[name], trusts[name] = must(agility.SigningKeyFromPEM(private)), must(agility.TrustedKeyFromPEM(public))
+		defer signs[name].Close()
+		defer trusts[name].Close()
+	}
+	taken := func(trusted, signer, serial string) bool {
+		signed := must(signs[signer].Sign("format: 1\nname: orders\nserial: " + serial + "\n"))
+		check(t, os.WriteFile(filepath.Join(folder, "orders.yaml"), []byte(signed), 0o600))
+		signedBy := []*agility.TrustedKey{trusts["two"]}
+		if trusted == "both" {
+			signedBy = append(signedBy, trusts["one"])
+		}
+		store := must(agility.NewStore(must(agility.SourceFolder(folder)),
+			&agility.StoreOptions{SignedBy: signedBy, RememberSerials: serials}))
+		defer store.Close()
+		guard, err := store.Guard(agility.ModeEnforce)
+		if err != nil {
+			if !strings.Contains(err.Error(), "older than the version") {
+				t.Error(err)
+			}
+			return false
+		}
+		check(t, guard.Close())
+		return true
+	}
+	if !taken("both", "two", "2") || !taken("both", "one", "9") {
+		t.Fatal("the first two are not taken")
+	}
+	for _, row := range commonRows(t, "agility_serials_of_each_key") {
+		if taken(row[0], row[1], row[2]) != (row[3] == "taken") {
+			t.Error(row)
+		}
+	}
+}
+
+func TestCommonAgilityOldKeysOfAReencryption(t *testing.T) {
+	on := connect(t, needServer(t).pairs)
+	kept := on.encrypted("go-common-old-keys")
+	other := on.make("dek", "go-common-another").Text
+	ctr := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeCTR}.Item()
+	lists := map[string][]agility.OldKey{
+		"its":   {{UniqueIdentifier: kept.UniqueIdentifier, CryptographicParameters: gcm()}},
+		"other": {{UniqueIdentifier: other, CryptographicParameters: gcm()}},
+	}
+	for _, row := range commonRows(t, "agility_old_keys_of_a_reencryption") {
+		data := kept
+		if row[0] == "other" {
+			data.UniqueIdentifier = other
+		}
+		if row[1] == "ctr" {
+			data.CryptographicParameters, data.AuthenticatedEncryptionTag = ctr, nil
+		}
+		moved, err := on.reencrypt("go-common-old-keys", data,
+			&agility.ReencryptOptions{CryptographicParameters: gcm(), OldKeys: lists[row[2]]})
+		if row[3] == "done" && (err != nil || moved == nil) ||
+			row[3] == "refused" && kindOf(err) != agility.StatusRefused {
+			t.Errorf("%v: %v", row, err)
+		}
+	}
+}

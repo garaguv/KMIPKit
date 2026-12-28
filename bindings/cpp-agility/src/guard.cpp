@@ -412,6 +412,21 @@ auto reencrypt_by(
     task.c.encrypted = &old.c;
     task.c.cryptographic_parameters = detail::c_bytes(parameters);
     task.c.options = options.through_the_client ? KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT : 0;
+    const std::size_t count = options.old_keys.size();
+    std::vector<std::string> names(count);
+    std::vector<std::optional<Secret>> their(count);
+    std::vector<kmip_agility_old_key> keys(count, KMIP_AGILITY_OLD_KEY_INIT);
+    std::vector<const kmip_agility_old_key*> all(count);
+    for (std::size_t index = 0; index < count; ++index) {
+        const OldKey& key = options.old_keys[index];
+        names[index] = c_text(key.unique_identifier);
+        their[index] = detail::c_item(key.cryptographic_parameters);
+        keys[index].unique_identifier = detail::c_id(names[index].c_str(), key.reference);
+        keys[index].cryptographic_parameters = detail::c_bytes(their[index]);
+        all[index] = &keys[index];
+    }
+    task.c.old_keys = all.empty() ? nullptr : all.data();
+    task.c.old_keys_count = count;
     return detail::run_task(
         state, by, task, [](detail::Done done) { return std::move(done.encrypted); });
 }

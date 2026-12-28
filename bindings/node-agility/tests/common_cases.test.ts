@@ -3,23 +3,26 @@
 // other files.
 
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { AsyncPool, Client, Tag } from 'kmipkit';
+import { AsyncPool, BlockCipherMode, Client, cryptographicParameters, Tag } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
 import {
   AgilityStatus,
   CentralServer,
   CentralStatus,
+  encryptedOf,
   Guard,
   Inventory,
   Mode,
   Policy,
+  SigningKey,
   Source,
   Store,
+  TrustedKey,
   validate,
 } from '../src/index.ts';
 import {
@@ -28,6 +31,7 @@ import {
   connected,
   failed,
   folder,
+  keys,
   make,
   Operation,
   options,
@@ -135,4 +139,68 @@ test('common_agility_cancelled_rotation_keeps_the_new_key', async () => {
   assert.ok(signal.aborted);
   assert.equal(rotated.created.uniqueIdentifier, await guard.key(client, 'node-common-cancelled'));
   assert.ok(rotated.problems.length > 0);
+});
+
+test('common_agility_serials_of_each_key', async () => {
+  const where = folder();
+  const pairs = { one: keys(where, 'one'), two: keys(where, 'two') };
+  const [policies, serials] = [join(where, 'policies'), join(where, 'serials.json')];
+  mkdirSync(policies);
+  const taken = async (trusted: string, signer: string, serial: string): Promise<boolean> => {
+    const signing = new SigningKey(pairs[signer as 'one' | 'two'][0]);
+    const signed = signing.sign(`format: 1\nname: orders\nserial: ${serial}\n`);
+    writeFileSync(join(policies, 'orders.yaml'), signed);
+    const both = [new TrustedKey(pairs.one[1]), new TrustedKey(pairs.two[1])];
+    const signedBy = trusted === 'both' ? both : both.slice(1);
+    const store = closing(
+      new Store(Source.folder(policies), { signedBy, rememberSerials: serials }),
+    );
+    try {
+      (await store.guard(Mode.ENFORCE)).dispose();
+      return true;
+    } catch (refused) {
+      assert.match(String(refused), /older than the version/);
+      return false;
+    }
+  };
+  assert.ok(await taken('both', 'two', '2'));
+  assert.ok(await taken('both', 'one', '9'));
+  for (const [trusted, signer, serial, said] of rows('agility_serials_of_each_key')) {
+    const row = [trusted, signer, serial].join(' ');
+    assert.equal(await taken(trusted!, signer!, serial!), said === 'taken', row);
+  }
+});
+
+test('common_agility_old_keys_of_a_reencryption', async () => {
+  const name = 'node-common-old-keys';
+  const { guard, client } = await connected(server, policy(), server.identity[2]);
+  const gcm = cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16,
+    randomIv: true,
+  });
+  const ctr = cryptographicParameters({ blockCipherMode: BlockCipherMode.CTR, randomIv: true });
+  const old = await make(guard, client, 'dek', name);
+  const other = String(await make(guard, client, 'dek', 'node-common-another'));
+  const more = { cryptographicParameters: gcm };
+  const kept = encryptedOf(await client.encrypt(old, Buffer.from('a text'), more), more);
+  guard.setPolicy(Policy.fromYaml(policy().replace('256', '192')));
+  assert.ok(await guard.migrate(client, 'dek', name));
+  const lists = {
+    none: [],
+    its: [{ uniqueIdentifier: kept.uniqueIdentifier, cryptographicParameters: gcm }],
+    other: [{ uniqueIdentifier: other, cryptographicParameters: gcm }],
+  };
+  for (const row of rows('agility_old_keys_of_a_reencryption')) {
+    const [key, its, listed, said] = row;
+    const data = {
+      ...kept,
+      ...(key === 'other' ? { uniqueIdentifier: other } : {}),
+      ...(its === 'ctr' ? { cryptographicParameters: ctr, authenticatedEncryptionTag: null } : {}),
+    };
+    const oldKeys = lists[listed as keyof typeof lists];
+    const again = () => guard.reencrypt(client, 'dek', name, data, { ...more, oldKeys });
+    if (said === 'done') assert.ok(await again(), row.join(' '));
+    else await failed(again, AgilityStatus.REFUSED);
+  }
 });

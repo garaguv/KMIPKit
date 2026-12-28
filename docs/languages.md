@@ -268,10 +268,12 @@ language have a type as objects.
 | [Crypto-agility](agility.md) | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Policies in YAML, signed or not [(24)](#notes); from a file, a folder, a KMS or a central server; refreshed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A store that remembers the serials of its policies in a file, the highest of each key that signed them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading them from a KMS over any connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Refusing or reporting what the policy does not allow; tagging what is made [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The CSV and the CBOM of an inventory that the program filtered or changed [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -388,8 +390,10 @@ These hold these rows; what the others say, each language tests in its own way.
 - Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
 - Moving keys from a server to another: `transfer_of_a_key`.
 - Policies in YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`.
+- A store that remembers the serials of its policies: `agility_serials_of_each_key`.
 - Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
+- Encrypting again only what the program, or the links of the server, say: `agility_old_keys_of_a_reencryption`.
 - The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`.
 - A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`.
 - A task over the asynchronous pool that makes nothing: `agility_cancelled_check_ends_its_request`.

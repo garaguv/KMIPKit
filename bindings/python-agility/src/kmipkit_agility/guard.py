@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof, string_at
 from dataclasses import dataclass
 from enum import IntEnum
@@ -39,9 +39,11 @@ from .migration import (
     WITHOUT_PRIVATE_KEY,
     Encrypted,
     KeySignature,
+    OldKey,
     SignWith,
     encrypted_to_c,
     keeping,
+    old_keys_to_c,
     parameters,
     sign_with_to_c,
     signature_to_c,
@@ -463,6 +465,7 @@ class Guard(Owned):
         *,
         cryptographic_parameters: Item | None = None,
         through_the_client: bool = False,
+        old_keys: Iterable[OldKey] = (),
     ) -> Encrypted | None:
         """Encrypts `data`, which an old key did, under the key in use named
         `name`, which has to be what the recipe says now; None if that key
@@ -478,6 +481,13 @@ class Guard(Owned):
         the memory of the C libraries is wiped, but Python cannot wipe the
         `bytes` it was in, which stay until that memory is used again.
 
+        What `data` says of its key and of its parameters is not believed (from
+        1.6.0 on): `old_keys` are the keys whose data is encrypted again, each
+        with the parameters of its data, and both have to be those of one of
+        them. Without any, the key has to be the one in use, or one it
+        replaced, as the server's links say, and the data has to have a tag that
+        the server checks. Other data is `REFUSED`, and is not decrypted.
+
         `WRONG_DATA` if what the server encrypted is not the same data."""
         return now(
             self._reencrypt(
@@ -487,6 +497,7 @@ class Guard(Owned):
                 data,
                 cryptographic_parameters=cryptographic_parameters,
                 through_the_client=through_the_client,
+                old_keys=old_keys,
             )
         )
 
@@ -499,6 +510,7 @@ class Guard(Owned):
         *,
         cryptographic_parameters: Item | None = None,
         through_the_client: bool = False,
+        old_keys: Iterable[OldKey] = (),
     ) -> Encrypted | None:
         """`reencrypt` over the connections of `pool`, without blocking the event loop."""
         return await self._reencrypt(
@@ -508,6 +520,7 @@ class Guard(Owned):
             data,
             cryptographic_parameters=cryptographic_parameters,
             through_the_client=through_the_client,
+            old_keys=old_keys,
         )
 
     async def _reencrypt(
@@ -519,6 +532,7 @@ class Guard(Owned):
         *,
         cryptographic_parameters: Item | None = None,
         through_the_client: bool = False,
+        old_keys: Iterable[OldKey] = (),
     ) -> Encrypted | None:
         through = flag(through_the_client, "through_the_client")
         with keeping() as keep:
@@ -532,6 +546,7 @@ class Guard(Owned):
                     encrypted=encrypted_to_c(data, keep),
                     cryptographic_parameters=parameters(cryptographic_parameters, keep),
                     options=THROUGH_THE_CLIENT if through else 0,
+                    **old_keys_to_c(old_keys, keep),
                 )
             ).encrypted
 

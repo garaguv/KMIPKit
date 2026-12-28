@@ -243,7 +243,11 @@ for a store of a folder:
 - **The serial never goes down**: a version whose `serial` is below that
   of the version published last (with `--trusted`, also the same) is not
   published: an old file put back by mistake. The server remembers the
-  last across restarts, from its journal.
+  last across restarts, from its journal. With `--trusted`, from 1.6.0 on, only the versions
+  signed with a key trusted now count, as in the
+  [file of serials](policy-format.md#signed-policies) of a program: once a key is trusted no
+  more, its serials do not stop the versions signed with another, and they count
+  again if it is trusted again.
 - **A restart takes nothing away either**: if, when it starts, the file of
   a policy is wrong, older, gone while the assignments name it, or one of
   two with its name, the version published last is published again from
@@ -282,9 +286,13 @@ policies/
 - A version that cannot be written there is **not published**: the last one
   stays, the log and `status` say why, and it is tried again at each read.
 - **`journal.jsonl`**: a line for each version published: when, the
-  policy, the version, its serial, whether it is a deprecation, and the
-  file it came from. The server reads it at start to know the last
-  serial of each policy.
+  policy, the version, its serial, whether it is a deprecation, the
+  file it came from and, from 1.6.0 on, the key that signed it (`key`, the SHA-256 of the
+  public key). The server reads it at start to know the last
+  serial of each policy. A line that a version before 1.6.0 wrote has no `key` and counts
+  whatever the keys: it is read as it is, and never written again. If a signing key was
+  stolen and those lines have its serials, move the journal away once, with the
+  server stopped: it begins another with the versions there are.
 - **`status.json`**: what the server knows now (below), rewritten whole
   within a second of each change, and every 10 seconds without one. On
   Windows it cannot be while another program has it open: read it and close it.

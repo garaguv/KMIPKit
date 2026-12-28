@@ -17,6 +17,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   open at once with one Common Name, 256 by default.
 - `CentralStatus.written`: when a central server wrote its status. It writes it every 10 seconds,
   also with nothing new to say.
+- `OldKey` and `ReencryptOptions.oldKeys`: the old keys whose data is encrypted again, each with
+  the *Cryptographic Parameters* of its data. The key and the parameters that the data says have
+  to be those of one of them.
 
 ### Changed
 
@@ -46,6 +49,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
   has. A key whose server does not say it is rotated as before.
+- Breaking: `Guard.reencrypt` decrypts data only of the key in use, or of one it replaced as the
+  links of the server say, and with a tag that the server checks. Other data is refused,
+  `REFUSED`, and no *Decrypt* is sent: give its key, with the *Cryptographic Parameters* of its
+  data, in `oldKeys` ([the page](../../docs/agility.md#re-encrypting-what-the-old-key-encrypted)).
 - Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
   for *Random IV* in the parameters.
 - Breaking: a rule on a field of bytes, or on a Big Integer, is applied: its value is compared in
@@ -55,6 +62,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
   65,536 recipes times rules, and so do all those in force together, and its name has 1,024 bytes
   at most; an inventory, or a list of certificates, has 256 MiB of text at most; a certificate with
   more than 64 names is not renewed.
+- The file of serials of a store and the journal of a central server have the highest serial of
+  each key that signed a policy, and only those of the keys trusted now count: once a key is not
+  trusted, its serials do not decide which versions of the others are taken, and they count again
+  if it is trusted again. A file that an earlier version wrote is read, and its serials count
+  whatever the keys; what is written has also what the earlier versions read ([the
+  format](../../docs/agility/policy-format.md#signed-policies)).
 - The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
   a tab or the end of a line, or that begins with a sign in full width.
 - The documentation says that `identity()` and `why()`, in the reports and in the status of a

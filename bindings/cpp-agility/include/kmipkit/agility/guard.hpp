@@ -281,8 +281,9 @@ public:
     /// The plaintext does not leave the server, and it throws `Status::PlaintextNeeded` if the
     /// server cannot do it, as Cosmian KMS 5.30.0. With `ReencryptOptions::through_the_client` it
     /// comes to this program and goes back; it is never given nor logged, and the memory it was in
-    /// is wiped. Throws `Status::WrongData` if what the server encrypted is not the same data; or
-    /// as `rotate`.
+    /// is wiped. Throws `Status::WrongData` if what the server encrypted is not the same data;
+    /// `Status::Refused`, without decrypting it, if its key or its parameters are not among those
+    /// that `ReencryptOptions::old_keys` says; or as `rotate`.
     [[nodiscard]] std::optional<Encrypted> reencrypt(
         Client& client,
         std::string_view recipe,

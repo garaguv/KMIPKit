@@ -119,6 +119,14 @@ class Signature(Structure):
     ]
 
 
+class OldKey(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("unique_identifier", Identifier),
+        ("cryptographic_parameters", Bytes),
+    ]
+
+
 class Task(Structure):
     _fields_ = [
         ("size", c_size_t),
@@ -133,6 +141,8 @@ class Task(Structure):
         ("data", Bytes),
         ("keys", POINTER(SignWith) * 2),
         ("signatures", POINTER(Signature) * 2),
+        ("old_keys", POINTER(POINTER(OldKey))),
+        ("old_keys_count", c_size_t),
     ]
 
 

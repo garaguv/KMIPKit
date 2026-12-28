@@ -712,7 +712,9 @@ public final class Guard extends Owned {
      * @return what to store instead, or null if that key encrypted it already
      * @throws AgilityException {@link AgilityException#PLAINTEXT_NEEDED};
      *     {@link AgilityException#WRONG_DATA} if what the server encrypted is
-     *     not the same data; or as {@link #rotate(Client, String, String)}
+     *     not the same data; {@link AgilityException#REFUSED}, without
+     *     decrypting it, if its key or its parameters are not among those that
+     *     {@link ReencryptOptions#oldKeys()} says; or as {@link #rotate(Client, String, String)}
      */
     public Encrypted reencrypt(Client client, String recipe, String name, Encrypted data, ReencryptOptions options) {
         return Steps.now(reencrypt(Sender.of(client), recipe, name, data, options));
@@ -740,6 +742,15 @@ public final class Guard extends Owned {
             task.set(ADDRESS, Native.offset(Native.TASK, "encrypted"), Steps.c(arena, data));
             Steps.put(arena, task, Native.TASK, "cryptographic_parameters", options.cryptographicParameters());
             task.set(JAVA_INT, Native.offset(Native.TASK, "options"), options.throughTheClient() ? 1 : 0);
+            List<OldKey> keys = options.oldKeys();
+            if (!keys.isEmpty()) {
+                MemorySegment all = arena.allocate(ADDRESS, keys.size());
+                for (int index = 0; index < keys.size(); index++) {
+                    all.setAtIndex(ADDRESS, index, Steps.c(arena, keys.get(index)));
+                }
+                task.set(ADDRESS, Native.offset(Native.TASK, "old_keys"), all);
+                task.set(JAVA_LONG, Native.offset(Native.TASK, "old_keys_count"), keys.size());
+            }
         }).then(Steps.Done::encrypted);
     }
 

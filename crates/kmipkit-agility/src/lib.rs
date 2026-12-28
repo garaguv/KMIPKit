@@ -92,6 +92,7 @@ mod reencryption;
 mod rotation;
 #[cfg(test)]
 mod schemas;
+mod seen;
 mod signature;
 mod steps;
 mod store;
@@ -136,7 +137,7 @@ pub use inventory::inventory_async;
 pub use inventory::{Inventory, InventoryKey, InventoryOptions, MadeUnder, RulesToday, inventory};
 pub use migration::{MIGRATING_SUFFIX, Unfinished};
 pub use policy::{FORMAT, Makes, Policy, PolicyError, Recipe};
-pub use reencryption::{Encrypted, ReencryptOptions};
+pub use reencryption::{Encrypted, OldKey, ReencryptOptions};
 pub use rotation::{KeyError, RotateOptions, Rotated, RotationProblem, RotationProblemKind};
 pub use signature::{SIGNATURE_PREFIX, SignatureError, SigningKey, TrustedKey};
 #[doc(hidden)]

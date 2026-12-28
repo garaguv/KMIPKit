@@ -520,17 +520,19 @@ What each does, and what to be careful with, in every language:
 | Function | What it does |
 |---|---|
 | `kmip_agility_migrate(client, guard, recipe, name, &migrated, &agility_error, &error)` | Replaces the key `name` if it is not what the recipe says now. `migrated` is as `rotated` above; `unique_identifier.text` is null if there was nothing to do. The new key is named with `KMIP_AGILITY_MIGRATING_SUFFIX` until it gets the name. |
-| `kmip_agility_reencrypt(client, guard, recipe, name, &encrypted, parameters, options, &reencrypted, &agility_error, &error)` | Encrypts under the key in use what an old key encrypted. `parameters` is a `kmip_item` with the *Cryptographic Parameters* for the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*), or null for the key's own. `reencrypted.encrypted` is the new data, null if that key had encrypted it already. |
+| `kmip_agility_reencrypt(client, guard, recipe, name, &encrypted, parameters, options, &reencrypted, &agility_error, &error)` | Encrypts under the key in use what an old key encrypted. `parameters` is a `kmip_item` with the *Cryptographic Parameters* for the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*), or null for the key's own. `reencrypted.encrypted` is the new data, null if that key had encrypted it already. The key of `encrypted` has to be the one in use or one it replaced, by the server's links, and the data has to have a tag: other data is `KMIP_STATUS_REFUSED`, and is not decrypted (from 1.6.0 on). |
+| `kmip_agility_reencrypt_with_old_keys(client, guard, recipe, name, &encrypted, parameters, options, old_keys, old_keys_count, &reencrypted, &agility_error, &error)` | The same, with the old keys whose data is encrypted again: an array of pointers to `kmip_agility_old_key`. The key and the parameters of `encrypted` have to be those of one of them ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). From 1.6.0 on; `kmip_agility_task` has them too. |
 | `kmip_agility_sign_dual(client, guard, &one, &other, data, &signed_, &agility_error, &error)` | Two signatures of `data`, with the keys of two `kmip_agility_sign_with` (a recipe, a name, and parameters if needed): `signed_.signatures`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). `data` may be empty, and not null. |
 | `kmip_agility_verify_dual(client, guard, data, one, other, options, &checked, &agility_error, &error)` | `KMIP_STATUS_OK` if the two are what `options` asks for, and only then. `checked.checks` says what each is. |
 
 Each result is a `kmip_agility_step`, from `KMIP_AGILITY_STEP_INIT`, freed with
-`kmip_agility_step_free`, and what it points to belongs to it. Two more
-structures go in and out, each from its `_INIT` macro:
+`kmip_agility_step_free`, and what it points to belongs to it. Three more
+structures go in or out, each from its `_INIT` macro:
 
 | Structure | What it has |
 |---|---|
 | `kmip_agility_encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, a `kmip_id` (keep its `kind` too), `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters`. Store all of it, and the old one until then. |
+| `kmip_agility_old_key` | What the program knows of an old key: `unique_identifier`, a `kmip_id`, and the `cryptographic_parameters` the data under it has to say, all of them; null if it has to say none. |
 | `kmip_agility_signature` | `public_key`, a `kmip_id` (keep its `kind` too), `signature` and `cryptographic_parameters`. |
 
 Their parameters are a structure in TTLV, from `kmip_item_encode`: bytes to

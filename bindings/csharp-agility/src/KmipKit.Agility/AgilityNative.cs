@@ -578,6 +578,16 @@ internal struct KmipAgilityTask
     public nint Keys1;
     public nint Signatures0;
     public nint Signatures1;
+    public nint OldKeys;
+    public nuint OldKeysCount;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct KmipAgilityOldKey
+{
+    public nuint Size;
+    public KmipId UniqueIdentifier;
+    public KmipBytes CryptographicParameters;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -198,7 +198,7 @@ public sealed class MigrationTest
         // That key did it already.
         Assert.Null(on.Guard.Reencrypt(on.Client, "dek", "csharp-inside", moved));
         // The server refuses data that is not whole: the client's own exception.
-        Encrypted wrong = kept with { AuthenticatedEncryptionTag = new byte[2] };
+        Encrypted wrong = kept with { AuthenticatedEncryptionTag = new byte[16] };
         foreach (bool through in new[] { false, true })
         {
             Assert.ThrowsAny<KmipException>(() => on.Guard.Reencrypt(
@@ -230,9 +230,12 @@ public sealed class MigrationTest
         // The first server authenticates nothing, so nor the additional data.
         using Connected on = On(TestServer.Get().Port);
         string name = $"csharp-wrong-{through}";
-        Encrypted kept = Kept(on, name);
+        Encrypted kept = Kept(on, name) with { CryptographicParameters = null };
+        var options = new ReencryptOptions { ThroughTheClient = through };
+        Fails(AgilityStatus.Refused, () => on.Guard.Reencrypt(on.Client, "dek", name, kept, options));
+        // Also if the program says that this key encrypts without one.
         Fails(AgilityStatus.WrongData, () => on.Guard.Reencrypt(
-            on.Client, "dek", name, kept, new ReencryptOptions { ThroughTheClient = through }));
+            on.Client, "dek", name, kept, options with { OldKeys = [new OldKey(kept.Id)] }));
     }
 
     private static IEnumerable<SignatureState> States(IEnumerable<SignatureCheck> checks) => checks.Select(check => check.State);

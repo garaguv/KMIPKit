@@ -3,9 +3,9 @@ and the same in C."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
-from ctypes import addressof, pointer, sizeof, string_at
+from ctypes import POINTER, addressof, pointer, sizeof, string_at
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -61,6 +61,19 @@ class Encrypted:
             cryptographic_parameters,
             reference,
         )
+
+
+@dataclass(frozen=True)
+class OldKey:
+    """An old key, and how the data under it was encrypted: what the program
+    knows of it, and not what the data says (`Guard.reencrypt`).
+    `cryptographic_parameters` are those the data has to say, all of them; None
+    if it has to say none, and they are the key's own. `reference` as in
+    `Encrypted`. From 1.6.0 on."""
+
+    unique_identifier: str
+    cryptographic_parameters: Item | None = None
+    reference: bool = False
 
 
 @dataclass(frozen=True)
@@ -136,6 +149,24 @@ def encrypted_to_c(value: Encrypted, keep: list[Any]) -> Any:
             parameters(value.cryptographic_parameters, keep),
         )
     )
+
+
+def old_keys_to_c(values: Iterable[OldKey], keep: list[Any]) -> dict[str, Any]:
+    """The fields of a task that have `values`."""
+    keys = [
+        pointer(
+            _ffi.OldKey(
+                sizeof(_ffi.OldKey),
+                _key(value.unique_identifier, value.reference, "unique_identifier"),
+                parameters(value.cryptographic_parameters, keep),
+            )
+        )
+        for value in values
+    ]
+    if not keys:
+        return {}
+    array = (POINTER(_ffi.OldKey) * len(keys))(*keys)
+    return {"old_keys": array, "old_keys_count": len(keys)}
 
 
 def sign_with_to_c(value: SignWith, keep: list[Any]) -> Any:

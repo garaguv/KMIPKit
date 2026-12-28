@@ -71,7 +71,7 @@ from .guard import (
     Mode,
     PolicyTag,
 )
-from .migration import Encrypted, KeySignature, SignWith
+from .migration import Encrypted, KeySignature, OldKey, SignWith
 from .policy import Policy, Recipe, SigningKey, TrustedKey
 from .renewal import (
     RENEWING_SUFFIX,
@@ -165,6 +165,7 @@ __all__ = [
     "MarkedPolicy",
     "MeasuredOn",
     "Mode",
+    "OldKey",
     "Policy",
     "PolicyStanding",
     "PolicyStatus",

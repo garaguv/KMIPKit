@@ -38,6 +38,7 @@ from kmipkit_agility import (
     Guard,
     KeySignature,
     Mode,
+    OldKey,
     Policy,
     Rotated,
     RotationProblemKind,
@@ -252,7 +253,7 @@ def test_data_is_encrypted_again_inside_the_server(server: Server) -> None:
         again = guard.reencrypt(client, "dek", "python-inside", moved)
         assert again is None
         # The server refuses data that is not whole: the client's own error.
-        wrong = replace(kept, authenticated_encryption_tag=b"no")
+        wrong = replace(kept, authenticated_encryption_tag=b"no, not this tag")
         for through_the_client in (False, True):
             with pytest.raises(KmipError, match="the tag is not of this data"):
                 guard.reencrypt(
@@ -301,6 +302,18 @@ def test_data_without_a_tag_is_wrong(server: Server) -> None:
             failed(
                 lambda through=through: guard.reencrypt(  # type: ignore[misc]
                     client, "dek", "python-wrong", kept, through_the_client=through
+                ),
+                agility.REFUSED,
+            )
+            # Also if the program says that this key encrypts without one.
+            failed(
+                lambda through=through: guard.reencrypt(  # type: ignore[misc]
+                    client,
+                    "dek",
+                    "python-wrong",
+                    kept,
+                    through_the_client=through,
+                    old_keys=[OldKey(str(old))],
                 ),
                 agility.WRONG_DATA,
             )
