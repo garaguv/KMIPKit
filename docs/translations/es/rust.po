@@ -835,7 +835,7 @@ msgstr "`Credential` tiene los demás tipos que define KMIP: dispositivo, atesta
 
 #: docs/rust/connecting.md
 msgid "Passwords are held in `Secret`s: erased from memory when dropped and never shown by `{:?}`, in previews or in traces."
-msgstr "Las contraseñas se guardan en `Secret`s: se borran de la memoria al soltarlos, y nunca las enseñan `{:?}`, ni ver una petición antes de enviarla, ni las trazas."
+msgstr "Las contraseñas se guardan en `Secret`s: se borran de la memoria al soltarlos, y nunca las enseñan `{:?}`, ni las vistas previas, ni las trazas."
 
 #: docs/rust/connecting.md
 msgid "By default `connect()` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
@@ -1475,7 +1475,7 @@ msgstr "Errores en Rust"
 
 #: docs/rust/errors.md
 msgid "Part of the [Rust guide](1). Every call returns `Result<_, kmipkit::Error>`. This page is how a Rust program reads that error. The fifteen kinds, what causes each and what to do about it are the same in every language and live in [diagnostics.md](2); hints, previews and traces in Rust are in [diagnostics](3)."
-msgstr "Parte de la [guía de Rust](1). Toda llamada devuelve `Result<_, kmipkit::Error>`. Esta página es cómo lee ese error un programa de Rust. Los quince tipos, qué causa cada uno y qué hacer son los mismos en todos los lenguajes y están en [diagnostics.md](2); las pistas, ver una petición antes de enviarla y las trazas en Rust están en [diagnóstico](3)."
+msgstr "Parte de la [guía de Rust](1). Toda llamada devuelve `Result<_, kmipkit::Error>`. Esta página es cómo lee ese error un programa de Rust. Los quince tipos, qué causa cada uno y qué hacer son los mismos en todos los lenguajes y están en [diagnostics.md](2); las pistas, las vistas previas y las trazas en Rust están en [diagnóstico](3)."
 
 #: docs/rust/errors.md
 msgid "**`Origin::Server`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`ErrorKind::Server`), it is doing it later (`Pending`), or it skipped it in a batch (`NotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
@@ -2247,7 +2247,7 @@ msgstr "**Correlación con los registros del servidor.** `Batch::client_correlat
 
 #: docs/rust/batches.md
 msgid "**Settings of the message.** A batch takes the settings of a call (`client.batch().mask_names(MaskNames::Number)`), before those of the connection and its profile; the settings of the calls put in it are not carried ([profiles.md](1))."
-msgstr "**Ajustes del mensaje.** Un lote acepta los ajustes de una llamada (`client.batch().mask_names(MaskNames::Number)`), que van por delante de los de la conexión y su perfil; los ajustes de las llamadas que se ponen en él no se llevan ([profiles.md](1))."
+msgstr "**Ajustes del mensaje.** Un lote acepta los ajustes de una llamada (`client.batch().mask_names(MaskNames::Number)`), que tienen prioridad sobre los de la conexión y su perfil; los ajustes de las llamadas que se ponen en él no se llevan ([profiles.md](1))."
 
 #: docs/rust/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
