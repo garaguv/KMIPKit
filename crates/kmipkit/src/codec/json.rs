@@ -38,7 +38,7 @@ use serde_json::Number;
 use super::describe::holds_secrets;
 use super::{
     Error, Naming, Syntax, check_name, parse_item_type, parse_tag, quoted_name, quoted_value,
-    tag_hex, tag_label, tag_name, value_from_text, value_text, why_not,
+    tag_hex, tag_label, tag_name, tags_of_kmip, value_from_text, value_text, why_not,
 };
 use crate::spec::{Enumeration, ItemType};
 use crate::ttlv::{Limits, TagId, Ttlv, Value};
@@ -56,6 +56,7 @@ pub fn encode(item: &Ttlv) -> Result<String, Error> {
 
 /// Like [`encode`], writing the items of vendors as `names` says.
 pub fn encode_naming(item: &Ttlv, names: &Naming) -> Result<String, Error> {
+    tags_of_kmip(item)?;
     let mut out = String::new();
     write_item(&mut out, item, 1, Limits::default().max_depth, "", names)?;
     Ok(out)
@@ -163,7 +164,6 @@ fn write_item(
             format!("structures are nested deeper than {max_depth} levels"),
         ));
     }
-    TagId::new(item.tag.raw()).map_err(|none| Error::new(&path, none.to_string()))?;
     let tag = tag_name(item.tag, names).map_or_else(|| tag_hex(item.tag), str::to_string);
     out.push_str("{\"tag\":");
     out.push_str(&string(&tag));
@@ -245,8 +245,6 @@ enum Read<'de> {
     Null,
     Boolean(bool),
     Number(Number),
-    /// The digits of a number, in the member [`NUMBER`].
-    Digits(String),
     Text(Cow<'de, str>),
     /// An array: the children of a structure.
     Items(Result<Vec<Ttlv>, Error>),
@@ -315,11 +313,6 @@ impl<'de> Visitor<'de> for Reader<'_> {
         Ok(Read::Text(text.to_owned().into()))
     }
 
-    // Never of a string of the text, which `serde_json` gives with the two above.
-    fn visit_string<E>(self, digits: String) -> Result<Read<'de>, E> {
-        Ok(Read::Digits(digits))
-    }
-
     // Not inlined, nor the next: each level of the message has the stack of both twice if they are.
     #[inline(never)]
     fn visit_seq<A: SeqAccess<'de>>(self, mut array: A) -> Result<Read<'de>, A::Error> {
@@ -356,16 +349,11 @@ impl<'de> Visitor<'de> for Reader<'_> {
                 "name" => &mut members.name,
                 "type" => &mut members.item_type,
                 "value" => &mut members.value,
-                NUMBER => {
-                    if let Read::Digits(digits) = object.next_value_seed(self)? {
-                        return Ok(digits.parse().map_or(Read::Null, Read::Number));
+                _ => {
+                    if let Some(number) = object.next_value_seed(Unexpected)? {
+                        return Ok(Read::Number(number));
                     }
                     members.unexpected.get_or_insert(key);
-                    continue;
-                }
-                _ => {
-                    members.unexpected.get_or_insert(key);
-                    object.next_value::<IgnoredAny>()?;
                     continue;
                 }
             };
@@ -381,13 +369,15 @@ impl<'de> Visitor<'de> for Reader<'_> {
                 ..self
             })?);
         }
-        Ok(Read::Item(self.item(members)))
+        Ok(Read::Item(self.item(&mut members)))
     }
 }
 
 impl Reader<'_> {
-    /// The item an object is. The path of its errors starts at the item.
-    fn item(self, members: Members<'_>) -> Result<Ttlv, Error> {
+    /// The item an object is. The path of its errors starts at the item. It takes
+    /// the members itself: given by value, each level would have them twice.
+    fn item(self, members: &mut Members<'_>) -> Result<Ttlv, Error> {
+        let members = std::mem::take(members);
         let Reader {
             max_depth,
             names,
@@ -459,10 +449,39 @@ impl Reader<'_> {
     }
 }
 
-/// How `serde_json` gives a number when another crate of the program turns
-/// its feature `arbitrary_precision` on: an object with this member. A text
-/// can have the member too, and is refused.
-const NUMBER: &str = "$serde_json::private::Number";
+/// Reads past the value of a member that no item has. It is a number only when
+/// another crate of the program turns the feature `arbitrary_precision` of
+/// `serde_json` on: a number of the text comes then as an object whose one member has
+/// the digits, in a `String`. No value of the text itself comes so. It never calls
+/// [`Reader`], whose stack each level of a message takes.
+struct Unexpected;
+
+impl<'de> DeserializeSeed<'de> for Unexpected {
+    type Value = Option<Number>;
+
+    fn deserialize<D: Deserializer<'de>>(
+        self,
+        deserializer: D,
+    ) -> Result<Option<Number>, D::Error> {
+        deserializer.deserialize_ignored_any(self)
+    }
+}
+
+impl Visitor<'_> for Unexpected {
+    type Value = Option<Number>;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a JSON value")
+    }
+
+    fn visit_unit<E>(self) -> Result<Option<Number>, E> {
+        Ok(None)
+    }
+
+    fn visit_string<E>(self, digits: String) -> Result<Option<Number>, E> {
+        Ok(digits.parse().ok())
+    }
+}
 
 /// A value given as a JSON number.
 fn number_value(item_type: ItemType, n: &Number) -> Result<Value, String> {
