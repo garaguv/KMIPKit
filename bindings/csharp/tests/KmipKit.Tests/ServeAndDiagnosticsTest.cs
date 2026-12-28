@@ -333,6 +333,31 @@ public sealed class ServeAndDiagnosticsTest
         Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
+    /// <summary>A client that comes back with the TLS session of its first connection.</summary>
+    [Theory]
+    [InlineData("ticket-1.3")]
+    [InlineData("ticket-1.2")]
+    [InlineData("id-1.2")]
+    public async Task CommonListenerWhoseClientComesBack(string session)
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps());
+        string command = $"posts {listener.Port} {session}";
+        var coming = Task.Run(() => server.Ask(command));
+        var certificates = new byte[]?[2];
+        for (int i = 0; i < 2; i++)
+        {
+            using var connection = listener.Accept();
+            certificates[i] = connection.PeerCertificate();
+            Assert.Equal(ServeEnd.Closed, connection.Serve(new Handler()));
+        }
+        Assert.NotNull(certificates[0]);
+        Assert.Equal(certificates[0], certificates[1]);
+        Assert.Equal(
+            "posts 200:application/octet-stream 200:application/octet-stream",
+            await coming.WaitAsync(TimeSpan.FromSeconds(30)));
+    }
+
     /// <summary>A handler's function closes the connection it is called for: Serve ends when it returns.</summary>
     [Fact]
     public async Task AHandlerClosesItsConnection()

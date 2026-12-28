@@ -19,6 +19,12 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
