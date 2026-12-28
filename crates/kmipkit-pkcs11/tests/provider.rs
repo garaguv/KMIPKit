@@ -91,7 +91,13 @@ fn kms() -> &'static Kms {
             &fs::read(kms.directory.join("p256.pem")).unwrap(),
         );
         write("none.key", common::address_file(NONE).as_bytes());
-        let other = certified(curve(Nid::X9_62_PRIME256V1), OTHER, authority, None, false);
+        let other = certified(
+            curve(Nid::X9_62_PRIME256V1),
+            OTHER,
+            authority,
+            Some("localhost"),
+            false,
+        );
         kms.register(OTHER, &other.key_pem(), None);
         write("other.pem", &other.certificate_pem());
         write("other.key", common::address_file(OTHER).as_bytes());
