@@ -7,6 +7,15 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Fixed
+
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `requestedIdentifier`
+  and `answeredIdentifier` of `ErrorValues` are
+  whole, as before ([docs/node/errors.md](../../docs/node/errors.md)).
+- A message or a hint of more than 4096 characters, which none of the library's
+  own has, stays as it is: the names in it are not rewritten in those of Node.js.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

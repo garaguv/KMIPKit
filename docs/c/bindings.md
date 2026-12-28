@@ -273,7 +273,9 @@ nothing was sent, and the server's *Result Reason*, all of which the
 The library writes its messages and hints with the names of the C ABI
 (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding
 replaces them with its own names, from a table of C names to its own that
-its generator writes, so the hints stay right when the ABI changes:
+its generator writes, so the hints stay right when the ABI changes. No text of
+the library's own has more than 4096 characters: a binding leaves a longer one,
+which quotes what somebody else wrote, as it is. The tables:
 
 | Binding | The table |
 |---|---|

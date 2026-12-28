@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `requested_identifier`
+  and `answered_identifier` of `ErrorValues` are
+  whole, as before ([docs/cpp/errors.md](../../docs/cpp/errors.md)).
+- A message or a hint of more than 4096 characters, which none of the library's
+  own has, stays as it is: the names in it are not rewritten in those of C++.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

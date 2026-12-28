@@ -761,6 +761,45 @@ static void common_nobody_listens(void)
     kmip_error_free(error);
 }
 
+static void answer_about_another(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    const struct canned *with = user;
+    (void)request;
+    (void)len;
+    kmip_reply_set(reply, with->answer, with->len);
+}
+
+static void error_with_a_long_identifier(const row *row)
+{
+    const size_t length = strtoul(row->field[0], NULL, 10);
+    char letters[FIELD] = "";
+    memset(letters, 'k', length);
+    struct canned with = {.sent = 0};
+    with.len = unhex(row->field[1], with.answer);
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.user = &with;
+    transport.exchange = answer_about_another;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    kmip_destroy_request request = KMIP_DESTROY_REQUEST_INIT;
+    request.unique_identifier.text = "key";
+    kmip_destroy_response response = KMIP_DESTROY_RESPONSE_INIT;
+    kmip_error *error = NULL;
+    CHECK(kmip_destroy(client, &request, &response, &error) == KMIP_STATUS_INVALID_RESPONSE);
+    CHECK(strcmp(kmip_error_get_values(error)->answered_identifier, letters) == 0);
+    const char *said = kmip_error_message(error);
+    const char *quoted = strstr(said, "about the object `");
+    CHECK(quoted != NULL && strspn(strchr(quoted, '`') + 1, "k") == 128);
+    CHECK((strstr(said, "of 300 characters") != NULL) == (length > 128));
+    kmip_error_free(error);
+    kmip_client_free(client);
+}
+
+static void common_error_with_a_long_identifier(void)
+{
+    rows("error_with_a_long_identifier", error_with_a_long_identifier);
+}
+
 /* Batches. */
 
 static void common_batch_answer_that_cannot_be_read(void)
@@ -1193,6 +1232,7 @@ int main(void)
     common_secrets_are_not_shown();
     common_transport_that_throws();
     common_nobody_listens();
+    common_error_with_a_long_identifier();
     common_batch_answer_that_cannot_be_read();
     common_batch_with_the_request_as_it_was_added();
     common_batch_with_the_receipt_of_another();

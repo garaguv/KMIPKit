@@ -18,6 +18,15 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Fixed
+
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `RequestedIdentifier`
+  and `AnsweredIdentifier` of `ErrorValues` are
+  whole, as before ([docs/go/errors.md](../../docs/go/errors.md)).
+- A message or a hint of more than 4096 characters, which none of the library's
+  own has, stays as it is: the names in it are not rewritten in those of Go.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

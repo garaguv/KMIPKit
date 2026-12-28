@@ -362,7 +362,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Measuring what a server needs: `probe_scenarios`.
 - The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
 - Reading what comes before the TLS handshake: `listener_behind_a_balancer`.
-- The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
+- The kind of error, whose it is: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.

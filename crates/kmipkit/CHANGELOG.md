@@ -14,6 +14,13 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Fixed
+
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `requested` and
+  `answered` of `Error::IdentifierMismatch` are
+  whole, as before ([docs/rust/errors.md](../../docs/rust/errors.md)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

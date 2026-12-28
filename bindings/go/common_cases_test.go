@@ -510,6 +510,23 @@ func TestCommonNobodyListens(t *testing.T) {
 	expect(t, errors.As(err, &failed) && failed.Kind == kmipkit.StatusConnection && failed.NothingWasSent, fmt.Sprint(err))
 }
 
+func TestCommonErrorWithALongIdentifier(t *testing.T) {
+	for _, row := range commonRows(t, "error_with_a_long_identifier") {
+		whole := strings.Repeat("k", int(commonNumber(row[0])))
+		client := must(kmipkit.ClientOver(&cannedTransport{answer: commonHex(row[1])}, kmipkit.Version21))
+		defer client.Close()
+		err := client.Send(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("key")), nil)
+		var failed *kmipkit.Error
+		if !errors.As(err, &failed) || failed.Kind != kmipkit.StatusInvalidResponse {
+			t.Fatalf("not an invalid response: %v", err)
+		}
+		expect(t, failed.Values.AnsweredIdentifier == whole, "the identifier as a value: "+failed.Values.AnsweredIdentifier)
+		expect(t, strings.Contains(failed.Message, strings.Repeat("k", 128)) &&
+			!strings.Contains(failed.Message, strings.Repeat("k", 129)) &&
+			strings.Contains(failed.Message, "of 300 characters") == (len(whole) > 128), "message: "+failed.Message)
+	}
+}
+
 // Batches.
 
 func TestCommonBatchAnswerThatCannotBeRead(t *testing.T) {

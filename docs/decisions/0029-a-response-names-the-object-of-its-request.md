@@ -35,8 +35,10 @@ KMIP gives two ways to tell:
   response must carry the same one; otherwise the call fails with
   `Error::IdentifierMismatch { requested, answered }`, of kind
   `InvalidResponse` (`KMIP_STATUS_INVALID_RESPONSE` in C), whose message
-  names both. The request was sent: the server may have done it to either
-  object, and the hint says to check before going on.
+  names both: the first 128 characters of each and, if it has more, how
+  many (added 2026-12-28); the fields of the error have them whole. The
+  request was sent: the server may have done it to either object, and the
+  hint says to check before going on.
 - **Nothing changes on the wire.** No *Unique Batch Item ID* is added to a
   message of one request; the comparison is made on what the response
   already says. It works with every server that follows KMIP, with no

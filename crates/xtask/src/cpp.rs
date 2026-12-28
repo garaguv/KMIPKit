@@ -1886,7 +1886,8 @@ fn generate_c_names_cpp(
         }
     }
 
-    // Sort longest C name first so substring/word replacement is unambiguous
+    // The longest name first, and those of one length by name: `cpp_name` of
+    // errors.cpp searches the table in this order.
     let mut entries: Vec<(String, String)> = map.into_iter().collect();
     entries.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then_with(|| a.0.cmp(&b.0)));
 

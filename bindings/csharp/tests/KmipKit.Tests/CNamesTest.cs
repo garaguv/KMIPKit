@@ -64,6 +64,16 @@ public sealed class CNamesTest
     [InlineData("KMIP_ENCODING_ alone", "KMIP_ENCODING_ alone")]
     public void TextsAreTranslated(string c, string expected) => Assert.Equal(expected, CNames.Translate(c));
 
+    [Fact]
+    public void ATextLongerThanAnyOfTheLibraryStaysAsItIs()
+    {
+        string longest = "kmip_locate".PadRight(CNames.Longest);
+        Assert.Equal("Client.Locate", CNames.Translate(longest)!.TrimEnd());
+        Assert.Equal(longest + " ", CNames.Translate(longest + " "));
+        string argument = "object_type: " + new string('x', CNames.Longest);
+        Assert.Equal(argument, CNames.Argument(argument));
+    }
+
     [Theory]
     [InlineData("object_type: is required", "ObjectType: is required")]
     [InlineData("key_wrapping_specification: unique_identifier: has no text",

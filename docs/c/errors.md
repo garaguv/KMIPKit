@@ -151,7 +151,7 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 
 | Fields | When | What |
 |---|---|---|
-| `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries. |
+| `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries, whole: the message has the first 128 characters of each. |
 | `unreadable_attributes` | The answer has attributes that are not as KMIP defines them. | Their tags. |
 | `server_versions` | The server has no version of KMIP in common with the client. | Those it offered: `"1.4"`. |
 | `waited_ms` | Every connection of the pool was in use. | How long the call waited, in whole milliseconds: 0 if it was less than one. |

@@ -397,6 +397,23 @@ test('common_nobody_listens', async () => {
   );
 });
 
+test('common_error_with_a_long_identifier', async () => {
+  for (const [length, answer] of rows('error_with_a_long_identifier')) {
+    const whole = 'k'.repeat(Number(length));
+    const transport: k.Transport = { exchange: () => Promise.resolve(unhex(answer!)) };
+    const client = await Client.over(transport, Version.V2_1);
+    await assert.rejects(client.destroy('key'), (error) => {
+      assert.ok(error instanceof k.InvalidResponse);
+      assert.equal(error.values?.answeredIdentifier, whole);
+      assert.ok(error.message.includes('k'.repeat(128)), error.message);
+      assert.ok(!error.message.includes('k'.repeat(129)), error.message);
+      assert.equal(error.message.includes('of 300 characters'), whole.length > 128);
+      return true;
+    });
+    await client.close();
+  }
+});
+
 // Batches.
 
 test('common_batch_answer_that_cannot_be_read', async () => {
