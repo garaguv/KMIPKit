@@ -254,6 +254,26 @@ func TestCommonMessageOfTooManyItems(t *testing.T) {
 	}
 }
 
+func TestCommonItemOfPkcs11ByItsName(t *testing.T) {
+	for _, row := range commonRows(t, "item_of_pkcs11_by_its_name") {
+		encoding := kmipkit.EncodingJSON
+		if row[0] == "xml" {
+			encoding = kmipkit.EncodingXML
+		}
+		text := commonHex(row[1])
+		item, err := kmipkit.Decode(encoding, text)
+		if row[3] == "refused" {
+			expect(t, err != nil, string(text))
+			continue
+		}
+		if err != nil {
+			t.Fatal(string(text), err)
+		}
+		expect(t, bytes.Equal(must(kmipkit.Encode(item, kmipkit.EncodingTTLV)), commonHex(row[2])), string(text))
+		expect(t, strings.Contains(string(must(kmipkit.Encode(item, encoding))), row[3]), string(text))
+	}
+}
+
 func TestCommonItemTextThatIsNoText(t *testing.T) {
 	_, err := kmipkit.Encode(kmipkit.Text(kmipkit.TagComment, "a\xff"), kmipkit.EncodingTTLV)
 	expect(t, err != nil, "an item")

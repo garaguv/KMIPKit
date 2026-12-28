@@ -10,6 +10,10 @@ bytes, encoded as the *PKCS#11 profile* of KMIP says; the answer, the
 output as bytes and the return code. The library carries them and does
 not read them.
 
+The number of each function and of each return code is a constant of the
+library. In JSON and XML both are written as that number, in hexadecimal,
+and read by their name in PKCS#11 too: `C_Initialize`, `OK`.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |

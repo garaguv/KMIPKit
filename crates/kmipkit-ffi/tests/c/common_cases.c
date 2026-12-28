@@ -384,6 +384,33 @@ static void common_message_of_too_many_items(void)
     rows("message_of_too_many_items", of_too_many_items);
 }
 
+static void pkcs11_by_its_name(const row *row)
+{
+    const uint32_t encoding =
+        strcmp(row->field[0], "xml") == 0 ? KMIP_ENCODING_XML : KMIP_ENCODING_JSON;
+    uint8_t text[FIELD];
+    const size_t len = unhex(row->field[1], text);
+    kmip_item *item = NULL;
+    if (strcmp(row->field[3], "refused") == 0) {
+        FAILS(KMIP_STATUS_INVALID_ARGUMENT, kmip_item_decode(encoding, text, len, &item, &error));
+        return;
+    }
+    OK(kmip_item_decode(encoding, text, len, &item, &error));
+    CHECK(encodes(item, row->field[2]));
+    kmip_buffer written = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(item, encoding, &written, &error));
+    char again[FIELD];
+    snprintf(again, sizeof again, "%.*s", (int)written.len, (const char *)written.data);
+    CHECK(strstr(again, row->field[3]) != NULL);
+    kmip_buffer_free(&written);
+    kmip_item_free(item);
+}
+
+static void common_item_of_pkcs11_by_its_name(void)
+{
+    rows("item_of_pkcs11_by_its_name", pkcs11_by_its_name);
+}
+
 static void common_item_text_that_is_no_text(void)
 {
     CHECK(kmip_item_text(KMIP_TAG_COMMENT, "a\xff") == NULL);
@@ -1526,6 +1553,7 @@ int main(void)
     common_item_read_within_limits();
     common_item_shown_to_a_person();
     common_message_of_too_many_items();
+    common_item_of_pkcs11_by_its_name();
     common_item_text_that_is_no_text();
     common_structure_missing_or_unexpected();
     common_vendor_attribute_by_its_name();

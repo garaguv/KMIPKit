@@ -477,7 +477,7 @@ specification names them:
   `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`,
   `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`,
   `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`,
-  `PaddingMethod`, `Pkcs11Function`, `ProcessingStage`, `ProfileName`,
+  `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`,
   `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`,
   `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`,
   `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`,

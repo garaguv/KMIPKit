@@ -196,6 +196,24 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonItemOfPkcs11ByItsName()
+    {
+        foreach (string[] row in Rows("item_of_pkcs11_by_its_name"))
+        {
+            Encoding encoding = row[0] == "xml" ? Encoding.Xml : Encoding.Json;
+            byte[] text = Unhex(row[1]);
+            if (row[3] == "refused")
+            {
+                Fails(ErrorKind.InvalidArgument, () => Item.Decode(encoding, text));
+                continue;
+            }
+            Item item = Item.Decode(encoding, text);
+            Assert.Equal(Unhex(row[2]), item.Encode(Encoding.Ttlv));
+            Assert.Contains(row[3], System.Text.Encoding.UTF8.GetString(item.Encode(encoding)));
+        }
+    }
+
+    [Fact]
     public void CommonItemTextThatIsNoText()
     {
         Fails(ErrorKind.InvalidArgument, () => Item.Text(Tag.Comment, "a\ud800").Encode(Encoding.Ttlv));

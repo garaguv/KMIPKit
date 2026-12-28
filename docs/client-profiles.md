@@ -41,7 +41,7 @@ not list.
 | Tape Library Client | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) | `TL-M-*` | [`tape_library`](../crates/kmipkit-oasis-player/tests/client_profiles.rs), [`tape_library_attributes`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | AES XTS Client | yes | yes | yes | `AX-M-*` | [`aes_xts`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | Quantum Safe Client | yes | yes | yes, with OpenSSL 3.5 or later | `QS-M-*` | [`quantum_safe_cases`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
-| PKCS#11 Client | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | none of `PKCS11-M-1` | [`every_case_is_read_or_is_listed_with_its_reason`](../crates/kmipkit-oasis-player/tests/replay.rs) |
+| PKCS#11 Client | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | `PKCS11-M-1` | [`pkcs11`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 
 *Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass.
 *In part* is none: [what is missing](#what-is-not-claimed). The table of the
@@ -244,11 +244,11 @@ seven languages have the same, with the same data.
 
 ## What is not claimed
 
-- **PKCS#11 Client.** Its only case, `PKCS11-M-1`, names the functions of
-  PKCS#11 in words that KMIP does not define, and the library
-  [does not read them](testing.md#known-deviations)
-  ([`every_case_is_read_or_is_listed_with_its_reason`](../crates/kmipkit-oasis-player/tests/replay.rs)).
-  The *PKCS#11* operation exists, but no case shows it.
+- **PKCS#11 Client.** It asks that the parameters of each function be encoded
+  as its section *PKCS#11 Encoding* (5.18.1) says. The library carries those
+  bytes, but the program makes them: the claim is the program's to make. The
+  client does its only case, `PKCS11-M-1`
+  ([`pkcs11`](../crates/kmipkit-oasis-player/tests/client_profiles.rs)).
 - **Any server profile.** The library is a client.
 - **The optional test cases** (`SKLC-O-1`, `AKLC-O-1`): no clause asks a
   client for them.

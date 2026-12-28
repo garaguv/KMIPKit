@@ -107,7 +107,7 @@ TLS, and reads the answers.
 | Tape Library Client | 3 of 3, [with the attributes of tapes](docs/client-profiles.md#tape-library-client) | 3 of 3, [with the attributes of tapes](docs/client-profiles.md#tape-library-client) | 3 of 3, [with the attributes of tapes](docs/client-profiles.md#tape-library-client) |
 | AES XTS Client | 2 of 2 | 2 of 2 | 2 of 2 |
 | Quantum Safe Client | 2 of 2 | 2 of 2 | 2 of 2, with OpenSSL 3.5 or later |
-| PKCS#11 Client | in part, 0 of 1 | in part, 0 of 1 | in part, 0 of 1 |
+| PKCS#11 Client | in part, 1 of 1 | in part, 1 of 1 | in part, 1 of 1 |
 
 <!-- End of the table of the client profiles. -->
 

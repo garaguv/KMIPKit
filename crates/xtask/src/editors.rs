@@ -20,7 +20,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
-use crate::codegen::{Spec, TAG_VALUE_OVERRIDES};
+use crate::codegen::{PKCS11_TABLES, Spec, TAG_VALUE_OVERRIDES};
 use crate::profiles::json;
 
 pub const POLICY_SCHEMA: &str = "docs/schemas/kmip-policy.schema.json";
@@ -112,8 +112,8 @@ fn named_values(spec: &Spec) -> Vec<(String, Vec<String>)> {
             .map_or(tag.name.as_str(), |(_, table)| *table);
         // The identifier of an object is a text, or a value of Unique
         // Identifier (names::is_identifier): not only names.
-        // KMIP has no names for the functions of PKCS#11 (codegen.rs).
-        if table == "Unique Identifier" || table == "PKCS#11 Function" {
+        // KMIP has no names for the values of PKCS#11 (codegen.rs).
+        if table == "Unique Identifier" || PKCS11_TABLES.iter().any(|(name, _)| *name == table) {
             continue;
         }
         let names: Vec<String> = if table == "Tag" {

@@ -12,9 +12,10 @@ use certificates::Certificates;
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
 use kmipkit::client::{CallOptions, Event, HeaderFields, Retry};
-use kmipkit::codec::describe;
 #[cfg(feature = "profile-files")]
-use kmipkit::codec::{Naming, json};
+use kmipkit::codec::Naming;
+use kmipkit::codec::describe;
+use kmipkit::codec::{json, xml};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::jws::JwsKey;
 use kmipkit::protocol::Identifier;
@@ -221,6 +222,28 @@ fn common_message_of_too_many_items() {
         let answer = answers.recv().unwrap();
         let says = |text: &[u8]| answer.windows(text.len()).any(|part| part == text);
         assert_eq!(says(b"item limit"), refused);
+    }
+}
+
+#[test]
+fn common_item_of_pkcs11_by_its_name() {
+    for row in rows("item_of_pkcs11_by_its_name") {
+        let text = String::from_utf8(hex(row[1])).unwrap();
+        let read = match row[0] {
+            "xml" => xml::decode(&text),
+            _ => json::decode(&text),
+        };
+        if row[3] == "refused" {
+            assert!(read.is_err(), "{text}");
+            continue;
+        }
+        let item = read.unwrap();
+        assert_eq!(ttlv::encode(&item).unwrap(), hex(row[2]), "{text}");
+        let written = match row[0] {
+            "xml" => xml::encode(&item),
+            _ => json::encode(&item),
+        };
+        assert!(written.unwrap().contains(row[3]), "{text}");
     }
 }
 
