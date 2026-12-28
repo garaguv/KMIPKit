@@ -16,6 +16,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `spec::Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode::Ok` is 0),
+  for the return code of a *PKCS#11* answer.
+- A function and a return code of PKCS#11 are read by their names too in JSON and XML
+  (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them. They are still
+  written as their number, in hexadecimal.
 - `tape::attributes_to_create`, `tape::attributes_to_locate` and `tape::key_identifier`:
   the attributes of the key of a tape, as the *Tape Library Client* profile of KMIP
   asks. The barcode goes in an *Alternative Name*, and the KAD of the tape, as a text,

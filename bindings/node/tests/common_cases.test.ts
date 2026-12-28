@@ -80,6 +80,20 @@ test('common_item_read_within_limits', () => {
   }
 });
 
+test('common_item_of_pkcs11_by_its_name', () => {
+  for (const [name, text, bytes, number] of rows('item_of_pkcs11_by_its_name')) {
+    const encoding = name === 'xml' ? k.Encoding.XML : k.Encoding.JSON;
+    const read = () => Item.decode(unhex(text!), encoding);
+    if (number === 'refused') {
+      assert.throws(read, /unknown value/);
+      continue;
+    }
+    const item = read();
+    assert.equal(item.encode().toString('hex'), bytes);
+    assert.ok(item.encode(encoding).toString().includes(number!), text);
+  }
+});
+
 test('common_item_text_that_is_no_text', async () => {
   assert.throws(() => Item.text(Tag.COMMENT, 'a\ud800').encode(), RangeError);
   const { client, sent } = await inMemory();

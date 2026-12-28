@@ -116,6 +116,7 @@ that is not in these pages, is an error.
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | `kmipkit send` with `--as` and `--show` or `--out` |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | `kmipkit message show`, `kmipkit message convert` |
+| A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number | `kmipkit message convert`, `kmipkit send` |
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
 | Finding an item in another by its tag, at any depth | Not for a command line: a function to read an answer in a program; a script has `--json` |
 | An item whose text has a zero character, read and written again in TTLV and JSON | `kmipkit message convert` |

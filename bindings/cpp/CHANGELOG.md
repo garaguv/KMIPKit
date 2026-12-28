@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `spec::PKCS11ReturnCode`: the return codes of PKCS#11 (`PKCS11ReturnCode::Ok` is 0),
+  for the return code of a *PKCS#11* answer.
+- A function and a return code of PKCS#11 are read by their names too in JSON and XML
+  (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them. They are still
+  written as their number, in hexadecimal.
 - `Tape` and `TapeFormat`: the attributes of the key of a tape, as the
   *Tape Library Client* profile of KMIP asks. The barcode goes in an *Alternative Name*,
   and the KAD of the tape, as a text, in the *Application Specific Information* by which

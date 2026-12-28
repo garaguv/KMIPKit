@@ -157,6 +157,22 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonItemOfPkcs11ByItsName() {
+        for (String[] row : rows("item_of_pkcs11_by_its_name")) {
+            Encoding encoding = row[0].equals("xml") ? Encoding.XML : Encoding.JSON;
+            byte[] text = unhex(row[1]);
+            if (row[3].equals("refused")) {
+                fails(ErrorKind.INVALID_ARGUMENT, () -> Item.decode(encoding, text));
+                continue;
+            }
+            Item item = Item.decode(encoding, text);
+            assertArrayEquals(unhex(row[2]), item.encode(Encoding.TTLV), row[2]);
+            String written = new String(item.encode(encoding), StandardCharsets.UTF_8);
+            assertTrue(written.contains(row[3]), written);
+        }
+    }
+
+    @Test
     void commonItemTextThatIsNoText() {
         String half = "a" + Character.MIN_SURROGATE;
         fails(ErrorKind.INVALID_ARGUMENT, () -> Item.text(Tag.COMMENT, half).encode(Encoding.TTLV));

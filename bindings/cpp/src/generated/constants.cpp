@@ -1235,6 +1235,116 @@ std::string to_string(PKCS11Function value) {
     }
 }
 
+std::string to_string(PKCS11ReturnCode value) {
+    switch (value) {
+    case PKCS11ReturnCode::Ok: return "OK";
+    case PKCS11ReturnCode::Cancel: return "CANCEL";
+    case PKCS11ReturnCode::HostMemory: return "HOST_MEMORY";
+    case PKCS11ReturnCode::SlotIdInvalid: return "SLOT_ID_INVALID";
+    case PKCS11ReturnCode::GeneralError: return "GENERAL_ERROR";
+    case PKCS11ReturnCode::FunctionFailed: return "FUNCTION_FAILED";
+    case PKCS11ReturnCode::ArgumentsBad: return "ARGUMENTS_BAD";
+    case PKCS11ReturnCode::NoEvent: return "NO_EVENT";
+    case PKCS11ReturnCode::NeedToCreateThreads: return "NEED_TO_CREATE_THREADS";
+    case PKCS11ReturnCode::CantLock: return "CANT_LOCK";
+    case PKCS11ReturnCode::AttributeReadOnly: return "ATTRIBUTE_READ_ONLY";
+    case PKCS11ReturnCode::AttributeSensitive: return "ATTRIBUTE_SENSITIVE";
+    case PKCS11ReturnCode::AttributeTypeInvalid: return "ATTRIBUTE_TYPE_INVALID";
+    case PKCS11ReturnCode::AttributeValueInvalid: return "ATTRIBUTE_VALUE_INVALID";
+    case PKCS11ReturnCode::ActionProhibited: return "ACTION_PROHIBITED";
+    case PKCS11ReturnCode::DataInvalid: return "DATA_INVALID";
+    case PKCS11ReturnCode::DataLenRange: return "DATA_LEN_RANGE";
+    case PKCS11ReturnCode::DeviceError: return "DEVICE_ERROR";
+    case PKCS11ReturnCode::DeviceMemory: return "DEVICE_MEMORY";
+    case PKCS11ReturnCode::DeviceRemoved: return "DEVICE_REMOVED";
+    case PKCS11ReturnCode::EncryptedDataInvalid: return "ENCRYPTED_DATA_INVALID";
+    case PKCS11ReturnCode::EncryptedDataLenRange: return "ENCRYPTED_DATA_LEN_RANGE";
+    case PKCS11ReturnCode::AeadDecryptFailed: return "AEAD_DECRYPT_FAILED";
+    case PKCS11ReturnCode::FunctionCanceled: return "FUNCTION_CANCELED";
+    case PKCS11ReturnCode::FunctionNotParallel: return "FUNCTION_NOT_PARALLEL";
+    case PKCS11ReturnCode::FunctionNotSupported: return "FUNCTION_NOT_SUPPORTED";
+    case PKCS11ReturnCode::KeyHandleInvalid: return "KEY_HANDLE_INVALID";
+    case PKCS11ReturnCode::KeySizeRange: return "KEY_SIZE_RANGE";
+    case PKCS11ReturnCode::KeyTypeInconsistent: return "KEY_TYPE_INCONSISTENT";
+    case PKCS11ReturnCode::KeyNotNeeded: return "KEY_NOT_NEEDED";
+    case PKCS11ReturnCode::KeyChanged: return "KEY_CHANGED";
+    case PKCS11ReturnCode::KeyNeeded: return "KEY_NEEDED";
+    case PKCS11ReturnCode::KeyIndigestible: return "KEY_INDIGESTIBLE";
+    case PKCS11ReturnCode::KeyFunctionNotPermitted: return "KEY_FUNCTION_NOT_PERMITTED";
+    case PKCS11ReturnCode::KeyNotWrappable: return "KEY_NOT_WRAPPABLE";
+    case PKCS11ReturnCode::KeyUnextractable: return "KEY_UNEXTRACTABLE";
+    case PKCS11ReturnCode::MechanismInvalid: return "MECHANISM_INVALID";
+    case PKCS11ReturnCode::MechanismParamInvalid: return "MECHANISM_PARAM_INVALID";
+    case PKCS11ReturnCode::ObjectHandleInvalid: return "OBJECT_HANDLE_INVALID";
+    case PKCS11ReturnCode::OperationActive: return "OPERATION_ACTIVE";
+    case PKCS11ReturnCode::OperationNotInitialized: return "OPERATION_NOT_INITIALIZED";
+    case PKCS11ReturnCode::PinIncorrect: return "PIN_INCORRECT";
+    case PKCS11ReturnCode::PinInvalid: return "PIN_INVALID";
+    case PKCS11ReturnCode::PinLenRange: return "PIN_LEN_RANGE";
+    case PKCS11ReturnCode::PinExpired: return "PIN_EXPIRED";
+    case PKCS11ReturnCode::PinLocked: return "PIN_LOCKED";
+    case PKCS11ReturnCode::SessionClosed: return "SESSION_CLOSED";
+    case PKCS11ReturnCode::SessionCount: return "SESSION_COUNT";
+    case PKCS11ReturnCode::SessionHandleInvalid: return "SESSION_HANDLE_INVALID";
+    case PKCS11ReturnCode::SessionParallelNotSupported: return "SESSION_PARALLEL_NOT_SUPPORTED";
+    case PKCS11ReturnCode::SessionReadOnly: return "SESSION_READ_ONLY";
+    case PKCS11ReturnCode::SessionExists: return "SESSION_EXISTS";
+    case PKCS11ReturnCode::SessionReadOnlyExists: return "SESSION_READ_ONLY_EXISTS";
+    case PKCS11ReturnCode::SessionReadWriteSoExists: return "SESSION_READ_WRITE_SO_EXISTS";
+    case PKCS11ReturnCode::SignatureInvalid: return "SIGNATURE_INVALID";
+    case PKCS11ReturnCode::SignatureLenRange: return "SIGNATURE_LEN_RANGE";
+    case PKCS11ReturnCode::TemplateIncomplete: return "TEMPLATE_INCOMPLETE";
+    case PKCS11ReturnCode::TemplateInconsistent: return "TEMPLATE_INCONSISTENT";
+    case PKCS11ReturnCode::TokenNotPresent: return "TOKEN_NOT_PRESENT";
+    case PKCS11ReturnCode::TokenNotRecognized: return "TOKEN_NOT_RECOGNIZED";
+    case PKCS11ReturnCode::TokenWriteProtected: return "TOKEN_WRITE_PROTECTED";
+    case PKCS11ReturnCode::UnwrappingKeyHandleInvalid: return "UNWRAPPING_KEY_HANDLE_INVALID";
+    case PKCS11ReturnCode::UnwrappingKeySizeRange: return "UNWRAPPING_KEY_SIZE_RANGE";
+    case PKCS11ReturnCode::UnwrappingKeyTypeInconsistent: return "UNWRAPPING_KEY_TYPE_INCONSISTENT";
+    case PKCS11ReturnCode::UserAlreadyLoggedIn: return "USER_ALREADY_LOGGED_IN";
+    case PKCS11ReturnCode::UserNotLoggedIn: return "USER_NOT_LOGGED_IN";
+    case PKCS11ReturnCode::UserPinNotInitialized: return "USER_PIN_NOT_INITIALIZED";
+    case PKCS11ReturnCode::UserTypeInvalid: return "USER_TYPE_INVALID";
+    case PKCS11ReturnCode::UserAnotherAlreadyLoggedIn: return "USER_ANOTHER_ALREADY_LOGGED_IN";
+    case PKCS11ReturnCode::UserTooManyTypes: return "USER_TOO_MANY_TYPES";
+    case PKCS11ReturnCode::WrappedKeyInvalid: return "WRAPPED_KEY_INVALID";
+    case PKCS11ReturnCode::WrappedKeyLenRange: return "WRAPPED_KEY_LEN_RANGE";
+    case PKCS11ReturnCode::WrappingKeyHandleInvalid: return "WRAPPING_KEY_HANDLE_INVALID";
+    case PKCS11ReturnCode::WrappingKeySizeRange: return "WRAPPING_KEY_SIZE_RANGE";
+    case PKCS11ReturnCode::WrappingKeyTypeInconsistent: return "WRAPPING_KEY_TYPE_INCONSISTENT";
+    case PKCS11ReturnCode::RandomSeedNotSupported: return "RANDOM_SEED_NOT_SUPPORTED";
+    case PKCS11ReturnCode::RandomNoRng: return "RANDOM_NO_RNG";
+    case PKCS11ReturnCode::DomainParamsInvalid: return "DOMAIN_PARAMS_INVALID";
+    case PKCS11ReturnCode::CurveNotSupported: return "CURVE_NOT_SUPPORTED";
+    case PKCS11ReturnCode::BufferTooSmall: return "BUFFER_TOO_SMALL";
+    case PKCS11ReturnCode::SavedStateInvalid: return "SAVED_STATE_INVALID";
+    case PKCS11ReturnCode::InformationSensitive: return "INFORMATION_SENSITIVE";
+    case PKCS11ReturnCode::StateUnsaveable: return "STATE_UNSAVEABLE";
+    case PKCS11ReturnCode::CryptokiNotInitialized: return "CRYPTOKI_NOT_INITIALIZED";
+    case PKCS11ReturnCode::CryptokiAlreadyInitialized: return "CRYPTOKI_ALREADY_INITIALIZED";
+    case PKCS11ReturnCode::MutexBad: return "MUTEX_BAD";
+    case PKCS11ReturnCode::MutexNotLocked: return "MUTEX_NOT_LOCKED";
+    case PKCS11ReturnCode::NewPinMode: return "NEW_PIN_MODE";
+    case PKCS11ReturnCode::NextOtp: return "NEXT_OTP";
+    case PKCS11ReturnCode::ExceededMaxIterations: return "EXCEEDED_MAX_ITERATIONS";
+    case PKCS11ReturnCode::FipsSelfTestFailed: return "FIPS_SELF_TEST_FAILED";
+    case PKCS11ReturnCode::LibraryLoadFailed: return "LIBRARY_LOAD_FAILED";
+    case PKCS11ReturnCode::PinTooWeak: return "PIN_TOO_WEAK";
+    case PKCS11ReturnCode::PublicKeyInvalid: return "PUBLIC_KEY_INVALID";
+    case PKCS11ReturnCode::FunctionRejected: return "FUNCTION_REJECTED";
+    case PKCS11ReturnCode::TokenResourceExceeded: return "TOKEN_RESOURCE_EXCEEDED";
+    case PKCS11ReturnCode::OperationCancelFailed: return "OPERATION_CANCEL_FAILED";
+    case PKCS11ReturnCode::KeyExhausted: return "KEY_EXHAUSTED";
+    case PKCS11ReturnCode::Pending: return "PENDING";
+    case PKCS11ReturnCode::SessionAsyncNotSupported: return "SESSION_ASYNC_NOT_SUPPORTED";
+    case PKCS11ReturnCode::SeedRandomRequired: return "SEED_RANDOM_REQUIRED";
+    case PKCS11ReturnCode::OperationNotValidated: return "OPERATION_NOT_VALIDATED";
+    case PKCS11ReturnCode::TokenNotInitialized: return "TOKEN_NOT_INITIALIZED";
+    case PKCS11ReturnCode::ParameterSetNotSupported: return "PARAMETER_SET_NOT_SUPPORTED";
+    default: return hex32(to_raw(value));
+    }
+}
+
 std::string to_string(PaddingMethod value) {
     switch (value) {
     case PaddingMethod::None: return "None";

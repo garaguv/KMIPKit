@@ -107,8 +107,8 @@ used everywhere to say "this exists in these versions".
 
 ### `spec` (generated)
 One Rust enum per KMIP concept: `Tag` (414 tags), 66 enumerations such as
-`ObjectType`, `Operation` or `ResultReason` (and `Pkcs11Function`, whose
-names are PKCS#11's), and 4 bit-mask types such as
+`ObjectType`, `Operation` or `ResultReason` (and `Pkcs11Function` and
+`Pkcs11ReturnCode`, whose names are PKCS#11's), and 4 bit-mask types such as
 `CryptographicUsageMask`. Every tag, value and bit knows the versions in which
 it is defined. This is the **only** place where protocol numbers appear.
 Shared behaviour lives in the hand-written traits `Enumeration` and `Mask`

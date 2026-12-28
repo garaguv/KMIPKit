@@ -152,6 +152,19 @@ def test_common_item_read_within_limits() -> None:
                 read()
 
 
+def test_common_item_of_pkcs11_by_its_name() -> None:
+    for name, digits, written, number in rows("item_of_pkcs11_by_its_name"):
+        encoding = Encoding.XML if name == "xml" else Encoding.JSON
+        text = unhex(digits)
+        if number == "refused":
+            with pytest.raises(KmipError, match="unknown value"):
+                Item.decode(text, encoding)
+            continue
+        item = Item.decode(text, encoding)
+        assert item.encode() == unhex(written), text
+        assert number.encode() in item.encode(encoding), text
+
+
 def test_common_item_text_that_is_no_text() -> None:
     with pytest.raises(ValueError):
         Item.text(Tag.COMMENT, "a\ud800").encode()
