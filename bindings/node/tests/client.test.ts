@@ -1162,8 +1162,8 @@ test('an identifier or data left out is an error', async () => {
   assert.equal(batch.length, 5);
 });
 
-test('a trace that throws is told in the words of every language', async () => {
-  const warned = new Promise<Error>((resolve) => {
+test('a trace that throws is told in the words of every language, on one line', async () => {
+  const warned = new Promise<Error & { detail?: string }>((resolve) => {
     process.on('warning', function heard(warning) {
       if (!warning.message.includes('trace')) return;
       process.off('warning', heard);
@@ -1171,11 +1171,16 @@ test('a trace that throws is told in the words of every language', async () => {
     });
   });
   const trace = () => {
-    throw new Error('the file is gone');
+    throw new TypeError('the file\n(node:1) is\u001b[2K gone\u2028');
   };
   const one = closing(await Client.connect(server.options({ trace })));
   await one.discoverVersions();
-  assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
+  const { message, detail } = await warned;
+  const reason = String.raw`the file\n(node:1) is\u{1b}[2K gone\u{2028}`;
+  assert.equal(message, `a trace failed; the call goes on: ${reason}`);
+  const [first, ...frames] = detail!.split('\n');
+  assert.equal(first, `TypeError: ${reason}`);
+  assert.ok(frames.length > 0 && frames.every((each) => each.startsWith('    at ')), detail);
 });
 
 test('common_revocation_lists_from_text', async () => {

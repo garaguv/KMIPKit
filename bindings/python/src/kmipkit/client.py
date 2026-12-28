@@ -22,6 +22,7 @@ import threading
 import weakref
 from collections.abc import Callable, Iterable, Sequence
 from ctypes import (
+    addressof,
     byref,
     c_bool,
     c_char_p,
@@ -29,6 +30,7 @@ from ctypes import (
     c_size_t,
     c_uint32,
     c_void_p,
+    cast,
     pointer,
     sizeof,
     string_at,
@@ -887,6 +889,16 @@ class Options:
     crl_pem: bytes | None = None
     version: int | None = None
 
+    def __repr__(self) -> str:
+        """The options without the secrets, and `https_path` without its query,
+        which may hold one."""
+        path = self.https_path
+        if path is not None and "?" in str(path):
+            return repr(dataclasses.replace(self, https_path=str(path).partition("?")[0]))
+        fields = (field.name for field in dataclasses.fields(self) if field.repr)
+        shown = ", ".join(f"{name}={getattr(self, name)!r}" for name in fields)
+        return f"{type(self).__name__}({shown})"
+
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
         settings (`ClientBuilder::settings` in Rust); what `settings` does
@@ -1061,7 +1073,7 @@ def _request_hook_function(hook: RequestHook | None) -> Any:
             try:
                 said = hook(decode_memory(data, length))
                 if isinstance(said, Send):
-                    pass
+                    _lib().kmip_verdict_send(verdict, None)
                 elif isinstance(said, Refuse):
                     refuse(verdict, str(said.reason))
                 elif isinstance(said, Fill):
@@ -1082,6 +1094,17 @@ def _request_hook_function(hook: RequestHook | None) -> Any:
             _lib().kmip_verdict_refuse(verdict, b"the request hook failed", None)
 
     return _ffi.kmip_request_hook(called)
+
+
+def _that_answers(function: Any) -> tuple[Any, int | None]:
+    """The request hook `function` as C is given it, and its `user`: by the one
+    of the library that refuses what `function` says nothing about. Python may
+    raise the exception of a signal as `called` starts, before its `try`, and
+    ctypes only reports it. `function` is to be kept as before."""
+    if not function:
+        return function, None
+    asks = cast(_library.lib().kmip_request_hook_answered, _ffi.kmip_request_hook)
+    return asks, addressof(function)
 
 
 def _settings_to_c(settings: Settings) -> Any:
@@ -1201,7 +1224,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     trace = _trace_function(options.trace)
     c.trace = trace
     hook = _request_hook_function(options.request_hook)
-    c.request_hook = hook
+    c.request_hook, c.request_hook_user = _that_answers(hook)
     return c, (trace, hook)
 
 
@@ -1250,6 +1273,10 @@ class Transport(Protocol):
         """Sends one request message (TTLV, or `encoding`) and returns the
         response message, in the same.
         An exception says there is none; its text is the reason.
+
+        The library sees the size of the response when it is whole. A transport
+        that reads it from a stream takes how much to read from
+        `kmipkit.message_length`, which refuses one that is too large.
 
         `request` is an immutable `bytes` with the whole message, key
         material included: neither the package nor the transport can erase
@@ -1893,7 +1920,9 @@ class Client(_Changeable, Operations):
         with self._life.call() as handle:
             # As in `set_trace`.
             self._hooks.append(function)
-            status = _lib().kmip_client_set_request_hook(handle, function, None, byref(error))
+            status = _lib().kmip_client_set_request_hook(
+                handle, *_that_answers(function), byref(error)
+            )
             check(status, error)
             del self._hooks[:-1]
 

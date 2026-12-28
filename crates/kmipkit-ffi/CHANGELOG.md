@@ -19,6 +19,14 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Added
+
+- `kmip_request_hook_answered` and `kmip_verdict_send`: a request hook that has to answer. A request it
+  says nothing of is refused, and not sent
+  ([docs/c/request-hook.md](../../docs/c/request-hook.md#the-rules-in-c)).
+- `kmip_item_memory`: about how much memory an item takes, for a binding that tells its garbage
+  collector ([docs/c/bindings.md](../../docs/c/bindings.md#memory-across-the-boundary)).
+
 ### Changed
 
 - The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has

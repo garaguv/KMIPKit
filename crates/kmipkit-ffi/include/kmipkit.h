@@ -259,7 +259,8 @@ typedef struct kmip_client kmip_client;
 /**
  * What a request hook says of a request message, lent to the hook for its
  * call: the message is sent as it is unless the hook calls
- * `kmip_verdict_refuse` or `kmip_verdict_fill` on it.
+ * `kmip_verdict_refuse` or `kmip_verdict_fill` on it
+ * (`kmip_request_hook_answered` is for a hook that must say it).
  */
 typedef struct kmip_verdict kmip_verdict;
 
@@ -1206,6 +1207,13 @@ bool kmip_item_add(kmip_item *parent, kmip_item *child);
  * nested deeper than 128 levels.
  */
 kmip_item *kmip_item_clone(const kmip_item *item);
+
+/**
+ * About how many bytes of memory an item takes, with everything in it: for a
+ * program whose garbage collector sees only the pointer, to tell it. 0 if
+ * `item` is null, or nested deeper than 128 levels. From 1.6.0 on.
+ */
+size_t kmip_item_memory(const kmip_item *item);
 
 /**
  * Frees an item the caller owns, with everything in it. Null is accepted.
@@ -3070,6 +3078,32 @@ typedef struct kmip_options {
  * From 1.2.0 on.
  */
 #define KMIP_EVENT_POOL_WAITED 7u
+
+/**
+ * Sends the request a request hook was asked about as it is. It is what a
+ * hook that says nothing means, unless `kmip_request_hook_answered` called it,
+ * which takes that for a refusal. Only during the call of the hook.
+ */
+kmip_status kmip_verdict_send(kmip_verdict *verdict, kmip_error **error);
+
+/**
+ * A request hook (`kmip_request_hook`) that asks another one and refuses the
+ * request if that one says nothing: it has to call `kmip_verdict_send`,
+ * `kmip_verdict_refuse` or `kmip_verdict_fill`. For a hook written in a
+ * language where a function that C calls can end before its first line, as
+ * with the exception of a signal: the request would be sent without having
+ * been judged.
+ *
+ * It is given in place of the hook, with a `user` that points to the hook,
+ * which is called with that same `user`: a structure whose first field is the
+ * `kmip_request_hook` has the rest of what it needs. It must stay valid as
+ * long as the hook. From 1.6.0 on.
+ */
+void kmip_request_hook_answered(
+    void *user,
+    const uint8_t *message,
+    size_t len,
+    kmip_verdict *verdict);
 
 /**
  * Refuses the request a request hook was asked about: the call fails with

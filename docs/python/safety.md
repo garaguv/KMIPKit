@@ -134,7 +134,7 @@ TypeError: GetRequest.unique_identifier is a str or an Id, not int
 |---|---|---|
 | A number | an `int` (an `IntEnum` is one) within the range of its C type | a `bool`, a `float`, out of range |
 | A boolean | `True` or `False` | anything else, `0` and `1` too |
-| A text | a `str` without a zero byte; that of an `Item` can have one | `bytes`, a zero byte |
+| A text | a `str` without a zero byte; that of an `Item` can have one | `bytes`, a zero byte, half a surrogate pair (a `ValueError` that names the field and has nothing of the text) |
 | Bytes | `bytes`, `bytearray`, `memoryview` (contiguous) | `str`, a list of numbers |
 | A path | a `str` or an `os.PathLike` | `bytes` |
 | An identifier | a `str` or an `Id` | a number |
@@ -198,7 +198,8 @@ What is in Python's memory is the program's, and Python cannot erase it:
 ### What `repr` shows
 
 The fields that can hold a secret are left out of the `repr` of the
-dataclasses (settings, requests and responses), and an item shows its
+dataclasses (settings, requests and responses), `https_path` is shown without
+its query, and an item shows its
 value as `describe()` does, without a Byte String or a Big Integer (a key,
 a digest), which it shows by its size, nor a password:
 

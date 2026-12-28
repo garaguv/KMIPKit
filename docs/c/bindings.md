@@ -190,6 +190,9 @@ binding is where the values live.
   immutable string) is the binding's to say in its guide
   ([secrets.md](../secrets.md)).
 
+A binding whose items are collected by a garbage collector tells it how much memory each
+one keeps in the library: `kmip_item_memory`, from 1.6.0 on.
+
 ## Functions the library calls
 
 Nine kinds of function of the program are called from inside the library.
@@ -257,6 +260,10 @@ What that asks of a binding:
   `longjmp` that leaves a callback crosses frames of Rust, which is
   undefined behaviour. Catch everything inside the callback and carry it
   to the caller's side.
+- **A request hook that ends without having said anything lets the request
+  go.** If a function of the language can end before its first line runs (Python
+  raises there the exception of a signal), give `kmip_request_hook_answered` in its
+  place ([the rules in C](request-hook.md#the-rules-in-c)).
 - **Return soon from a completion.** The pool's one thread delivers every
   answer: hand the response to the language's own machinery
   (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return.

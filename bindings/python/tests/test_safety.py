@@ -21,6 +21,7 @@ import threading
 import time
 import weakref
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -1202,6 +1203,31 @@ def test_a_text_with_a_zero_byte_is_refused_by_name() -> None:
 MARKER = "MARKER-7f3a"
 
 
+def test_a_text_that_is_not_unicode_is_refused_by_name_without_showing_it() -> None:
+    wrong = f"{MARKER}\udcff"
+
+    def options_with(name: str) -> None:
+        changes: dict[str, Any] = {"host": "h", "username": "u", name: wrong}
+        kmipkit.client.options_to_c(Options(**changes), _convert.Keep())
+
+    def get(value: str) -> None:
+        _convert.request_to_c(operations.GetRequest(unique_identifier=value), _convert.Keep())
+
+    secrets = ("password", "key_passphrase", "pkcs12_password")
+    calls: list[tuple[str, Callable[[], object]]] = [
+        *((f"Options.{name}", partial(options_with, name)) for name in secrets),
+        ("GetRequest.unique_identifier", lambda: get(wrong)),
+        ("Text String", lambda: Item.text(Tag.PASSWORD, wrong)),
+        ("a text of KMIP", lambda: Item.text(Tag.PASSWORD, f"{wrong}\0")),
+    ]
+    for name, call in calls:
+        with pytest.raises(ValueError, match=f"{name} is not valid Unicode text") as raised:
+            call()
+        error = raised.value
+        assert MARKER not in f"{error!r} {vars(error)}"
+        assert error.__cause__ is None and error.__context__ is None
+
+
 def _secret_value(annotation: str) -> Any:
     if "tuple" in annotation:
         return (MARKER.encode(),)
@@ -1250,6 +1276,8 @@ def test_no_secret_field_is_printed() -> None:
         pkcs12_password=MARKER,
     )
     assert MARKER not in repr(secret_options)
+    in_the_query = Options(host="h", https_path=f"/kmip?token={MARKER}&b=?")
+    assert repr(in_the_query) == repr(Options(host="h", https_path="/kmip"))
     assert MARKER not in repr(Call(extensions=[Item.bytes(Tag.DATA, MARKER.encode())]))
 
 

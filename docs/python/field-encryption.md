@@ -228,11 +228,22 @@ Each value is a transaction of its own, so none waits for the KMS.
 ## What can go wrong
 
 No error of these types carries a clear value, in its text or in the errors
-behind it. What SQLAlchemy writes itself is as always: an error of the
-database, and the log of `echo=True`, show the parameters as they were sent,
-which are the sealed values, while a parameter of a column that is not
-encrypted is in clear. A statement with a value of these types cannot be
-compiled with `literal_binds`, which would write the clear value in its text.
+behind it. What SQLAlchemy writes itself:
+
+- An error of the database, and the log of `echo=True`, show the parameters as
+  they were sent, which are the sealed values, while a parameter of a column
+  that is not encrypted is in clear. `create_engine(..., hide_parameters=True)`
+  leaves out all of them.
+- A `StatementError` that comes before the statement is sent, as when another
+  column refuses its value or a parameter is missing, has no parameters, for
+  they were not sealed yet: it says `without its parameters`, and its `params`
+  is `None`. So it is, from 1.6.0 on, for every statement of an engine that has
+  used a column of these types.
+
+A listener of the program for `handle_error` still has them in the
+`parameters` of its context: do not log those. A statement with a value of
+these types cannot be compiled with `literal_binds`, which would write the
+clear value in its text.
 
 | What you see | Why |
 |---|---|

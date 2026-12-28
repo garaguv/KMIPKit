@@ -155,6 +155,9 @@ internal static unsafe partial class Native
     internal static partial nint kmip_item_clone(nint item);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_item_memory(nint item);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_item_free(nint item);
 
     [LibraryImport(LibraryName)]
@@ -403,6 +406,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_attributes_copy_name(nint attributes);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_verdict_send(nint verdict, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_request_hook_answered(nint user, nint message, nuint len, nint verdict);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_verdict_refuse(nint verdict, nint reason, nint error);
@@ -1215,6 +1224,7 @@ internal static unsafe partial class Native
         "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
+        "kmip_item_memory",
         "kmip_item_free",
         "kmip_item_tag",
         "kmip_item_type",
@@ -1291,6 +1301,8 @@ internal static unsafe partial class Native
         "kmip_attributes_at",
         "kmip_attributes_get",
         "kmip_attributes_copy_name",
+        "kmip_verdict_send",
+        "kmip_request_hook_answered",
         "kmip_verdict_refuse",
         "kmip_verdict_fill",
         "kmip_profile_check",

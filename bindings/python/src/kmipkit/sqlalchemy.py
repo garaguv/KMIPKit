@@ -15,12 +15,14 @@ from __future__ import annotations
 import base64
 from collections.abc import Callable
 from typing import Any, NoReturn, TypeVar
+from weakref import WeakSet
 
 from sqlalchemy import LargeBinary, Text, event
-from sqlalchemy.engine import Dialect
-from sqlalchemy.exc import DontWrapMixin
+from sqlalchemy.engine import Dialect, Engine, ExceptionContext
+from sqlalchemy.engine.interfaces import ExecuteStyle
+from sqlalchemy.exc import DontWrapMixin, StatementError
 from sqlalchemy.orm import QueryableAttribute
-from sqlalchemy.types import TypeDecorator
+from sqlalchemy.types import TypeDecorator, TypeEngine
 
 from .blind_index import BlindIndex
 from .client import Pool
@@ -35,6 +37,37 @@ __all__ = ["EncryptedBytes", "EncryptedString", "fingerprint_of"]
 # it is.
 if not issubclass(KmipError, DontWrapMixin):  # the module may be loaded again
     KmipError.__bases__ = (*KmipError.__bases__, DontWrapMixin)
+
+# Each engine has its dialect: those of the engines with a column of these types.
+_dialects: WeakSet[Dialect] = WeakSet()
+
+
+def _as_given(context: ExceptionContext) -> bool:
+    """Whether the parameters of an error are those the program gave: it came
+    before the statement was sent, as when another column refuses its value.
+    Later, they are as they were sent: sealed."""
+    execution = context.execution_context
+    if execution is None:
+        return True
+    if execution.execute_style is ExecuteStyle.INSERTMANYVALUES:  # those of a part of the rows
+        return False
+    sent = execution.parameters
+    return context.parameters is not sent and context.parameters is not sent[0]
+
+
+@event.listens_for(Engine, "handle_error", insert=True)
+def _hide_what_was_not_sealed(context: ExceptionContext) -> None:
+    """Takes out of an error the parameters that were not sealed."""
+    error = context.sqlalchemy_exception
+    if (
+        context.dialect in _dialects
+        and isinstance(error, StatementError)
+        and error.params
+        and _as_given(context)
+    ):
+        error.params = None
+        error.add_detail("without its parameters, which were not sealed yet")
+
 
 _T = TypeVar("_T")
 
@@ -88,6 +121,11 @@ class EncryptedBytes(TypeDecorator[bytes]):
         self.pool = pool
         self.context = context
 
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[Any]:
+        """Notes whose errors are to hide what was not sealed."""
+        _dialects.add(dialect)
+        return super().load_dialect_impl(dialect)
+
     def process_bind_param(self, value: bytes | None, dialect: Dialect) -> bytes | None:
         """Seals the value."""
         if value is None:
@@ -127,6 +165,11 @@ class EncryptedString(TypeDecorator[str]):
         self.envelope = envelope
         self.pool = pool
         self.context = context
+
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[Any]:
+        """Notes whose errors are to hide what was not sealed."""
+        _dialects.add(dialect)
+        return super().load_dialect_impl(dialect)
 
     def process_bind_param(self, value: str | None, dialect: Dialect) -> str | None:
         """Seals the value."""

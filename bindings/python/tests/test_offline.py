@@ -75,6 +75,7 @@ NOT_WRAPPED = {
     "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
+    "kmip_item_memory": "Python frees an Item as soon as nothing refers to it",
 }
 
 
@@ -687,6 +688,40 @@ def test_an_item_prints_its_value() -> None:
     key = Item.bytes(Tag.KEY_MATERIAL, b"top secret")
     assert repr(key) == "<Item KeyMaterial=(10 bytes, hidden)>"
     assert repr(Item.structure(Tag.CRYPTOGRAPHIC_PARAMETERS)) == "<Item CryptographicParameters={}>"
+
+
+def test_a_nested_item_is_printed_without_copies_of_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    empty = Item.structure(Tag.ATTRIBUTES)
+    inner = Item.structure(
+        Tag.KEY_VALUE,
+        Item.structure(Tag.KEY_MATERIAL, Item.bytes(Tag.MODULUS, bytes(8))),
+        empty,
+        empty,
+        Item.text(Tag.COMMENT, ""),
+        Item.text(Tag.COMMENT, " a: {b}, c=d "),
+    )
+    item = Item.structure(Tag.KEY_BLOCK, inner, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 64))
+    copied: list[object] = []
+    monkeypatch.setattr(Item, "_copy_of", copied.append)
+    assert repr(item) == (
+        "<Item KeyBlock={KeyValue={KeyMaterial={Modulus=(8 bytes, hidden)}, Attributes={}, "
+        "Attributes={}, Comment=, Comment= a: {b}, c=d }, CryptographicLength=64}>"
+    )
+    assert repr(Item.text(Tag.COMMENT, "")) == "<Item Comment=''>"
+    assert copied == []
+
+
+def test_a_description_that_was_cut_is_shown_up_to_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    cut = "... (cut at 1 MiB, 1234 items not shown whole)"
+    secret = Item.text(Tag.PASSWORD, "hunter2")
+    item = Item.structure(Tag.CREDENTIAL, Item.structure(Tag.CREDENTIAL_VALUE, secret))
+    described = f"Credential\n  CredentialValue\n{cut}\n"
+    monkeypatch.setattr(Item, "describe", lambda _: described)
+    assert repr(item) == f"<Item Credential={{CredentialValue={{}}}} {cut}>"
+    described = f"Comment: abc\n{cut}\n"
+    assert repr(Item.text(Tag.COMMENT, "abcd")) == "<Item Comment='abcd'>"
+    described = f"Password: (hidden)\n{cut}\n"
+    assert repr(secret) == "<Item Password=(hidden)>"
 
 
 def test_a_text_on_several_lines_is_a_text() -> None:

@@ -6,6 +6,7 @@ from __future__ import annotations
 import base64
 import importlib
 import pickle
+import sqlite3
 import traceback
 from typing import Any
 
@@ -13,8 +14,21 @@ import pytest
 
 pytest.importorskip("sqlalchemy")
 
-from sqlalchemy import Column, Integer, MetaData, String, Table, create_engine, select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import (
+    Column,
+    Enum,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    bindparam,
+    create_engine,
+    select,
+    text,
+)
+from sqlalchemy.engine.default import DefaultExecutionContext
+from sqlalchemy.engine.interfaces import BindTyping
+from sqlalchemy.exc import IntegrityError, OperationalError, StatementError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
@@ -155,6 +169,78 @@ def test_a_failure_to_seal_does_not_show_the_values(servers: Servers) -> None:
                 again = pickle.loads(pickle.dumps(raised.value))
                 assert type(again) is kind and str(again) == str(raised.value)
             engine.dispose()
+
+
+def test_an_error_of_another_column_does_not_show_the_values(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with Pool(options(servers), 1) as pool:
+        with pool.get() as client:
+            key = kms_key(client)
+        with Envelope(key) as envelope:
+            table = Table(
+                "customers",
+                MetaData(),
+                Column("id", Integer, primary_key=True),
+                Column("iban", EncryptedString(envelope, pool, "customers.iban")),
+                Column("photo", EncryptedBytes(envelope, pool, "customers.photo")),
+                Column("kind", Enum("person", "company", validate_strings=True)),
+            )
+            engine = create_engine("sqlite://", poolclass=StaticPool)
+            table.metadata.create_all(engine)
+            row = {"id": 1, "iban": IBAN, "photo": b"ES91 in bytes", "kind": "person"}
+            bad = row | {"kind": "neither"}
+            by_iban = select(table).where(table.c.iban == IBAN)
+            statements: list[tuple[Any, Any]] = [
+                (table.insert(), bad),
+                (table.insert(), [row, bad]),
+                (table.insert().values([row, bad]), None),
+                (table.update().where(table.c.id == 1), bad),
+                (by_iban.where(table.c.kind == "neither"), None),
+                # A parameter that is missing.
+                (by_iban.where(table.c.id == bindparam("missing")), None),
+            ]
+            for statement, parameters in statements:
+                with engine.connect() as connection, pytest.raises(StatementError) as raised:
+                    connection.execute(statement, parameters)
+                assert "ES91" not in shown(raised.value), statement
+                said = str(raised.value)
+                assert "customers" in said and "[parameters" not in said
+                assert parameters is None or "without its parameters" in said
+
+            # What the database refuses has them as they were sent.
+            with engine.begin() as connection:
+                connection.execute(table.insert(), row)
+            several = table.insert().returning(table.c.id)
+            for statement, parameters in ((table.insert(), row), (several, [row, row])):
+                with engine.connect() as connection, pytest.raises(IntegrityError) as refused:
+                    connection.execute(statement, parameters)
+                assert "'person'" in str(refused.value) and "ES91" not in shown(refused.value)
+
+            # A driver that is told the types first, and fails there.
+            def lost(*_: object) -> None:
+                raise sqlite3.OperationalError("not connected")
+
+            monkeypatch.setattr(engine.dialect, "bind_typing", BindTyping.SETINPUTSIZES)
+            monkeypatch.setattr(engine.dialect, "do_set_input_sizes", lost)
+            monkeypatch.setattr(
+                DefaultExecutionContext,
+                "_prepare_set_input_sizes",
+                lambda _: [("iban", None, None)],
+            )
+            with engine.connect() as connection, pytest.raises(OperationalError) as early:
+                connection.execute(table.insert(), row)
+            assert "ES91" not in shown(early.value)
+            engine.dispose()
+
+    # Another engine of the program is as always.
+    other = create_engine("sqlite://", poolclass=StaticPool)
+    plain = Table(
+        "plain", MetaData(), Column("kind", Enum("person", "company", validate_strings=True))
+    )
+    with other.connect() as connection, pytest.raises(StatementError, match="parameters: "):
+        connection.execute(plain.insert(), {"kind": "neither"})
+    other.dispose()
 
 
 @pytest.mark.parametrize("value", [IBAN + "\ud800", IBAN.encode()])

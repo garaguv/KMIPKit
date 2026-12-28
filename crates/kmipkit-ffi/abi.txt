@@ -1297,6 +1297,7 @@ struct kmip_item_list
     size_t count
 function kmip_item_long_integer(uint32_t, int64_t) -> kmip_item *
 function kmip_item_mask(uint32_t, uint32_t) -> kmip_item *
+function kmip_item_memory(const kmip_item *) -> size_t
 function kmip_item_name(const char *) -> kmip_item *
 function kmip_item_name_reference(uint32_t, const char *) -> kmip_item *
 function kmip_item_object_type(const kmip_item *) -> uint32_t
@@ -2107,6 +2108,7 @@ function kmip_reply_fail(kmip_reply *, const char *) -> void
 function kmip_reply_fail_unsent(kmip_reply *, const char *) -> void
 function kmip_reply_set(kmip_reply *, const uint8_t *, size_t) -> void
 function-type kmip_request_hook(void *, const uint8_t *, size_t, kmip_verdict *) -> void
+function kmip_request_hook_answered(void *, const uint8_t *, size_t, kmip_verdict *) -> void
 function kmip_request_preview(kmip_client *, uint32_t, const void *, const kmip_call *, char **, kmip_error **) -> kmip_status
 function kmip_request_validate(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_respond(const kmip_handler *, kmip_bytes, kmip_buffer *, uint32_t *, kmip_error **) -> kmip_status
@@ -2578,6 +2580,7 @@ function kmip_vendor_value_count(const char *) -> size_t
 opaque kmip_verdict
 function kmip_verdict_fill(kmip_verdict *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_verdict_refuse(kmip_verdict *, const char *, kmip_error **) -> kmip_status
+function kmip_verdict_send(kmip_verdict *, kmip_error **) -> kmip_status
 function kmip_version_name(uint32_t) -> const char *
 function-type kmip_write_function(void *, const uint8_t *, size_t) -> int32_t
 struct-sized kmip_x509_certificate_identifier

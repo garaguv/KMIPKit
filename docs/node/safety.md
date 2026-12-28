@@ -19,6 +19,10 @@ erases, and what the program has to do.
   for (a request hook, a transport, a handler): it would wait for itself. That
   is a `StateError` too. An `AcceptedConnection` can be closed from its handler:
   it ends when that function does.
+- **An `Item` nobody disposes of is freed when it is collected**, and Node.js is
+  told how much memory each one keeps, from 1.6.0 on, so that it collects those of
+  many bytes in time. A program that reads large answers one after another
+  (`sendRaw`, the functions of a handler) needs less with `dispose()`.
 - **A client over a transport of the program is not collected while the
   transport refers to it**: close it.
 - An error, a response and what `keyBytes` gives are copies: they outlive the
@@ -57,7 +61,9 @@ converts to a string, or writes in JSON, is a copy that nobody erases.
 
 `console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item,
 a response, an error or a client show the size of a key or of data, and
-nothing of a password. Neither the trace nor the logs have a secret.
+nothing of a password. Neither the trace nor the logs have a secret. Printing an
+item leaves no copy of a key behind. What a function of the program that is only told
+something throws is a warning of the process, with its text on one line.
 
 **An object of options is the program's own**: `console.log(options)` prints
 its `password`. Do not log it.

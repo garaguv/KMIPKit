@@ -3249,6 +3249,7 @@ export interface Functions {
   kmip_item_text_of(tag: number, itemType: number, text: Memory, len: number | bigint): Pointer | null;
   kmip_item_add(parent: Memory, child: Memory): boolean;
   kmip_item_clone(item: Memory): Pointer | null;
+  kmip_item_memory(item: Memory): number;
   kmip_item_free(item: Memory): undefined;
   kmip_item_tag(item: Memory): number;
   kmip_item_type(item: Memory): number;
@@ -3325,6 +3326,8 @@ export interface Functions {
   kmip_attributes_at(attributes: Memory, index: number | bigint): Pointer | null;
   kmip_attributes_get(attributes: Memory, tag: number): Pointer | null;
   kmip_attributes_copy_name(attributes: Memory): Pointer | null;
+  kmip_verdict_send(verdict: Memory, error: Memory): number;
+  kmip_request_hook_answered(user: Memory, message: Memory, len: number | bigint, verdict: Memory): undefined;
   kmip_verdict_refuse(verdict: Memory, reason: Memory, error: Memory): number;
   kmip_verdict_fill(verdict: Memory, message: Memory, len: number | bigint, error: Memory): number;
   kmip_profile_check(product: Memory, version: Memory, error: Memory): number;

@@ -337,6 +337,13 @@ static void test_items(void)
     kmip_item *clone = kmip_item_clone(parameters);
     kmip_item_free(parameters);
     CHECK(kmip_item_count(clone) == 3);
+    /* What it takes grows with what is put in it. */
+    size_t empty = kmip_item_memory(clone);
+    CHECK(empty > 0 && kmip_item_memory(NULL) == 0);
+    static const uint8_t nonce[4096] = {0};
+    CHECK(kmip_item_add(clone, kmip_item_bytes(KMIP_TAG_IV_COUNTER_NONCE, nonce, sizeof nonce)));
+    CHECK(kmip_item_memory(clone) >= empty + sizeof nonce);
+    CHECK(kmip_item_memory(clone) < empty + sizeof nonce + 200);
     kmip_item_free(clone);
 
     /* JSON and XML with the names a vendor uses, and with numbers. */
@@ -3521,6 +3528,51 @@ static void refuse_all(void *user, const uint8_t *data, size_t len, kmip_verdict
     (void)data;
     (void)len;
     CHECK(kmip_verdict_refuse(verdict, "nothing leaves", NULL) == KMIP_STATUS_OK);
+}
+
+/* A hook for `kmip_request_hook_answered`, which is first in what it needs. */
+struct answering {
+    kmip_request_hook hook;
+    int asked;
+    bool sends;
+};
+
+static void on_answering(void *user, const uint8_t *data, size_t len, kmip_verdict *verdict)
+{
+    struct answering *answering = user;
+    CHECK(data != NULL && len > 0);
+    answering->asked++;
+    if (answering->sends) {
+        OK(kmip_verdict_send(verdict, &error));
+    }
+}
+
+/* A hook that has to answer: a request it says nothing of is refused. */
+static void test_hook_that_has_to_answer(void)
+{
+    struct answering answering = {.hook = on_answering, .sends = true};
+    kmip_options opts = options();
+    opts.request_hook = kmip_request_hook_answered;
+    opts.request_hook_user = &answering;
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    kmip_buffer query = encoded_query();
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    OK(kmip_client_exchange(client, query.data, query.len, NULL, &answer, &error));
+    CHECK(answering.asked == 1 && is_a_response(answer.data, answer.len));
+    kmip_buffer_free(&answer);
+    answering.sends = false;
+    kmip_error *silent = NULL;
+    CHECK(kmip_client_exchange(client, query.data, query.len, NULL, &answer, &silent) ==
+          KMIP_STATUS_REFUSED);
+    CHECK(answering.asked == 2 && answer.data == NULL);
+    CHECK(strstr(kmip_error_message(silent), "without saying what to do") != NULL);
+    kmip_error_free(silent);
+    kmip_error *nowhere = NULL;
+    CHECK(kmip_verdict_send(NULL, &nowhere) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(nowhere);
+    kmip_buffer_free(&query);
+    kmip_client_free(client);
 }
 
 /* A message the program encoded itself, through the connection of a client
@@ -7105,6 +7157,7 @@ int main(void)
     test_vendor_operation();
     test_numbered_operation();
     test_exchange();
+    test_hook_that_has_to_answer();
     test_batch_extensions();
     test_sizes();
     test_sizes_of_what_the_library_reads();
