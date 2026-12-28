@@ -183,6 +183,11 @@ pub struct FakeServer {
     pub refuses_names: bool,
     /// How long it takes to answer *Get Attributes*. Nothing by default.
     pub attributes_take: std::time::Duration,
+    /// Whether *Locate* gives one identifier more each time, of nothing and for ever,
+    /// and how long it takes to give each. No by default.
+    pub lists_for_ever: Option<fn(usize) -> std::time::Duration>,
+    /// How many it has given.
+    listed: usize,
     /// Whether it answers Create Key Pair (with keys that are not real ones)
     /// and Certify (with a certificate nobody could verify, whose subject is
     /// that of Cosmian's *Certificate Attributes*). False by default.
@@ -504,6 +509,8 @@ impl FakeServer {
             locates_twice: false,
             refuses_names: false,
             attributes_take: std::time::Duration::ZERO,
+            lists_for_ever: None,
+            listed: 0,
             certifies: false,
             issues: false,
             issued_days: 365,
@@ -1389,6 +1396,15 @@ impl FakeServer {
         if self.refuses_storage && request.storage_status_mask.is_some() {
             let what = "Storage Status Mask is not supported".into();
             return Err((ResultReason::FeatureNotSupported, what));
+        }
+        if let Some(takes) = self.lists_for_ever {
+            self.listed += 1;
+            std::thread::sleep(takes(self.listed));
+            let response = LocateResponse {
+                unique_identifiers: vec![format!("listed-{}", self.listed).into()],
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
         }
         let mut found: Vec<(u64, &String)> = self
             .objects

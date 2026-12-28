@@ -334,6 +334,8 @@ pub fn append(data: &mut Zeroizing<Vec<u8>>, more: &[u8]) {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     fn module() -> Module {
@@ -342,6 +344,8 @@ mod tests {
             builder: kmipkit::Client::builder("localhost"),
             asks_for: None,
             pool: 1,
+            find_timeout: Duration::MAX,
+            exchange_timeout: Duration::MAX,
             address: "localhost:5696".into(),
         }])
     }

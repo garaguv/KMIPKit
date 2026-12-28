@@ -50,7 +50,8 @@
           "media-identifier": { "description": "Its media identifier.", "type": "string" },
           "insecure": { "description": "Do not verify the server's certificate. For tests only.", "type": "boolean" },
           "pool": { "description": "For the PKCS#11 module alone: the most connections at once. Default 8.", "type": ["integer", "string"] },
-          "pool-wait": { "description": "For the PKCS#11 module alone: seconds that a thread waits for a connection when all are in use. Default: as long as it takes.", "type": ["integer", "string"] }
+          "pool-wait": { "description": "For the PKCS#11 module alone: seconds that a thread waits for a connection when all are in use. Default: as long as it takes.", "type": ["integer", "string"] },
+          "find-timeout": { "description": "For the PKCS#11 module alone: seconds that a whole search for objects may take, with all its requests. Default 86400, a day.", "type": ["integer", "string"] }
         }
       }
     }

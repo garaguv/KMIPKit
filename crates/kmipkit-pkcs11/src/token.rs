@@ -1,7 +1,9 @@
 //! A token: a KMIP server, and the objects of it that PKCS#11 has a form for.
 
 use std::collections::HashMap;
+use std::io;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use cryptoki_sys::*;
 use kmipkit::Error;
@@ -13,6 +15,7 @@ use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, Enumeration, KeyFormatType, LinkType, Mask,
     ObjectType, RecommendedCurve, ResultReason, State, Tag,
 };
+use kmipkit::transport;
 use openssl::asn1::Asn1Object;
 use openssl::bn::{BigNum, BigNumContext, BigNumRef};
 use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
@@ -80,6 +83,8 @@ pub struct Token {
     /// Whether the PIN is the password of the user, and is needed.
     pub needs_pin: bool,
     pool: usize,
+    find_timeout: Duration,
+    exchange_timeout: Duration,
     access: Mutex<Access>,
     objects: Mutex<Objects>,
 }
@@ -135,6 +140,8 @@ impl Token {
             address: server.address.clone(),
             needs_pin: server.asks_for.is_some(),
             pool: server.pool,
+            find_timeout: server.find_timeout,
+            exchange_timeout: server.exchange_timeout,
             access: Mutex::new(Access {
                 builder: Some(server.builder.clone()),
                 user: server.asks_for.clone(),
@@ -257,11 +264,8 @@ impl Token {
     /// verify, would go on verifying as it was first seen.
     pub fn now(&self, handle: CK_OBJECT_HANDLE) -> Rv<Arc<Object>> {
         let object = self.object(handle).ok_or(CKR_KEY_HANDLE_INVALID)?;
-        let mut search = Search {
-            token: self,
-            client: self.client()?,
-            privates: None,
-        };
+        // Not of a list: each of its requests has its own limit.
+        let mut search = Search::new(self, Duration::MAX)?;
         let read = search.read(object.class, &object.uid)?;
         read.map(Arc::new).ok_or(CKR_KEY_HANDLE_INVALID)
     }
@@ -272,7 +276,8 @@ impl Token {
         Some((ulong(place + 1), objects.all[place].clone()))
     }
 
-    /// The handles of the objects with every attribute of `template`.
+    /// The handles of the objects with every attribute of `template`: all of them,
+    /// or an error if that takes longer than `find-timeout`.
     pub fn find(&self, template: &[(CK_ATTRIBUTE_TYPE, Vec<u8>)]) -> Rv<Vec<CK_OBJECT_HANDLE>> {
         let wanted = |kind| {
             let mut all = template.iter();
@@ -290,17 +295,14 @@ impl Token {
             (Ok(label), Ok(id)) if id != Some("") => (label.filter(|label| !label.is_empty()), id),
             _ => return Ok(Vec::new()),
         };
-        let mut search = Search {
-            token: self,
-            client: self.client()?,
-            privates: None,
-        };
+        let mut search = Search::new(self, self.find_timeout)?;
         let mut found = Vec::new();
         for class in CLASSES {
             if wanted(CKA_CLASS).is_some_and(|value| value != class.to_ne_bytes()) {
                 continue;
             }
-            for (handle, object) in search.all(class, label, id)? {
+            let all = search.all(class, label, id);
+            for (handle, object) in all.map_err(|code| search.ended(code))? {
                 let has = |(kind, value): &(_, Vec<u8>)| {
                     matches!((*kind, object.attribute(*kind)), (_, Attribute::Value(is)) if is == *value)
                         // An object may have several names.
@@ -322,11 +324,50 @@ struct Search<'a> {
     client: PooledClient,
     /// The private keys, once a certificate without links asked for them.
     privates: Option<Vec<Found>>,
+    /// When it began, before it had a connection, and how long it may take.
+    began: Instant,
+    most: Duration,
 }
 
 type Found = (CK_OBJECT_HANDLE, Arc<Object>);
 
 impl Search<'_> {
+    fn new(token: &Token, most: Duration) -> Rv<Search<'_>> {
+        Ok(Search {
+            token,
+            began: Instant::now(),
+            most,
+            client: token.client()?,
+            privates: None,
+        })
+    }
+
+    /// How long the next request may take: as long as any other, or what the search
+    /// has left. An error once it has nothing.
+    fn time(&self) -> Result<Duration, Error> {
+        let left = self.most.checked_sub(self.began.elapsed());
+        match left.filter(|left| !left.is_zero()) {
+            Some(left) => Ok(left.min(self.token.exchange_timeout)),
+            None => Err(Error::Transport(transport::Error::Io(
+                io::ErrorKind::TimedOut.into(),
+            ))),
+        }
+    }
+
+    /// The error of a search that failed with `code`: that it had no time left, if
+    /// so, whichever request found it out.
+    fn ended(&self, code: CK_RV) -> CK_RV {
+        if self.began.elapsed() < self.most {
+            return code;
+        }
+        log::error!(
+            "{}: the search took the {} seconds of its find-timeout, and is given up",
+            self.token.name,
+            self.most.as_secs()
+        );
+        CKR_DEVICE_ERROR
+    }
+
     /// The objects of a class that may have that label and that `CKA_ID`.
     fn all(
         &mut self,
@@ -375,9 +416,12 @@ impl Search<'_> {
             _ => ObjectType::SymmetricKey,
         };
         every_one(|received| {
+            let failed = |why| failed("Locate", &self.token.name, &why);
+            let time = self.time().map_err(failed)?;
             let mut call = self
                 .client
                 .locate()
+                .timeout(Some(time))
                 .attribute(Kmip::ObjectType(kind.into()));
             if let Some(label) = label {
                 call = call.attribute(Kmip::Name(Name::new(label)));
@@ -385,9 +429,7 @@ impl Search<'_> {
             if received > 0 {
                 call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
             }
-            let answer = call
-                .send()
-                .map_err(|why| failed("Locate", &self.token.name, &why))?;
+            let answer = call.send().map_err(failed)?;
             let uids = answer.unique_identifiers.iter().map(ToString::to_string);
             Ok((uids.collect(), answer.located_items))
         })
@@ -445,7 +487,8 @@ impl Search<'_> {
                 self.unless_lost(uid, key)?.flatten()
             }
             _ => {
-                let got = self.client.get(uid).send();
+                let time = self.time();
+                let got = time.and_then(|time| self.client.get(uid).timeout(Some(time)).send());
                 match self.unless_lost(uid, got)?.map(|got| got.object) {
                     Some(ManagedObject::Certificate(certificate)) => {
                         let certificate = X509::from_der(&certificate.certificate_value).ok();
@@ -523,9 +566,13 @@ impl Search<'_> {
         // format it was registered in and refuses others it cannot make
         // (docs/interop/utimaco-eskm-8.54.9.md, E8). KMIP lets a server refuse
         // a Key Format Type: then it is asked for as the server has it.
-        let asked = self.client.get(uid).key_format(KeyFormatType::X509).send();
-        let got = match asked {
-            Err(Error::Server { .. }) => self.client.get(uid).send()?,
+        let time = self.time()?;
+        let asked = self.client.get(uid).timeout(Some(time));
+        let got = match asked.key_format(KeyFormatType::X509).send() {
+            Err(Error::Server { .. }) => {
+                let time = self.time()?;
+                self.client.get(uid).timeout(Some(time)).send()?
+            }
             asked => asked?,
         };
         let key = match &got.object {
@@ -548,7 +595,8 @@ impl Search<'_> {
 
     fn attributes(&mut self, uid: &str) -> Result<Read, Error> {
         let version = self.client.version();
-        let mut call = self.client.get_attributes(uid);
+        let time = self.time()?;
+        let mut call = self.client.get_attributes(uid).timeout(Some(time));
         for tag in [
             Tag::ObjectType,
             Tag::State,
@@ -1000,6 +1048,25 @@ mod tests {
         assert_eq!((objects.all.len(), objects.bytes), (3, most));
     }
 
+    /// The figures of [`config::FIND`] and of docs/pkcs11.md: a search that works is
+    /// not cut, however much the token has.
+    #[test]
+    fn the_largest_token_is_read_in_the_time_a_search_has() {
+        let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+        let key = EcKey::generate(&group).unwrap();
+        let key = EcKey::from_public_key(&group, key.public_key()).unwrap();
+        let half = Object {
+            kind: Kind::Ec(PKey::from_ec_key(key).unwrap(), Nid::X9_62_PRIME256V1),
+            names: vec!["web".into()],
+            ..aes("40af5391-1ebe-4443-a243-f559cc30988b")
+        };
+        let pairs = MOST_KEPT / (2 * half.bytes());
+        assert!((800_000..900_000).contains(&pairs), "{pairs}");
+        // Get Attributes of the private key and, twice, that and Get of the public one.
+        let requests = u32::try_from(5 * pairs).unwrap();
+        assert!(requests * Duration::from_millis(20) < config::FIND);
+    }
+
     fn aes(uid: &str) -> Object {
         Object {
             uid: uid.into(),
@@ -1022,6 +1089,8 @@ mod tests {
             builder: kmipkit::Client::builder("localhost"),
             asks_for: None,
             pool: 1,
+            find_timeout: Duration::MAX,
+            exchange_timeout: Duration::MAX,
             address: "localhost:5696".into(),
         });
         lock(&token.objects).all.push(Arc::new(aes("1")));
