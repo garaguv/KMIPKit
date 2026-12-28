@@ -582,7 +582,7 @@ languages share, needs no case: a test of the C library is enough.
 ## Continuous integration
 
 Fifteen workflows in [`.github/workflows/`](../.github/workflows) check
-the repository, and four more only a part of it when it changes (below).
+the repository, and five more only a part of it when it changes (below).
 Eleven of the fifteen run on
 every push to `main` and to the branches releases are made from
 (`release/*`, `hotfix/*`: [branching](branching.md#what-runs-where)), on
@@ -619,8 +619,15 @@ Outside the workflows, SonarCloud's automatic analysis reads `main` and
 every pull request: how its findings are handled is in
 [security](evaluating/security.md#sonarcloud).
 
-Four run only when what they check changed: `ides.yml`, the plugins of the
+Five run only when what they check changed: `ides.yml`, the plugins of the
 [editors](editors.md);
+[`vendors.yml`](../.github/workflows/vendors.yml), the files of the vendors: every
+`vendors/<short name>/vendor.yaml` is right (`cargo xtask vendor check`), and the eight
+languages compile what is made from them and from `vendors/example.yaml`, which has
+every block, every type and every key
+([`tests/vendors/compile.sh`](../tests/vendors/compile.sh)). It is the only workflow of a pull
+request with the file of a vendor alone, which the others ignore
+([vendors](vendors.md#what-happens-next));
 [`terraform.yml`](../.github/workflows/terraform.yml), the
 [Terraform provider](terraform.md#build-and-test-it): its tests, with the oldest
 and the newest Terraform and OpenTofu, and its program for each platform, built

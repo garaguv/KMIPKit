@@ -7,6 +7,9 @@ on:
     # main, and the branches releases are made from (docs/branching.md).
     branches: [main, 'release/**', 'hotfix/**']
   pull_request:
+    # A pull request with the file of a vendor and nothing else is not merged as
+    # it is: it has a workflow of its own (vendors.yml; docs/vendors.md).
+    paths-ignore: ['vendors/*/vendor.yaml']
   # By hand, on any branch: to try a change on the three systems.
   workflow_dispatch:
   schedule:
@@ -119,55 +122,12 @@ jobs:
             cargo xtask release branch "$BASE_REF"
           fi
 
-  # The Developer Certificate of Origin (CONTRIBUTING.md, decision 0026):
-  # every commit of a pull request carries `Signed-off-by:` with the
-  # address of its author.
   sign-off:
     name: sign-off (DCO)
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # The commits of the pull request, not only the merge.
-          fetch-depth: 0
-      - name: Every commit is signed off by its author
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          missing=0
-          # Apart from the loop, which would do nothing, and pass, without
-          # it. Not the merges: the button "Update branch" of GitHub makes
-          # them with no sign-off.
-          commits="$(git rev-list --no-merges "$BASE..$HEAD")"
-          for commit in $commits; do
-            author="$(git show -s --format='%an <%ae>' "$commit")"
-            email="$(git show -s --format='%ae' "$commit")"
-            # Dependabot cannot sign off; its commits only bump versions,
-            # and the owner reviews them before merging. Its branches are of
-            # this repository: in a fork anyone can write its address.
-            if [ "$HEAD_REPO" = "$REPOSITORY" ] && [ "$email" = "49699333+dependabot[bot]@users.noreply.github.com" ]; then
-              echo "$(git show -s --format='%h %s' "$commit"): Dependabot, no sign-off needed"
-              continue
-            fi
-            if git show -s --format='%(trailers:key=Signed-off-by,valueonly)' "$commit" | grep -Fqi -- "<$email>"; then
-              echo "$(git show -s --format='%h %s' "$commit"): signed off by its author"
-            else
-              echo "::error::$(git show -s --format='%h %s' "$commit"): no 'Signed-off-by: $author'"
-              missing=1
-            fi
-          done
-          if [ "$missing" -ne 0 ]; then
-            echo "Sign off each commit with 'git commit -s'; for the commits already made:" >&2
-            echo "  git rebase --signoff origin/$BASE_REF && git push --force-with-lease" >&2
-            echo "What the sign-off certifies: https://developercertificate.org (CONTRIBUTING.md)." >&2
-          fi
-          exit "$missing"
+    permissions:
+      contents: read
+    uses: $/.github/workflows/sign-off.yml
 
   test:
     name: test / ${{ matrix.os }}
