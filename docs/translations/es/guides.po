@@ -6495,7 +6495,7 @@ msgstr "En Linux, con [PKCS#11](1): `node:tls` no la admite"
 
 #: docs/platform-keys.md
 msgid "In all of them certificates, certificate requests and revocation lists can be signed, if there is a library that makes them. The examples of Rust, C, C++, C#, Java and Go called `tls_key` (`TlsKeyExample` in C# and Java) are a TLS server, and print this:"
-msgstr "En todos se pueden firmar certificados, solicitudes de certificado y listas de revocación, si hay una biblioteca que los haga. Los ejemplos de Rust, C, C++, C#, Java y Go llamados `tls_key` (`TlsKeyExample` en C# y Java) son un servidor TLS, e imprimen esto:"
+msgstr "En todos se pueden firmar certificados, peticiones de certificado y listas de revocación, si hay una biblioteca que los haga. Los ejemplos de Rust, C, C++, C#, Java y Go llamados `tls_key` (`TlsKeyExample` en C# y Java) son un servidor TLS, e imprimen esto:"
 
 #: docs/platform-keys.md
 msgid "For JSON Web Tokens there is [another type](1), which also writes the public key as a JWK. Why it is made so: [decision 0060](2)."

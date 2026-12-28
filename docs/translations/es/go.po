@@ -43,7 +43,7 @@ msgstr "Go puro: con `CGO_ENABLED=0` no se compila ([cgo, qué cuesta](1)). Tamp
 
 #: docs/go.md
 msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versión 1.5.1 (`kmipkit.ModuleVersion`; la primera versión estable fue la 1.0.0): el tag `bindings/go/v1.5.1`, que descarga `go get` ([instalar](1)). Cada versión es una etiqueta `bindings/go/vX.Y.Z`, con un [changelog](2); un programa necesita una `kmipkit_c` de la ABI para la que se compiló ([versiones](3)). Hasta ahora se ha probado con tres servidores reales ([qué se probó](4)). Véase [estabilidad](5)."
+msgstr "Versión 1.5.1 (`kmipkit.ModuleVersion`; la primera versión estable fue la 1.0.0): la etiqueta `bindings/go/v1.5.1`, que descarga `go get` ([instalar](1)). Cada versión es una etiqueta `bindings/go/vX.Y.Z`, con un [changelog](2); un programa necesita una `kmipkit_c` de la ABI para la que se compiló ([versiones](3)). Hasta ahora se ha probado con tres servidores reales ([qué se probó](4)). Véase [estabilidad](5)."
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -1387,7 +1387,7 @@ msgstr "Los atajos son las 24 peticiones más habituales, con los nombres de Rus
 
 #: docs/go/requests.md
 msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `StorageStatusMask` and `ObjectGroupMember` of *Locate*, `Offset` of *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of a batch produced. Either set it on the request a shortcut returned, or write the request whole."
-msgstr "**Un campo que no cubre ningún atajo**: `ProtectionStorageMasks` de *Create*, `StorageStatusMask` y `ObjectGroupMember` de *Locate*, `Offset` de *Re-key*, una *Certificate Request* para *Certify*, unos datos que produjo un item anterior de un lote. Ponlo en la petición que devolvió un atajo, o escribe la petición entera."
+msgstr "**Un campo que no cubre ningún atajo**: `ProtectionStorageMasks` de *Create*, `StorageStatusMask` y `ObjectGroupMember` de *Locate*, `Offset` de *Re-key*, una *Certificate Request* para *Certify*, unos datos que produjo un elemento anterior de un lote. Ponlo en la petición que devolvió un atajo, o escribe la petición entera."
 
 #: docs/go/requests.md
 msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
@@ -1787,7 +1787,7 @@ msgstr "Los métodos que se llaman como las operaciones son `Send` con la respue
 
 #: docs/go/requests.md
 msgid "`Request` and `Response` are interfaces that every request and response struct satisfies; `Op` is the operation, an `Operation` that prints as its name. A response of another operation than the request's is refused with `StatusInvalidArgument`, nothing sent."
-msgstr "`Request` y `Response` son interfaces que cumplen todas las estructuras de petición y de respuesta; `Op` es la operación, una `Operation` que se imprime como su nombre. Una respuesta de otra operación que la de la petición se rechaza con `StatusInvalidArgument`, sin enviar nada."
+msgstr "`Request` y `Response` son interfaces que cumplen todas las estructuras de petición y de respuesta; `Op` es la operación, una `Operation` que se imprime como su nombre. Una respuesta de una operación distinta de la de la petición se rechaza con `StatusInvalidArgument`, sin enviar nada."
 
 #: docs/go/requests.md
 msgid "More than the fields: CallOptions"
@@ -2174,8 +2174,8 @@ msgid "`Get` returns the object. In the clear, `ObjectKeyBytes` takes its bytes 
 msgstr "`Get` devuelve el objeto. En claro, `ObjectKeyBytes` saca sus bytes, en cualquier formato cuyo material sean bytes (Raw, PKCS #8...):"
 
 #: docs/go/keys.md
-msgid "A server gives a key in the clear only if it is *Extractable* and not *Sensitive*; many keys should be neither. Wrapped, the server encrypts it with another key it holds first, and the key never leaves in the clear:"
-msgstr "Un servidor solo da una clave en claro si es *Extractable* y no es *Sensitive*; muchas claves no deberían ser ninguna de las dos cosas. Envuelta, el servidor la cifra antes con otra clave que tiene él, y la clave no sale nunca en claro:"
+msgid "A server gives a key in the clear only if it is *Extractable* and not *Sensitive*; many keys should never be let out. Wrapped, the server encrypts it with another key it holds first, and the key never leaves in the clear:"
+msgstr "Un servidor solo da una clave en claro si es *Extractable* y no es *Sensitive*; muchas claves no se deberían dejar salir nunca. Envuelta, el servidor la cifra antes con otra clave que tiene él, y la clave no sale nunca en claro:"
 
 #: docs/go/keys.md
 msgid "`kmipkit.WithKeyFormat(...)` asks for another format (`KeyFormatTypePKCS8`, `KeyFormatTypeTransparentSymmetricKey`...); `WithKeyWrapType` and `WithKeyCompression` set the other two fields of *Get* that say how a key comes back. *Export* is *Get* with the attributes of the object besides; *Import* is *Register* of what *Export* gave, on the same or another server, keeping the identifier."
@@ -2195,7 +2195,7 @@ msgstr "Un servidor que es una autoridad de certificación emite certificados pa
 
 #: docs/go/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `examples/certificate` makes that key with *Certificate Sign*. The DER is what `crypto/x509` reads and `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one. How the subject is given differs between servers: KMIP 2.x has an attribute per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its own ([discrepancy D13](1), [vendor extensions](2)); `examples/certificate` does either."
-msgstr "La petición no nombra ninguna autoridad, y KMIP deja entonces al servidor cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso `examples/certificate` crea esa clave con *Certificate Sign*. El DER es lo que lee `crypto/x509` y lo que `pem.Encode` escribe como PEM, como hace el ejemplo. *Re-certify* renueva uno. Cómo se da el sujeto cambia de un servidor a otro: KMIP 2.x tiene un atributo por campo, como arriba; Cosmian KMS 5.30.0 lo lee de una estructura propia ([discrepancia D13](1), [extensiones de fabricante](2)); `examples/certificate` hace las dos cosas."
+msgstr "La petición no nombra ninguna autoridad, y KMIP deja entonces que el servidor decida cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso `examples/certificate` crea esa clave con *Certificate Sign*. El DER es lo que lee `crypto/x509` y lo que `pem.Encode` escribe como PEM, como hace el ejemplo. *Re-certify* renueva uno. Cómo se da el sujeto cambia de un servidor a otro: KMIP 2.x tiene un atributo por campo, como arriba; Cosmian KMS 5.30.0 lo lee de una estructura propia ([discrepancia D13](1), [extensiones de fabricante](2)); `examples/certificate` hace las dos cosas."
 
 #: docs/go/cryptography.md
 msgid "Part of the [Go guide](1). A KMIP server does the cryptography with keys it keeps: the program sends data and gets the result, and never holds the key. The programs are [`encrypt`](2) and [`sign`](3). The requests are written with the [shortcuts](4), Rust's calls: `kmipkit.NewEncryptRequest(key, data, kmipkit.WithIV(iv))` is `client.encrypt(key, data).iv(iv)`."
@@ -2242,8 +2242,8 @@ msgid "Each response has the ciphertext of what the server could process so far.
 msgstr "Cada respuesta tiene el texto cifrado de lo que el servidor ha podido procesar hasta entonces. Esas tres mismas opciones son también variantes de *Decrypt*, *Sign*, *Signature Verify*, *MAC* y *MAC Verify*; `HashRequest` tiene los mismos tres campos (`InitIndicator`, `CorrelationValue`, `FinalIndicator`), que se ponen con la forma con petición. No todos los servidores trabajan por partes; donde un servidor dice si lo hace es en un *Query* con `QueryFunctionQueryCapabilities`. El mensaje más grande que lee la biblioteca es un ajuste, 16 MiB por defecto ([`MaxMessageSize`](1))."
 
 #: docs/go/cryptography.md
-msgid "In a [batch](1), the data of a request can be the result of an earlier one without the program sending it again: `kmipkit.DataOutputOf(...)` and `kmipkit.DataIndex(n)` in place of `DataBytes`, as `PlaceholderID` and `IndexID` are for identifiers. A shortcut takes the data as bytes; for these, set the field of the request it built ([a field no shortcut covers](2)). `DataOutputOf` takes a `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash`...): which output of the earlier request. To keep that output on the server too, mark the earlier request ephemeral ([batches](3))."
-msgstr "En un [lote](1), los datos de una petición pueden ser el resultado de una anterior sin que el programa lo envíe otra vez: `kmipkit.DataOutputOf(...)` y `kmipkit.DataIndex(n)` en lugar de `DataBytes`, como `PlaceholderID` e `IndexID` para los identificadores. Un atajo recibe los datos como bytes; para estos, pon el campo de la petición que montó ([un campo que no cubre ningún atajo](2)). `DataOutputOf` recibe un `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash`...): qué salida de la petición anterior. Para que esa salida se quede además en el servidor, marca como efímera la petición anterior ([lotes](3))."
+msgid "In a [batch](1), the data of a request can be the result of an earlier one without the program sending it again: `kmipkit.DataOutputOf(...)` and `kmipkit.DataIndex(n)` in place of `DataBytes`, as `PlaceholderID` and `IndexID` are for identifiers. A shortcut takes the data as bytes; for these, set the field of the request it built ([a field no shortcut covers](2)). `DataOutputOf` takes a `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash`...): which output of the earlier request. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](3))."
+msgstr "En un [lote](1), los datos de una petición pueden ser el resultado de una anterior sin que el programa lo envíe otra vez: `kmipkit.DataOutputOf(...)` y `kmipkit.DataIndex(n)` en lugar de `DataBytes`, como `PlaceholderID` e `IndexID` para los identificadores. Un atajo recibe los datos como bytes; para estos, pon el campo de la petición que montó ([un campo que no cubre ningún atajo](2)). `DataOutputOf` recibe un `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash`...): qué salida de la petición anterior. Para que esa salida tampoco salga del servidor, marca como efímera la petición anterior ([lotes](3))."
 
 #: docs/go/errors.md
 msgid "Part of the [Go guide](1). Every failure of the library or of the server is a `*kmipkit.Error`, returned as an `error`; the package never panics on a failure of the server or the network. The exceptions are said [below](2)."
@@ -2731,7 +2731,7 @@ msgstr "En macOS el cargador dice `Library not loaded` y nombra la biblioteca; e
 
 #: docs/go/troubleshooting.md
 msgid "The package is compiled against the C headers, for their binary interface, `kmipkit.ABI`. The shared library is loaded when the program starts, and it can be another one than the headers came from: a release installed since, another file found first in the library path, a program built on one machine and run on another. A library of another ABI would misread the structures the package gives it, so the package stops the program at once, in its `init`, naming the file loaded and both numbers (or `linked into the program` for a static build). There is no switch to turn it off."
-msgstr "El paquete se compila con las cabeceras de C, para su interfaz binaria, `kmipkit.ABI`. La biblioteca compartida se carga cuando arranca el programa, y puede ser otra que aquella de la que vinieron las cabeceras: una versión que se instaló después, otro fichero que se encuentra antes en la ruta de bibliotecas, un programa compilado en una máquina y ejecutado en otra. Una biblioteca de otra ABI leería mal las estructuras que le da el paquete, así que el paquete detiene el programa enseguida, en su `init`, y nombra el fichero cargado y los dos números (o `linked into the program` en una compilación estática). No hay ninguna opción para desactivarlo."
+msgstr "El paquete se compila con las cabeceras de C, para su interfaz binaria, `kmipkit.ABI`. La biblioteca compartida se carga cuando arranca el programa, y puede ser una distinta de aquella de la que vinieron las cabeceras: una versión que se instaló después, otro fichero que se encuentra antes en la ruta de bibliotecas, un programa compilado en una máquina y ejecutado en otra. Una biblioteca de otra ABI leería mal las estructuras que le da el paquete, así que el paquete detiene el programa enseguida, en su `init`, y nombra el fichero cargado y los dos números (o `linked into the program` en una compilación estática). No hay ninguna opción para desactivarlo."
 
 #: docs/go/troubleshooting.md
 msgid "One of:"
@@ -3471,7 +3471,7 @@ msgstr "Está desactivado por defecto porque la respuesta puede contener secreto
 
 #: docs/go/settings.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) names the object its request named. By default a response that names another fails with `StatusInvalidResponse`, and the message names both identifiers: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, a request that names its object by an ID placeholder must be answered with an identifier that an earlier item of the same batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr "KMIP dice que la respuesta a una operación sobre un objeto (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) nombra el objeto que nombró su petición. Por defecto, una respuesta que nombra otro falla con `StatusInvalidResponse`, y el mensaje nombra los dos identificadores: el servidor puede haber confundido dos peticiones, y puede haber hecho lo que se le pidió a cualquiera de los dos objetos. En un lote, a una petición que nombra su objeto con un *ID Placeholder* hay que responderle con un identificador que haya devuelto un item anterior del mismo lote. Una petición sin identificador que continúa una operación en varias partes (tiene un *Correlation Value*) no se compara: su clave es la de la operación que continúa. En lo que se transmite no cambia nada."
+msgstr "KMIP dice que la respuesta a una operación sobre un objeto (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) nombra el objeto que nombró su petición. Por defecto, una respuesta que nombra otro falla con `StatusInvalidResponse`, y el mensaje nombra los dos identificadores: el servidor puede haber confundido dos peticiones, y puede haber hecho lo que se le pidió a cualquiera de los dos objetos. En un lote, a una petición que nombra su objeto con un *ID Placeholder* hay que responderle con un identificador que haya devuelto un elemento anterior del mismo lote. Una petición sin identificador que continúa una operación en varias partes (tiene un *Correlation Value*) no se compara: su clave es la de la operación que continúa. En lo que se transmite no cambia nada."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, `IdentifierCheckMatch`."
@@ -3491,7 +3491,7 @@ msgstr "Qué se puede cambiar después de `Connect`:"
 
 #: docs/go/settings.md
 msgid "The twelve fields of [`Settings`](1) (the [table above](2) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](3)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](4))."
-msgstr "Los doce campos de [`Settings`](1) (la [tabla de arriba](2) menos `Profile`, `Vendors` y `Negotiation`, y con [`KeepUnreadAnswer`](3)), como unos solos `Settings`: lo que dicen, encima de lo que tuviera el cliente; un campo que es 0 se queda como estaba. Una llamada o un lote sigue teniendo prioridad ([más abajo](4))."
+msgstr "Los doce campos de [`Settings`](1) (la [tabla de arriba](2) menos `Profile`, `Vendors` y `Negotiation`, y con [`KeepUnreadAnswer`](3)), en un solo `Settings`: lo que dice, encima de lo que tuviera el cliente; un campo que es 0 se queda como estaba. Una llamada o un lote sigue teniendo prioridad ([más abajo](4))."
 
 #: docs/go/settings.md
 msgid "The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard."
@@ -4098,8 +4098,8 @@ msgid "the answer, up to `Options.Timeout` per read or write and `Options.Exchan
 msgstr "la respuesta, hasta `Options.Timeout` por lectura o escritura y `Options.ExchangeTimeout` en total"
 
 #: docs/go/concurrency.md
-msgid "`Pool.Acquire` (and the methods of a `Pool`, its `ValidateRequest` and `PreviewRequest` too)"
-msgstr "`Pool.Acquire` (y los métodos de un `Pool`, también su `ValidateRequest` y su `PreviewRequest`)"
+msgid "`Pool.Acquire` (and the methods of a `Pool` that send)"
+msgstr "`Pool.Acquire` (y los métodos de un `Pool` que envían)"
 
 #: docs/go/concurrency.md
 msgid "a free connection, up to `Options.PoolWait`, then the request"
@@ -4126,8 +4126,8 @@ msgid "**Not** in C"
 msgstr "**No** en C"
 
 #: docs/go/concurrency.md
-msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client`, building requests, `Encode`, `Decode` (short C calls that return at once)"
-msgstr "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (esperan en un canal), `ValidateRequest` y `PreviewRequest` de un `Client`, montar peticiones, `Encode`, `Decode` (llamadas cortas a C que vuelven enseguida)"
+msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client` or a `Pool`, building requests, `Encode`, `Decode` (short C calls that return at once)"
+msgstr "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (esperan en un canal), `ValidateRequest` y `PreviewRequest` de un `Client` o de un `Pool`, montar peticiones, `Encode`, `Decode` (llamadas cortas a C que vuelven enseguida)"
 
 #: docs/go/concurrency.md
 msgid "So: **a goroutine waiting in a `Client` or `Pool` call holds an OS thread.** A thousand goroutines sending through a `Pool` of ten connections are ten threads sending and up to 990 threads waiting in `Pool.Acquire`, each a real thread with its stack. Go allows 10 000 threads by default (`runtime/debug.SetMaxThreads`) and stops the program beyond that."
@@ -4826,8 +4826,8 @@ msgid "What it checks, and what it does not (what a particular server supports),
 msgstr "Qué comprueba, y qué no (lo que admite un servidor concreto), está en [diagnostics.md](1)."
 
 #: docs/go/diagnostics.md
-msgid "Both take `*CallOptions` as a second argument (`nil` for none), and a `Pool` and an `AsyncPool` have both too: a `Pool`'s take one of its connections for the check and send nothing on it; an `AsyncPool`'s need no connection and send nothing. The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](1))."
-msgstr "Los dos reciben unas `*CallOptions` como segundo argumento (`nil` para ninguna), y también los tienen un `Pool` y un `AsyncPool`: los de un `Pool` toman una de sus conexiones para la comprobación y no envían nada por ella; los de un `AsyncPool` no necesitan una conexión y no envían nada. La vista previa es el mensaje entero como texto, credenciales incluidas, sin sus secretos ([qué no enseña nunca una traza](1))."
+msgid "Both take `*CallOptions` as a second argument (`nil` for none), and a `Pool` and an `AsyncPool` have both too: those of a `Pool` and of an `AsyncPool` take no connection and send nothing. The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](1))."
+msgstr "Los dos reciben unas `*CallOptions` como segundo argumento (`nil` para ninguna), y también los tienen un `Pool` y un `AsyncPool`: los de un `Pool` y los de un `AsyncPool` no toman ninguna conexión y no envían nada. La vista previa es el mensaje entero como texto, credenciales incluidas, sin sus secretos ([qué no enseña nunca una traza](1))."
 
 #: docs/go/diagnostics.md
 msgid "The function is given an `Event` each time something happens. `event.Text` is what to log: its first line says what happened, and the message sent or received follows on the next lines. From `examples/diagnostics`, which writes every `Text` to standard error:"
@@ -5019,7 +5019,7 @@ msgstr "Firmar JSON Web Tokens en Go"
 
 #: docs/go/jwt.md
 msgid "A `JWSKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens, and it signs:"
-msgstr "Un `JWSKey` es la clave pública, que se lee una sola vez con un *Get*. Da lo que va en la cabecera de los tokens, y firma:"
+msgstr "Una `JWSKey` es la clave pública, que se lee una sola vez con un *Get*. Da lo que va en la cabecera de los tokens, y firma:"
 
 #: docs/go/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which in place of `\"\"`: `\"RS384\"`, `\"RS512\"`, `\"PS256\"`, `\"PS384\"` or `\"PS512\"`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JWSKey` has nothing to close, and many goroutines use one at once, each with a client of the [pool](1)."

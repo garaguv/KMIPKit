@@ -675,7 +675,7 @@ msgstr "JSON Web Tokens firmados con una clave que nunca sale del KMS, y el JWK 
 
 #: bindings/python/examples/README.md
 msgid "A certificate request and a certificate, each signed with a key that never leaves the KMS, with the package `cryptography`, which it needs (`pip install 'kmipkit[cryptography]'`) ([the guide](1)). From 1.3.0 on"
-msgstr "Una solicitud de certificado y un certificado, firmados cada uno con una clave que nunca sale del KMS, con el paquete `cryptography`, que hay que instalar (`pip install 'kmipkit[cryptography]'`) ([la guía](1)). Desde la 1.3.0"
+msgstr "Una petición de certificado y un certificado, firmados cada uno con una clave que nunca sale del KMS, con el paquete `cryptography`, que hay que instalar (`pip install 'kmipkit[cryptography]'`) ([la guía](1)). Desde la 1.3.0"
 
 #: bindings/python/examples/README.md
 msgid "The package and the C library it calls, from the root of the repository:"
@@ -2111,7 +2111,7 @@ msgstr "Un certificado es un objeto gestionado, igual que una clave. El servidor
 
 #: docs/python/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
-msgstr "La petición no nombra ninguna autoridad, y entonces KMIP deja que el servidor decida cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso esa clave se creó con *Certificate Sign*. Una solicitud de certificado hecha en otro sitio se da como `certificate_request_type` y `certificate_request_value` en lugar de la clave pública. Los servidores difieren en cómo leen el sujeto: Cosmian KMS 5.30.0 rechaza los atributos que tiene KMIP para él y lee una estructura propia, `Cosmian.CertificateAttributes` de `kmipkit.vendors` ([fabricantes](1)), que [`certificate.py`](2) envía cuando `KMIP_PROFILE` nombra a Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
+msgstr "La petición no nombra ninguna autoridad, y entonces KMIP deja que el servidor decida cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso esa clave se creó con *Certificate Sign*. Una petición de certificado hecha en otro sitio se da como `certificate_request_type` y `certificate_request_value` en lugar de la clave pública. Los servidores difieren en cómo leen el sujeto: Cosmian KMS 5.30.0 rechaza los atributos que tiene KMIP para él y lee una estructura propia, `Cosmian.CertificateAttributes` de `kmipkit.vendors` ([fabricantes](1)), que [`certificate.py`](2) envía cuando `KMIP_PROFILE` nombra a Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/python/cryptography.md
 msgid "The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. On this page nothing is computed in Python or in the library: they send the data and return what the server answered. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1). The programs are [`encrypt.py`](2) and [`sign.py`](3)."

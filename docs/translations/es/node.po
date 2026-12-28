@@ -451,7 +451,7 @@ msgstr "`libraryPath()` es el fichero del que se cargó, y `opensslVersion()`, e
 
 #: docs/node/install.md
 msgid "The package is made for one binary interface of the library, its ABI (`2` today). A library of another ABI is refused, with an error that names both numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your own risk. One that lacks a function of this package is refused too. A library built without the asynchronous pool or the probe is accepted: using what it lacks rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_FEATURE`."
-msgstr "El paquete está hecho para una interfaz binaria de la biblioteca, su ABI (hoy la `2`). Una biblioteca de otra ABI se rechaza, con un error que nombra los dos números; `loadLibrary(path, { checkAbi: false })` la carga de todas formas, bajo tu responsabilidad. Una a la que le falta una función de este paquete también se rechaza. Una biblioteca compilada sin el pool asíncrono o sin la sonda se acepta: usar lo que le falta se rechaza con un `LibraryError` de código `ERR_KMIP_LIBRARY_FEATURE`."
+msgstr "El paquete está hecho para una interfaz binaria de la biblioteca, su ABI (hoy la `2`). Una biblioteca de otra ABI se rechaza, con un error que nombra los dos números; `loadLibrary(path, { checkAbi: false })` la carga de todas formas, bajo tu responsabilidad. Una a la que le falta una función de este paquete también se rechaza. Una biblioteca compilada sin el pool asíncrono o sin la sonda se acepta: usar lo que le falta rechaza la promesa con un `LibraryError` de código `ERR_KMIP_LIBRARY_FEATURE`."
 
 #: docs/node/install.md
 msgid "Containers"
@@ -511,7 +511,7 @@ msgstr "La [batería](1): su línea de comandos, sus pruebas, y su fallo cuando 
 
 #: docs/node/install.md
 msgid "The runners are x86-64 (Linux, Windows) and arm64 (macOS). Each release also installs the packages in an empty project, with the oldest Node.js supported, on Linux x86-64 and arm64, macOS arm64 and Windows, before it publishes them. **Not tried**: Bun, Deno, musl, Windows on arm64, Electron."
-msgstr "Los runners son x86-64 (Linux, Windows) y arm64 (macOS). Cada versión, además, instala los paquetes en un proyecto vacío, con la versión de Node.js más antigua que se admite, en Linux x86-64 y arm64, macOS arm64 y Windows, antes de publicarlos. **No se ha probado**: Bun, Deno, musl, Windows en arm64, Electron."
+msgstr "Los runners son x86-64 (Linux, Windows) y arm64 (macOS). Cada publicación, además, instala los paquetes en un proyecto vacío, con la versión de Node.js más antigua que se admite, en Linux x86-64 y arm64, macOS arm64 y Windows, antes de publicarlos. **No se ha probado**: Bun, Deno, musl, Windows en arm64, Electron."
 
 #: bindings/node/examples/README.md
 msgid "Examples for Node.js"
@@ -723,7 +723,7 @@ msgstr "Cinco módulos los genera `cargo xtask node` y no se editan a mano; cóm
 
 #: docs/node/connecting.md
 msgid "Everything about a connection is said once, in an object of the type `Options`. `Client.connect(options)` opens the connection, does the TLS handshake and agrees on a KMIP version with the server, or rejects. [`examples/connect.ts`](1) does each step and asks the server what it offers: it is the first thing to run against a new server."
-msgstr "Todo lo de una conexión se dice una sola vez, en un objeto del tipo `Options`. `Client.connect(options)` abre la conexión, hace la negociación TLS y acuerda una versión de KMIP con el servidor, o se rechaza. [`examples/connect.ts`](1) hace cada paso y pregunta al servidor qué ofrece: es lo primero que conviene ejecutar contra un servidor nuevo."
+msgstr "Todo lo de una conexión se dice una sola vez, en un objeto del tipo `Options`. `Client.connect(options)` abre la conexión, hace la negociación TLS y acuerda una versión de KMIP con el servidor, o rechaza la promesa. [`examples/connect.ts`](1) hace cada paso y pregunta al servidor qué ofrece: es lo primero que conviene ejecutar contra un servidor nuevo."
 
 #: docs/node/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1). An option that does not exist is a `TypeError`, not ignored. The TLS is OpenSSL's, inside the native library: `node:tls`, `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED` and the certificates that Node.js carries play no part."
@@ -1299,7 +1299,7 @@ msgstr "`describe()`, `String(item)`, `console.log(item)` y `JSON.stringify(item
 
 #: docs/node/requests.md
 msgid "An item is memory of the library. It is erased and freed when the object is collected, or at once with `item.dispose()`, which `Attributes` has too ([what is erased](1))."
-msgstr "Un item es memoria de la biblioteca. Se borra y se libera cuando se recolecta el objeto, o en el momento con `item.dispose()`, que también tiene `Attributes` ([qué se borra](1))."
+msgstr "Un item es memoria de la biblioteca. Se borra y se libera cuando el recolector se lleva el objeto, o en el momento con `item.dispose()`, que también tiene `Attributes` ([qué se borra](1))."
 
 #: docs/node/requests.md
 msgid "`naming` (`Naming`) says, for JSON and XML, which vendors' names are understood and how enumerations are written ([vendors](1))."
@@ -1355,7 +1355,7 @@ msgstr "**Nada se pierde sin avisar.** Un valor de una enumeración que la bibli
 
 #: docs/node/requests.md
 msgid "**The key of a key block is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `types.transparentRsaPrivateKey` and the other transparent formats make and read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
-msgstr "**La clave de un key block es una de tres cosas**: `keyMaterial`, los bytes de la mayoría de los formatos; `keyMaterialStructure`, un item que hacen y leen `types.transparentRsaPrivateKey` y los demás formatos transparentes (y `types.seedPrivateKey`); o `wrappedKeyValue`, con `keyWrappingData`."
+msgstr "**La clave de un bloque de clave es una de tres cosas**: `keyMaterial`, los bytes de la mayoría de los formatos; `keyMaterialStructure`, un item que hacen y leen `types.transparentRsaPrivateKey` y los demás formatos transparentes (y `types.seedPrivateKey`); o `wrappedKeyValue`, con `keyWrappingData`."
 
 #: docs/node/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `types.keyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `types.rngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
@@ -1763,7 +1763,7 @@ msgstr "El servidor emite un certificado para una clave pública con *Certify*:"
 
 #: docs/node/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 reads a structure of its own ([vendors](1))."
-msgstr "La petición no nombra ninguna autoridad, y KMIP deja entonces al servidor cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso `certificate.ts` crea esa clave con *Certificate Sign*. Una petición hecha en otro sitio se da como `certificateRequestType` y `certificateRequestValue`, sin la clave pública. Los servidores difieren en cómo leen el sujeto: Cosmian KMS 5.30.0 lee una estructura propia ([fabricantes](1))."
+msgstr "La petición no nombra ninguna autoridad, y KMIP deja entonces que el servidor decida cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso `certificate.ts` crea esa clave con *Certificate Sign*. Una petición de certificado hecha en otro sitio se da como `certificateRequestType` y `certificateRequestValue`, sin la clave pública. Los servidores difieren en cómo leen el sujeto: Cosmian KMS 5.30.0 lee una estructura propia ([fabricantes](1))."
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
@@ -2151,7 +2151,7 @@ msgstr "Un certificado en DER donde se espera PEM (`openssl x509 -in ca.der -inf
 
 #: docs/node/troubleshooting.md
 msgid "A private key encrypted with a passphrase needs `keyPassphrase`. Without it the message says `the private key is encrypted and no passphrase was given for it`."
-msgstr "Una clave privada cifrada con una frase de contraseña necesita `keyPassphrase`. Sin ella el mensaje dice `the private key is encrypted and no passphrase was given for it`."
+msgstr "Una clave privada cifrada con una frase de paso necesita `keyPassphrase`. Sin ella el mensaje dice `the private key is encrypted and no passphrase was given for it`."
 
 #: docs/node/troubleshooting.md
 msgid "The host is a name or an address alone. `kms.example.com:5696`, or an IPv6 address in brackets, is a `ConfigurationError`:"
@@ -2275,7 +2275,7 @@ msgstr "Prueba [`examples/connect.ts`](1) contra el servidor, sin nada del progr
 
 #: docs/node/troubleshooting.md
 msgid "Say in [an issue](1) what `libraryVersion()`, `opensslVersion()`, `libraryPath()` and `process.version` are, the server and its version, and the error. The logs and the trace have no secrets; `keepUnreadAnswer` and a packet capture do."
-msgstr "Di en [una incidencia](1) qué son `libraryVersion()`, `opensslVersion()`, `libraryPath()` y `process.version`, el servidor y su versión, y el error. Los logs y la traza no tienen secretos; `keepUnreadAnswer` y una captura de paquetes, sí."
+msgstr "Di en [una incidencia](1) qué valor tienen `libraryVersion()`, `opensslVersion()`, `libraryPath()` y `process.version`, el servidor y su versión, y el error. Los logs y la traza no tienen secretos; `keepUnreadAnswer` y una captura de paquetes, sí."
 
 #: docs/node/settings.md
 msgid "Part of the [Node.js guide](1). Every setting of the package, with its default. What is not given, or is `null`, takes the default (an empty text is a value: leave the field out instead), which is the same in every language: why it is that, and when to change it, is in [configuration.md](2). What a `0` does is in [its table](3): many fields refuse it."
@@ -2355,7 +2355,7 @@ msgstr "ninguna: una clave cifrada es un `ConfigurationError`"
 
 #: docs/node/settings.md
 msgid "The passphrase of the PEM private key"
-msgstr "La frase de contraseña de la clave privada en PEM"
+msgstr "La frase de paso de la clave privada en PEM"
 
 #: docs/node/settings.md
 msgid "The name the server's certificate must have"
@@ -2923,7 +2923,7 @@ msgstr "`AsyncPool.connect` abre la primera conexión y acuerda la versión; las
 
 #: docs/node/concurrency.md
 msgid "A few connections serve many requests: start with 4 to 8, and look at how long requests wait (`EventKind.POOL_WAITED` of the [trace](1), or the [metrics](2)) before asking for more. A server may limit how many it accepts."
-msgstr "Unas pocas conexiones atienden muchas peticiones: empieza con 4 u 8, y mira cuánto esperan las peticiones (`EventKind.POOL_WAITED` de la [traza](1), o las [métricas](2)) antes de pedir más. Un servidor puede limitar cuántas acepta."
+msgstr "Unas pocas conexiones atienden muchas peticiones: empieza con entre 4 y 8, y mira cuánto esperan las peticiones (`EventKind.POOL_WAITED` de la [traza](1), o las [métricas](2)) antes de pedir más. Un servidor puede limitar cuántas acepta."
 
 #: docs/node/concurrency.md
 msgid "A request waits for a connection without a limit, unless `poolWaitMs` says one: then it is a `PoolTimeout`."
@@ -3183,7 +3183,7 @@ msgstr "El certificado que presenta el listener"
 
 #: docs/node/server-requests.md
 msgid "The passphrase of the private key"
-msgstr "La frase de contraseña de la clave privada"
+msgstr "La frase de paso de la clave privada"
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
@@ -3759,7 +3759,7 @@ msgstr "**No puede usar el cliente que le pregunta**: un `StateError`. Puede usa
 
 #: docs/node/request-hook.md
 msgid "**The message has the values of the request**, key material included for a *Register*. It is erased when it is collected, or with `dispose()`."
-msgstr "**El mensaje lleva los valores de la petición**, incluido el material de clave en un *Register*. Se borra cuando se recolecta, o con `dispose()`."
+msgstr "**El mensaje lleva los valores de la petición**, incluido el material de clave en un *Register*. Se borra cuando se lo lleva el recolector, o con `dispose()`."
 
 #: docs/node/request-hook.md
 msgid "It runs in the asynchronous context of the call, so an `AsyncLocalStorage` of the program gives what it gave where the call was made. For an `AsyncPool` it does not."
@@ -4147,7 +4147,7 @@ msgstr "`await object.close()`, o `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."
-msgstr "Se libera cuando se recolecta, que puede ser nunca. El sistema cierra lo que queda cuando termina el proceso."
+msgstr "Se libera cuando se lo lleva el recolector, que puede ser nunca. El sistema cierra lo que queda cuando termina el proceso."
 
 #: docs/node/safety.md
 msgid "`object.dispose()`, or `using`: erased and freed now"
@@ -4167,7 +4167,7 @@ msgstr "Nada: llevan una clave pública y un nombre"
 
 #: docs/node/safety.md
 msgid "Freed when they are collected"
-msgstr "Se liberan cuando se recolectan"
+msgstr "Se liberan cuando se los lleva el recolector"
 
 #: docs/node/safety.md
 msgid "`close()` waits for the calls in progress; calls made after it are a `StateError`. Closing again does nothing. That of a pool closes the clients it lent first."
@@ -4179,7 +4179,7 @@ msgstr "Un objeto no se puede cerrar desde una función a la que está esperando
 
 #: docs/node/safety.md
 msgid "**A client over a transport of the program is not collected while the transport refers to it**: close it."
-msgstr "**Un cliente sobre un transporte del programa no se recolecta mientras el transporte lo referencia**: ciérralo."
+msgstr "**Un cliente sobre un transporte del programa no se lo lleva el recolector mientras el transporte lo referencia**: ciérralo."
 
 #: docs/node/safety.md
 msgid "An error, a response and what `keyBytes` gives are copies: they outlive the client."
@@ -4187,7 +4187,7 @@ msgstr "Un error, una respuesta y lo que da `keyBytes` son copias: duran más qu
 
 #: docs/node/safety.md
 msgid "Every value is checked before it crosses to the native library: its type, its range, that a text has no zero byte (that of an `Item` can). What fails is a `TypeError` or a `RangeError` that names the field, and nothing was sent. A name that a type does not have is a `TypeError` as well, so a misspelled option is not ignored. An option that the library loaded is too old to know is a `LibraryError`, not silence."
-msgstr "Cada valor se comprueba antes de pasar a la biblioteca nativa: su tipo, su rango, que un texto no tenga ningún byte cero (el de un `Item` puede). Lo que falla es un `TypeError` o un `RangeError` que nombra el campo, y no se envió nada. Un nombre que un tipo no tiene es también un `TypeError`, así que una opción mal escrita no se pasa por alto. Una opción que la biblioteca cargada es demasiado antigua para conocer es un `LibraryError`, y no un silencio."
+msgstr "Cada valor se comprueba antes de pasar a la biblioteca nativa: su tipo, su rango, que un texto no tenga ningún byte cero (el de un `Item` puede). Lo que falla es un `TypeError` o un `RangeError` que nombra el campo, y no se envió nada. Un nombre que un tipo no tiene es también un `TypeError`, así que una opción mal escrita no se pasa por alto. Una opción que la biblioteca cargada no conoce, por ser demasiado antigua, es un `LibraryError`, y no un silencio."
 
 #: docs/node/safety.md
 msgid "What is given is copied when the call is made: a `Buffer` or an array changed later does not change the request. The native memory is written from one reading of each value."
@@ -4231,7 +4231,7 @@ msgstr "Un `string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."
-msgstr "**Nadie.** JavaScript no puede borrar un string: `password`, `keyPassphrase` y `pkcs12Password` se quedan en memoria hasta que se recolectan. Es mejor un certificado de cliente."
+msgstr "**Nadie.** JavaScript no puede borrar un string: `password`, `keyPassphrase` y `pkcs12Password` se quedan en memoria hasta que se los lleva el recolector. Es mejor un certificado de cliente."
 
 #: docs/node/safety.md
 msgid "A garbage collector may move or keep a copy of an ordinary array; the memory of a `Buffer` stays where it is, so erasing it erases it. What a program converts to a string, or writes in JSON, is a copy that nobody erases."
@@ -4255,7 +4255,7 @@ msgstr "Un error no lleva material de clave: ni en su mensaje, ni en su `cause`,
 
 #: docs/node/safety.md
 msgid "A crash report (`--report-on-fatalerror`), a heap snapshot and a core file have the memory of the process, secrets included."
-msgstr "Un informe de una caída (`--report-on-fatalerror`), una instantánea del heap y un fichero core llevan la memoria del proceso, con sus secretos."
+msgstr "Un informe de una caída (`--report-on-fatalerror`), una instantánea del montón (*heap snapshot*) y un fichero core llevan la memoria del proceso, con sus secretos."
 
 #: docs/node/safety.md
 msgid "Threads and the event loop"

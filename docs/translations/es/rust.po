@@ -1399,7 +1399,7 @@ msgstr "Programa: [`certificate.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request object); *Get* returns it in DER."
-msgstr "Un certificado es un objeto gestionado, como una clave. *Certify* hace que el servidor emita uno para una clave pública que guarda (o para un objeto de solicitud de certificado); *Get* lo devuelve en DER."
+msgstr "Un certificado es un objeto gestionado, como una clave. *Certify* hace que el servidor emita uno para una clave pública que guarda (o para un objeto de petición de certificado); *Get* lo devuelve en DER."
 
 #: docs/rust/keys.md
 msgid "`client.re_certify(&certificate)` renews one. `client.validate()` asks the server to validate a chain, given with `with` as certificates or as identifiers."

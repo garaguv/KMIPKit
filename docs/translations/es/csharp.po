@@ -539,7 +539,7 @@ msgstr "JSON Web Tokens firmados con una clave que nunca sale del KMS, y el JWK 
 
 #: bindings/csharp/examples/README.md
 msgid "A certificate request and a certificate, each signed with a key that never leaves the KMS, with `CertificateRequest` ([the guide](1)). From 1.3.0 on."
-msgstr "Una solicitud de certificado y un certificado, firmados cada uno con una clave que nunca sale del KMS, con `CertificateRequest` ([la guía](1)). Desde la 1.3.0."
+msgstr "Una petición de certificado y un certificado, firmados cada uno con una clave que nunca sale del KMS, con `CertificateRequest` ([la guía](1)). Desde la 1.3.0."
 
 #: bindings/csharp/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux: with the TLS of Bouncy Castle, which it needs (`BouncyCastle.Cryptography`), since `SslStream` does not take such a key ([the guide](1))."
