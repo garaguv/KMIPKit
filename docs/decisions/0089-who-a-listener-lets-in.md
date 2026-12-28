@@ -16,7 +16,9 @@
 ## Decision
 
 1. **`server_name` says which servers are expected, and it is not required.** Several may be given, and any of them is enough: a KMS has several
-   nodes. The names are looked for as a client looks for its server's, inside the handshake, so that the other end is told. A default that
+   nodes. The names are looked for as a client looks for its server's, inside the handshake, so that the other end is told. The *Common Name*
+   counts only in a certificate that has no host name, and the library says so to OpenSSL each time: up to 4.0 it does that by itself, and
+   from 4.1 on it looks at no *Common Name* unless it is told. A default that
    refused a listener without names would stop every program there is, and an authority that signs nothing but the certificates of the KMS
    needs none. The guides say it in a warning, and their first example gives a name.
 2. **`crl_file` and `crl_pem`, as those of a client**: the whole chain is checked, and what cannot be checked is not accepted. A client reads the
