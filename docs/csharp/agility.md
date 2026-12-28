@@ -60,9 +60,9 @@ dotnet run --project bindings/csharp-agility/examples -- PolicyExample
 ```
 
 Without `KMIPKIT_AGILITY_LIBRARY`, `kmipkit_agility_c` is looked for as the
-core's library is ([installation](install.md)): beside the program, in its
-`runtimes/<system>/native`, by its name where the system's loader looks, and
-then (from 1.1.0 on) inside the package. A program that decides the file itself
+core's library is ([installation](install.md#finding-the-native-library)): beside the program, in its
+`runtimes/<system>/native`, then (from 1.1.0 on) inside the package, and last
+installed on the system. A program that decides the file itself
 sets the variable, with `Environment.SetEnvironmentVariable`, before the first
 use of the package.
 

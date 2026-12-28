@@ -59,12 +59,13 @@ cover, provide `kmipkit_c` using any of the supported locations
 
 1. Call `Kmip.LoadLibrary("/path/to/libkmipkit_c.so")` before any KMIP call.
 2. Set `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (the **file** path, not the directory), also to
-   run a program in a clone of the repository: its `target` folder is not searched.
+   run a program in a clone of the repository: its `target` folder is not searched. A program
+   with more rights than who started it (setuid) does not read the variable.
 3. Place the library next to your application binary or under
    `runtimes/<rid>/native/` (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`,
    `win-x64`).
-4. Install it on the system loader path (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`,
-   or `PATH` on Windows).
+4. Install it on the system: on Linux where its loader looks, on macOS in
+   `/usr/local/lib`. On Windows, `PATH` is not searched.
 
 ## KMIPKIT_OPENSSL is refused
 

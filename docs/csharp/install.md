@@ -167,16 +167,25 @@ searches in this order:
 | 2 | The file named by the environment variable `KMIPKIT_LIBRARY` | Deployments, containers, and scripts: `KMIPKIT_LIBRARY=/opt/app/lib/libkmipkit_c.so`. |
 | 3 | `<AppContext.BaseDirectory>/<file>` | A native library placed right next to the executable or `KmipKit.dll`. |
 | 4 | `<AppContext.BaseDirectory>/runtimes/<rid>/native/<file>` | Standard .NET RID layout (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`). |
-| 5 | The system dynamic loader (`NativeLibrary.TryLoad("kmipkit_c", ...)`) | System-wide installations (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`, `/usr/lib`). |
-| 6 | From 1.1.0 on, the package's own (`kmipkit_c-system`, `kmipkit_c-bundled`), where the build put it | Everything else: [the library inside the package](#the-library-inside-the-package). |
+| 5 | From 1.1.0 on, the package's own (`kmipkit_c-system`, `kmipkit_c-bundled`), where the build put it | Everything else: [the library inside the package](#the-library-inside-the-package). |
+| 6 | One installed on the system. Linux: `libkmipkit_c.so` where the system's loader looks (`LD_LIBRARY_PATH`, the directories of `ldconfig`). macOS: `/usr/local/lib/libkmipkit_c.dylib`. Windows: `kmipkit_c.dll` next to the program or in `System32` | A package built without the libraries, or a platform it has none for. |
 
 Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)`
 or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded,
 loading fails at once with `DllNotFoundException` rather than silently falling
-back to another copy. A library found in rows 3 to 5 wins over the
-package's, so that one an administrator installed is the one used; if it is
-of another ABI than the package's, the package's is used instead. Calling
-`Kmip.LoadLibrary(path)` after the library is
+back to another copy. A library found in rows 3 and 4 wins over the
+package's; if it is of another ABI than the package's, the package's is used
+instead. Up to 1.5.0 one installed on the system came before the package's too:
+from 1.6.0 on it is the last, and `KMIPKIT_LIBRARY` names it if it is the one to
+use. Neither the working directory nor, on Windows, `PATH` is searched, not even
+for a name without a directory in rows 1 and 2: write `./libkmipkit_c.so`.
+
+A program with more rights than who started it (setuid, setgid, or a file with
+capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor
+`KMIPKIT_OPENSSL`: who started it wrote its environment. It calls
+`Kmip.LoadLibrary(path)`.
+
+Calling `Kmip.LoadLibrary(path)` after the library is
 already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()`
 with `null` is a no-op once loaded).
 
@@ -219,8 +228,8 @@ OpenSSL the core's took ([agility](agility.md)).
 
 A library built from source, one with a newer OpenSSL, or one for a
 platform the package does not cover: name it with `KMIPKIT_LIBRARY` or
-`Kmip.LoadLibrary(path)`, put it next to the program, or install it where
-the system finds libraries (rows 1 to 5 above). From the archive of a C
+`Kmip.LoadLibrary(path)`, or put it next to the program (rows 1 to 4
+above). From the archive of a C
 release, as 1.0.0 needed: [from a release's files](#from-a-releases-files).
 
 ### The library and the package
@@ -232,7 +241,7 @@ function. One that the program or `KMIPKIT_LIBRARY` names, and the
 package's own, are refused with `InvalidOperationException` naming the file
 and both ABI numbers
 ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). One
-found in rows 3 to 5 is passed over; if no other is found, the
+found in rows 3, 4 and 6 is passed over; if no other is found, the
 `DllNotFoundException` says why it was.
 `Kmip.AbiVersion` gives the loaded library's ABI and `Kmip.LibraryVersion` its
 version string. `Kmip.LibraryPath`, from 1.3.0 on, is the file it was loaded from,

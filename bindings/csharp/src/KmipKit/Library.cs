@@ -162,7 +162,7 @@ internal static class Library
         bool named = IsNamed(_explicitPath);
         foreach (var candidate in Candidates(_explicitPath))
         {
-            if (NativeLibrary.TryLoad(candidate, out var loaded))
+            if (TryOpen(candidate, out var loaded))
             {
                 // One the program names must be right; one found may give way to the package's own.
                 if (Accept(loaded, candidate, candidate, strict: named, problems))
@@ -175,21 +175,63 @@ internal static class Library
         }
         if (!named)
         {
-            if (NativeLibrary.TryLoad(Native.LibraryName, typeof(Native).Assembly, null, out var sys)
-                && Accept(sys, Native.LibraryName, Native.LibraryName, strict: false, problems))
-            {
-                return sys;
-            }
             nint inside = LoadInside(Native.LibraryName, forced, problems, out string path);
             if (inside != 0 && Accept(inside, path, Native.LibraryName + " of the package", strict: true, problems))
             {
                 return inside;
+            }
+            if (TryOpen(NativeFileName(), out var installed)
+                && Accept(installed, Native.LibraryName, Native.LibraryName, strict: false, problems))
+            {
+                return installed;
             }
         }
         throw new DllNotFoundException(
             "the KMIPKit C library (kmipkit_c) cannot be loaded; build it with "
             + "`cargo build -p kmipkit-ffi` and set " + EnvironmentVariable
             + " or call Kmip.LoadLibrary(path). Tried: " + string.Join("; ", problems));
+    }
+
+    /// <summary>
+    /// Opens the library in <paramref name="file"/>. A name without a folder is looked for beside this assembly and
+    /// where the system has its libraries, and never in the working folder.
+    /// </summary>
+    internal static bool TryOpen(string file, out nint loaded)
+    {
+        if (Path.GetFileName(file) != file)
+        {
+            return NativeLibrary.TryLoad(file, out loaded);
+        }
+        // The loader of macOS looks for a name alone in the working folder too; that of Windows, unless told where.
+        return OperatingSystem.IsMacOS()
+            ? NativeLibrary.TryLoad("/usr/local/lib/" + file, out loaded)
+            : NativeLibrary.TryLoad(
+                file,
+                typeof(Library).Assembly,
+                DllImportSearchPath.AssemblyDirectory | DllImportSearchPath.SafeDirectories,
+                out loaded);
+    }
+
+    /// <summary>
+    /// The environment variable <paramref name="name"/>, which chooses a library: null in a program with more rights
+    /// than who started it, who wrote its environment.
+    /// </summary>
+    internal static string? Variable(string name, bool? privileged = null) =>
+        privileged ?? Privileged() ? null : Environment.GetEnvironmentVariable(name);
+
+    /// <summary>Whether this program is setuid or setgid, or has capabilities of its own.</summary>
+    private static unsafe bool Privileged()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+        nint program = NativeLibrary.GetMainProgramHandle();
+        const nuint AtSecure = 23; // Of linux/auxvec.h.
+        return NativeLibrary.TryGetExport(program, "getauxval", out nint function)
+            ? ((delegate* unmanaged[Cdecl]<nuint, nuint>)function)(AtSecure) != 0
+            : NativeLibrary.TryGetExport(program, "issetugid", out function)
+                && ((delegate* unmanaged[Cdecl]<int>)function)() != 0;
     }
 
     /// <summary>The environment variable that forces one flavour of the libraries the packages carry.</summary>
@@ -201,7 +243,7 @@ internal static class Library
     /// <summary>The flavour <see cref="OpenSslVariable"/> forces (<c>system</c>, <c>bundled</c>), or null.</summary>
     internal static string? ForcedOpenSsl(string? value = null)
     {
-        value ??= Environment.GetEnvironmentVariable(OpenSslVariable);
+        value ??= Variable(OpenSslVariable);
         if (string.IsNullOrEmpty(value))
         {
             return null;
@@ -247,19 +289,10 @@ internal static class Library
         IReadOnlyList<string> flavours = Flavour is { } taken
             ? new[] { taken }
             : Flavours(forced, OperatingSystem.IsLinux());
-        var directories = new List<string>
-        {
-            AppContext.BaseDirectory,
-            Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeRid(), "native"),
-        };
-        if (AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") is string searched)
-        {
-            directories.AddRange(searched.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
-        }
         foreach (string flavour in flavours)
         {
             string file = NativeFileName(name + "-" + flavour);
-            string? path = directories.Select(directory => Path.Combine(directory, file)).FirstOrDefault(File.Exists);
+            string? path = InProgram(file).FirstOrDefault(File.Exists);
             if (path is null)
             {
                 problems.Add($"{file}: not in the program's directory (a package built without the libraries?)");
@@ -328,7 +361,7 @@ internal static class Library
     /// Whether the program or the environment says which file it is: then no other is tried, nor the system's.
     /// </summary>
     internal static bool IsNamed(string? explicitPath, string variable = EnvironmentVariable) =>
-        !string.IsNullOrEmpty(explicitPath) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(variable));
+        !string.IsNullOrEmpty(explicitPath) || !string.IsNullOrEmpty(Variable(variable));
 
     /// <summary>Where the library <paramref name="name"/> may be, whose file <paramref name="variable"/> may name.</summary>
     internal static IEnumerable<string> Candidates(
@@ -341,17 +374,31 @@ internal static class Library
             yield return explicitPath;
             yield break;
         }
-        var fromEnv = Environment.GetEnvironmentVariable(variable);
+        var fromEnv = Variable(variable);
         if (!string.IsNullOrEmpty(fromEnv))
         {
             yield return fromEnv;
             yield break;
         }
-        string file = NativeFileName(name);
-        string baseDir = AppContext.BaseDirectory;
-        yield return Path.Combine(baseDir, file);
-        string rid = RuntimeRid();
-        yield return Path.Combine(baseDir, "runtimes", rid, "native", file);
+        foreach (string path in InProgram(NativeFileName(name)))
+        {
+            yield return path;
+        }
+    }
+
+    /// <summary><paramref name="file"/> in each folder where the build of the program puts native libraries.</summary>
+    private static IEnumerable<string> InProgram(string file)
+    {
+        var directories = new List<string>
+        {
+            AppContext.BaseDirectory,
+            Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeRid(), "native"),
+        };
+        if (AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") is string searched)
+        {
+            directories.AddRange(searched.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
+        }
+        return directories.Select(directory => Path.Combine(directory, file)).Distinct();
     }
 
     internal static string NativeFileName(string name = Native.LibraryName)

@@ -24,12 +24,18 @@ of the package (docs/releases.md).
   no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - A list of key exchange groups with one that the OpenSSL in use does not have is
   refused with the name of that group, and not with the whole list.
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_LIBRARY` is not read: who started it wrote its environment. It calls
+  `load_library(path)`.
 
 ### Fixed
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
   handshake, in which its certificate is looked at.
+- The working directory is not searched for the library on macOS either: one installed on the
+  system is looked for in `/usr/local/lib` and where `ctypes.util.find_library` gives a whole path
+  ([docs/python/install.md](../../docs/python/install.md#how-the-library-is-found)).
 
 ## [1.5.0] - 2026-12-27
 

@@ -316,6 +316,7 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
 | A time of zero in the listener of a central server | Rust, whose times are those of `ListenerConfig`: `timeout` and `message_timeout` are refused, and `accept_timeout` does not wait, which keeps a thread busy. The rest: the default. | Leave them out for the default |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
+| Where the native library is looked for, if the program names none | Java, C#, Python and Node.js: the package's own, then one installed on the system, and never one of the working directory. C, C++ and Go are linked with it: the loader of the system finds it when the program starts. Rust has none. | Name it, or link with its directory: the page of installation of each language |
 
 ## The tests of each row
 

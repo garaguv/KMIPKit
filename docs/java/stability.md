@@ -91,7 +91,7 @@ kmipkit-agility can load its library as the core's does: it is not part of
 the interface and may change in any release. What is stable of the library
 inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`,
 `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library
-named or installed comes first ([installing](install.md#the-library-inside-the-jar));
+named comes first ([installing](install.md#the-library-inside-the-jar));
 where in the jar it is, and its file names, are not.
 
 Of what [the probe](probe.md) gives, decide by `ProbeOutcome`, `ProbeRemains`,

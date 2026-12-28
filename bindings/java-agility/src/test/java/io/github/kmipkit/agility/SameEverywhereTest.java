@@ -114,8 +114,10 @@ class SameEverywhereTest {
             };
             assertTrue(refused.apply(Id::of).contains("given as a reference"));
             assertTrue(refused.apply(Id::reference).contains("of one kind"));
-            assertThrows(IllegalArgumentException.class, 
-                () -> new KeySignature(Id.name("orders"), new byte[] {1}, null));
+            // The text may be of a server: the message says only its kind.
+            assertEquals("publicKey is an identifier or a reference, not a NAME",
+                assertThrows(IllegalArgumentException.class,
+                    () -> new KeySignature(Id.name("orders"), new byte[] {1}, null)).getMessage());
         }
     }
 

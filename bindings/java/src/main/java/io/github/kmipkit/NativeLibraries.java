@@ -1,22 +1,35 @@
 package io.github.kmipkit;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclEntryFlag;
+import java.nio.file.attribute.AclEntryPermission;
+import java.nio.file.attribute.AclEntryType;
+import java.nio.file.attribute.AclFileAttributeView;
+import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /**
  * The C libraries the jars carry, from 1.1.0 on: the one that suits this
@@ -32,13 +45,14 @@ import java.util.function.BiConsumer;
  * first, so that the distribution's updates of OpenSSL apply.
  * {@value #OPENSSL_PROPERTY} or {@value #OPENSSL_VARIABLE} forces one.
  *
- * <p>The copy goes to a new directory, with a random name and, where the
- * system has POSIX permissions, readable by its owner only, under
+ * <p>The copy goes to a new directory, with a random name and open to its
+ * owner only, under
  * {@value #DIRECTORY_PROPERTY} or else {@code java.io.tmpdir}. On Linux and
  * macOS the file is removed as soon as it is loaded, and the directory when
  * the program ends. Windows keeps a loaded DLL from being removed: each start
  * removes what earlier ones left, when no program uses it any more.
  */
+@SuppressWarnings("restricted")
 public final class NativeLibraries {
     /** The system property that forces one flavour: {@code system} or {@code bundled}. */
     public static final String OPENSSL_PROPERTY = "kmipkit.openssl";
@@ -129,7 +143,41 @@ public final class NativeLibraries {
      * @throws UnsatisfiedLinkError when it is neither
      */
     public static String forced() {
-        return forced(System.getProperty(OPENSSL_PROPERTY), System.getenv(OPENSSL_VARIABLE));
+        return forced(System.getProperty(OPENSSL_PROPERTY), variable(OPENSSL_VARIABLE));
+    }
+
+    /**
+     * The environment variable {@code name}, which chooses a library: null in a
+     * program with more rights than who started it, who wrote its environment.
+     *
+     * @param name the variable
+     * @return its value, or null
+     */
+    public static String variable(String name) {
+        return variable(name, privileged());
+    }
+
+    static String variable(String name, boolean privileged) {
+        return privileged ? null : System.getenv(name);
+    }
+
+    /** Whether this program is setuid or setgid, or has capabilities of its own. */
+    private static boolean privileged() {
+        Linker linker = Linker.nativeLinker();
+        try {
+            MemorySegment linux = linker.defaultLookup().find("getauxval").orElse(null);
+            if (linux != null) {
+                long secure = 23; // AT_SECURE of linux/auxvec.h
+                return (long) linker.downcallHandle(linux,
+                    FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)).invokeExact(secure) != 0;
+            }
+            // Of macOS and the BSDs: Windows has neither, nor such programs.
+            MemorySegment other = linker.defaultLookup().find("issetugid").orElse(null);
+            return other != null && (int) linker.downcallHandle(other,
+                FunctionDescriptor.of(ValueLayout.JAVA_INT)).invokeExact() != 0;
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
     }
 
     /** The flavours to try on {@code platform}, in order, when {@code forced} (or null) is forced. */
@@ -206,22 +254,68 @@ public final class NativeLibraries {
         throw new UnsatisfiedLinkError(String.join("; ", tried));
     }
 
+    /**
+     * The library {@code name} installed on the system: where the loader of
+     * Linux looks, and in the directories of {@code java.library.path}. Each
+     * file there is opened by its whole path, and a directory that is not
+     * absolute is left out: the loaders of Windows and macOS look for a name
+     * alone in the working directory too, and Java in the {@code .} that both
+     * have in that property.
+     *
+     * @param name the library's name, without what each system adds to it
+     * @param file where to say which file was loaded, as {@link #load} does
+     * @param problem says why a library cannot be used, or null
+     * @param problems where to say why each one found was not used
+     * @return its functions, or null if there is none
+     */
+    public static SymbolLookup installed(String name, String[] file, Function<SymbolLookup, String> problem,
+            List<String> problems) {
+        String fileName = System.mapLibraryName(name);
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        List<String> directories = new ArrayList<>(
+            List.of(System.getProperty("java.library.path", "").split(File.pathSeparator)));
+        if (os.startsWith("mac")) {
+            directories.add("/usr/local/lib");
+        } else if (os.startsWith("linux")) {
+            directories.add(0, null); // its loader's
+        }
+        for (String directory : directories) {
+            try {
+                SymbolLookup found;
+                if (directory == null) {
+                    file[0] = fileName + " (found by the system's loader)";
+                    found = SymbolLookup.libraryLookup(fileName, Arena.global());
+                } else {
+                    Path path = Path.of(directory, fileName);
+                    if (!path.isAbsolute() || !Files.isRegularFile(path)) {
+                        continue;
+                    }
+                    file[0] = path + " (found in java.library.path)";
+                    found = Library.open(path, "java.library.path");
+                }
+                String why = problem.apply(found);
+                if (why == null) {
+                    if (file.length > 1) {
+                        file[1] = directory == null ? fileName : Path.of(directory, fileName).toString();
+                    }
+                    return found;
+                }
+                problems.add(why);
+            } catch (IllegalArgumentException notThere) {
+                // The loader's has none, or a directory is not a path.
+            } catch (UnsatisfiedLinkError refused) {
+                problems.add(refused.getMessage());
+            }
+        }
+        return null;
+    }
+
     /** {@code in} copied to the directory of this process, as {@code fileName}. */
     private static Path copy(InputStream in, String fileName) throws IOException {
         if (directory == null) {
             String named = System.getProperty(DIRECTORY_PROPERTY);
-            Path parent = Path.of(named == null || named.isBlank()
-                ? System.getProperty("java.io.tmpdir") : named);
-            boolean posix = FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
-            if (!posix) {
-                removeLeftovers(parent);
-            }
-            // A new directory of a random name: no other user can have made
-            // it before, nor put a file in it.
-            directory = posix
-                ? Files.createTempDirectory(parent, PREFIX,
-                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
-                : Files.createTempDirectory(parent, PREFIX);
+            directory = privateDirectory(Path.of(named == null || named.isBlank()
+                ? System.getProperty("java.io.tmpdir") : named));
             directory.toFile().deleteOnExit();
         }
         Path target = directory.resolve(fileName);
@@ -230,6 +324,48 @@ public final class NativeLibraries {
             in.transferTo(out);
         }
         return target;
+    }
+
+    /**
+     * A new directory of a random name in {@code parent}, for the user of this
+     * process only: no other can have made it before, nor put a file in it.
+     */
+    static Path privateDirectory(Path parent) throws IOException {
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            return Files.createTempDirectory(parent, PREFIX,
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        }
+        removeLeftovers(parent);
+        // Windows. The owner of a file made now, and not the name of the user:
+        // the accounts of services are not found by it.
+        Path made = Files.createTempFile(parent, PREFIX, null);
+        UserPrincipal user;
+        try {
+            user = Files.getOwner(made);
+        } finally {
+            Files.delete(made);
+        }
+        List<AclEntry> onlyUser = List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW).setPrincipal(user)
+            .setPermissions(AclEntryPermission.values())
+            .setFlags(AclEntryFlag.FILE_INHERIT, AclEntryFlag.DIRECTORY_INHERIT).build());
+        Path own = Files.createTempDirectory(parent, PREFIX, new FileAttribute<List<AclEntry>>() {
+            @Override
+            public String name() {
+                return "acl:acl";
+            }
+
+            @Override
+            public List<AclEntry> value() {
+                return onlyUser;
+            }
+        });
+        // A file system without access lists takes one and does nothing with it.
+        List<AclEntry> set = Files.getFileAttributeView(own, AclFileAttributeView.class).getAcl();
+        if (set.isEmpty() || !set.stream().allMatch(entry -> entry.principal().equals(user))) {
+            Files.delete(own);
+            throw new IOException("a directory of " + parent + " cannot be made private to its user");
+        }
+        return own;
     }
 
     /**
@@ -263,6 +399,8 @@ public final class NativeLibraries {
                             // A program still runs with it.
                         }
                     }
+                } catch (IOException ofAnotherUser) {
+                    continue;
                 }
                 try {
                     Files.deleteIfExists(each);

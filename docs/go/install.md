@@ -309,7 +309,7 @@ program when it starts
 | fetched by `kmipkit-library` | the rpath it prints in `CGO_LDFLAGS` ([how](#with-the-command-kmipkit-library)) |
 | unpacked from the archive of a release, on Linux or macOS | the program was linked with an rpath to its `lib/`, `CGO_LDFLAGS="-Wl,-rpath,<archive>/lib"`, or, on Linux, `LD_LIBRARY_PATH` names that `lib/` (its `lib/pkgconfig/kmipkit.pc`, which works wherever the archive is unpacked, adds no rpath): [from a release archive](#from-a-release-archive) |
 | next to the program | an rpath of `$ORIGIN` (Linux), given when building: below |
-| on Windows | its directory, and OpenSSL's, are in `PATH` |
+| on Windows | it is next to the program, where Windows looks first, or its directory, and OpenSSL's, are in `PATH` |
 
 To ship the library next to the program, link with an rpath of `$ORIGIN`:
 

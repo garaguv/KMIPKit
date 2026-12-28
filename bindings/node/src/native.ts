@@ -41,6 +41,7 @@ interface Addon {
   listen(dispatcher: Dispatcher): void;
   open(path: string): Pointer;
   symbol(library: Pointer, name: string): Pointer | null;
+  privileged(): boolean;
   call(index: number, address: Pointer, given: readonly unknown[]): unknown;
   start(index: number, address: Pointer, given: readonly unknown[], call: number): Promise<unknown>;
   hold(): void;
@@ -144,11 +145,17 @@ export interface Wanted {
   readonly build: string;
 }
 
+/** The environment variable `name`, which chooses a library: undefined in a program with more rights
+ * than who started it (setuid, capabilities of its own), who wrote its environment. */
+export function variable(name: string): string | undefined {
+  return addon().privileged() ? undefined : process.env[name];
+}
+
 /** Which OpenSSL the libraries the packages carry were loaded with: the next takes it too. */
 let flavour: string | undefined;
 
 function flavours(): string[] {
-  const forced = process.env['KMIPKIT_OPENSSL'];
+  const forced = variable('KMIPKIT_OPENSSL');
   const linux = process.platform === 'linux';
   if (forced !== undefined && forced !== '' && forced !== 'system' && forced !== 'bundled') {
     throw new LibraryError(
@@ -200,7 +207,7 @@ export function openLibrary<F>(
 ): Library<F> {
   const bridge = addon();
   const forced = flavours();
-  const named = path ?? (process.env[wanted.variable] || undefined);
+  const named = path ?? (variable(wanted.variable) || undefined);
   const candidates: { file: string; flavour?: string; strict: boolean }[] = [];
   if (named !== undefined) {
     candidates.push({ file: named, strict: true });

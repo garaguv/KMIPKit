@@ -25,12 +25,26 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - A list of key exchange groups with one that the OpenSSL in use does not have is
   refused with the name of that group, and not with the whole list.
+- Breaking: the library inside the jar comes before one installed on the system, which is the last
+  looked for. A program that uses the installed one names it, with `-Dkmipkit.library.path` or
+  `KMIPKIT_LIBRARY`
+  ([docs/java/install.md](../../docs/java/install.md#finding-the-native-library)).
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
+  environment. The properties `kmipkit.library.path` and `kmipkit.openssl` serve there.
+- Breaking: on Windows the library of the jar is not copied to a disk without access lists (FAT).
+  Name another directory with `-Dkmipkit.library.extractDir`.
 
 ### Fixed
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
   handshake, in which its certificate is looked at.
+- The working directory is not searched for the library: the entries of `java.library.path` that
+  are not whole paths are left out.
+- On Windows the directory that the library of the jar is copied to is open to its user only,
+  wherever it is ([docs/java/install.md](../../docs/java/install.md#the-library-inside-the-jar)).
+- `Kmip.libraryPath()` says the whole path of a library found in `java.library.path`.
 
 ## [1.5.0] - 2026-12-27
 

@@ -70,7 +70,7 @@ java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.5.0.jar:app.jar app.Main
 On Linux the jar's library uses the system's OpenSSL 3 if it is installed,
 and one with OpenSSL inside if not; on macOS and Windows, its own.
 `Kmip.openSslVersion()` says which. A library of your own, named with
-`-Dkmipkit.library.path` or installed on the system, comes first (up to
+`-Dkmipkit.library.path`, comes first (up to
 1.0.0 it was needed: the jar had none); all of it is in
 [installing](java/install.md#finding-the-native-library).
 

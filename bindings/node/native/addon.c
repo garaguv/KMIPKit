@@ -40,6 +40,10 @@ typedef CONDITION_VARIABLE condition;
 #include <dlfcn.h>
 #include <pthread.h>
 #include <time.h>
+#include <unistd.h>
+#ifdef __linux__
+#include <sys/auxv.h>
+#endif
 typedef pthread_mutex_t mutex;
 typedef pthread_cond_t condition;
 #define MUTEX_INIT PTHREAD_MUTEX_INITIALIZER
@@ -1140,6 +1144,22 @@ static napi_value js_symbol(napi_env env, napi_callback_info info) {
 #endif
 }
 
+/* privileged(): whether the program is setuid or setgid, or has capabilities
+ * of its own: then who started it, who wrote its environment, has fewer
+ * rights. Windows has no such programs. */
+static napi_value js_privileged(napi_env env, napi_callback_info info) {
+    (void)info;
+    bool privileged = false;
+#if defined(__linux__)
+    privileged = getauxval(AT_SECURE) != 0;
+#elif !defined(_WIN32)
+    privileged = issetugid() != 0;
+#endif
+    napi_value out = NULL;
+    if (napi_get_boolean(env, privileged, &out) != napi_ok) return fail(env, "no answer");
+    return out;
+}
+
 /* JavaScript ends: before the queue does, because this was added after it. */
 static void close_environment(void *data) {
     struct environment *owner = data;
@@ -1204,7 +1224,8 @@ NAPI_MODULE_INIT(/* napi_env env, napi_value exports */) {
         napi_callback function;
     } functions[] = {
         {"functions", js_functions}, {"listen", js_listen},     {"open", js_open},
-        {"symbol", js_symbol},       {"call", js_call},         {"start", js_start},
+        {"symbol", js_symbol},       {"privileged", js_privileged},
+        {"call", js_call},           {"start", js_start},
         {"hold", js_hold},           {"drop", js_drop},         {"callback", js_callback},
         {"callbacks", js_callbacks}, {"slot", js_slot},         {"unslot", js_unslot},
         {"release", js_release},     {"answer", js_answer},     {"address", js_address},

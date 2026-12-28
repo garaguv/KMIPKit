@@ -336,8 +336,8 @@ or a bug report: it says which native library the JVM loaded, and
 `Kmip.abiVersion()` its binary interface (`2`)
 ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
 `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy
-of the jar's own, or the one the program names. For a library that Java or the
-system found it is only the name, since they do not say where it was.
+of the jar's own, or the one the program names. For a library that the loader
+of Linux found it is only the name, since it does not say where it was.
 `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library
 runs with, the system's or its own, to know whether an advisory of OpenSSL
 concerns the program ([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).

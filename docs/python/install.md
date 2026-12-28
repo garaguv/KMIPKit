@@ -185,12 +185,18 @@ one, the first of 3 and 4 that loads is used:
 2. The path in the environment variable `KMIPKIT_LIBRARY`.
 3. A copy inside the package, `kmipkit/_lib/` (what a [wheel](#wheels) for
    one platform carries).
-4. The system's loader: `ctypes.util.find_library("kmipkit_c")`, then the
-   bare file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`,
+4. One installed on the system: what `ctypes.util.find_library("kmipkit_c")`
+   finds (on Windows, in `PATH`), then the file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`,
    `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the
-   number is the package's ABI, the name `make install` gives the library),
-   which the loader looks for where it always does (`LD_LIBRARY_PATH`,
-   `DYLD_LIBRARY_PATH`, the directories of the system).
+   number is the package's ABI, the name `make install` gives the library).
+   On Linux the loader looks for it where it always does (`LD_LIBRARY_PATH`,
+   the directories of the system), and on Windows next to `python.exe` and in
+   `System32`. On macOS it is the one in `/usr/local/lib`.
+
+The working directory is not searched, on any system. A program with more
+rights than who started it (setuid, setgid, or a Python with capabilities)
+does not read `KMIPKIT_LIBRARY`, nor `KMIPKIT_AGILITY_LIBRARY`: who started it
+wrote its environment. It gives the path to `load_library`.
 
 When none loads, the error says what was tried and why each failed
 ([what that looks like](troubleshooting.md#the-library-is-not-found)).
@@ -222,9 +228,11 @@ both are at `1.5.0`; they are released apart and need not be.
 
 On Windows, the directory of the library is added to the DLL search path
 (`os.add_dll_directory`) before it is loaded, so that DLLs next to it
-(OpenSSL's) are found. A bare name (`kmipkit_c.dll`) has none, and it is not
-looked for in the working directory: give a path for that (`.\kmipkit_c.dll`). On Linux and macOS the library finds OpenSSL as any
+(OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any
 program does.
+
+A bare name given in 1 or 2 (`kmipkit_c.dll`) is looked for where the last of 4
+says, and not in the working directory: give a path for that (`./kmipkit_c.dll`).
 
 ## Wheels
 

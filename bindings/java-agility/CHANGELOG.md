@@ -15,12 +15,23 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 - The OpenSSL inside the jar, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
   no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- Breaking: the library inside the jar comes before one installed on the system, which is the last
+  looked for. A program that uses the installed one names it, with
+  `-Dkmipkit.agility.library.path` or `KMIPKIT_AGILITY_LIBRARY`
+  ([docs/java/agility.md](../../docs/java/agility.md#building-and-running)).
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_AGILITY_LIBRARY` is not read: who started it wrote its environment. The
+  property `kmipkit.agility.library.path` serves there.
 
 ### Fixed
 
 - A central server lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
   handshake, in which its certificate is looked at.
+- The working directory is not searched for the library: the entries of `java.library.path` that
+  are not whole paths are left out.
+- The error of an identifier of a kind that a task does not take says the kind, and not the text
+  of the identifier.
 
 ## [1.5.0] - 2026-12-27
 

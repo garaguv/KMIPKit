@@ -22,12 +22,24 @@ interface the binding was generated for (`Abi.AbiVersion`).
   no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 - A list of key exchange groups with one that the OpenSSL in use does not have is
   refused with the name of that group, and not with the whole list.
+- Breaking: the library inside the package comes before one installed on the system, which is the
+  last looked for. A program that uses the installed one names it, with `KMIPKIT_LIBRARY` or
+  `Kmip.LoadLibrary`
+  ([docs/csharp/install.md](../../docs/csharp/install.md#finding-the-native-library)).
+- Breaking: on Windows `kmipkit_c.dll` is not looked for in `PATH`: next to the program and in
+  `System32` only. Name it if it is elsewhere. OpenSSL's DLLs, for a library that needs them, may
+  still be there.
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
+  environment. It calls `Kmip.LoadLibrary`.
 
 ### Fixed
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
   handshake, in which its certificate is looked at.
+- The working directory is not searched for the library, not even for a name without a directory
+  in `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary`: write `./libkmipkit_c.so` for one there.
 
 ## [1.5.0] - 2026-12-27
 

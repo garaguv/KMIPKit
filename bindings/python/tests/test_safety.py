@@ -1741,5 +1741,5 @@ def test_a_bare_name_is_not_looked_for_in_the_working_directory_on_windows(
     monkeypatch.setattr("sys.platform", "win32")
     monkeypatch.setattr("os.add_dll_directory", searched.append, raising=False)
     monkeypatch.setattr("ctypes.CDLL", lambda name: name)
-    _library._open(path)
+    _library.open_library(path)
     assert searched == added

@@ -67,8 +67,8 @@ export KMIPKIT_LIBRARY=$PWD/target/release/libkmipkit_c.so
 ```
 
 The package is found by `import` like any other; the native library is
-found through `KMIPKIT_LIBRARY`, a copy inside the package, or the system's
-loader ([in that order](python/install.md#how-the-library-is-found)). This
+found through `KMIPKIT_LIBRARY`, a copy inside the package, or one installed on
+the system ([in that order](python/install.md#how-the-library-is-found)). This
 says whether both are there:
 
 <!-- python-example: bindings/python/tests/guide.py#library-version -->

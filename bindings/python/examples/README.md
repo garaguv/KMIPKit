@@ -60,7 +60,7 @@ export KMIPKIT_LIBRARY=$PWD/../../target/debug/libkmipkit_c.so
 
 `KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows,
 `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of
-its own and then asks the system loader
+its own and then for one installed on the system
 ([how the library is found](../../../docs/python/install.md#how-the-library-is-found)).
 With the package from PyPI instead (`pip install kmipkit`, a wheel with the
 library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the

@@ -317,17 +317,23 @@ the remedy is to build it against the library's headers.
 ### The library inside the packages
 
 From 1.1.0 on the jars and the NuGet packages carry the C library (core
-and crypto-agility), and are the last place it is looked for: a file named
-(`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) or one the
-system finds comes first, and one found of another ABI gives way to the
-package's ([Java](java/install.md#the-library-inside-the-jar),
-[C#](csharp/install.md#the-library-inside-the-package)). Go and C++ fetch
+and crypto-agility). A file named
+(`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) comes before
+it, and from 1.6.0 on one installed on the system comes after it
+([Java](java/install.md#the-library-inside-the-jar),
+[C#](csharp/install.md#the-library-inside-the-package)). The working directory
+is not searched. Go and C++ fetch
 the release's archive instead, by a command or an option.
+
+A program with more rights than who started it (setuid, setgid, or a file with
+capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor
+`KMIPKIT_OPENSSL`, in Java, C#, Python and Node.js: who started it wrote its
+environment. The program names the file itself.
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
 | `KMIPKIT_OPENSSL=system` or `bundled`; Java also `-Dkmipkit.openssl=`, which comes first | Linux: `system` if it loads, else `bundled`; macOS, Windows: `bundled` | Which of the package's libraries is used: the one linked to the system's OpenSSL 3 (`libssl.so.3`, Linux only) or the one with OpenSSL built in. Core and crypto-agility take the same. Another value is an error, and `system` on macOS or Windows too, which says to name a library of your own instead. | `bundled`: the system's OpenSSL is older than the package's and you want the newer one, or the same behaviour on every machine. `system`: to fail rather than run without the system's OpenSSL (its FIPS provider, its updates). |
-| Java: `-Dkmipkit.library.extractDir=<directory>` | `java.io.tmpdir` | Where the jar's library is copied before it is loaded (a new directory of a random name, owner-only, removed at the end; on Windows at a later start). | `/tmp` is mounted `noexec`, or is not writable. |
+| Java: `-Dkmipkit.library.extractDir=<directory>` | `java.io.tmpdir` | Where the jar's library is copied before it is loaded (a new directory of a random name, open to its user only, removed at the end; on Windows at a later start). | `/tmp` is mounted `noexec`, or is not writable; on Windows, a disk without access lists (FAT), which is refused. |
 | Go: `kmipkit-library -dir <directory>` | `kmipkit` under the user's cache directory | Where [the command](go/install.md#with-the-command-kmipkit-library) unpacks the release archive; `-version`, `-agility-version` another release of the same ABI. | A build machine with its own cache or a shared directory. |
 | C++: `-DKMIPKIT_CPP_FETCH_C=ON`, `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` | `OFF` | Whether CMake downloads the release archive of the C library when it does not find it ([C++ install](cpp/install.md#fetching-the-c-library-with-cmake)). | A build with no C library installed and network access to GitHub. |
 
