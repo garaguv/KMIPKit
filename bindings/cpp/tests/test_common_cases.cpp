@@ -286,6 +286,16 @@ int main() {
                 [&] { (void)load_vendor_text(text); }, ErrorKind::InvalidArgument);
             KMIP_CHECK(std::string(refused.what()).find("something else") != std::string::npos);
         }},
+        {"common_profile_that_is_refused", [] {
+            for (const auto& row : rows("profile_that_is_refused")) {
+                const auto refused = error_of<InvalidArgumentError>(
+                    [&] { Profile::load_text(unhex(row[0])); }, ErrorKind::InvalidArgument);
+                const std::string message = refused.what();
+                KMIP_CHECK(message.find(row[1]) != std::string::npos);
+                KMIP_CHECK(message.find_first_of("\n\x1b") == std::string::npos);
+                KMIP_CHECK(message.find("\xe2\x80\xa8") == std::string::npos);
+            }
+        }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;
             Batch batch = on.client.batch();

@@ -1146,8 +1146,18 @@ int main() {
                 fail_res = respond(fail_handler, raw_req);
                 fail_handler.on_message = [](Version) { throw 1; };
                 (void)respond(fail_handler, raw_req);
+                // What it quotes stays on its line, as in the lines of the library.
+                fail_handler.on_message = [](Version) {
+                    throw std::runtime_error(
+                        "C:\\k\n\r\t\x1b[0m\x7f\xc2\x9b\xe2\x80\xa8\xe2\x80\xa9\xc3\xb1\xe2");
+                };
+                (void)respond(fail_handler, raw_req);
             }
-            KMIP_CHECK_EQ(records.size(), std::size_t{3});
+            KMIP_CHECK_EQ(records.size(), std::size_t{5});
+            KMIP_CHECK_EQ(
+                records[3].message,
+                std::string("on_message failed: C:\\k\\n\\r\\t\\u{1b}[0m\\u{7f}\\u{9b}\\u{2028}\\u{2029}"
+                            "\xc3\xb1\xe2"));
             for (const auto& rec : records) {
                 KMIP_CHECK_EQ(rec.level, LogLevel::Error);
                 KMIP_CHECK_EQ(rec.target, std::string("kmipkit"));

@@ -24,6 +24,14 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
   no longer as its number, which the server chooses: a backend keeps a series for each value. The span
   still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `ClientOptions.toString()` shows `httpsPath` without its query, which may hold a token.
+
+### Fixed
+
+- The `toString()` of a request, a response and the options writes each text on one line: a line
+  break or another control character is an escape (`\n`), as in an `Item`.
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 

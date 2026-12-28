@@ -8,6 +8,7 @@ import "C"
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"runtime/cgo"
 	"strconv"
@@ -597,6 +598,16 @@ type Options struct {
 	// client of a pool made with these options asks it. Nil, the default:
 	// nothing is asked, and what the program wrote is sent.
 	RequestHook RequestHook
+}
+
+// Format writes the options without what may be secret, whatever the verb and
+// also inside another structure, as in ProbeOptions: the passwords and the
+// keys as <redacted>, and HTTPSPath without its query, which may hold a
+// credential.
+func (o Options) Format(f fmt.State, verb rune) {
+	type options Options // which does not have this method
+	o.HTTPSPath, _, _ = strings.Cut(o.HTTPSPath, "?")
+	_, _ = fmt.Fprintf(f, fmt.FormatString(f, verb), options(o))
 }
 
 // optionHandles are the handles of the functions of Options given to the

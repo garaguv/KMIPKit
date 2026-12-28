@@ -139,7 +139,7 @@ internal static unsafe class Upcalls
             catch (Exception failure)
             {
                 System.Diagnostics.Trace.WriteLine(
-                    $"[Error] KmipKit: a trace failed; the call goes on: {failure}");
+                    $"[Error] KmipKit: a trace failed; the call goes on: {OnOneLine(failure)}");
             }
         }, pool);
     }
@@ -775,7 +775,7 @@ internal static unsafe class Upcalls
                 }
                 catch (Exception failure)
                 {
-                    System.Diagnostics.Trace.WriteLine($"[Error] KmipKit: OnMessage failed: {failure}");
+                    System.Diagnostics.Trace.WriteLine($"[Error] KmipKit: OnMessage failed: {OnOneLine(failure)}");
                 }
             }
         });
@@ -785,9 +785,13 @@ internal static unsafe class Upcalls
     private static uint Unexpected(nint refusal, Exception failure)
     {
         SetRefusal(refusal, UnexpectedHandlerFailure);
-        System.Diagnostics.Trace.WriteLine($"[Error] KmipKit: a handler failed; the request is refused: {failure}");
+        System.Diagnostics.Trace.WriteLine(
+            $"[Error] KmipKit: a handler failed; the request is refused: {OnOneLine(failure)}");
         return ResultReason.GeneralFailure;
     }
+
+    // As every line of the library's logs: what the server sent and an exception quotes cannot pass for another line.
+    private static string OnOneLine(Exception failure) => Show.EscapeControl(failure.ToString());
 
     private static void SetRefusal(nint refusal, string? message)
     {

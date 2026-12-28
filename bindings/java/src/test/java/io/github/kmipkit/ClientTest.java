@@ -543,5 +543,20 @@ class ClientTest {
             .keyPem("-----BEGIN PRIVATE KEY-----".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         assertFalse(options.toString().contains("hunter2"), options.toString());
         assertFalse(options.toString().contains("PRIVATE"), options.toString());
+        options.httpsPath("/kmip?token=hunter2");
+        assertTrue(options.toString().contains("httpsPath=/kmip,"), options.toString());
+        assertFalse(options.toString().contains("hunter2"), options.toString());
+    }
+
+    @Test
+    void aTextOfTheServerStaysOnItsLine() {
+        String sent = "a\nb\r\t\u001b[0m\u2028\\";
+        String shown = "a\\nb\\r\\t\\u{1b}[0m\\u{2028}\\\\";
+        assertEquals("ActivateRequest[uniqueIdentifier=" + shown + "]",
+            new ActivateRequest().uniqueIdentifier(sent).toString());
+        assertEquals("[" + shown + ", REFERENCE:" + shown + "]", Show.value(List.of(Id.of(sent), Id.reference(sent))));
+        assertEquals("X[text=" + shown + "]", Show.structure("X", "text", sent));
+        // The identifier itself is the text.
+        assertEquals(sent, Id.of(sent).toString());
     }
 }

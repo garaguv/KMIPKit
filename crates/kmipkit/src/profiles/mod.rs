@@ -58,6 +58,7 @@ use crate::client::{
     EnumerationNames, ExtensionNames, JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Settings,
     StructureTypes, TagNames, TextReading, UnreadableAttributes, XmlNamespace,
 };
+use crate::codec::OneLine;
 use crate::vendors::{Product, ProductVersion, Vendor};
 
 mod detect;
@@ -474,16 +475,16 @@ impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} ", self.what)?;
         if let Some(file) = &self.file {
-            write!(f, "{file} ")?;
+            write!(f, "{} ", OneLine(file))?;
         }
         f.write_str("was refused: ")?;
         if self.line > 0 {
             write!(f, "line {}, column {}: ", self.line, self.column)?;
         }
         if !self.key.is_empty() {
-            write!(f, "{}: ", self.key)?;
+            write!(f, "{}: ", OneLine(&self.key))?;
         }
-        f.write_str(&self.message)
+        OneLine(&self.message).fmt(f)
     }
 }
 

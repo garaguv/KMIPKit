@@ -3,6 +3,7 @@
 //! Each type cites its section of *Object Attributes* (KMIP 2.0, 2.1 and 3.0);
 //! unless a version is named, the three versions define the same structure.
 
+use crate::codec::Hidden;
 use crate::protocol::fields::{self, Item, Reader, Result, Writer};
 use crate::protocol::layout::Encoding;
 use crate::protocol::operations::AttributeReference;
@@ -1185,7 +1186,7 @@ impl<V: Into<String>, N: Into<String>> From<(V, N)> for VendorAttributeName {
 /// ```
 ///
 /// Specification: *Vendor Attribute* in *Object Attributes*.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct VendorAttribute {
     /// *Vendor Identification*: letters, digits, underscores and periods.
     pub vendor_identification: String,
@@ -1193,6 +1194,19 @@ pub struct VendorAttribute {
     pub attribute_name: String,
     /// *Attribute Value*, of any type; absent only in the Notify operation.
     pub attribute_value: Option<Value>,
+}
+
+// The value may be a key: it is shown as in every raw item.
+impl std::fmt::Debug for VendorAttribute {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let value = self.attribute_value.clone();
+        let value = value.map(|value| Ttlv::new(Tag::AttributeValue, value));
+        f.debug_struct("VendorAttribute")
+            .field("vendor_identification", &self.vendor_identification)
+            .field("attribute_name", &self.attribute_name)
+            .field("attribute_value", &Hidden(value.as_slice()))
+            .finish()
+    }
 }
 
 impl VendorAttribute {

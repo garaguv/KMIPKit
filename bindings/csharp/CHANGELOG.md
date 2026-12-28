@@ -21,6 +21,15 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - `Telemetry` measures a *Result Reason* that KMIP does not name as `_OTHER`, and
   no longer as its number, which the server chooses: a backend keeps a series for each value. The activity
   still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `ClientOptions.ToString()` shows `HttpsPath` without its query, which may hold a token.
+
+### Fixed
+
+- An exception of a handler or of a trace is one line of `System.Diagnostics.Trace`, and an identifier
+  one line of the `ToString()` of what has it: a line break or another control character is written as
+  an escape (`\n`).
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 

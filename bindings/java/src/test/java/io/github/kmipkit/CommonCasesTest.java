@@ -278,6 +278,16 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonProfileThatIsRefused() {
+        rows("profile_that_is_refused").forEach(row -> {
+            String text = new String(unhex(row[0]), StandardCharsets.UTF_8);
+            String message = assertThrows(KmipException.class, () -> Profile.loadText(text)).getMessage();
+            assertTrue(message.contains(row[1]), message);
+            assertTrue(message.chars().noneMatch(c -> Character.isISOControl(c) || c == 0x2028), message);
+        });
+    }
+
+    @Test
     void commonRequestWithAnEmptyIdentifier() {
         try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
             batch.add(new DestroyRequest().uniqueIdentifier(""));

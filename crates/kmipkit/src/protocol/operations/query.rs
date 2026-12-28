@@ -24,7 +24,7 @@ use crate::ttlv::Ttlv;
 
 /// *Server Information*: what a server says about itself. All of it is for
 /// people to read; none of it has a format.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Clone, PartialEq, Eq, Default)]
 pub struct ServerInformation {
     /// *Server Name*.
     pub server_name: Option<String>,
@@ -46,6 +46,30 @@ pub struct ServerInformation {
     pub alternate_failover_endpoints: Vec<String>,
     /// Any other items, which each vendor defines.
     pub vendor_specific: Vec<Ttlv>,
+}
+
+// The vendor's items are raw: of their bytes, only how many.
+impl std::fmt::Debug for ServerInformation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ServerInformation")
+            .field("server_name", &self.server_name)
+            .field("server_serial_number", &self.server_serial_number)
+            .field("server_version", &self.server_version)
+            .field("server_load", &self.server_load)
+            .field("product_name", &self.product_name)
+            .field("build_level", &self.build_level)
+            .field("build_date", &self.build_date)
+            .field("cluster_info", &self.cluster_info)
+            .field(
+                "alternate_failover_endpoints",
+                &self.alternate_failover_endpoints,
+            )
+            .field(
+                "vendor_specific",
+                &crate::codec::Hidden(&self.vendor_specific),
+            )
+            .finish()
+    }
 }
 
 // Written by hand: the structure ends with items of any tag.

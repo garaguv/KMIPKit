@@ -358,6 +358,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The attempts of a retry, without a wait between them: `retry_without_a_wait`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - A transport of the program's own: `transport_that_throws`.
+- The profiles of the servers known, one from a file or a text: `profile_that_is_refused`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
 - Measuring what a server needs: `probe_scenarios`.
 - The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.

@@ -676,7 +676,10 @@ public sealed class ClientOptions
         return (nint)o;
     }
 
-    /// <summary>Formats the options without exposing secrets (keys, passphrases, PKCS #12, or passwords).</summary>
+    /// <summary>
+    /// Formats the options without exposing secrets (keys, passphrases, PKCS #12, passwords, or the query of
+    /// <see cref="HttpsPath"/>).
+    /// </summary>
     public override string ToString() => Show.Structure(
         "ClientOptions",
         "Host", Host,
@@ -701,7 +704,7 @@ public sealed class ClientOptions
         "MinimumTlsVersion", MinimumTlsVersion,
         "MaximumTlsVersion", MaximumTlsVersion,
         "Https", Https ? true : null,
-        "HttpsPath", HttpsPath,
+        "HttpsPath", Show.WithoutQuery(HttpsPath),
         "Encoding", Encoding,
         "Versions", _versions.Count == 0 ? null : _versions,
         "Version", Version,

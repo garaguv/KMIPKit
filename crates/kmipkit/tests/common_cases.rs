@@ -273,6 +273,17 @@ fn common_vendor_of_the_program() {
     assert!(other.to_string().contains("something else"), "{other}");
 }
 
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_profile_that_is_refused() {
+    for row in rows("profile_that_is_refused") {
+        let text = String::from_utf8(hex(row[0])).unwrap();
+        let refused = kmipkit::profiles::load_str(&text).unwrap_err().to_string();
+        assert!(refused.contains(row[1]), "{refused:?}");
+        assert!(!refused.contains(|c: char| c.is_control() || c == '\u{2028}'));
+    }
+}
+
 #[test]
 fn common_request_with_an_empty_identifier() {
     let (mut client, shared) = in_memory();

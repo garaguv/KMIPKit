@@ -25,6 +25,11 @@ says so, and the heading of the release gives the new number.
   no longer as its number, which the server chooses: a backend keeps a series for each value. The span
   still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 
+### Fixed
+
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

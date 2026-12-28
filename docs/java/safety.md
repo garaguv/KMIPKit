@@ -244,9 +244,9 @@ there is not to take it out: [use the key on the server](cryptography.md).
 
 | Printing | Shows |
 |---|---|
-| `toString()` of a request, a response, `Attributes`, a `Call` | Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`. |
+| `toString()` of a request, a response, `Attributes`, a `Call` | Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`. From 1.6.0 on a text stays on its line, as in an `Item`. |
 | `toString()` and `describe()` of an `Item` | The same, for every Byte String and Big Integer: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. A *Password* is `<6 characters>`. A text stays on its line: a line break is written `\n`. |
-| `toString()` of `ClientOptions`, `ListenerOptions` | `keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown. |
+| `toString()` of `ClientOptions`, `ListenerOptions` | `keyPem=<set>`, `pkcs12=<set>`, `password=<set>`; from 1.6.0 on, the `httpsPath` of a `ClientOptions` without its query, which may hold a token. The user name, the host and the paths of files are shown. |
 | A trace event, `client.previewRequest(...)` | Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. |
 | The library's logs, at any level ([diagnostics](diagnostics.md#the-librarys-logs)) | No key, password or data: a message as a trace shows it. Hosts, names and identifiers are shown: keep their file as the program's other logs. |
 | `getMessage()`, `hint()`, `detail()`, `toString()` of a `KmipException` | What was wrong and what the server said (its *Result Message*). Not the values of a request or a response, nor the answer `unreadAnswer()` gives. |

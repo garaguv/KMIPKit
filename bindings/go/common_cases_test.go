@@ -322,6 +322,15 @@ func TestCommonVendorOfTheProgram(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "something else"), fmt.Sprint(err))
 }
 
+func TestCommonProfileThatIsRefused(t *testing.T) {
+	for _, row := range commonRows(t, "profile_that_is_refused") {
+		err := kmipkit.LoadProfileText(string(commonHex(row[0])))
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
+		message := err.Error()
+		expect(t, strings.Contains(message, row[1]) && !strings.ContainsAny(message, "\n\x1b\u2028"), fmt.Sprintf("%q", message))
+	}
+}
+
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	client, transport := commonInMemory(t)
 	batch := client.NewBatch()

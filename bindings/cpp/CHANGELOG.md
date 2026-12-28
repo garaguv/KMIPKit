@@ -11,6 +11,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   no longer as its number, which the server chooses: a backend keeps a series for each value. The span
   still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 
+### Fixed
+
+- What an exception of a handler, a trace or a function given for an answer says is one line of the
+  logs: a line break or another control character in it is written as an escape (`\n`)
+  ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

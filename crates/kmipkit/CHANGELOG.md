@@ -19,6 +19,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
   no longer as its number, which the server chooses: a backend keeps a series for each value. The span
   still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `{:?}` of an `Attribute::Vendor`, an `Attribute::Other`, a `ServerInformation` and a `CallOptions`
+  shows the byte strings of a vendor's items as how many bytes they have, and hides their passwords, as
+  that of a response does ([docs/rust/safety.md](../../docs/rust/safety.md#secrets)).
+
+### Fixed
+
+- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
+  file have in them.
 
 ## [1.5.0] - 2026-12-27
 
