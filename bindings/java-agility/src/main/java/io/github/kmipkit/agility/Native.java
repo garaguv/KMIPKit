@@ -33,12 +33,11 @@ import java.util.Objects;
  *
  * <p>Where it is looked for, in order: the file the system property
  * {@value #PROPERTY} names; the file the environment variable
- * {@value #VARIABLE} names; by its name ({@code libkmipkit_agility_c.so},
- * {@code libkmipkit_agility_c.dylib}, {@code kmipkit_agility_c.dll}) where the
- * system's loader looks for libraries; in the directories of
- * {@code java.library.path}; last, from 1.1.0 on, the one the jar carries,
- * with the OpenSSL the core's took ({@code io.github.kmipkit.NativeLibraries}),
- * also when the system's is of another ABI. One that cannot be loaded, or of another
+ * {@value #VARIABLE} names; the one the jar carries, from 1.1.0 on,
+ * with the OpenSSL the core's took ({@code io.github.kmipkit.NativeLibraries});
+ * last, one installed on the system ({@code libkmipkit_agility_c.so},
+ * {@code libkmipkit_agility_c.dylib}, {@code kmipkit_agility_c.dll}), where the
+ * core's is looked for. One that cannot be loaded, or of another
  * binary interface ({@link #ABI}), does not fail
  * the loading of the classes: every call throws an
  * {@link UnsatisfiedLinkError} that says why.
@@ -117,7 +116,7 @@ final class Native {
         String named = System.getProperty(PROPERTY);
         String from = "the system property " + PROPERTY;
         if (named == null || named.isBlank()) {
-            named = System.getenv(VARIABLE);
+            named = NativeLibraries.variable(VARIABLE);
             from = "the environment variable " + VARIABLE;
         }
         if (named != null && !named.isBlank()) {
@@ -127,30 +126,16 @@ final class Native {
             }
             return SymbolLookup.libraryLookup(path, Arena.global());
         }
-        // The jar's own comes last: a library installed on the system wins,
-        // unless it is of another ABI.
-        String otherAbi = null;
+        String[] file = new String[1];
         try {
-            SymbolLookup system = SymbolLookup.libraryLookup(System.mapLibraryName(NAME), Arena.global());
-            otherAbi = abiProblem(system);
-            if (otherAbi == null) {
-                return system;
-            }
-        } catch (IllegalArgumentException notFound) {
-            try {
-                System.loadLibrary(NAME);
-                otherAbi = abiProblem(SymbolLookup.loaderLookup());
-                if (otherAbi == null) {
-                    return SymbolLookup.loaderLookup();
-                }
-            } catch (UnsatisfiedLinkError alsoNotFound) {
-                // The jar's, below.
-            }
-        }
-        try {
-            return NativeLibraries.load(Native.class, NAME, new String[1]);
+            return NativeLibraries.load(Native.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
-            throw new UnsatisfiedLinkError((otherAbi != null ? otherAbi
+            List<String> problems = new ArrayList<>();
+            SymbolLookup installed = NativeLibraries.installed(NAME, file, Native::abiProblem, problems);
+            if (installed != null) {
+                return installed;
+            }
+            throw new UnsatisfiedLinkError((!problems.isEmpty() ? String.join("; ", problems)
                 : "cannot find the kmipkit-agility library (" + System.mapLibraryName(NAME)
                     + "): name its file with -D" + PROPERTY + "=<path> or the environment variable "
                     + VARIABLE + ", or put it where the system finds libraries (docs/java/agility.md)")
@@ -190,7 +175,7 @@ final class Native {
         return switch (Objects.requireNonNull(id, what).kind()) {
             case REFERENCE -> true;
             case TEXT -> false;
-            default -> throw new IllegalArgumentException(what + " is an identifier or a reference, not " + id);
+            default -> throw new IllegalArgumentException(what + " is an identifier or a reference, not a " + id.kind());
         };
     }
 

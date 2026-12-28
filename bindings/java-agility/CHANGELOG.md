@@ -11,6 +11,23 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the library inside the jar comes before one installed on the system, which is the last
+  looked for. A program that uses the installed one names it, with
+  `-Dkmipkit.agility.library.path` or `KMIPKIT_AGILITY_LIBRARY`
+  ([docs/java/agility.md](../../docs/java/agility.md#building-and-running)).
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_AGILITY_LIBRARY` is not read: who started it wrote its environment. The
+  property `kmipkit.agility.library.path` serves there.
+
+### Fixed
+
+- The working directory is not searched for the library: the entries of `java.library.path` that
+  are not whole paths are left out.
+- The error of an identifier of a kind that a task does not take says the kind, and not the text
+  of the identifier.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

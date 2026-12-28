@@ -54,8 +54,7 @@ mvn -q -f bindings/java/pom.xml install -DskipTests
 mvn -q -f bindings/java-agility/pom.xml install
 ```
 
-A program names both libraries, or puts them where the system finds
-libraries:
+A program names both libraries (a released jar has its own):
 
 ```sh
 java --enable-native-access=ALL-UNNAMED \
@@ -68,9 +67,9 @@ java --enable-native-access=ALL-UNNAMED \
 `-Dkmipkit.agility.library.path` (or the environment variable
 `KMIPKIT_AGILITY_LIBRARY`) names the file of `kmipkit_agility_c`, as
 `-Dkmipkit.library.path` names the core's
-([installation](install.md)). Without it, the library is looked for by its
-name where the system's loader looks, then in `java.library.path`, then
-(from 1.1.0 on) inside the jar.
+([installation](install.md#finding-the-native-library)). Without it, the library is the one inside the
+jar (from 1.1.0 on), or else one installed on the system, where the core's is
+looked for.
 
 ## The pieces
 

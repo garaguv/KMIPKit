@@ -67,8 +67,9 @@ java --enable-native-access=ALL-UNNAMED \
 
 `-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on
 macOS, `kmipkit_c.dll` on Windows); the environment variable
-`KMIPKIT_LIBRARY` does the same, and without either the binding asks the
-system's loader ([finding the native library](../../../docs/java/install.md#finding-the-native-library)).
+`KMIPKIT_LIBRARY` does the same, and without either the binding uses the one
+in the jar, if it is a released one, or one installed on the system
+([finding the native library](../../../docs/java/install.md#finding-the-native-library)).
 `--enable-native-access` lets the binding call the library without a
 warning ([native access](../../../docs/java/install.md#native-access)).
 

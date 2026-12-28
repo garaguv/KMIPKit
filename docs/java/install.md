@@ -296,15 +296,20 @@ per JVM. It is looked for in this order:
 |---|---|---|
 | 1 | The file named by the system property `kmipkit.library.path` | A deployment that knows where it put the file: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so` |
 | 2 | The file named by the environment variable `KMIPKIT_LIBRARY` | The same, when the command line is not yours. |
-| 3 | Where the system's loader looks for a library called `kmipkit_c` | A library installed on the system: `LD_LIBRARY_PATH` and the system's directories on Linux, `DYLD_LIBRARY_PATH` on macOS, the directory of the program and `PATH` on Windows. |
-| 4 | The directories of `java.library.path` | `-Djava.library.path=/opt/app/lib` |
-| 5 | From 1.1.0 on, the one inside the jar | Everything else: [the library inside the jar](#the-library-inside-the-jar). |
+| 3 | From 1.1.0 on, the one inside the jar | Everything else: [the library inside the jar](#the-library-inside-the-jar). |
+| 4 | One installed on the system: on Linux where its loader looks (`LD_LIBRARY_PATH`, the system's directories), on macOS in `/usr/local/lib`, and on each system in the directories of `java.library.path` | A jar built without the libraries, or a platform it has none for. |
 
 The first two name the **file**, not its directory. A file named and not
 found, or not usable, is an error at once; the search does not go on to the
-next row. A library found in rows 3 and 4 wins over the jar's, so that one
-an administrator installed is the one used; if it is of another ABI than
-the jar's, the jar's is used instead.
+next row. Up to 1.5.0 a library installed on the system came before the
+jar's: from 1.6.0 on it is the last, and the property or the variable names it
+if it is the one to use. The working directory is not searched: the entries of
+`java.library.path` that are not whole paths are left out.
+
+A program with more rights than who started it (setuid, setgid, or a file with
+capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor
+`KMIPKIT_OPENSSL`: who started it wrote its environment. The properties serve
+there.
 
 The file's own dependencies are found by the system, not by Java: OpenSSL 3
 must be where the system's loader finds it, unless the library carries it
@@ -343,8 +348,9 @@ reaches the `bundled` library only with a new release of the jar
 ([releases](../releases.md#openssl-in-the-prebuilt-libraries)).
 
 Java cannot load a library from inside a jar: it is copied to a new
-directory first, made by the process with a random name, readable only by
-its user where the system has POSIX permissions, under `java.io.tmpdir`.
+directory first, made by the process with a random name and open to its user
+only (on Windows, from 1.6.0 on, with an access list; a disk that has none is
+refused), under `java.io.tmpdir`.
 `-Dkmipkit.library.extractDir=<directory>` puts it elsewhere, for a
 `/tmp` mounted `noexec`. On Linux and macOS the copy is removed as soon as
 it is loaded, and the directory when the program ends. Windows does not let
@@ -359,8 +365,7 @@ OpenSSL the core's took ([agility](agility.md)).
 
 A library built from source, one with a newer OpenSSL, or one for a
 platform the jar does not cover: name it with `-Dkmipkit.library.path` or
-`KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows
-1 to 4 above). From the archive of a C release, as 1.0.0 needed:
+`KMIPKIT_LIBRARY` (rows 1 and 2 above). From the archive of a C release, as 1.0.0 needed:
 [from a release's files](#from-a-releases-files).
 
 ### The library and the jar
