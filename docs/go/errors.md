@@ -100,6 +100,7 @@ kind first; look at the rest only for what the kind does not say.
 | `TTLVProblemInvalidUTF8` | A text is not UTF-8. |
 | `TTLVProblemStructureOverrun` | What a structure contains does not end where it does. |
 | `TTLVProblemNotAStructure` | The message does not start with a structure. |
+| `TTLVProblemTooManyItems` | The message has more items than MaxMessageItems. From 1.6.0 on. |
 
 and what is asked with a method:
 

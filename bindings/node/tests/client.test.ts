@@ -9,6 +9,7 @@ import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
+import { rows, unhex } from './cases.ts';
 import { closing, PROFILE_FILE, Server } from './server.ts';
 import * as k from '../src/index.ts';
 import { addon, library } from '../src/native.ts';
@@ -1176,6 +1177,28 @@ test('a trace that throws is told in the words of every language', async () => {
   const one = closing(await Client.connect(server.options({ trace })));
   await one.discoverVersions();
   assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
+});
+
+test('common_message_of_too_many_items', async () => {
+  await assert.rejects(Client.connect(server.options({ maxMessageItems: 2 })), (error: Error) => {
+    assert.ok(error instanceof k.InvalidResponse, String(error));
+    assert.equal(error.values?.ttlvProblem, k.TtlvProblem.TOO_MANY_ITEMS);
+    return true;
+  });
+  for (const most of [0, 2]) {
+    // A server that asks once, and what it is answered.
+    const requests = [unhex(rows('message_of_too_many_items')[0]![0]!)];
+    let answer = '';
+    const asking: k.Transport = {
+      maxMessageItems: most,
+      exchange: async (request) => (await k.respond({}, request)).response,
+      receive: () => requests.pop() ?? null,
+      reply: (response) => void (answer = response.toString('latin1')),
+    };
+    const client = closing(await Client.over(asking, Version.V2_1));
+    assert.equal(await client.serve({}), k.ServeEnd.CLOSED);
+    assert.equal(answer.includes('item limit'), most === 2);
+  }
 });
 
 test('common_revocation_lists_from_text', async () => {

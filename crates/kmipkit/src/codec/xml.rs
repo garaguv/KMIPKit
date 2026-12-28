@@ -76,39 +76,53 @@ pub fn decode_naming(text: &str, limits: &Limits, names: &Naming) -> Result<Ttlv
             format!("document is larger than {} bytes", limits.size()),
         ));
     }
-    check_shape(text, limits.depth())?;
+    check_shape(text, limits.depth(), limits.items())?;
     let document = roxmltree::Document::parse(text)
         .map_err(|e| Error::new("", format!("invalid XML: {e}")))?;
     read_item(document.root_element(), 1, limits.depth(), "", names, false)
 }
 
-/// The most attributes an element may have, declarations of namespaces among
-/// them. KMIP writes four at most (`tag`, `name`, `type` and `value`): the rest
-/// is room for the namespaces of the document.
-const MAX_ATTRIBUTES: usize = 16;
+/// The most attributes an element may have, the declarations of namespaces
+/// apart: KMIP writes `tag`, `name`, `type` and `value`.
+const MAX_ATTRIBUTES: usize = 4;
 
-/// Looks at the depth and at the number of attributes of an XML before it is
-/// parsed.
+/// The most declarations of namespaces an element may be in: its own and those
+/// of the elements around it. KMIP has one namespace. For each element that
+/// declares one the parser copies all it is in.
+const MAX_NAMESPACES: usize = 32;
+
+/// Looks at the depth, at the number of items, of attributes and of
+/// namespaces of an XML before it is parsed: the parser keeps all of them. What
+/// it skips (a comment, a processing instruction) counts as an item.
 ///
 /// It tells elements apart as the parser does, up to where the parser stops:
 /// in both, comments, processing instructions and CDATA end at their first
 /// mark, a value ends at its quote, and a DTD, which could bring elements in
 /// an entity, is refused by the parser. The test
 /// `what_is_looked_at_before_is_what_the_parser_reads` compares them.
-fn check_shape(text: &str, max_depth: usize) -> Result<(), Error> {
+fn check_shape(text: &str, max_depth: usize, max_items: usize) -> Result<(), Error> {
     const SKIPPED: [(&str, &str); 4] = [
         ("<!--", "-->"),
         ("<![CDATA[", "]]>"),
         ("<?", "?>"),
         ("</", ">"),
     ];
-    let (mut rest, mut open) = (text, 0_usize);
+    let wrong = |why: String| Err(Error::new("", why));
+    let (mut rest, mut items) = (text, 0_usize);
+    // The declarations that hold in each element that is open.
+    let mut open: Vec<usize> = Vec::new();
     while let Some(at) = rest.find('<') {
         rest = &rest[at..];
         let skipped = SKIPPED.iter().find(|(start, _)| rest.starts_with(start));
+        if skipped.is_none_or(|(start, _)| *start != "</") {
+            items += 1;
+            if items > max_items {
+                return wrong(format!("document has more than {max_items} items"));
+            }
+        }
         if let Some((start, end)) = skipped {
             if *start == "</" {
-                open = open.saturating_sub(1);
+                open.pop();
             }
             // With no end, the parser stops here too.
             let Some((_, after)) = rest[start.len()..].split_once(end) else {
@@ -118,31 +132,49 @@ fn check_shape(text: &str, max_depth: usize) -> Result<(), Error> {
             continue;
         }
         // One more, for `read_item` to say which item is too deep.
-        if open > max_depth {
-            let why = format!("structures are nested deeper than {max_depth} levels");
-            return Err(Error::new("", why));
+        if open.len() > max_depth {
+            return wrong(format!(
+                "structures are nested deeper than {max_depth} levels"
+            ));
         }
         let (mut quote, mut attributes, mut last, mut length) = (None, 0, 0, rest.len());
+        let mut name = 0;
+        let mut namespaces = open.last().copied().unwrap_or(0);
         for (at, byte) in rest.bytes().enumerate() {
             match (quote, byte) {
                 (Some(open), _) if byte == open => quote = None,
                 (Some(_), _) => {}
                 (None, b'"' | b'\'') => quote = Some(byte),
-                (None, b'=') => attributes += 1,
+                (None, b'=') => match rest[name..at].trim_ascii_end() {
+                    name if name == "xmlns" || name.starts_with("xmlns:") => namespaces += 1,
+                    _ => attributes += 1,
+                },
                 (None, b'>') => {
                     length = at + 1;
                     break;
+                }
+                // Where the name of an attribute starts.
+                (None, _) if matches!(last, b' ' | b'\t' | b'\r' | b'\n' | b'"' | b'\'') => {
+                    if !byte.is_ascii_whitespace() {
+                        name = at;
+                    }
                 }
                 (None, _) => {}
             }
             last = byte;
         }
         if attributes > MAX_ATTRIBUTES {
-            let why = format!("an element has more than {MAX_ATTRIBUTES} attributes");
-            return Err(Error::new("", why));
+            return wrong(format!(
+                "an element has more than {MAX_ATTRIBUTES} attributes"
+            ));
+        }
+        if namespaces > MAX_NAMESPACES {
+            return wrong(format!(
+                "an element is in more than {MAX_NAMESPACES} declarations of namespaces"
+            ));
         }
         if last != b'/' {
-            open += 1;
+            open.push(namespaces);
         }
         rest = &rest[length..];
     }
@@ -372,14 +404,16 @@ fn join(parent: &str, name: &str) -> String {
 
 #[cfg(test)]
 mod shape_tests {
-    use super::{MAX_ATTRIBUTES, check_shape};
+    use super::{MAX_ATTRIBUTES, MAX_NAMESPACES, check_shape};
 
-    /// Every text of a few pieces that the parser reads: its depth and its
-    /// attributes are the same for both.
+    /// Every text of a few pieces that the parser reads: its depth, its
+    /// attributes and its namespaces are the same for both, and so are its
+    /// items, what is skipped among them.
     #[test]
     fn what_is_looked_at_before_is_what_the_parser_reads() {
-        let sixteen: String = (0..MAX_ATTRIBUTES).map(|n| format!(" a{n}='='")).collect();
-        let (full, over) = (format!("<f{sixteen}>"), format!("<o{sixteen} xmlns:n='n'>"));
+        let four: String = (0..MAX_ATTRIBUTES).map(|n| format!(" a{n}='='")).collect();
+        let full = format!("<f{four} xmlns:x='=' xmlns = \"xmlns:y='\"\n\txmlns:z\t='z'>");
+        let over = format!("<o{four} xmlnsn='n'>");
         let pieces = [
             "<a>",
             "</a>",
@@ -436,15 +470,46 @@ mod shape_tests {
             let depth = elements().map(level).max().unwrap();
             deepest = deepest.max(depth);
             if elements().any(|node| node.tag_name().name() == "o") {
-                assert!(check_shape(&text, usize::MAX).is_err(), "{text}");
+                assert!(
+                    check_shape(&text, usize::MAX, usize::MAX).is_err(),
+                    "{text}"
+                );
                 continue;
             }
             // `check_shape` lets one level more pass.
-            assert!(check_shape(&text, depth - 1).is_ok(), "{text}");
+            assert!(check_shape(&text, depth - 1, usize::MAX).is_ok(), "{text}");
             if depth > 1 {
-                assert!(check_shape(&text, depth - 2).is_err(), "{text}");
+                assert!(check_shape(&text, depth - 2, usize::MAX).is_err(), "{text}");
             }
+            // The declaration at the start of a document is no node of it, and
+            // CDATA is text.
+            let nodes = document.descendants().skip(1);
+            let nodes = nodes.filter(|node| !node.is_text()).count();
+            let marks = nodes + text.matches("<?xml ").count() + text.matches("<![CDATA[").count();
+            assert!(check_shape(&text, usize::MAX, marks).is_ok(), "{text}");
+            assert!(check_shape(&text, usize::MAX, nodes - 1).is_err(), "{text}");
         }
         assert!(read > 10_000 && deepest >= 3, "{read} read, {deepest} deep");
+    }
+
+    #[test]
+    fn the_namespaces_an_element_is_in_are_few() {
+        let checked = |text: &str| check_shape(text, usize::MAX, usize::MAX);
+        let declared = |from: usize, count: usize| -> String {
+            let one = |n| format!(" xmlns:n{n}='u'");
+            (from..from + count).map(one).collect()
+        };
+        let half = MAX_NAMESPACES / 2;
+        let outer = format!("<a{}><b{}>", declared(0, half), declared(half, half - 1));
+        let within = format!("{outer}<c xmlns='u'/><c xmlns='u'/></b></a>");
+        assert!(checked(&within).is_ok());
+        let document = roxmltree::Document::parse(&within).unwrap();
+        let most = document.descendants().map(|node| node.namespaces().count());
+        assert_eq!(most.max(), Some(MAX_NAMESPACES));
+        let beyond = format!("{outer}<c xmlns='u' xmlns:m='u'/></b></a>");
+        assert!(checked(&beyond).is_err());
+        // One that is closed no longer counts: each element may say its own.
+        let each = "<c xmlns='u'><d/></c>".repeat(MAX_NAMESPACES * 2);
+        assert!(checked(&format!("<a>{each}</a>")).is_ok());
     }
 }

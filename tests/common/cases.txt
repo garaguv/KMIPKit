@@ -77,15 +77,33 @@ case item_read_within_limits
 row An item read from TTLV, JSON or XML within limits
 row The same with no limit given
 server none
-do Reads the item of each line with its two limits: the most bytes, and the deepest nesting.
+do Reads the item of each line with its three limits: the most bytes, the deepest nesting and the most items.
 then It is read where the line says `read`. Elsewhere it is an error, whose text has the words of the line, with _ for a space.
-data 4200fd01000000104200fd07000000016100000000000000 24 2 read
-data 4200fd01000000104200fd07000000016100000000000000 23 2 size_limit
-data 4200fd01000000104200fd07000000016100000000000000 24 1 nested_too_deeply
-data 4200fd01000000104200fd07000000016100000000000000 0 0 read
-data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 3 read
-data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 2 nested_too_deeply
-data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 31 0 size_limit
+data 4200fd01000000104200fd07000000016100000000000000 24 2 2 read
+data 4200fd01000000104200fd07000000016100000000000000 23 2 2 size_limit
+data 4200fd01000000104200fd07000000016100000000000000 24 1 2 nested_too_deeply
+data 4200fd01000000104200fd07000000016100000000000000 24 2 1 item_limit
+data 4200fd01000000104200fd07000000016100000000000000 0 0 0 read
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 3 3 read
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 2 0 nested_too_deeply
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 31 0 0 size_limit
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 0 2 item_limit
+
+case item_shown_to_a_person
+row An item as text for a person
+server none
+do Reads the item of each line, whose text s3cr3t nothing in KMIP says what it is, and gives it as text for a person. Then reads an Attributes that has 50,000 Data with nothing in them and, after them, the item of the first line, and does the same.
+then The text of each has `hidden`. That of the last ends in a line that says `... (cut at 1 MiB, N items not shown whole)`, and N and the lines before it add up to its 50,002 items. No text has `s3cr3t`, nor does what the language prints of an item by itself.
+data 54000107000000067333637233740000
+data 540001010000001054000207000000067333637233740000
+data 420008010000003042009d0700000001780000000000000042000a0700000001780000000000000042000b07000000067333637233740000
+
+case message_of_too_many_items
+row Limits of the size, the depth and the items of a message
+server test
+do Connects to the test server with 2 as the most items of a message. Then, over a transport of the program in memory that says the same limit, serves the request of the line, a Discover Versions, which has 9; and serves it again over one that says none.
+then Connecting fails as an answer that cannot be read does, and the values of the error say that it has too many items. The first answer to the request is a failure whose text has `item limit`; the second is not.
+data 42007801000000604200770100000038420069010000002042006a0200000004000000020000000042006b0200000004000000010000000042000d0200000004000000010000000042000f010000001842005c05000000040000001e000000004200790100000000
 
 case item_text_that_is_no_text
 row Any object or structure, as items

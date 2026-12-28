@@ -65,9 +65,16 @@ export interface DecodeLimits {
   maxMessageSize?: number | undefined;
   /** The deepest nesting. Default: 64 levels; at most 128, more is taken as 128. */
   maxDepth?: number | undefined;
+  /** The most items, counting each structure and each field. Default: 262,144, or one for each 64
+   * bytes of `maxMessageSize` if that is more. From 1.6.0 on. */
+  maxMessageItems?: number | undefined;
 }
 
-const DECODE_LIMITS: ReadonlySet<string> = new Set(['maxMessageSize', 'maxDepth']);
+const DECODE_LIMITS: ReadonlySet<string> = new Set([
+  'maxMessageSize',
+  'maxDepth',
+  'maxMessageItems',
+]);
 
 /** How names are written and read in JSON and XML, besides those of the specification. */
 export interface Naming {
@@ -433,9 +440,9 @@ export class Item {
    * and XML up to 16 MiB, nested up to 64 levels.
    *
    * For data the program does not trust, `limits` says the most bytes read, in the three encodings,
-   * and the deepest nesting (at most 128): what is beyond either fails with `InvalidArgument`, as
-   * anything else that cannot be read. One of the two left out, or 0, is its default: 16 MiB, 64
-   * levels. */
+   * the deepest nesting (at most 128) and the most items: what is beyond one fails with
+   * `InvalidArgument`, as anything else that cannot be read. One left out, or 0, is its default: 16
+   * MiB, 64 levels, 262,144 items. */
   static decode(
     data: Uint8Array,
     encoding: Encoding = Encoding.TTLV,
@@ -447,6 +454,7 @@ export class Item {
     const within = fields(limits, DECODE_LIMITS, 'DecodeLimits');
     const size = number(within.maxMessageSize ?? 0, 'size_t', 'maxMessageSize');
     const depth = number(within.maxDepth ?? 0, 'size_t', 'maxDepth');
+    const items = number(within.maxMessageItems ?? 0, 'size_t', 'maxMessageItems');
     return withArena((arena) => {
       const out = arena.cell('p');
       // First: what the program's object does may change the data.
@@ -454,13 +462,14 @@ export class Item {
       const at = arena.bytes(given);
       attempt(arena, (error) => {
         if (limits) {
-          return lib().kmip_item_decode_with(
+          return lib().kmip_item_decode_within(
             as,
             at,
             given.length,
             names,
             size,
             depth,
+            items,
             out.address,
             error,
           );

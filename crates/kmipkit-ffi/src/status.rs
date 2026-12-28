@@ -175,6 +175,8 @@ pub const KMIP_TTLV_PROBLEM_INVALID_UTF8: u32 = 9;
 pub const KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN: u32 = 10;
 /// The message does not start with a structure.
 pub const KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE: u32 = 11;
+/// The message has more items than `max_message_items`. From 1.6.0 on.
+pub const KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS: u32 = 12;
 
 /// A `kmip_error_values` and what its pointers point to. What a vector holds
 /// is apart from it, so the pointers stay good when it moves or grows.
@@ -399,6 +401,7 @@ impl Details for ttlv::DecodeError {
             DecodeErrorKind::InvalidUtf8 => KMIP_TTLV_PROBLEM_INVALID_UTF8,
             DecodeErrorKind::StructureOverrun => KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN,
             DecodeErrorKind::NotAStructure => KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE,
+            DecodeErrorKind::TooManyItems => KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS,
             // A problem this header has no number for.
             _ => 0,
         };

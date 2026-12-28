@@ -439,6 +439,7 @@ fn a_limit_of_0_is_its_default() {
     let limits = Limits {
         max_message_size: 0,
         max_depth: 0,
+        max_message_items: 0,
     };
     assert_eq!(limits.size(), Limits::default().max_message_size);
     let mut item = Ttlv::structure(Tag::Attributes, vec![]);
@@ -457,6 +458,63 @@ fn a_limit_of_0_is_its_default() {
     );
     let header = deepest.first_chunk().unwrap();
     assert_eq!(message_length(header, &limits), Ok(deepest.len()));
+}
+
+/// `count` items in structures of one item each, as deep as the limits allow:
+/// what costs most memory for each byte.
+fn chains(count: usize) -> Vec<u8> {
+    let structure = |inside: usize| {
+        let length = u32::try_from(inside * HEADER_LEN).unwrap();
+        header(Tag::Attributes, ItemType::Structure, length)
+    };
+    let deepest = Limits::default().max_depth - 1;
+    let mut out = structure(count - 1);
+    for start in (1..count).step_by(deepest) {
+        let chain = (count - start).min(deepest);
+        out.extend((0..chain).rev().flat_map(structure));
+    }
+    out
+}
+
+#[test]
+fn a_message_has_as_many_items_as_the_limits_allow() {
+    let encoded = chains(100);
+    let within = |items| Limits {
+        max_message_items: items,
+        ..Limits::default()
+    };
+    assert!(decode_with(&encoded, &within(100)).is_ok());
+    let error = decode_with(&encoded, &within(99)).unwrap_err();
+    assert_eq!(error.kind, DecodeErrorKind::TooManyItems);
+    assert_eq!(error.offset, 99 * HEADER_LEN);
+
+    // The default, which a larger message size raises.
+    let most = Limits::default().items();
+    assert_eq!(most, 262_144);
+    let more = chains(most + 1);
+    let error = decode_with(&more, &Limits::default()).unwrap_err();
+    assert_eq!(error.kind, DecodeErrorKind::TooManyItems);
+    let larger = Limits {
+        max_message_size: 64 << 20,
+        ..Limits::default()
+    };
+    assert_eq!(larger.items(), 1 << 20);
+    assert!(decode_with(&more, &larger).is_ok());
+    // What is in memory already has none.
+    assert!(decode(&more).is_ok());
+}
+
+#[test]
+fn the_costliest_message_the_default_allows_takes_little_memory() {
+    fn cost(item: &Ttlv) -> usize {
+        let Value::Structure(children) = &item.value else {
+            return 0;
+        };
+        children.capacity() * size_of::<Ttlv>() + children.iter().map(cost).sum::<usize>()
+    }
+    let tree = decode_with(&chains(Limits::default().items()), &Limits::default()).unwrap();
+    let cost = cost(&tree);
+    assert!(cost < 48 << 20, "{cost} bytes");
 }
 
 #[test]

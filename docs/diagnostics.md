@@ -223,13 +223,19 @@ Big Integer** (it shows their size), everything a *Credential Value* holds
 but who it is for (the *Username* and the identifiers of a device), and a
 text or a number that stands where a secret goes (*Password*, *Ticket Value*,
 *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys,
-plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values,
-numbers, dates, names and identifiers are shown.
+plaintext, ciphertext, IVs, signatures, digests. It hides too, from 1.6.0 on,
+every text and number that KMIP does not say what it is: the value of a vendor's
+attribute (its name is shown), and what is under a tag that is not KMIP's. Tags,
+enumeration values, numbers, dates, names and identifiers are shown.
 
 Each item is on a line of its own: a line break, a tab or another control
 character in a text is written escaped (`\n`, `\t`, `\u{1b}`), and so a
 backslash is `\\`, so that a value the server sent cannot start a line
 that looks like another item in a log.
+
+The text is cut at 1 MiB, from 1.6.0 on: its last line is then `... (cut at 1 MiB,
+1234 items not shown whole)`. A message of a few megabytes can be a hundred of
+text. The whole message is in [the raw one](#the-raw-message).
 
 So a trace is safe to write to a log as far as key material goes. Names and
 identifiers are in it; if those are sensitive for you, filter the events.

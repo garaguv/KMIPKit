@@ -93,6 +93,9 @@ struct ClientOptions {
     std::optional<std::chrono::milliseconds> pool_wait{};
     std::size_t max_message_size{0};
     std::size_t max_depth{0};
+    /// The most items a message may have, counting each structure and each field. 0: the default,
+    /// 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on.
+    std::size_t max_message_items{0};
 
     std::optional<std::string> username{};
     std::optional<Secret> password{};

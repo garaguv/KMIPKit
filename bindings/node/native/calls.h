@@ -356,6 +356,10 @@ static void call_kmip_item_decode_with(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const kmip_naming *, size_t, size_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, (size_t)a[5].u, a[6].p, a[7].p);
 }
+static void call_kmip_item_decode_within(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const kmip_naming *, size_t, size_t, size_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, (size_t)a[5].u, (size_t)a[6].u, a[7].p, a[8].p);
+}
 static void call_kmip_item_describe_naming(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((char * (*)(const kmip_item *, const kmip_naming *))f)(a[0].p, a[1].p);
@@ -656,7 +660,7 @@ _Static_assert(offsetof(kmip_event, duration_us) == 88, "kmip_event.duration_us"
 _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
 _Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
-_Static_assert(sizeof(kmip_options) == 504, "kmip_options");
+_Static_assert(sizeof(kmip_options) == 512, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
 _Static_assert(offsetof(kmip_options, port) == 16, "kmip_options.port");
@@ -718,6 +722,7 @@ _Static_assert(offsetof(kmip_options, crl_file) == 456, "kmip_options.crl_file")
 _Static_assert(offsetof(kmip_options, version) == 464, "kmip_options.version");
 _Static_assert(offsetof(kmip_options, ca_files) == 472, "kmip_options.ca_files");
 _Static_assert(offsetof(kmip_options, crl_pem) == 488, "kmip_options.crl_pem");
+_Static_assert(offsetof(kmip_options, max_message_items) == 504, "kmip_options.max_message_items");
 static void call_kmip_verdict_refuse(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -930,7 +935,7 @@ static void call_kmip_tls_details_set(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_tls_details *, const char *, const char *, const char *))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
-_Static_assert(sizeof(kmip_transport) == 112, "kmip_transport");
+_Static_assert(sizeof(kmip_transport) == 120, "kmip_transport");
 _Static_assert(offsetof(kmip_transport, size) == 0, "kmip_transport.size");
 _Static_assert(offsetof(kmip_transport, user) == 8, "kmip_transport.user");
 _Static_assert(offsetof(kmip_transport, exchange) == 16, "kmip_transport.exchange");
@@ -945,6 +950,7 @@ _Static_assert(offsetof(kmip_transport, reply) == 80, "kmip_transport.reply");
 _Static_assert(offsetof(kmip_transport, tls_details) == 88, "kmip_transport.tls_details");
 _Static_assert(offsetof(kmip_transport, max_message_size) == 96, "kmip_transport.max_message_size");
 _Static_assert(offsetof(kmip_transport, max_depth) == 104, "kmip_transport.max_depth");
+_Static_assert(offsetof(kmip_transport, max_message_items) == 112, "kmip_transport.max_message_items");
 static void call_kmip_client_over(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_transport *, uint32_t, kmip_client **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p);
@@ -4079,6 +4085,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_message_length", call_kmip_message_length, "pzzpp", 'u'},
     {"kmip_item_decode_naming", call_kmip_item_decode_naming, "upzppp", 'u'},
     {"kmip_item_decode_with", call_kmip_item_decode_with, "upzpzzpp", 'u'},
+    {"kmip_item_decode_within", call_kmip_item_decode_within, "upzpzzzpp", 'u'},
     {"kmip_item_describe_naming", call_kmip_item_describe_naming, "pp", 'p'},
     {"kmip_mask_describe", call_kmip_mask_describe, "uu", 'p'},
     {"kmip_tag_name", call_kmip_tag_name, "u", 'p'},

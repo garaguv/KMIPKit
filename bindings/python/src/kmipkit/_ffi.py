@@ -398,6 +398,7 @@ class kmip_options(Structure):
         ("version", c_uint32),
         ("ca_files", kmip_text_list),
         ("crl_pem", kmip_bytes),
+        ("max_message_items", c_size_t),
     ]
 
 
@@ -461,6 +462,7 @@ class kmip_transport(Structure):
         ("tls_details", CFUNCTYPE(None, c_void_p, c_void_p)),
         ("max_message_size", c_size_t),
         ("max_depth", c_size_t),
+        ("max_message_items", c_size_t),
     ]
 
 
@@ -3128,6 +3130,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_message_length": (c_uint32, (c_void_p, c_size_t, c_size_t, c_void_p, POINTER(c_void_p))),
     "kmip_item_decode_naming": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_item_decode_with": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), c_size_t, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_item_decode_within": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), c_size_t, c_size_t, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_item_describe_naming": (c_void_p, (c_void_p, POINTER(kmip_naming))),
     "kmip_mask_describe": (c_void_p, (c_uint32, c_uint32)),
     "kmip_tag_name": (c_char_p, (c_uint32,)),
@@ -3534,6 +3537,7 @@ KMIP_TTLV_PROBLEM_INVALID_BOOLEAN = 0x8
 KMIP_TTLV_PROBLEM_INVALID_UTF8 = 0x9
 KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN = 0xa
 KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE = 0xb
+KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS = 0xc
 KMIP_LOG_OFF = 0x0
 KMIP_LOG_ERROR = 0x1
 KMIP_LOG_WARN = 0x2

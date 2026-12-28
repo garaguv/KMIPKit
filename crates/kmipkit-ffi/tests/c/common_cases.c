@@ -233,13 +233,14 @@ static void read_within_limits(const row *row)
     kmip_item *item = NULL;
     kmip_error *error = NULL;
     const kmip_status status =
-        kmip_item_decode_with(KMIP_ENCODING_TTLV, bytes, len, NULL, strtoul(row->field[1], NULL, 10),
-                              strtoul(row->field[2], NULL, 10), &item, &error);
-    if (strcmp(row->field[3], "read") == 0) {
+        kmip_item_decode_within(KMIP_ENCODING_TTLV, bytes, len, NULL,
+                                strtoul(row->field[1], NULL, 10), strtoul(row->field[2], NULL, 10),
+                                strtoul(row->field[3], NULL, 10), &item, &error);
+    if (strcmp(row->field[4], "read") == 0) {
         CHECK(status == KMIP_STATUS_OK && item != NULL);
     } else {
         char words[FIELD];
-        snprintf(words, sizeof words, "%s", row->field[3]);
+        snprintf(words, sizeof words, "%s", row->field[4]);
         for (char *each = words; *each != '\0'; each++) {
             *each = *each == '_' ? ' ' : *each;
         }
@@ -252,6 +253,135 @@ static void read_within_limits(const row *row)
 static void common_item_read_within_limits(void)
 {
     rows("item_read_within_limits", read_within_limits);
+}
+
+/* The text of an item for a person, without what may be a secret; for the
+ * caller to free. */
+static char *shown(const uint8_t *bytes, size_t len)
+{
+    kmip_item *item = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, bytes, len, &item, &error));
+    char *text = kmip_item_describe(item);
+    CHECK(text != NULL && strstr(text, "hidden") != NULL && strstr(text, "s3cr3t") == NULL);
+    kmip_item_free(item);
+    return text;
+}
+
+static void shown_to_a_person(const row *row)
+{
+    uint8_t bytes[FIELD];
+    const size_t len = unhex(row->field[0], bytes);
+    kmip_string_free(shown(bytes, len));
+    if (strlen(row->field[0]) != 32) {
+        return;
+    }
+    /* That of the first line, after many others. */
+    enum { MANY = 50000 };
+    const size_t inside = MANY * 8 + len;
+    uint8_t *many = malloc(8 + inside);
+    CHECK(many != NULL);
+    const uint8_t start[] = {0x42, 0x01, 0x25, 1, (uint8_t)(inside >> 24), (uint8_t)(inside >> 16),
+                             (uint8_t)(inside >> 8), (uint8_t)inside};
+    static const uint8_t nothing[] = {0x42, 0, 0xC2, 8, 0, 0, 0, 0};
+    memcpy(many, start, sizeof start);
+    for (size_t index = 1; index <= MANY; index++) {
+        memcpy(many + index * 8, nothing, sizeof nothing);
+    }
+    memcpy(many + 8 + MANY * 8, bytes, len);
+    char *text = shown(many, 8 + inside);
+    free(many);
+    size_t lines = 0;
+    for (const char *each = strchr(text, '\n'); each[1] != '\0'; each = strchr(each + 1, '\n')) {
+        lines++;
+    }
+    char last[80];
+    snprintf(last, sizeof last, "\n... (cut at 1 MiB, %zu items not shown whole)\n",
+             MANY + 2 - lines);
+    CHECK(strlen(text) > strlen(last) && strcmp(text + strlen(text) - strlen(last), last) == 0);
+    kmip_string_free(text);
+}
+
+static void common_item_shown_to_a_person(void)
+{
+    rows("item_shown_to_a_person", shown_to_a_person);
+}
+
+/* A server that asks once, and what it is answered. */
+struct asking {
+    uint8_t request[FIELD];
+    size_t len;
+    bool refused;
+};
+
+/* The exchange of roles, before it asks. */
+static void agrees(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    (void)user;
+    const kmip_handler handler = KMIP_HANDLER_INIT;
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    uint32_t role = 0;
+    OK(kmip_respond(&handler, (kmip_bytes){request, len}, &answer, &role, &error));
+    kmip_reply_set(reply, answer.data, answer.len);
+    kmip_buffer_free(&answer);
+}
+
+static void asks(void *user, kmip_reply *reply)
+{
+    struct asking *asking = user;
+    if (asking->len > 0) {
+        kmip_reply_set(reply, asking->request, asking->len);
+    }
+    asking->len = 0;
+}
+
+static void is_answered(void *user, const uint8_t *response, size_t len, kmip_reply *failure)
+{
+    (void)failure;
+    struct asking *asking = user;
+    static const char said[] = "item limit";
+    for (size_t at = 0; at + sizeof said - 1 <= len; at++) {
+        asking->refused |= memcmp(response + at, said, sizeof said - 1) == 0;
+    }
+}
+
+static void of_too_many_items(const row *row)
+{
+    for (size_t most = 0; most <= 2; most += 2) {
+        struct asking asking = {.len = 0};
+        asking.len = unhex(row->field[0], asking.request);
+        kmip_transport transport = KMIP_TRANSPORT_INIT;
+        transport.user = &asking;
+        transport.exchange = agrees;
+        transport.receive = asks;
+        transport.reply = is_answered;
+        transport.max_message_items = most;
+        kmip_client *client = NULL;
+        OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+        const kmip_handler handler = KMIP_HANDLER_INIT;
+        OK(kmip_client_serve(client, &handler, NULL, &error));
+        CHECK(asking.refused == (most == 2));
+        kmip_client_free(client);
+    }
+}
+
+static void common_message_of_too_many_items(void)
+{
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.host = "localhost";
+    options.port = (uint16_t)atoi(getenv("KMIP_TEST_PORT"));
+    options.ca_file = getenv("KMIP_TEST_CA");
+    options.certificate_file = getenv("KMIP_TEST_CERT");
+    options.key_file = getenv("KMIP_TEST_KEY");
+    options.max_message_items = 2;
+    kmip_client *client = NULL;
+    kmip_error *refused = NULL;
+    CHECK(kmip_connect(&options, &client, &refused) == KMIP_STATUS_INVALID_RESPONSE);
+    CHECK(kmip_error_get_values(refused)->ttlv_problem == KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS);
+    kmip_error_free(refused);
+    options.max_message_items = 0;
+    OK(kmip_connect(&options, &client, &error));
+    kmip_client_free(client);
+    rows("message_of_too_many_items", of_too_many_items);
 }
 
 static void common_item_text_that_is_no_text(void)
@@ -1179,6 +1309,8 @@ int main(void)
     common_helpers_take_a_reference();
     common_item_written_and_read();
     common_item_read_within_limits();
+    common_item_shown_to_a_person();
+    common_message_of_too_many_items();
     common_item_text_that_is_no_text();
     common_structure_missing_or_unexpected();
     common_vendor_attribute_by_its_name();

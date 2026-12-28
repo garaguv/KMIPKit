@@ -784,6 +784,7 @@ constexpr CNameMapping kCNames[] = {
     {"KMIP_TAG_REPLACEMENT_OBJECT_LINK", "Tag::ReplacementObjectLink"},
     {"KMIP_TAG_SHORT_UNIQUE_IDENTIFIER", "Tag::ShortUniqueIdentifier"},
     {"KMIP_TTLV_PROBLEM_INVALID_LENGTH", "TtlvProblem::InvalidLength"},
+    {"KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS", "TtlvProblem::TooManyItems"},
     {"KMIP_TTLV_PROBLEM_TRAILING_BYTES", "TtlvProblem::TrailingBytes"},
     {"KMIP_VALIDATION_TYPE_UNSPECIFIED", "spec::ValidationType::Unspecified"},
     {"kmip_async_pool_copy_tls_details", "AsyncPool::tls_details"},

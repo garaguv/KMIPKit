@@ -117,6 +117,7 @@ Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and
 | `Version` / `WithVersion(KmipVersion?)` | `null`: one of `Versions` is agreed on | The KMIP version to speak, without *Discover Versions*; `Versions` does nothing then. From 1.5.0 on. |
 | `MaxMessageSize` / `WithMaxMessageSize(nuint)` | 16 MiB (`0` = default) | Maximum accepted response size in bytes. |
 | `MaxDepth` / `WithMaxDepth(nuint)` | 64 (`0` = default) | Maximum nesting depth (capped at 128 to prevent stack overflow). |
+| `MaxMessageItems` / `WithMaxMessageItems(nuint)` | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more (`0` = default) | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `MinimumTlsVersion` / `WithMinimumTlsVersion(TlsVersion?)` | `TlsVersion.Tls1_2` | Oldest TLS version accepted (`Tls1_2` or `Tls1_3`). |
 | `MaximumTlsVersion` / `WithMaximumTlsVersion(TlsVersion?)` | newest OpenSSL supports | Newest TLS version offered. |
 | `CipherList` / `WithCipherList(string?)` | OpenSSL default | OpenSSL TLS 1.2 cipher list. |

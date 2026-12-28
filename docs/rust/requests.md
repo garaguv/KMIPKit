@@ -124,8 +124,8 @@ or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size
 nesting. For data the program does not trust,
 `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and
 `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the
-program's own ([settings](settings.md#limits)): what is beyond either
-bound is an error, as anything else that cannot be read.
+program's own ([settings](settings.md#limits)): what is beyond one of
+them is an error, as anything else that cannot be read.
 
 The `Debug` form of an item shows everything, bytes included: print items
 with `codec::describe` instead ([safety](safety.md#secrets)). An item is an

@@ -655,7 +655,10 @@ pub unsafe extern "C" fn kmip_item_get_bytes(item: *const kmip_item) -> kmip_byt
 /// The item as text for a person: names instead of numbers, one item per
 /// line (a line break in a text is written `\n`, a backslash `\\`), the
 /// bytes of a Byte String or a Big Integer hidden, and so is a password or
-/// what else a credential holds. For the caller to free with
+/// what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+/// does not say what it is: the value of a vendor's attribute, and what is under
+/// a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+/// many items are not shown whole. For the caller to free with
 /// `kmip_string_free`. Null if `item` is null, or nested deeper than 128
 /// levels.
 #[unsafe(no_mangle)]
@@ -955,7 +958,8 @@ pub unsafe extern "C" fn kmip_item_decode_naming(
 /// which `kmip_item_decode` reads whatever its size) or if structures are
 /// nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
 /// more is taken as 128). For bytes that come from somewhere the program
-/// does not trust. `names` may be null.
+/// does not trust. `names` may be null. The items have their default limit:
+/// `kmip_item_decode_within`.
 ///
 /// # Safety
 /// As `kmip_item_decode_naming`.
@@ -971,6 +975,42 @@ pub unsafe extern "C" fn kmip_item_decode_with(
     out: *mut *mut kmip_item,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
+    // SAFETY: the caller's promises.
+    unsafe {
+        kmip_item_decode_within(
+            encoding_number,
+            data,
+            len,
+            names,
+            max_message_size,
+            max_depth,
+            0,
+            out,
+            error,
+        )
+    }
+}
+
+/// `kmip_item_decode_with`, refusing also what has more items than
+/// `max_message_items`, counting each structure and each field (0: the
+/// default, 262,144, or one for each 64 bytes of `max_message_size` if that is
+/// more). From 1.6.0 on.
+///
+/// # Safety
+/// As `kmip_item_decode_naming`.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)] // the bytes, how they are read and where the item goes
+pub unsafe extern "C" fn kmip_item_decode_within(
+    encoding_number: u32,
+    data: *const u8,
+    len: usize,
+    names: *const kmip_naming,
+    max_message_size: usize,
+    max_depth: usize,
+    max_message_items: usize,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promises.
         let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent(), naming(names)?) };
@@ -983,6 +1023,7 @@ pub unsafe extern "C" fn kmip_item_decode_with(
         if max_depth != 0 {
             limits.max_depth = max_depth;
         }
+        limits.max_message_items = max_message_items;
         let item = match encoding(encoding_number)? {
             Encoding::Ttlv => ttlv::decode_with(bytes, &limits).map_err(codec_failure)?,
             Encoding::Json => {

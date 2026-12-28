@@ -84,6 +84,11 @@ public final class Abi {
     public static final int TTLV_PROBLEM_NOT_A_STRUCTURE = 11;
 
     /**
+     * The message has more items than {@code max_message_items}. From 1.6.0 on.
+     */
+    public static final int TTLV_PROBLEM_TOO_MANY_ITEMS = 12;
+
+    /**
      * No logs: the default.
      */
     public static final int LOG_OFF = 0;

@@ -217,6 +217,12 @@ pub fn respond(handler: &mut dyn Handler, request: &[u8], now: i64) -> Reply {
 /// connection it arrived on, which [`serve`] gives
 /// ([`Responder::limits`]). A request larger or nested deeper than they
 /// allow is answered with an *Invalid Message* failure.
+///
+/// The response has at most as many bytes as the *Maximum Response Size* of the
+/// request says and as `limits` let a message have (64 KiB if they are less:
+/// they are for what arrives). The first request whose answer does not fit is
+/// refused with *Response Too Large*, and those after it are neither performed
+/// nor answered.
 pub fn respond_with(handler: &mut dyn Handler, request: &[u8], now: i64, limits: &Limits) -> Reply {
     let request = ttlv::decode_with(request, limits)
         .map_err(|error| (Version::LATEST, error.to_string()))
@@ -227,6 +233,12 @@ pub fn respond_with(handler: &mut dyn Handler, request: &[u8], now: i64, limits:
             })
         });
     let mut role = EndpointRole::Server;
+    let asked = request.as_ref().ok();
+    let asked = asked.and_then(|request| request.header.maximum_response_size);
+    let asked = asked.and_then(|size| usize::try_from(size).ok());
+    let most = asked
+        .unwrap_or(usize::MAX)
+        .min(limits.size().max(SMALLEST_ROOM));
     let response = match request {
         Ok(request) => {
             let version = request.header.version;
@@ -254,6 +266,11 @@ pub fn respond_with(handler: &mut dyn Handler, request: &[u8], now: i64, limits:
             // after it are neither performed nor answered.
             let go_on = on_error == Some(BatchErrorContinuationOption::Continue);
             let mut stopped = false;
+            let around = match request.batch_items.len() {
+                1 => AROUND,
+                _ => AROUND + REFUSAL,
+            };
+            let mut room = most.saturating_sub(around);
             let items = request.batch_items.iter();
             ResponseMessage {
                 header: ResponseHeader::new(version, now),
@@ -264,20 +281,55 @@ pub fn respond_with(handler: &mut dyn Handler, request: &[u8], now: i64, limits:
                             if stopped {
                                 return None;
                             }
-                            let answered = answer(handler, item, version, &mut role);
-                            stopped = !answered.is_success() && !go_on;
-                            Some(ResponseBatchItem {
+                            let before = role;
+                            // What a Put and a Notify are answered with: if it does
+                            // not fit, they are not performed.
+                            let plain = ResponseBatchItem {
+                                unique_batch_item_id: item.unique_batch_item_id.clone(),
                                 message_extensions: extensions,
-                                ..answered
+                                ..ResponseBatchItem::success(item.operation, Vec::new())
+                            };
+                            let fits = size(&plain, version) <= room;
+                            let answered = fits.then(|| ResponseBatchItem {
+                                message_extensions: plain.message_extensions,
+                                ..answer(handler, item, version, &mut role)
+                            });
+                            let left = (answered.as_ref())
+                                .and_then(|answered| room.checked_sub(size(answered, version)));
+                            Some(match (answered, left) {
+                                (Some(answered), Some(left)) => {
+                                    room = left;
+                                    stopped = !answered.is_success() && !go_on;
+                                    answered
+                                }
+                                _ => {
+                                    (role, stopped) = (before, true);
+                                    ResponseBatchItem {
+                                        unique_batch_item_id: item.unique_batch_item_id.clone(),
+                                        ..failure(Some(item.operation), too_large())
+                                    }
+                                }
                             })
                         })
                         .collect(),
-                    Err(refusal) => items
-                        .map(|item| ResponseBatchItem {
-                            unique_batch_item_id: item.unique_batch_item_id.clone(),
-                            ..failure(Some(item.operation), refusal.clone())
-                        })
-                        .collect(),
+                    Err(refusal) => {
+                        let mut refused = Vec::new();
+                        for item in items {
+                            let answered = ResponseBatchItem {
+                                unique_batch_item_id: item.unique_batch_item_id.clone(),
+                                ..failure(Some(item.operation), refusal.clone())
+                            };
+                            let size = size(&answered, version);
+                            refused.push(answered);
+                            if size > room {
+                                // Said once, of the whole message.
+                                refused = vec![failure(None, refusal)];
+                                break;
+                            }
+                            room -= size;
+                        }
+                        refused
+                    }
                 },
             }
         }
@@ -290,12 +342,17 @@ pub fn respond_with(handler: &mut dyn Handler, request: &[u8], now: i64, limits:
         }
     };
     let version = response.header.version;
-    let message = encode(&response).unwrap_or_else(|why| {
+    let written = encode(&response)
+        .map_err(|why| Refusal::new(ResultReason::GeneralFailure, why))
+        .and_then(|message| match message.len() > most {
+            true => Err(too_large()),
+            false => Ok(message),
+        });
+    let message = written.unwrap_or_else(|refusal| {
         // A request the version of its message does not have is echoed in
         // its answer, which then cannot be written. The server still gets an
         // answer, which gives it no role.
         role = EndpointRole::Server;
-        let refusal = Refusal::new(ResultReason::GeneralFailure, why);
         let response = ResponseMessage {
             header: ResponseHeader::new(version, now),
             batch_items: vec![failure(None, refusal)],
@@ -303,6 +360,32 @@ pub fn respond_with(handler: &mut dyn Handler, request: &[u8], now: i64, limits:
         encode(&response).expect("a failure without an operation can always be written")
     });
     Reply { message, role }
+}
+
+/// The bytes a response may have however small the messages that are read:
+/// the answer to a *Query* is longer than its request.
+const SMALLEST_ROOM: usize = 64 * 1024;
+
+/// The bytes of a response around its batch items: its header, with the
+/// version, the time and the number of items.
+const AROUND: usize = 88;
+
+/// The room kept for refusing what does not fit in the rest.
+const REFUSAL: usize = 256;
+
+/// The bytes of a batch item in the response. One that cannot be written
+/// takes none: writing the response says why.
+fn size(item: &ResponseBatchItem, version: Version) -> usize {
+    let tree = item.encode(version).ok();
+    let length = tree.and_then(|tree| ttlv::encoded_length(&tree, 1, usize::MAX).ok());
+    length.unwrap_or(0)
+}
+
+fn too_large() -> Refusal {
+    Refusal::new(
+        ResultReason::ResponseTooLarge,
+        "the response would be larger than the server or this client takes: ask for less in one message",
+    )
 }
 
 /// Encodes a response message, in TTLV.

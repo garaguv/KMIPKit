@@ -99,6 +99,10 @@ export interface Transport {
   /** The deepest nesting of what `receive` gives. Not given, or 0: 64 levels. As
    * `maxMessageSize`. */
   readonly maxDepth?: number;
+  /** The most items of what `receive` gives, counting each structure and each field. Not given, or
+   * 0: 262,144, or one for each 64 bytes of `maxMessageSize` if that is more. As `maxMessageSize`.
+   * From 1.6.0 on. */
+  readonly maxMessageItems?: number;
   /** Waits for the next request message of the server, for `Client.serve`; null if it closed the
    * connection. `serve` needs this and `reply`, and is a `ConfigurationError` without them; what
    * either throws ends it with a `ConnectionFailure` that says its text. From 1.4.0 on. */
@@ -346,6 +350,7 @@ export class Client extends Operations<'client'> {
         for (const [name, field] of [
           ['maxMessageSize', 'max_message_size'],
           ['maxDepth', 'max_depth'],
+          ['maxMessageItems', 'max_message_items'],
         ] as const) {
           c.set(field, number(transport[name] ?? 0, 'size_t', `Transport.${name}`));
         }

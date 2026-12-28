@@ -80,7 +80,7 @@ with the address and undefined-behaviour sanitizers only as far as
 ## Untrusted input
 
 - **A server's answer** is read by the library within its limits
-  (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed
+  (`maxMessageSize`, `maxDepth`, `maxMessageItems`), which is Rust, and fuzzed
   ([security](../evaluating/security.md)). So are `Item.decode` and a profile
   or a policy from a file.
 - **Sealed data** names the key it was sealed with, and that name is not

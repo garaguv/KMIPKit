@@ -35,6 +35,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
@@ -145,13 +146,80 @@ class CommonCasesTest {
     void commonItemReadWithinLimits() {
         for (String[] row : rows("item_read_within_limits")) {
             org.junit.jupiter.api.function.Executable read = () -> Item.decode(Encoding.TTLV, unhex(row[0]),
-                new Naming(), Long.parseLong(row[1]), Long.parseLong(row[2]));
-            if (row[3].equals("read")) {
+                new Naming(), Long.parseLong(row[1]), Long.parseLong(row[2]), Long.parseLong(row[3]));
+            if (row[4].equals("read")) {
                 org.junit.jupiter.api.Assertions.assertDoesNotThrow(read);
             } else {
                 String said = assertThrows(KmipException.class, read).getMessage();
-                assertTrue(said.contains(row[3].replace('_', ' ')), said);
+                assertTrue(said.contains(row[4].replace('_', ' ')), said);
             }
+        }
+    }
+
+    @Test
+    void commonItemShownToAPerson() {
+        List<Item> items = new ArrayList<>(Collections.nCopies(50_000, Item.bytes(Tag.DATA, new byte[0])));
+        items.add(Item.decode(Encoding.TTLV, unhex(rows("item_shown_to_a_person").get(0)[0])));
+        Item many = Item.structure(Tag.ATTRIBUTES, items);
+        List<Item> all = new ArrayList<>(List.of(many));
+        rows("item_shown_to_a_person").forEach(row -> all.add(Item.decode(Encoding.TTLV, unhex(row[0]))));
+        for (Item item : all) {
+            assertTrue(item.describe().contains("hidden"));
+            assertFalse(item.describe().contains("s3cr3t"));
+            assertFalse(item.toString().contains("s3cr3t"));
+        }
+        List<String> lines = many.describe().lines().toList();
+        String last = "... (cut at 1 MiB, " + (50_002 - (lines.size() - 1)) + " items not shown whole)";
+        assertEquals(last, lines.get(lines.size() - 1));
+        assertTrue(many.toString().endsWith(", " + last + "}"));
+    }
+
+    /** A server that asks once, and what it is answered. */
+    private static final class Asking implements Transport, Responder {
+        private final long most;
+        private byte[] request = unhex(rows("message_of_too_many_items").get(0)[0]);
+        private byte[] answer;
+
+        Asking(long most) {
+            this.most = most;
+        }
+
+        @Override
+        public byte[] exchange(byte[] sent) {
+            return Kmip.respond(new Handler(), sent).reply();
+        }
+
+        @Override
+        public byte[] receive() {
+            byte[] next = request;
+            request = null;
+            return next;
+        }
+
+        @Override
+        public void reply(byte[] response) {
+            answer = response.clone();
+        }
+
+        @Override
+        public long maxMessageItems() {
+            return most;
+        }
+    }
+
+    @Test
+    void commonMessageOfTooManyItems() {
+        TestServer server = TestServer.get();
+        KmipException refused = fails(ErrorKind.INVALID_RESPONSE,
+            () -> Client.connect(server.options().maxMessageItems(2)));
+        assertEquals(TtlvProblem.TOO_MANY_ITEMS, refused.values().orElseThrow().ttlvProblem());
+        assertThrows(IllegalArgumentException.class, () -> new ClientOptions().maxMessageItems(-1));
+        for (long most : new long[] {0, 2}) {
+            Asking asking = new Asking(most);
+            try (Client client = Client.over(asking, KmipVersion.V2_1)) {
+                assertEquals(ServeEnd.CLOSED, client.serve(new Handler()));
+            }
+            assertEquals(most == 2, new String(asking.answer, StandardCharsets.ISO_8859_1).contains("item limit"));
         }
     }
 

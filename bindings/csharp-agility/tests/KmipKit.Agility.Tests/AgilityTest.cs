@@ -1030,7 +1030,8 @@ public sealed class AgilityTest
         using Client client = Client.Connect(TestServer.Get().Options().WithRequestHook(message =>
         {
             Verdict verdict = guard.Decide(message);
-            written = verdict.Message?.ToString() ?? "";
+            // Its ToString() hides the value of a vendor's attribute.
+            written = System.Text.Encoding.UTF8.GetString(verdict.Message?.Encode(Encoding.Json) ?? []);
             return verdict;
         }));
         guard.OnFinding(findings.Enqueue);

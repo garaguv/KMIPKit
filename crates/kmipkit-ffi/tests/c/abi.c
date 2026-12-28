@@ -485,7 +485,7 @@ static void on_event(void *user, const kmip_event *event)
         trace->requests++;
         if (event->message != NULL) {
             trace->asynchronous += strstr(event->message, "AsynchronousIndicator") != NULL;
-            trace->vendor_fields += strstr(event->message, "a vendor's field") != NULL;
+            trace->vendor_fields += strstr(event->message, "0x540002: (hidden)") != NULL;
         }
     } else if (event->kind == KMIP_EVENT_RESPONSE) {
         trace->responses++;

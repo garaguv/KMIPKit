@@ -150,6 +150,8 @@ enum class TtlvProblem : std::uint32_t {
     StructureOverrun = 10u,
     /// The message does not start with a structure.
     NotAStructure = 11u,
+    /// The message has more items than `max_message_items`. From 1.6.0 on.
+    TooManyItems = 12u,
 };
 
 /// Whether response Unique Identifiers are checked against request Unique Identifiers.

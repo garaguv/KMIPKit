@@ -530,6 +530,11 @@ pub struct kmip_options {
     /// the client, or of the pool, for as long as it lives: with new ones the program
     /// makes another. From 1.5.0 on.
     pub crl_pem: kmip_bytes,
+    /// The most items a message may have, counting each structure and each
+    /// field: an item takes 8 bytes of a message and up to some 180 of memory
+    /// once it is read. 0: the default, 262,144, or one for each 64 bytes of
+    /// `max_message_size` if that is more. From 1.6.0 on.
+    pub max_message_items: usize,
 }
 
 /// KMIP 2.0.
@@ -2103,8 +2108,10 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         builder = builder.exchange_timeout(timeout);
     }
-    if options.max_message_size != 0 || options.max_depth != 0 {
-        builder = builder.limits(limits(options.max_message_size, options.max_depth));
+    if options.max_message_size != 0 || options.max_depth != 0 || options.max_message_items != 0 {
+        let mut limits = limits(options.max_message_size, options.max_depth);
+        limits.max_message_items = options.max_message_items;
+        builder = builder.limits(limits);
     }
     if options.pool_wait_ms == KMIP_NO_WAIT {
         builder = builder.pool_wait(Some(Duration::ZERO));
@@ -2759,6 +2766,11 @@ pub struct kmip_transport {
     /// The deepest nesting of such a message. 0: the default, 64 levels. At
     /// most 128: more is taken as 128.
     pub max_depth: usize,
+    /// The most items of such a message, counting each structure and each
+    /// field. 0: the default, 262,144, or one for each 64 bytes of
+    /// `max_message_size` if that is more. From 1.6.0 on: an earlier library
+    /// does not look at it.
+    pub max_message_items: usize,
 }
 
 /// How the messages of a transport of the caller are written, and what it
@@ -3048,10 +3060,12 @@ pub unsafe extern "C" fn kmip_client_over(
                 transport.tls_group,
             )
         }?;
+        let mut limits = limits(transport.max_message_size, transport.max_depth);
+        limits.max_message_items = transport.max_message_items;
         let transport = Foreign {
             transport,
             carried,
-            limits: limits(transport.max_message_size, transport.max_depth),
+            limits,
             serving: Naming::default(),
         };
         let connected = match version_number {

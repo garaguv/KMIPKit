@@ -123,7 +123,10 @@ public:
     /// The version a *Protocol Version* item says; of any other item, none.
     [[nodiscard]] std::optional<ProtocolVersion> as_protocol_version() const;
 
-    /// Human-readable description of the item tree (safe for logs; masks key material).
+    /// Human-readable description of the item tree (safe for logs; masks key material and, from
+    /// 1.6.0 on, the texts and numbers that KMIP does not say what they are: the value of a
+    /// vendor's attribute, and what is under a tag that is not KMIP's). It is cut at 1 MiB, and
+    /// its last line then says how many items are not shown whole.
     [[nodiscard]] std::string describe() const;
 
     /// `describe()` with the items and values of the products in `naming.vendors` by their
@@ -157,6 +160,17 @@ public:
         std::span<const std::uint8_t> bytes,
         std::size_t max_message_size,
         std::size_t max_depth,
+        const Naming* naming = nullptr);
+
+    /// `decode_with`, with the most items too, counting each structure and each field. 0 is its
+    /// default: 262,144, or one for each 64 bytes of `max_message_size` if that is more. From
+    /// 1.6.0 on.
+    [[nodiscard]] static Item decode_within(
+        Encoding encoding,
+        std::span<const std::uint8_t> bytes,
+        std::size_t max_message_size,
+        std::size_t max_depth,
+        std::size_t max_message_items,
         const Naming* naming = nullptr);
 
     /// Overwrites sensitive byte/text contents recursively with zeros.

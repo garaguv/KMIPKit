@@ -156,7 +156,8 @@ what the examples above write.
 - **What a trace never shows**: every Byte String and Big Integer (keys,
   plaintext, ciphertext, IVs, signatures) is shown by its size only, and a
   secret of a credential that is a text or a number (a password) as
-  `(hidden)`. Tags, enumeration values, numbers, dates,
+  `(hidden)`. So is a vendor's text or number, which KMIP does not say what it
+  is, from 1.6.0 on. Tags, enumeration values, numbers, dates,
   names and identifiers are shown; if those are sensitive for the program,
   filter the events.
 - The function runs on the thread that made the call, or on the thread of

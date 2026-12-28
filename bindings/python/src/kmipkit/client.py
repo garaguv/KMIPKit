@@ -761,6 +761,10 @@ class Options:
         max_depth: The deepest nesting accepted. 0: the default (64). At
             most 128: more is taken as 128, so that no message can overflow
             the stack of the thread that reads it.
+        max_message_items: The most items a message may have, counting each
+            structure and each field. 0: the default, 262,144, or one for
+            each 64 bytes of `max_message_size` if that is more. From 1.6.0
+            on.
         pool_wait_ms: How long a pool makes a caller wait for a connection,
             in milliseconds. None or negative: for ever. 0: it does not wait.
         username: *Username* of a credential sent with every request.
@@ -886,6 +890,7 @@ class Options:
     crl_file: str | os.PathLike[str] | None = None
     crl_pem: bytes | None = None
     version: int | None = None
+    max_message_items: int = 0
 
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
@@ -1152,6 +1157,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         "encoding",
         "max_message_size",
         "max_depth",
+        "max_message_items",
         "extension_names",
         "enumeration_names",
         "unreadable_attributes",
@@ -1242,9 +1248,12 @@ class Transport(Protocol):
       `ConnectionFailure` that says its text. Without both, `serve` raises
       `ConfigurationError`. - `max_message_size` and `max_depth`, from 1.5.0 on:
       the largest message `receive` may give, in bytes, and its deepest nesting.
-      A larger one ends `serve`. Without them, or 0: 16 MiB and 64 levels.
+      A larger one ends `serve`. Without them, or 0: 16 MiB and 64 levels. -
+      `max_message_items`, from 1.6.0 on: its most items, counting each structure
+      and each field. Without it, or 0: 262,144, or one for each 64 bytes of
+      `max_message_size` if that is more.
 
-    `encoding` and the last two are read once, by `Client.over`."""
+    `encoding` and the last three are read once, by `Client.over`."""
 
     def exchange(self, request: bytes) -> bytes:
         """Sends one request message (TTLV, or `encoding`) and returns the
@@ -1364,7 +1373,7 @@ def _transport_functions(transport: Transport) -> Any:
     if callable(receiver) and callable(replier):
         c.receive = fields["receive"](receive)
         c.reply = fields["reply"](respond)
-        for name in ("max_message_size", "max_depth"):
+        for name in ("max_message_size", "max_depth", "max_message_items"):
             set_field(c, name, getattr(transport, name, 0), f"Transport.{name}")
     return c
 

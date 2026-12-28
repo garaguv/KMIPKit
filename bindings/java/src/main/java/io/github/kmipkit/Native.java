@@ -1027,7 +1027,10 @@ final class Native {
      * The item as text for a person: names instead of numbers, one item per
      * line (a line break in a text is written {@code \n}, a backslash {@code \\}), the
      * bytes of a Byte String or a Big Integer hidden, and so is a password or
-     * what else a credential holds. For the caller to free with
+     * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+     * does not say what it is: the value of a vendor's attribute, and what is under
+     * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+     * many items are not shown whole. For the caller to free with
      * {@code kmip_string_free}. Null if {@code item} is null, or nested deeper than 128
      * levels.
      */
@@ -1129,11 +1132,29 @@ final class Native {
      * which {@code kmip_item_decode} reads whatever its size) or if structures are
      * nested deeper than {@code max_depth} (0: the default, 64 levels; at most 128,
      * more is taken as 128). For bytes that come from somewhere the program
-     * does not trust. {@code names} may be null.
+     * does not trust. {@code names} may be null. The items have their default limit:
+     * {@code kmip_item_decode_within}.
      */
     static int kmip_item_decode_with(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, MemorySegment out, MemorySegment error) {
         try {
             return (int) KMIP_ITEM_DECODE_WITH.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_DECODE_WITHIN =
+        Library.function("kmip_item_decode_within", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_item_decode_with}, refusing also what has more items than
+     * {@code max_message_items}, counting each structure and each field (0: the
+     * default, 262,144, or one for each 64 bytes of {@code max_message_size} if that is
+     * more). From 1.6.0 on.
+     */
+    static int kmip_item_decode_within(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, long maxMessageItems, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_ITEM_DECODE_WITHIN.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, maxMessageItems, out, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -7020,6 +7041,7 @@ final class Native {
         "kmip_message_length",
         "kmip_item_decode_naming",
         "kmip_item_decode_with",
+        "kmip_item_decode_within",
         "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",

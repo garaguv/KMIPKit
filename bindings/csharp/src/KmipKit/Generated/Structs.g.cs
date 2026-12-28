@@ -311,6 +311,7 @@ internal unsafe struct KmipOptions
     public uint Version;
     public KmipTextList CaFiles;
     public KmipBytes CrlPem;
+    public nuint MaxMessageItems;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -374,6 +375,7 @@ internal unsafe struct KmipTransport
     public nint TlsDetails;
     public nuint MaxMessageSize;
     public nuint MaxDepth;
+    public nuint MaxMessageItems;
 }
 
 [StructLayout(LayoutKind.Sequential)]

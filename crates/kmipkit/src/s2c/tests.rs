@@ -495,6 +495,80 @@ fn requests_are_read_within_the_limits_of_the_connection() {
     assert!(invalid(&reply));
 }
 
+/// A response is as large as the request says and the limits allow, and what
+/// has no room in it is not performed.
+#[test]
+fn a_response_is_no_larger_than_the_server_or_the_limits_say() {
+    let too_large = |item: &ResponseBatchItem| {
+        item.result_reason == Some(ResultReason::ResponseTooLarge.into())
+    };
+    for version in Version::ALL {
+        let within = |room: Option<i32>, count: usize, go_on: bool| {
+            let mut items = vec![item(&put("k"), version); count];
+            if version < Version::V3_0 {
+                for (number, item) in (0u32..).zip(&mut items) {
+                    item.unique_batch_item_id = Some(number.to_be_bytes().to_vec());
+                }
+            }
+            let mut request = RequestMessage::new(version, items);
+            request.header.maximum_response_size = room;
+            let option = go_on.then(|| BatchErrorContinuationOption::Continue.into());
+            request.header.batch_error_continuation_option = option;
+            let request = ttlv::encode(&request.encode().unwrap()).unwrap();
+            let mut handler = Recorder::default();
+            let reply = respond(&mut handler, &request, NOW);
+            (reply, handler.puts.len())
+        };
+        let (reply, performed) = within(Some(4096), 10, false);
+        assert!(items(&reply).iter().all(ResponseBatchItem::is_success));
+        assert_eq!(performed, 10);
+        for go_on in [false, true] {
+            let (reply, performed) = within(Some(2048), 1000, go_on);
+            assert!(reply.message.len() <= 2048, "{}", reply.message.len());
+            let answers = items(&reply);
+            assert!(performed > 10, "{performed}");
+            assert_eq!(answers.len(), performed + 1);
+            assert!(
+                answers[..performed]
+                    .iter()
+                    .all(ResponseBatchItem::is_success)
+            );
+            assert!(too_large(&answers[performed]));
+        }
+        // As many bytes as the answer has are enough for it.
+        let (whole, _) = within(None, 1, false);
+        let exact = i32::try_from(whole.message.len()).unwrap();
+        let (reply, performed) = within(Some(exact + 16), 1, false);
+        assert!(items(&reply)[0].is_success() && performed == 1);
+        // One that has room for nothing is told so.
+        let (reply, performed) = within(Some(100), 1, false);
+        assert!(too_large(&items(&reply)[0]));
+        assert_eq!(performed, 0);
+    }
+
+    // Without a word of the server, the limits.
+    let version = Version::V3_0;
+    let vendor = "\u{10FFFF}".repeat(64);
+    let mut refused = vec![extended(
+        item(&QueryRequest::default(), version),
+        &vendor,
+        true,
+    )];
+    refused.resize(1000, item(&QueryRequest::default(), version));
+    let request = message(version, refused);
+    let mut small = Limits::default();
+    small.max_message_size = request.len();
+    let reply = respond_with(&mut Recorder::default(), &request, NOW, &small);
+    assert!(request.len() < 40_000 && reply.message.len() < 40_000);
+    let answers = items(&reply);
+    assert_eq!(answers.len(), 1);
+    let reason = answers[0].result_reason;
+    assert_eq!(reason, Some(ResultReason::UnknownMessageExtension.into()));
+    // With room, each is answered.
+    let reply = respond(&mut Recorder::default(), &request, NOW);
+    assert_eq!(items(&reply).len(), 1000);
+}
+
 /// `request` with one extension of the vendor `vendor`.
 fn extended(mut request: RequestBatchItem, vendor: &str, critical: bool) -> RequestBatchItem {
     request.message_extensions.push(MessageExtension {

@@ -803,6 +803,13 @@ public interface IResponder
     /// <see cref="Client.Over(ITransport, KmipVersion?)"/>. From 1.5.0 on.
     /// </summary>
     nuint MaxDepth => 0;
+
+    /// <summary>
+    /// The most items of such a message, counting each structure and each field. 0, the default: 262,144, or one for
+    /// each 64 bytes of <see cref="MaxMessageSize"/> if that is more. Asked once, by
+    /// <see cref="Client.Over(ITransport, KmipVersion?)"/>. From 1.6.0 on.
+    /// </summary>
+    nuint MaxMessageItems => 0;
 }
 
 /// <summary>

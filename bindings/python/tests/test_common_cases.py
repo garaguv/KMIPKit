@@ -134,18 +134,33 @@ def test_common_item_written_and_read() -> None:
 
 
 def test_common_item_read_within_limits() -> None:
-    for data, size, depth, said in rows("item_read_within_limits"):
+    def read(data: str, size: str, depth: str, items: str) -> Item:
+        return Item.decode(
+            unhex(data),
+            max_message_size=int(size),
+            max_depth=int(depth),
+            max_message_items=int(items),
+        )
 
-        def read(data: str = data, size: str = size, depth: str = depth) -> Item:
-            return Item.decode(
-                unhex(data), Encoding.TTLV, max_message_size=int(size), max_depth=int(depth)
-            )
-
+    for *given, said in rows("item_read_within_limits"):
         if said == "read":
-            read()
+            read(*given)
         else:
             with pytest.raises(KmipError, match=said.replace("_", " ")):
-                read()
+                read(*given)
+
+
+def test_common_item_shown_to_a_person() -> None:
+    lines = [unhex(data) for (data,) in rows("item_shown_to_a_person")]
+    # An Attributes with 50,000 Data and the item of the first line.
+    inside = bytes.fromhex("4200c20800000000") * 50_000 + lines[0]
+    many = Item.decode(bytes.fromhex("42012501") + len(inside).to_bytes(4, "big") + inside)
+    for item in [many, *map(Item.decode, lines)]:
+        assert "hidden" in item.describe()
+        for text in (item.describe(), repr(item), str(item)):
+            assert "s3cr3t" not in text
+    *before, last = many.describe().splitlines()
+    assert last == f"... (cut at 1 MiB, {50_002 - len(before)} items not shown whole)"
 
 
 def test_common_item_text_that_is_no_text() -> None:
