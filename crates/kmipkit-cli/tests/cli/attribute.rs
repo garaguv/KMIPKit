@@ -52,15 +52,47 @@ fn an_attribute_is_added_changed_and_deleted() {
         );
         assert_eq!(values(&lab, &id, "name"), [json!(one), json!(new[5..])]);
 
-        let gone = lab.ok(&["attribute", "delete", &id, &new, "--json"]);
+        let gone = lab.ok(&["attribute", "delete", &id, &new, "--yes", "--json"]);
         assert_eq!(gone, json!({"id": id, "name": "Name", "value": new[5..]}));
         assert_eq!(values(&lab, &id, "name"), [json!(one)]);
-        let gone = lab.ok(&["attribute", "delete", &id, "name", "--json"]);
+        let gone = lab.ok(&["attribute", "delete", &id, "name", "--yes", "--json"]);
         assert_eq!(gone, json!({"id": id, "name": "Name", "value": null}));
         assert_eq!(values(&lab, &id, "name"), Vec::<Value>::new());
         // What is not there is not deleted.
-        assert_eq!(lab.run(&["attribute", "delete", &id, "name"]).code, 1);
+        let again = lab.run(&["attribute", "delete", &id, "name", "--yes"]);
+        assert_eq!(again.code, 1);
     }
+}
+
+/// What it takes away cannot be read again: it asks, and can be tried.
+#[test]
+fn a_deletion_asks_first() {
+    let lab = Lab::new("attribute-asks");
+    let id = make(&lab);
+    for name in ["name=one", "name=two"] {
+        lab.ok(&["attribute", "add", &id, name, "--json"]);
+    }
+    let both = [json!("one"), json!("two")];
+    for (what, says) in [
+        ("name", "the attribute Name, with all its values"),
+        ("name=two", "the value two of the attribute Name"),
+    ] {
+        let delete = ["attribute", "delete", &id, what];
+        let asked = lab.run(&delete);
+        assert_eq!(asked.code, 2, "{}", asked.out);
+        let says = format!("This deletes {says}, of the object {id}");
+        assert!(asked.err.contains(&says), "{}", asked.err);
+        assert!(asked.err.contains("--yes is required"), "{}", asked.err);
+        assert_eq!(values(&lab, &id, "name"), both);
+
+        let dry = lab.run(&[&delete[..], &["--dry-run"]].concat());
+        assert_eq!((dry.code, &*dry.err), (0, ""));
+        assert!(dry.out.contains("Delete Attribute"), "{}", dry.out);
+        assert_eq!(values(&lab, &id, "name"), both);
+    }
+    let done = lab.run(&["attribute", "delete", &id, "name", "--yes"]);
+    assert_eq!(done.code, 0, "{}", done.err);
+    assert_eq!(values(&lab, &id, "name"), Vec::<Value>::new());
 }
 
 #[test]
@@ -73,7 +105,7 @@ fn one_of_a_vendor_and_one_of_a_file() {
         (0, format!("{id}  example:tier: gold\n"))
     );
     assert_eq!(values(&lab, &id, "example:tier"), [json!("gold")]);
-    let gone = lab.run(&["attribute", "delete", &id, "example:tier"]);
+    let gone = lab.run(&["attribute", "delete", &id, "example:tier", "--yes"]);
     assert_eq!(gone.out, format!("{id}  example:tier: deleted\n"));
 
     let limits = lab.path("limits.json");

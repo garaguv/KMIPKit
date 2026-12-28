@@ -91,12 +91,16 @@ $ kmipkit attribute modify 3f6c... name=payments-2028 --current name=payments-20
 ## `kmipkit attribute delete ID NAME`
 
 Removes an attribute, with all its values (*Delete Attribute*). With `NAME=VALUE` in the place of `NAME`, only
-that value.
+that value. It asks first (`--yes` does not), and `--dry-run` shows the request and does not send it.
+
+> [!WARNING]
+> What it takes away cannot be read again, and without a value it takes all those of the attribute. Look at them
+> before, with `attribute get`.
 
 ```text
-$ kmipkit attribute delete 3f6c... name=payments-2028
+$ kmipkit attribute delete 3f6c... name=payments-2028 --yes
 3f6c...  Name: payments-2028 deleted
-$ kmipkit attribute delete 3f6c... example:tier
+$ kmipkit attribute delete 3f6c... example:tier --yes
 3f6c...  example:tier: deleted
 ```
 

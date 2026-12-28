@@ -37,7 +37,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   KMIP, each with its line and an example of the right thing, without a server
   ([docs/cli/vendor.md](../../docs/cli/vendor.md#kmipkit-vendor-check-file)).
 - `kmipkit attribute list`, `get`, `add`, `set`, `modify`, `delete` and `adjust`: the attributes of an object, one
-  by one, of KMIP or of a vendor by its name, or from a file in JSON, XML or TTLV ([page](../../docs/cli/attribute.md)).
+  by one, of KMIP or of a vendor by its name, or from a file in JSON, XML or TTLV; `delete` asks first
+  ([page](../../docs/cli/attribute.md)).
 - `kmipkit key retire` revokes a key if it is *Active* and destroys it; `key obliterate` leaves no trace of an
   object (KMIP 3.0); `key archive` and `key recover`; `key check` asks whether a key may be used so, and ends
   with 3 if not; `key lease` and `key allocate` obtain a lease and units of its *Usage Limits* (the second asks first).

@@ -333,7 +333,7 @@ and a password comes from `KMIP_PASSWORD` or a password file.
 ## Safety
 
 - **It asks before what cannot be undone, or changes a whole server**: `key revoke`, `destroy`, `retire`,
-  `obliterate` and `allocate`; `policy rotate` and `migrate`; `object restore --replace`; `constraints set`
+  `obliterate` and `allocate`; `attribute delete`; `policy rotate` and `migrate`; `object restore --replace`; `constraints set`
   and `defaults set`; `user`, `group` and `credential create`; `policy server deprecate`; and what `send` cannot tell is
   harmless. They say exactly what they will touch (each key, with its
   names and state) and ask for `yes` on a terminal. Elsewhere they need

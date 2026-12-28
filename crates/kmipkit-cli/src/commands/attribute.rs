@@ -13,8 +13,8 @@ use kmipkit::{Client, Version};
 use kmipkit_agility::Guard;
 use serde_json::{Value, json};
 
-use super::DRY_RUN;
-use crate::args::{Args, Command, Flag, Run, command, flag};
+use super::{DRY_RUN, YES};
+use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::Settings;
 use crate::{Done, Failure, items};
 
@@ -79,9 +79,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "attribute delete",
         "ID|- NAME[=VALUE]",
-        &[DRY_RUN],
-        "Removes an attribute from an object, with all its values; or with NAME=VALUE only that one.",
-        "kmipkit attribute delete 1f0c2a example:tier",
+        &[YES, DRY_RUN],
+        "Removes an attribute from an object, with all its values; or with NAME=VALUE only that one. Asks first.",
+        "kmipkit attribute delete 1f0c2a example:tier --yes",
         Run::Client(delete),
     ),
     command(
@@ -230,6 +230,15 @@ fn delete(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         let name = items::name_of(request.attribute_reference.insert(all), &names);
         (name, Value::Null)
     };
+    let what = match &value {
+        Value::Null => format!("the attribute {name}, with all its values"),
+        value => format!(
+            "the value {} of the attribute {name}",
+            items::in_a_line(value)
+        ),
+    };
+    let what = format!("This deletes {what}, of the object {id}").replace('\n', "\\n");
+    confirm(args, &format!("{what}\nIt cannot be read again."))?;
     client.send(&request)?;
     let text = match &value {
         Value::Null => "deleted".into(),

@@ -434,7 +434,8 @@ fn command_line(s: &mut Session) {
             ensure(said.contains("a value"), || {
                 format!("the attribute that was added is not there: {said}")
             })?;
-            kmipkit(s, &folder, &["attribute", "delete", &id, name], |_| {})?;
+            let delete = ["attribute", "delete", &id, name, "--yes"];
+            kmipkit(s, &folder, &delete, |_| {})?;
             let said = kmipkit(s, &folder, &get, |_| {})?;
             ensure(!said.contains("a value"), || {
                 format!("the attribute that was deleted is there: {said}")
