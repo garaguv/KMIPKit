@@ -41,6 +41,29 @@ func clouds(s *session) {
 		{"Cloud: an AES key for AWS", kmipkit.CloudAWS},
 		{"Cloud: an AES key for Google", kmipkit.CloudGoogle},
 	} {
+		// [transfer-cloud/aes]
+		// The key goes wrapped as that cloud asks for: OpenSSL opens it with the key of the cloud,
+		// and has the same bytes. No cloud is called.
+		// It makes 2 checks: Cloud: an AES key for AWS | Cloud: an AES key for Google.
+		// It sends, in KMIP 2.1, for Cloud: an AES key for AWS:
+		//   <Operation type="Enumeration" value="Get"/>
+		//   <RequestPayload>
+		//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+		//     <KeyWrappingSpecification>
+		//       <WrappingMethod type="Enumeration" value="Encrypt"/>
+		//       <EncryptionKeyInformation>
+		//         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+		//         <CryptographicParameters>
+		//           <PaddingMethod type="Enumeration" value="OAEP"/>
+		//           <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+		//           <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+		//           <MaskGenerator type="Enumeration" value="MGF1"/>
+		//           <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+		//         </CryptographicParameters>
+		//       </EncryptionKeyInformation>
+		//       <EncodingOption type="Enumeration" value="NoEncoding"/>
+		//     </KeyWrappingSpecification>
+		//   </RequestPayload>
 		s.checkIf(areaCloud, one.row, "AES-256, RSA-OAEP with SHA-256",
 			"Register; Activate; Register the key of the cloud; Get (wrapped with it)",
 			[]string{"Get", "Register"}, func(s *session) bool {
@@ -73,6 +96,33 @@ func clouds(s *session) {
 			{"RSA-2048", kmipkit.CryptographicAlgorithmRSA, 2048},
 			{"EC P-256", kmipkit.CryptographicAlgorithmEC, 256},
 		} {
+			// [transfer-cloud/private]
+			// The private key goes wrapped by an AES key, and that one by the key of the cloud:
+			// OpenSSL opens both, and has the key. No cloud is called.
+			// It makes 6 checks: Cloud: a private key for AWS: RSA-2048, RSA AES key wrap with
+			// SHA-256 | Cloud: a private key for AWS: EC P-256, RSA AES key wrap with SHA-256 |
+			// Cloud: a private key for Azure: RSA-2048, RSA AES key wrap with SHA-1 | Cloud: a
+			// private key for Azure: EC P-256, RSA AES key wrap with SHA-1 | and more.
+			// It sends, in KMIP 2.1, for Cloud: a private key for AWS: RSA-2048, RSA AES key wrap
+			// with SHA-256 (in the others change HashingAlgorithm, MaskGeneratorHashingAlgorithm):
+			//   <Operation type="Enumeration" value="Get"/>
+			//   <RequestPayload>
+			//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+			//     <KeyWrappingSpecification>
+			//       <WrappingMethod type="Enumeration" value="Encrypt"/>
+			//       <EncryptionKeyInformation>
+			//         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+			//         <CryptographicParameters>
+			//           <PaddingMethod type="Enumeration" value="OAEP"/>
+			//           <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+			//           <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+			//           <MaskGenerator type="Enumeration" value="MGF1"/>
+			//           <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+			//         </CryptographicParameters>
+			//       </EncryptionKeyInformation>
+			//       <EncodingOption type="Enumeration" value="NoEncoding"/>
+			//     </KeyWrappingSpecification>
+			//   </RequestPayload>
 			s.checkIf(areaCloud, one.row, kind.name+", "+one.how,
 				"Create Key Pair; Activate; Register the key of the cloud; Create an AES key; Get "+
 					"(the pair's private key wrapped with the AES key, and that one with the cloud's)",
@@ -259,8 +309,28 @@ func (s *session) inTarget(report *kmipkit.TransferReport, id string) (string, b
 // ---- Within the server ------------------------------------------------------------------
 
 func transferWithin(s *session) {
+	// [transfer-servers/a-key-within-the-server]
+	// A key is copied in the same server, and the copy has the same bytes.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Get"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//   </RequestPayload>
 	s.checkIf(areaServers, "Transfer: a key, within the server", "AES-256, in clear, with Register",
 		"Create; Activate; Get; Register; Get of the copy", []string{"Get", "Register"}, keyWithin)
+	// [transfer-servers/a-rehearsal-writes-nothing]
+	// A rehearsal says that the key would be moved, and writes nothing in the server or on the
+	// disk.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Locate"/>
+	//   <RequestPayload>
+	//     <Attributes>
+	//       <Name>
+	//         <NameValue type="TextString" value="$NAME_0"/>
+	//         <NameType type="Enumeration" value="UninterpretedTextString"/>
+	//       </Name>
+	//     </Attributes>
+	//   </RequestPayload>
 	s.checkIf(areaServers, "Transfer: a rehearsal writes nothing", "AES-256, within the server",
 		"Create; Activate; Locate by its name; the rehearsal; Locate again",
 		[]string{"Get", "Locate", "Register"}, rehearsal)
@@ -427,14 +497,47 @@ func (s *session) inClear() kmipkit.TransferOptions {
 
 func transferToAnother(s *session) {
 	toAnother := []string{"--to-host", "Get", "Register"}
+	// [transfer-servers/a-key-a-pair-and-a-secret]
+	// In the other server the key decrypts what it encrypted here, the pair signs what is verified
+	// here, and the secret is the same.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Export"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//   </RequestPayload>
 	s.checkIf(areaServers, "Transfer: a key, a pair and a secret to another server",
 		"AES-256, a pair of P-256 and a password, in clear, and used in both",
 		"Create; Create Key Pair; Register; Get; in the other: Import or Register, Encrypt, Sign; "+
 			"here: Decrypt, Signature Verify",
 		[]string{"--to-host", "Create Key Pair", "Get", "Register"}, withSecond(severalMoved))
+	// [transfer-servers/a-second-run-makes-nothing-again]
+	// A second run, with the journal of the first, makes no object again.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Export"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//   </RequestPayload>
 	s.checkIf(areaServers, "Transfer: a second run makes nothing again", "AES-256, in clear, with the same journal",
 		"Create; Activate; Get; in the other: Import or Register; and all of it again", toAnother,
 		withSecond(movedTwice))
+	// [transfer-servers/a-key-that-goes-wrapped]
+	// The key leaves this server wrapped with a key that both have, and never in clear.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Export"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//     <KeyWrappingSpecification>
+	//       <WrappingMethod type="Enumeration" value="Encrypt"/>
+	//       <EncryptionKeyInformation>
+	//         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+	//         <CryptographicParameters>
+	//           <BlockCipherMode type="Enumeration" value="AESKeyWrapPadding"/>
+	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+	//         </CryptographicParameters>
+	//       </EncryptionKeyInformation>
+	//       <EncodingOption type="Enumeration" value="NoEncoding"/>
+	//     </KeyWrappingSpecification>
+	//   </RequestPayload>
 	s.checkIf(areaServers, "Transfer: a key that goes wrapped",
 		"AES-256, with an AES-256 key that both servers have",
 		"Register the wrapping key in both; Create; Activate; Get (wrapped); in the other: Import "+

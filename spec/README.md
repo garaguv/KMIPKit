@@ -9,6 +9,7 @@ every protocol number in KMIPKit, for every language. See
 | `<version>/tags.csv` | The *Tag Enumeration* table. |
 | `<version>/enumerations.csv` | Every other table of the *Enumerations* chapter. |
 | `<version>/masks.csv` | The tables of the *Bit Masks* chapter. |
+| `<version>/sections.csv` | The number and the title of every section: what the comments of the [verification programs](../verifications/README.md#the-comment-above-each-check) cite. |
 | `sources.csv` | The specification files the tables were extracted from, with their SHA-256. |
 | `pkcs11-functions.csv` | The *PKCS#11 Function* enumeration, which KMIP does not list: the value of each function is its place, from 1, in `CK_FUNCTION_LIST_3_0` of PKCS#11 3.0 (KMIP 2.1 §11.38, the same in 2.0 and 3.0). Written by hand, in the order of `pkcs11f.h` of PKCS#11 3.0 (OASIS, `pkcs11-base/v3.0/os/include/pkcs11-v3.0/pkcs11f.h`, SHA-256 `c52bdac9e30f982cb5ad57db946a8ff6076efea744a90d684835d7269babab9b`). |
 | `corrections.csv` | Deliberate deviations from the documents (typos), each with a reason. Written by hand. |

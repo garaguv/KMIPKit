@@ -20,7 +20,8 @@ use crate::options;
 #[allow(dead_code)] // The bench measures more.
 mod clock;
 
-const WARM_UP: Duration = Duration::from_secs(1);
+// `recorded.rs` runs this too, and measures nothing.
+const WARM_UP: Duration = Duration::from_secs(if cfg!(test) { 0 } else { 1 });
 
 /// What the calls of a check use.
 struct Key {
@@ -97,6 +98,13 @@ pub fn run(s: &mut Session) {
         (seconds + WARM_UP.as_secs()) * (OPERATIONS.len() + connections.len()) as u64,
     );
     for &(row, what, call) in OPERATIONS {
+        // [load/operation]
+        // How many of that operation the server does in a second, one after another over one
+        // connection, and how long they take. It fails if one of them does.
+        // It makes 6 checks: Query: Server Information | Get: an AES-256 key | Get Attributes: its
+        // State | Locate: by its name | and more.
+        // No message here: the message is sent thousands of times: a Create and an Activate of the
+        // key, and then that operation.
         measure(s, Area::LoadOperations, (row, what), 1, call);
     }
     for number in connections {
@@ -104,10 +112,17 @@ pub fn run(s: &mut Session) {
             1 => "1 connection".to_string(),
             _ => format!("{number} connections at once"),
         };
+        // [load/connections]
+        // How many Get the server answers in a second with more connections at once, and how long
+        // they take. It fails if one of them does.
+        // It makes 3 checks: 1 connection | 4 connections at once | 16 connections at once.
+        // No message here: the message is sent thousands of times: a Create and an Activate of the
+        // key, and then Get.
         measure(s, Area::LoadConnections, ("Get", &variant), number, get);
     }
 }
 
+#[track_caller]
 fn measure(s: &mut Session, area: Area, (row, variant): (&str, &str), workers: usize, call: Again) {
     let sent = format!("Create, Activate; {row}, again and again; Destroy");
     s.check_once(area, row, variant, &sent, &[], |s| {
