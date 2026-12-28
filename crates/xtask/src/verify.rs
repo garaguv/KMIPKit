@@ -53,7 +53,7 @@ server, and compares what they say.
 
 The tools of each language are taken from PATH; GO, MVN and JAVA_HOME say others.
 It ends with an error if a program cannot be built or ends with one, or if two
-of them do not say the same of a check.";
+of them do not say the same of a check that both ran.";
 
 /// The outcomes a check may have, as the programs print them.
 const OUTCOMES: [&str; 8] = [
@@ -70,10 +70,6 @@ const OUTCOMES: [&str; 8] = [
 /// The suites the eight programs have: what `--suite all` is when more than one
 /// runs, so that they try the same.
 const SHARED_SUITES: &str = "kmip,post-quantum,agility,data,signing,transfer,client";
-
-/// How a program says that what a row tries does not exist in its language:
-/// a note of docs/languages.md, and nothing to compare.
-const NOT_IN_LANGUAGE: &str = "has no such thing";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Language {
@@ -767,7 +763,7 @@ fn check(line: &str) -> Option<(String, String)> {
         // The first in the line, and of those the longest.
         .min_by_key(|(at, outcome)| (*at, std::cmp::Reverse(outcome.len())))?;
     let name = line[..at].to_string();
-    // Why, too: that two say another reason is a difference.
+    // Why, too: the table of the differences shows it.
     if *outcome == "not run" {
         return Some((name, line[at + 2..].to_string()));
     }
@@ -780,9 +776,8 @@ fn check(line: &str) -> Option<(String, String)> {
 
 // --- Comparing ---------------------------------------------------------------
 
-/// A check whose outcome is not the same in all: its name, and the outcome
-/// in each run, if it ran there.
-type Difference = (String, Vec<Option<String>>);
+/// A check: its name, and what each program says of it, if it has it.
+type Row = (String, Vec<Option<String>>);
 
 /// The programs that said nothing of any check: their silence is no proof.
 fn idle<'a>(runs: &[(&'a str, Said)]) -> Vec<&'a str> {
@@ -790,7 +785,25 @@ fn idle<'a>(runs: &[(&'a str, Said)]) -> Vec<&'a str> {
     silent.map(|(language, _)| *language).collect()
 }
 
-fn compare(runs: &[(&str, Said)]) -> Vec<Difference> {
+/// Whether a program ran a check. One that it does not have, or did not run for
+/// whatever reason, says nothing of the server: there is nothing to compare.
+fn ran(outcome: &Option<String>) -> bool {
+    outcome
+        .as_ref()
+        .is_some_and(|outcome| !outcome.starts_with("not run"))
+}
+
+/// The checks that two programs ran and do not say the same of.
+fn compare(runs: &[(&str, Said)]) -> Vec<Row> {
+    let differs = |(_, outcomes): &Row| {
+        let ran: Vec<_> = outcomes.iter().filter(|outcome| ran(outcome)).collect();
+        ran.windows(2).any(|pair| pair[0] != pair[1])
+    };
+    rows(runs).into_iter().filter(differs).collect()
+}
+
+/// Every check that any of the programs has.
+fn rows(runs: &[(&str, Said)]) -> Vec<Row> {
     // A name may come more than once (the same row and variant): the first
     // of one run is compared with the first of another.
     let numbered: Vec<BTreeMap<(String, usize), &String>> = runs
@@ -812,23 +825,15 @@ fn compare(runs: &[(&str, Said)]) -> Vec<Difference> {
     names.dedup();
     names
         .into_iter()
-        .filter_map(|name| {
-            let outcomes: Vec<Option<String>> = numbered
-                .iter()
-                .map(|run| run.get(name).map(|outcome| (*outcome).clone()))
-                .collect();
-            let there = |outcome: &&Option<String>| {
-                let lacks = |text: &String| text.ends_with(NOT_IN_LANGUAGE);
-                !outcome.as_ref().is_some_and(lacks)
-            };
-            let compared: Vec<_> = outcomes.iter().filter(there).collect();
-            (!compared.windows(2).all(|pair| pair[0] == pair[1]))
-                .then(|| (name.0.clone(), outcomes))
+        .map(|name| {
+            let outcomes = numbered.iter().map(|run| run.get(name));
+            let outcomes = outcomes.map(|outcome| outcome.map(|outcome| (*outcome).clone()));
+            (name.0.clone(), outcomes.collect())
         })
         .collect()
 }
 
-fn document(runs: &[(&str, Said)], differences: &[Difference]) -> String {
+fn document(runs: &[(&str, Said)], differences: &[Row]) -> String {
     let mut text = String::from("# The same verification in each language\n\n");
     for (language, said) in runs {
         text += &format!(
@@ -846,8 +851,28 @@ fn document(runs: &[(&str, Said)], differences: &[Difference]) -> String {
         text += "One language: nothing to compare it with.\n";
         return text;
     }
+    // Said, so that a check that a program stopped running is seen.
+    let mut partly = Vec::new();
+    for (name, outcomes) in rows(runs) {
+        let who = runs
+            .iter()
+            .zip(&outcomes)
+            .filter(|(_, outcome)| ran(outcome));
+        let who: Vec<&str> = who.map(|((language, _), _)| *language).collect();
+        if !who.is_empty() && who.len() < runs.len() {
+            partly.push(format!("- {name}: {}\n", who.join(", ")));
+        }
+    }
+    if !partly.is_empty() {
+        text += &format!(
+            "{} check(s) ran only in the languages named here. That is no difference: the others \
+             do not have them, or did not run them.\n\n{}\n",
+            partly.len(),
+            partly.concat()
+        );
+    }
     if differences.is_empty() {
-        text += "Every check has the same outcome in all of them.\n";
+        text += "Every check has the same outcome in all that ran it.\n";
         return text;
     }
     text += &format!(
@@ -919,30 +944,78 @@ mod tests {
             "[2.0 TTLV/TLS] Get / a: pass",
             "[2.0 TTLV/TLS] Get / b: server refuses Get: Item Not Found: two",
         ]);
-        let other = said(&["[2.0 TTLV/TLS] Get / a: wrong result: 3"]);
+        let other = said(&[
+            "[2.0 TTLV/TLS] Get / a: wrong result: 3",
+            "[2.0 TTLV/TLS] Get / b: not run: needs --x",
+        ]);
         assert_eq!(rust.counts.len(), 1);
         let runs = [("rust", rust), ("c", same)];
         assert!(compare(&runs).is_empty());
-        assert!(document(&runs, &[]).contains("Every check has the same outcome"));
+        assert!(
+            document(&runs, &[]).contains("Every check has the same outcome in all that ran it")
+        );
         let [(_, rust), _] = runs;
         let runs = [("rust", rust), ("go", other)];
         let found = compare(&runs);
-        assert_eq!(found.len(), 2);
+        assert_eq!(found.len(), 1);
         let text = document(&runs, &found);
         assert!(text.contains("| [2.0 TTLV/TLS] Get / a | pass | wrong result |"));
-        assert!(text.contains("did not run"));
+        assert!(text.contains("- [2.0 TTLV/TLS] Get / b: rust\n"));
     }
 
     #[test]
-    fn what_was_not_run_says_why_and_a_language_may_lack_it() {
+    fn what_was_not_run_is_no_outcome() {
         let needs = "[2.1 T] Transfer: x / a: not run: needs --to-host";
         assert_eq!(check(needs).unwrap().1, "not run: needs --to-host");
         let query = "[2.1 T] Transfer: x / a: not run: the server has no Get, as Query says";
         let runs = [("rust", said(&[needs])), ("c", said(&[query]))];
-        assert_eq!(compare(&runs).len(), 1);
-        let lacks = "[2.1 T] Transfer: x / a: not run: C has no such thing";
-        let runs = [("rust", said(&[needs])), ("c", said(&[lacks]))];
         assert!(compare(&runs).is_empty());
+        assert!(!document(&runs, &[]).contains("ran only in"));
+    }
+
+    /// The suite `vendor` against Cosmian KMS, with `--published 1.5.0`: Rust alone has
+    /// the cases, and the others have a row that says it.
+    #[test]
+    fn a_row_of_one_language_is_no_difference() {
+        let of_rust = [
+            ("2.0 JSON/HTTPS", "not in this version"),
+            ("2.0 TTLV/HTTPS", "not in this version"),
+            ("2.0 TTLV/TLS", "not in this version"),
+            (
+                "2.1 JSON/HTTPS",
+                "pass only the flexible way; the standard way: server refuses Encrypt: x: y",
+            ),
+            ("2.1 TTLV/HTTPS", "pass"),
+            ("2.1 TTLV/TLS", "pass"),
+        ];
+        let (mut rust, mut other) = (Said::default(), Said::default());
+        for (channel, outcome) in of_rust {
+            let cases = format!("[{channel}] Those of --vendor-cases / every case: not run");
+            rust.read(&format!("{cases}: needs --vendor-cases"));
+            rust.read(&format!(
+                "[{channel}] Those of the product / AES-GCM-SIV-1: {outcome}"
+            ));
+            other.read(&format!("{cases}: only the program in Rust"));
+            other.read(&format!(
+                "[{channel}] Those of the product / every case: not run: only the program in Rust"
+            ));
+        }
+        let runs = [("rust", rust), ("c", other), ("go", Said::default())];
+        assert_eq!(rows(&runs).len(), 18);
+        assert_eq!(compare(&runs), []);
+        let text = document(&runs, &[]);
+        assert!(text.contains("6 check(s) ran only in the languages named here"));
+        assert!(text.contains("- [2.1 TTLV/TLS] Those of the product / AES-GCM-SIV-1: rust\n"));
+
+        // Two that ran it and disagree are one, whatever is between them.
+        let [rust, c, (_, mut go)] = runs;
+        go.read("[2.1 TTLV/TLS] Those of the product / AES-GCM-SIV-1: wrong result: x");
+        let found = compare(&[rust, c, ("go", go)]);
+        let [(name, outcomes)] = &found[..] else {
+            panic!("{found:?}")
+        };
+        assert_eq!(name, "[2.1 TTLV/TLS] Those of the product / AES-GCM-SIV-1");
+        assert_eq!(outcomes[1], None);
     }
 
     #[test]
@@ -970,8 +1043,8 @@ mod tests {
     #[test]
     fn a_check_that_runs_twice_is_compared_twice() {
         let twice = said(&["[2.0 T] A / a: pass", "[2.0 T] A / a: wrong result: x"]);
-        let once = said(&["[2.0 T] A / a: pass"]);
-        assert_eq!(compare(&[("rust", twice), ("c", once)]).len(), 1);
+        let other = said(&["[2.0 T] A / a: pass", "[2.0 T] A / a: pass"]);
+        assert_eq!(compare(&[("rust", twice), ("c", other)]).len(), 1);
     }
 
     #[test]
