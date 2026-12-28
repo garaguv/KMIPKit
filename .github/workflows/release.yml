@@ -623,10 +623,24 @@ jobs:
         run: |
           python -c "import ctypes, sys; l = ctypes.CDLL(sys.argv[1]); print('ABI', l.kmip_abi_version()); sys.exit(l.kmip_abi_version() != int(sys.argv[2]))" \
             "$PWD/dist/kmipkit_c/bin/kmipkit_c.dll" "$(sed -n 's/^abi //p' crates/kmipkit-ffi/abi.txt)"
+      # OpenSSL's licence, which every package that carries it has (OpenSSL
+      # 3 and later are under Apache-2.0): from its sources, which cargo brings for
+      # Linux too, where the library above does not use them.
+      - name: The licence of OpenSSL
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "$HOME/.cargo/env" ]; then . "$HOME/.cargo/env"; fi
+          cargo fetch --locked
+          source="$(sed -n '/^name = "openssl-src"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
+          licence="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path "*/openssl-src-$source/openssl/LICENSE.txt" | head -n 1)"
+          [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
+          cp "$licence" "$RUNNER_TEMP/LICENSE-OpenSSL.txt"
       - name: The archive
         shell: bash
         run: |
           cp LICENSE crates/kmipkit-ffi/CHANGELOG.md dist/kmipkit_c/
+          if [ "$RUNNER_OS" != Linux ]; then cp "$RUNNER_TEMP/LICENSE-OpenSSL.txt" dist/kmipkit_c/; fi
           abi="$(sed -n 's/^abi //p' crates/kmipkit-ffi/abi.txt)"
           case "$PLATFORM" in
             linux-*) openssl="the system's OpenSSL 3 (libssl.so.3), which must be installed" ;;
@@ -745,6 +759,7 @@ jobs:
           abi="$(sed -n 's/^abi //p' crates/kmipkit-agility-ffi/abi.txt)"
           mv dist/kmipkit_agility_c "dist/$name"
           cp LICENSE crates/kmipkit-agility-ffi/CHANGELOG.md "dist/$name/"
+          if [ "$RUNNER_OS" != Linux ]; then cp "$RUNNER_TEMP/LICENSE-OpenSSL.txt" "dist/$name/"; fi
           {
             echo "kmipkit_agility_c $AGILITY_VERSION for $PLATFORM (ABI $abi)"
             echo
@@ -820,18 +835,10 @@ jobs:
               windows-*) cp "dist/$library-$version-$PLATFORM/bin/$library.dll" "wheel-lib/$module/" ;;
             esac
           done
-      # OpenSSL's licence, which every package that carries it has (OpenSSL
-      # 3 and later are under Apache-2.0): from its sources, which the build above used.
-      - name: The licence of OpenSSL
-        if: contains(fromJSON(needs.plan.outputs.build), 'python') || env.PACKAGES == 'true'
+      - name: The licence of OpenSSL in the wheels
+        if: contains(fromJSON(needs.plan.outputs.build), 'python')
         shell: bash
-        run: |
-          set -euo pipefail
-          source="$(sed -n '/^name = "openssl-src"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
-          licence="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path "*/openssl-src-$source/openssl/LICENSE.txt" | head -n 1)"
-          [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
-          for module in wheel-lib/*/; do cp "$licence" "$module/LICENSE-OpenSSL.txt"; done
-          cp "$licence" "$RUNNER_TEMP/LICENSE-OpenSSL.txt"
+        run: for module in wheel-lib/*/; do cp "$RUNNER_TEMP/LICENSE-OpenSSL.txt" "$module/"; done
       # The libraries the jars, the NuGet packages and the npm packages carry
       # (the jobs java, csharp and node lay them out): <library>-<flavour>, with OpenSSL built in
       # (bundled), and on Linux also linked to the system's (system), the
@@ -907,6 +914,7 @@ jobs:
           mkdir -p "dist/$name" out/probe
           cp "target/${RUST_TARGET:+$RUST_TARGET/}release/$program" "dist/$name/"
           cp LICENSE crates/kmipkit-probe/README.md crates/kmipkit-probe/CHANGELOG.md "dist/$name/"
+          if [ "$RUNNER_OS" != Linux ]; then cp "$RUNNER_TEMP/LICENSE-OpenSSL.txt" "dist/$name/"; fi
           if [ "$RUST_TARGET" = x86_64-apple-darwin ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
             echo "No Rosetta on this runner: the x86-64 program is built, not run."
           else
@@ -956,6 +964,7 @@ jobs:
           mkdir -p "dist/$name/policies" out/cli
           cp "target/${RUST_TARGET:+$RUST_TARGET/}release/$program" "dist/$name/"
           cp LICENSE crates/kmipkit-cli/README.md crates/kmipkit-cli/CHANGELOG.md "dist/$name/"
+          if [ "$RUNNER_OS" != Linux ]; then cp "$RUNNER_TEMP/LICENSE-OpenSSL.txt" "dist/$name/"; fi
           cp docs/agility/packs/*.yaml "dist/$name/policies/"
           if [ "$RUST_TARGET" = x86_64-apple-darwin ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
             echo "No Rosetta on this runner: the x86-64 program is built, not run."
@@ -973,6 +982,16 @@ jobs:
             tar -C dist -czf "out/cli/$name.tar.gz" "$name"
           fi
           ls -l out/cli
+      # What docs/evaluating/supply-chain.md says of them.
+      - name: "macOS, Windows: every archive has the licence of the OpenSSL inside"
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for archive in out/*/*; do
+            case "$archive" in *.zip) names="$(7z l -ba "$archive")" ;; *) names="$(tar -tzf "$archive")" ;; esac
+            grep -q 'LICENSE-OpenSSL\.txt' <<< "$names" || { echo "::error::$archive has no LICENSE-OpenSSL.txt"; exit 1; }
+          done
       - name: The platform of the wheels
         if: contains(fromJSON(needs.plan.outputs.build), 'python')
         shell: bash

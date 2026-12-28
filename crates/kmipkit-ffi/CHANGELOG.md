@@ -26,6 +26,11 @@ says so, and the heading of the release gives the new number.
 - A list of key exchange groups with one that the OpenSSL in use does not have is
   refused with the name of that group, and not with the whole list.
 
+### Fixed
+
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 0.1.0 on, did not.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

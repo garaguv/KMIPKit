@@ -76,13 +76,19 @@ XML
   *) echo "try.sh: java, csharp or node, not $language" >&2; exit 2 ;;
 esac
 
+# The OpenSSL inside: the one that Cargo.lock has.
+inside="$(sed -n '/^name = "openssl-src"$/{n;s/^version = ".*+\(.*\)"$/\1/p;}' "$here/../../Cargo.lock")"
+[ -n "$inside" ] || { echo "try.sh: no openssl-src in Cargo.lock" >&2; exit 1; }
+# Whether a program said that it has that OpenSSL, or one that another pattern gives.
+has() { grep -qE "^kmipkit_c [0-9.]+, OpenSSL (${inside//./\\.}${2:+|$2}) " <<< "$1" || { echo "try.sh: not the OpenSSL expected ($inside inside)" >&2; exit 1; }; }
+
 output="$(run)"
 printf '%s\n' "$output"
-grep -q '^kmipkit_c [0-9.]*, OpenSSL 3' <<< "$output"
+if [ "$(uname -s)" = Linux ]; then has "$output" '3\.[0-9.]+'; else has "$output"; fi
 grep -q 'read the policy smoke' <<< "$output"
 if [ "$(uname -s)" = Linux ]; then
   bundled="$(KMIPKIT_OPENSSL=bundled run)"
   printf 'KMIPKIT_OPENSSL=bundled:\n%s\n' "$bundled"
-  grep -q '^kmipkit_c [0-9.]*, OpenSSL 3' <<< "$bundled"
+  has "$bundled"
   grep -q 'read the policy smoke' <<< "$bundled"
 fi

@@ -18,6 +18,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - A list of key exchange groups with one that the OpenSSL in use does not have is
   refused with the name of that group, and not with the whole list.
 
+### Fixed
+
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 1.1.0 on, did not.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

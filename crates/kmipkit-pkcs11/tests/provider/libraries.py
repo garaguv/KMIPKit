@@ -5,6 +5,7 @@
 import ctypes
 import glob
 import os
+import subprocess
 import sys
 
 program, folder, *names = sys.argv[1:]
@@ -15,7 +16,9 @@ if sys.platform == "win32":
 elif sys.platform == "darwin":
     files = [f"{place}/../lib/lib{name}.dylib" for name in ("crypto", "ssl")]
 else:
-    files = ["libcrypto.so.3", "libssl.so.3"]
+    lines = subprocess.check_output(["ldd", program], text=True).splitlines()
+    used = {line.split()[0].split(".so")[0]: line.split()[2] for line in lines if " => /" in line}
+    files = [used["libcrypto"], used["libssl"]]
 crypto, ssl = [ctypes.CDLL(file) for file in files]
 
 
@@ -26,7 +29,13 @@ def of(library, name, result, *arguments):
 
 
 P, N, S, L = ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_long
-print(program, of(crypto, "OpenSSL_version", S, N)(0).decode(), flush=True)
+loaded = of(crypto, "OpenSSL_version", S, N)(0).decode()
+print(program, loaded, flush=True)
+# Without the configuration, which is for the handshakes.
+plain = {name: value for name, value in os.environ.items() if name != "OPENSSL_CONF"}
+said = subprocess.check_output([program, "version"], text=True, env=plain)
+if said.split()[1] != loaded.split()[1]:
+    sys.exit(f"the program is of another OpenSSL: {said}")
 
 
 def checked(given):

@@ -23,6 +23,7 @@
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::published::download;
 
@@ -67,51 +68,125 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
 /// `cargo xtask openssl`: whether the OpenSSL inside the packages has support and
 /// is the newest of its line, today and by OpenSSL's own page.
 pub fn openssl(root: &Path) -> Result<(), String> {
-    let text = fs::read_to_string(root.join("Cargo.lock")).map_err(|e| e.to_string())?;
+    let read = |file: &str| fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"));
+    let locked = lock(&read("Cargo.lock")?)?;
+    let apart = apart(&locked, &lock(&read(NESTED)?)?);
+    if !apart.is_empty() {
+        return Err(apart.join("\n"));
+    }
     let page = download(RELEASES).map_err(|e| format!("{RELEASES}: {e}"))?;
-    println!(
-        "{}",
-        supported(&lock(&text)?, &String::from_utf8_lossy(&page))?
-    );
+    let now = SystemTime::now().duration_since(UNIX_EPOCH);
+    let today = now.map_err(|e| e.to_string())?.as_secs() / (24 * 60 * 60);
+    let said = supported(&locked, &String::from_utf8_lossy(&page), today)?;
+    println!("{said}");
     Ok(())
 }
 
-/// What `openssl` says of the lock file `locked` and the text of `RELEASES`.
-fn supported(locked: &[Locked], page: &str) -> Result<String, String> {
+/// A row of the table of `RELEASES`: the newest of a line, and until when OpenSSL
+/// supports it, as the page writes it and in days since 1970.
+struct Release {
+    version: [u32; 3],
+    end: String,
+    last_day: u64,
+}
+
+fn version(text: &str) -> Option<[u32; 3]> {
+    let numbers: Option<Vec<u32>> = text.split('.').map(|part| part.parse().ok()).collect();
+    numbers?.try_into().ok()
+}
+
+/// The days from 1970 to a date as `14 May 2027`.
+fn days(date: &str) -> Option<u64> {
+    const MONTHS: [&str; 12] = [
+        "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb",
+    ];
+    let [day, month, year] = date.split(' ').collect::<Vec<_>>().try_into().ok()?;
+    let (day, year): (u64, u64) = (day.parse().ok()?, year.parse().ok()?);
+    let month = MONTHS.iter().position(|name| *name == month)? as u64;
+    // A year that begins in March has its leap day at the end.
+    let year = if month >= 10 {
+        year.checked_sub(1)?
+    } else {
+        year
+    };
+    let before = 365 * year + year / 4 - year / 100 + year / 400 + (153 * month + 2) / 5;
+    (1..=31).contains(&day).then_some(())?;
+    (before + day - 1).checked_sub(719_468)
+}
+
+/// The rows of the table of releases. A link to an archive anywhere else is none,
+/// and a row with one that is not as they are today is an error.
+fn releases(page: &str) -> Result<Vec<Release>, String> {
+    let changed = || format!("{RELEASES} is not as it was: read it, and correct this check");
+    let mut found = Vec::new();
+    for row in page.split("<tr").skip(1) {
+        let row = row.split("</tr>").next().unwrap_or_default();
+        let archives = row.split("/openssl-").skip(1);
+        let mut archives = archives.filter_map(|link| link.split_once(".tar.gz\""));
+        let Some((archive, _)) = archives.next() else {
+            continue;
+        };
+        let cells = row.split("<td").skip(1);
+        let cells = cells.filter_map(|cell| cell.split_once('>')?.1.split_once("</td>"));
+        let dates: Vec<_> = cells
+            .filter_map(|(cell, _)| Some((cell.trim(), days(cell.trim())?)))
+            .collect();
+        // When it came, and until when it has support.
+        let [_, (end, last_day)] = dates[..] else {
+            return Err(changed());
+        };
+        found.push(Release {
+            version: version(archive).ok_or_else(changed)?,
+            end: end.to_string(),
+            last_day,
+        });
+    }
+    if found.is_empty() {
+        return Err(changed());
+    }
+    Ok(found)
+}
+
+/// What `openssl` says of the lock file `locked` and the text of `RELEASES`, `today`
+/// days after 1970. The day OpenSSL gives as the end is the last with support.
+fn supported(locked: &[Locked], page: &str, today: u64) -> Result<String, String> {
     let ours = locked
         .iter()
         .find(|package| package.name == "openssl-src")
-        .and_then(|package| package.version.split_once('+'))
-        .map(|(_, openssl)| openssl)
+        .and_then(|package| version(package.version.split_once('+')?.1))
         .ok_or("Cargo.lock: no openssl-src with the version of its OpenSSL")?;
-    let is_version = |text: &&str| {
-        text.split('.').count() == 3 && text.split('.').all(|number| number.parse::<u32>().is_ok())
-    };
-    let mut newest: Vec<&str> = page
-        .split("/openssl-")
-        .filter_map(|rest| rest.split_once(".tar.gz\"").map(|(version, _)| version))
-        .filter(is_version)
-        .collect();
-    newest.dedup();
-    if newest.is_empty() {
-        return Err(format!(
-            "{RELEASES} names no release as it did: read it, and correct this check"
-        ));
-    }
-    let all = newest.join(", ");
-    if newest.contains(&ours) {
-        return Ok(format!(
-            "OpenSSL {ours}, inside the packages, is the newest of its line. With support: {all}"
-        ));
-    }
-    let line = |version: &str| version.rsplit_once('.').map(|(line, _)| line.to_string());
-    let why = match newest.iter().find(|version| line(version) == line(ours)) {
-        Some(version) => format!("OpenSSL {version} has come after it"),
+    let releases = releases(page)?;
+    let text = |[major, minor, patch]: [u32; 3]| format!("{major}.{minor}.{patch}");
+    let newest = releases
+        .iter()
+        .filter(|release| release.version[..2] == ours[..2])
+        .max_by_key(|release| release.version);
+    let why = match newest {
         None => "its line has no support".to_string(),
+        Some(newest) if newest.version != ours => {
+            format!("the newest of its line is {}", text(newest.version))
+        }
+        Some(newest) if today > newest.last_day => {
+            format!("the support of its line ended on {}", newest.end)
+        }
+        Some(newest) => {
+            return Ok(format!(
+                "OpenSSL {}, inside the packages, is the newest of its line, with support until {}",
+                text(ours),
+                newest.end
+            ));
+        }
     };
+    let with_support: Vec<String> = releases
+        .iter()
+        .filter(|release| today <= release.last_day)
+        .map(|release| format!("{} until {}", text(release.version), release.end))
+        .collect();
     Err(format!(
-        "OpenSSL {ours} is inside the packages, and {why}. With support, by {RELEASES}: {all}. What \
-         to do: docs/releases.md, \"OpenSSL in the prebuilt libraries\""
+        "OpenSSL {} is inside the packages, and {why}. With support, by {RELEASES}: {}. What to \
+         do: docs/releases.md, \"OpenSSL in the prebuilt libraries\"",
+        text(ours),
+        with_support.join(", ")
     ))
 }
 
@@ -361,34 +436,85 @@ mod tests {
         assert!(found[0].contains("openssl-src 400.0.2+4.0.3, and Cargo.lock has 400.0.3+4.0.4"));
     }
 
+    /// A row as OpenSSL writes them.
+    fn row(version: &str, end: &str) -> String {
+        let file = format!("openssl-{version}.tar.gz");
+        let link = format!("https://example.com/openssl-{version}/{file}");
+        format!(
+            "<tr>\n<td>a line</td>\n<td><a href=\"{link}\">{file}</a></td>\n<td>52.7MiB</td>\n\
+             <td>01 Dec 2026</td>\n<td>{end}</td>\n<td class=\"text-base\">\
+             (<a href=\"{link}.asc\">PGP</a>)</td>\n</tr>\n"
+        )
+    }
+
     #[test]
     fn an_openssl_without_support_or_behind_is_refused() {
-        let page = |versions: &[&str]| -> String {
-            let row = |version: &&str| {
-                format!(
-                    "<td><a href=\"https://example.com/openssl-{version}/openssl-{version}.tar.gz\">\
-                     openssl-{version}.tar.gz</a> (<a href=\"https://example.com/openssl-{version}/\
-                     openssl-{version}.tar.gz.asc\">PGP</a>)</td>\n"
-                )
-            };
-            versions.iter().map(row).collect()
-        };
         let locked = lock(LOCK).unwrap();
-        let said = supported(&locked, &page(&["4.1.1", "4.0.4", "3.5.10"])).unwrap();
+        let today = days("28 Dec 2026").unwrap();
+        let said = |page: &str, today| supported(&locked, page, today);
+        let other = row("4.1.1", "23 Nov 2027") + &row("3.5.10", "08 Apr 2030");
+        let ours = row("4.0.4", "14 May 2027");
+        let page = format!("<table><tr><th>Series</th></tr>{other}{ours}</table>");
+
+        let right = said(&page, today).unwrap();
+        assert!(right.ends_with("with support until 14 May 2027"), "{right}");
+        // Its last day, and the day after, when the page has its row still.
+        let last = days("14 May 2027").unwrap();
+        said(&page, last).unwrap();
+        let ended = said(&page, last + 1).unwrap_err();
         assert!(
-            said.ends_with("With support: 4.1.1, 4.0.4, 3.5.10"),
-            "{said}"
+            ended.contains("the support of its line ended on 14 May 2027"),
+            "{ended}"
         );
-        let behind = supported(&locked, &page(&["4.1.1", "4.0.10"])).unwrap_err();
-        assert!(
-            behind.contains("OpenSSL 4.0.10 has come after it"),
-            "{behind}"
-        );
-        let ended = supported(&locked, &page(&["4.1.1", "3.5.10"])).unwrap_err();
-        assert!(ended.contains("its line has no support"), "{ended}");
+        assert!(!ended.contains("4.0.4 until"), "{ended}");
+
+        let gone = said(&other, today).unwrap_err();
+        assert!(gone.contains("its line has no support"), "{gone}");
+        // One that is newer, alone, before or after a row of ours, and by number: 10 is after 4.
+        let newer = row("4.0.10", "14 May 2027");
+        for page in [
+            newer.clone(),
+            format!("{newer}{ours}"),
+            format!("{ours}{newer}"),
+        ] {
+            let behind = said(&page, today).unwrap_err();
+            assert!(
+                behind.contains("the newest of its line is 4.0.10"),
+                "{behind}"
+            );
+        }
+        // A link that is not in the table is no release with support.
+        let notice =
+            "<p><a href=\"https://example.com/openssl-4.0.4/openssl-4.0.4.tar.gz\">old</a></p>";
+        for page in [format!("{notice}{newer}"), format!("{newer}{notice}")] {
+            said(&page, today).unwrap_err();
+        }
+
         // A page that changed is not a page with nothing wrong.
-        assert!(supported(&locked, "<p>openssl-4.0.4.zip</p>").is_err());
-        assert!(supported(&[], &page(&["4.0.4"])).is_err());
+        for page in [
+            "<p>openssl-4.0.4.zip</p>",
+            &ours.replace("14 May 2027", "spring"),
+            &ours.replace("4.0.4", "4.0"),
+        ] {
+            let changed = said(page, today).unwrap_err();
+            assert!(changed.contains("is not as it was"), "{changed}");
+        }
+        assert!(supported(&[], &page, today).is_err());
+    }
+
+    #[test]
+    fn dates_are_days_since_1970() {
+        for (date, wanted) in [
+            ("01 Jan 1970", Some(0)),
+            ("29 Feb 2028", Some(21_243)),
+            ("01 Mar 2028", Some(21_244)),
+            ("14 May 2027", Some(20_952)),
+            ("31 Dec 1969", None),
+            ("14 May", None),
+            ("52.7MiB", None),
+        ] {
+            assert_eq!(days(date), wanted, "{date}");
+        }
     }
 
     #[test]
