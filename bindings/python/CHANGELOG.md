@@ -161,6 +161,10 @@ of the package (docs/releases.md).
   an escape (`\u{a}`).
 - The command of the probe ends with Ctrl-C while no server has answered its `--cleanup`; and a cleanup, also from
   a program, asks a server that opens connections and answers nothing 13 times at most.
+- A line of the log about a failure has 8,192 characters of its message at most, and says how many
+  there are: the error has it whole.
+- The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
+  that the KMS says.
 
 ## [1.5.0] - 2026-12-27
 

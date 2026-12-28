@@ -25,7 +25,7 @@
 
 use openssl::pkey::{Id, PKey, Public};
 
-use crate::client::{CallOptions, UnreadableAttributes};
+use crate::client::{CallOptions, Quoted, UnreadableAttributes};
 use crate::jws::base64url;
 use crate::protocol::Identifier;
 use crate::protocol::attributes::{Attribute, CryptographicParameters, RevocationReason};
@@ -585,8 +585,9 @@ impl Run<'_> {
         if used.is_none_or(|used| !used.unique_identifier.is(&with.to_string())) {
             return Err(wrong(match used {
                 Some(used) => format!(
-                    "the KMS says that it wrapped it with the key `{}`, not with `{with}`",
-                    used.unique_identifier
+                    "the KMS says that it wrapped it with the key {}, not with {}",
+                    Quoted(&used.unique_identifier.to_string()),
+                    Quoted(&with.to_string())
                 ),
                 None => "the KMS does not say with which key it wrapped it (Encryption Key \
                          Information)"
@@ -616,7 +617,7 @@ impl Run<'_> {
         for id in self.made.iter().rev() {
             let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
             if let Err(error) = self.client.retire(id.clone(), reason).send() {
-                left.push(format!("`{id}`"));
+                left.push(Quoted(&id.to_string()).to_string());
                 why.get_or_insert(error);
             }
         }

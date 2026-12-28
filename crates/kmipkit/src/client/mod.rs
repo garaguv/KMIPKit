@@ -325,7 +325,7 @@ const SHOWN_IDENTIFIER: usize = 128;
 /// An identifier as a message quotes it: whole, or its beginning
 /// ([`SHOWN_IDENTIFIER`]) and how long it is. The server writes it, of any
 /// length; the fields of the error have it whole.
-struct Quoted<'a>(&'a str);
+pub(crate) struct Quoted<'a>(pub(crate) &'a str);
 
 impl fmt::Display for Quoted<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -3365,6 +3365,23 @@ mod tests {
             "{line}"
         );
         assert!(line.contains("no such key\"; hint\\u{3a} use `Client::poll`"));
+    }
+
+    #[test]
+    fn the_line_of_a_failure_has_a_length_and_keeps_its_hint() {
+        let refused = Error::Server {
+            status: ResultStatus::OperationFailed.into(),
+            reason: Some(ResultReason::ItemNotFound.into()),
+            message: Some("\u{e9}".repeat(1_000_000)),
+            sent: None,
+        };
+        let line = logging::Failure(&refused).to_string();
+        assert!(line.chars().count() < 10_000, "{}", line.len());
+        let (message, hint) = line.split_once("; hint: ").unwrap();
+        assert!(message.contains("... (cut, of 1000"), "{line}");
+        assert_eq!(Some(hint), refused.hint().as_deref());
+        // The error has it whole.
+        assert!(refused.to_string().chars().count() > 1_000_000);
     }
 
     #[test]

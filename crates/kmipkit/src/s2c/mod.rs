@@ -123,6 +123,14 @@ pub trait Handler {
     fn on_message(&mut self, version: Version) {
         let _ = version;
     }
+
+    /// Whether the connection is of no more use once a message was answered:
+    /// [`serve`] ends then, as if the server had closed it. For the store of
+    /// `kmipkit-agility`, which the program may let go. Not part of the API.
+    #[doc(hidden)]
+    fn over(&self) -> bool {
+        false
+    }
 }
 
 /// Why a request of the server is refused: what the response carries as
@@ -184,6 +192,9 @@ pub fn serve(
         connection.reply(&reply.message)?;
         if reply.role == EndpointRole::Client {
             return Ok(End::RolesRestored);
+        }
+        if handler.over() {
+            break;
         }
     }
     Ok(End::Closed)

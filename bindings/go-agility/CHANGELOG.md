@@ -111,6 +111,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
   setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
+- A store of a central server that the program let go ends its connection when it has answered the
+  request that the server sent.
 
 ## [1.5.0] - 2026-12-27
 

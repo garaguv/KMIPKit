@@ -1352,6 +1352,32 @@ fn common_listener_that_looks_for_what_was_revoked() {
     );
 }
 
+/// A handler may say that the connection is of no more use: what the server sends
+/// after that answer is not read.
+#[test]
+fn a_handler_ends_the_connection_after_an_answer() {
+    struct Once(usize);
+    impl Handler for Once {
+        fn over(&self) -> bool {
+            self.0 == 1
+        }
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            self.0 += 1;
+            Ok(())
+        }
+    }
+    let certificates = Certificates::new();
+    let (mut connection, mut peer) = connected(&certificates, &listener_config(&certificates));
+    peer.write_all(&notify_message(false)).unwrap();
+    peer.write_all(&notify_message(false)).unwrap();
+    let mut handler = Once(0);
+    let end = s2c::serve(&mut connection, &mut handler).unwrap();
+    assert_eq!((end, handler.0), (End::Closed, 1));
+}
+
 /// Whether it was told of a message.
 #[derive(Default)]
 struct Told(bool);

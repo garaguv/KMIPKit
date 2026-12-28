@@ -125,6 +125,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - To check a signature here, the message is read where it is, and not copied.
 - `logging::env_level()` is `None` in a program with more rights than who started it: one that is setuid or setgid,
   or whose file has capabilities.
+- A line of the log about a failure has 8,192 characters of its message at most, and says how many
+  there are: the error has it whole.
+- The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
+  that the KMS says.
 
 ## [1.5.0] - 2026-12-27
 

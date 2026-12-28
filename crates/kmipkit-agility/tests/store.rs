@@ -891,7 +891,13 @@ fn what_a_server_calls_an_object_is_on_one_line() {
     shared.0.lock().unwrap().sends_unreadable_attribute = false;
     let mut admin = Client::over(shared.clone(), Version::V2_1);
     let client = shared.clone();
-    let source = Source::central(move || Ok(Client::over(client.clone(), Version::V2_1)));
+    let source = Source::central(move || {
+        // The store's own thread waits here: it would read too, and tell it first.
+        while std::thread::current().name() == Some("kmipkit-agility-central") {
+            std::thread::park();
+        }
+        Ok(Client::over(client.clone(), Version::V2_1))
+    });
     let store = Store::builder(source).build();
     let register = |admin: &mut Client, text: &str, name: Option<&str>, to: &str| {
         let call = admin.register(opaque(text));
@@ -915,9 +921,8 @@ fn what_a_server_calls_an_object_is_on_one_line() {
         changes[0].message.contains("2\\nanother line has no Name"),
         "{changes:?}"
     );
-    // The store's own thread, which this server says nothing to, reads them too.
     let told = told.lock().unwrap();
-    assert!(told.len() >= 2, "{told:?}");
+    assert_eq!(told.len(), 2);
     assert!(told[0].contains("1\\nanother line"), "{told:?}");
     assert!(told.iter().all(|line| !line.contains('\n')), "{told:?}");
     // The fingerprint is as it is.

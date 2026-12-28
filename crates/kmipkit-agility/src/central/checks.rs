@@ -12,7 +12,6 @@ use std::time::{Duration, Instant};
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
 use kmipkit::protocol::operations::{Payload, QueryRequest};
 use kmipkit::spec::{Operation, QueryFunction};
-use kmipkit::transport::Responder;
 use kmipkit::ttlv;
 use kmipkit::{Secret, Version};
 use serde_json::{Value as Json, json};

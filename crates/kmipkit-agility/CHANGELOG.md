@@ -104,6 +104,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   opens and is lost before the server says anything.
 - A file written whole (the serials a store remembers, a policy, the status) is there after a power
   cut: its folder is written to the disk too.
+- A store of a central server that the program let go ends its connection when it has answered the
+  request that the server sent.
 
 ## [1.5.0] - 2026-12-27
 

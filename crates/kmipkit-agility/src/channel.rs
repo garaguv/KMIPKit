@@ -85,13 +85,13 @@ fn listen(connect: &Connect, channel: &mut Channel) {
         }
     };
     match std::panic::catch_unwind(AssertUnwindSafe(|| client.serve(channel))) {
+        Ok(_) if channel.closed => {}
         Ok(Ok(end)) => {
             log::info!(target: LOG_TARGET, "the central server ended the connection ({end:?})")
         }
-        Ok(Err(error)) if !channel.closed => {
+        Ok(Err(error)) => {
             log::warn!(target: LOG_TARGET, "the connection to the central server was lost: {error}")
         }
-        Ok(Err(_)) => {}
         Err(_) => {
             log::error!(target: LOG_TARGET, "serving the central server panicked; the connection is opened again")
         }
@@ -145,6 +145,10 @@ impl Channel {
 }
 
 impl Handler for Channel {
+    fn over(&self) -> bool {
+        self.closed
+    }
+
     fn on_message(&mut self, _: Version) {
         // The first message of the server on a connection: it pushes to it
         // from now on, so what changed before (a policy withdrawn since the
@@ -358,10 +362,10 @@ mod tests {
         put(opaque(policy), Some("payments")).unwrap();
         assert_eq!(store.policies().len(), 1);
 
-        // Without its store, it ends.
+        // Without its store, it ends, and the connection with the answer.
         drop(store);
         let refusal = put(opaque(policy), Some("payments")).unwrap_err();
         assert_eq!(refusal.reason, ResultReason::PermissionDenied);
-        assert!(channel.closed);
+        assert!(channel.over());
     }
 }

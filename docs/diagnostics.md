@@ -346,7 +346,8 @@ time in UTC before each line that goes to the standard error or a file:
 as a trace writes them. In an `error` line, what follows the first
 `; hint: ` is the library's hint: those characters in the server's words are
 escaped (`; hint\u{3a} `). Each language writes the hint with its own names,
-and nothing else of the line.
+and nothing else of the line. From 1.6.0 on a line has 8,192 characters of the
+message of an error at most, and says how many there are: the error has it whole.
 
 **Turning them on.** From the program, or without touching it:
 
