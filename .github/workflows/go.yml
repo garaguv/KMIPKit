@@ -8,6 +8,9 @@ on:
     # main, and the branches releases are made from (docs/branching.md).
     branches: [main, 'release/**', 'hotfix/**']
   pull_request:
+    # A pull request with the file of a vendor and nothing else is not merged as
+    # it is: it has a workflow of its own (vendors.yml; docs/vendors.md).
+    paths-ignore: ['vendors/*/vendor.yaml']
   workflow_dispatch:
   schedule:
     # Mondays: a new Go, Rust or OpenSSL on the runners can break what no
@@ -207,7 +210,7 @@ jobs:
         run: command -v pkg-config || brew install pkgconf
       # The battery computes with OpenSSL on its own side (libcrypto, found
       # with pkg-config); on macOS it is Homebrew's.
-      - name: Build the battery
+      - name: Build and test the battery
         run: |
           make -C bindings/go-agility
           PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
@@ -217,6 +220,7 @@ jobs:
           export PKG_CONFIG_PATH
           cd verifications/go
           go build -o kmipkit-verify-go .
+          go test ./...
       # There is no KMIP server here: the battery starts, reads its command
       # line and its claims file, and fails as it must when the server
       # cannot be reached.

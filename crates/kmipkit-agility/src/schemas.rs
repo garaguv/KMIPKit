@@ -297,6 +297,60 @@ fn a_wrong_profile_is_refused_by_both() {
     }
 }
 
+/// A `vendor.yaml` as JSON, whose numbers go between quotes: every scalar is a text.
+fn vendor_json(text: &str) -> Value {
+    fn texts(node: Node) -> Value {
+        match node {
+            Node::Text(text, _) => Value::String(text),
+            Node::List(items, _) => Value::Array(items.into_iter().map(texts).collect()),
+            Node::Map(entries, _) => Value::Object(
+                entries
+                    .into_iter()
+                    .map(|(key, _, value)| (key, texts(value)))
+                    .collect(),
+            ),
+        }
+    }
+    texts(yaml::document(text).unwrap())
+}
+
+#[test]
+fn the_files_of_the_vendors_are_valid_and_the_wrong_ones_are_not() {
+    let schema = schema("kmip-vendor.schema.json");
+    let mut files = Vec::new();
+    yaml_files(&root().join("vendors"), &mut files);
+    assert!(files.len() >= 2, "{files:?}");
+    for file in &files {
+        let text = fs::read_to_string(file).unwrap();
+        let taken = kmipkit::vendors::check(&text);
+        assert!(taken.is_ok(), "{}: {}", file.display(), taken.unwrap_err());
+        assert!(
+            valid(&schema, &schema, &vendor_json(&text)),
+            "{}",
+            file.display()
+        );
+    }
+    // Those whose fault the validator above can see: it knows no patterns, and a schema
+    // does not see two rows with one number, a name of KMIP...
+    for name in [
+        "attributes-of-nobody",
+        "fields",
+        "format-of-later",
+        "nothing-said",
+        "of-1-5-0",
+        "rows",
+        "shape",
+        "tables",
+        "types",
+        "unknown-keys",
+    ] {
+        let file = root().join(format!("tests/vendors/wrong/{name}.yaml"));
+        let text = fs::read_to_string(&file).unwrap();
+        assert!(kmipkit::vendors::check(&text).is_err(), "{name}");
+        assert!(!valid(&schema, &schema, &vendor_json(&text)), "{name}");
+    }
+}
+
 /// The names of the policy's schema are the names this crate knows.
 #[test]
 fn the_names_of_the_schema_are_those_of_the_crate() {

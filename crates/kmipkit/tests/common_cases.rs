@@ -166,9 +166,13 @@ fn common_vendor_attribute_by_its_name() {
         };
         let list: Vec<Attribute> = vec![
             VendorAttribute::new(("other", "tier"), "x").into(),
+            Attribute::Vendor(VendorAttribute {
+                attribute_value: None,
+                ..VendorAttribute::new(name, "")
+            }),
             VendorAttribute::new(name, value.clone()).into(),
         ];
-        let item = list[1].encode(Version::V2_1).unwrap();
+        let item = list[2].encode(Version::V2_1).unwrap();
         assert_eq!(ttlv::encode(&item).unwrap(), hex(row[2]), "{row:?}");
         assert_eq!(VendorAttribute::find(&list, name), Some(&value), "{row:?}");
         assert_eq!(VendorAttribute::find(&list, ("example", "other")), None);
@@ -270,8 +274,15 @@ fn common_vendor_of_the_program() {
     }
     let text = std::fs::read_to_string(path).unwrap();
     assert_eq!(vendors::load_str(&text), Ok(acme));
-    let other = vendors::load_str(&text.replace("Rack Position", "Rack Place")).unwrap_err();
-    assert!(other.to_string().contains("something else"), "{other}");
+    let other = vendors::load_str(&text.replace("name: Rack Position", "name: Rack Place"));
+    let other = other.unwrap_err().to_string();
+    assert!(other.contains("something else"), "{other}");
+    let wrong = (text.replace("\"54A001\"", "\"420001\"")).replace("8000A002", "00000002");
+    let wrong = vendors::load_str(&wrong).unwrap_err().to_string();
+    assert!(
+        wrong.contains("420001") && wrong.contains("00000002"),
+        "{wrong}"
+    );
 }
 
 #[test]

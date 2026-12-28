@@ -237,8 +237,10 @@ func TestCommonVendorAttributeByItsName(t *testing.T) {
 		}
 		list := kmipkit.NewAttributes().
 			AddVendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "other", AttributeName: "tier"}, "x").
+			Add(kmipkit.Structure(kmipkit.TagAttribute,
+				kmipkit.Text(kmipkit.TagVendorIdentification, "example"), kmipkit.Text(kmipkit.TagAttributeName, "tier"))).
 			AddVendorAttribute(name, value)
-		expect(t, bytes.Equal(encoded(list.At(1)), expected), fmt.Sprint("in the list: ", row))
+		expect(t, bytes.Equal(encoded(list.At(2)), expected), fmt.Sprint("in the list: ", row))
 		expect(t, bytes.Equal(encoded(must(kmipkit.VendorAttributeItem(name, value))), expected), fmt.Sprint("item: ", row))
 		read := list.VendorAttribute(name)
 		expect(t, read != nil && bytes.HasSuffix(expected, encoded(read)), fmt.Sprint("read: ", row))
@@ -318,8 +320,10 @@ func TestCommonVendorOfTheProgram(t *testing.T) {
 	}
 	text := string(must(os.ReadFile(path)))
 	expect(t, must(kmipkit.ParseVendor(text)) == acme, "the same text again")
-	_, err := kmipkit.ParseVendor(strings.ReplaceAll(text, "Rack Position", "Rack Place"))
+	_, err := kmipkit.ParseVendor(strings.ReplaceAll(text, "name: Rack Position", "name: Rack Place"))
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "something else"), fmt.Sprint(err))
+	_, err = kmipkit.ParseVendor(strings.NewReplacer(`"54A001"`, `"420001"`, "8000A002", "00000002").Replace(text))
+	expect(t, strings.Contains(fmt.Sprint(err), "420001") && strings.Contains(fmt.Sprint(err), "00000002"), fmt.Sprint(err))
 }
 
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {

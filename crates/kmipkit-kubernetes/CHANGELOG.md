@@ -12,6 +12,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the image is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL inside does not have is
+  refused with the name of that group, and not with the whole list.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
@@ -80,7 +89,8 @@ The first release.
   KMS as files. The operator reads no Secret until it is let into a namespace,
   and no key or secret is in a status, an event or a log.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/kubernetes-v1.3.0

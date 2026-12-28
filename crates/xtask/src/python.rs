@@ -1243,25 +1243,22 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
             "    class Tag(IntEnum):\n        \"\"\"The tags {} adds.\"\"\"\n",
             vendor.product
         );
-        for (name, value) in &vendor.tags {
-            let _ = writeln!(body, "        {} = 0x{value:06X}", python_member(name)?);
+        for tag in &vendor.tags {
+            let member = python_member(&tag.name)?;
+            let _ = writeln!(body, "        {member} = 0x{:06X}", tag.value);
+            let _ = writeln!(body, "{}", python_doc(&tag.doc, "        "));
         }
-        let mut enumerations: BTreeMap<&str, Vec<(&str, u32)>> = BTreeMap::new();
-        for (enumeration, name, value) in &vendor.values {
-            enumerations
-                .entry(enumeration)
-                .or_default()
-                .push((name, *value));
-        }
-        for (enumeration, values) in enumerations {
+        for (enumeration, values) in vendor.enumerations() {
             let _ = writeln!(
                 body,
                 "\n    class {}(IntEnum):\n        \"\"\"The values {} adds to *{enumeration}*.\"\"\"\n",
                 ident::camel(enumeration, enumeration)?,
                 vendor.product
             );
-            for (name, value) in values {
-                let _ = writeln!(body, "        {} = 0x{value:08X}", python_member(name)?);
+            for value in values {
+                let member = python_member(&value.name)?;
+                let _ = writeln!(body, "        {member} = 0x{:08X}", value.value);
+                let _ = writeln!(body, "{}", python_doc(&value.doc, "        "));
             }
         }
         if !vendor.attributes.is_empty() {

@@ -76,7 +76,7 @@ test(
   () => {
     // `node` exports its own OpenSSL: without RTLD_DEEPBIND this would be its version.
     const system = execFileSync('openssl', ['version'], { encoding: 'utf8' }).split(' ')[1];
-    assert.match(kmipkit.opensslVersion(), /^OpenSSL 3\./);
+    assert.match(kmipkit.opensslVersion(), /^OpenSSL \d+\./);
     if (system !== process.versions.openssl) {
       assert.equal(kmipkit.opensslVersion().includes(process.versions.openssl), false);
     }

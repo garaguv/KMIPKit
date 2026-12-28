@@ -1,0 +1,4 @@
+server,date,kmipkit,languages,from
+cosmian-kms-5.31.0,2026-12-28,1.5.0,rust c java csharp cpp python go node,"[a run of interop-published.yml](https://github.com/garaguv/KMIPKit/actions/runs/52200082398), with the published packages"
+cosmian-kms-5.31.0,2026-12-28,1.5.0,rust c java csharp cpp python go node,"a machine of the project, with the sources"
+pqctoday-kmip-0.17.0,2026-12-28,1.5.0,rust c java csharp cpp python go node,"a machine of the project, with the sources"

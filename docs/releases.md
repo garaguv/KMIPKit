@@ -13,9 +13,9 @@ library handles the versions *of KMIP* is another page:
 
 | | Today |
 |---|---|
-| Versions | Each published package has its own. Today every one is `1.5.0`; the first stable version was `1.0.0`. |
-| Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0, 1.1.0, 1.1.1 and 1.5.0; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0 and 1.5.0, its C library and Go module 1.0.1, 1.1.0, 1.2.0, 1.3.0 and 1.5.0, the others 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0, 1.3.0, 1.3.1 and 1.5.0, the command line 1.2.0, 1.3.0, 1.4.0 and 1.5.0, the plugins 1.2.0, 1.2.1 and 1.5.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0 (the provider and the image have 1.3.1 and 1.5.0, the others 1.4.0 and 1.5.0). The first release of a package is started by hand; the later ones start by themselves from their release commit. |
-| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
+| Versions | Each published package has its own. Today every one is `1.5.1`, but for the plugins of the editors, which are `1.5.0`: nothing of them changed. The first stable version was `1.0.0`. |
+| Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0, 1.1.0, 1.1.1, 1.5.0 and 1.5.1; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.5.0 and 1.5.1, its C library and Go module 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.5.0 and 1.5.1, the others 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0, 1.3.0, 1.3.1, 1.5.0 and 1.5.1, the command line 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, the plugins 1.2.0, 1.2.1 and 1.5.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0 (the provider and the image have 1.3.1, 1.5.0 and 1.5.1, the others 1.4.0, 1.5.0 and 1.5.1). The first release of a package is started by hand; the later ones start by themselves from their release commit. |
+| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
 | Changelogs | One per package: a section per release, and what is not released yet under *Unreleased*. |
 | ABI of the C libraries | `2` from 1.5.0 on, and `1` before (`KMIP_ABI_VERSION`); the same of crypto-agility (`KMIP_AGILITY_ABI_VERSION`). |
 | On GitHub | Up to 1.3.0, a release for each version of each package (`java-v1.3.0`). From KMIPKit 1.4.0 on, [one for all of them](#one-release-for-every-package) (`v1.4.0`). |
@@ -52,8 +52,8 @@ library handles the versions *of KMIP* is another page:
 
 The Go tag has the module's directory in front because Go requires it of a
 module that is not at the root of its repository:
-`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0` looks
-for the tag `bindings/go/v1.5.0`. The other crates of the workspace
+`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1` looks
+for the tag `bindings/go/v1.5.1`. The other crates of the workspace
 (xtask, the test server, the verification) are not published, keep the
 workspace's version and are never tagged.
 
@@ -126,7 +126,7 @@ Which KMIP versions a release speaks is not in its number. It is here:
 
 | Release | KMIP |
 |---|---|
-| Every package, every release up to 1.5.0 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
+| Every package, every release up to 1.5.1 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
 
 ## The ABI of the C library
 
@@ -331,14 +331,14 @@ Kubernetes are, in a release, [longer](#one-release-for-every-package).
 | Package | Files |
 |---|---|
 | `rust` | `kmipkit-X.Y.Z.crate` (what `cargo package` makes, and what crates.io serves: [crates.io](#cratesio)); `kmipkit-X.Y.Z.cdx.json`, the SBOM (CycloneDX). |
-| `c` | One archive per platform, `kmipkit_c-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows): `include/` (the three headers), the shared and the static library, `lib/pkgconfig/kmipkit.pc` (it finds the rest from where it is: unpack anywhere), `LICENSE`, `CHANGELOG.md`, a `README.txt`. Two SBOMs: `kmipkit_c-X.Y.Z-system-openssl.cdx.json` (Linux) and `-vendored-openssl.cdx.json` (macOS, Windows). |
+| `c` | One archive per platform, `kmipkit_c-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows): `include/` (the three headers), the shared and the static library, `lib/pkgconfig/kmipkit.pc` (it finds the rest from where it is: unpack anywhere), `LICENSE`, `CHANGELOG.md`, a `README.txt` and, on macOS and Windows from 1.5.1 on, `LICENSE-OpenSSL.txt`. Two SBOMs: `kmipkit_c-X.Y.Z-system-openssl.cdx.json` (Linux) and `-vendored-openssl.cdx.json` (macOS, Windows). |
 | `java` | `kmipkit-X.Y.Z.jar`, `-sources.jar`, `-javadoc.jar` and the pom: the files published to [Maven Central](#maven-central), there with a GPG signature each. From 1.1.0 on the jar carries `kmipkit_c`, built from the same commit, for the five platforms below, in `native/<platform>/` (on Linux two: `-system` and `-bundled`, [below](#openssl-in-the-prebuilt-libraries)), with `native/LICENSE-OpenSSL.txt`; the release has the two SBOMs of `c`. Up to 1.0.0 it had none. |
 | `csharp` | `KmipKit.X.Y.Z.nupkg`: the NuGet package published to [NuGet](#nuget), containing `KmipKit.dll`, `KmipKit.xml`, README and licence; from 1.1.0 on also `kmipkit_c` for the five platforms in `runtimes/<rid>/native/`, as the jar, with `LICENSE-OpenSSL.txt` and the two SBOMs of `c`. Up to 1.0.0 it had none. |
 | `cpp` | `kmipkit-cpp-X.Y.Z.tar.gz`: the sources, the headers and the CMake files. No native library inside: it needs the C library. |
 | `python` | The sdist (no native library) and a wheel per platform carrying `kmipkit_c` in `kmipkit/_lib/` (from 1.1.0 on with `LICENSE-OpenSSL.txt`), the files published to [PyPI](#pypi); the SBOM of that library. |
 | `go` | The tag: Go fetches the module by its tag ([Go](#go)). From 1.2.0 on, also the SBOM of the module and that of `bindings/go/otel`, which has a tag too. |
 | `node` | `kmipkit-X.Y.Z.tgz`: the npm package published to [npm](#npm), with the JavaScript, its declarations and, in `prebuilt/<platform>-<arch>/`, the addon `kmipkit.node` and `kmipkit_c` for the five platforms below (on Linux two: `-system` and `-bundled`), with `LICENSE-OpenSSL.txt`; the two SBOMs of `c`. |
-| `probe` | One archive per platform with the program, `kmipkit-probe-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`; `kmipkit-probe-X.Y.Z.crate`, what [crates.io](#cratesio) serves; two SBOMs, `-system-openssl.cdx.json` (Linux) and `-vendored-openssl.cdx.json` (macOS, Windows). |
+| `probe` | One archive per platform with the program, `kmipkit-probe-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`, with `LICENSE-OpenSSL.txt` as `c`; `kmipkit-probe-X.Y.Z.crate`, what [crates.io](#cratesio) serves; two SBOMs, `-system-openssl.cdx.json` (Linux) and `-vendored-openssl.cdx.json` (macOS, Windows). |
 | `rust-agility` | `kmipkit-agility-X.Y.Z.crate` and its SBOM, as `rust`. The program of the central server, `kmipkit-agility-server`, comes with the crate (`cargo install`): there is no archive of it. |
 | `c-agility` | One archive per platform, `kmipkit_agility_c-X.Y.Z-<platform>`, and two SBOMs, as `c`: the header `kmipkit_agility.h`, the libraries (the shared one named for its [ABI](#the-abi-of-the-c-library-of-crypto-agility)), `kmipkit_agility.pc`. It needs the archive of `c`. |
 | `java-agility`, `csharp-agility`, `cpp-agility` | As `java`, `csharp` and `cpp`: `kmipkit-agility-X.Y.Z.jar` and the rest, `KmipKit.Agility.X.Y.Z.nupkg`, `kmipkit-agility-cpp-X.Y.Z.tar.gz`. From 1.1.0 on the jar and the nupkg carry `kmipkit_agility_c` as those of the core carry `kmipkit_c`, with the SBOMs of `c-agility`; the C++ sources need both C libraries. |
@@ -352,7 +352,7 @@ Kubernetes are, in a release, [longer](#one-release-for-every-package).
 | `terraform` | One zip per platform, `terraform-provider-kmip_X.Y.Z_<os>_<arch>.zip`, named as the Terraform Registry wants: the program, one file with `kmipkit_c` and OpenSSL inside, `LICENSE`, `LICENSE-OpenSSL.txt`, `LICENSE-third-party.txt` (after 1.3.0) and `CHANGELOG.md`; two SBOMs, `terraform-provider-kmip-X.Y.Z.cdx.json` (its Go modules) and `-kmipkit_c.cdx.json` (the library inside). |
 | `kubernetes` | `kmipkit-kubernetes-X.Y.Z-image.tar`, the image for `linux/amd64` and `linux/arm64` (an OCI archive), the one [`ghcr.io`](#the-first-release-of-the-image-for-kubernetes) serves; `crds.yaml`, `operator.yaml` and `csi-provider.yaml`, which name it by its digest; `kmipkit-kubernetes-X.Y.Z.cdx.json`, its SBOM. |
 | `pkcs11` | One archive per platform with the module, `kmipkit-pkcs11-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows): `libkmipkit_pkcs11.so`, `libkmipkit_pkcs11.dylib` or `kmipkit_pkcs11.dll`, with OpenSSL inside, its `README.md`, `CHANGELOG.md`, `LICENSE` and `LICENSE-OpenSSL.txt`; an SBOM, `kmipkit-pkcs11-X.Y.Z.cdx.json`. From 1.5.0 on, two more for Linux, `-linux-x86_64-system-openssl.tar.gz` and `-linux-aarch64-system-openssl.tar.gz`, linked to the system's OpenSSL and so without `LICENSE-OpenSSL.txt` ([which to take](pkcs11.md#with-the-openssl-of-the-system)), and their SBOM, `kmipkit-pkcs11-X.Y.Z-system-openssl.cdx.json`. |
-| `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`, and, from 1.3.0 on, the [policies for standards](agility/packs.md) in `policies/`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample and of each of those policies, `completions bash`. |
+| `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`, with `LICENSE-OpenSSL.txt` as `c`, and, from 1.3.0 on, the [policies for standards](agility/packs.md) in `policies/`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample and of each of those policies, `completions bash`. |
 
 From 1.2.0 on, every package published to a registry also has an SBOM of
 its own (CycloneDX, JSON), next to the SBOMs of the C library, if it carries
@@ -497,6 +497,20 @@ provider, the image for Kubernetes and the PKCS#11 module. Each package that car
 OpenSSL has its licence text, `LICENSE-OpenSSL.txt` (Apache-2.0, as
 KMIPKit).
 
+**Which OpenSSL is inside**: the newest of a line that OpenSSL supports
+([decision 0087](decisions/0087-the-openssl-inside-has-support.md)). From 1.5.1 on it is 4.0.4; 1.5.0 has 3.6.3, whose line has
+no support since November 2026. `cargo xtask openssl` asks OpenSSL's page whether it still is, and
+[`openssl.yml`](../.github/workflows/openssl.yml) runs it every day. When it fails:
+
+1. `cargo update -p openssl-src` in the root and in `crates/kmipkit-kubernetes`, and `cargo xtask openssl` again. If
+   the newest version of the crate is behind too, `--precise` takes another whose OpenSSL has support and is the newest of its line.
+2. The tests with it: the second job of that workflow, which the pull request runs.
+3. The pages that name the version: `cargo xtask check` says where the supply chain page is wrong, and
+   `git grep` finds the rest. What was measured with one version goes on saying which.
+4. A PATCH of every package of the table that has OpenSSL built in.
+
+If no version of the crate has one with support, the decision says when to build OpenSSL without it.
+
 ## Checking a download
 
 Every file of a release is listed in the checksums of its package,
@@ -553,7 +567,7 @@ GitHub releases (whose files have GitHub's attestations), not commits.
 ```sh
 gpg --import docs/release-signing-key.asc           # from a clone, or the file's raw URL
 gpg --fingerprint 29C3530694DB050589F354BCB1B080DFFD2C1A70
-gpg --verify kmipkit-1.5.0.jar.asc kmipkit-1.5.0.jar
+gpg --verify kmipkit-1.5.1.jar.asc kmipkit-1.5.1.jar
 ```
 
 `gpg --verify` says `Good signature from "KMIPKit releases"`, with the

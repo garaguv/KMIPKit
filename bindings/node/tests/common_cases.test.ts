@@ -121,8 +121,15 @@ test('common_vendor_attribute_by_its_name', async () => {
     const given = make[kind!]!(value!);
     const list = new k.Attributes()
       .addVendorAttribute(['other', 'tier'], 'x')
+      .addItem(
+        Item.structure(
+          Tag.ATTRIBUTE,
+          Item.text(Tag.VENDOR_IDENTIFICATION, 'example'),
+          Item.text(Tag.ATTRIBUTE_NAME, 'tier'),
+        ),
+      )
       .addVendorAttribute(name, given);
-    assert.equal(hex(list.at(1)!), digits);
+    assert.equal(hex(list.at(2)!), digits);
     assert.equal(hex(Item.vendorAttribute(name, given)), digits);
     assert.ok(digits!.endsWith(hex(list.vendorAttribute(name)!)), digits);
     assert.equal(list.vendorAttribute(['example', 'other']), null);
@@ -203,8 +210,13 @@ test('common_vendor_of_the_program', () => {
   const text = readFileSync(path, 'utf8');
   assert.equal(k.loadVendorText(text), acme);
   assert.throws(
-    () => k.loadVendorText(text.replace('Rack Position', 'Rack Place')),
+    () => k.loadVendorText(text.replace('name: Rack Position', 'name: Rack Place')),
     (error) => error instanceof k.InvalidArgument && error.message.includes('something else'),
+  );
+  const wrong = text.replace('"54A001"', '"420001"').replace('8000A002', '00000002');
+  assert.throws(
+    () => k.loadVendorText(wrong),
+    (error: Error) => error.message.includes('420001') && error.message.includes('00000002'),
   );
 });
 

@@ -414,6 +414,10 @@ impl Details for ttlv::EncodeError {
                 fields.c.ttlv_value = u64::try_from(*max_depth).unwrap_or(u64::MAX);
             }
             ttlv::EncodeError::TooLong => fields.c.ttlv_problem = KMIP_TTLV_PROBLEM_TOO_LARGE,
+            ttlv::EncodeError::InvalidTag(tag) => {
+                fields.c.ttlv_problem = KMIP_TTLV_PROBLEM_INVALID_TAG;
+                fields.c.tag = tag.0;
+            }
             _ => return false,
         }
         true

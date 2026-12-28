@@ -1039,26 +1039,25 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
             "  /** The tags {} adds. */\n  Tag: {{",
             vendor.product
         );
-        for (name, value) in &vendor.tags {
-            let _ = writeln!(body, "    {}: 0x{value:06x},", python::screaming(name));
+        for tag in &vendor.tags {
+            let (name, value) = (python::screaming(&tag.name), tag.value);
+            let _ = writeln!(body, "    /** {} */\n    {name}: 0x{value:06x},", tag.doc);
         }
         body.push_str("  },\n");
-        let mut enumerations: BTreeMap<&str, Vec<(&str, u32)>> = BTreeMap::new();
-        for (enumeration, name, value) in &vendor.values {
-            enumerations
-                .entry(enumeration)
-                .or_default()
-                .push((name, *value));
-        }
-        for (enumeration, values) in enumerations {
+        for (enumeration, values) in vendor.enumerations() {
             let _ = writeln!(
                 body,
                 "  /** The values {} adds to *{enumeration}*. */\n  {}: {{",
                 vendor.product,
                 ident::camel(enumeration, enumeration)?
             );
-            for (name, value) in values {
-                let _ = writeln!(body, "    {}: 0x{value:08x},", python::screaming(name));
+            for value in values {
+                let (name, number) = (python::screaming(&value.name), value.value);
+                let _ = writeln!(
+                    body,
+                    "    /** {} */\n    {name}: 0x{number:08x},",
+                    value.doc
+                );
             }
             body.push_str("  },\n");
         }

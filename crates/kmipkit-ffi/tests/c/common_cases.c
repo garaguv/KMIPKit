@@ -381,13 +381,17 @@ static void vendor_attribute(const row *row)
     }
     kmip_attributes *list = kmip_attributes_new();
     CHECK(kmip_attributes_add_vendor_attribute(list, "other", "tier", kmip_item_text(tag, "x")));
+    kmip_item *no_value = kmip_item_structure(KMIP_TAG_ATTRIBUTE);
+    CHECK(kmip_item_add(no_value, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, "example")));
+    CHECK(kmip_item_add(no_value, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, "tier")));
+    CHECK(kmip_attributes_add_item(list, no_value));
     CHECK(kmip_attributes_add_vendor_attribute(list, "example", "tier", values[0]));
-    CHECK(encodes(kmip_attributes_at(list, 1), digits));
+    CHECK(encodes(kmip_attributes_at(list, 2), digits));
     kmip_item *item = kmip_item_vendor_attribute("example", "tier", values[1]);
     CHECK(encodes(item, digits));
     const kmip_item *read = kmip_attributes_get_vendor_attribute(list, "example", "tier");
     CHECK(read != NULL && kmip_item_tag(read) == tag);
-    CHECK(read == kmip_item_child(kmip_attributes_at(list, 1), tag));
+    CHECK(read == kmip_item_child(kmip_attributes_at(list, 2), tag));
     CHECK(kmip_attributes_get_vendor_attribute(list, "example", "other") == NULL);
     kmip_item_free(item);
     CHECK(kmip_item_vendor_attribute("example", "tier", kmip_item_integer(KMIP_TAG_COMMENT, 1)) == NULL);
@@ -529,7 +533,7 @@ static void common_vendor_of_the_program(void)
     CHECK(kmip_vendor_product_at(kmip_vendor_product_count() - 1) == product);
     rows("vendor_of_the_program", vendor_of_the_program);
 
-    static char text[8192];
+    static char text[65537];
     FILE *file = fopen(path, "r");
     CHECK(file != NULL);
     text[fread(text, 1, sizeof text - 1, file)] = '\0';
@@ -537,10 +541,17 @@ static void common_vendor_of_the_program(void)
     const char *again = NULL;
     OK(kmip_vendor_load_text(text, &again, &error));
     CHECK(again == product);
-    memcpy(strstr(text, "Rack Position"), "Rack Placemat", 13);
+    memcpy(strstr(text, "name: Rack Position"), "name: Rack Placemat", 19);
     kmip_error *error = NULL;
     CHECK(kmip_vendor_load_text(text, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(strstr(kmip_error_message(error), "something else") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    memcpy(strstr(text, "\"54A001\""), "\"420001\"", 8);
+    memcpy(strstr(text, "\"8000A002\""), "\"00000002\"", 10);
+    CHECK(kmip_vendor_load_text(text, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "420001") != NULL);
+    CHECK(strstr(kmip_error_message(error), "00000002") != NULL);
     kmip_error_free(error);
 }
 

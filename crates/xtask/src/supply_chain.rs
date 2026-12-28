@@ -7,24 +7,55 @@
 //! - each `<crate> v<version>` of the page, and each `` `<crate>` (<version>
 //!   in `Cargo.lock`) ``, must be a package of `Cargo.lock` at that version
 //!   (or, for the second, the build metadata of it: `openssl-src`'s
-//!   `300.6.1+3.6.3` carries OpenSSL 3.6.3);
-//! - the sentence that counts the packages of `Cargo.lock` must count them.
+//!   `400.0.3+4.0.4` carries OpenSSL 4.0.4);
+//! - the sentence that counts the packages of `Cargo.lock` must count them;
+//! - each page of `DIRECT` must count and name the crates that the library
+//!   depends on without a feature.
 //!
 //! And the `Cargo.lock` of what runs in Kubernetes, a project of its own, has
 //! the `kmipkit` and the `openssl-src` of this one: its image says so.
 //!
 //! The other numbers of the page are prose that a person writes from the
 //! trees; the trees and versions they are written from are what is checked.
+//!
+//! `cargo xtask openssl`, apart because it reads the network, is whether that
+//! OpenSSL is one that OpenSSL supports
+//! (`docs/decisions/0087-the-openssl-inside-has-support.md`).
 
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use crate::published::download;
 
 /// The page.
 pub const DOC: &str = "docs/evaluating/supply-chain.md";
 
+/// The manifest of the library.
+const MANIFEST: &str = "crates/kmipkit/Cargo.toml";
+
+/// Where the pages count those crates: the page, the words of it (`{}` is the
+/// count in words, `{n}` in digits) and, if it names them after those words,
+/// what the names end at.
+const DIRECT: [(&str, &str, Option<&str>); 5] = [
+    (
+        "crates/kmipkit/README.md",
+        "By default it depends on {} crates: ",
+        Some(". "),
+    ),
+    ("docs/rust.md", "{} crates and what they need: ", Some(". ")),
+    ("CONTRIBUTING.md", "The library has {} (", None),
+    (DOC, " on Linux: {n} chosen, ", None),
+    (DOC, "### The {} that were chosen ", Some(" ### ")),
+];
+
 /// The other `Cargo.lock` whose OpenSSL is released.
 const NESTED: &str = "crates/kmipkit-kubernetes/Cargo.lock";
+
+/// OpenSSL's page of its releases: the newest of each line with support, and no
+/// other.
+const RELEASES: &str = "https://openssl-library.org/source/";
 
 /// A package of `Cargo.lock`.
 #[derive(Debug, PartialEq)]
@@ -50,8 +81,178 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
         }
     }
     let mut found: Vec<String> = found.into_iter().map(|p| format!("{DOC}: {p}")).collect();
+    let manifest = read(MANIFEST)?;
+    let direct = direct(&manifest);
+    for (file, words, names_end) in DIRECT {
+        let wrong = counts(&read(file)?, words, names_end, &direct);
+        found.extend(wrong.map(|problem| format!("{file}: {problem}")));
+    }
     found.extend(apart(&locked, &lock(&read(NESTED)?)?));
     Ok(found)
+}
+
+/// The crates a manifest depends on, but the optional ones.
+fn direct(manifest: &str) -> Vec<&str> {
+    manifest
+        .lines()
+        .skip_while(|line| *line != "[dependencies]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter(|line| !line.starts_with('#') && !line.contains("optional = true"))
+        .filter_map(|line| Some(line.split_once(" = ")?.0))
+        .collect()
+}
+
+/// What `page` says of the crates of `direct` that is not so (`DIRECT`).
+fn counts(page: &str, words: &str, names_end: Option<&str>, direct: &[&str]) -> Option<String> {
+    const NUMBERS: [&str; 13] = [
+        "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve",
+    ];
+    let digits = direct.len().to_string();
+    let number = NUMBERS
+        .get(direct.len())
+        .map_or(digits.clone(), |word| (*word).into());
+    let words = words.replace("{}", &number).replace("{n}", &digits);
+    // One line, and in lower case: a count may begin a sentence.
+    let page = page.split_whitespace().collect::<Vec<_>>().join(" ");
+    let page = page.to_lowercase();
+    let Some((_, after)) = page.split_once(&words.to_lowercase()) else {
+        return Some(format!("it must say \"{}\"", words.trim()));
+    };
+    let names = after.split(names_end?).next()?;
+    let missing = direct
+        .iter()
+        .find(|name| !names.contains(&format!("`{name}`")))?;
+    Some(format!(
+        "it does not name `{missing}` after \"{}\"",
+        words.trim()
+    ))
+}
+
+/// `cargo xtask openssl`: whether the OpenSSL inside the packages has support and
+/// is the newest of its line, today and by OpenSSL's own page.
+pub fn openssl(root: &Path) -> Result<(), String> {
+    let read = |file: &str| fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"));
+    let locked = lock(&read("Cargo.lock")?)?;
+    let apart = apart(&locked, &lock(&read(NESTED)?)?);
+    if !apart.is_empty() {
+        return Err(apart.join("\n"));
+    }
+    let page = download(RELEASES).map_err(|e| format!("{RELEASES}: {e}"))?;
+    let now = SystemTime::now().duration_since(UNIX_EPOCH);
+    let today = now.map_err(|e| e.to_string())?.as_secs() / (24 * 60 * 60);
+    let said = supported(&locked, &String::from_utf8_lossy(&page), today)?;
+    println!("{said}");
+    Ok(())
+}
+
+/// A row of the table of `RELEASES`: the newest of a line, and until when OpenSSL
+/// supports it, as the page writes it and in days since 1970.
+struct Release {
+    version: [u32; 3],
+    end: String,
+    last_day: u64,
+}
+
+fn version(text: &str) -> Option<[u32; 3]> {
+    let numbers: Option<Vec<u32>> = text.split('.').map(|part| part.parse().ok()).collect();
+    numbers?.try_into().ok()
+}
+
+/// The days from 1970 to a date as `14 May 2027`.
+fn days(date: &str) -> Option<u64> {
+    const MONTHS: [&str; 12] = [
+        "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb",
+    ];
+    let [day, month, year] = date.split(' ').collect::<Vec<_>>().try_into().ok()?;
+    let (day, year): (u64, u64) = (day.parse().ok()?, year.parse().ok()?);
+    let month = MONTHS.iter().position(|name| *name == month)? as u64;
+    // A year that begins in March has its leap day at the end.
+    let year = if month >= 10 {
+        year.checked_sub(1)?
+    } else {
+        year
+    };
+    let before = 365 * year + year / 4 - year / 100 + year / 400 + (153 * month + 2) / 5;
+    (1..=31).contains(&day).then_some(())?;
+    (before + day - 1).checked_sub(719_468)
+}
+
+/// The rows of the table of releases. A link to an archive anywhere else is none,
+/// and a row with one that is not as they are today is an error.
+fn releases(page: &str) -> Result<Vec<Release>, String> {
+    let changed = || format!("{RELEASES} is not as it was: read it, and correct this check");
+    let mut found = Vec::new();
+    for row in page.split("<tr").skip(1) {
+        let row = row.split("</tr>").next().unwrap_or_default();
+        let archives = row.split("/openssl-").skip(1);
+        let mut archives = archives.filter_map(|link| link.split_once(".tar.gz\""));
+        let Some((archive, _)) = archives.next() else {
+            continue;
+        };
+        let cells = row.split("<td").skip(1);
+        let cells = cells.filter_map(|cell| cell.split_once('>')?.1.split_once("</td>"));
+        let dates: Vec<_> = cells
+            .filter_map(|(cell, _)| Some((cell.trim(), days(cell.trim())?)))
+            .collect();
+        // When it came, and until when it has support.
+        let [_, (end, last_day)] = dates[..] else {
+            return Err(changed());
+        };
+        found.push(Release {
+            version: version(archive).ok_or_else(changed)?,
+            end: end.to_string(),
+            last_day,
+        });
+    }
+    if found.is_empty() {
+        return Err(changed());
+    }
+    Ok(found)
+}
+
+/// What `openssl` says of the lock file `locked` and the text of `RELEASES`, `today`
+/// days after 1970. The day OpenSSL gives as the end is the last with support.
+fn supported(locked: &[Locked], page: &str, today: u64) -> Result<String, String> {
+    let ours = locked
+        .iter()
+        .find(|package| package.name == "openssl-src")
+        .and_then(|package| version(package.version.split_once('+')?.1))
+        .ok_or("Cargo.lock: no openssl-src with the version of its OpenSSL")?;
+    let releases = releases(page)?;
+    let text = |[major, minor, patch]: [u32; 3]| format!("{major}.{minor}.{patch}");
+    let newest = releases
+        .iter()
+        .filter(|release| release.version[..2] == ours[..2])
+        .max_by_key(|release| release.version);
+    let why = match newest {
+        None => "its line has no support".to_string(),
+        Some(newest) if newest.version != ours => {
+            format!("the newest of its line is {}", text(newest.version))
+        }
+        Some(newest) if today > newest.last_day => {
+            format!("the support of its line ended on {}", newest.end)
+        }
+        Some(newest) => {
+            return Ok(format!(
+                "OpenSSL {}, inside the packages, is the newest of its line, with support until {}",
+                text(ours),
+                newest.end
+            ));
+        }
+    };
+    let with_support: Vec<String> = releases
+        .iter()
+        .filter(|release| today <= release.last_day)
+        .map(|release| format!("{} until {}", text(release.version), release.end))
+        .collect();
+    Err(format!(
+        "OpenSSL {} is inside the packages, and {why}. With support, by {RELEASES}: {}. What to \
+         do: docs/releases.md, \"OpenSSL in the prebuilt libraries\"",
+        text(ours),
+        with_support.join(", ")
+    ))
 }
 
 /// The packages the lock file `nested` must have at the version of `locked`,
@@ -266,7 +467,7 @@ mod tests {
 
     const LOCK: &str = "version = 4\n\n\
         [[package]]\nname = \"kmipkit\"\nversion = \"0.1.0\"\ndependencies = [\n \"zeroize\",\n]\n\n\
-        [[package]]\nname = \"openssl-src\"\nversion = \"300.6.1+3.6.3\"\n\
+        [[package]]\nname = \"openssl-src\"\nversion = \"400.0.3+4.0.4\"\n\
         source = \"registry+https://github.com/rust-lang/crates.io-index\"\n\n\
         [[package]]\nname = \"zeroize\"\nversion = \"1.9.2\"\n\
         source = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
@@ -276,14 +477,14 @@ mod tests {
         let locked = lock(LOCK).unwrap();
         assert_eq!(locked.len(), 3);
         assert!(!locked[0].sourced && locked[2].sourced);
-        let right = "kmipkit v0.1.0\n└── zeroize v1.9.2\n\n`openssl-src` (300.6.1+3.6.3 in \
-                     `Cargo.lock`), OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`).\n\
+        let right = "kmipkit v0.1.0\n└── zeroize v1.9.2\n\n`openssl-src` (400.0.3+4.0.4 in \
+                     `Cargo.lock`), OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`).\n\
                      `Cargo.lock` lists 3 packages: the 1 of this workspace and 2 from\n\
                      crates.io.";
         assert_eq!(mentions(right, &locked), Vec::<String>::new());
         let wrong = right
             .replace("v1.9.2", "v1.9.1")
-            .replace("(3.6.3", "(3.6.2")
+            .replace("(4.0.4", "(4.0.3")
             .replace("the 1 of", "the 2 of");
         let found = mentions(&wrong, &locked);
         assert_eq!(found.len(), 3, "{found:?}");
@@ -291,13 +492,120 @@ mod tests {
     }
 
     #[test]
+    fn the_crates_of_the_library_are_counted_and_named() {
+        let manifest = "[package]\nname = \"x\"\n\n[dependencies]\n# A note.\nlog = \"0.4\"\n\
+                        tokio = { version = \"1\", optional = true }\nopenssl = \"0.10\"\n\n\
+                        [dev-dependencies]\njosekit = \"0.11\"\n";
+        let direct = direct(manifest);
+        assert_eq!(direct, ["log", "openssl"]);
+        let said = |page: &str| counts(page, "It has {} crates: ", Some(". "), &direct);
+        assert_eq!(
+            said("Two.\nIt has two\ncrates: `openssl` and\n`log`. More."),
+            None
+        );
+        assert_eq!(
+            said("It has one crates: `log`.").unwrap(),
+            "it must say \"It has two crates:\""
+        );
+        assert_eq!(
+            said("It has two crates: `log`. And `openssl`.").unwrap(),
+            "it does not name `openssl` after \"It has two crates:\""
+        );
+        assert_eq!(
+            counts("there are 2 of them", "are {n} of", None, &direct),
+            None
+        );
+    }
+
+    #[test]
     fn the_other_lock_has_the_same_openssl() {
         let locked = lock(LOCK).unwrap();
         assert_eq!(apart(&locked, &locked), Vec::<String>::new());
-        let older = lock(&LOCK.replace("300.6.1+3.6.3", "300.6.0+3.6.2")).unwrap();
+        let older = lock(&LOCK.replace("400.0.3+4.0.4", "400.0.2+4.0.3")).unwrap();
         let found = apart(&locked, &older);
         assert_eq!(found.len(), 1, "{found:?}");
-        assert!(found[0].contains("openssl-src 300.6.0+3.6.2, and Cargo.lock has 300.6.1+3.6.3"));
+        assert!(found[0].contains("openssl-src 400.0.2+4.0.3, and Cargo.lock has 400.0.3+4.0.4"));
+    }
+
+    /// A row as OpenSSL writes them.
+    fn row(version: &str, end: &str) -> String {
+        let file = format!("openssl-{version}.tar.gz");
+        let link = format!("https://example.com/openssl-{version}/{file}");
+        format!(
+            "<tr>\n<td>a line</td>\n<td><a href=\"{link}\">{file}</a></td>\n<td>52.7MiB</td>\n\
+             <td>01 Dec 2026</td>\n<td>{end}</td>\n<td class=\"text-base\">\
+             (<a href=\"{link}.asc\">PGP</a>)</td>\n</tr>\n"
+        )
+    }
+
+    #[test]
+    fn an_openssl_without_support_or_behind_is_refused() {
+        let locked = lock(LOCK).unwrap();
+        let today = days("28 Dec 2026").unwrap();
+        let said = |page: &str, today| supported(&locked, page, today);
+        let other = row("4.1.1", "23 Nov 2027") + &row("3.5.10", "08 Apr 2030");
+        let ours = row("4.0.4", "14 May 2027");
+        let page = format!("<table><tr><th>Series</th></tr>{other}{ours}</table>");
+
+        let right = said(&page, today).unwrap();
+        assert!(right.ends_with("with support until 14 May 2027"), "{right}");
+        // Its last day, and the day after, when the page has its row still.
+        let last = days("14 May 2027").unwrap();
+        said(&page, last).unwrap();
+        let ended = said(&page, last + 1).unwrap_err();
+        assert!(
+            ended.contains("the support of its line ended on 14 May 2027"),
+            "{ended}"
+        );
+        assert!(!ended.contains("4.0.4 until"), "{ended}");
+
+        let gone = said(&other, today).unwrap_err();
+        assert!(gone.contains("its line has no support"), "{gone}");
+        // One that is newer, alone, before or after a row of ours, and by number: 10 is after 4.
+        let newer = row("4.0.10", "14 May 2027");
+        for page in [
+            newer.clone(),
+            format!("{newer}{ours}"),
+            format!("{ours}{newer}"),
+        ] {
+            let behind = said(&page, today).unwrap_err();
+            assert!(
+                behind.contains("the newest of its line is 4.0.10"),
+                "{behind}"
+            );
+        }
+        // A link that is not in the table is no release with support.
+        let notice =
+            "<p><a href=\"https://example.com/openssl-4.0.4/openssl-4.0.4.tar.gz\">old</a></p>";
+        for page in [format!("{notice}{newer}"), format!("{newer}{notice}")] {
+            said(&page, today).unwrap_err();
+        }
+
+        // A page that changed is not a page with nothing wrong.
+        for page in [
+            "<p>openssl-4.0.4.zip</p>",
+            &ours.replace("14 May 2027", "spring"),
+            &ours.replace("4.0.4", "4.0"),
+        ] {
+            let changed = said(page, today).unwrap_err();
+            assert!(changed.contains("is not as it was"), "{changed}");
+        }
+        assert!(supported(&[], &page, today).is_err());
+    }
+
+    #[test]
+    fn dates_are_days_since_1970() {
+        for (date, wanted) in [
+            ("01 Jan 1970", Some(0)),
+            ("29 Feb 2028", Some(21_243)),
+            ("01 Mar 2028", Some(21_244)),
+            ("14 May 2027", Some(20_952)),
+            ("31 Dec 1969", None),
+            ("14 May", None),
+            ("52.7MiB", None),
+        ] {
+            assert_eq!(days(date), wanted, "{date}");
+        }
     }
 
     #[test]

@@ -44,6 +44,9 @@ libraries, or something one of them cannot do.
 
 ## Running it
 
+What has passed so far, check by check, in which language and against which server, is in
+[one table](../docs/verification-table.md).
+
 One language is enough to know a server. There are two ways, and the report is the same:
 
 | | With | For whom |
@@ -58,7 +61,7 @@ functions of its own version of the library: one of another version may not buil
 ([decision 0083](../docs/decisions/0083-the-verification-with-the-published-packages.md)).
 
 ```bash
-V=1.5.0
+V=1.5.1
 curl -L https://github.com/garaguv/KMIPKit/archive/refs/tags/v$V.tar.gz | tar -xz
 cd KMIPKit-$V/verifications
 ```
@@ -72,6 +75,7 @@ the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key c
 
 ```bash
 cargo add --package kmipkit-verify kmipkit@=$V kmipkit-agility@=$V
+cargo add --package kmipkit-oasis-player kmipkit@=$V
 cargo run -p kmipkit-verify -- OPTIONS
 ```
 
@@ -273,8 +277,9 @@ Builds the C libraries and the eight programs, runs them one after another with
 the options given, and compares what they say check by check. The reports go
 to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`.
 It ends with an error if one cannot be built, does not end well, runs no
-check (an `--only` that matches no row), or says something else than the
-others.
+check (an `--only` that matches no row), or says something else than another
+of a check that both ran. A check that a language does not have, or did not run, is
+no difference: `comparison.md` names the languages that ran it.
 
 Everything is built each time: a program left from before a change would
 measure another thing and nothing would say it. They never run at the same
@@ -292,6 +297,11 @@ time, because some checks change what the whole server does for a moment.
 | Node.js | Node.js 22.18 or later with npm, a C compiler | `NODE`, `NPM` |
 
 `--languages rust,c` runs only those, and `--build-only` only builds.
+
+With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed
+is added to [the table of what has passed against a real server](../docs/verification-table.md), in
+[`results/`](results/). Only for the servers whose pages have every check already: what the programs
+find in another product is for its maker.
 
 ### The eight with the published packages
 
@@ -378,7 +388,7 @@ packages](#the-eight-with-the-published-packages), against the same server, when
 release ends, and by hand with a version:
 
 ```bash
-gh workflow run interop-published.yml -f version=1.5.0
+gh workflow run interop-published.yml -f version=1.5.1
 ```
 
 It waits up to two hours for the registries. One that is late is an error that names it.
@@ -506,7 +516,7 @@ it did with the library. Without the option, that part is *not run*.
 
 | Part | Options | What it does |
 |---|---|---|
-| `cli` | `--cli FILE` | [`kmipkit`](../docs/cli.md) makes, finds, revokes and destroys a key, seals and opens a file, and gives a secret to a program |
+| `cli` | `--cli FILE` | [`kmipkit`](../docs/cli.md) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file |
 | `probe` | `--probe FILE` | [`kmipkit-probe`](../docs/probe.md) writes a profile, and a connection with it works |
 | `pkcs11` | `--pkcs11-module FILE` | [The module](../docs/pkcs11.md) signs and encrypts, and OpenSSL checks it here |
 | `terraform` | `--terraform FILE`, `--terraform-provider FOLDER` | Apply, a plan with nothing to do, and destroy ([the provider](../docs/terraform.md)). The first can be `tofu`; the folder has the program of the provider |
@@ -558,6 +568,33 @@ mentioned and works is marked as a difference. A table the file has no
 section for, and a KMIP version its `versions:` line does not name, are not
 covered: their Claimed cells are empty and nothing is compared.
 
+## The comment above each check
+
+Above each check, in the eight languages, there is a comment that says what it tries, the sections
+of the standard that say so, and the KMIP message it sends:
+
+```rust
+// [operations/activate/a-pre-active-key]
+// ...
+```
+
+- **The message is in XML**, as OASIS writes its test cases: it says the names of KMIP, one in each line,
+  and it can be copied to [a case of your own](../docs/vendor-cases.md).
+- **It is the request the check is about**, without its header, which is the same in all: the version of
+  KMIP, and in 2.x how many requests there are. A check about the header shows it. The requests
+  before it (*Create*, *Activate*) are in the text of the call.
+- **What is not the same each time has a name in its place**, as in those test cases:
+  `$UNIQUE_IDENTIFIER_0` is the first object that the request names, `$NAME_0` a name of this run, `$NOW+3600` an
+  hour after it began. `(32 bytes)` are bytes: a key, a text, a signature. A key that is made for the run may have a
+  few more or fewer.
+- **A call in a loop makes several checks**: the comment says how many, the first of them, the message of one,
+  and what changes in the others.
+
+The comments are generated from [`checks.txt`](checks.txt), the same for the eight
+(`cargo xtask check-comments`), and they cannot say what is not so: a test of the program in Rust
+([`recorded.rs`](rust/src/recorded.rs)) runs every check against the test server of the repository, and
+compares what that server received with what the comments say.
+
 ## Adding a check
 
 A check goes in the file of `rust/src/checks/` for its part of KMIP, and its
@@ -570,6 +607,16 @@ the catalogue of C): the eight
 must give the same counts against the same server, and that is how a
 forgotten one is noticed
 ([decision 0020](../docs/decisions/0020-the-bindings.md)).
+
+Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the
+eight; and in [`checks.txt`](checks.txt), an entry with that id: what it `tests`, the `standard`, and the
+request it `shows`. The rest is written:
+
+```bash
+KMIPKIT_RECORD=1 cargo test -p kmipkit-verify recorded  # the message, in checks.txt
+cargo xtask check-comments                              # the comments, in the eight
+cargo xtask verification-table                          # its row, red until a server passes it
+```
 
 A new row goes in the catalogue of every language: `cargo xtask check`
 fails, naming each row that differs, unless the seven catalogues

@@ -188,8 +188,13 @@ def test_common_vendor_attribute_by_its_name() -> None:
             continue
         given = make[kind](value)
         attributes = Attributes().add_vendor_attribute(("other", "tier"), "x")
-        attributes.add_vendor_attribute(name, given)
-        assert attributes[1].encode() == unhex(digits)
+        no_value = Item.structure(
+            Tag.ATTRIBUTE,
+            Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
+            Item.text(Tag.ATTRIBUTE_NAME, "tier"),
+        )
+        attributes.add_item(no_value).add_vendor_attribute(name, given)
+        assert attributes[2].encode() == unhex(digits)
         assert Item.vendor_attribute(name, given).encode() == unhex(digits)
         read = attributes.vendor_attribute(name)
         assert read is not None and unhex(digits).endswith(read.encode())
@@ -271,7 +276,11 @@ def test_common_vendor_of_the_program() -> None:
     whole = path.read_text("utf-8")
     assert kmipkit.load_vendor_text(whole) == acme
     with pytest.raises(InvalidArgument, match="something else"):
-        kmipkit.load_vendor_text(whole.replace("Rack Position", "Rack Place"))
+        kmipkit.load_vendor_text(whole.replace("name: Rack Position", "name: Rack Place"))
+    wrong = whole.replace('"54A001"', '"420001"').replace("8000A002", "00000002")
+    with pytest.raises(InvalidArgument) as refused:
+        kmipkit.load_vendor_text(wrong)
+    assert "420001" in str(refused.value) and "00000002" in str(refused.value)
 
 
 def test_common_request_with_an_empty_identifier() -> None:

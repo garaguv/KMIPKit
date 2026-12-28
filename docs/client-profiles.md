@@ -22,22 +22,31 @@ With the [TLS settings below](#the-tls-settings). **With the default settings
 the library claims no profile**: it offers cipher suites that the profiles do
 not list.
 
-| Client profile | KMIP 2.0 | KMIP 2.1 | KMIP 3.0 |
-|---|---|---|---|
-| Baseline Client | yes | yes | yes |
-| HTTPS Client | yes | yes | yes |
-| XML Client | yes | yes | yes |
-| JSON Client | yes | yes | yes |
-| Symmetric Key Lifecycle Client | yes | yes | yes |
-| Symmetric Key Foundry Client: Basic, Intermediate, Advanced | yes | yes | yes |
-| Asymmetric Key Lifecycle Client | yes | yes | yes |
-| Basic, Advanced and RNG Cryptographic Client | yes | yes | yes |
-| Opaque Managed Object Store Client | yes | yes | yes |
-| Storage Array with Self-Encrypting Drives Client | yes | yes | yes |
-| AES XTS Client | yes | yes | yes |
-| Quantum Safe Client | yes | yes | yes, with OpenSSL 3.5 or later |
-| Tape Library Client | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) |
-| PKCS#11 Client | [no](#what-is-not-claimed) | [no](#what-is-not-claimed) | [no](#what-is-not-claimed) |
+| Client profile | KMIP 2.0 | KMIP 2.1 | KMIP 3.0 | Mandatory test cases that pass | Shown by |
+|---|---|---|---|---|---|
+| Baseline Client | yes | yes | yes | `BL-M-*` | [`baseline`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| HTTPS Client | yes | yes | yes | `MSGENC-HTTPS-M-1` | [`https_json_and_xml`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| XML Client | yes | yes | yes | `MSGENC-XML-M-1` | [`https_json_and_xml`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| JSON Client | yes | yes | yes | `MSGENC-JSON-M-1` | [`https_json_and_xml`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Symmetric Key Lifecycle Client | yes | yes | yes | `SKLC-M-*` | [`symmetric_key_lifecycle`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Basic Symmetric Key Foundry Client | yes | yes | yes | `SKFF-M-1`, `SKFF-M-2`, `SKFF-M-3`, `SKFF-M-4` | [`symmetric_key_foundry`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Intermediate Symmetric Key Foundry Client | yes | yes | yes | `SKFF-M-5`, `SKFF-M-6`, `SKFF-M-7`, `SKFF-M-8` | [`symmetric_key_foundry`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Advanced Symmetric Key Foundry Client | yes | yes | yes | `SKFF-M-9`, `SKFF-M-10`, `SKFF-M-11`, `SKFF-M-12` | [`symmetric_key_foundry`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Asymmetric Key Lifecycle Client | yes | yes | yes | `AKLC-M-*` | [`asymmetric_key_lifecycle`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Basic Cryptographic Client | yes | yes | yes | `CS-BC-M-*` | [`basic_cryptographic`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Advanced Cryptographic Client | yes | yes | yes | `CS-AC-M-*` | [`advanced_cryptographic`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| RNG Cryptographic Client | yes | yes | yes | `CS-RNG-M-*` | [`rng_cryptographic`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Opaque Managed Object Store Client | yes | yes | yes | `OMOS-M-*` | [`opaque_managed_object_store`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Storage Array with Self-Encrypting Drives Client | yes | yes | yes | `SASED-M-*` | [`storage_array_with_self_encrypting_drives`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Tape Library Client | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) | `TL-M-*` | [`tape_library`](../crates/kmipkit-oasis-player/tests/client_profiles.rs), [`tape_library_attributes`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| AES XTS Client | yes | yes | yes | `AX-M-*` | [`aes_xts`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Quantum Safe Client | yes | yes | yes, with OpenSSL 3.5 or later | `QS-M-*` | [`quantum_safe_cases`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| PKCS#11 Client | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | none of `PKCS11-M-1` | [`every_case_is_read_or_is_listed_with_its_reason`](../crates/kmipkit-oasis-player/tests/replay.rs) |
+
+*Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass.
+*In part* is none: [what is missing](#what-is-not-claimed). The table of the
+[README](../README.md#the-kmip-profiles-it-covers) is made of this one by
+`cargo xtask client-profiles`, which counts the cases.
 
 The tests are of the Rust library. The other seven languages use that same
 library through its C interface, with the same settings.
@@ -303,4 +312,4 @@ of *Unique Batch Item ID*, which section 4.1.2 leaves to the client, and a
 answers what the case says, and the client must read that answer.
 
 `cargo xtask check` fails if this page names a test or a test case that does
-not exist.
+not exist, or if the table of the README is not the one of this page.

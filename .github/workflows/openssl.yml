@@ -1,0 +1,77 @@
+name: OpenSSL inside
+
+# Whether the OpenSSL that the packages carry (openssl-src, in Cargo.lock) is of
+# a line that OpenSSL supports and the newest of it, by OpenSSL's own page
+# (cargo xtask openssl; decision 0087). Every day, because that changes without
+# a commit of ours, and on a change of the lock files, because an update can
+# also bring one that is behind.
+#
+# It is apart from Dependencies on purpose: a release waits for that one, and an
+# urgent fix must not wait for an OpenSSL that openssl-src does not have yet.
+
+on:
+  pull_request:
+    paths:
+      - Cargo.lock
+      - crates/kmipkit-kubernetes/Cargo.lock
+      - .github/workflows/openssl.yml
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  support:
+    name: the OpenSSL inside has support
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal
+      - run: cargo xtask openssl
+
+  # The other workflows test with the OpenSSL of each system, which is another.
+  # The PKCS#11 module, the Terraform provider and the image for Kubernetes have
+  # theirs, which run what they release.
+  tests:
+    name: the tests with the OpenSSL inside / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      # Not for what is tested, which has its own: for the examples of the crate
+      # kmipkit, which some tests run and which use the system's.
+      - name: Point the examples at the runner's OpenSSL
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          echo 'OPENSSL_LIB_DIR=C:\Program Files\OpenSSL\lib\VC\x64\MD' >> "$GITHUB_ENV"
+          echo 'OPENSSL_INCLUDE_DIR=C:\Program Files\OpenSSL\include' >> "$GITHUB_ENV"
+      - name: Test
+        env:
+          # The perl OpenSSL's build needs on Windows is Strawberry's, not Git's.
+          OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
+          # The tests fail if it has what OpenSSL 4 took out.
+          KMIPKIT_TESTS_OPENSSL_INSIDE: 1
+        run: >
+          cargo test --locked --no-fail-fast -p kmipkit -p kmipkit-agility
+          -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-pkcs11
+          -p kmipkit-cli -p kmipkit-probe
+          --features "kmipkit-ffi/vendored-openssl,kmipkit-agility-ffi/vendored-openssl,kmipkit-pkcs11/vendored-openssl"
