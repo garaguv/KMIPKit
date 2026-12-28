@@ -78,7 +78,7 @@ fn read(path: PathBuf) -> File {
 
 /// The bytes of the file at `path`, of at most `most`. A pipe, which would
 /// block, or anything else that is not a file is an error.
-pub(crate) fn read_file(path: &Path, most: usize) -> std::io::Result<Vec<u8>> {
+pub fn read_file(path: &Path, most: usize) -> std::io::Result<Vec<u8>> {
     let not_a_file = || std::io::Error::other("not a file");
     if !std::fs::metadata(path)?.is_file() {
         return Err(not_a_file());

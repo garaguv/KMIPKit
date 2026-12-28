@@ -930,6 +930,8 @@ fn the_program_serves_with_each_of_its_options() {
             let _ = self.0.wait();
         }
     }
+    let lists = own.join("lists.pem");
+    std::fs::write(&lists, certificates.authority.revocation_list(&[], 30)).unwrap();
     let mut running = Running(
         program()
             .arg("--folder")
@@ -962,6 +964,8 @@ fn the_program_serves_with_each_of_its_options() {
             .args(["--minimum-tls-version", "1.3"])
             .args(["--cipher-list", "ECDHE+AESGCM"])
             .args(["--cipher-suites", "TLS_AES_256_GCM_SHA384"])
+            .arg("--crl-file")
+            .arg(&lists)
             .env("KMIPKIT_LOG", "info")
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
@@ -1039,6 +1043,20 @@ fn the_program_serves_with_each_of_its_options() {
     assert_eq!(output.status.code(), Some(1), "{said}");
     assert_eq!(said.lines().count(), 1, "{said}");
     assert!(said.contains("bill.yaml"), "{said}");
+
+    // The list of the authority is read again for each connection. With TLS 1.3 a
+    // client hears that it is not let in when it reads.
+    let answered = || {
+        use kmipkit::transport::Transport;
+        let request = kmipkit::ttlv::Ttlv::structure(kmipkit::spec::Tag::RequestMessage, vec![]);
+        let request = kmipkit::ttlv::encode(&request).unwrap();
+        TlsTransport::connect("localhost", port, &certificates.config())
+            .is_ok_and(|mut opened| opened.exchange(&request).is_ok())
+    };
+    assert!(answered());
+    let revoked = [&certificates.client];
+    std::fs::write(&lists, certificates.authority.revocation_list(&revoked, 30)).unwrap();
+    assert!(!answered());
 
     let _ = running.0.kill();
     let mut log = String::new();

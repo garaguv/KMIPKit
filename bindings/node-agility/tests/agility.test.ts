@@ -837,13 +837,17 @@ test('the options of a central server arrive', async () => {
     acceptTimeoutMs: -1,
     maxMessageSize: 1 << 20,
     maxDepth: 32,
+    maxConnectionsPerClient: 1,
   });
   const { address, port } = central;
   closing(await Client.connect(options(server, { port })));
+  // The same certificate: one is its limit.
+  await assert.rejects(Client.connect(options(server, { port })), KmipError);
   const { CentralStatus } = agility;
   const status = CentralStatus.of(await central.status());
   assert.deepEqual([status.hasTrouble, status.problems], [false, []]);
   assert.ok(Date.now() - status.policies[0]!.since.getTime() < 3_600_000);
+  assert.ok(Date.now() - status.written!.getTime() < 60_000);
   const refused = CentralStatus.of(`{"policies": [{"name": "p", "version": "v",
     "serial": 18446744073709551615, "state": "deprecated", "since": 10}], "problems": ["left out"],
     "clients": [{"number": 1, "identity": "CN=a", "cn": "a", "line": null, "connected": true,
@@ -868,6 +872,7 @@ test('the options of a central server arrive', async () => {
     ],
     problems: ['left out'],
     hasTrouble: true,
+    written: null,
   });
   await failed(() => CentralStatus.of('{}'), AgilityStatus.INVALID_ARGUMENT);
   // Written a moment after the server starts.
@@ -1018,6 +1023,7 @@ test('what cannot cross is refused', async () => {
   assert.throws(() => new Store(source), /the source was disposed of/);
   for (const wrong of [
     { maxConnections: -1 },
+    { maxConnectionsPerClient: -1 },
     { handshakes: [-1, 8] as const },
     { handshakes: [8] as never },
     { handshakes: [8, 8, 8] as never },

@@ -92,10 +92,14 @@ struct CentralOptions {
     /// How long each wait for a connection lasts before the server waits again; 5 minutes by
     /// default. Negative: for as long as it takes.
     std::chrono::milliseconds accept_timeout{0};
-    /// The largest message accepted, in bytes; 2 MiB by default (16 MiB before 1.6.0).
+    /// The largest answer of a program to a check that is read, in bytes; 2 MiB by default.
+    /// Anything else that a program sends has 64 KiB at most (from 1.6.0 on).
     std::size_t max_message_size{0};
     /// The deepest nesting accepted, at most 128; 64 by default.
     std::size_t max_depth{0};
+    /// Connections open at once with one Common Name; 256 by default. Past it, a new one is
+    /// closed. The copies of a program that share a certificate are one client. From 1.6.0 on.
+    std::size_t max_connections_per_client{0};
 };
 
 /// The last version of a policy that a central server sent to a program, and its answer.
@@ -230,8 +234,12 @@ struct CentralStatus {
     /// What is wrong now: files left out, assignments not put in force.
     std::vector<std::string> problems{};
     /// Whether something needs a person, as the library says it: a problem, a program that no line
-    /// of `clients.yaml` names, or a policy that a program refused.
+    /// of `clients.yaml` names, a policy that a program refused, or a status written over 60
+    /// seconds ago (from 1.6.0 on).
     bool has_trouble{false};
+    /// When it was written: the server writes its file every 10 seconds. None in the file of a
+    /// server older than 1.6.0.
+    std::optional<std::chrono::sys_seconds> written{};
 
     /// The status that `json` says. Throws `Status::InvalidArgument` if it is not one.
     [[nodiscard]] static CentralStatus of(std::string_view json);

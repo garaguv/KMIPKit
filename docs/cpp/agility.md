@@ -1155,8 +1155,9 @@ version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and th
 `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a
 `PolicyStanding` for each policy), the `problems`, and `has_trouble`, whether
 something needs a person: a problem, a program that no line of `clients.yaml`
-names (its `line` is none), or a policy that a program refused (from 1.4.0
-on). A server that was closed still says its `address()` and its `port()`. The functions
+names (its `line` is none), a policy that a program refused (from 1.4.0
+on) or, from 1.6.0 on, a status `written` over 60 seconds ago: the server writes its
+file every 10, so it does not run, or cannot write. A server that was closed still says its `address()` and its `port()`. The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
 
@@ -1192,8 +1193,9 @@ and numbers above:
 | `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `max_message_size` | 0: 2 MiB (16 MiB before 1.6.0) | The largest message accepted, in bytes. |
+| `max_message_size` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `max_connections_per_client` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it

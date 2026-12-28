@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import kmipkit
 import pytest
 from kmipkit import (
     Attributes,
@@ -598,6 +599,7 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
         accept_timeout=timedelta(seconds=-1),
         max_message_size=1 << 20,
         max_depth=32,
+        max_connections_per_client=1,
     ) as central:
         status = agility.CentralStatus.of(central.status())
         assert not status.has_trouble and status.problems == [] and status.clients == []
@@ -605,8 +607,9 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
             ("payments", 1, False)
         ]
         assert datetime.now(timezone.utc) - status.policies[0].since < timedelta(hours=1)
-        with Client(options(server, port=central.port)):
-            pass
+        assert status.written and datetime.now(timezone.utc) - status.written < timedelta(minutes=1)
+        with Client(options(server, port=central.port)), pytest.raises(kmipkit.KmipError):
+            Client(options(server, port=central.port))  # The same certificate: one is its limit.
         address, port = central.address, central.port
     # Of a server that is closed, those it had.
     assert (central.address, central.port) == (address, port)
@@ -617,6 +620,7 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
         ' [{"policy": "p", "state": "refused", "why": "old"}, {"policy": "q", "state": "new",'
         ' "why": null}]}]}'
     )
+    assert refused.written is None
     then = datetime.fromtimestamp(10, timezone.utc)
     assert refused == agility.CentralStatus(
         [agility.PolicyStatus("p", "v", 2**64 - 1, True, then)],
@@ -855,7 +859,11 @@ def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:
     with pytest.raises(ValueError, match="the Source is closed"):
         Store(source)
     # A negative cap is not a huge one.
-    for caps in ({"max_connections": -1}, {"handshakes": (-1, 8)}):
+    for caps in (
+        {"max_connections": -1},
+        {"max_connections_per_client": -1},
+        {"handshakes": (-1, 8)},
+    ):
         with pytest.raises(ValueError, match="negative"):
             CentralServer(
                 tmp_path,

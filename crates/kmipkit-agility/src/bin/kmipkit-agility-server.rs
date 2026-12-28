@@ -66,6 +66,9 @@ Options:
   --cipher-list <list>      the TLS 1.2 cipher suites accepted, in OpenSSL's syntax
                             (default Mozilla's \"intermediate\" list)
   --cipher-suites <list>    the TLS 1.3 cipher suites accepted, in OpenSSL's syntax
+  --crl-file <lists.pem>    the revocation lists of the authorities (CRL): a client whose
+                            certificate is in one is not let in. Read again for each
+                            connection; while it cannot be used, nobody is let in
   --handshake-timeout <s>   how long a whole TLS handshake may take (default 5)
   --handshakes <number>     how many TLS handshakes are made at once (default 64)
   --handshakes-per-address <number>
@@ -75,7 +78,8 @@ Options:
   --max-connections-per-client <n>
                             how many of them with one Common Name (default 256): the
                             copies of a program that share a certificate are one client
-  --max-message-size <n>    the largest message taken, in bytes (default 2097152, 2 MiB)
+  --max-message-size <n>    the largest answer to a check read, in bytes (default 2097152,
+                            2 MiB); any other message has 64 KiB at most
   --trusted <public.pem>    publish only policies signed by this key; may be given more than once
   --help                    this text
 
@@ -124,6 +128,7 @@ struct Settings {
     minimum_tls_version: Option<TlsVersion>,
     cipher_list: Option<String>,
     cipher_suites: Option<String>,
+    crl_file: Option<String>,
     clients: Option<String>,
     state: Option<String>,
     handshake_timeout: Duration,
@@ -164,7 +169,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         (DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES_PER_ADDRESS);
     let (mut max_connections_per_client, mut max_message_size) =
         (DEFAULT_MAX_CONNECTIONS_PER_CLIENT, DEFAULT_MAX_MESSAGE_SIZE);
-    let (mut clients, mut state) = (None, None);
+    let (mut clients, mut state, mut crl_file) = (None, None, None);
     let mut trusted = Vec::new();
     let mut rest = arguments.iter();
     while let Some(flag) = rest.next() {
@@ -194,6 +199,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
             }
             "--cipher-list" => cipher_list = Some(value),
             "--cipher-suites" => cipher_suites = Some(value),
+            "--crl-file" => crl_file = Some(value),
             "--clients" => clients = Some(value),
             "--state" => state = Some(value),
             "--handshake-timeout" => handshake_timeout = seconds(flag, &value)?,
@@ -220,6 +226,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         minimum_tls_version,
         cipher_list,
         cipher_suites,
+        crl_file,
         clients,
         state,
         handshake_timeout,
@@ -251,6 +258,9 @@ fn run(settings: Settings) -> Result<CentralServer, String> {
     }
     if let Some(suites) = settings.cipher_suites {
         listener = listener.cipher_suites(suites);
+    }
+    if let Some(lists) = settings.crl_file {
+        listener = listener.crl_file(lists);
     }
     let mut builder = CentralServer::builder(&settings.folder, listener)
         .address(settings.address)

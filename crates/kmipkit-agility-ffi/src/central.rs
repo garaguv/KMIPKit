@@ -303,10 +303,12 @@ pub struct kmip_agility_central_options {
     /// the server waits again; 0: 5 minutes; negative: for as long as it
     /// takes.
     pub accept_timeout_ms: i64,
-    /// The largest message accepted, in bytes; 0: 2 MiB.
+    /// The largest answer to a check read, in bytes; 0: 2 MiB.
     pub max_message_size: usize,
     /// The deepest nesting accepted; 0: 64 levels; at most 128.
     pub max_depth: usize,
+    /// Connections open at once with one Common Name; 0: 256.
+    pub max_connections_per_client: usize,
 }
 
 /// The listener with the certificate of `options`, given in one of the three
@@ -457,7 +459,8 @@ pub unsafe extern "C" fn kmip_agility_central_start(
             .handshakes(options.handshakes)
             .handshakes_per_address(options.handshakes_per_address)
             .handshake_timeout(Duration::from_millis(options.handshake_timeout_ms))
-            .max_connections(options.max_connections);
+            .max_connections(options.max_connections)
+            .max_connections_per_client(options.max_connections_per_client);
         if let Some(address) = address {
             builder = builder.address(address);
         }

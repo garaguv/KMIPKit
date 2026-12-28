@@ -4,11 +4,12 @@
 //! of what it published, which both read.
 
 use std::collections::{BTreeMap, HashMap};
-use std::io::{Read as _, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use crate::central::{shown, version_id};
 use crate::clients::Clients;
+use crate::folder::read_file;
 use crate::policy::{Policy, PolicyError, combine};
 use crate::signature::{SigningKey, TrustedKey};
 use crate::yaml::Problem;
@@ -43,26 +44,6 @@ pub(crate) fn not_above(
             "serial {serial} is not above {last}, that of the version published last ({version})"
         )
     })
-}
-
-/// The bytes of the file at `path`, `most` at most: a longer one is an error,
-/// and so is what is not a regular file. It is asked of the file once open, and
-/// opening it never waits: a pipe may be put in its place at any time.
-pub fn read_file(path: &Path, most: usize) -> std::io::Result<Vec<u8>> {
-    let mut options = std::fs::OpenOptions::new();
-    options.read(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK);
-    let file = options.open(path)?;
-    if !file.metadata()?.is_file() {
-        return Err(std::io::Error::other("not a file"));
-    }
-    let mut bytes = Vec::new();
-    file.take(most as u64 + 1).read_to_end(&mut bytes)?;
-    if bytes.len() > most {
-        return Err(std::io::Error::other(format!("over {most} bytes")));
-    }
-    Ok(bytes)
 }
 
 /// Reads the journal in `state`: none if there is no journal yet. A last
@@ -605,7 +586,8 @@ mod tests {
         let path = folder.join("a");
         std::fs::write(&path, "1234").unwrap();
         assert_eq!(read_file(&path, 4).unwrap(), b"1234");
-        assert_eq!(read_file(&path, 3).unwrap_err().to_string(), "over 3 bytes");
+        let long = read_file(&path, 3).unwrap_err().to_string();
+        assert!(long.starts_with("over 3 bytes"), "{long}");
         assert!(read_file(&folder, 4).is_err());
         let missing = read_file(&folder.join("b"), 4).unwrap_err();
         assert_eq!(missing.kind(), std::io::ErrorKind::NotFound);

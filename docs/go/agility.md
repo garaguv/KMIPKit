@@ -1288,8 +1288,9 @@ version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and th
 `StandingState`: `StandingApplied`, `StandingDeprecated`, `StandingRefused`,
 `StandingKept` or `StandingPending`), the `Problems`, and
 `HasTrouble`, whether something needs a person: a problem, a program that no
-line of `clients.yaml` names (its `Line` is 0), or a policy that a program
-refused (from 1.3.0 on). `Validate`,
+line of `clients.yaml` names (its `Line` is 0), a policy that a program
+refused (from 1.3.0 on) or, from 1.6.0 on, a status `Written` over 60 seconds ago: the
+server writes its file every 10, so it does not run, or cannot write. `Validate`,
 `Deprecate` and `Restore` are its commands.
 
 `central.Clients()` gives what it knows of each connection, those open and the last
@@ -1324,8 +1325,9 @@ and numbers above:
 | `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.1.0 on. |
 | `Timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.3.0 on, as the three rows below. |
 | `AcceptTimeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `MaxMessageSize` | 0: 2 MiB (16 MiB before 1.6.0) | The largest message accepted, in bytes. |
+| `MaxMessageSize` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `MaxConnectionsPerClient` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on. |
 
 A central server and a program of the same process that listens to it

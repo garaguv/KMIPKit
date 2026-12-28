@@ -7,7 +7,7 @@
 mod checks;
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
-use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
+use std::net::{SocketAddr, ToSocketAddrs};
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
@@ -42,6 +42,7 @@ use kmipkit::{Client, Error, Secret, Version};
 use crate::LOG_TARGET;
 use crate::admin;
 use crate::clients::Clients;
+use crate::folder::read_file;
 use crate::policy::Policy;
 use crate::signature::TrustedKey;
 use crate::store::{NO_DIGEST, hex, or_default, sha256};
@@ -106,10 +107,11 @@ pub const DEFAULT_MAX_CONNECTIONS: usize = 2048;
 /// Common Name: the copies of a program share theirs.
 pub const DEFAULT_MAX_CONNECTIONS_PER_CLIENT: usize = 256;
 
-/// The largest message the program `kmipkit-agility-server` takes, unless told
-/// otherwise (`--max-message-size`): twice the largest there is, the answer of a
-/// program to a check. A [`CentralServer`] in a program takes what the
-/// [`limits`](ListenerConfig::limits) of its listener say: give it this one.
+/// The largest answer of a program to a check that the program
+/// `kmipkit-agility-server` reads, unless told otherwise (`--max-message-size`):
+/// twice the largest there is. A [`CentralServer`] in a program reads what the
+/// [`limits`](ListenerConfig::limits) of its listener say: give it this one. What
+/// a client sends without being asked has 64 KiB at most, whatever they say.
 pub const DEFAULT_MAX_MESSAGE_SIZE: usize = 2 * 1024 * 1024;
 
 /// How many connections are open at once of the clients without a line in the
@@ -120,9 +122,13 @@ const MAX_WITHOUT_LINE: usize = 32;
 /// server is.
 const LARGEST_WITHOUT_LINE: usize = 4096;
 
-/// The largest answer of a client to a policy sent, or to the question whether
-/// it is there: only a check has a larger one.
-const LARGEST_ANSWER: usize = 64 * 1024;
+/// The largest message read of a client: a request, its answer to a policy sent, or
+/// to the question whether it is there. Only its answer to a check is larger.
+const LARGEST_MESSAGE: usize = 64 * 1024;
+
+/// The most items of a message of a client, unless the listener says otherwise: an
+/// item of 8 bytes takes some 180 of memory once it is read.
+const MOST_ITEMS: usize = 16 * 1024;
 
 /// The bytes of the messages decoded at once, over all the connections.
 const DECODED_AT_ONCE: usize = 4 * 1024 * 1024;
@@ -295,22 +301,6 @@ struct Entry {
     since: i64,
 }
 
-/// What the handshakes of a machine are counted by: its IPv4 address, or its
-/// network of 64 bits of IPv6, where it may have any address it wants.
-fn counted_by(address: SocketAddr) -> IpAddr {
-    match address.ip().to_canonical() {
-        IpAddr::V6(ip) => IpAddr::V6((ip.to_bits() >> 64 << 64).into()),
-        ip => ip,
-    }
-}
-
-/// The TLS handshakes under way: in all, and from each address.
-#[derive(Default)]
-struct Handshaking {
-    all: usize,
-    by_address: HashMap<IpAddr, usize>,
-}
-
 /// The messages being decoded and answered now, over all the connections. A
 /// message takes many times its size once decoded: past [`DECODED_AT_ONCE`], the
 /// next waits for one to end.
@@ -358,9 +348,6 @@ struct State {
     problems: Mutex<BTreeMap<String, String>>,
     /// The assignments in force: the last valid `clients.yaml`.
     clients: Mutex<Arc<Clients>>,
-    handshaking: Mutex<Handshaking>,
-    /// At most this many at once, and this many from one address.
-    handshakes: (usize, usize),
     trusted: Vec<TrustedKey>,
     ping: Duration,
     policies: Mutex<HashMap<String, Published>>,
@@ -695,7 +682,7 @@ impl State {
     /// The version `id` of `name`, as the history keeps it, if it is
     /// still valid.
     fn in_history(&self, name: &str, serial: u64, id: &str) -> Result<Published, String> {
-        let bytes = admin::read_file(&admin::kept(&self.state, name, serial, id), MAX_BYTES)
+        let bytes = read_file(&admin::kept(&self.state, name, serial, id), MAX_BYTES)
             .map_err(|error| error.to_string())?;
         let digest = sha256(&bytes)?;
         if version_id(name, &digest) != id {
@@ -1151,8 +1138,6 @@ impl CentralBuilder {
             problems: Mutex::new(BTreeMap::new()),
             clients_path,
             clients: Mutex::new(Arc::new(Clients::default())),
-            handshaking: Mutex::new(Handshaking::default()),
-            handshakes: (self.handshakes, self.handshakes_per_address),
             folder: self.folder,
             trusted: self.trusted,
             ping: self.ping,
@@ -1197,7 +1182,9 @@ impl CentralBuilder {
             .collect::<Vec<_>>();
         let listener = self
             .listener
-            .handshake_timeout(Some(self.handshake_timeout));
+            .handshake_timeout(Some(self.handshake_timeout))
+            .max_handshakes(self.handshakes)
+            .max_handshakes_per_address(self.handshakes_per_address);
         let listener = Arc::new(Listener::bind(&address[..], &listener)?);
         let local = listener.local_addr()?;
         // Only once the server can start: what is published stays in the
@@ -1391,7 +1378,7 @@ impl Drop for CentralServer {
 }
 
 /// The thread that accepts connections: each TLS handshake is made on the
-/// connection's own thread, within the caps.
+/// connection's own thread, within the caps of the listener.
 fn accept(state: &Arc<State>, listener: &Listener) {
     // After an error other than "nobody connected" (out of open files,
     // say), a pause that grows, and one line in the log per run of them.
@@ -1424,29 +1411,19 @@ fn accept(state: &Arc<State>, listener: &Listener) {
             failing = 0;
             pause = Duration::from_millis(100);
         }
-        let address = incoming.peer_addr();
-        if !state.start_handshake(address) {
-            log::debug!(target: LOG_TARGET, "a connection from {} closed: too many handshakes under way", address.map_or("?".into(), |address| address.to_string()));
-            continue;
-        }
         state.open.fetch_add(1, Ordering::SeqCst);
         let serving = Arc::clone(state);
         let spawned = std::thread::Builder::new()
             .name("kmipkit-agility-central-handshake".into())
-            .spawn(move || {
-                let shaken = incoming.handshake();
-                serving.end_handshake(address);
-                match shaken {
-                    Ok(connection) => connected(&serving, connection),
-                    Err(error) => {
-                        log::debug!(target: LOG_TARGET, "a client was not accepted: {error}");
-                        serving.open.fetch_sub(1, Ordering::SeqCst);
-                    }
+            .spawn(move || match incoming.handshake() {
+                Ok(connection) => connected(&serving, connection),
+                Err(error) => {
+                    log::debug!(target: LOG_TARGET, "a client was not accepted: {error}");
+                    serving.open.fetch_sub(1, Ordering::SeqCst);
                 }
             });
         if let Err(error) = spawned {
             log::error!(target: LOG_TARGET, "no thread for a connection: {error}; closed");
-            state.end_handshake(address);
             state.open.fetch_sub(1, Ordering::SeqCst);
         }
     }
@@ -1498,39 +1475,6 @@ fn connected(state: &Arc<State>, connection: Connection) {
     state.ended(number);
 }
 
-impl State {
-    /// Counts a handshake from `address`, unless the caps are reached.
-    fn start_handshake(&self, address: Option<SocketAddr>) -> bool {
-        let (all, per_address) = self.handshakes;
-        let mut handshaking = lock(&self.handshaking);
-        let from = address.map(counted_by);
-        let here = from.map_or(0, |ip| {
-            handshaking.by_address.get(&ip).copied().unwrap_or(0)
-        });
-        if handshaking.all >= all || here >= per_address {
-            return false;
-        }
-        handshaking.all += 1;
-        if let Some(ip) = from {
-            *handshaking.by_address.entry(ip).or_default() += 1;
-        }
-        true
-    }
-
-    fn end_handshake(&self, address: Option<SocketAddr>) {
-        let mut handshaking = lock(&self.handshaking);
-        handshaking.all = handshaking.all.saturating_sub(1);
-        if let Some(ip) = address.map(counted_by)
-            && let Some(count) = handshaking.by_address.get_mut(&ip)
-        {
-            *count -= 1;
-            if *count == 0 {
-                handshaking.by_address.remove(&ip);
-            }
-        }
-    }
-}
-
 /// The Common Name of the certificate in DER, if it has one.
 fn common_name(certificate: Option<&[u8]>) -> Option<String> {
     let certificate = openssl::x509::X509::from_der(certificate?).ok()?;
@@ -1578,6 +1522,17 @@ fn identity(certificate: Option<Vec<u8>>) -> String {
         .unwrap_or_else(|| "(no certificate)".into())
 }
 
+/// What is read of a client: messages of `size` bytes at most, within what the
+/// `listener` takes.
+fn received(listener: Limits, size: usize) -> Limits {
+    let mut limits = listener;
+    limits.max_message_size = size.min(listener.size());
+    if limits.max_message_items == 0 {
+        limits.max_message_items = MOST_ITEMS;
+    }
+    limits
+}
+
 /// Answers the requests of a connection until it closes, the certificate of the
 /// client `ends`, or the client hands its turn over; then pushes to it until it
 /// is lost.
@@ -1588,7 +1543,9 @@ fn serve(
     ends: Option<i64>,
     mut connection: Connection,
 ) {
-    let limits = connection.limits();
+    let listener = connection.limits();
+    let limits = received(listener, LARGEST_MESSAGE);
+    connection.set_limits(limits);
     let version = loop {
         let request = match connection.receive() {
             // It may have the password of a credential, or a key.
@@ -1608,7 +1565,14 @@ fn serve(
         }
         let assigned = state.assigned(cn);
         let share = state.reading_now.start(request.len());
-        let (reply, handed, denied) = respond(state, &request, &limits, assigned.as_deref(), cn);
+        let (reply, handed, denied) = respond(
+            state,
+            &request,
+            &limits,
+            listener.size(),
+            assigned.as_deref(),
+            cn,
+        );
         drop(share);
         if let Err(error) = connection.reply(&reply) {
             log::debug!(target: LOG_TARGET, "connection {number}: {error}");
@@ -1640,7 +1604,10 @@ fn serve(
         }
     }
     log::info!(target: LOG_TARGET, "connection {number}: the client listens; policies are pushed to it");
-    let connection = Reversed(Arc::new(Mutex::new(connection)));
+    let connection = Reversed {
+        connection: Arc::new(Mutex::new(connection)),
+        listener,
+    };
     push(state, number, cn, ends, connection, version, &received);
 }
 
@@ -1648,23 +1615,30 @@ fn serve(
 /// the requests now. Shared with the library's client, which sends no
 /// *Message Extension*: a check is sent without it.
 #[derive(Clone)]
-struct Reversed(Arc<Mutex<Connection>>);
+struct Reversed {
+    connection: Arc<Mutex<Connection>>,
+    /// What the listener takes: the answer to a check may have as much.
+    listener: Limits,
+}
 
 impl Transport for Reversed {
     fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
-        let answer = self.ask(request)?;
-        if answer.len() > LARGEST_ANSWER {
-            let why = format!("the client answered with over {LARGEST_ANSWER} bytes");
-            return Err(std::io::Error::other(why).into());
-        }
-        Ok(answer)
+        let limits = received(self.listener, LARGEST_MESSAGE);
+        self.ask(request, limits).map_err(|error| match error {
+            transport::Error::Framing(why) if why.kind == ttlv::DecodeErrorKind::TooLarge => {
+                let why = format!("the client answered with over {} bytes", limits.size());
+                std::io::Error::other(why).into()
+            }
+            error => error,
+        })
     }
 }
 
 impl Reversed {
-    /// The answer to `request`, as large as the listener takes: that to a check.
-    fn ask(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
-        let mut connection = lock(&self.0);
+    /// The answer to `request`, read within `limits`.
+    fn ask(&mut self, request: &[u8], limits: Limits) -> Result<Vec<u8>, transport::Error> {
+        let mut connection = lock(&self.connection);
+        connection.set_limits(limits);
         connection.reply(request)?;
         connection.receive()?.ok_or_else(|| {
             std::io::Error::new(
@@ -1912,13 +1886,14 @@ fn withdraw(state: &State, number: u64, client: &mut Client, sent: &mut Sent, na
     usable
 }
 
-/// The response to a request message, the version of the message if the
+/// The response to a request message, of `largest` bytes at most, the version of the message if the
 /// client handed its turn over in it, and whether the client was refused
 /// for having no line in `clients.yaml` (the connection is closed then).
 fn respond(
     state: &State,
     request: &[u8],
     limits: &Limits,
+    largest: usize,
     assigned: Option<&[String]>,
     cn: Option<&str>,
 ) -> (Vec<u8>, Option<Version>, bool) {
@@ -1939,7 +1914,7 @@ fn respond(
     let asked = message.as_ref().ok();
     let asked = asked.and_then(|message| message.header.maximum_response_size);
     let room = asked.and_then(|size| usize::try_from(size).ok());
-    let most = room.unwrap_or(usize::MAX).min(limits.size());
+    let most = room.unwrap_or(usize::MAX).min(largest);
     let response = match message {
         Ok(message) => {
             let version = message.header.version;
@@ -2786,17 +2761,17 @@ impl State {
 mod tests {
     use super::*;
 
-    /// Every binding reads this text: its names and its words are the format.
     #[test]
-    fn a_machine_is_counted_once_whatever_address_it_uses() {
-        let by = |address: &str| counted_by(address.parse().unwrap());
-        assert_eq!(
-            by("[2001:db8:1:2::1]:1"),
-            by("[2001:db8:1:2:ffff:ffff:ffff:ffff]:2")
-        );
-        assert_ne!(by("[2001:db8:1:2::1]:1"), by("[2001:db8:1:3::1]:1"));
-        assert_eq!(by("[::ffff:192.0.2.1]:1"), by("192.0.2.1:2"));
-        assert_ne!(by("192.0.2.1:1"), by("192.0.2.2:1"));
+    fn a_client_sends_less_than_the_listener_takes() {
+        let mut listener = Limits::default();
+        let small = received(listener, LARGEST_MESSAGE);
+        assert_eq!((small.size(), small.max_message_items), (65_536, 16_384));
+        // The answer to a check: what the listener says, and what a program set.
+        listener.max_message_size = 1000;
+        listener.max_message_items = 7;
+        let check = received(listener, usize::MAX);
+        assert_eq!((check.size(), check.max_message_items), (1000, 7));
+        assert_eq!(received(listener, LARGEST_MESSAGE).size(), 1000);
     }
 
     /// The connection `number` of the client `cn`, which ended at `since`.

@@ -89,10 +89,14 @@ export interface CentralOptions {
   /** How long each wait for a connection lasts before the server waits again, in milliseconds (5
    * minutes); negative, for as long as it takes. */
   acceptTimeoutMs?: number | null | undefined;
-  /** The largest message it accepts, in bytes (2 MiB; 16 MiB before 1.6.0). */
+  /** The largest answer of a program to a check that it reads, in bytes (2 MiB). Anything else that a
+   * program sends has 64 KiB at most (from 1.6.0 on). */
   maxMessageSize?: number | null | undefined;
   /** The deepest nesting it accepts (64), at most 128. */
   maxDepth?: number | null | undefined;
+  /** Connections open at once with one Common Name (256): past it, a new one is closed. The copies of a
+   * program that share a certificate are one client. From 1.6.0 on. */
+  maxConnectionsPerClient?: number | null | undefined;
 }
 
 const OPTIONS: ReadonlySet<string> = new Set([
@@ -123,6 +127,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'acceptTimeoutMs',
   'maxMessageSize',
   'maxDepth',
+  'maxConnectionsPerClient',
 ]);
 
 function optionsToC(options: CentralOptions, arena: Arena) {
@@ -161,7 +166,11 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     .set('timeout_ms', limit(given.timeoutMs, 'timeoutMs'))
     .set('accept_timeout_ms', limit(given.acceptTimeoutMs, 'acceptTimeoutMs'))
     .set('max_message_size', size(given.maxMessageSize, 'maxMessageSize'))
-    .set('max_depth', size(given.maxDepth, 'maxDepth'));
+    .set('max_depth', size(given.maxDepth, 'maxDepth'))
+    .set(
+      'max_connections_per_client',
+      size(given.maxConnectionsPerClient, 'maxConnectionsPerClient'),
+    );
 }
 
 /**
@@ -238,9 +247,12 @@ export interface CentralStatus {
   readonly clients: readonly ClientStatus[];
   /** What is wrong now: files left out, assignments not put in force. */
   readonly problems: readonly string[];
-  /** Whether something needs a person: a problem, a program that no line of `clients.yaml` names, or a
-   * policy that a program refused. */
+  /** Whether something needs a person: a problem, a program that no line of `clients.yaml` names, a
+   * policy that a program refused, or a status written over 60 seconds ago (from 1.6.0 on). */
   readonly hasTrouble: boolean;
+  /** When it was written: the server writes its file every 10 seconds. Null in the file of a server
+   * older than 1.6.0. */
+  readonly written: Date | null;
 }
 
 export const CentralStatus = {
@@ -256,12 +268,13 @@ export const CentralStatus = {
       return trouble.get('value');
     });
     type Since<T> = Omit<T, 'since'> & { since: number };
-    const { policies, clients, problems } = JSON.parse(given, serials) as {
+    const { policies, clients, problems, written } = JSON.parse(given, serials) as {
       policies: (Since<PolicyStatus> & { state: string })[];
       clients: (Since<ClientStatus> & {
         policies: { policy: string; state: string; why?: string }[];
       })[];
       problems: string[];
+      written?: number | null;
     };
     const date = (seconds: number) => new Date(seconds * 1000);
     return {
@@ -287,6 +300,7 @@ export const CentralStatus = {
       })),
       problems,
       hasTrouble,
+      written: written == null ? null : date(written),
     };
   },
 };

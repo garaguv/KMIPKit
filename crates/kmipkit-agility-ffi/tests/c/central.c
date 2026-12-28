@@ -434,12 +434,13 @@ static void options_of_a_server(kmip_agility_central_options options,
     options.handshakes_per_address = 4;
     options.handshake_timeout_ms = 3000;
     options.max_connections = 8;
+    options.max_connections_per_client = 6;
     kmip_agility_central *central = NULL;
     CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
     char *json = NULL;
     CHECK(kmip_agility_central_status(central, &json, NULL) == KMIP_STATUS_OK);
-    static const char *const known[] = {"\"name\": \"other\"", "unsigned.yaml"};
-    CHECK(had(json, known, 2));
+    static const char *const known[] = {"\"name\": \"other\"", "unsigned.yaml", "\"written\": 1"};
+    CHECK(had(json, known, 3));
     char journal[5000];
     snprintf(journal, sizeof journal, "%s/journal.jsonl", state);
     FILE *file = fopen(journal, "r");
@@ -595,16 +596,18 @@ static void limits_of_a_server(kmip_agility_central_options options,
         kmip_client_free(client);
         kmip_agility_central_free(central);
     }
-    /* Without one, 2 MiB: a password makes a request as long as it is. */
-    enum { TWO_MIB = 2 * 1024 * 1024 };
-    options.max_message_size = options.max_depth = 0;
+    /* Whatever it says, a request has 64 KiB at most: a password makes one as long
+     * as it is. */
+    enum { MOST = 64 * 1024 };
+    options.max_message_size = 1 << 20;
+    options.max_depth = 0;
     for (int fits = 0; fits < 2; fits++) {
-        char *password = calloc(TWO_MIB + 1, 1);
+        char *password = calloc(MOST + 1, 1);
         CHECK(password != NULL);
         if (password == NULL) {
             return;
         }
-        memset(password, 'p', TWO_MIB - (fits ? 4096 : 0));
+        memset(password, 'p', MOST - (fits ? 4096 : 0));
         opts.username = "u";
         opts.password = password;
         kmip_agility_central *central = NULL;
@@ -621,6 +624,18 @@ static void limits_of_a_server(kmip_agility_central_options options,
         free(password);
     }
     opts.username = opts.password = NULL;
+    /* One certificate is one client: past its limit, a new connection is closed. */
+    options.max_connections_per_client = 1;
+    kmip_agility_central *few = NULL;
+    CHECK(kmip_agility_central_start(&options, &few, NULL) == KMIP_STATUS_OK);
+    opts.port = kmip_agility_central_port(few);
+    kmip_client *first = NULL, *second = NULL;
+    CHECK(kmip_connect(&opts, &first, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_connect(&opts, &second, NULL) != KMIP_STATUS_OK);
+    kmip_client_free(second);
+    kmip_client_free(first);
+    kmip_agility_central_free(few);
+    options.max_connections_per_client = 0;
     /* Whoever is silent for longer than timeout_ms is gone; every wait for a
      * connection that ends begins again. */
     options.max_depth = 0;

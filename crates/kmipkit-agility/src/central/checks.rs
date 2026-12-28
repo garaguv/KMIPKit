@@ -17,10 +17,11 @@ use kmipkit::ttlv;
 use kmipkit::{Secret, Version};
 use serde_json::{Value as Json, json};
 
-use super::{CentralServer, Order, Reversed, State, cut, lock};
+use super::{CentralServer, Order, Reversed, State, cut, lock, received};
 use crate::LOG_TARGET;
-use crate::admin::{read_file, write_whole};
+use crate::admin::write_whole;
 use crate::check::{self, Capability, CheckOutcome, KmsCheck};
+use crate::folder::read_file;
 use crate::names::glob;
 use crate::policy::{Policy, PolicyError};
 use crate::store::hex;
@@ -279,9 +280,9 @@ fn exchange(
         .encode()
         .map_err(|error| error.to_string())?;
     let request = ttlv::encode(&request).map_err(|error| error.to_string())?;
-    let limits = lock(&connection.0).limits();
+    let limits = received(connection.listener, usize::MAX);
     let reply = connection
-        .ask(&request)
+        .ask(&request, limits)
         .map(Secret::new)
         .map_err(|error| error.to_string())?;
     let _share = state.reading_now.start(reply.len());

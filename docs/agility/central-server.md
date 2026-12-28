@@ -79,7 +79,8 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--state <folder>` | The server's own folder: the history, the journal and the status ([what it keeps](#what-the-server-keeps)). It must be writable, or the server does not start | `<folder>/.state` |
 | `--certificate <file>` | The server's certificate in PEM, and the chain after it | required |
 | `--key <file>` | Its private key in PEM | required |
-| `--ca <file>` | The authorities the programs' certificates must be signed by, in PEM | required |
+| `--ca <file>` | The authorities the programs' certificates must be signed by, in PEM. A file with a revocation list in it is an error (from 1.6.0 on): that goes in `--crl-file` | required |
+| `--crl-file <file>` | The revocation lists (CRL) of those authorities, in PEM: a program whose certificate, or one of its chain, is in them is not let in. The file is read again for each connection, and **while it cannot be used, or a list in it has ended, no program is let in**. A connection already open goes on. From 1.6.0 on | nothing is checked |
 | `--address <host:port>` | Where to listen | `0.0.0.0:5696` |
 | `--every <seconds>` | How often the folder is read | 1 |
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |
@@ -92,7 +93,7 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--handshakes-per-address <number>` | How many of them from one address | 8 |
 | `--max-connections <number>` | How many connections are kept open at once; past it, new ones wait | 2048 |
 | `--max-connections-per-client <number>` | How many of them of one client: past it, a new one is closed, with a line in the log. A client is a Common Name, so the copies of a program that share a certificate are one: give more for more than some 200 copies. From 1.6.0 on | 256 |
-| `--max-message-size <bytes>` | The largest message taken, a request or the answer to a check: past it, the connection is closed. From 1.6.0 on; before, 16 MiB | 2097152 (2 MiB) |
+| `--max-message-size <bytes>` | The largest answer of a program to a [check](#asking-what-the-kmss-can-do) that is read. Anything else that a program sends has 64 KiB at most, whatever this says. Past it, the connection is closed. From 1.6.0 on | 2097152 (2 MiB) |
 | `--trusted <public.pem>` | Publish only policies signed by this key; can be given more than once | none: no signature asked for |
 | `--help` | The options | |
 
@@ -380,10 +381,10 @@ opened by the program, so that firewalls and NAT are no obstacle.
   their control characters escaped.
 - **What one client can take of the server has a limit**: 256 connections
   with one Common Name (`--max-connections-per-client`), and 32 of all those
-  without a line in `clients.yaml`, together. A message is 2 MiB at most
-  (`--max-message-size`); of a client without a line, 4 KiB; the answer to a
-  policy sent, or to the question whether it is there, 64 KiB. Large messages
-  are read a few at a time, over all the connections.
+  without a line in `clients.yaml`, together. A message has 64 KiB at most, and
+  of a client without a line 4 KiB; the answer to a check, 2 MiB
+  (`--max-message-size`) and 16,384 items. Large messages are read a few at a
+  time, over all the connections.
 - **A connection ends with the certificate** of the program that opened it,
   as a new one would be refused.
 - **A connection that says nothing is closed**: within 5 seconds if its
@@ -407,8 +408,8 @@ The copies of a program that share a certificate share its 256 connections
 (`--max-connections-per-client`): each keeps one open, and another while it
 reads. Past `--max-connections`, new connections wait; the system's limit of open
 files must allow them (on Linux and macOS, `ulimit -n`: 1024 by default on
-many systems, about 500 programs). After an error accepting (out of open
-files, say), the server pauses, up to a second, and logs it once.
+many systems, about 500 programs). While the system has no file for another
+connection the server waits, and logs it once.
 Each server reads its own folder: two servers behind one name need the
 same folder, copied or shared, and a program listens to one of them at a
 time.

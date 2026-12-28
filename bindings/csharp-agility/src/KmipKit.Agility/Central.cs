@@ -116,7 +116,10 @@ public sealed class CentralOptions(string folder)
     /// </summary>
     public TimeSpan? AcceptTimeout { get; init; }
 
-    /// <summary>The largest message accepted, in bytes; 2 MiB by default, or with 0 (16 MiB before 1.6.0).</summary>
+    /// <summary>
+    /// The largest answer of a program to a check that is read, in bytes; 2 MiB by default, or with 0. Anything else that
+    /// a program sends has 64 KiB at most (from 1.6.0 on).
+    /// </summary>
     public int MaxMessageSize { get; init; }
 
     /// <summary>The deepest nesting accepted, at most 128; 64 by default (or 0).</summary>
@@ -124,6 +127,12 @@ public sealed class CentralOptions(string folder)
 
     /// <summary>Connections open at once; 2048 by default (or 0).</summary>
     public int MaxConnections { get; init; }
+
+    /// <summary>
+    /// Connections open at once with one Common Name; 256 by default (or 0). Past it, a new one is closed. The copies of a
+    /// program that share a certificate are one client. From 1.6.0 on.
+    /// </summary>
+    public int MaxConnectionsPerClient { get; init; }
 
     /// <summary>
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
@@ -212,6 +221,7 @@ public sealed unsafe class CentralServer : NativeObject
         made.AcceptTimeoutMs = accept;
         made.MaxMessageSize = size;
         made.MaxDepth = depth;
+        made.MaxConnectionsPerClient = Count(options.MaxConnectionsPerClient);
         AgilityException.Check(
             AgilityNative.kmip_agility_central_start((nint)(&made), out nint server, out nint error), error);
         return new CentralServer(server);

@@ -915,8 +915,9 @@ fn what_a_server_calls_an_object_is_on_one_line() {
         changes[0].message.contains("2\\nanother line has no Name"),
         "{changes:?}"
     );
+    // The store's own thread, which this server says nothing to, reads them too.
     let told = told.lock().unwrap();
-    assert_eq!(told.len(), 2);
+    assert!(told.len() >= 2, "{told:?}");
     assert!(told[0].contains("1\\nanother line"), "{told:?}");
     assert!(told.iter().all(|line| !line.contains('\n')), "{told:?}");
     // The fingerprint is as it is.

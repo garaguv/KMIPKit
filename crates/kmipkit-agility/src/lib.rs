@@ -115,8 +115,6 @@ use kmipkit::{Client, Error, Version};
 pub use admin::{deprecate, restore, validate};
 // For the program `kmipkit-agility-server`.
 #[doc(hidden)]
-pub use admin::{mark, read_file};
-#[doc(hidden)]
 pub use central::shown;
 pub use central::{
     Answer, CLIENTS_FILE, CentralBuilder, CentralServer, CheckAnswer, ClientReport, ClientStatus,
@@ -150,6 +148,8 @@ pub use store::{
 };
 pub use tag::{MarkedPolicy, PolicyTag, TAG_NAMESPACE, TAG_VENDOR};
 pub use yaml::Problem;
+#[doc(hidden)]
+pub use {admin::mark, folder::read_file};
 
 /// The target of the layer's log lines (the `log` facade): refusals and
 /// warnings at `warn`, fields filled in at `info`. It starts with

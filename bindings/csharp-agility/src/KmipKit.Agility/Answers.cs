@@ -316,7 +316,7 @@ public sealed record ClientReport(
 /// <param name="Problems">What is wrong now: files left out, assignments not put in force.</param>
 /// <param name="HasTrouble">
 /// Whether something needs a person, as the library says it: a problem, a program that no line of <c>clients.yaml</c>
-/// names, or a policy that a program refused.
+/// names, a policy that a program refused, or a status written over 60 seconds ago (from 1.6.0 on).
 /// </param>
 public sealed record CentralStatus(
     IReadOnlyList<PolicyStatus> Policies,
@@ -324,6 +324,11 @@ public sealed record CentralStatus(
     IReadOnlyList<string> Problems,
     bool HasTrouble)
 {
+    /// <summary>
+    /// When it was written: the server writes its file every 10 seconds. Null in the file of a server older than 1.6.0.
+    /// </summary>
+    public DateTimeOffset? Written { get; init; }
+
     /// <summary>The status that <paramref name="json"/> says.</summary>
     /// <param name="json">
     /// What <see cref="CentralServer.Status"/> gave, or the text of a <c>status.json</c>.
@@ -338,7 +343,10 @@ public sealed record CentralStatus(
             status.GetProperty("policies").All(PolicyStatus.Of),
             status.GetProperty("clients").All(ClientStatus.Of),
             status.GetProperty("problems").All(problem => problem.GetString()!),
-            trouble != 0));
+            trouble != 0)
+        {
+            Written = status.Value("written") is { } at ? DateTimeOffset.FromUnixTimeSeconds(at.GetInt64()) : null,
+        });
     }
 
     internal static DateTimeOffset Since(JsonElement json) =>

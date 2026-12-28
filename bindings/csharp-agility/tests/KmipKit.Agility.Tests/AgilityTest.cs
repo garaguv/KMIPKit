@@ -493,11 +493,15 @@ public sealed class AgilityTest
                 AcceptTimeout = TimeSpan.FromSeconds(-1),
                 MaxMessageSize = 1 << 20,
                 MaxDepth = 32,
+                MaxConnectionsPerClient = 1,
             }))
         {
             using Client client = Client.Connect(server.Options().WithPort(central.Port));
             CentralStatus status = CentralStatus.Of(central.Status());
             Assert.False(status.HasTrouble);
+            Assert.True(DateTimeOffset.UtcNow - status.Written < TimeSpan.FromMinutes(1));
+            // The same certificate: one is its limit.
+            Assert.ThrowsAny<KmipException>(() => Client.Connect(server.Options().WithPort(central.Port)));
             Assert.Empty(status.Problems);
             PolicyStatus policy = Assert.Single(status.Policies);
             Assert.Equal(("payments", 1ul, false), (policy.Name, policy.Serial, policy.Deprecated));
@@ -511,6 +515,7 @@ public sealed class AgilityTest
              "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}
             """);
         Assert.True(refused.HasTrouble);
+        Assert.Null(refused.Written);
         ClientStatus program = Assert.Single(refused.Clients);
         Assert.Equal(
             (1ul, "CN=a", "a", 3, true, DateTimeOffset.FromUnixTimeSeconds(10)),

@@ -205,7 +205,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 272,
+  size: 280,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -237,6 +237,7 @@ export const kmip_agility_central_options = {
     accept_timeout_ms: [248, 'l'],
     max_message_size: [256, 'z'],
     max_depth: [264, 'z'],
+    max_connections_per_client: [272, 'z'],
   },
 } as const;
 

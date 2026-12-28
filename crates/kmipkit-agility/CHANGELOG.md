@@ -15,7 +15,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `CentralBuilder::max_connections_per_client`, and `--max-connections-per-client` in
   `kmipkit-agility-server`: how many connections of a central server may be open at once with
   one Common Name, 256 by default.
-- `--max-message-size` in `kmipkit-agility-server`: the largest message it takes.
+- `--max-message-size` in `kmipkit-agility-server`: the largest answer to a check that it reads.
+- `--crl-file` in `kmipkit-agility-server`: the revocation lists that the certificate of each client
+  is looked for in. A program that embeds the server gives them to its `ListenerConfig`.
 - `Status::written`, and `written` in `status.json`: when the server wrote it. It writes it every 10
   seconds, also with nothing new to say.
 - `--state` in the commands `deprecate` and `restore`: where the journal of the server is, if it is
@@ -41,8 +43,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Breaking: a central server closes a new connection of a client that has 256 open. The copies of a
   program that share a certificate are one client: with more than some 200, give a larger
   `max_connections_per_client`.
-- Breaking: `kmipkit-agility-server` takes messages of 2 MiB at most, not of 16. The largest that
-  the library sends it has 1 MiB.
+- Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the answer to a
+  check may be larger: as the `limits` of its `ListenerConfig` say, and 2 MiB in
+  `kmipkit-agility-server`. The largest that the library sends has 1 MiB.
 - Breaking: `Status::has_trouble`, and the command `status`, say that there is trouble if the server
   has not written the status for 60 seconds: it does not run, or cannot write its state folder.
 - Breaking: `deprecate` and `restore` refuse a file older than the version published last, as the
@@ -50,8 +53,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - A central server closes a connection when the certificate of its client ends, as it refuses a new
   one.
 - A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
-  keeps 32 connections of them open, all together. The answer of a client to a policy is read up to
-  64 KiB, and a few large messages at a time are decoded, over all the connections.
+  keeps 32 connections of them open, all together. A few large messages at a time are decoded, over
+  all the connections.
 - With `signed_by`, a central server warns if its state folder is in the folder of the policies, or
   if its journal has nothing in it.
 - `kmipkit-agility-server` writes each line of its log on one line, with its control characters

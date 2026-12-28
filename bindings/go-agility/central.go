@@ -92,11 +92,16 @@ type CentralOptions struct {
 	// AcceptTimeout is how long each wait for a connection lasts before the
 	// server waits again; 0: 5 minutes. Negative: for as long as it takes.
 	AcceptTimeout time.Duration
-	// MaxMessageSize is the largest message accepted, in bytes; 0: 2 MiB (16 MiB
-	// before 1.6.0).
+	// MaxMessageSize is the largest answer of a program to a check that is read,
+	// in bytes; 0: 2 MiB. Anything else that a program sends has 64 KiB at most
+	// (from 1.6.0 on).
 	MaxMessageSize int
 	// MaxDepth is the deepest nesting accepted, at most 128; 0: 64.
 	MaxDepth int
+	// MaxConnectionsPerClient is the connections open at once with one Common
+	// Name; 0: 256. Past it, a new one is closed. The copies of a program that
+	// share a certificate are one client. From 1.6.0 on.
+	MaxConnectionsPerClient int
 }
 
 // CentralServer is a central server of policies
@@ -133,6 +138,10 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		return nil, err
 	}
 	connections, err := count("MaxConnections", options.MaxConnections)
+	if err != nil {
+		return nil, err
+	}
+	perClient, err := count("MaxConnectionsPerClient", options.MaxConnectionsPerClient)
 	if err != nil {
 		return nil, err
 	}
@@ -176,6 +185,8 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		accept_timeout_ms:      limit(options.AcceptTimeout),
 		max_message_size:       messageSize,
 		max_depth:              depth,
+
+		max_connections_per_client: perClient,
 	}
 	if texts.err != nil {
 		return nil, texts.err
@@ -276,9 +287,28 @@ type CentralStatus struct {
 	// force.
 	Problems []string `json:"problems"`
 	// HasTrouble is whether something needs a person, as the library says it: a
-	// problem, a program that no line of clients.yaml names, or a policy that a
-	// program refused.
+	// problem, a program that no line of clients.yaml names, a policy that a
+	// program refused or, from 1.6.0 on, a status written over 60 seconds ago.
 	HasTrouble bool `json:"-"`
+	// Written is when it was written: the server writes its file every 10 seconds.
+	// Zero in the file of a server older than 1.6.0.
+	Written time.Time `json:"-"`
+}
+
+// UnmarshalJSON reads what the library says, whose date is Unix seconds.
+func (s *CentralStatus) UnmarshalJSON(text []byte) error {
+	type plain CentralStatus
+	read := struct {
+		*plain
+		Written *int64 `json:"written"`
+	}{plain: (*plain)(s)}
+	if err := json.Unmarshal(text, &read); err != nil {
+		return err
+	}
+	if read.Written != nil {
+		s.Written = time.Unix(*read.Written, 0).UTC()
+	}
+	return nil
 }
 
 // PolicyStatus is a policy that a central server publishes.

@@ -10,6 +10,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `CentralOptions.MaxConnectionsPerClient`: how many connections of a central server may be open
+  at once with one Common Name, 256 by default.
+- `CentralStatus.Written`: when a central server wrote its status. It writes it every 10 seconds,
+  also with nothing new to say.
+
 ### Changed
 
 - The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
@@ -23,8 +30,16 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: an empty list of trusted keys is an `ArgumentException` in
   `StoreOptions.SignedBy`, `CentralOptions.SignedBy` and `Admin.Validate`. To ask for no
   signature, leave it null, which is the default.
-- Breaking: a central server takes messages of 2 MiB at most, and not of 16, when
-  `CentralOptions.MaxMessageSize` is not given or is 0. Give another size if a program needs it.
+- Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the
+  answer to a check may be larger: `CentralOptions.MaxMessageSize` says how much, 2 MiB if it is
+  not given or is 0. The largest that the library sends has 1 MiB.
+- Breaking: a central server closes a new connection of a client that has 256 open. The copies of
+  a program that share a certificate are one client: with more than some 200, give a larger
+  number.
+- Breaking: `CentralStatus.HasTrouble` is true also of a status that was written over 60 seconds
+  ago: the server does not run, or cannot write its state folder.
+- Breaking: a policy is not deprecated nor restored from a file older than the version published
+  last, as the journal of the server says.
 - Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
   says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
@@ -42,6 +57,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
   a tab or the end of a line, or that begins with a sign in full width.
 - The documentation says that `Identity` and `Why`, in the reports and in the status of a
   central server, are text that a program chose: escape it before a terminal or a log sees it.
+- A central server closes a connection when the certificate of its client ends, as it refuses a new
+  one.
+- A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
+  keeps 32 connections of them open, all together. A few large messages at a time are decoded, over
+  all the connections.
+- With `SignedBy`, a central server warns if its state folder is in the folder of the policies, or
+  if its journal has nothing in it.
 
 ### Fixed
 
@@ -72,6 +94,28 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - A file of a folder of policies that is changed for a pipe while it is read is not waited for.
 - Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
   what is read: each type of a field is looked for once, and long lists are not compared one by one.
+- The answers to a batch are counted as they are made: a batch whose answers do not fit in the
+  response stops there.
+- The answer of a program to a check has at most 1024 connections and 1024 recipes in each, the
+  answers of all of them have 16 MiB at most, and why a program refuses the question is cut at 500
+  characters.
+- At most eight checks left in the state folder are asked at once: the others wait.
+- A central server removes from `checks/` only its own questions and answers, and nothing if `checks`
+  is a link.
+- The journal, the history, and the questions and answers of a check are read only if they are
+  files, and up to a size. What is not a file is an error at once.
+- What a central server logs and `validate` says of a file or of a policy is one line, with the
+  control characters of its name escaped.
+- A policy file that is gone, or that says another name now, is no longer among the problems of a
+  central server.
+- A version whose serial is below that of the version published last is never published, whatever its
+  identifier is.
+- Of the reports of connections that ended, those of connections that never listened go first, and
+  the last one of each program goes the last.
+- A store told to refuse without its policies does so too when its connection to the central server
+  opens and is lost before the server says anything.
+- A file written whole (the serials a store remembers, a policy, the status) is there after a power
+  cut: its folder is written to the disk too.
 
 ## [1.5.0] - 2026-12-27
 

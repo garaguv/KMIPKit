@@ -1546,6 +1546,14 @@ fn clients_without_a_line_have_a_few_connections_and_short_messages() {
     assert_eq!(reason, ResultReason::PermissionDenied);
     assert!(why.contains("has no line"), "{why}");
     assert!(versions(&mut open[0]).is_none(), "closed");
+
+    // One with a line may send more, but not more than any request takes.
+    let mut pay = connect("pay");
+    let answer = pay.exchange(&long(8000)).unwrap();
+    let answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
+    let reason = answer.batch_items[0].result_reason.unwrap();
+    assert_eq!(reason.known(), Some(ResultReason::InvalidMessage));
+    assert!(pay.exchange(&long(70_000)).is_err());
 }
 
 /// What a client says to a policy, or when it is asked whether it is there, is

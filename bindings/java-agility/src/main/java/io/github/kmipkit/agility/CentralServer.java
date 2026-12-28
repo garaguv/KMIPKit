@@ -93,6 +93,7 @@ public final class CentralServer extends Owned {
         private long maxMessageSize;
         private long maxDepth;
         private long maxConnections;
+        private long maxConnectionsPerClient;
         private TlsVersion minimumTlsVersion;
         private String cipherList;
         private String cipherSuites;
@@ -367,6 +368,19 @@ public final class CentralServer extends Owned {
         }
 
         /**
+         * Connections open at once with one Common Name; 256 by default. Past
+         * it, a new one is closed. The copies of a program that share a
+         * certificate are one client. From 1.6.0 on.
+         *
+         * @param max how many
+         * @return this builder
+         */
+        public Builder maxConnectionsPerClient(long max) {
+            this.maxConnectionsPerClient = Native.count(max, "max connections per client");
+            return this;
+        }
+
+        /**
          * The oldest version of TLS accepted from whoever connects: one that
          * offers only older versions fails the handshake. Null, the default:
          * TLS 1.2. From 1.2.0 on, as {@link #messageTimeout}.
@@ -448,6 +462,7 @@ public final class CentralServer extends Owned {
                 set(options, "accept_timeout_ms", Native.limit(acceptTimeout));
                 set(options, "max_message_size", maxMessageSize);
                 set(options, "max_depth", maxDepth);
+                set(options, "max_connections_per_client", maxConnectionsPerClient);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "certificate_pem", certificatePem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "key_pem", keyPem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "pkcs12", pkcs12);

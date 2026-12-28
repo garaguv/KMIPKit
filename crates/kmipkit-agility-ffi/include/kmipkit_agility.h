@@ -2684,7 +2684,9 @@ kmip_status kmip_agility_validate(
  * with `deprecated: true` and its serial raised by one; its rules and
  * recipes stay. A signed file is signed again with `signing`, then
  * required (null otherwise), and the key that signed it: with `signing`, a
- * file not signed by it, or changed since, is refused. `written`, if not
+ * file not signed by it, or changed since, is refused; and, from 1.6.0 on, so is
+ * a file older than the version published last, as the journal of the server
+ * says, if it is in .state, in `folder`. `written`, if not
  * null, receives the path of the file, for the caller to free with
  * kmip_agility_string_free.
  */
@@ -2804,10 +2806,19 @@ typedef struct kmip_agility_central_options {
      * negative: for as long as it takes.
      */
     int64_t accept_timeout_ms;
-    /** The largest message accepted, in bytes. 0: 2 MiB, from 1.6.0 on. */
+    /**
+     * The largest answer of a client to a check that is read, in bytes. 0: 2 MiB,
+     * from 1.6.0 on. Anything else that a client sends has 64 KiB at most.
+     */
     size_t max_message_size;
     /** The deepest nesting accepted. 0: 64 levels. At most 128: more is taken as 128. */
     size_t max_depth;
+    /**
+     * How many connections may be open at once with one Common Name: past it, a
+     * new one is closed. The copies of a program that share a certificate are one
+     * client. 0: 256. From 1.6.0 on; an older library refuses it.
+     */
+    size_t max_connections_per_client;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */
@@ -2867,8 +2878,9 @@ kmip_status kmip_agility_central_policies(
  * "number", its "identity", its "cn", the "line" of clients.yaml that decides
  * for it (null: none, and it is refused), "connected", "since" and "policies":
  * for each, "policy", "state" ("applied", "deprecated", "refused", "kept" or
- * "pending") and, if "refused" or "kept", "why". Another key, or another
- * state, may be added. "identity", "cn" and "why" are texts of the clients: do
+ * "pending") and, if "refused" or "kept", "why". "written", from 1.6.0 on, is
+ * when it was written, in seconds since 1970: the server writes its file every
+ * 10 seconds. Another key, or another state, may be added. "identity", "cn" and "why" are texts of the clients: do
  * not trust them, and escape their control characters before a terminal or a
  * log sees them.
  */
@@ -2880,8 +2892,9 @@ kmip_status kmip_agility_central_status(
 /**
  * Whether something in `json`, what kmip_agility_central_status gave or the
  * text of a status.json, needs a person: `trouble` receives true if there is
- * a problem, a program that no line of clients.yaml names, or a policy that a
- * program refused. KMIP_STATUS_INVALID_ARGUMENT if `json` is not a status.
+ * a problem, a program that no line of clients.yaml names, a policy that a
+ * program refused or, from 1.6.0 on, a "written" of over 60 seconds ago: the
+ * server does not run, or cannot write. KMIP_STATUS_INVALID_ARGUMENT if `json` is not a status.
  * From 1.3.0 on.
  */
 kmip_status kmip_agility_status_has_trouble(

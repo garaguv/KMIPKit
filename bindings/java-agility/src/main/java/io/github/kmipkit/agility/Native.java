@@ -306,7 +306,7 @@ final class Native {
         BYTES.withName("key_pem"), BYTES.withName("pkcs12"), ADDRESS.withName("pkcs12_password"),
         ADDRESS.withName("key_passphrase"), BYTES.withName("ca_pem"), JAVA_LONG.withName("timeout_ms"),
         JAVA_LONG.withName("accept_timeout_ms"), JAVA_LONG.withName("max_message_size"),
-        JAVA_LONG.withName("max_depth"));
+        JAVA_LONG.withName("max_depth"), JAVA_LONG.withName("max_connections_per_client"));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {

@@ -116,13 +116,16 @@ class CentralStatus:
     `CentralServer.status` or of its `status.json` (`of`): each of its `policies`,
     each program that listens or listened, or is refused (`clients`), what is
     wrong now (`problems`), and `has_trouble`, whether something needs a person: a
-    problem, a program that no line of `clients.yaml` names, or a policy that a
-    program refused. From 1.5.0 on."""
+    problem, a program that no line of `clients.yaml` names, a policy that a
+    program refused or, from 1.6.0 on, a status written over 60 seconds ago.
+    `written` is when: the server writes its file every 10 seconds (None in the file
+    of a server older than 1.6.0). From 1.5.0 on."""
 
     policies: list[PolicyStatus]
     clients: list[ClientStatus]
     problems: list[str]
     has_trouble: bool
+    written: datetime | None = None
 
     @staticmethod
     def of(text: str) -> CentralStatus:
@@ -159,11 +162,12 @@ class CentralStatus:
             ],
             status["problems"],
             trouble.value,
+            _since(status, "written") if status.get("written") is not None else None,
         )
 
 
-def _since(value: dict[str, Any]) -> datetime:
-    return datetime.fromtimestamp(value["since"], timezone.utc)
+def _since(value: dict[str, Any], key: str = "since") -> datetime:
+    return datetime.fromtimestamp(value[key], timezone.utc)
 
 
 @dataclass(frozen=True)
@@ -245,6 +249,7 @@ class CentralServer(Owned):
         accept_timeout: timedelta | None = None,
         max_message_size: int = 0,
         max_depth: int = 0,
+        max_connections_per_client: int = 0,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -257,7 +262,10 @@ class CentralServer(Owned):
         serials it published (None: `.state` in the folder); `handshakes`:
         TLS handshakes at once, in all and from one address (None: 64 and
         8); `handshake_timeout` (None: 5 seconds); `max_connections`, open
-        at once (0: 2048); `minimum_tls_version`: the oldest TLS accepted
+        at once (0: 2048); `max_connections_per_client`, those with one Common
+        Name, past which a new one is closed (0: 256; from 1.6.0 on; the copies
+        of a program that share a certificate are one client);
+        `minimum_tls_version`: the oldest TLS accepted
         from whoever connects, `kmipkit.constants.TlsVersion.TLS_1_2` or `TLS_1_3`:
         one that offers only older versions fails the handshake (0: TLS
         1.2); `cipher_list`: the TLS 1.2 ciphers accepted, in OpenSSL's
@@ -318,6 +326,9 @@ class CentralServer(Owned):
             accept_timeout_ms=_ms(accept_timeout, for_ever=True),
             max_message_size=whole(max_message_size, "max_message_size", size_t),
             max_depth=whole(max_depth, "max_depth", size_t),
+            max_connections_per_client=whole(
+                max_connections_per_client, "max_connections_per_client", size_t
+            ),
         )
         options.pkcs12_password = _c(pkcs12_password, "pkcs12_password")
         options.key_passphrase = _c(key_passphrase, "key_passphrase")

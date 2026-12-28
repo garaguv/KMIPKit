@@ -478,12 +478,24 @@ void the_options_of_a_central_server_arrive() {
         .accept_timeout = -1s,
         .max_message_size = 1 << 20,
         .max_depth = 32,
+        .max_connections_per_client = 1,
     };
     auto central = CentralServer::start(options);
     const std::uint16_t port = central.port();
-    (void)Client::connect(kmipkit::agility::test::options(port, {}));
+    {
+        const auto first = Client::connect(kmipkit::agility::test::options(port, {}));
+        // The same certificate: one is its limit.
+        bool closed = false;
+        try {
+            (void)Client::connect(kmipkit::agility::test::options(port, {}));
+        } catch (const kmipkit::Error&) {
+            closed = true;
+        }
+        KMIP_CHECK(closed);
+    }
     const auto status = CentralStatus::of(central.status());
     KMIP_CHECK(!status.has_trouble && status.problems.empty());
+    KMIP_CHECK(status.written.value() > std::chrono::system_clock::now() - 60s);
     KMIP_CHECK_EQ(status.policies.at(0).name, "payments");
     KMIP_CHECK_EQ(status.policies.at(0).serial, 1u);
     KMIP_CHECK(!status.policies.at(0).deprecated);
@@ -497,7 +509,7 @@ void the_options_of_a_central_server_arrive() {
     const auto refused = CentralStatus::of(R"(
         {"policies": [], "problems": [], "clients": [{"number": 1, "identity": "CN=a", "cn": "a", "line": 3,
          "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]})");
-    KMIP_CHECK(refused.has_trouble);
+    KMIP_CHECK(refused.has_trouble && !refused.written);
     KMIP_CHECK((refused.clients.at(0) ==
         ClientStatus{
             1, "CN=a", "a", 3, true, std::chrono::sys_seconds(10s),

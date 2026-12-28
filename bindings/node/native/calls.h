@@ -3961,7 +3961,7 @@ static void call_kmip_agility_restore(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const char *, const kmip_agility_signing_key *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
-_Static_assert(sizeof(kmip_agility_central_options) == 272, "kmip_agility_central_options");
+_Static_assert(sizeof(kmip_agility_central_options) == 280, "kmip_agility_central_options");
 _Static_assert(offsetof(kmip_agility_central_options, size) == 0, "kmip_agility_central_options.size");
 _Static_assert(offsetof(kmip_agility_central_options, folder) == 8, "kmip_agility_central_options.folder");
 _Static_assert(offsetof(kmip_agility_central_options, certificate_file) == 16, "kmip_agility_central_options.certificate_file");
@@ -3992,6 +3992,7 @@ _Static_assert(offsetof(kmip_agility_central_options, timeout_ms) == 240, "kmip_
 _Static_assert(offsetof(kmip_agility_central_options, accept_timeout_ms) == 248, "kmip_agility_central_options.accept_timeout_ms");
 _Static_assert(offsetof(kmip_agility_central_options, max_message_size) == 256, "kmip_agility_central_options.max_message_size");
 _Static_assert(offsetof(kmip_agility_central_options, max_depth) == 264, "kmip_agility_central_options.max_depth");
+_Static_assert(offsetof(kmip_agility_central_options, max_connections_per_client) == 272, "kmip_agility_central_options.max_connections_per_client");
 static void call_kmip_agility_central_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_central_options *, kmip_agility_central **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);

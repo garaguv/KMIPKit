@@ -741,6 +741,7 @@ class AgilityTest {
                  .acceptTimeout(Duration.ofSeconds(-1))
                  .maxMessageSize(1 << 20)
                  .maxDepth(32)
+                 .maxConnectionsPerClient(1)
                  .start()) {
             try (Client client = Client.connect(server.options().port(central.port()))) {
                 CentralStatus status = CentralStatus.of(central.status());
@@ -749,7 +750,10 @@ class AgilityTest {
                 assertEquals(1, status.policies().get(0).serial());
                 assertFalse(status.policies().get(0).deprecated());
                 assertEquals(List.of(), status.problems());
+                assertTrue(status.written().isAfter(Instant.now().minusSeconds(60)));
                 assertNotNull(client);
+                // The same certificate: one is its limit.
+                assertThrows(KmipException.class, () -> Client.connect(server.options().port(central.port())));
             }
             closed = central;
         }
@@ -762,6 +766,7 @@ class AgilityTest {
              "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}
             """);
         assertTrue(refused.hasTrouble());
+        assertNull(refused.written());
         assertEquals(List.of(new CentralStatus.ClientStatus(1, "CN=a", "a", 3L, true, Instant.ofEpochSecond(10),
             List.of(new CentralStatus.PolicyStanding("p", CentralStatus.State.REFUSED, "old")))), refused.clients());
         assertEquals(AgilityException.INVALID_ARGUMENT,
@@ -909,6 +914,7 @@ class AgilityTest {
         CentralServer.Builder central = CentralServer.builder(folder, server.file("server.pem"),
             server.file("server.key"), server.file("ca.pem"));
         assertThrows(IllegalArgumentException.class, () -> central.maxConnections(-1));
+        assertThrows(IllegalArgumentException.class, () -> central.maxConnectionsPerClient(-1));
         assertThrows(IllegalArgumentException.class, () -> central.handshakes(-1, 8));
         assertThrows(IllegalArgumentException.class,
             () -> central.handshakeTimeout(Duration.ofSeconds(-5)).start());

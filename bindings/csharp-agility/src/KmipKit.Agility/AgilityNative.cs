@@ -695,4 +695,5 @@ internal struct KmipAgilityCentralOptions
     public long AcceptTimeoutMs;
     public nuint MaxMessageSize;
     public nuint MaxDepth;
+    public nuint MaxConnectionsPerClient;
 }

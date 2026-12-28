@@ -254,6 +254,7 @@ class CentralOptions(Structure):
         ("accept_timeout_ms", c_int64),
         ("max_message_size", c_size_t),
         ("max_depth", c_size_t),
+        ("max_connections_per_client", c_size_t),
     ]
 
 

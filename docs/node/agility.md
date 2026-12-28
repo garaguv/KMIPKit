@@ -974,7 +974,9 @@ its version; from 1.4.0 on), `status()`
 (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding`
 and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a
 person: a problem, a program that no line of `clients.yaml` names (its `line` is
-`null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would
+`null`), a policy that a program refused (from 1.5.0 on) or, from 1.6.0 on, a status
+`written` over 60 seconds ago: the server writes its file every 10, so it does not run, or
+cannot write. `JSON.parse` would
 round a `serial` over 2^53: there it is a `bigint`.
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.
@@ -990,7 +992,9 @@ its commands.
 | `handshakes`, `handshakeTimeoutMs`, `maxConnections` | `[64, 8]`, 5 s, 2048 | TLS handshakes at once in all and from one address, how long one may take, and connections open |
 | `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below |
 | `acceptTimeoutMs` | 5 min | How long each wait for a connection lasts before the server waits again; negative, for as long as it takes |
-| `maxMessageSize`, `maxDepth` | 2 MiB (16 MiB before 1.6.0), 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
+| `maxMessageSize` | 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
+| `maxDepth` | 64 | The deepest nesting accepted, at most 128 |
+| `maxConnectionsPerClient` | 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |

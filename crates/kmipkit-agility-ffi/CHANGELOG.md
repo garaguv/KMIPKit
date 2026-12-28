@@ -12,6 +12,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `max_connections_per_client`, the last field of `kmip_agility_central_options`: how many
+  connections of a central server may be open at once with one Common Name, 256 by default.
+- `written` in the JSON of `kmip_agility_central_status`: when a central server wrote its status.
+  It writes it every 10 seconds, also with nothing new to say.
 - The connections of a store, of a check and of the reading of a server take
   `kmip_options.max_message_items` (`kmipkit_c` 1.6.0): the most items a message may
   have. 0 is the default: 262,144, or one for each 64 bytes of `max_message_size` if
@@ -24,8 +28,16 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - Breaking: an array of trusted keys that is not null and has no key, in `kmip_agility_store_options`,
   in `kmip_agility_central_options` or in `kmip_agility_validate`, is
   `KMIP_STATUS_INVALID_ARGUMENT`. Give null to ask for no signature.
-- Breaking: a central server takes messages of 2 MiB at most with `max_message_size` at 0. Give
-  another size if a client needs it.
+- Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the
+  answer to a check may be larger: `max_message_size` says how much, 2 MiB if it is not given or
+  is 0. The largest that the library sends has 1 MiB.
+- Breaking: a central server closes a new connection of a client that has 256 open. The copies of
+  a program that share a certificate are one client: with more than some 200, give a larger
+  number.
+- Breaking: `kmip_agility_status_has_trouble` says true also of a status that was written over 60
+  seconds ago: the server does not run, or cannot write its state folder.
+- Breaking: a policy is not deprecated nor restored from a file older than the version published
+  last, as the journal of the server says.
 - Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
   says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
@@ -41,6 +53,13 @@ A change to the library adds a line under **Unreleased** in the same commit.
   renewed.
 - The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
   a tab or the end of a line, or that begins with a sign in full width.
+- A central server closes a connection when the certificate of its client ends, as it refuses a new
+  one.
+- A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
+  keeps 32 connections of them open, all together. A few large messages at a time are decoded, over
+  all the connections.
+- With `signed_by`, a central server warns if its state folder is in the folder of the policies, or
+  if its journal has nothing in it.
 
 ### Fixed
 
@@ -68,6 +87,28 @@ A change to the library adds a line under **Unreleased** in the same commit.
   what is read: each type of a field is looked for once, and long lists are not compared one by one.
 - The header says that `identity`, `cn` and `why`, in what a central server knows of its clients, are
   texts of the clients.
+- The answers to a batch are counted as they are made: a batch whose answers do not fit in the
+  response stops there.
+- The answer of a program to a check has at most 1024 connections and 1024 recipes in each, the
+  answers of all of them have 16 MiB at most, and why a program refuses the question is cut at 500
+  characters.
+- At most eight checks left in the state folder are asked at once: the others wait.
+- A central server removes from `checks/` only its own questions and answers, and nothing if `checks`
+  is a link.
+- The journal, the history, and the questions and answers of a check are read only if they are
+  files, and up to a size. What is not a file is an error at once.
+- What a central server logs and `validate` says of a file or of a policy is one line, with the
+  control characters of its name escaped.
+- A policy file that is gone, or that says another name now, is no longer among the problems of a
+  central server.
+- A version whose serial is below that of the version published last is never published, whatever its
+  identifier is.
+- Of the reports of connections that ended, those of connections that never listened go first, and
+  the last one of each program goes the last.
+- A store told to refuse without its policies does so too when its connection to the central server
+  opens and is lost before the server says anything.
+- A file written whole (the serials a store remembers, a policy, the status) is there after a power
+  cut: its folder is written to the disk too.
 
 ## [1.5.0] - 2026-12-27
 

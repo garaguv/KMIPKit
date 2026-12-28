@@ -699,20 +699,28 @@ func TestTheOptionsOfACentralServerArrive(t *testing.T) {
 		AcceptTimeout:        -1,
 		MaxMessageSize:       1 << 20,
 		MaxDepth:             32,
+
+		MaxConnectionsPerClient: 1,
 	}))
 	connecting := s.options(nil)
 	connecting.Port = central.Port()
-	must(kmipkit.Connect(connecting)).Close()
+	first := must(kmipkit.Connect(connecting))
+	// The same certificate: one is its limit.
+	if _, err := kmipkit.Connect(connecting); err == nil {
+		t.Fatal("a second connection of one client")
+	}
+	first.Close()
 	status := must(agility.CentralStatusOf(must(central.Status())))
 	if status.HasTrouble || len(status.Problems) != 0 || len(status.Policies) != 1 || status.Policies[0].Name != "payments" ||
-		status.Policies[0].Serial != 1 || status.Policies[0].Deprecated || time.Since(status.Policies[0].Since) > time.Hour {
+		status.Policies[0].Serial != 1 || status.Policies[0].Deprecated || time.Since(status.Policies[0].Since) > time.Hour ||
+		time.Since(status.Written) > time.Minute {
 		t.Fatalf("%+v", status)
 	}
 	check(t, central.Close())
 	refused := must(agility.CentralStatusOf(`{"policies": [], "problems": [], "clients": [{"number": 1, "identity": "CN=a", "cn": "a",
 		"line": null, "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}`))
 	if want := (agility.ClientStatus{Number: 1, Identity: "CN=a", CN: "a", Connected: true, Since: time.Unix(10, 0).UTC(),
-		Policies: []agility.PolicyStanding{{Policy: "p", State: agility.StandingRefused, Why: "old"}}}); !refused.HasTrouble || !reflect.DeepEqual(refused.Clients, []agility.ClientStatus{want}) {
+		Policies: []agility.PolicyStanding{{Policy: "p", State: agility.StandingRefused, Why: "old"}}}); !refused.HasTrouble || !refused.Written.IsZero() || !reflect.DeepEqual(refused.Clients, []agility.ClientStatus{want}) {
 		t.Fatalf("%+v", refused)
 	}
 	if _, err := agility.CentralStatusOf("{}"); kindOf(err) != agility.StatusInvalidArgument {
@@ -925,6 +933,8 @@ func TestWhatCannotCrossIsRefused(t *testing.T) {
 		CAFile: s.file("ca.pem"), Address: "127.0.0.1:0", MaxConnections: -1,
 	})
 	refused("a negative MaxConnections", err)
+	_, err = agility.StartCentral(&agility.CentralOptions{MaxConnectionsPerClient: -1})
+	refused("a negative MaxConnectionsPerClient", err)
 	// Nor a negative duration the default.
 	_, err = agility.StartCentral(&agility.CentralOptions{Every: -time.Second})
 	refused("a negative Every", err)
