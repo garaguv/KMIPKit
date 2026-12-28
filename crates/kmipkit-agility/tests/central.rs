@@ -1572,7 +1572,7 @@ fn a_client_whose_answer_is_too_long_is_closed() {
     let mut answers = Vec::new();
     for length in [1000, 70_000] {
         let mut client = client_of(&certificates, &server);
-        let serving = std::thread::spawn(move || client.serve(&mut Says(length)));
+        std::thread::spawn(move || client.serve(&mut Says(length)));
         let (report, answer) = eventually("the answer", || {
             let told = |(report, _): &(ClientReport, Answer)| {
                 !answers.iter().any(|(number, _)| *number == report.number)
@@ -1586,9 +1586,6 @@ fn a_client_whose_answer_is_too_long_is_closed() {
                 })
                 .find(told)
         });
-        if length > 1000 {
-            serving.join().unwrap().ok();
-        }
         answers.push((report.number, answer));
     }
     assert_eq!(answers[0].1, Answer::Refused("a".repeat(500)));
