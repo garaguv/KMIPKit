@@ -205,6 +205,8 @@ language have a type as objects.
 | The profiles of the servers known, one from a file or a text, and finding which fits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The tags, values, bits of masks and vendor attributes of a product, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A vendor the library does not know, from its file | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| All that is wrong in the file of a vendor, in one error | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The values of an enumeration of a vendor's own, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item as text for a person, with what is of a vendor by its name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The list of them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Measuring what a server needs ([probe](probe.md)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -219,6 +221,7 @@ language have a type as objects.
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading what comes before the TLS handshake, for the header of a balancer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Receiving and answering them one by one; the time and the limits of an answer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a connection from its own handler, and whether it ended because the program closed it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a listener was closed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -251,6 +254,7 @@ language have a type as objects.
 | Signing JWT and JWS, and the public keys as a JWK Set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Wrapping a key for AWS, Azure or Google (BYOK) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Moving keys from a server to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -361,9 +365,12 @@ These hold these rows; what the others say, each language tests in its own way.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - A transport of the program's own: `transport_that_throws`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
+- All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`.
+- The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`.
 - Measuring what a server needs: `probe_scenarios`.
 - The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
 - Reading what comes before the TLS handshake: `listener_behind_a_balancer`.
+- A client that comes back to a listener and offers it a TLS session: `listener_whose_client_comes_back`.
 - The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
@@ -375,6 +382,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Blind index: `blind_index_vectors`, `blind_index_with_a_new_key`.
 - Signing JWT and JWS: `jwt_vectors`.
 - Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
+- The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`.
 - Moving keys from a server to another: `transfer_of_a_key`.
 - Policies in YAML: `agility_name_with_a_zero`.
 - Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
@@ -451,3 +459,7 @@ any language. Four suites are only in the program of Rust: `oasis`, `security`,
 `load` and `tools`. They measure the server, or a program that is made in Rust,
 and the language that asks changes nothing in the answer: seven more copies would
 say the same ([decision 0082](decisions/0082-the-verification-in-suites.md)).
+Above each check, in the eight, a comment says what it tries and the message it sends
+([how to read it](../verifications/README.md#the-comment-above-each-check)). Which of them have passed
+against a real server, in which language and when, is in
+[the table of the verifications](verification-table.md).

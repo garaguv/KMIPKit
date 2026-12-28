@@ -89,6 +89,7 @@ pub(crate) fn refusal(what: &'static str, file: Option<&Path>, problem: Problem)
         column: problem.column,
         key: problem.key,
         message: problem.message,
+        others: Box::default(),
     }
 }
 

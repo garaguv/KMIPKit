@@ -170,19 +170,7 @@ fn go_camel(name: &str) -> Result<String, String> {
     if name == "3DES" {
         return Ok("TripleDES".into());
     }
-    let mut out = String::new();
-    let words = name.split(|c: char| !c.is_ascii_alphanumeric());
-    for word in words.filter(|word| !word.is_empty()) {
-        if out.ends_with(|c: char| c.is_ascii_digit())
-            && word.starts_with(|c: char| c.is_ascii_digit())
-        {
-            out.push('_');
-        }
-        let mut chars = word.chars();
-        let first = chars.next().expect("words are not empty");
-        out.push(first.to_ascii_uppercase());
-        out.extend(chars);
-    }
+    let out = crate::vendors::format::pascal(name);
     if out.is_empty() || out.starts_with(|c: char| c.is_ascii_digit()) {
         return Err(format!(
             "cannot make a Go identifier of {name:?}: teach go_camel in crates/xtask/src/go.rs"
@@ -765,12 +753,13 @@ fn product_packages(
             }
         };
         let _ = writeln!(out, "\n// The tags {product} adds.\nconst (");
-        for (name, value) in &vendor.tags {
-            let constant = format!("Tag{}", go_camel(name)?);
+        for tag in &vendor.tags {
+            let constant = format!("Tag{}", go_camel(&tag.name)?);
             define(&constant)?;
             let _ = writeln!(
                 out,
-                "\t// {constant} is the tag *{name}*.\n\t{constant} kmipkit.Tag = 0x{value:06X}"
+                "\t// {constant} is {}\n\t{constant} kmipkit.Tag = 0x{:06X}",
+                tag.doc, tag.value
             );
         }
         out.push_str(")\n");
@@ -783,12 +772,13 @@ fn product_packages(
                 out,
                 "\n// The values {product} adds to *{enumeration}*.\nconst ("
             );
-            for (name, value) in values {
-                let constant = format!("{}{}", go_camel(enumeration)?, go_camel(name)?);
+            for value in values {
+                let constant = format!("{}{}", go_camel(enumeration)?, go_camel(&value.name)?);
                 define(&constant)?;
                 let _ = writeln!(
                     out,
-                    "\t// {constant} is *{name}*.\n\t{constant} {go} = 0x{value:08X}"
+                    "\t// {constant} is {}\n\t{constant} {go} = 0x{:08X}",
+                    value.doc, value.value
                 );
             }
             out.push_str(")\n");

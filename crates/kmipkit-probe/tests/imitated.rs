@@ -204,9 +204,11 @@ fn a_server_that_follows_the_standard() {
 type Needs = &'static [(&'static str, &'static str)];
 
 /// Each deviation in how a request is written, alone and together: the
-/// setting that answers it, and no other.
+/// setting that answers it, and no other. So over JSON alone and XML alone, with
+/// no TTLV to compare with.
 #[test]
 fn each_deviation_has_its_setting() {
+    use kmipkit_probe::Channel;
     let cases: [(&[Deviation], Needs); 8] = [
         (&[Deviation::MasksAsNumbers], &[("mask_names", "number")]),
         (
@@ -237,18 +239,26 @@ fn each_deviation_has_its_setting() {
             &[("tag_names", "hexadecimal"), ("structure_types", "written")],
         ),
     ];
-    for (deviations, expected) in cases {
+    // The channels, and the settings that change nothing over them.
+    let runs = [
+        (Channel::ALL.to_vec(), "no setting"),
+        (vec![Channel::JsonHttps], "xml_"),
+        (vec![Channel::XmlHttps], "json_"),
+    ];
+    for ((deviations, expected), (channels, not_there)) in cases
+        .iter()
+        .flat_map(|case| runs.iter().map(move |run| (case, run)))
+    {
         let mut all = deviations.to_vec();
         all.push(Deviation::ReadableAttributes);
-        let (server, options, _) = started(&all);
+        let (server, mut options, _) = started(&all);
+        options.channels.clone_from(channels);
         let probe = kmipkit_probe::run(&options);
-        assert_eq!(needs(&probe), expected, "{deviations:?}: {}", probe.report);
-        assert_eq!(
-            probe.exit,
-            Exit::Done,
-            "{deviations:?}: {:?}",
-            probe.problems
-        );
+        let mut expected = expected.to_vec();
+        expected.retain(|(setting, _)| !setting.starts_with(not_there));
+        let what = format!("{deviations:?}, {channels:?}");
+        assert_eq!(needs(&probe), expected, "{what}: {}", probe.report);
+        assert_eq!(probe.exit, Exit::Done, "{what}: {:?}", probe.problems);
         assert_eq!(server.state().stored(), 0);
     }
 }
@@ -262,6 +272,24 @@ fn no_value_works() {
     assert_eq!(probe.exit, Exit::NeedsPerson);
     let said = probe.problems.join("\n");
     assert!(said.contains("mask_names"), "{said}");
+}
+
+/// Without TTLV nobody can say whether the server reads no mask or finds nothing
+/// by one: it says so, and the rest is measured.
+#[test]
+fn no_value_works_and_there_is_no_ttlv() {
+    let (_server, mut options, _) = started(&[Deviation::NoMasks, Deviation::ReadableAttributes]);
+    options.channels = vec![kmipkit_probe::Channel::JsonHttps];
+    let probe = kmipkit_probe::run(&options);
+    let Outcome::NotProbed(why) = outcome(&probe, "mask_names") else {
+        panic!("{}", probe.report);
+    };
+    assert!(why.contains("there is no channel in TTLV"), "{why}");
+    assert_eq!(
+        *outcome(&probe, "enumeration_names"),
+        Outcome::StandardWorks
+    );
+    assert_eq!(probe.exit, Exit::Done, "{:?}", probe.problems);
 }
 
 /// `--read-only`: no request that creates or changes anything, of any

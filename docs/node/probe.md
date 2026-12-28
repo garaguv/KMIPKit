@@ -55,7 +55,7 @@ says how it ended and `problems` why.
 |---|---|---|
 | `connection` | `Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it. | Required |
 | `tlsPort`, `httpsPort` | The ports of KMIP over TLS and over HTTPS | 5696 both |
-| `transports` | Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS` | The four |
+| `transports` | Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](../probe.md#without-ttlv)). | The four |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `'cosmian'` | None |
 | `product`, `productVersion`, `productVendor` | What the profile says the product is | What the server says |
 | `run`, `date` | The identifier of the run, in the names of its objects, and the date of the notes | New, today |

@@ -202,8 +202,11 @@ public sealed class CommonCasesTest
                 "bytes" => Unhex(row[1]),
                 _ => Item.LongInteger(Tag.AttributeValue, long.Parse(row[1], culture)),
             };
-            Attributes list = new Attributes().AddVendorAttribute(("other", "tier"), "x").AddVendorAttribute(name, value);
-            Assert.Equal(row[2], Hex(list.At(1)));
+            Attributes list = new Attributes().AddVendorAttribute(("other", "tier"), "x")
+                .AddItem(Item.Structure(Tag.Attribute,
+                    Item.Text(Tag.VendorIdentification, "example"), Item.Text(Tag.AttributeName, "tier")))
+                .AddVendorAttribute(name, value);
+            Assert.Equal(row[2], Hex(list.At(2)));
             Assert.Equal(row[2], Hex(Item.VendorAttribute(name, value)));
             Assert.EndsWith(Hex(list.VendorAttribute(name)!), row[2], StringComparison.Ordinal);
             Assert.Null(list.VendorAttribute(("example", "other")));
@@ -292,9 +295,14 @@ public sealed class CommonCasesTest
         string text = File.ReadAllText(path);
         Assert.Equal(acme, Kmip.LoadVendorText(text));
         KmipException refused = Assert.ThrowsAny<KmipException>(
-            () => Kmip.LoadVendorText(text.Replace("Rack Position", "Rack Place", StringComparison.Ordinal)));
+            () => Kmip.LoadVendorText(text.Replace("name: Rack Position", "name: Rack Place", StringComparison.Ordinal)));
         Assert.Equal(ErrorKind.InvalidArgument, refused.Kind);
         Assert.Contains("something else", refused.Message, StringComparison.Ordinal);
+        string wrong = text.Replace("\"54A001\"", "\"420001\"", StringComparison.Ordinal)
+            .Replace("8000A002", "00000002", StringComparison.Ordinal);
+        string all = Assert.ThrowsAny<KmipException>(() => Kmip.LoadVendorText(wrong)).Message;
+        Assert.Contains("420001", all, StringComparison.Ordinal);
+        Assert.Contains("00000002", all, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -657,5 +665,59 @@ public sealed class CommonCasesTest
             limits);
         using var envelope = new Envelope("a-key");
         Assert.Equal("a-key", envelope.Key.Text);
+    }
+
+    // The attributes of the keys of tapes.
+
+    private static TapeFormat FormatOf(string name) => Enum.Parse<TapeFormat>(name, ignoreCase: true);
+
+    [Fact]
+    public void CommonTapeKeyAttributes()
+    {
+        foreach (string[] row in Rows("tape_key_attributes"))
+        {
+            TapeFormat format = FormatOf(row[0]);
+            byte[] u = Unhex(row[1]), a = Unhex(row[2]);
+            Item name = Item.Structure(Tag.AlternativeName, Item.Text(Tag.AlternativeNameValue, Utf8(row[3])),
+                Item.Enumeration(Tag.AlternativeNameType, AlternativeNameType.UninterpretedTextString));
+            Item key = Item.Structure(Tag.ApplicationSpecificInformation,
+                Item.Text(Tag.ApplicationNamespace, row[4]), Item.Text(Tag.ApplicationData, row[5]));
+            Assert.Equal(row[5], Tape.KeyIdentifier(format, u, a));
+            Assert.Equal([key], Tape.AttributesToLocate(format, u, a).Items);
+            Assert.Equal([name, key], Tape.AttributesToCreate(format, u, a, Utf8(row[3])).Items);
+        }
+    }
+
+    [Fact]
+    public void CommonTapeKeyRefused()
+    {
+        foreach (string[] row in Rows("tape_key_refused"))
+        {
+            TapeFormat format = FormatOf(row[0]);
+            byte[] u = new byte[int.Parse(row[1], CultureInfo.InvariantCulture)];
+            byte[] a = new byte[int.Parse(row[2], CultureInfo.InvariantCulture)];
+            Array.Fill(u, (byte)171);
+            Array.Fill(a, (byte)171);
+            if (int.TryParse(row[3], CultureInfo.InvariantCulture, out int length))
+            {
+                Assert.Equal(length, Tape.KeyIdentifier(format, u, a).Length);
+                Assert.Equal(2, Tape.AttributesToCreate(format, u, a, "XXA012A1").Count);
+                Assert.Equal(1, Tape.AttributesToLocate(format, u, a).Count);
+                continue;
+            }
+            foreach (Action refused in new Action[]
+            {
+                () => Tape.KeyIdentifier(format, u, a),
+                () => Tape.AttributesToCreate(format, u, a, "XXA012A1"),
+                () => Tape.AttributesToLocate(format, u, a),
+            })
+            {
+                Assert.Contains(row[3].Replace('_', ' '), Fails(ErrorKind.InvalidArgument, refused).Message,
+                    StringComparison.Ordinal);
+            }
+        }
+        KmipException empty = Fails(
+            ErrorKind.InvalidArgument, () => Tape.AttributesToCreate(TapeFormat.Lto4, [1], [1], ""));
+        Assert.Contains("the barcode of the tape is empty", empty.Message, StringComparison.Ordinal);
     }
 }

@@ -128,8 +128,8 @@ data 420053010000003042005507000000016100000000000000420054050000000400000001000
 case vendor_attribute_by_its_name
 row A vendor attribute, by its name
 server none
-do For each line, adds to a list of attributes one of the vendor `other` whose name is `tier` and whose value is the text `x`; and then, with the call that takes the name and the value, one of the vendor `example` whose name is `tier` and whose value is that of the line, given as the type of the language (that of `long`, as an item). Makes the same attribute as an item. Reads `example`, `tier` from the list, and `example`, `other`. Then sends, over a transport of the program, a Create with the attribute of the line `integer`, and a Get Attributes and a Delete Attribute of `example`, `tier`. Gives, as a value, an item whose tag is Comment.
-then The second attribute of the list, and the item, have the bytes of the line. The value that is read is the end of those bytes, and `example`, `other` is not there. The Create has the bytes of `integer`; the other two, those of `reference`. The last value is refused.
+do For each line, adds to a list of attributes one of the vendor `other` whose name is `tier` and whose value is the text `x`; then, as an item, one of the vendor `example` whose name is `tier` and that has no value; and then, with the call that takes the name and the value, one of the vendor `example` whose name is `tier` and whose value is that of the line, given as the type of the language (that of `long`, as an item). Makes the same attribute as an item. Reads `example`, `tier` from the list, and `example`, `other`. Then sends, over a transport of the program, a Create with the attribute of the line `integer`, and a Get Attributes and a Delete Attribute of `example`, `tier`. Gives, as a value, an item whose tag is Comment.
+then The third attribute of the list, and the item, have the bytes of the line. The value that is read is the end of those bytes, and `example`, `other` is not there. The Create has the bytes of `integer`; the other two, those of `reference`. The last value is refused.
 data text 676f6c64 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b0700000004676f6c6400000000
 data integer 365 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b02000000040000016d00000000
 data boolean true 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b06000000080000000000000001
@@ -149,13 +149,16 @@ data critical 42007b01000000d042007a0100000048420069010000002042006a020000000400
 
 case vendor_of_the_program
 row A vendor the library does not know, from its file
+row All that is wrong in the file of a vendor, in one error
+row The values of an enumeration of a vendor's own, by name
 server none
-do Loads vendors/example.yaml from its file. Writes the item of each line in JSON with the names of that product, and reads it back. Loads the text of the file, and then that text with another name for its tag.
-then Loading gives `Acme KMS`, each time that it is not refused, and it is among the products the library knows. The JSON has the word of the line, and gives the bytes of the line back. The last text is refused, with an error that says `something else`.
+do Loads vendors/example.yaml from its file. Writes the item of each line in JSON with the names of that product, and reads it back. Loads the text of the file, that text with another name for its tag, and that text with `420001` for the number of a tag and `00000002` for that of an operation.
+then Loading gives `Acme KMS`, each time that it is not refused, and it is among the products the library knows. The JSON has the word of the line, and gives the bytes of the line back. The last two texts are refused: the first with an error that says `something else`, the other with one that says what is wrong with both numbers.
 data 54a00102000000040000000700000000 RackPosition
 data 42005705000000048000a00100000000 TokenVault
 data 42005c05000000048000a00100000000 Tokenize
 data 42002c02000000040100000400000000 Tokenize
+data 54a00405000000048000000100000000 DarkRed
 
 case request_with_an_empty_identifier
 row An identifier that is an empty text is sent
@@ -337,6 +340,12 @@ server test
 do Connects to a listener over HTTPS, sends the 28 bytes of a header of version 2 of the PROXY protocol, makes the TLS handshake and posts a request. Then sends four bytes of that header and closes; and sends it a byte each 50 milliseconds, to a listener whose handshake may take 300.
 then The program reads 16 bytes, and then as many as those say, before the handshake; the request is answered. The second is a lost connection, and the third a time that is over.
 
+case listener_whose_client_comes_back
+row A client that comes back to a listener and offers it a TLS session
+server test
+do Posts a request to a listener over HTTPS, reads its answer, and connects again to post another. The listener gives no session; the client has one of another server of the same name, and offers it: a ticket of TLS 1.3, one of TLS 1.2, and an id of TLS 1.2.
+then Both connections make a whole handshake and are answered, and the program has the certificate of the client in each.
+
 # Pools.
 
 case pool_of_size_zero
@@ -517,6 +526,36 @@ server test
 file docs/jwt/vectors.txt
 do Registers the two keys of each line that has a private one, reads the public key as one of JWS, and signs the input of the line.
 then The algorithm and the `kid` are those of the line. The signature is that of the line in base64url, without padding; those of ECDSA are others each time.
+
+case tape_key_attributes
+row The attributes of the key of a tape
+server none
+do For each line, with the format, the unauthenticated KAD, the authenticated one and the barcode: asks for the key identifier, for the attributes to create the key with and for those to locate it. The first line is the tape of the case TL-M-2 of the profiles.
+then The identifier is the last word of the line, as it is written there. Those to locate are one attribute, an Application Specific Information with the namespace of the line and that identifier; those to create are an Alternative Name with the barcode, of the type Uninterpreted Text String, and that same one.
+data lto 123456789ABCDEF123456789123456789ABCDEF123456789ABCDEF1234000000 - 5858413031324131 LIBRARY-LTO 123456789ABCDEF123456789123456789ABCDEF123456789ABCDEF1234000000
+data lto4 000fa0ff 0a0b 5858413031324131 LIBRARY-LTO4 000FA0FF0A0B
+data lto5 - c0ffee 4a42303432314c35 LIBRARY-LTO5 C0FFEE
+data lto6 7f 80 4a42303432314c36 LIBRARY-LTO6 7F80
+data lto7 0000000000000000000000000000000000000000000000000000000000000000 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 4a42303432314c37 LIBRARY-LTO7 0000000000000000000000000000000000000000000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+case tape_key_refused
+row The attributes of the key of a tape
+server none
+do For each line, with the format and two KADs of as many bytes as it says, unauthenticated and authenticated, all of them 171: asks for the same three, with the barcode `XXA012A1`. Then, of LTO-4 and with KADs of one byte, for the attributes to create with an empty barcode.
+then Where the line has a number, the identifier has that many characters, and there are attributes. Elsewhere each of the three is refused as a wrong argument, whose text has the words of the line, with _ for a space. So is the empty barcode, with `the barcode of the tape is empty`.
+data lto4 32 12 88
+data lto4 33 12 the_unauthenticated_KAD_of_LIBRARY-LTO4_has_at_most_32_bytes,_not_33
+data lto4 32 13 the_authenticated_KAD_of_LIBRARY-LTO4_has_at_most_12_bytes,_not_13
+data lto5 32 60 184
+data lto5 33 60 the_unauthenticated_KAD_of_LIBRARY-LTO5_has_at_most_32_bytes,_not_33
+data lto5 32 61 the_authenticated_KAD_of_LIBRARY-LTO5_has_at_most_60_bytes,_not_61
+data lto6 32 60 184
+data lto6 33 60 the_unauthenticated_KAD_of_LIBRARY-LTO6_has_at_most_32_bytes,_not_33
+data lto6 32 61 the_authenticated_KAD_of_LIBRARY-LTO6_has_at_most_60_bytes,_not_61
+data lto 33 61 188
+data lto7 33 61 188
+data lto 0 0 both_KADs_of_the_tape_are_empty,_and_identify_no_key
+data lto4 0 0 both_KADs_of_the_tape_are_empty,_and_identify_no_key
 
 case transfer_of_a_key
 row Moving keys from a server to another

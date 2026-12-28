@@ -49,7 +49,7 @@ const EXACT_LIMIT: i64 = 1 << 52;
 
 /// Writes one item (usually a whole message) as a JSON document.
 ///
-/// Fails only if the tree is deeper than [`Limits::default`] allows.
+/// Fails only if the tree is deeper than [`Limits::default`] allows, or a tag is none.
 pub fn encode(item: &Ttlv) -> Result<String, Error> {
     encode_naming(item, &Naming::default())
 }
@@ -163,6 +163,7 @@ fn write_item(
             format!("structures are nested deeper than {max_depth} levels"),
         ));
     }
+    TagId::new(item.tag.raw()).map_err(|none| Error::new(&path, none.to_string()))?;
     let tag = tag_name(item.tag, names).map_or_else(|| tag_hex(item.tag), str::to_string);
     out.push_str("{\"tag\":");
     out.push_str(&string(&tag));
@@ -244,6 +245,8 @@ enum Read<'de> {
     Null,
     Boolean(bool),
     Number(Number),
+    /// The digits of a number, in the member [`NUMBER`].
+    Digits(String),
     Text(Cow<'de, str>),
     /// An array: the children of a structure.
     Items(Result<Vec<Ttlv>, Error>),
@@ -312,6 +315,11 @@ impl<'de> Visitor<'de> for Reader<'_> {
         Ok(Read::Text(text.to_owned().into()))
     }
 
+    // Never of a string of the text, which `serde_json` gives with the two above.
+    fn visit_string<E>(self, digits: String) -> Result<Read<'de>, E> {
+        Ok(Read::Digits(digits))
+    }
+
     // Not inlined, nor the next: each level of the message has the stack of both twice if they are.
     #[inline(never)]
     fn visit_seq<A: SeqAccess<'de>>(self, mut array: A) -> Result<Read<'de>, A::Error> {
@@ -348,7 +356,13 @@ impl<'de> Visitor<'de> for Reader<'_> {
                 "name" => &mut members.name,
                 "type" => &mut members.item_type,
                 "value" => &mut members.value,
-                NUMBER => return Ok(number_in_full(&object.next_value::<String>()?)),
+                NUMBER => {
+                    if let Read::Digits(digits) = object.next_value_seed(self)? {
+                        return Ok(digits.parse().map_or(Read::Null, Read::Number));
+                    }
+                    members.unexpected.get_or_insert(key);
+                    continue;
+                }
                 _ => {
                     members.unexpected.get_or_insert(key);
                     object.next_value::<IgnoredAny>()?;
@@ -446,12 +460,9 @@ impl Reader<'_> {
 }
 
 /// How `serde_json` gives a number when another crate of the program turns
-/// its feature `arbitrary_precision` on: an object with this member.
+/// its feature `arbitrary_precision` on: an object with this member. A text
+/// can have the member too, and is refused.
 const NUMBER: &str = "$serde_json::private::Number";
-
-fn number_in_full<'de>(digits: &str) -> Read<'de> {
-    digits.parse().map_or(Read::Null, Read::Number)
-}
 
 /// A value given as a JSON number.
 fn number_value(item_type: ItemType, n: &Number) -> Result<Value, String> {

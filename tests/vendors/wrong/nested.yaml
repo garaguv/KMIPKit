@@ -1,0 +1,6 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "54A001", name: Hall, type: Structure, fields: [[Room]] }
+#! 5:64 : nested too deep

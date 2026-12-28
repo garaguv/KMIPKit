@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -495,6 +496,29 @@ class ServeTest {
                 }
                 assertThrows(IllegalStateException.class, () -> incoming.readExactly(1));
                 assertEquals("posts " + each[1], posting.get(30, TimeUnit.SECONDS));
+            }
+        }
+    }
+
+    /** A client that comes back, with a TLS session of another server to offer. */
+    @Test
+    void commonListenerWhoseClientComesBack() throws Exception {
+        TestServer test = TestServer.get();
+        for (String session : List.of("ticket-1.3", "ticket-1.2", "id-1.2")) {
+            try (Listener listener = Listener.bind(listening(test).https(null))) {
+                String command = "posts " + listener.port() + " " + session;
+                CompletableFuture<String> coming = CompletableFuture.supplyAsync(() -> test.ask(command));
+                byte[][] certificates = new byte[2][];
+                for (int i = 0; i < 2; i++) {
+                    try (Connection connection = listener.accept()) {
+                        certificates[i] = connection.peerCertificate();
+                        assertEquals(ServeEnd.CLOSED, connection.serve(new Handler()));
+                    }
+                }
+                assertNotNull(certificates[0]);
+                assertArrayEquals(certificates[0], certificates[1]);
+                assertEquals("posts 200:application/octet-stream 200:application/octet-stream",
+                    coming.get(30, TimeUnit.SECONDS));
             }
         }
     }

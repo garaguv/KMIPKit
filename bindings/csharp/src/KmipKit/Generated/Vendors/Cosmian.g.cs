@@ -64,113 +64,113 @@ public static partial class Cosmian
     /// <summary>The tags Cosmian KMS adds.</summary>
     public static class Tag
     {
-        /// <summary>The tag Certificate Attributes.</summary>
+        /// <summary>Certificate Attributes, a tag of a Structure; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint CertificateAttributes = 0x540001u;
     }
 
     /// <summary>The values Cosmian KMS adds to Block Cipher Mode.</summary>
     public static class BlockCipherMode
     {
-        /// <summary>GCM-SIV, a value of Block Cipher Mode.</summary>
+        /// <summary>GCM-SIV, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint GcmSiv = 0x80000002u;
 
-        /// <summary>Legacy NIST Key Wrap, a value of Block Cipher Mode.</summary>
+        /// <summary>Legacy NIST Key Wrap, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint LegacyNistKeyWrap = 0x8000000Du;
     }
 
     /// <summary>The values Cosmian KMS adds to Certificate Type.</summary>
     public static class CertificateType
     {
-        /// <summary>PKCS#7, a value of Certificate Type.</summary>
+        /// <summary>PKCS#7, a value of Certificate Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint Pkcs7 = 0x80000001u;
     }
 
     /// <summary>The values Cosmian KMS adds to Cryptographic Algorithm.</summary>
     public static class CryptographicAlgorithm
     {
-        /// <summary>FPE-FF1, a value of Cryptographic Algorithm.</summary>
+        /// <summary>FPE-FF1, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint FpeFf1 = 0x88800001u;
 
-        /// <summary>Configurable KEM, a value of Cryptographic Algorithm.</summary>
+        /// <summary>Configurable KEM, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint ConfigurableKem = 0x88800003u;
 
-        /// <summary>Covercrypt, a value of Cryptographic Algorithm.</summary>
+        /// <summary>Covercrypt, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint Covercrypt = 0x88800004u;
 
-        /// <summary>Covercrypt Bulk, a value of Cryptographic Algorithm.</summary>
+        /// <summary>Covercrypt Bulk, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint CovercryptBulk = 0x88800005u;
 
-        /// <summary>X25519 ML-KEM-768, a value of Cryptographic Algorithm.</summary>
+        /// <summary>X25519 ML-KEM-768, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint X25519MlKem768 = 0x88800006u;
 
-        /// <summary>X448 ML-KEM-1024, a value of Cryptographic Algorithm.</summary>
+        /// <summary>X448 ML-KEM-1024, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint X448MlKem1024 = 0x88800007u;
     }
 
     /// <summary>The values Cosmian KMS adds to Key Format Type.</summary>
     public static class KeyFormatType
     {
-        /// <summary>PKCS#12 Legacy, a value of Key Format Type.</summary>
+        /// <summary>PKCS#12 Legacy, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). Non-FIPS builds only.</summary>
         public const uint Pkcs12Legacy = 0x88800001u;
 
-        /// <summary>PKCS#7, a value of Key Format Type.</summary>
+        /// <summary>PKCS#7, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint Pkcs7 = 0x88800002u;
 
-        /// <summary>Configurable KEM Secret Key, a value of Key Format Type.</summary>
+        /// <summary>Configurable KEM Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint ConfigurableKemSecretKey = 0x88800003u;
 
-        /// <summary>Configurable KEM Public Key, a value of Key Format Type.</summary>
+        /// <summary>Configurable KEM Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint ConfigurableKemPublicKey = 0x88800004u;
 
-        /// <summary>Enclave EC Key Pair, a value of Key Format Type.</summary>
+        /// <summary>Enclave EC Key Pair, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint EnclaveEcKeyPair = 0x88800005u;
 
-        /// <summary>Enclave EC Shared Key, a value of Key Format Type.</summary>
+        /// <summary>Enclave EC Shared Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint EnclaveEcSharedKey = 0x88800006u;
 
-        /// <summary>OpenPGP Secret Key, a value of Key Format Type.</summary>
+        /// <summary>OpenPGP Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint OpenPGPSecretKey = 0x88800007u;
 
-        /// <summary>OpenPGP Public Key, a value of Key Format Type.</summary>
+        /// <summary>OpenPGP Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint OpenPGPPublicKey = 0x88800008u;
 
-        /// <summary>Covercrypt Secret Key, a value of Key Format Type.</summary>
+        /// <summary>Covercrypt Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint CovercryptSecretKey = 0x8880000Cu;
 
-        /// <summary>Covercrypt Public Key, a value of Key Format Type.</summary>
+        /// <summary>Covercrypt Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint CovercryptPublicKey = 0x8880000Du;
     }
 
     /// <summary>The values Cosmian KMS adds to Opaque Data Type.</summary>
     public static class OpaqueDataType
     {
-        /// <summary>Unknown, a value of Opaque Data Type.</summary>
+        /// <summary>Unknown, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint Unknown = 0x80000001u;
 
-        /// <summary>Vendor, a value of Opaque Data Type.</summary>
+        /// <summary>Vendor, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint Vendor = 0x80123456u;
     }
 
     /// <summary>The values Cosmian KMS adds to Recommended Curve.</summary>
     public static class RecommendedCurve
     {
-        /// <summary>Curve Ed25519, a value of Recommended Curve.</summary>
+        /// <summary>Curve Ed25519, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint CurveEd25519 = 0x80000001u;
 
-        /// <summary>Curve Ed448, a value of Recommended Curve.</summary>
+        /// <summary>Curve Ed448, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint CurveEd448 = 0x80000002u;
     }
 
     /// <summary>The values Cosmian KMS adds to Revocation Reason Code.</summary>
     public static class RevocationReasonCode
     {
-        /// <summary>Certificate Hold, a value of Revocation Reason Code.</summary>
+        /// <summary>Certificate Hold, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint CertificateHold = 0x80000001u;
 
-        /// <summary>Remove From CRL, a value of Revocation Reason Code.</summary>
+        /// <summary>Remove From CRL, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint RemoveFromCrl = 0x80000002u;
 
-        /// <summary>AA Compromise, a value of Revocation Reason Code.</summary>
+        /// <summary>AA Compromise, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).</summary>
         public const uint AaCompromise = 0x80000003u;
     }
 }

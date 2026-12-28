@@ -113,7 +113,7 @@ public sealed class Outcome : IEquatable<Outcome>
 
     /// <summary>Whether <paramref name="kind"/> is a failure of the transport: the message could not be exchanged.</summary>
     internal static bool IsTransportFailure(ErrorKind kind) =>
-        kind is ErrorKind.Configuration or ErrorKind.Connection or ErrorKind.Timeout or ErrorKind.Tls or ErrorKind.Http;
+        kind is ErrorKind.Connection or ErrorKind.Timeout or ErrorKind.Tls or ErrorKind.Http;
 
     /// <summary>
     /// What a failed call means for the check that made it: the same
@@ -134,6 +134,11 @@ public sealed class Outcome : IEquatable<Outcome>
         if (IsTransportFailure(kind))
         {
             return Transport(step, message);
+        }
+        if (kind == ErrorKind.Configuration)
+        {
+            // What the library cannot do with what it has: a public key it cannot read.
+            return Library(step, message);
         }
         if (kind is ErrorKind.InvalidRequest or ErrorKind.InvalidArgument)
         {

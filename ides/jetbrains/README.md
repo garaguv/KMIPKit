@@ -5,7 +5,8 @@ One plugin for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover,
 KMIP client, in the editor. Plugin id `io.github.kmipkit`.
 
 - **Schemas.** Policies of crypto-agility (`*.kmip-policy.yaml`), server
-  profiles (`*.kmip-profile.yaml`) and the configuration file of the tool
+  profiles (`*.kmip-profile.yaml`), what a vendor adds to KMIP (`*.kmip-vendor.yaml`,
+  `vendors/<name>/vendor.yaml`) and the configuration file of the tool
   (`kmipkit/config.yaml`) get completion of every key and every name of KMIP,
   the documentation of each key, and a mark on a key the format does not
   have (with the YAML and JSON plugins, which these IDEs bundle). Another

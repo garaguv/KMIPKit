@@ -1,6 +1,7 @@
 //! `cargo xtask codegen [--check]`: generates `crates/kmipkit/src/spec/generated/`
 //! from the CSV tables in `spec/`; the vendor tables from `vendors/`
-//! (`vendors.rs`), the server profiles and the JSON Schema of their
+//! (`vendors.rs`), what says how they are written (`vendor_format.rs`), the
+//! server profiles and the JSON Schema of their
 //! format from `profiles/` (`profiles.rs`), and what editors are given, the
 //! schema of a policy and the snippets (`editors.rs`).
 //!
@@ -54,13 +55,13 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         .map(|(name, source)| (format!("{GENERATED_DIR}/{name}"), source))
         .collect();
     files.extend(crate::vendors::generate(root, &spec)?);
+    files.extend(crate::vendor_format::generate(root, &spec)?);
     files.extend(crate::profiles::generate(root)?);
-    let profile_schema = files
-        .iter()
-        .find(|(name, _)| name == crate::profiles::SCHEMA)
-        .map(|(_, text)| text.clone())
-        .unwrap_or_default();
-    files.extend(crate::editors::generate(root, &spec, &profile_schema)?);
+    let schemas: Vec<(String, String)> = (files.iter())
+        .filter(|(name, _)| name.ends_with(".schema.json"))
+        .cloned()
+        .collect();
+    files.extend(crate::editors::generate(root, &spec, &schemas)?);
 
     let mut stale = Vec::new();
     for (name, source) in files {

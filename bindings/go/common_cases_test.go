@@ -257,8 +257,10 @@ func TestCommonVendorAttributeByItsName(t *testing.T) {
 		}
 		list := kmipkit.NewAttributes().
 			AddVendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "other", AttributeName: "tier"}, "x").
+			Add(kmipkit.Structure(kmipkit.TagAttribute,
+				kmipkit.Text(kmipkit.TagVendorIdentification, "example"), kmipkit.Text(kmipkit.TagAttributeName, "tier"))).
 			AddVendorAttribute(name, value)
-		expect(t, bytes.Equal(encoded(list.At(1)), expected), fmt.Sprint("in the list: ", row))
+		expect(t, bytes.Equal(encoded(list.At(2)), expected), fmt.Sprint("in the list: ", row))
 		expect(t, bytes.Equal(encoded(must(kmipkit.VendorAttributeItem(name, value))), expected), fmt.Sprint("item: ", row))
 		read := list.VendorAttribute(name)
 		expect(t, read != nil && bytes.HasSuffix(expected, encoded(read)), fmt.Sprint("read: ", row))
@@ -338,8 +340,10 @@ func TestCommonVendorOfTheProgram(t *testing.T) {
 	}
 	text := string(must(os.ReadFile(path)))
 	expect(t, must(kmipkit.ParseVendor(text)) == acme, "the same text again")
-	_, err := kmipkit.ParseVendor(strings.ReplaceAll(text, "Rack Position", "Rack Place"))
+	_, err := kmipkit.ParseVendor(strings.ReplaceAll(text, "name: Rack Position", "name: Rack Place"))
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "something else"), fmt.Sprint(err))
+	_, err = kmipkit.ParseVendor(strings.NewReplacer(`"54A001"`, `"420001"`, "8000A002", "00000002").Replace(text))
+	expect(t, strings.Contains(fmt.Sprint(err), "420001") && strings.Contains(fmt.Sprint(err), "00000002"), fmt.Sprint(err))
 }
 
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
@@ -641,4 +645,65 @@ func TestCommonEnvelopeLimits(t *testing.T) {
 		expect(t, limits[row[0]] == uint64(commonNumber(row[1])), row[0])
 	}
 	expect(t, newEnvelope(t, "a-key").Key() == kmipkit.TextID("a-key"), "the key")
+}
+
+// The attributes of the keys of tapes.
+
+var tapeFormats = map[string]kmipkit.TapeFormat{
+	"lto":  kmipkit.TapeFormatLTO,
+	"lto4": kmipkit.TapeFormatLTO4,
+	"lto5": kmipkit.TapeFormatLTO5,
+	"lto6": kmipkit.TapeFormatLTO6,
+	"lto7": kmipkit.TapeFormatLTO7,
+}
+
+func TestCommonTapeKeyAttributes(t *testing.T) {
+	for _, row := range commonRows(t, "tape_key_attributes") {
+		format, u, a := tapeFormats[row[0]], commonHex(row[1]), commonHex(row[2])
+		barcode := string(commonHex(row[3]))
+		name := kmipkit.Structure(kmipkit.TagAlternativeName,
+			kmipkit.Text(kmipkit.TagAlternativeNameValue, barcode),
+			kmipkit.Enumeration(kmipkit.TagAlternativeNameType, kmipkit.AlternativeNameTypeUninterpretedTextString))
+		key := kmipkit.Structure(kmipkit.TagApplicationSpecificInformation,
+			kmipkit.Text(kmipkit.TagApplicationNamespace, row[4]), kmipkit.Text(kmipkit.TagApplicationData, row[5]))
+		written := func(items ...*kmipkit.Item) (all [][]byte) {
+			for _, item := range items {
+				all = append(all, must(kmipkit.Encode(item, kmipkit.EncodingTTLV)))
+			}
+			return all
+		}
+		same := func(got *kmipkit.Attributes, want ...*kmipkit.Item) bool {
+			return slices.EqualFunc(written(got.All(0)...), written(want...), bytes.Equal)
+		}
+		expect(t, must(kmipkit.TapeKeyIdentifier(format, u, a)) == row[5], row[5])
+		expect(t, same(must(kmipkit.TapeAttributesToLocate(format, u, a)), key), "to locate "+row[5])
+		expect(t, same(must(kmipkit.TapeAttributesToCreate(format, u, a, barcode)), name, key), "to create "+row[5])
+	}
+}
+
+func TestCommonTapeKeyRefused(t *testing.T) {
+	refused := func(err error, words string) {
+		t.Helper()
+		var failed *kmipkit.Error
+		expect(t, errors.As(err, &failed) && failed.Kind == kmipkit.StatusInvalidArgument &&
+			strings.Contains(failed.Message, words), fmt.Sprintf("%v is not %q", err, words))
+	}
+	for _, row := range commonRows(t, "tape_key_refused") {
+		format := tapeFormats[row[0]]
+		u := bytes.Repeat([]byte{171}, int(commonNumber(row[1])))
+		a := bytes.Repeat([]byte{171}, int(commonNumber(row[2])))
+		identifier, first := kmipkit.TapeKeyIdentifier(format, u, a)
+		created, second := kmipkit.TapeAttributesToCreate(format, u, a, "XXA012A1")
+		located, third := kmipkit.TapeAttributesToLocate(format, u, a)
+		if length, err := strconv.Atoi(row[3]); err == nil {
+			expect(t, first == nil && second == nil && third == nil, "refused "+row[0])
+			expect(t, len(identifier) == length && created.Len() == 2 && located.Len() == 1, "what it gives")
+			continue
+		}
+		for _, err := range []error{first, second, third} {
+			refused(err, strings.ReplaceAll(row[3], "_", " "))
+		}
+	}
+	_, err := kmipkit.TapeAttributesToCreate(kmipkit.TapeFormatLTO4, []byte{1}, []byte{1}, "")
+	refused(err, "the barcode of the tape is empty")
 }

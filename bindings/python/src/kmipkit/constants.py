@@ -106,6 +106,7 @@ __all__ = [
     "StructureTypes",
     "Tag",
     "TagNames",
+    "TapeFormat",
     "TextReading",
     "TicketType",
     "TimeStamp",
@@ -493,6 +494,20 @@ class Cloud(IntEnum):
     AZURE = 0x2
     #: Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`.
     GOOGLE = 0x3
+
+class TapeFormat(IntEnum):
+    """The format of a tape (kmipkit.tape). From 1.6.0 on."""
+
+    #: `LIBRARY-LTO`: any format. The profile gives it no limits.
+    LTO = 0x1
+    #: `LIBRARY-LTO4`: at most 32 unauthenticated and 12 authenticated bytes.
+    LTO4 = 0x2
+    #: `LIBRARY-LTO5`: at most 32 unauthenticated and 60 authenticated bytes.
+    LTO5 = 0x3
+    #: `LIBRARY-LTO6`: at most 32 unauthenticated and 60 authenticated bytes.
+    LTO6 = 0x4
+    #: `LIBRARY-LTO7`. The profile gives it no limits.
+    LTO7 = 0x5
 
 class TransferOutcome(IntEnum):
     """What happened to an object of a transfer (`kmipkit.transfer`). From 1.3.0 on."""

@@ -48,12 +48,27 @@ enum Token {
 #[derive(Debug, PartialEq)]
 pub(crate) struct Table {
     /// The suite and its part.
-    suite: String,
+    pub(crate) suite: String,
     part: String,
     pub(crate) key: String,
-    title: String,
+    pub(crate) title: String,
     heading: String,
     pub(crate) rows: Vec<String>,
+}
+
+#[cfg(test)]
+impl Table {
+    /// One with nothing in it, for the tests that look for it.
+    pub(crate) fn named(key: &str, title: &str) -> Table {
+        Table {
+            suite: String::new(),
+            part: String::new(),
+            key: key.into(),
+            title: title.into(),
+            heading: String::new(),
+            rows: Vec::new(),
+        }
+    }
 }
 
 /// The tables of the catalogue of Rust.

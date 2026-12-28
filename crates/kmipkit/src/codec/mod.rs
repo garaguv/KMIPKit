@@ -176,14 +176,12 @@ impl Naming {
 
     /// The vendor value with this name, of the enumeration `tag` holds.
     fn value_named(&self, tag: TagId, name: &str) -> Option<u32> {
-        let tag = tag.known()?;
         let entry = self.vendors.iter().find_map(|v| v.value_named(tag, name))?;
         Some(entry.value)
     }
 
     /// The name to write a vendor value with, if it is written by name.
     fn value_name(&self, tag: TagId, value: u32) -> Option<&'static str> {
-        let tag = tag.known()?;
         let entry = self.vendors.iter().find_map(|v| v.value(tag, value))?;
         (self.vendor_names && !entry.wire_name.is_empty()).then_some(entry.wire_name)
     }

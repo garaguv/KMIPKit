@@ -1,0 +1,81 @@
+name: Vendors
+
+# The files of the vendors (docs/vendors.md, "Adding a vendor"). A vendor sends
+# one file, `vendors/<short name>/vendor.yaml`, and this is what looks at it: that it
+# is right, and that the eight languages compile what is made from it. The code
+# is not in that pull request, so the other workflows ignore it, and it is not merged
+# as it is: a maintainer makes the one that is, with `cargo xtask vendor take`.
+#
+# A pull request from a fork has a token that only reads and no secret, and this asks for
+# nothing else.
+
+on:
+  push:
+    branches: [main, 'release/**', 'hotfix/**']
+    paths:
+      - 'vendors/**'
+      - 'tests/vendors/**'
+      - 'crates/xtask/src/**'
+      - 'crates/kmipkit/src/vendors/**'
+      - '.github/workflows/vendors.yml'
+      - '.github/workflows/sign-off.yml'
+  pull_request:
+    paths:
+      - 'vendors/**'
+      - 'tests/vendors/**'
+      - 'crates/xtask/src/**'
+      - 'crates/kmipkit/src/vendors/**'
+      - '.github/workflows/vendors.yml'
+      - '.github/workflows/sign-off.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  sign-off:
+    name: sign-off (DCO)
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: $/.github/workflows/sign-off.yml
+
+  file:
+    name: vendor file
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
+      - name: Every file of vendors/ is right
+        run: cargo xtask vendor check
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      # With the example too, which has every block, every type and every key.
+      - name: The eight languages compile what is made from them
+        run: tests/vendors/compile.sh

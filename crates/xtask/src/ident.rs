@@ -10,41 +10,23 @@
 //!
 //! Names that cannot become an identifier this way (one starting with a
 //! digit) need an entry in [`OVERRIDES`].
+//!
+//! The rules are written in the reader of the vendors' files
+//! (`crates/kmipkit/src/vendors/format.rs`), which tells a vendor when a name
+//! cannot be one here.
+
+use crate::vendors::format;
 
 /// Explicit identifiers for names the rules cannot handle:
 /// `(table, specification name, identifier)`.
 const OVERRIDES: &[(&str, &str, &str)] = &[("Cryptographic Algorithm", "3DES", "TripleDes")];
-
-fn words(name: &str) -> Vec<&str> {
-    name.split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| !w.is_empty())
-        .collect()
-}
 
 /// `UpperCamelCase` identifier for a type or enum variant.
 pub fn camel(table: &str, name: &str) -> Result<String, String> {
     if let Some((_, _, ident)) = OVERRIDES.iter().find(|(t, n, _)| *t == table && *n == name) {
         return Ok((*ident).to_string());
     }
-    let mut out = String::new();
-    for word in words(name) {
-        if out.ends_with(|c: char| c.is_ascii_digit())
-            && word.starts_with(|c: char| c.is_ascii_digit())
-        {
-            out.push('_');
-        }
-        let is_acronym = word.chars().any(|c| c.is_ascii_alphabetic())
-            && !word.chars().any(|c| c.is_ascii_lowercase());
-        let mut chars = word.chars();
-        let first = chars.next().expect("words are non-empty");
-        out.push(first.to_ascii_uppercase());
-        if is_acronym {
-            out.extend(chars.map(|c| c.to_ascii_lowercase()));
-        } else {
-            out.extend(chars);
-        }
-    }
-    validate(table, name, out)
+    validate(table, name, format::camel(name))
 }
 
 /// The name of a value of an enumeration in a language that keeps the words in
@@ -64,12 +46,7 @@ pub fn member(
 
 /// `SCREAMING_SNAKE_CASE` identifier for a constant.
 pub fn screaming(table: &str, name: &str) -> Result<String, String> {
-    let ident = words(name)
-        .iter()
-        .map(|w| w.to_ascii_uppercase())
-        .collect::<Vec<_>>()
-        .join("_");
-    validate(table, name, ident)
+    validate(table, name, format::screaming(name))
 }
 
 fn validate(table: &str, name: &str, ident: String) -> Result<String, String> {

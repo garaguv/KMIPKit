@@ -446,6 +446,21 @@ export const Cloud = {
 } as const;
 export type Cloud = Open<typeof Cloud>;
 
+/** The format of a tape (`tape`). From 1.6.0 on. */
+export const TapeFormat = {
+  /** `LIBRARY-LTO`: any format. The profile gives it no limits. */
+  LTO: 0x1,
+  /** `LIBRARY-LTO4`: at most 32 unauthenticated and 12 authenticated bytes. */
+  LTO4: 0x2,
+  /** `LIBRARY-LTO5`: at most 32 unauthenticated and 60 authenticated bytes. */
+  LTO5: 0x3,
+  /** `LIBRARY-LTO6`: at most 32 unauthenticated and 60 authenticated bytes. */
+  LTO6: 0x4,
+  /** `LIBRARY-LTO7`. The profile gives it no limits. */
+  LTO7: 0x5,
+} as const;
+export type TapeFormat = Open<typeof TapeFormat>;
+
 /** What happened to an object of a transfer (`transfer`). From 1.3.0 on. */
 export const TransferOutcome = {
   /** This run put the object in the target, and both servers say the same of it. */

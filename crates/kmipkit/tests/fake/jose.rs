@@ -224,7 +224,10 @@ impl FakeServer {
             ManagedObject::PrivateKey(block(KeyFormatType::Pkcs8, private)),
             with(request.private_key_attributes),
         );
-        let public = key.public_key_to_der().map_err(refused)?;
+        let mut public = key.public_key_to_der().map_err(refused)?;
+        if self.spoils_public_keys {
+            public.fill(0);
+        }
         let public = self.store(
             ManagedObject::PublicKey(block(KeyFormatType::X509, public)),
             with(request.public_key_attributes),

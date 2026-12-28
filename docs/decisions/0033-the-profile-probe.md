@@ -32,6 +32,8 @@ others as found so far, on each channel and version, until nothing changes.
 The standard form is kept wherever it works. There is no guess and no
 score: the same answers give the same profile, so a run can be recorded and
 played back, which is how CI checks it against a real server's answers.
+Without TTLV (from 1.6.0 on), what a request is compared with is the same one without what the
+setting changes: its answer, a refusal too, is that of a request that was read.
 
 **It creates nothing where it can avoid it.** Nine of the eleven settings
 are measured with *Query*, *Discover Versions*, and *Locate*, *Get* and

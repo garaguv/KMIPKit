@@ -1,0 +1,12 @@
+product: Acme KMS
+source: https://example.com/acme-kms
+since: "2.1.0"
+since_is: verified
+tags:
+  source: Administration guide, page 12
+  rows:
+    - { value: "54A001", name: Rack Position, type: Integer, note: seen in a 2.1.0 server }
+#! 1:1 format: is required
+#! 2:1 source: KMIPKit 1.5.0 called it so; it is `website` now, and may be left out
+#! 6:3 tags.source: KMIPKit 1.5.0 called it so; it is `evidence` now, and may be left out
+#! 8:62 tags[0].note: KMIPKit 1.5.0 called it so; what the thing is goes in `description` now, and what shows it in `evidence`

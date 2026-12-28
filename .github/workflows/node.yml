@@ -9,6 +9,9 @@ on:
     # main, and the branches releases are made from (docs/branching.md).
     branches: [main, 'release/**', 'hotfix/**']
   pull_request:
+    # A pull request with the file of a vendor and nothing else is not merged as
+    # it is: it has a workflow of its own (vendors.yml; docs/vendors.md).
+    paths-ignore: ['vendors/*/vendor.yaml']
   workflow_dispatch:
   schedule:
     # Mondays: a new Node.js, Rust or OpenSSL on the runners can break what no
@@ -55,6 +58,17 @@ jobs:
             if [ "$each" != verifications/node ]; then (cd "$each" && npm run build); fi
             (cd "$each" && npm run check && npm run lint)
           done
+      # Both have a `tsc`, and npm links that of `@typescript/native`
+      # (docs/node/internals.md, "Two versions of TypeScript").
+      - name: TypeScript 7 builds, and ESLint still needs TypeScript 6
+        run: |
+          cd bindings/node
+          npx --no-install tsc --version | grep -F 'Version 7.'
+          range="$(node -p "require('typescript-eslint/package.json').peerDependencies.typescript")"
+          if [ "$range" != '>=4.8.4 <6.1.0' ]; then
+            echo "::error::typescript-eslint takes TypeScript $range now: see \"Two versions of TypeScript\" in docs/node/internals.md"
+            exit 1
+          fi
       # The compiler reads every declaration, as it does for a program that
       # does not turn skipLibCheck on.
       - name: A program with the two packages as they are published
