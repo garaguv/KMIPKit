@@ -68,10 +68,11 @@ $ kmipkit policy server validate --folder /etc/kmipkit/policies --trusted signin
 ## `kmipkit policy server deprecate POLICY`
 
 Writes a new version of the policy, with `deprecated: true` and its serial raised by one. The server publishes
-it at its next read. A signed policy needs `--sign-with`, with the key that signed it.
+it at its next read. A signed policy needs `--sign-with`, with the key that signed it. It asks first (`--yes` does not);
+`--dry-run` says which file it would write, and writes nothing.
 
 ```text
-$ kmipkit policy server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.key
+$ kmipkit policy server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.key --yes
 /etc/kmipkit/policies/payments.yaml: a new version of payments, deprecated
 ```
 
@@ -82,7 +83,7 @@ $ kmipkit policy server deprecate payments --folder /etc/kmipkit/policies --sign
 ## `kmipkit policy server restore POLICY`
 
 Writes a new version without the mark, its serial raised again: the rules and the recipes are those of
-before. The same options.
+before. The same `--folder` and `--sign-with`, and it does not ask.
 
 ## `kmipkit policy server status`
 
@@ -126,6 +127,6 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 |---|---|
 | `policy server` | `{"listening"}`, in one line, when it begins |
 | `policy server validate` | `{"folder", "valid", "problems": ["...", ...]}`: each problem a text with its file |
-| `policy server deprecate`, `policy server restore` | `{"policy", "deprecated", "file"}` |
+| `policy server deprecate`, `policy server restore` | `{"policy", "deprecated", "file"}`: `deprecated` is what the policy is now, false after a `--dry-run` |
 | `policy server status` | `{"policies": [{"name", "version", "serial", "state": "in force"/"deprecated", "since"}], "clients": [{"number", "identity", "cn", "line", "connected", "since", "policies": [{"policy", "state": "applied"/"deprecated"/"refused"/"kept"/"pending", "why"}]}], "problems": ["...", ...], "trouble"}`; `since` in seconds since 1970; `why` is there only for `refused` and `kept` |
 | `policy server check` | `{"answers": [{"cn", "connection", "outcome", "trouble"}], "trouble"}`: `outcome` is that of the crate's `CheckAnswer::to_json` |

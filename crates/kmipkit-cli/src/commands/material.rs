@@ -15,7 +15,7 @@ use kmipkit::{Client, Secret};
 use openssl::error::ErrorStack;
 use openssl::pkey::{HasPublic, Id, PKey, PKeyRef};
 
-use super::{describe, named, number};
+use super::{describe, named, positive};
 use crate::args::{Args, Flag, flag};
 use crate::{Failure, items, server};
 
@@ -100,15 +100,7 @@ pub fn read_key(args: &Args, path: &str) -> Result<ManagedObject, Failure> {
     let said = said
         .map(|text| named::<CryptographicAlgorithm>("algorithm", text))
         .transpose()?;
-    let length = match number(args, "length", "a number of bits")? {
-        None => None,
-        Some(bits) => Some(
-            i32::try_from(bits)
-                .ok()
-                .filter(|bits| *bits > 0)
-                .ok_or_else(|| Failure::Usage(format!("--length {bits}: a number of bits")))?,
-        ),
-    };
+    let length = positive(args, "length")?;
     let format = format(args)?;
     let wrapped = args.value("wrapped-with").is_some();
     let symmetric = matches!(format, Format::Unsaid | Format::Kmip(KeyFormatType::Raw));

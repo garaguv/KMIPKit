@@ -17,11 +17,14 @@ use kmipkit::spec::{
 };
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{self, Ttlv};
-use kmipkit::{Client, Secret, Version};
+use kmipkit::{Client, Version};
 use kmipkit_agility::Guard;
 use serde_json::{Value, json};
 
-use super::{DRY_RUN, OUT, OWNER_ONLY, YES, fill, hex, number, owner_file};
+use super::objects::given;
+use super::{
+    DRY_RUN, OUT, OWNER_ONLY, YES, fill, from_hex, hex, kept, kept_if, number, owner_file, positive,
+};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::Settings;
 use crate::server::credentials_in;
@@ -422,26 +425,6 @@ fn defaults_set(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
 
 // --- Tickets ---------------------------------------------------------------
 
-/// What `ask` gets of the server, in the new file of `--out` if there is one. The
-/// file is made first: an answer that cannot be written is lost. If there is
-/// nothing to write, or it fails, there is no file.
-fn kept<T>(
-    args: &Args,
-    ask: impl FnOnce() -> Result<(T, Option<Secret<Vec<u8>>>), Failure>,
-) -> Result<T, Failure> {
-    let Some(out) = args.value("out").filter(|_| !args.on("dry-run")) else {
-        return ask().map(|(answer, _)| answer);
-    };
-    let file = owner_file(out)?;
-    let asked = ask();
-    if let Ok((answer, Some(bytes))) = asked {
-        fill(file, out, &bytes)?;
-        return Ok(answer);
-    }
-    let _ = std::fs::remove_file(out);
-    asked.map(|(answer, _)| answer)
-}
-
 /// Gets a ticket and gives it as the credential it is.
 fn ticket(
     args: &Args,
@@ -456,12 +439,12 @@ fn ticket(
         )));
     }
     let names = Settings::read(args)?.names()?;
-    let (kind, text) = kept(args, || {
+    let mut kind = String::new();
+    let text = kept(args, || {
         let ticket = ask(client)?;
-        let kind = ticket.ticket_type.to_string();
+        kind = ticket.ticket_type.to_string();
         let item = Credential::Ticket(ticket).encode(client.version());
-        let text = items::write(&item.map_err(other)?, Encoding::Json, &names)?;
-        Ok(((kind, text.clone()), Some(text)))
+        items::write(&item.map_err(other)?, Encoding::Json, &names)
     })?;
     let mut said = String::new();
     if let Some(out) = out {
@@ -484,18 +467,8 @@ fn lease(args: &Args) -> Result<Option<LeaseTime>, Failure> {
     Ok(seconds.map(LeaseTime::Interval))
 }
 
-fn requests(args: &Args) -> Result<Option<i32>, Failure> {
-    let read = |text: &str| text.parse().ok().filter(|many: &i32| *many > 0);
-    args.value("requests")
-        .map(|text| {
-            read(text)
-                .ok_or_else(|| Failure::Usage(format!("--requests {text}: how many, 1 or more")))
-        })
-        .transpose()
-}
-
 fn login(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
-    let (lease, count) = (lease(args)?, requests(args)?);
+    let (lease, count) = (lease(args)?, positive(args, "requests")?);
     ticket(args, client, |client| {
         let call = client.login().with(|login| {
             (login.lease_time, login.request_count) = (lease, count);
@@ -526,7 +499,7 @@ fn operations(args: &Args) -> Result<Option<Operations>, Failure> {
 
 fn delegate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
     args.needed("operations")?;
-    let (lease, count) = (lease(args)?, requests(args)?);
+    let (lease, count) = (lease(args)?, positive(args, "requests")?);
     let objects = args.value("objects").map(|text| Objects {
         unique_identifiers: list(text).map(Identifier::from).collect(),
     });
@@ -579,14 +552,6 @@ fn logout(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
 
 // --- Users -----------------------------------------------------------------
 
-/// The attributes of `--name` and `--attribute`.
-fn attributes(args: &Args, version: Version) -> Result<Vec<Attribute>, Failure> {
-    let names = Settings::read(args)?.names()?;
-    let name = args.value("name").map(|name| Attribute::Name(name.into()));
-    let given = items::attributes(args, "attribute", version, &names)?;
-    Ok(name.into_iter().chain(given).collect())
-}
-
 fn made(id: &Identifier) -> Done {
     Done::ok(json!({"id": id.to_string()}), format!("{id}\n"))
 }
@@ -598,7 +563,7 @@ fn ask(args: &Args, what: &str) -> Result<(), Failure> {
 }
 
 fn user(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
-    let mut attributes = attributes(args, client.version())?;
+    let mut attributes = given(args, client)?;
     let link = |id: &str| Identifier::Reference(id.into());
     let credential = args.value("credential").map(link);
     let group = args.value("group").map(link);
@@ -612,7 +577,7 @@ fn user(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
 }
 
 fn group(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
-    let attributes = attributes(args, client.version())?;
+    let attributes = given(args, client)?;
     ask(args, "a group of users")?;
     let call = client
         .create_group()
@@ -682,7 +647,7 @@ fn credential_of(
 }
 
 fn credential(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
-    let attributes = attributes(args, client.version())?;
+    let attributes = given(args, client)?;
     let (kind, object) = credential_of(args, client.version())?;
     let what = Enumerated::from(kind);
     ask(args, &format!("a credential ({what})"))?;
@@ -698,15 +663,11 @@ fn credential(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
 /// program writes it.
 fn correlation(args: &Args) -> Result<(String, Vec<u8>), Failure> {
     let text = args.operand()?;
-    let digits: Option<Vec<u32>> = text.chars().map(|digit| digit.to_digit(16)).collect();
-    let digits = digits.filter(|digits| !digits.is_empty() && digits.len() % 2 == 0);
-    let digits = digits.ok_or_else(|| {
+    let bytes = from_hex(text).ok_or_else(|| {
         Failure::Usage(format!(
             "{text}: a correlation value is in hexadecimal, two digits for each byte"
         ))
     })?;
-    let pairs = digits.chunks(2);
-    let bytes: Vec<u8> = pairs.map(|two| (two[0] * 16 + two[1]) as u8).collect();
     Ok((hex(&bytes), bytes))
 }
 
@@ -747,17 +708,19 @@ fn poll(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
     let (id, value) = correlation(args)?;
     let (out, show) = (args.value("out"), args.on("show"));
     let names = Settings::read(args)?.names()?;
-    let payload = kept(args, || {
+    let mut payload = None;
+    let json = kept_if(args, || {
         let polled = match client.poll(value).send() {
-            Err(Error::Pending(_)) => return Ok((None, None)),
+            Err(Error::Pending(_)) => return Ok(None),
             polled => polled?,
         };
         let fields = polled.encode(client.version()).map_err(other)?;
         let item = Ttlv::structure(Tag::ResponsePayload, fields);
         let text = items::write(&item, Encoding::Json, &names)?;
-        Ok((Some((item, text.clone())), Some(text)))
+        payload = Some(item);
+        Ok(Some(text))
     })?;
-    let Some((item, json)) = payload else {
+    let (Some(item), Some(json)) = (payload, json) else {
         return Ok(Done {
             json: json!({"id": id, "pending": true, "payload": null, "hidden": !show, "file": null}),
             text: format!("{id}: not finished\n"),

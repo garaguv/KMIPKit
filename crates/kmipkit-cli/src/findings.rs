@@ -51,8 +51,35 @@ pub fn listen(guard: &Guard) {
     });
 }
 
+/// Says what the library refuses by itself with the policies enforced, and does
+/// without a word when they only warn: it is asked first. What the request
+/// itself showed was told already.
+pub fn refused(operation: &str, why: &str) {
+    let told = |finding: &Value| {
+        let (policy, rule) = (finding["policy"].as_str(), finding["rule"].as_str());
+        let message = finding["message"].as_str().unwrap_or_default();
+        let both = policy.zip(rule);
+        both.is_some_and(|(policy, rule)| {
+            why.contains(&format!("policy {policy:?}, rule {rule:?}: {message}"))
+        })
+    };
+    if FOUND
+        .lock()
+        .expect("nothing fails with it")
+        .iter()
+        .any(told)
+    {
+        return;
+    }
+    tell(
+        format!("{operation}: {why}"),
+        json!({"kind": "not-allowed", "policy": null, "rule": null,
+            "operation": operation, "message": why}),
+    );
+}
+
 /// Says one on standard error, in a line, and keeps it.
-pub fn tell(line: String, finding: Value) {
+fn tell(line: String, finding: Value) {
     let line = plain(&line).replace('\n', "\\n");
     eprintln!("kmipkit: warning: against the policies: {line}");
     let mut found = FOUND.lock().expect("nothing fails with it");

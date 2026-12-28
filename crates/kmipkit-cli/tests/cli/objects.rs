@@ -155,7 +155,7 @@ fn a_pair_goes_to_pem_and_comes_back() {
     assert_eq!(
         said.json(),
         json!({"id": private, "type": "Private Key", "format": "PKCS#8", "wrapped_with": null,
-            "file": file, "bytes": pem.len()})
+            "file": file, "bytes": pem.len(), "key_hex": null, "pem": null})
     );
     let inside = String::from_utf8(pem.clone()).unwrap();
     let inside = inside.lines().nth(1).unwrap();
@@ -303,7 +303,7 @@ fn a_key_leaves_wrapped_and_comes_wrapped() {
     assert_eq!(
         ran.json(),
         json!({"id": id, "type": "Symmetric Key", "format": "Raw", "wrapped_with": "kek",
-            "file": file, "bytes": 40})
+            "file": file, "bytes": 40, "key_hex": null, "pem": null})
     );
     let wrapped = std::fs::read(&file).unwrap();
     assert_ne!(wrapped, std::fs::read(&raw).unwrap());
@@ -429,9 +429,22 @@ fn a_key_is_derived_in_the_server() {
         &["--method", "pbkdf2"],
         &["--method", "hkdf", "--type", "certificate"],
         &["--method", "hkdf", "--algorithm", "rsa"],
+        &["--method", "hkdf", "--mode", "cbc"],
+        &["--method", "hkdf", "--iv", "00"],
+        &["--method", "encrypt", "--iv", "0"],
+        &["--method", "encrypt", "--mode", "rot13"],
     ] {
         assert_eq!(derive(wrong).code, 2, "{wrong:?}");
     }
+    // Of the method that encrypts, its mode and its IV.
+    let all = ["--method", "encrypt", "--mode", "cbc", "--iv", "000102ff"];
+    assert_eq!(derive(&all).code, 1, "this server has only HMAC");
+    let asked: DeriveKeyRequest = sent(&lab, Operation::DeriveKey);
+    let parameters = asked.derivation_parameters;
+    assert_eq!(parameters.initialization_vector, Some(vec![0, 1, 2, 255]));
+    let mode = parameters.cryptographic_parameters.unwrap();
+    assert_eq!(mode.block_cipher_mode, Some(BlockCipherMode::Cbc.into()));
+
     let dry = derive(&["--method", "hkdf", "--dry-run"]).json();
     assert_eq!(dry["requests"][0]["operations"][0], "Derive Key");
     assert!(!dry.to_string().contains("payments 2027"));

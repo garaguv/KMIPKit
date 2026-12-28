@@ -1,6 +1,5 @@
 //! The objects themselves, made, written to a file and read from one.
 
-use kmipkit::Client;
 use kmipkit::byok::{self, Cloud};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
@@ -9,9 +8,10 @@ use kmipkit::protocol::attributes::{
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::{CreateKeyPairRequest, DerivationParameters, DeriveKeyRequest};
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration,
+    BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration,
     HashingAlgorithm, KeyFormatType, ObjectType, RecommendedCurve,
 };
+use kmipkit::{Client, Secret};
 use kmipkit_agility::{Guard, PUBLIC_SUFFIX};
 use serde_json::{Value, json};
 
@@ -20,8 +20,8 @@ use super::material::{
     format, pem, read_key, specification, wrapped_bytes, wrapping, wrapping_data,
 };
 use super::{
-    ALGORITHM, DRY_RUN, GROUP, NAME, OUT, OWNER_ONLY, SHOW, describe, fill, hex, named, number,
-    owner_file, usage,
+    ALGORITHM, DRY_RUN, GROUP, NAME, OUT, OWNER_ONLY, SHOW, describe, fill, hex, hexadecimal, kept,
+    named, one_input, owner_file, positive, usage,
 };
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
 use crate::connection::Settings;
@@ -52,7 +52,17 @@ pub const ATTRIBUTE: Flag = many(
 const METHOD: Flag = flag(
     "method",
     "NAME",
-    "The Derivation Method: hkdf, pbkdf2, hmac, hash, nist800-108-c... Required.",
+    "The Derivation Method: hkdf, pbkdf2, hmac, hash, nist800-108-c, encrypt... Required.",
+);
+const MODE: Flag = flag(
+    "mode",
+    "NAME",
+    "Of --method encrypt: the Block Cipher Mode, cbc, ecb... Default: what the key says.",
+);
+const IV: Flag = flag(
+    "iv",
+    "HEX",
+    "Of --method encrypt: the IV of a mode that has one. For KMIP it is empty if it is not given.",
 );
 const DATA: Flag = flag(
     "data",
@@ -144,6 +154,8 @@ pub const COMMANDS: &[Command] = &[
             SALT,
             ITERATIONS,
             HASH,
+            MODE,
+            IV,
             DERIVED_TYPE,
             ALGORITHM,
             LENGTH,
@@ -215,12 +227,7 @@ fn default_length(algorithm: CryptographicAlgorithm) -> Result<Option<i32>, Fail
 /// `--length`, or that of the algorithm.
 fn length(args: &Args, algorithm: CryptographicAlgorithm) -> Result<Option<i32>, Failure> {
     match args.value("length") {
-        Some(text) => text
-            .parse()
-            .ok()
-            .filter(|bits| *bits > 0)
-            .map(Some)
-            .ok_or_else(|| Failure::Usage(format!("--length {text}: a number of bits"))),
+        Some(_) => positive(args, "length"),
         None => default_length(algorithm),
     }
 }
@@ -483,7 +490,8 @@ fn export(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     // After the server answered: a refusal leaves no empty file behind.
     let file = out.map(owner_file).transpose()?;
     let mut json = json!({"id": id, "type": object.object_type().name(), "format": its_format,
-        "wrapped_with": args.value("wrapped-with"), "file": out, "bytes": content.len()});
+        "wrapped_with": args.value("wrapped-with"), "file": out, "bytes": content.len(),
+        "key_hex": null, "pem": null});
     let mut text = String::new();
     if let (Some(file), Some(path)) = (file, out) {
         fill(file, path, content)?;
@@ -527,12 +535,9 @@ fn byok(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
     }
     let public = std::fs::read(wrapping_key)
         .map_err(|error| Failure::Other(format!("{wrapping_key}: {error}"), None))?;
-    // Before the server does anything.
-    let file = owner_file(out)?;
-    let wrapped = byok::wrap(client, id, cloud, &public).inspect_err(|_| {
-        let _ = std::fs::remove_file(out);
+    let wrapped = kept(args, || {
+        Ok(Secret::new(byok::wrap(client, id, cloud, &public)?))
     })?;
-    fill(file, out, &wrapped)?;
     Ok(Done::ok(
         json!({"id": id, "cloud": name, "file": out, "bytes": wrapped.len()}),
         format!("{id}: wrapped for {name} in {out}\n"),
@@ -580,9 +585,7 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
 
 fn derive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     if args.operands.is_empty() {
-        return Err(Failure::Usage(
-            "key derive takes ID... (kmipkit key derive --help)".into(),
-        ));
+        return Err(args.wrong_operands());
     }
     let method: DerivationMethod = named("method", args.needed("method")?)?;
     let kind = named::<ObjectType>("type", args.value("type").unwrap_or("symmetric-key"))?;
@@ -590,21 +593,24 @@ fn derive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     let hash = hash
         .map(|text| named::<HashingAlgorithm>("hash", text))
         .transpose()?;
-    let iterations = number(args, "iterations", "a number of rounds")?
-        .map(i32::try_from)
-        .transpose()
-        .map_err(|_| Failure::Usage("--iterations: too many".into()))?;
+    let iterations = positive(args, "iterations")?;
     if method == DerivationMethod::Pbkdf2 && (args.value("salt").is_none() || iterations.is_none())
     {
         return Err(Failure::Usage(
             "--method pbkdf2 needs --salt and --iterations".into(),
         ));
     }
-    if args.value("data") == Some("-") && args.value("salt") == Some("-") {
+    let mode = args.value("mode");
+    let mode = mode
+        .map(|text| named::<BlockCipherMode>("mode", text))
+        .transpose()?;
+    let iv = hexadecimal(args, "iv")?;
+    if method != DerivationMethod::Encrypt && (mode.is_some() || iv.is_some()) {
         return Err(Failure::Usage(
-            "only one file can be -, the standard input".into(),
+            "--mode and --iv are of --method encrypt".into(),
         ));
     }
+    one_input(args)?;
     let mut attributes = given(args, client)?;
     match kind {
         ObjectType::SymmetricKey => {
@@ -642,11 +648,14 @@ fn derive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     }
     let read = |flag| args.value(flag).map(items::bytes).transpose();
     let parameters = DerivationParameters {
-        cryptographic_parameters: hash.map(|hash| CryptographicParameters {
-            hashing_algorithm: Some(hash.into()),
-            ..Default::default()
+        cryptographic_parameters: (hash.is_some() || mode.is_some()).then(|| {
+            CryptographicParameters {
+                block_cipher_mode: mode.map(Into::into),
+                hashing_algorithm: hash.map(Into::into),
+                ..Default::default()
+            }
         }),
-        initialization_vector: None,
+        initialization_vector: iv,
         derivation_data: read("data")?.into_iter().collect(),
         salt: read("salt")?.map(|salt| salt.to_vec()),
         iteration_count: iterations,

@@ -19,7 +19,7 @@ use kmipkit_agility::{
 };
 use serde_json::{Value, json};
 
-use super::{DRY_RUN, YES, fill, hex, line};
+use super::{DRY_RUN, YES, fill, from_hex, hex, line};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::guard;
 use crate::{Done, FAILED, FINDINGS, Failure, OK, findings, items};
@@ -219,7 +219,7 @@ fn validate(args: &Args) -> Result<Done, Failure> {
 }
 
 /// The file `path`, or, of a folder, its policies.
-fn files(path: &str) -> Result<Vec<String>, Failure> {
+pub fn files(path: &str) -> Result<Vec<String>, Failure> {
     if !Path::new(path).is_dir() {
         return Ok(vec![path.into()]);
     }
@@ -524,11 +524,6 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
 
 fn failed(what: &str, why: impl ToString) -> Failure {
     Failure::Other(format!("{what}: {}", why.to_string()), None)
-}
-
-fn wrong_operands(args: &Args) -> Failure {
-    let Command { path, operands, .. } = args.command;
-    Failure::Usage(format!("{path} takes {operands} (kmipkit {path} --help)"))
 }
 
 /// The text of a file, or of the standard input if it is `-`.
@@ -965,7 +960,7 @@ fn migrate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
 
 fn sign_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let [path, file] = args.operands.as_slice() else {
-        return Err(wrong_operands(args));
+        return Err(args.wrong_operands());
     };
     let out = args.needed(SIGNATURES.name)?;
     let with: Vec<(&str, &str)> = args
@@ -1048,9 +1043,7 @@ fn sign_as_told(
     guard.set_mode(mode);
     let signed = guard.sign_dual(client, &keys, data).map_err(failed)?;
     for why in refusals {
-        let finding = json!({"kind": "not-allowed", "policy": null, "rule": null,
-            "operation": "Sign", "message": why});
-        findings::tell(format!("Sign: {why}"), finding);
+        findings::refused("Sign", &why);
     }
     Ok(signed)
 }
@@ -1060,16 +1053,7 @@ fn signatures(path: &str) -> Result<[KeySignature; 2], Failure> {
     let wrong = || failed(path, "it is not the file of a kmipkit policy sign-dual");
     let read: Value = serde_json::from_slice(&items::bytes(path)?).map_err(|_| wrong())?;
     let one = |signature: &Value| {
-        let text = signature["signature"]
-            .as_str()
-            .filter(|text| text.is_ascii())?;
-        let bytes = text.as_bytes().chunks(2).map(|pair| {
-            let pair = std::str::from_utf8(pair)
-                .ok()
-                .filter(|pair| pair.len() == 2)?;
-            u8::from_str_radix(pair, 16).ok()
-        });
-        let bytes: Vec<u8> = bytes.collect::<Option<_>>()?;
+        let bytes = from_hex(signature["signature"].as_str()?)?;
         let public = signature["public_key"].as_str()?;
         Some(KeySignature::new(public, bytes))
     };
@@ -1080,7 +1064,7 @@ fn signatures(path: &str) -> Result<[KeySignature; 2], Failure> {
 
 fn verify_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let [path, file, signed] = args.operands.as_slice() else {
-        return Err(wrong_operands(args));
+        return Err(args.wrong_operands());
     };
     if file == "-" && signed == "-" {
         return Err(Failure::Usage(

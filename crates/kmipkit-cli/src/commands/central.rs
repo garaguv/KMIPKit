@@ -13,9 +13,9 @@ use kmipkit_agility::{
 };
 use serde_json::{Value, json};
 
-use super::number;
-use super::policy::{SIGN_WITH, TRUSTED, signing_key, text_of, trusted};
-use crate::args::{Args, Command, Flag, Run, command, flag};
+use super::policy::{SIGN_WITH, TRUSTED, files, signing_key, text_of, trusted};
+use super::{DRY_RUN, YES, positive};
+use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::{Done, FINDINGS, Failure, OK, items, plain, server};
 
 const FOLDER: Flag = flag(
@@ -98,8 +98,8 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy server deprecate",
         "POLICY",
-        &[FOLDER, SIGN_WITH],
-        "Writes a new version of the policy that says that it is deprecated: every program that has it stops applying it.",
+        &[FOLDER, SIGN_WITH, YES, DRY_RUN],
+        "Writes a new version of the policy that says that it is deprecated: every program that has it stops applying it. Asks first.",
         "kmipkit policy server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.key",
         Run::Offline(deprecate),
     ),
@@ -202,6 +202,25 @@ fn validate(args: &Args) -> Result<Done, Failure> {
 }
 
 fn deprecate(args: &Args) -> Result<Done, Failure> {
+    let policy = args.operand()?;
+    let folder = args.needed(FOLDER.name)?;
+    let mut files = files(folder)?.into_iter();
+    let is = |file: &String| Policy::from_file(file).is_ok_and(|its| its.name() == policy);
+    let file = files
+        .find(is)
+        .ok_or_else(|| failed(format!("{folder}: it has no policy {policy}")))?;
+    let what = format!(
+        "This deprecates the policy {policy}, of {file}: every program that has it stops applying it, and what only it refused is let through"
+    );
+    confirm(args, &what)?;
+    if args.on(DRY_RUN.name) {
+        return Ok(Done::ok(
+            json!({"policy": policy, "deprecated": false, "file": file}),
+            format!(
+                "not written, as this is a dry run: a new version of {policy} in {file}, deprecated\n"
+            ),
+        ));
+    }
     mark(args, true)
 }
 
@@ -276,11 +295,7 @@ fn seconds(args: &Args, name: &str) -> Result<Option<Duration>, Failure> {
 }
 
 fn count(args: &Args, flag: Flag) -> Result<Option<usize>, Failure> {
-    const WHAT: &str = "a number, 1 or more";
-    match number(args, flag.name, WHAT)? {
-        Some(0) => Err(Failure::Usage(format!("--{} 0: {WHAT}", flag.name))),
-        count => Ok(count.map(|count| count as usize)),
-    }
+    Ok(positive(args, flag.name)?.map(|count| count as usize))
 }
 
 /// How the server listens, from the global options that a server has too.

@@ -10,7 +10,6 @@ mod connection;
 mod dry_run;
 mod each;
 mod findings;
-#[allow(dead_code)] // what reads and shows attributes is for the commands that come next
 mod items;
 mod server;
 

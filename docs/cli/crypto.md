@@ -223,6 +223,9 @@ use [`kmipkit rewrap-all`](envelope.md#kmipkit-rewrap-all-path), which does not 
 | `--new-mode NAME`, `--new-parameters FILE` | How to encrypt them, if not in the same way |
 | `--through-the-client` | Lets the data come here in clear and go back, for a server that does not decrypt and encrypt in one message. They are erased, and never written |
 
+With [`--policy-mode warn`](policy.md#trying-a-policy---policy-mode), what the policies do not allow of the key in
+use is asked first, and then done and said, as everything else.
+
 The result is decrypted and compared before it is written. If the key in use encrypted the data already, in
 the same way, there is nothing to do and no file is made. The *additional data* stay the same.
 

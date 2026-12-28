@@ -267,7 +267,7 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
 }
 
 /// `CN=web.example.com, O=Example`.
-fn in_words(name: &X509NameRef) -> String {
+pub fn in_words(name: &X509NameRef) -> String {
     let entries = name.entries().map(|entry| {
         let text = entry.data().to_string();
         let text = text.unwrap_or_else(|_| hex(entry.data().as_slice()));

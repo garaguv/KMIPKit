@@ -255,7 +255,7 @@ verified
 The document of each with `--json` ([what is promised of it](../cli.md#json)). With
 [`--policy-mode`](#trying-a-policy---policy-mode), that of any command has also `"findings": [{"kind":
 "not-allowed"/"not-filled", "policy", "rule", "operation", "message"}]`; `policy` and `rule` are null for a signature
-of `policy sign-dual`, whose `message` says them.
+of `policy sign-dual` and for the key of a `crypto reencrypt`, whose `message` says them.
 
 | Command | Shape |
 |---|---|

@@ -384,13 +384,26 @@ impl Args {
     pub fn operand(&self) -> Result<&str, Failure> {
         match self.operands.as_slice() {
             [one] => Ok(one),
-            _ => Err(Failure::Usage(format!(
-                "{} takes {}: {}",
-                self.command.path,
-                self.command.operands,
-                usage(self.command)
-            ))),
+            _ => Err(self.wrong_operands()),
         }
+    }
+
+    /// Its two operands.
+    pub fn two(&self) -> Result<(&str, &str), Failure> {
+        match self.operands.as_slice() {
+            [one, other] => Ok((one, other)),
+            _ => Err(self.wrong_operands()),
+        }
+    }
+
+    /// The operands are not those that the command takes.
+    pub fn wrong_operands(&self) -> Failure {
+        Failure::Usage(format!(
+            "{} takes {}: {}",
+            self.command.path,
+            self.command.operands,
+            usage(self.command)
+        ))
     }
 }
 

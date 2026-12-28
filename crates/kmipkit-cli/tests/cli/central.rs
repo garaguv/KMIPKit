@@ -207,17 +207,26 @@ fn a_folder_is_checked_and_a_policy_deprecated_and_restored() {
     assert_eq!(lab.bare(&args, &[]).code, 0);
     std::fs::rename(&signed, &file).unwrap();
     // One that is signed needs its key.
-    assert_eq!(server(&["deprecate", "test", "--folder", &folder]).code, 1);
+    let deprecate = ["deprecate", "test", "--folder", &folder];
+    assert_eq!(server(&[&deprecate[..], &["--yes"]].concat()).code, 1);
+    // Every program stops applying it: it asks, and can be tried.
+    let before = std::fs::read_to_string(&file).unwrap();
+    let asked = server(&[&deprecate[..], &["--sign-with", &key]].concat());
+    assert_eq!(asked.code, 2, "{}", asked.err);
+    assert!(asked.err.contains("--yes is required"), "{}", asked.err);
+    let dry = server(&[&deprecate[..], &["--dry-run", "--json"]].concat());
+    assert_eq!(dry.code, 0, "{}", dry.err);
+    assert_eq!(names(&dry.json()), ["deprecated", "file", "policy"]);
+    assert_eq!(dry.json()["deprecated"], false);
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), before);
+    assert_eq!(
+        server(&["deprecate", "nobody", "--folder", &folder, "--yes"]).code,
+        1
+    );
     for (word, deprecated, serial) in [("deprecate", true, 1), ("restore", false, 2)] {
-        let ran = server(&[
-            word,
-            "test",
-            "--folder",
-            &folder,
-            "--sign-with",
-            &key,
-            "--json",
-        ]);
+        let with = ["test", "--folder", &folder, "--sign-with", &key, "--json"];
+        let yes: &[&str] = if deprecated { &["--yes"] } else { &[] };
+        let ran = server(&[&[word], &with[..], yes].concat());
         assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
         assert!(!ran.out.contains(&hidden) && !ran.err.contains(&hidden));
         assert_eq!(names(&ran.json()), ["deprecated", "file", "policy"]);

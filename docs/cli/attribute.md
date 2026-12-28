@@ -32,7 +32,8 @@ $ kmipkit attribute set 3f6c... @limits.json
 3f6c...  Usage Limits: {"Usage Limits Count":1000,"Usage Limits Total":1000,"Usage Limits Unit":"Byte"}
 ```
 
-Each command takes one attribute, so that none is done by halves.
+Each of these commands takes one attribute, so that none is done by halves. The `--attribute` of the commands that
+make an object is written in the same way, and there the file may have several (an *Attributes*).
 
 ## `kmipkit attribute list ID`
 

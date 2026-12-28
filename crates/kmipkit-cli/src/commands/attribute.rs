@@ -5,10 +5,10 @@ use kmipkit::client::{CallOptions, UnreadableAttributes};
 use kmipkit::codec::Naming;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::operations::{
-    AdjustmentValue, AttributeReference, DeleteAttributeRequest, GetAttributesRequest,
+    AdjustmentValue, DeleteAttributeRequest, GetAttributesRequest,
 };
 use kmipkit::spec::AdjustmentType;
-use kmipkit::ttlv::{self, Ttlv};
+use kmipkit::ttlv;
 use kmipkit::{Client, Version};
 use kmipkit_agility::Guard;
 use serde_json::{Value, json};
@@ -94,19 +94,6 @@ pub const COMMANDS: &[Command] = &[
     ),
 ];
 
-/// Its two operands: the object and the attribute.
-fn both(args: &Args) -> Result<(&str, &str), Failure> {
-    match args.operands.as_slice() {
-        [id, attribute] => Ok((id, attribute)),
-        _ => {
-            let Command { path, operands, .. } = args.command;
-            Err(Failure::Usage(format!(
-                "{path} takes {operands} (kmipkit {path} --help)"
-            )))
-        }
-    }
-}
-
 /// The one attribute that `text` writes.
 fn one(text: &str, version: Version, names: &Naming) -> Result<Attribute, Failure> {
     let mut read = items::attribute(text, version, names)?;
@@ -118,25 +105,6 @@ fn one(text: &str, version: Version, names: &Naming) -> Result<Attribute, Failur
     }
 }
 
-/// The name of an attribute that is named and not given.
-fn name_of(
-    reference: &AttributeReference,
-    version: Version,
-    names: &Naming,
-) -> Result<String, Failure> {
-    match reference {
-        AttributeReference::Vendor {
-            vendor_identification,
-            attribute_name,
-        } => Ok(format!("{vendor_identification}:{attribute_name}")),
-        // `shown` says the name of a tag, whatever its value is.
-        AttributeReference::Standard(tag) => {
-            let any = Attribute::Other(Ttlv::new(*tag, ttlv::Value::Boolean(true)));
-            Ok(items::shown(&any, version, names)?.0)
-        }
-    }
-}
-
 /// One line for people, whatever the server wrote.
 fn line(id: &str, name: &str, value: &str) -> String {
     format!("{id}  {name}: {value}").replace('\n', "\\n") + "\n"
@@ -145,21 +113,18 @@ fn line(id: &str, name: &str, value: &str) -> String {
 fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let id = args.operand()?;
     let names = Settings::read(args)?.names()?;
-    let version = client.version();
     let has = client.get_attribute_list(id).send()?.attribute_references;
     let has: Vec<String> = has
         .iter()
-        .map(|reference| name_of(reference, version, &names))
-        .collect::<Result<_, _>>()?;
+        .map(|reference| items::name_of(reference, &names))
+        .collect();
     let text = format!("{id}  {}", has.join(", ")).replace('\n', "\\n") + "\n";
     Ok(Done::ok(json!({"id": id, "attributes": has}), text))
 }
 
 fn get(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let [id, wanted @ ..] = args.operands.as_slice() else {
-        return Err(Failure::Usage(
-            "attribute get takes ID|- [NAME...] (kmipkit attribute get --help)".into(),
-        ));
+        return Err(args.wrong_operands());
     };
     let names = Settings::read(args)?.names()?;
     let version = client.version();
@@ -207,7 +172,7 @@ fn give(
     client: &mut Client,
     send: impl FnOnce(&mut Client, &str, Attribute, &Naming) -> Result<(), Failure>,
 ) -> Result<Done, Failure> {
-    let (id, text) = both(args)?;
+    let (id, text) = args.two()?;
     let names = Settings::read(args)?.names()?;
     let attribute = one(text, client.version(), &names)?;
     let (name, value) = items::shown(&attribute, client.version(), &names)?;
@@ -247,7 +212,7 @@ fn modify(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
 }
 
 fn delete(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let (id, text) = both(args)?;
+    let (id, text) = args.two()?;
     let version = client.version();
     let names = Settings::read(args)?.names()?;
     let mut request = DeleteAttributeRequest {
@@ -262,7 +227,7 @@ fn delete(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         items::shown(current, version, &names)?
     } else {
         let all = items::reference(text, version)?;
-        let name = name_of(request.attribute_reference.insert(all), version, &names)?;
+        let name = items::name_of(request.attribute_reference.insert(all), &names);
         (name, Value::Null)
     };
     client.send(&request)?;
@@ -303,11 +268,11 @@ fn amount(
 }
 
 fn adjust(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let (id, text) = both(args)?;
+    let (id, text) = args.two()?;
     let version = client.version();
     let names = Settings::read(args)?.names()?;
     let reference = items::reference(text, version)?;
-    let name = name_of(&reference, version, &names)?;
+    let name = items::name_of(&reference, &names);
     let by = match args.value("by") {
         _ if args.on("negate") && args.value("by").is_some() => {
             return Err(Failure::Usage("--by or --negate, not both".into()));

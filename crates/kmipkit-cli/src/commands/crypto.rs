@@ -15,13 +15,16 @@ use kmipkit::spec::{
     ValidityIndicator,
 };
 use kmipkit::{Client, Error, Secret, Version};
-use kmipkit_agility::{Encrypted, Guard, KeyError, ReencryptOptions};
+use kmipkit_agility::{Encrypted, Guard, KeyError, Mode, ReencryptOptions};
 use serde_json::{Value, json};
 
-use super::{DRY_RUN, OWNER_ONLY, fill, hex, named, number, owner_file};
+use super::objects::given;
+use super::{
+    DRY_RUN, OWNER_ONLY, hex, hexadecimal, kept, kept_if, named, one_input, place, positive,
+};
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
-use crate::connection::Settings;
-use crate::{Done, FINDINGS, Failure, OK, items};
+use crate::connection::{Settings, guard_in};
+use crate::{Done, FINDINGS, Failure, OK, findings, items};
 
 const OUT: Flag = flag(
     "out",
@@ -264,71 +267,6 @@ pub const COMMANDS: &[Command] = &[
 
 // --- What the commands are given -------------------------------------------
 
-/// The two operands of a command that takes two.
-pub fn two(args: &Args) -> Result<(&str, &str), Failure> {
-    let Command { path, operands, .. } = args.command;
-    match args.operands.as_slice() {
-        [one, other] => Ok((one, other)),
-        _ => Err(Failure::Usage(format!(
-            "{path} takes {operands} (kmipkit {path} --help)"
-        ))),
-    }
-}
-
-/// Refuses a command line that reads two things from the standard input: the
-/// second would be empty.
-pub fn one_input(args: &Args) -> Result<(), Failure> {
-    const FILES: [&str; 5] = [
-        "additional-data",
-        "signature",
-        "mac",
-        "parameters",
-        "new-parameters",
-    ];
-    let files = FILES.iter().filter_map(|name| args.value(name));
-    let all = args.operands.iter().map(String::as_str).chain(files);
-    if all.filter(|path| *path == "-").count() > 1 {
-        return Err(Failure::Usage(
-            "only one file can be -, the standard input".into(),
-        ));
-    }
-    Ok(())
-}
-
-/// Refuses, before the server is asked, a command whose answer is a secret and
-/// that does not say where it goes.
-pub fn place(args: &Args) -> Result<(), Failure> {
-    let path = args.command.path;
-    match (args.value("out"), args.on("show")) {
-        (None, false) => Err(Failure::Usage(format!(
-            "{path} writes to --out FILE; to the terminal only with --show"
-        ))),
-        (Some(_), true) => Err(Failure::Usage(format!(
-            "{path} takes --out FILE or --show, not both"
-        ))),
-        _ => Ok(()),
-    }
-}
-
-/// The bytes that an option gives in hexadecimal.
-fn hexadecimal(args: &Args, flag: &str) -> Result<Option<Vec<u8>>, Failure> {
-    let Some(text) = args.value(flag) else {
-        return Ok(None);
-    };
-    let digits: Option<Vec<u32>> = text.chars().map(|digit| digit.to_digit(16)).collect();
-    match digits {
-        Some(digits) if !digits.is_empty() && digits.len() % 2 == 0 => {
-            let pairs = digits.chunks(2);
-            Ok(Some(
-                pairs.map(|two| (two[0] * 16 + two[1]) as u8).collect(),
-            ))
-        }
-        _ => Err(Failure::Usage(format!(
-            "--{flag} {text}: bytes in hexadecimal, two digits each"
-        ))),
-    }
-}
-
 /// The bytes of the file that an option names.
 fn file(args: &Args, flag: &str) -> Result<Option<Vec<u8>>, Failure> {
     let read = args.value(flag).map(items::bytes).transpose()?;
@@ -451,11 +389,7 @@ impl Part {
 
 /// The value of `--part-size`.
 fn part_size(args: &Args) -> Result<Option<u32>, Failure> {
-    const WHAT: &str = "a number of bytes, at least 1";
-    match number(args, "part-size", WHAT)? {
-        Some(0) => Err(Failure::Usage(format!("--part-size 0: {WHAT}"))),
-        size => Ok(size),
-    }
+    Ok(positive(args, "part-size")?.map(i32::unsigned_abs))
 }
 
 /// Sends the data of `path` with `send`, whole or in parts of `size` bytes.
@@ -531,24 +465,6 @@ fn nothing(what: &str) -> Failure {
 
 // --- What the commands give ------------------------------------------------
 
-/// What `ask` gets of the server, in the new file of `--out` too if there is
-/// one. The file is made first: an answer that cannot be written is lost. If it
-/// fails there is no file.
-pub fn kept(
-    args: &Args,
-    ask: impl FnOnce() -> Result<Secret<Vec<u8>>, Failure>,
-) -> Result<Secret<Vec<u8>>, Failure> {
-    let Some(out) = args.value("out") else {
-        return ask();
-    };
-    let file = owner_file(out)?;
-    let bytes = ask().inspect_err(|_| {
-        let _ = std::fs::remove_file(out);
-    })?;
-    fill(file, out, &bytes)?;
-    Ok(bytes)
-}
-
 /// `{"id", NAME, "file", "bytes"}` of something that is not a secret, and its
 /// line: where it is, or what it is.
 fn open_result(args: &Args, id: &str, name: &str, bytes: &[u8]) -> Done {
@@ -591,7 +507,7 @@ fn as_hex(bytes: Option<&Vec<u8>>) -> Value {
 // --- The commands ----------------------------------------------------------
 
 fn encrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     let (out, size) = (args.needed("out")?, part_size(args)?);
     one_input(args)?;
     let given = hexadecimal(args, "iv")?;
@@ -640,7 +556,7 @@ fn encrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 }
 
 fn decrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     place(args)?;
     one_input(args)?;
     let size = part_size(args)?;
@@ -732,7 +648,7 @@ fn of_signature(args: &Args, settings: &Settings) -> Result<OfSignature, Failure
 }
 
 fn sign(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     let (parameters, size) = of_signature(args, settings)?;
     let (mut client, _) = settings.connect(args)?;
     let signature = kept(args, || {
@@ -759,7 +675,7 @@ fn sign(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 }
 
 fn verify(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     args.needed("signature")?;
     let (parameters, size) = of_signature(args, settings)?;
     let signature = file(args, "signature")?;
@@ -784,7 +700,7 @@ fn verify(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 }
 
 fn mac(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     one_input(args)?;
     let size = part_size(args)?;
     let parameters = said(parameters(args, settings)?);
@@ -809,7 +725,7 @@ fn mac(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 }
 
 fn mac_verify(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     args.needed("mac")?;
     one_input(args)?;
     let size = part_size(args)?;
@@ -899,12 +815,8 @@ fn seed(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 }
 
 /// The attributes of `--attribute`, or none.
-fn attributes(
-    args: &Args,
-    client: &Client,
-    settings: &Settings,
-) -> Result<Option<Vec<Attribute>>, Failure> {
-    let all = items::attributes(args, "attribute", client.version(), &settings.names()?)?;
+fn attributes(args: &Args, client: &Client) -> Result<Option<Vec<Attribute>>, Failure> {
+    let all = given(args, client)?;
     Ok((!all.is_empty()).then_some(all))
 }
 
@@ -912,7 +824,7 @@ fn encapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (id, out) = (args.operand()?, args.needed("out")?);
     let parameters = said(parameters(args, settings)?);
     let (mut client, _) = settings.connect(args)?;
-    let attributes = attributes(args, &client, settings)?;
+    let attributes = attributes(args, &client)?;
     let mut made = String::new();
     let data = kept(args, || {
         let answer = client.send(&EncapsulateRequest {
@@ -940,12 +852,12 @@ fn encapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 }
 
 fn decapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     one_input(args)?;
     let parameters = said(parameters(args, settings)?);
     let data = items::bytes(path)?;
     let (mut client, _) = settings.connect(args)?;
-    let attributes = attributes(args, &client, settings)?;
+    let attributes = attributes(args, &client)?;
     let answer = client.send(&DecapsulateRequest {
         unique_identifier: id.into(),
         cryptographic_parameters: parameters,
@@ -959,15 +871,46 @@ fn decapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     ))
 }
 
+/// Encrypts again with `again`. That the policies do not let the key in use
+/// encrypt so, the library says only when it refuses it: where they only warn
+/// (`--policy-mode warn`) it is asked first with a guard that enforces them, and
+/// what it refuses is done and told. The requests go in both through the hook of
+/// the client, which is of `guard`.
+fn reencrypt_as_told(
+    policies: &str,
+    guard: &Guard,
+    client: &mut Client,
+    again: impl Fn(&Guard, &mut Client) -> Result<Option<Encrypted>, KeyError>,
+) -> Result<Option<Encrypted>, Failure> {
+    let failed = |error| match error {
+        KeyError::PlaintextNeeded(why) => {
+            let hint = "--through-the-client allows it, for this command";
+            Failure::Other(why, Some(hint.into()))
+        }
+        error => Failure::Kmip(error.into()),
+    };
+    if guard.mode() == Mode::Enforce {
+        return again(guard, client).map_err(failed);
+    }
+    match again(&guard_in(policies, Mode::Enforce)?, client) {
+        Err(KeyError::Client(Error::Refused(why))) => {
+            let made = again(guard, client).map_err(failed)?;
+            findings::refused("Encrypt", &why);
+            Ok(made)
+        }
+        made => made.map_err(failed),
+    }
+}
+
 fn reencrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     let (out, recipe, name) = (
         args.needed("out")?,
         args.needed("recipe")?,
         args.needed("name")?,
     );
     let no_policy = || Failure::Usage("--recipe is of the policies of --policy".into());
-    args.value("policy").ok_or_else(no_policy)?;
+    let policies = args.value("policy").ok_or_else(no_policy)?;
     one_input(args)?;
     let (iv, tag) = (hexadecimal(args, "iv")?, hexadecimal(args, "tag")?);
     // As `crypto encrypt` said them: the same, with the key in use, are data
@@ -994,17 +937,12 @@ fn reencrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     options.cryptographic_parameters = said(new);
     let (mut client, guard) = settings.connect(args)?;
     let guard: Guard = guard.ok_or_else(no_policy)?;
-    let file = owner_file(out)?;
-    let made = guard.reencrypt(&mut client, recipe, name, &data, &options);
-    if !matches!(made, Ok(Some(_))) {
-        let _ = std::fs::remove_file(out);
-    }
-    let made = made.map_err(|error| match error {
-        KeyError::PlaintextNeeded(why) => {
-            let hint = "--through-the-client allows it, for this command";
-            Failure::Other(why, Some(hint.into()))
-        }
-        error => Failure::Kmip(error.into()),
+    let mut made = None;
+    kept_if(args, || {
+        made = reencrypt_as_told(policies, &guard, &mut client, |guard, client| {
+            guard.reencrypt(client, recipe, name, &data, &options)
+        })?;
+        Ok(made.as_ref().map(|made| Secret::new(made.data.clone())))
     })?;
     let Some(made) = made else {
         return Ok(Done::ok(
@@ -1012,7 +950,6 @@ fn reencrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
             format!("{path}: nothing to do, it is encrypted with the key in use, {id}\n"),
         ));
     };
-    fill(file, out, &made.data)?;
     let key = made.unique_identifier.to_string();
     let (iv, tag) = (
         made.iv_counter_nonce.as_ref(),

@@ -10,7 +10,7 @@ use kmipkit::client::{ClientBuilder, Verdict};
 use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
-use kmipkit_agility::{Guard, Policy, Source, Store};
+use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
 use crate::args::Args;
@@ -357,8 +357,14 @@ impl Settings {
 /// The policies of a file, or of a folder of them: enforced, or as
 /// `--policy-mode` says.
 pub fn guard(args: &Args, path: &str) -> Result<Guard, Failure> {
-    let mode = findings::mode(args)?;
-    let guard = if Path::new(path).is_dir() {
+    let guard = guard_in(path, findings::mode(args)?)?;
+    findings::listen(&guard);
+    Ok(guard)
+}
+
+/// The same, in this mode, and it tells nothing.
+pub fn guard_in(path: &str, mode: Mode) -> Result<Guard, Failure> {
+    Ok(if Path::new(path).is_dir() {
         Store::builder(Source::folder(path))
             .build()
             .guard(mode)
@@ -376,9 +382,7 @@ pub fn guard(args: &Args, path: &str) -> Result<Guard, Failure> {
             )
         })?;
         Guard::new(policy, mode)
-    };
-    findings::listen(&guard);
-    Ok(guard)
+    })
 }
 
 /// Asks for a line on the terminal without echoing it.

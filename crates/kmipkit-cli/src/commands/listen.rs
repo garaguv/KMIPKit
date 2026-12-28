@@ -11,7 +11,7 @@ use kmipkit::codec::{Naming, describe_naming};
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::operations::{
-    AttributeReference, NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse,
+    NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse,
 };
 use kmipkit::s2c::{Handler, Refusal, default_message_extensions, default_query, respond_with};
 use kmipkit::spec::{EndpointRole, Enumeration, Operation, ResultReason, Tag};
@@ -23,6 +23,7 @@ use kmipkit::{Secret, Version};
 use openssl::x509::X509;
 use serde_json::{Value, json};
 
+use super::certificate::in_words;
 use super::{fill, owner_file};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
@@ -251,13 +252,7 @@ fn attend(incoming: Incoming, shared: &Shared) {
 /// The subject of the certificate that the other end showed.
 fn subject(connection: &Connection) -> Option<String> {
     let certificate = X509::from_der(&connection.peer_certificate()?).ok()?;
-    let entries = certificate.subject_name().entries();
-    let entries = entries.map(|entry| {
-        let name = entry.object().nid().short_name().unwrap_or("?");
-        let value = String::from_utf8_lossy(entry.data().as_slice());
-        format!("{name}={value}")
-    });
-    Some(entries.collect::<Vec<_>>().join(", "))
+    Some(in_words(certificate.subject_name()))
 }
 
 /// Answers its requests, one by one, until the other end closes it.
@@ -386,7 +381,9 @@ impl Handler for Receiver<'_> {
             changed.push(json!({"name": name, "value": value}));
         }
         let deleted = notification.deleted_attributes.iter();
-        let deleted: Vec<String> = deleted.map(name_of).collect();
+        let deleted: Vec<String> = deleted
+            .map(|of| items::name_of(of, &self.shared.names))
+            .collect();
         said.extend(deleted.iter().map(|name| format!("{name} deleted")));
         self.shared.tell(
             &json!({"event": "notify", "from": from, "id": id, "attributes": changed,
@@ -429,19 +426,6 @@ impl Handler for Receiver<'_> {
             );
         }
         default_message_extensions(extensions)
-    }
-}
-
-/// The name of an attribute that was deleted.
-fn name_of(reference: &AttributeReference) -> String {
-    match reference {
-        AttributeReference::Standard(tag) => {
-            (tag.known()).map_or_else(|| tag.to_string(), |tag| tag.name().into())
-        }
-        AttributeReference::Vendor {
-            vendor_identification,
-            attribute_name,
-        } => format!("{vendor_identification}:{attribute_name}"),
     }
 }
 

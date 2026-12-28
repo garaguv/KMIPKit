@@ -11,8 +11,7 @@ use kmipkit::{Client, Secret};
 use kmipkit_agility::Guard;
 use serde_json::{Value, json};
 
-use super::OWNER_ONLY;
-use super::crypto::{kept, one_input, place, two};
+use super::{OWNER_ONLY, kept, one_input, place};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
 use crate::{Done, Failure, items};
@@ -112,7 +111,7 @@ fn public_key_of(client: &mut Client, id: &str) -> Result<Identifier, Failure> {
 }
 
 fn sign(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (id, path) = two(args)?;
+    let (id, path) = args.two()?;
     place(args)?;
     let payload = items::bytes(path)?;
     let jws = args.on("jws");
@@ -161,9 +160,7 @@ fn sign(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 
 fn jwks(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     if args.operands.is_empty() {
-        return Err(Failure::Usage(
-            "jwt jwks takes ID...: the public keys to publish".into(),
-        ));
+        return Err(args.wrong_operands());
     }
     let mut keys = Vec::new();
     for id in &args.operands {
@@ -204,7 +201,7 @@ fn lines(text: &[u8]) -> Vec<&[u8]> {
 }
 
 fn fingerprint(args: &Args, settings: &Settings) -> Result<Done, Failure> {
-    let (key, path) = two(args)?;
+    let (key, path) = args.two()?;
     let context = args.needed("context")?;
     one_input(args)?;
     let (sealed, text) = (items::bytes(key)?, items::bytes(path)?);

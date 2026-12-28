@@ -44,7 +44,7 @@ $ kmipkit certificate renew 5b2e90
 
 From 1.6.0 on. Registers the certificate of a file, PEM or DER, or of the standard input if it is `-`. `--name NAME`
 is its *Name*, `--activate` makes it *Active*, `--attribute NAME=VALUE` gives it
-[any other attribute](objects.md#how-an-attribute-is-written), and `--dry-run` shows the request and does not send
+[any other attribute](attribute.md#how-an-attribute-is-written), and `--dry-run` shows the request and does not send
 it. A file has one certificate: of a chain, register each from a file of its own. To tell the server of which key it
 is, `--attribute "public key link=ID"`.
 

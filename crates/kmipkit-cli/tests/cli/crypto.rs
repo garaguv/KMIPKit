@@ -608,9 +608,9 @@ fn data_move_to_the_key_in_use() {
     let gcm = ["--mode", "gcm"];
     let encrypt = ["crypto", "encrypt", &old, &file, "--out", &sealed, "--json"];
     let was = lab.ok(&[&encrypt[..], &gcm].concat());
-    let move_it = |id: &str, from: &str, its: &Value, to: &str| {
+    let move_it = |id: &str, from: &str, its: &Value, to: &str, more: &[&str]| {
         let (iv, tag) = (text(its, "iv"), text(its, "tag"));
-        lab.run(&[
+        let args = [
             "crypto",
             "reencrypt",
             id,
@@ -630,10 +630,11 @@ fn data_move_to_the_key_in_use() {
             "--out",
             to,
             "--json",
-        ])
+        ];
+        lab.run(&[&args[..], more].concat())
     };
     let moved = lab.path("moved");
-    let ran = move_it(&old, &sealed, &was, &moved);
+    let ran = move_it(&old, &sealed, &was, &moved, &[]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     hidden(&ran, TEXT.as_bytes());
     let is = ran.json();
@@ -651,15 +652,53 @@ fn data_move_to_the_key_in_use() {
 
     // A second time there is nothing to do, and no file is left.
     let again = lab.path("again");
-    let ran = move_it(&new, &moved, &is, &again);
+    let ran = move_it(&new, &moved, &is, &again, &[]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert_eq!(ran.json()["reencrypted"], false);
     assert_eq!(names(&ran.json()), names(&is));
     assert!(!std::path::Path::new(&again).exists());
 
+    // What only the attributes of the key show, and what the request shows too:
+    // refused, or done and told once.
+    for (mark, field, deny) in [
+        ("type", "Cryptographic Algorithm", "AES"),
+        ("mode", "Block Cipher Mode", "GCM"),
+    ] {
+        let rule = format!(
+            "  - rule: {mark}\n    operations: [Encrypt]\n    field: {field}\n    deny: [{deny}]\n"
+        );
+        std::fs::write(&policy, format!("{POLICY}{rule}")).unwrap();
+        let to = lab.path(mark);
+        let refused = move_it(&old, &sealed, &was, &to, &[]);
+        assert_eq!(refused.code, 1, "{}", refused.out);
+        assert!(refused.err.contains(mark), "{}", refused.err);
+        assert!(!std::path::Path::new(&to).exists());
+        let sent = move_it(&old, &sealed, &was, &to, &["--policy-mode", "warn"]);
+        assert_eq!(sent.code, 3, "{}{}", sent.out, sent.err);
+        assert!(sent.err.contains("against the policies"), "{}", sent.err);
+        assert!(
+            sent.err.contains(&format!("rule \"{mark}\"")),
+            "{}",
+            sent.err
+        );
+        let is = sent.json();
+        assert_eq!(is["reencrypted"], true);
+        let found = is["findings"].as_array().unwrap();
+        assert!(!found.is_empty());
+        // The library's own refusal has no rule: the hook told it already of the mode.
+        let own = found.iter().filter(|one| one["rule"].is_null()).count();
+        assert_eq!(own, usize::from(mark == "type"), "{found:?}");
+        assert!(std::path::Path::new(&to).exists());
+    }
+    std::fs::write(&policy, POLICY).unwrap();
+    let to = lab.path("allowed");
+    let ran = move_it(&old, &sealed, &was, &to, &["--policy-mode", "warn"]);
+    assert_eq!((ran.code, &*ran.err), (0, ""));
+    assert_eq!(ran.json()["findings"], serde_json::json!([]));
+
     // A server that gives the data back: only if it is allowed to.
     lab.server.state.lock().unwrap().ignores_ephemeral = true;
-    let ran = move_it(&old, &sealed, &was, &again);
+    let ran = move_it(&old, &sealed, &was, &again, &[]);
     assert_eq!(ran.code, 1);
     assert!(ran.err.contains("--through-the-client"), "{}", ran.err);
     hidden(&ran, TEXT.as_bytes());

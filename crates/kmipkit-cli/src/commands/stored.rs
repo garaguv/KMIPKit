@@ -20,7 +20,7 @@ use serde_json::json;
 
 use super::material::{WRAP_MODE, WRAPPED_WITH, specification, wrapped_bytes, wrapping};
 use super::objects::{ATTRIBUTE, activated, given, made, unless_given};
-use super::{DRY_RUN, OWNER_ONLY, YES, fill, named, number, owner_file, usage};
+use super::{DRY_RUN, OWNER_ONLY, YES, fill, named, owner_file, positive, usage};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::Settings;
 use crate::{Done, FINDINGS, Failure, OK, items};
@@ -223,20 +223,6 @@ fn register(
     Ok(made(&id, activated, json!({})))
 }
 
-/// The number of an option, which is at least 1.
-fn positive(args: &Args, flag: &str) -> Result<Option<i32>, Failure> {
-    let what = "a number, at least 1";
-    let wrong = |of: u32| Failure::Usage(format!("--{flag} {of}: {what}"));
-    number(args, flag, what)?
-        .map(|of| {
-            i32::try_from(of)
-                .ok()
-                .filter(|n| *n > 0)
-                .ok_or_else(|| wrong(of))
-        })
-        .transpose()
-}
-
 // --- Split keys ------------------------------------------------------------
 
 /// `--algorithm`, `--length` and `--usage`, those that are said.
@@ -258,11 +244,7 @@ fn split(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
     let id = match args.operands.as_slice() {
         [] => None,
         [id] => Some(id.as_str()),
-        _ => {
-            return Err(Failure::Usage(
-                "split-key create takes one key, or none (kmipkit split-key create --help)".into(),
-            ));
-        }
+        _ => return Err(args.wrong_operands()),
     };
     let missing = |flag: &str| Failure::Usage(format!("split-key create needs --{flag}"));
     let parts = positive(args, "parts")?.ok_or_else(|| missing("parts"))?;

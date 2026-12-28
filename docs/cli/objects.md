@@ -17,8 +17,8 @@ of post-quantum cryptography came with 3.0. A key is made *Pre-Active*.
 | `--algorithm NAME` | AES if it is not given |
 | `--length BITS` | 256 for AES and EC, 3072 for RSA. `DSA`, `DH` and `GOST R 34.10-2012` need it (from 1.6.0 on). `ML-DSA-65` and its like have none: their name says it. Of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on |
 | `--usage LIST` | `encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`, separated by commas. `encrypt,decrypt` by default; `sign` for a pair, whose public key gets the other half, `verify`; and *Key Agreement* for both keys of `X25519`, `ML-KEM-768` and their like |
-| `--group NAME` | Its *Object Group*, which KMIP 3.0 does not have: over it, wrong |
-| `--attribute NAME=VALUE` | From 1.6.0 on. Any other attribute, as many times as needed, [written so](#how-an-attribute-is-written). Of a pair, it is of both keys. One that the command gives by itself, such as the usage, is the one given here |
+| `--group NAME` | Its *Object Group*, which KMIP 3.0 does not have: with that version it is an error |
+| `--attribute NAME=VALUE` | From 1.6.0 on. Any other attribute, as many times as needed, [written so](attribute.md#how-an-attribute-is-written). Of a pair, it is of both keys. One that the command gives by itself, such as the usage, is the one given here |
 | `--activate` | Makes it *Active* |
 | `--recipe NAME` | With `--policy`: the key is the one the policy's recipe says, named `--name` |
 | `--dry-run` | Shows the request and does not send it |
@@ -31,14 +31,6 @@ private key 77a0... and public key 77a1... (Pre-Active)
 $ kmipkit key create --name origin --attribute "cryptographic usage mask=derive key"
 91d2...  (Pre-Active)
 ```
-
-### How an attribute is written
-
-`NAME=VALUE`, with its name in KMIP, without minding case, spaces or hyphens; `VENDOR:NAME=VALUE` for one of a
-vendor or of yours; the kind of a link and an identifier, as `"public key link=77a1..."`; or `@FILE`, with the
-attribute, or an *Attributes* that has several, as an item of KMIP in JSON, XML or TTLV. A date is
-`2027-01-31` or `2027-01-31T12:00:00Z`, and bytes are `0x` and hexadecimal. It is the same in every command that
-has `--attribute`.
 
 ## `kmipkit key export ID`
 
@@ -123,10 +115,11 @@ customer or each year, which need no backup of their own. A few methods take sev
 
 | Option | |
 |---|---|
-| `--method NAME` | `hkdf`, `pbkdf2`, `hmac`, `hash`, `nist800-108-c`... Required. The server says which it has. `encrypt` needs a mode and an IV, which only [`kmipkit send`](send.md) gives |
+| `--method NAME` | `hkdf`, `pbkdf2`, `hmac`, `hash`, `nist800-108-c`, `encrypt`... Required. The server says which it has |
 | `--data FILE` | The *Derivation Data*: what tells this key from the others |
 | `--salt FILE`, `--iterations N` | `pbkdf2` needs both |
 | `--hash NAME` | `sha-256`, `sha-512`... |
+| `--mode NAME`, `--iv HEX` | Only of `encrypt`, whose key is the *Derivation Data* encrypted: the *Block Cipher Mode* (`cbc`, `ecb`...), if it is not the one the key says, and its IV |
 | `--type NAME` | `symmetric-key`, the default, or `secret-data` |
 | `--algorithm`, `--length`, `--name`, `--usage`, `--attribute`, `--activate`, `--dry-run` | Of the new key, as in `key create`. AES 256 by default |
 
@@ -143,7 +136,7 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 | Command | Shape |
 |---|---|
 | `key create` | `{"id", "activated"}`, or for a pair `{"private_key", "public_key", "activated"}` |
-| `key export` | `{"id", "file", "bytes", "type", "format", "wrapped_with"}` (these three from 1.6.0 on), and with `--show` `"key_hex"` and, from 1.6.0 on, `"pem"`, null without `--key-format pem`. `bytes` is the size of the file |
+| `key export` | `{"id", "file", "bytes", "type", "format", "wrapped_with", "key_hex", "pem"}`: `type`, `format`, `wrapped_with` and `pem` from 1.6.0 on. `bytes` is the size of the file. `key_hex` is null without `--show` (before 1.6.0 it was not there), and so is `pem`, which needs `--key-format pem` too |
 | `key byok` | `{"id", "cloud", "file", "bytes"}` |
 | `key import` | `{"id", "activated", "type", "algorithm", "length"}`, the last three from 1.6.0 on |
 | `key derive` | `{"id", "activated", "derived_from": [identifiers], "type"}` |

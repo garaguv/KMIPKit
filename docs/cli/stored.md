@@ -6,7 +6,7 @@ into, and the parts of a split key; and any object whole, with its attributes, w
 They are objects as the others: [`kmipkit key list`](key.md) finds them, `key show`, `key revoke` and
 `key destroy` are for them too, and [`kmipkit key export`](objects.md#kmipkit-key-export-id) gives their bytes.
 What makes something has `--dry-run`, which shows the request and does not send it, `--attribute NAME=VALUE`,
-[as many times as needed](objects.md#how-an-attribute-is-written), and, but for the parts of a key,
+[as many times as needed](attribute.md#how-an-attribute-is-written), and, but for the parts of a key,
 `--name NAME`, its *Name*, and `--activate`: an object is made *Pre-Active*.
 
 ## `kmipkit secret create`
