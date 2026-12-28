@@ -42,20 +42,16 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "Un servidor KMIP ni un proxy, ni un almacén de claves, ni una biblioteca de criptografía: el servidor crea y usa sus claves, y lo que se calcula en el programa (TLS, el [cifrado de sobre](1) y su índice ciego, la comprobación de una firma) es de OpenSSL. Para C++ hay un [binding](2) sobre ella; C++ también puede incluir la cabecera de C."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "Version 1.5.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr "Versión 1.5.0 (la primera versión estable fue la 1.0.0), ABI 2, y 1 antes de la 1.5.0 (`KMIP_ABI_VERSION`). Las versiones se etiquetan `c-vX.Y.Z` y llevan bibliotecas ya compiladas para Linux, macOS y Windows en GitHub; no la tiene ningún paquete del sistema ni ningún gestor de paquetes de C. Cada versión tiene su apartado del [changelog](1) ([versiones](2)); el número de la ABI solo cambia cuando un programa compilado con una cabecera anterior ya no podría usar la biblioteca ([estabilidad](3)). Hasta ahora se ha probado con tres servidores reales ([qué se probó](4))."
+msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0), ABI 2, y 1 antes de la 1.5.0 (`KMIP_ABI_VERSION`). Las versiones se etiquetan `c-vX.Y.Z` y llevan bibliotecas ya compiladas para Linux, macOS y Windows en GitHub; no la tiene ningún paquete del sistema ni ningún gestor de paquetes de C. Cada versión tiene su apartado del [changelog](1) ([versiones](2)); el número de la ABI solo cambia cuando un programa compilado con una cabecera anterior ya no podría usar la biblioteca ([estabilidad](3)). Hasta ahora se ha probado con tres servidores reales ([qué se probó](4))."
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 msgstr "Para usarla desde Rust, Java, C#, C++, Python, Go o Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.5.0`](1), has a prebuilt archive per platform: `kmipkit_c-1.5.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
 msgid "The GitHub release [`v1.5.1`](1), has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "La versión de GitHub [`v1.5.0`](1) tiene un archivo ya compilado por plataforma: `kmipkit_c-1.5.0-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` y `macos-x86_64`, y `kmipkit_c-1.5.0-windows-x86_64.zip`. Cada uno contiene las tres cabeceras, la biblioteca compartida y la estática y, menos en Windows, `lib/pkgconfig/kmipkit.pc` ([qué contiene, y en qué sistemas funciona](2)). No hace falta Rust. En Linux x86-64:"
+msgstr "La versión de GitHub [`v1.5.1`](1) tiene un archivo ya compilado por plataforma: `kmipkit_c-1.5.1-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` y `macos-x86_64`, y `kmipkit_c-1.5.1-windows-x86_64.zip`. Cada uno contiene las tres cabeceras, la biblioteca compartida y la estática y, menos en Windows, `lib/pkgconfig/kmipkit.pc` ([qué contiene, y en qué sistemas funciona](2)). No hace falta Rust. En Linux x86-64:"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
@@ -486,10 +482,8 @@ msgid "Building, installing and linking"
 msgstr "Compilar, instalar y enlazar"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "Parte de la [guía de C](1). Cada versión de la biblioteca de C (`c-vX.Y.Z`, la última `c-v1.5.0`) lleva un archivo ya compilado por plataforma con lo que crea `make dist`: descomprimido, no hay que compilar nada ([desde el archivo de una versión](2)). Esta página es también cómo compilar la biblioteca desde un clon del repositorio, con cargo, y cómo enlaza un programa de C con cualquiera de las dos. No la tiene ningún paquete del sistema (deb, rpm, Homebrew) ni ningún gestor de paquetes de C ([versiones](3))."
+msgstr "Parte de la [guía de C](1). Cada versión de la biblioteca de C (`c-vX.Y.Z`, la última `c-v1.5.1`) lleva un archivo ya compilado por plataforma con lo que crea `make dist`: descomprimido, no hay que compilar nada ([desde el archivo de una versión](2)). Esta página es también cómo compilar la biblioteca desde un clon del repositorio, con cargo, y cómo enlaza un programa de C con cualquiera de las dos. No la tiene ningún paquete del sistema (deb, rpm, Homebrew) ni ningún gestor de paquetes de C ([versiones](3))."
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -704,10 +698,8 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr "En qué sistemas funciona cada uno está en [versiones](1); por qué cambia el OpenSSL, en [OpenSSL en las bibliotecas ya compiladas](2). Descomprímelo en cualquier sitio y dile a pkg-config dónde está:"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "`gh release download v1.5.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
 msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.5.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.0` descarga los mismos dos ficheros; `gh attestation verify` dice qué ejecución del workflow compiló el archivo ([comprobar una descarga](1))."
+msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` descarga los mismos dos ficheros; `gh attestation verify` dice qué ejecución del workflow compiló el archivo ([comprobar una descarga](1))."
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -886,10 +878,8 @@ msgid "Checking what you built"
 msgstr "Comprobar lo que has compilado"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "prints `KMIPKit 1.5.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
 msgid "prints `KMIPKit 1.5.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr "imprime `KMIPKit 1.5.0`. La versión es la de la propia biblioteca de C (`crates/kmipkit-ffi/Cargo.toml`, publicada como `c-vX.Y.Z`); `kmip_abi_version()` da el número de su interfaz binaria, `2`, que un programa puede comparar con el `KMIP_ABI_VERSION` de la cabecera con la que se compiló. Una compilación desde un clon de lo que no se ha publicado se identifica por el commit del clon ([estabilidad](1), [versiones](2))."
+msgstr "imprime `KMIPKit 1.5.1`. La versión es la de la propia biblioteca de C (`crates/kmipkit-ffi/Cargo.toml`, publicada como `c-vX.Y.Z`); `kmip_abi_version()` da el número de su interfaz binaria, `2`, que un programa puede comparar con el `KMIP_ABI_VERSION` de la cabecera con la que se compiló. Una compilación desde un clon de lo que no se ha publicado se identifica por el commit del clon ([estabilidad](1), [versiones](2))."
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
@@ -1116,10 +1106,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "Todas las operaciones de KMIP 2.0, 2.1 y 3.0 son una función con esa forma: entra una estructura de petición, sale una de respuesta, y se devuelve un `kmip_status`."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "Version 1.5.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr "Versión 1.5.0 (la primera versión estable fue la 1.0.0), ABI 2, y 1 antes de la 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Las versiones se etiquetan `c-vX.Y.Z` y llevan un archivo por plataforma, compilado por la CI, en GitHub ([versiones](1)); no la tiene ningún paquete del sistema. Lo que cambia cada una está en el [changelog](2). El número de la ABI solo cambia cuando un programa compilado con una cabecera anterior ya no podría usar la biblioteca ([estabilidad](3)). Hasta ahora se ha probado con tres servidores reales: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 y el servidor KMIP de PQCToday 0.17.0 ([interoperabilidad](4)). La mantiene una sola persona."
+msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0), ABI 2, y 1 antes de la 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Las versiones se etiquetan `c-vX.Y.Z` y llevan un archivo por plataforma, compilado por la CI, en GitHub ([versiones](1)); no la tiene ningún paquete del sistema. Lo que cambia cada una está en el [changelog](2). El número de la ABI solo cambia cuando un programa compilado con una cabecera anterior ya no podría usar la biblioteca ([estabilidad](3)). Hasta ahora se ha probado con tres servidores reales: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 y el servidor KMIP de PQCToday 0.17.0 ([interoperabilidad](4)). La mantiene una sola persona."
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1170,10 +1158,8 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr "`include/kmipkit.h`, que incluye `kmipkit_operations.h` y `kmipkit_constants.h`. C99 y C++11. Se genera del código fuente de Rust con `cargo xtask ffi`: nunca se edita a mano."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.5.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
 msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "La versión de GitHub [`v1.5.0`](1) tiene un archivo ya compilado para `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.0-<platform>.tar.gz`) y `windows-x86_64` (`kmipkit_c-1.5.0-windows-x86_64.zip`): las cabeceras, la biblioteca compartida y la estática y, menos en Windows, un `kmipkit.pc` que funciona donde se descomprima el archivo. Los de Linux usan el OpenSSL 3 del sistema; los demás lo llevan dentro. No hace falta Rust ([desde el archivo de una versión](2)):"
+msgstr "La versión de GitHub [`v1.5.1`](1) tiene un archivo ya compilado para `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) y `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): las cabeceras, la biblioteca compartida y la estática y, menos en Windows, un `kmipkit.pc` que funciona donde se descomprima el archivo. Los de Linux usan el OpenSSL 3 del sistema; los demás lo llevan dentro. No hace falta Rust ([desde el archivo de una versión](2)):"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -3789,307 +3775,307 @@ msgstr "Todas aceptan un error null y responden como «no hay ninguno». Los tex
 
 #: docs/c/errors.md
 msgid "Every error comes from one of two places, and the first thing a program handling it wants to know is which:"
-msgstr ""
+msgstr "Todo error viene de uno de dos sitios, y lo primero que quiere saber un programa que lo trata es de cuál:"
 
 #: docs/c/errors.md
 msgid "**The server** (`KMIP_ORIGIN_SERVER`): it answered in KMIP, and its answer is not a success. `KMIP_STATUS_SERVER` (it refused or failed: its *Result Reason* says why), `KMIP_STATUS_PENDING` (it is doing it asynchronously) and `KMIP_STATUS_NOT_PERFORMED` (it skipped it in a batch). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
-msgstr ""
+msgstr "**El servidor** (`KMIP_ORIGIN_SERVER`): respondió en KMIP, y su respuesta no es un éxito. `KMIP_STATUS_SERVER` (rechazó la petición o falló: su *Result Reason* dice por qué), `KMIP_STATUS_PENDING` (lo está haciendo de forma asíncrona) y `KMIP_STATUS_NOT_PERFORMED` (se la saltó en un lote). El mensaje empieza por `KMIP server: ` y nombra la operación, el motivo y las palabras del propio servidor: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
 
 #: docs/c/errors.md
 msgid "**The library** (`KMIP_ORIGIN_LIBRARY`): there is no KMIP answer to act on. Every other status: its own refusal of a request, a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, a mistake of the program (`KMIP_STATUS_INVALID_ARGUMENT`) and a defect of the library (`KMIP_STATUS_INTERNAL`). The message starts with `KMIPKit: `. What kind of failure it is stays in the status: a timeout is `KMIP_STATUS_TIMEOUT` and comes from the library."
-msgstr ""
+msgstr "**La biblioteca** (`KMIP_ORIGIN_LIBRARY`): no hay una respuesta de KMIP sobre la que actuar. Son todos los demás estados: una petición que rechaza ella misma, un ajuste, la red, TLS, un tiempo límite, una respuesta que no es KMIP válido, el pool, un error del programa (`KMIP_STATUS_INVALID_ARGUMENT`) y un defecto de la biblioteca (`KMIP_STATUS_INTERNAL`). El mensaje empieza por `KMIPKit: `. Qué tipo de fallo es sigue estando en el estado: un tiempo límite es `KMIP_STATUS_TIMEOUT` y viene de la biblioteca."
 
 #: docs/c/errors.md
 msgid "`kmip_status_origin` says the same of a status alone: 0 for `KMIP_STATUS_OK`, which is no error, and for a number that is not a status. Which status comes from where is part of the interface ([decision 0032](1))."
-msgstr ""
+msgstr "`kmip_status_origin` dice lo mismo de un estado solo: 0 para `KMIP_STATUS_OK`, que no es un error, y para un número que no es un estado. Qué estado viene de dónde es parte de la interfaz ([decisión 0032](1))."
 
 #: docs/c/errors.md
 msgid "The message is one or two sentences for a person: what failed, in words that do not need the library's source to be understood. What a person diagnosing it may also want, and that is technical, is apart, in `kmip_error_detail`: OpenSSL's own errors for a handshake, what the operating system said for a connection or a file, where in the server's answer the library could not read it. Neither carries a secret."
-msgstr ""
+msgstr "El mensaje son una o dos frases para una persona: qué falló, con palabras que se entienden sin conocer el código fuente de la biblioteca. Lo que también puede querer quien lo diagnostica, y que es técnico, está aparte, en `kmip_error_detail`: los errores del propio OpenSSL en una negociación TLS, qué dijo el sistema operativo en una conexión o un fichero, en qué parte de la respuesta del servidor no pudo leerla la biblioteca. Ninguno de los dos lleva un secreto."
 
 #: docs/c/errors.md
 msgid "The details that are values"
-msgstr ""
+msgstr "Los detalles que son valores"
 
 #: docs/c/errors.md
 msgid "`kmip_error_get_values` gives what some failures know as values, so that a program does not look for them in the text: a `kmip_error_values`, which belongs to the error, or null if the failure has none. A field that is not of the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative)."
-msgstr ""
+msgstr "`kmip_error_get_values` da lo que algunos fallos saben como valores, para que un programa no los busque en el texto: un `kmip_error_values`, que es del error, o null si el fallo no tiene ninguno. Un campo que no es del fallo es null, está vacío o es 0 (`waited_ms` y `ttlv_offset`: negativo)."
 
 #: docs/c/errors.md
 msgid "The answer is about another object."
-msgstr ""
+msgstr "La respuesta es sobre otro objeto."
 
 #: docs/c/errors.md
 msgid "The identifier the request named, and the one the answer carries."
-msgstr ""
+msgstr "El identificador que nombró la petición, y el que lleva la respuesta."
 
 #: docs/c/errors.md
 msgid "The answer has attributes that are not as KMIP defines them."
-msgstr ""
+msgstr "La respuesta tiene atributos que no son como los define KMIP."
 
 #: docs/c/errors.md
 msgid "Their tags."
-msgstr ""
+msgstr "Sus tags."
 
 #: docs/c/errors.md
 msgid "The server has no version of KMIP in common with the client."
-msgstr ""
+msgstr "El servidor no tiene ninguna versión de KMIP en común con el cliente."
 
 #: docs/c/errors.md
 msgid "Those it offered: `\"1.4\"`."
-msgstr ""
+msgstr "Las que ofreció: `\"1.4\"`."
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use."
-msgstr ""
+msgstr "Todas las conexiones del pool estaban en uso."
 
 #: docs/c/errors.md
 msgid "How long the call waited, in whole milliseconds: 0 if it was less than one."
-msgstr ""
+msgstr "Cuánto esperó la llamada, en milisegundos enteros: 0 si fue menos de uno."
 
 #: docs/c/errors.md
 msgid "The version of KMIP of the connection lacks something of the request."
-msgstr ""
+msgstr "A la versión de KMIP de la conexión le falta algo de la petición."
 
 #: docs/c/errors.md
 msgid "What it lacks, and that version: `\"2.1\"`. Alone, `kmip_version` is one this library does not support."
-msgstr ""
+msgstr "Qué le falta, y esa versión: `\"2.1\"`. Solo, `kmip_version` es una que esta biblioteca no admite."
 
 #: docs/c/errors.md
 msgid "The version of the vendor's product lacks something of the request."
-msgstr ""
+msgstr "A la versión del producto del fabricante le falta algo de la petición."
 
 #: docs/c/errors.md
 msgid "What it lacks, and the product."
-msgstr ""
+msgstr "Qué le falta, y el producto."
 
 #: docs/c/errors.md
 msgid "There is no profile for that product, or for that version."
-msgstr ""
+msgstr "No hay un perfil para ese producto, o para esa versión."
 
 #: docs/c/errors.md
 msgid "What was asked for, and the versions the profile knows."
-msgstr ""
+msgstr "Lo que se pidió, y las versiones que conoce el perfil."
 
 #: docs/c/errors.md
 msgid "A message is not as KMIP defines it."
-msgstr ""
+msgstr "Un mensaje no es como lo define KMIP."
 
 #: docs/c/errors.md
 msgid "The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected."
-msgstr ""
+msgstr "El item que está mal, y la estructura a la que le falta o a la que no pertenece. Los otros tres, cuando se esperaba otro tag u otro tipo."
 
 #: docs/c/errors.md
 msgid "A field of a structure is not there, or is there and should not be."
-msgstr ""
+msgstr "Un campo de una estructura no está, o está y no debería."
 
 #: docs/c/errors.md
 msgid "`missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure."
-msgstr ""
+msgstr "`missing`: a `parent_tag` le falta `tag`. `unexpected`: `tag` no pertenece a `parent_tag`, o está en él más veces de las que permite KMIP. Los dos son falsos en cualquier otro fallo."
 
 #: docs/c/errors.md
 msgid "A setting of TLS cannot be used."
-msgstr ""
+msgstr "Un ajuste de TLS no se puede usar."
 
 #: docs/c/errors.md
 msgid "Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Cuál: el nombre de su campo en `kmip_options`, como `key_passphrase`; los tiempos van sin `_ms` ([la lista](1)). Desde la 1.5.0."
 
 #: docs/c/errors.md
 msgid "The TTLV is wrong."
-msgstr ""
+msgstr "El TTLV está mal."
 
 #: docs/c/errors.md
 msgid "What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have."
-msgstr ""
+msgstr "Qué (`KMIP_TTLV_PROBLEM_*`), en qué byte, y el número del que se trata: una longitud, un booleano, los niveles que puede tener un mensaje que se envía."
 
 #: docs/c/errors.md
 msgid "The JSON or XML is wrong."
-msgstr ""
+msgstr "El JSON o el XML está mal."
 
 #: docs/c/errors.md
 msgid "Where: `\"ResponseMessage/BatchItem/Operation\"`."
-msgstr ""
+msgstr "Dónde: `\"ResponseMessage/BatchItem/Operation\"`."
 
 #: docs/c/errors.md
 msgid "A value of an item, a JSON or XML document, or a profile is wrong."
-msgstr ""
+msgstr "Está mal un valor de un item, un documento JSON o XML, o un perfil."
 
 #: docs/c/errors.md
 msgid "What is wrong, without where."
-msgstr ""
+msgstr "Qué está mal, sin decir dónde."
 
 #: docs/c/errors.md
 msgid "Wrapping a key for a cloud failed."
-msgstr ""
+msgstr "Falló envolver una clave para una nube."
 
 #: docs/c/errors.md
 msgid "What it was doing. The other fields are those of that failure."
-msgstr ""
+msgstr "Qué estaba haciendo. Los demás campos son los de ese fallo."
 
 #: docs/c/errors.md
 msgid "A profile was refused."
-msgstr ""
+msgstr "Se rechazó un perfil."
 
 #: docs/c/errors.md
 msgid "Where it is wrong. The file is null for a profile read from text."
-msgstr ""
+msgstr "Dónde está mal. El fichero es null para un perfil leído de un texto."
 
 #: docs/c/errors.md
 msgid "The message is larger than `max_message_size`, or an item to send than 4 GiB."
-msgstr ""
+msgstr "El mensaje es más grande que `max_message_size`, o un item que se va a enviar, que 4 GiB."
 
 #: docs/c/errors.md
 msgid "Structures are nested deeper than `max_depth`."
-msgstr ""
+msgstr "Las estructuras tienen más niveles de anidamiento que `max_depth`."
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
-msgstr ""
+msgstr "Cuando la respuesta del servidor llega entera pero no es TTLV que se pueda leer, o es JSON o XML que no es KMIP, el mensaje dice qué está mal y dónde, y nada enseña la propia respuesta: la traza está hecha de mensajes que sí se leyeron, y `kmip_send_raw` falla igual en la misma codificación. Para verla, di a la conexión o a la llamada que guarde su comienzo en el error, tantos bytes como quieras leer:"
 
 #: docs/c/errors.md
 msgid "It is off by default, and no profile turns it on: **the answer can hold secrets** (keys, passwords, plaintext), and nothing hides them. The message, the hint and the trace never show it; only the four `kmip_error_unread_answer*` functions do. It is erased from memory when the error is freed; a copy you make is yours to erase. The field, its values and the cap (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) are in [options](1); `abi.c` (`test_unread_answer`) checks all of it against a server that only answers what cannot be read."
-msgstr ""
+msgstr "Está desactivado por defecto, y ningún perfil lo activa: **la respuesta puede contener secretos** (claves, contraseñas, texto en claro), y nada los oculta. El mensaje, la pista y la traza no la enseñan nunca; solo lo hacen las cuatro funciones `kmip_error_unread_answer*`. Se borra de la memoria cuando se libera el error; una copia que haces tú te toca borrarla a ti. El campo, sus valores y el tope (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) están en [opciones](1); `abi.c` (`test_unread_answer`) lo comprueba todo contra un servidor que solo responde lo que no se puede leer."
 
 #: docs/c/errors.md
 msgid "A function that reports whatever failed:"
-msgstr ""
+msgstr "Una función que informa de cualquier cosa que falle:"
 
 #: docs/c/errors.md
 msgid "Four failures, as that function prints them. A server that refuses:"
-msgstr ""
+msgstr "Cuatro fallos, como los imprime esa función. Un servidor que rechaza:"
 
 #: docs/c/errors.md
 msgid "A request the KMIP version of the connection cannot carry (a *Name Reference*, which is of KMIP 3.0, on a 2.1 connection):"
-msgstr ""
+msgstr "Una petición que no puede llevar la versión de KMIP de la conexión (una *Name Reference*, que es de KMIP 3.0, en una conexión 2.1):"
 
 #: docs/c/errors.md
 msgid "A mistake of the program (a request that did not start from its `_INIT` macro):"
-msgstr ""
+msgstr "Un error del programa (una petición que no empezó con su macro `_INIT`):"
 
 #: docs/c/errors.md
 msgid "A server whose certificate is not trusted. Its message says that the TLS handshake failed and why, in OpenSSL's words, which depend on its version, so only the rest is shown:"
-msgstr ""
+msgstr "Un servidor en cuyo certificado no se confía. Su mensaje dice que falló la negociación TLS y por qué, con las palabras de OpenSSL, que dependen de su versión, así que solo se enseña el resto:"
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail are for people: their words can change. What a program decides by is the status, its origin, the three functions that answer yes or no, and the server's *Result Reason*."
-msgstr ""
+msgstr "El mensaje, la pista y el detalle son para personas: sus palabras pueden cambiar. Un programa decide por el estado, su origen, las tres funciones que responden sí o no, y el *Result Reason* del servidor."
 
 #: docs/c/errors.md
 msgid "`kmip_error_hint` is advice for the person who writes or runs the program: a field of `kmip_options` or `kmip_call` to check, a function to call. It is not part of the message, so that the message stays what happened; print it next to it, as `report` above does. It is null when there is nothing to add."
-msgstr ""
+msgstr "`kmip_error_hint` es un consejo para quien escribe o ejecuta el programa: un campo de `kmip_options` o de `kmip_call` que comprobar, una función a la que llamar. No es parte del mensaje, para que el mensaje siga siendo lo que ocurrió; imprímela a su lado, como hace arriba `report`. Es null cuando no hay nada que añadir."
 
 #: docs/c/errors.md
 msgid "The library writes its hints once, for every language, with the names of the Rust API; the C library rewrites them into the names of the header (`ca_file` in `kmip_options`, `kmip_locate`, `keep_unread_answer` in `kmip_options` or `kmip_call`), and its tests fail if a Rust name is left in one. Every hint as C gives it is in [`crates/kmipkit-ffi/tests/hints.txt`](1), which the tests keep equal to what the library says; the bindings translate each line into their own names."
-msgstr ""
+msgstr "La biblioteca escribe sus pistas una sola vez, para todos los lenguajes, con los nombres de la API de Rust; la biblioteca de C las reescribe con los nombres de la cabecera (`ca_file` en `kmip_options`, `kmip_locate`, `keep_unread_answer` en `kmip_options` o en `kmip_call`), y sus pruebas fallan si en alguna queda un nombre de Rust. Todas las pistas tal como las da C están en [`crates/kmipkit-ffi/tests/hints.txt`](1), que las pruebas mantienen igual que lo que dice la biblioteca; los bindings traducen cada línea a sus propios nombres."
 
 #: docs/c/errors.md
 msgid "A hint of a refusal fits the connection it came on. When the server could not read a value, the hint names a form of JSON and XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) only on a connection in JSON or XML whose request was written that way, and the server's profile only on a connection that has none; over TTLV, an *Unknown Enumeration* says to check the values given. When the server sends what KMIP does not define, the hint names the setting that reads past it and the profiles ([profiles](1)). A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `kmip_profile_detect`, which asks the server which product it is and names its profile, built in or loaded ([options](2))."
-msgstr ""
+msgstr "La pista de un rechazo se ajusta a la conexión en la que llegó. Cuando el servidor no pudo leer un valor, la pista solo nombra una forma de JSON y XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) en una conexión en JSON o XML cuya petición se escribió así, y el perfil del servidor, solo en una conexión que no tiene ninguno; sobre TTLV, un *Unknown Enumeration* dice que se comprueben los valores dados. Cuando el servidor envía lo que KMIP no define, la pista nombra el ajuste que permite leer a pesar de ello, y los perfiles ([perfiles](1)). Una petición rechazada por estar mal formada (*Invalid Message*, *Invalid Field*, o sin motivo) en una conexión en JSON o XML sin perfil, cuando no se sabe nada más preciso, tiene una pista que dice que los servidores difieren en las formas que leen. Todas las pistas que nombran los perfiles nombran también `kmip_profile_detect`, que pregunta al servidor qué producto es y nombra su perfil, de los que van dentro o de los cargados ([opciones](2))."
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail carry no key, data or password: the library writes them without ([secrets](1)). They do carry the server's *Result Message*, identifiers of objects, host names and the paths of certificate files. What `kmip_error_unread_answer` and `kmip_error_unread_answer_text` give is not for a log ([above](2))."
-msgstr ""
+msgstr "El mensaje, la pista y el detalle no llevan ninguna clave, dato ni contraseña: la biblioteca los escribe sin ellos ([secretos](1)). Sí llevan el *Result Message* del servidor, identificadores de objetos, nombres de host y las rutas de los ficheros de certificados. Lo que dan `kmip_error_unread_answer` y `kmip_error_unread_answer_text` no es para un registro ([más arriba](2))."
 
 #: docs/c/errors.md
 msgid "The question that matters for a request that changes something. Asking again for a key to be created, after a failure that may have reached the server, can create two."
-msgstr ""
+msgstr "Es la pregunta que importa en una petición que cambia algo. Pedir otra vez que se cree una clave, después de un fallo que puede haber llegado al servidor, puede crear dos."
 
 #: docs/c/errors.md
 msgid "The library never sends such a request again by itself, unless it is told to ([trying again](1))."
-msgstr ""
+msgstr "La biblioteca nunca envía otra vez por su cuenta una petición así, salvo que se le diga ([intentarlo otra vez](1))."
 
 #: docs/c/errors.md
 msgid "`KMIP_STATUS_SERVER` covers everything a server refuses. Its *Result Reason* says which refusal it is:"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER` cubre todo lo que rechaza un servidor. Su *Result Reason* dice qué rechazo es:"
 
 #: docs/c/errors.md
 msgid "The reasons are the `KMIP_RESULT_REASON_*` constants; `kmip_value_name` with `KMIP_TAG_RESULT_REASON` gives the name of one. A reason of a vendor's own has no name there. The *Result Message* is whatever the server chose to write, and may be missing."
-msgstr ""
+msgstr "Los motivos son las constantes `KMIP_RESULT_REASON_*`; `kmip_value_name` con `KMIP_TAG_RESULT_REASON` da el nombre de uno. Un motivo propio de un fabricante no tiene nombre ahí. El *Result Message* es lo que haya querido escribir el servidor, y puede faltar."
 
 #: docs/c/errors.md
 msgid "A request is checked before it is sent ([handling KMIP versions](1)). One that uses a field, an attribute or a value that the version agreed with the server does not have fails with `KMIP_STATUS_INVALID_REQUEST`, and `kmip_error_is_not_in_version` answers `true` for it. `kmip_client_version` says which version that is."
-msgstr ""
+msgstr "Una petición se comprueba antes de enviarla ([manejar las versiones de KMIP](1)). Una que usa un campo, un atributo o un valor que no tiene la versión acordada con el servidor falla con `KMIP_STATUS_INVALID_REQUEST`, y `kmip_error_is_not_in_version` responde `true`. `kmip_client_version` dice qué versión es esa."
 
 #: docs/c/errors.md
 msgid "What to do depends on why it happened:"
-msgstr ""
+msgstr "Qué hacer depende de por qué ha ocurrido:"
 
 #: docs/c/errors.md
 msgid "The program can do without it: send the request without that field."
-msgstr ""
+msgstr "El programa puede pasar sin él: envía la petición sin ese campo."
 
 #: docs/c/errors.md
 msgid "The server speaks a newer version on another port or transport: connect there ([the KMIP version](1))."
-msgstr ""
+msgstr "El servidor habla una versión más nueva en otro puerto o en otro transporte: conéctate ahí ([la versión de KMIP](1))."
 
 #: docs/c/errors.md
 msgid "The server accepts the value although its version does not define it: `values_as_given` ([what a server accepts and KMIP does not say](1))."
-msgstr ""
+msgstr "El servidor acepta el valor aunque su versión no lo defina: `values_as_given` ([lo que un servidor acepta y KMIP no dice](1))."
 
 #: docs/c/errors.md
 msgid "`kmip_request_validate` makes the same check without sending anything ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_request_validate` hace la misma comprobación sin enviar nada ([diagnóstico](1))."
 
 #: docs/c/errors.md
 msgid "In a batch, in a completion function, in a handler"
-msgstr ""
+msgstr "En un lote, en una función de finalización, en un manejador"
 
 #: docs/c/errors.md
 msgid "**A batch.** `kmip_batch_send` fails if the message could not be exchanged. If it worked, each request has its own outcome: the status and the error that `kmip_batch_get_<operation>` returns for it ([each request has its own outcome](1))."
-msgstr ""
+msgstr "**Un lote.** `kmip_batch_send` falla si el mensaje no se pudo intercambiar. Si funcionó, cada petición tiene su propio resultado: el estado y el error que devuelve para ella `kmip_batch_get_<operation>` ([cada petición tiene su propio resultado](1))."
 
 #: docs/c/errors.md
 msgid "**A completion function** of the asynchronous pool is given the status and an error that is lent: `kmip_error_clone` to keep it ([pools](1)). A request the library lost (a defect) still calls it, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "**Una función de finalización** del pool asíncrono recibe el estado y un error que es prestado: `kmip_error_clone` para conservarlo ([pools](1)). Si la biblioteca pierde una petición (un defecto), la llama igualmente, con `KMIP_STATUS_INTERNAL`."
 
 #: docs/c/errors.md
 msgid "**A handler** of what a server sends does not return a status: it returns 0 to accept the request or the `KMIP_RESULT_REASON_*` it refuses it with ([the handler](1))."
-msgstr ""
+msgstr "**Un manejador** de lo que envía un servidor no devuelve un estado: devuelve 0 para aceptar la petición, o el `KMIP_RESULT_REASON_*` con el que la rechaza ([el manejador](1))."
 
 #: docs/c/errors.md
 msgid "**An object that is not what was expected.** `kmip_get` of a certificate works; the program reads `object_type`."
-msgstr ""
+msgstr "**Un objeto que no es el que se esperaba.** Un `kmip_get` de un certificado funciona; el programa lee `object_type`."
 
 #: docs/c/errors.md
 msgid "**A field the server did not send.** It is null, empty or 0 ([the fields](1))."
-msgstr ""
+msgstr "**Un campo que el servidor no envió.** Es null, está vacío o es 0 ([los campos](1))."
 
 #: docs/c/errors.md
 msgid "**`kmip_pool_try_get` with no connection free.** It returns `KMIP_STATUS_OK` and a null client."
-msgstr ""
+msgstr "**`kmip_pool_try_get` sin ninguna conexión libre.** Devuelve `KMIP_STATUS_OK` y un cliente null."
 
 #: docs/c/errors.md
 msgid "**Functions that return what they made.** `kmip_attributes_new`, `kmip_item_text` and the like return null instead of a status when they are given something they cannot use, and the functions that read accept null ([messages](1))."
-msgstr ""
+msgstr "**Las funciones que devuelven lo que crean.** `kmip_attributes_new`, `kmip_item_text` y las parecidas devuelven null en vez de un estado cuando se les da algo que no pueden usar, y las funciones que leen aceptan null ([mensajes](1))."
 
 #: docs/c/troubleshooting.md
 msgid "Part of the [C guide](1). The things that go wrong first, in the order they tend to: building, linking, starting, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "Parte de la [guía de C](1). Lo que falla primero, en el orden en que suele fallar: compilar, enlazar, arrancar, conectar, la primera petición, las peticiones siguientes. Cada apartado tiene lo que se ve y qué hacer."
 
 #: docs/c/troubleshooting.md
 msgid "The outputs of the library on this page are what [`tests/c/guide.c`](1) prints against the test server of this repository; `cargo test -p kmipkit-ffi` fails if they change. Where the message of an error is the system's or OpenSSL's, which differ from one machine to the next, only the status and the hint are shown. The messages of the compiler and the linker are GCC 15's and GNU ld's on Linux, reproduced by hand."
-msgstr ""
+msgstr "Las salidas de la biblioteca que hay en esta página son lo que imprime [`tests/c/guide.c`](1) contra el servidor de pruebas de este repositorio; `cargo test -p kmipkit-ffi` falla si cambian. Donde el mensaje de un error es del sistema o de OpenSSL, y cambia de una máquina a otra, solo se enseñan el estado y la pista. Los mensajes del compilador y del enlazador son los de GCC 15 y GNU ld en Linux, reproducidos a mano."
 
 #: docs/c/troubleshooting.md
 msgid "Print the status, the message and the hint, as [`quickstart.c`](1) does. The hint is often the answer ([what an error says](2)). A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([where an error comes from](3)), and `kmip_error_detail` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](4))."
-msgstr ""
+msgstr "Imprime el estado, el mensaje y la pista, como hace [`quickstart.c`](1). La pista suele ser la respuesta ([qué dice un error](2)). Un mensaje que empieza por `KMIP server: ` es un rechazo del servidor; uno que empieza por `KMIPKit: ` no tiene detrás ninguna respuesta de KMIP ([de dónde viene un error](3)), y `kmip_error_detail` tiene lo que dijo OpenSSL o el sistema. Para ver qué hizo la biblioteca antes de fallar, ejecuta otra vez el programa con `KMIPKIT_LOG=debug` ([los logs de la biblioteca](4))."
 
 #: docs/c/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when cargo builds"
-msgstr ""
+msgstr "`Could not find directory of OpenSSL installation` cuando compila cargo"
 
 #: docs/c/troubleshooting.md
 msgid "[The compiler does not find the header](1)"
-msgstr ""
+msgstr "[El compilador no encuentra la cabecera](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[strdup is not declared](1)"
-msgstr ""
+msgstr "[strdup no está declarada](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[The linker does not find the library](1)"
-msgstr ""
+msgstr "[El enlazador no encuentra la biblioteca](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_...'` or `'kmip_probe_...'`"
@@ -4097,159 +4083,159 @@ msgstr "`undefined reference to 'kmip_async_...'` o `'kmip_probe_...'`"
 
 #: docs/c/troubleshooting.md
 msgid "[Linking the static library](1)"
-msgstr ""
+msgstr "[Enlazar la biblioteca estática](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `the other end closed the connection`, or `KMIP_STATUS_TLS` with an alert, right after connecting"
-msgstr ""
+msgstr "`KMIP_STATUS_CONNECTION`: `the other end closed the connection`, o `KMIP_STATUS_TLS` con una alerta, justo después de conectar"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TIMEOUT`, `the other end closed the connection`, `KMIP_STATUS_HTTP` with `404 Not Found`"
-msgstr ""
+msgstr "`KMIP_STATUS_TIMEOUT`, `the other end closed the connection`, `KMIP_STATUS_HTTP` con `404 Not Found`"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_NO_COMMON_VERSION`, or *Invalid Message* when connecting"
-msgstr ""
+msgstr "`KMIP_STATUS_NO_COMMON_VERSION`, o *Invalid Message* al conectar"
 
 #: docs/c/troubleshooting.md
 msgid "[A structure that did not start from its macro](1)"
-msgstr ""
+msgstr "[Una estructura que no empezó con su macro](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: *Operation Not Supported*, *Item Not Found*, *Permission Denied*"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`: *Operation Not Supported*, *Item Not Found*, *Permission Denied*"
 
 #: docs/c/troubleshooting.md
 msgid "A call that does not return, a thread that waits forever"
-msgstr ""
+msgstr "Una llamada que no vuelve, un hilo que espera para siempre"
 
 #: docs/c/troubleshooting.md
 msgid "A crash, or the sanitizer reports a use after free, a double free or a leak"
-msgstr ""
+msgstr "El programa se cae, o el sanitizer informa de un uso después de liberar, una doble liberación o una fuga"
 
 #: docs/c/troubleshooting.md
 msgid "[The program crashes or leaks](1)"
-msgstr ""
+msgstr "[El programa se cae o tiene fugas de memoria](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`cargo build` stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers to be built. What to install on each system, and the variables that point the build at an OpenSSL in an unusual place, are the same as for the Rust library: [the build does not find OpenSSL](1). On Windows, the variables CI sets are in [building](2)."
-msgstr ""
+msgstr "`cargo build` se detiene en el crate `openssl-sys`, con un mensaje que empieza por `Could not find directory of OpenSSL installation`. La biblioteca enlaza el OpenSSL del sistema y necesita sus cabeceras para compilarse. Qué hay que instalar en cada sistema, y las variables que dicen a la compilación dónde está un OpenSSL en un sitio poco habitual, son lo mismo que para la biblioteca de Rust: [la compilación no encuentra OpenSSL](1). En Windows, las variables que pone la CI están en [compilar](2)."
 
 #: docs/c/troubleshooting.md
 msgid "The compiler does not find the header"
-msgstr ""
+msgstr "El compilador no encuentra la cabecera"
 
 #: docs/c/troubleshooting.md
 msgid "The headers are in `include/` of the prefix it was installed to, or in `crates/kmipkit-ffi/include` of the repository: give that directory with `-I`, or let pkg-config say it (`pkg-config --cflags kmipkit`). If pkg-config does not know `kmipkit`, set `PKG_CONFIG_PATH` to the `lib/pkgconfig` of the prefix ([building](1))."
-msgstr ""
+msgstr "Las cabeceras están en el `include/` del prefijo en el que se instaló, o en `crates/kmipkit-ffi/include` del repositorio: da ese directorio con `-I`, o deja que lo diga pkg-config (`pkg-config --cflags kmipkit`). Si pkg-config no conoce `kmipkit`, pon en `PKG_CONFIG_PATH` el `lib/pkgconfig` del prefijo ([compilar](1))."
 
 #: docs/c/troubleshooting.md
 msgid "strdup is not declared"
-msgstr ""
+msgstr "strdup no está declarada"
 
 #: docs/c/troubleshooting.md
 msgid "Not the library's: with `-std=c11`, the C library declares only what C11 has, and `strdup` is POSIX. Define `_POSIX_C_SOURCE` as 200809L before the first `#include` (as [`tests/c/guide.c`](1) does), compile with `-std=gnu11`, or copy with `snprintf` into a buffer of your own. The examples define it in `portable.h`, which `common.h` includes."
-msgstr ""
+msgstr "No es de esta biblioteca: con `-std=c11`, la biblioteca de C solo declara lo que tiene C11, y `strdup` es de POSIX. Define `_POSIX_C_SOURCE` como 200809L antes del primer `#include` (como hace [`tests/c/guide.c`](1)), compila con `-std=gnu11`, o copia con `snprintf` en un búfer tuyo. Los ejemplos lo definen en `portable.h`, que incluye `common.h`."
 
 #: docs/c/troubleshooting.md
 msgid "The linker does not find the library"
-msgstr ""
+msgstr "El enlazador no encuentra la biblioteca"
 
 #: docs/c/troubleshooting.md
 msgid "The directory of the library is missing: add `-L` and that directory, or use `pkg-config --libs kmipkit`."
-msgstr ""
+msgstr "Falta el directorio de la biblioteca: añade `-L` y ese directorio, o usa `pkg-config --libs kmipkit`."
 
 #: docs/c/troubleshooting.md
 msgid "`-lkmipkit_c` is missing, or comes before the file that uses it. Every function of an operation (`kmip_create`, `kmip_get`) is written in the header and calls `kmip_send`, so that is the name the linker misses first."
-msgstr ""
+msgstr "Falta `-lkmipkit_c`, o va delante del fichero que la usa. Cada función de una operación (`kmip_create`, `kmip_get`) está escrita en la cabecera y llama a `kmip_send`, así que ese es el primer nombre que echa en falta el enlazador."
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_pool_new'` and the like, with a library built with `--no-default-features` or `make FEATURES=\"\"`: that library has none of the `kmip_async_*` functions. The same with `kmip_probe_run` and a library built without its feature `probe`. Define `KMIP_NO_ASYNC` or `KMIP_NO_PROBE` before including the header, so that a call to one of them fails when compiling instead of when linking, or build the library with the default features ([building](1))."
-msgstr ""
+msgstr "`undefined reference to 'kmip_async_pool_new'` y parecidos, con una biblioteca compilada con `--no-default-features` o `make FEATURES=\"\"`: esa biblioteca no tiene ninguna de las funciones `kmip_async_*`. Lo mismo ocurre con `kmip_probe_run` y una biblioteca compilada sin su feature `probe`. Define `KMIP_NO_ASYNC` o `KMIP_NO_PROBE` antes de incluir la cabecera, para que una llamada a una de ellas falle al compilar y no al enlazar, o compila la biblioteca con las features por defecto ([compilar](1))."
 
 #: docs/c/troubleshooting.md
 msgid "Linking the static library"
-msgstr ""
+msgstr "Enlazar la biblioteca estática"
 
 #: docs/c/troubleshooting.md
 msgid "`libkmipkit_c.a` holds KMIPKit, not OpenSSL or the system's libraries: they come after it on the command line. On Linux, `-lssl -lcrypto -lpthread -ldl -lm`; `pkg-config --static --libs kmipkit` lists them for the system it was installed on ([static](1))."
-msgstr ""
+msgstr "`libkmipkit_c.a` contiene KMIPKit, no OpenSSL ni las bibliotecas del sistema: van detrás de ella en la línea de comandos. En Linux, `-lssl -lcrypto -lpthread -ldl -lm`; `pkg-config --static --libs kmipkit` las lista para el sistema en el que se instaló ([estática](1))."
 
 #: docs/c/troubleshooting.md
 msgid "The `2` is the ABI the program was built for. The program was linked, and the system's loader does not look where the library is. `-Wl,-rpath,<directory>` when linking, `sudo ldconfig` after installing into a system prefix, or `LD_LIBRARY_PATH` when running; on macOS the message is `Library not loaded` and the variable is `DYLD_LIBRARY_PATH`; on Windows `kmipkit_c.dll` goes next to the program or on `PATH` ([finding the shared library](1))."
-msgstr ""
+msgstr "El `2` es la ABI para la que se compiló el programa. El programa se enlazó, y el cargador del sistema no mira donde está la biblioteca. `-Wl,-rpath,<directory>` al enlazar, `sudo ldconfig` después de instalar en un prefijo del sistema, o `LD_LIBRARY_PATH` al ejecutar; en macOS el mensaje es `Library not loaded` y la variable, `DYLD_LIBRARY_PATH`; en Windows, `kmipkit_c.dll` va junto al programa o en el `PATH` ([encontrar la biblioteca compartida](1))."
 
 #: docs/c/troubleshooting.md
 msgid "A program linked to a library that `make` built, used where it was built (in `target/release`), has the same message: that library is named to be installed. Use the installed one, or build with `cargo build` for a program that uses `target/` ([from the repository](1))."
-msgstr ""
+msgstr "Un programa enlazado con una biblioteca que compiló `make`, usada donde se compiló (en `target/release`), tiene el mismo mensaje: esa biblioteca tiene el nombre con el que se instala. Usa la instalada, o compila con `cargo build` para un programa que usa `target/` ([desde el repositorio](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_connect` fails with `KMIP_STATUS_TLS`, and the message says that the certificate of the other end was not accepted, with OpenSSL's reason (`self-signed certificate in certificate chain`, `unable to get local issuer certificate`); `kmip_error_detail` has OpenSSL's errors (`certificate verify failed`). Without `ca_file`, against the test server:"
-msgstr ""
+msgstr "`kmip_connect` falla con `KMIP_STATUS_TLS`, y el mensaje dice que no se aceptó el certificado del otro extremo, con el motivo de OpenSSL (`self-signed certificate in certificate chain`, `unable to get local issuer certificate`); `kmip_error_detail` tiene los errores de OpenSSL (`certificate verify failed`). Sin `ca_file`, contra el servidor de pruebas:"
 
 #: docs/c/troubleshooting.md
 msgid "`ca_file` (or `ca_pem`) is the authority that signed the server's certificate, in PEM. A KMIP server almost always has a certificate of a private authority, which the system's authorities do not have: ask the server's administrator for it. `kmip_error_nothing_was_sent` is true for this failure: the server received no request."
-msgstr ""
+msgstr "`ca_file` (o `ca_pem`) es la autoridad que firmó el certificado del servidor, en PEM. Un servidor KMIP tiene casi siempre un certificado de una autoridad privada, que no está entre las del sistema: pídesela a quien administra el servidor. `kmip_error_nothing_was_sent` es verdadero en este fallo: el servidor no recibió ninguna petición."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TLS`: the certificate of the other end was not accepted (`hostname mismatch`). The certificate is trusted, but it is not for the name connected to. With `server_name` set to a name the test server's certificate does not have:"
-msgstr ""
+msgstr "`KMIP_STATUS_TLS`: no se aceptó el certificado del otro extremo (`hostname mismatch`). Se confía en el certificado, pero no es para el nombre al que se conectó. Con `server_name` puesto a un nombre que no tiene el certificado del servidor de pruebas:"
 
 #: docs/c/troubleshooting.md
 msgid "Connect with the name that is in the certificate, or, when connecting by IP address or through a tunnel, set `server_name` to it. `insecure_skip_verification` makes the error go away by not checking the server at all: for a test with throwaway certificates, not for this ([connecting](1))."
-msgstr ""
+msgstr "Conéctate con el nombre que está en el certificado o, si conectas por dirección IP o a través de un túnel, pon ese nombre en `server_name`. `insecure_skip_verification` hace desaparecer el error porque no comprueba el servidor en absoluto: es para una prueba con certificados de usar y tirar, no para esto ([conectar](1))."
 
 #: docs/c/troubleshooting.md
 msgid "Most KMIP servers want a client certificate. A server that does not get one it accepts ends the connection during or right after the TLS handshake. With TLS 1.3 the client learns it only when it reads, so `kmip_connect` fails with `KMIP_STATUS_CONNECTION` and the message `KMIPKit: the other end closed the connection` (seen against the test server on Linux) or, if it reads the server's alert first, `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)`. With TLS 1.2 it fails with `KMIP_STATUS_TLS`, and the alert after `the other end refused it`."
-msgstr ""
+msgstr "La mayoría de los servidores KMIP quieren un certificado de cliente. Un servidor que no recibe uno que acepte termina la conexión durante la negociación TLS o justo después. Con TLS 1.3 el cliente solo se entera cuando lee, así que `kmip_connect` falla con `KMIP_STATUS_CONNECTION` y el mensaje `KMIPKit: the other end closed the connection` (visto contra el servidor de pruebas en Linux) o, si lee antes la alerta del servidor, `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)`. Con TLS 1.2 falla con `KMIP_STATUS_TLS`, y con la alerta detrás de `the other end refused it`."
 
 #: docs/c/troubleshooting.md
 msgid "A certificate is given"
-msgstr ""
+msgstr "Se da un certificado"
 
 #: docs/c/troubleshooting.md
 msgid "`certificate_file` and `key_file`, `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` ([who the client is](1))."
-msgstr ""
+msgstr "`certificate_file` y `key_file`, `certificate_pem` y `key_pem`, o `pkcs12` y `pkcs12_password` ([quién es el cliente](1))."
 
 #: docs/c/troubleshooting.md
 msgid "It is the one the server knows"
-msgstr ""
+msgstr "Es el que conoce el servidor"
 
 #: docs/c/troubleshooting.md
 msgid "Signed by an authority the server trusts, and registered with the server as a user if it asks for that."
-msgstr ""
+msgstr "Firmado por una autoridad en la que confía el servidor, y registrado en él como usuario si lo pide."
 
 #: docs/c/troubleshooting.md
 msgid "The chain is complete"
-msgstr ""
+msgstr "La cadena está completa"
 
 #: docs/c/troubleshooting.md
 msgid "The certificate file has the intermediate certificates after the client's own."
-msgstr ""
+msgstr "El fichero del certificado tiene los certificados intermedios detrás del del propio cliente."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONFIGURATION`, before anything is sent. A file that is not there:"
-msgstr ""
+msgstr "`KMIP_STATUS_CONFIGURATION`, antes de enviar nada. Un fichero que no está:"
 
 #: docs/c/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "La ruta está mal, o el programa no tiene permiso para leer el fichero. Una ruta relativa lo es respecto al sitio donde se ejecuta el programa."
 
 #: docs/c/troubleshooting.md
 msgid "The file is not what the field wants: a key in DER (convert it with `openssl pkey -inform DER -in key.der -out key.pem`), a PKCS #12 archive (give its bytes to `pkcs12` instead), or the certificate given twice."
-msgstr ""
+msgstr "El fichero no es lo que quiere el campo: una clave en DER (conviértela con `openssl pkey -inform DER -in key.der -out key.pem`), un archivo PKCS #12 (da sus bytes a `pkcs12`), o el certificado dado dos veces."
 
 #: docs/c/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `key_passphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "La clave PEM está cifrada: da su frase de paso en `key_passphrase` ([conectar](1)). No se pide nada en el terminal."
 
 #: docs/c/troubleshooting.md
 msgid "`key_passphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`key_passphrase` no es la de la clave, o el fichero de la clave no es el que se quería."
 
 #: docs/c/troubleshooting.md
 msgid "The two fields of a pair go together: `certificate_file` without `key_file` is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "Los dos campos de una pareja van juntos: `certificate_file` sin `key_file` es `KMIP_STATUS_INVALID_ARGUMENT`."
 
 #: docs/c/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `KMIP_STATUS_CONFIGURATION`: nothing was sent."
@@ -4261,191 +4247,191 @@ msgstr "Da el puerto aparte (`kmip_options.port`), y una dirección IPv6 como `:
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"
-msgstr ""
+msgstr "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, o `could not find the address of <host>` para un nombre de host que no se resuelve (su pista dice que se comprueben el nombre y el DNS). En los dos casos no salió nada del programa: `kmip_error_nothing_was_sent` es verdadero. A un puerto en el que no escucha nada:"
 
 #: docs/c/troubleshooting.md
 msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
-msgstr ""
+msgstr "Comprueba `host` y `port`. 5696 es KMIP sobre TLS; un servidor que además acepta HTTPS tiene otro puerto para eso (Cosmian KMS: 9998). Entre el programa y el servidor puede haber un cortafuegos: `openssl s_client -connect host:port` desde la misma máquina dice si TLS llega siquiera a pasar."
 
 #: docs/c/troubleshooting.md
 msgid "The connection opens and then the first exchange, which is the *Discover Versions* of `kmip_connect`, waits until `timeout_ms`, or is cut. The usual cause is that the server does not speak, on that port, what the client sends. TTLV straight over TLS to the port where the server takes HTTPS (with `timeout_ms` at one second):"
-msgstr ""
+msgstr "La conexión se abre, y después el primer intercambio, que es el *Discover Versions* de `kmip_connect`, espera hasta `timeout_ms`, o se corta. La causa habitual es que el servidor no habla, en ese puerto, lo que envía el cliente. TTLV directamente sobre TLS al puerto en el que el servidor acepta HTTPS (con `timeout_ms` a un segundo):"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to a path the server does not have:"
-msgstr ""
+msgstr "HTTPS a una ruta que el servidor no tiene:"
 
 #: docs/c/troubleshooting.md
 msgid "The client sends"
-msgstr ""
+msgstr "El cliente envía"
 
 #: docs/c/troubleshooting.md
 msgid "The server expects"
-msgstr ""
+msgstr "El servidor espera"
 
 #: docs/c/troubleshooting.md
 msgid "The server waits for an HTTP request: `KMIP_STATUS_TIMEOUT`."
-msgstr ""
+msgstr "El servidor espera una petición HTTP: `KMIP_STATUS_TIMEOUT`."
 
 #: docs/c/troubleshooting.md
 msgid "The server cannot read the request and closes: `KMIP_STATUS_CONNECTION`, often `the other end closed the connection`."
-msgstr ""
+msgstr "El servidor no puede leer la petición y cierra: `KMIP_STATUS_CONNECTION`, a menudo `the other end closed the connection`."
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to the wrong path"
-msgstr ""
+msgstr "HTTPS a la ruta equivocada"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_HTTP` with the server's status, often `404 Not Found`. The path is `https_path`: `/kmip` unless set."
-msgstr ""
+msgstr "`KMIP_STATUS_HTTP` con el código de estado del servidor, a menudo `404 Not Found`. La ruta es `https_path`: `/kmip` si no se pone."
 
 #: docs/c/troubleshooting.md
 msgid "Another encoding"
-msgstr ""
+msgstr "Otra codificación"
 
 #: docs/c/troubleshooting.md
 msgid "The server refuses or closes; servers differ. `encoding` must be one the server takes on that port and transport."
-msgstr ""
+msgstr "El servidor la rechaza o cierra; los servidores difieren. `encoding` tiene que ser una que acepte el servidor en ese puerto y ese transporte."
 
 #: docs/c/troubleshooting.md
 msgid "Anything, without a client certificate"
-msgstr ""
+msgstr "Cualquier cosa, sin un certificado de cliente"
 
 #: docs/c/troubleshooting.md
 msgid "Mutual TLS"
-msgstr ""
+msgstr "TLS mutuo"
 
 #: docs/c/troubleshooting.md
 msgid "[The server does not accept the client](1)."
-msgstr ""
+msgstr "[El servidor no acepta al cliente](1)."
 
 #: docs/c/troubleshooting.md
 msgid "What the server sent back, if anything, is in a [trace](1)."
-msgstr ""
+msgstr "Lo que devolvió el servidor, si devolvió algo, está en una [traza](1)."
 
 #: docs/c/troubleshooting.md
 msgid "The client offers the versions of `versions` (by default 3.0, 2.1 and 2.0) in a *Discover Versions* request. A server that answers with none of them makes `kmip_connect` fail with `KMIP_STATUS_NO_COMMON_VERSION`. A server that cannot read a request written in a version it does not have refuses it instead. The test server speaks only 2.1 over TLS; with `versions` set to 3.0 and 2.0:"
-msgstr ""
+msgstr "El cliente ofrece las versiones de `versions` (por defecto 3.0, 2.1 y 2.0) en una petición *Discover Versions*. Un servidor que responde sin ninguna de ellas hace fallar `kmip_connect` con `KMIP_STATUS_NO_COMMON_VERSION`. Un servidor que no puede leer una petición escrita en una versión que no tiene la rechaza. El servidor de pruebas solo habla 2.1 sobre TLS; con `versions` puesto a 3.0 y 2.0:"
 
 #: docs/c/troubleshooting.md
 msgid "Leave `versions` unset, or include one the server has. A server that does not answer *Discover Versions* at all is given the version, in `version`, which the client then speaks without asking ([the KMIP version](1)). How versions are agreed: [versioning.md](2)."
-msgstr ""
+msgstr "Deja `versions` sin poner, o incluye una que tenga el servidor. A un servidor que no responde en absoluto a *Discover Versions* se le da la versión, en `version`, y el cliente la habla sin preguntar ([la versión de KMIP](1)). Cómo se acuerdan las versiones: [versioning.md](2)."
 
 #: docs/c/troubleshooting.md
 msgid "Requests"
-msgstr ""
+msgstr "Peticiones"
 
 #: docs/c/troubleshooting.md
 msgid "A structure that did not start from its macro"
-msgstr ""
+msgstr "Una estructura que no empezó con su macro"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_ARGUMENT` with `the size field of the structure is not set: start from its _INIT macro` ([what it looks like](1)), or `... is too small for what the library writes in it`, or `element N of the list has the size ...` for a list of `kmip_vendor`. Every structure a pointer is passed to (a request, a response, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_cryptographic_parameters`, `kmip_transfer_options`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`...) is started from its `_INIT` macro (`KMIP_GET_REQUEST_INIT`, `KMIP_GET_RESPONSE_INIT`, `KMIP_RETRY_INIT`, `KMIP_HANDLER_INIT`...), not from `{0}` or `memset`: the macro sets the size the library reads or writes up to. An element of a static array of `kmip_vendor` sets it as the macro does: `{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`. The refusal comes before anything is sent, for a response too (`kmip_error_nothing_was_sent` is true): fix the structure and call again."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_ARGUMENT` con `the size field of the structure is not set: start from its _INIT macro` ([cómo se ve](1)), o `... is too small for what the library writes in it`, o `element N of the list has the size ...` en una lista de `kmip_vendor`. Toda estructura a la que se pasa un puntero (una petición, una respuesta, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_cryptographic_parameters`, `kmip_transfer_options`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`...) empieza con su macro `_INIT` (`KMIP_GET_REQUEST_INIT`, `KMIP_GET_RESPONSE_INIT`, `KMIP_RETRY_INIT`, `KMIP_HANDLER_INIT`...), no con `{0}` ni con `memset`: la macro pone el tamaño hasta el que lee o escribe la biblioteca. Un elemento de un array estático de `kmip_vendor` lo pone como hace la macro: `{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`. El rechazo llega antes de enviar nada, también en una respuesta (`kmip_error_nothing_was_sent` es verdadero): corrige la estructura y haz la llamada otra vez."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_REQUEST`, before anything is sent, with a message that names what the version lacks: `Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`. `kmip_error_is_not_in_version` is true for it. What to do depends on why ([the request is not of the connection's version](1))."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_REQUEST`, antes de enviar nada, con un mensaje que nombra lo que le falta a la versión: `Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`. `kmip_error_is_not_in_version` es verdadero. Qué hacer depende de por qué ([la petición no es de la versión de la conexión](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: the server received the request and said no. `kmip_error_result_reason` says which refusal it is, and `kmip_error_result_message` is the server's own words."
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`: el servidor recibió la petición y dijo que no. `kmip_error_result_reason` dice qué rechazo es, y `kmip_error_result_message` son las palabras del propio servidor."
 
 #: docs/c/troubleshooting.md
 msgid "*Result Reason*"
-msgstr ""
+msgstr "*Result Reason*"
 
 #: docs/c/troubleshooting.md
 msgid "The server does not have that operation. *Query* lists those it has ([what the server supports](1))."
-msgstr ""
+msgstr "El servidor no tiene esa operación. *Query* lista las que tiene ([qué admite el servidor](1))."
 
 #: docs/c/troubleshooting.md
 msgid "*Item Not Found*"
-msgstr ""
+msgstr "*Item Not Found*"
 
 #: docs/c/troubleshooting.md
 msgid "No object with that identifier, or one the client may not see."
-msgstr ""
+msgstr "No hay ningún objeto con ese identificador, o es uno que el cliente no puede ver."
 
 #: docs/c/troubleshooting.md
 msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
-msgstr ""
+msgstr "La identidad del cliente (su certificado, su credencial) no puede hacer eso con ese objeto, o el objeto es de otro usuario; o la política del servidor lo deniega en el estado del objeto: Cosmian KMS 5.30.0 deniega un *Get* de una clave Deactivated, como la que deja cada *Re-key*, y la da con *Export* ([D17](1)). La pista nombra las dos causas."
 
 #: docs/c/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*"
-msgstr ""
+msgstr "*Invalid Field*, *Invalid Message*"
 
 #: docs/c/troubleshooting.md
 msgid "The server reads a field differently from the specification. The *Result Message* often says which; a [preview](1) shows what was sent."
-msgstr ""
+msgstr "El servidor lee un campo de otra manera que la especificación. El *Result Message* suele decir cuál; [ver la petición antes de enviarla](1) enseña lo que se envió."
 
 #: docs/c/troubleshooting.md
 msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, or `kmip_retire`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
-msgstr ""
+msgstr "La clave no está *Active* (para usarla) o está *Active* (para destruirla): revócala antes, o usa `kmip_retire`, que la revoca solo si está Active y después la destruye ([la vida de una clave](1)). La pista dice qué permite cada estado."
 
 #: docs/c/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 solo lee el sujeto de *Certify* de su propia estructura: `kmip_item_cosmian_certificate_attributes` ([fabricantes](1)). La pista lo dice, y nombra el perfil si la conexión no tiene ninguno."
 
 #: docs/c/troubleshooting.md
 msgid "When the server refuses a mask (of one bit or more) or an enumeration written by name in JSON or XML, the error's hint says so and names the setting (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) and the profiles (`profile_product` and `profile_version`): a server that reads only some of the forms KMIP allows ([options](1))."
-msgstr ""
+msgstr "Cuando el servidor rechaza una máscara (de un bit o de más) o una enumeración escrita por su nombre en JSON o XML, la pista del error lo dice y nombra el ajuste (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) y los perfiles (`profile_product` y `profile_version`): es un servidor que solo lee algunas de las formas que permite KMIP ([opciones](1))."
 
 #: docs/c/troubleshooting.md
 msgid "What each real server tested accepts and refuses, check by check, is in [interop.md](1)."
-msgstr ""
+msgstr "Qué acepta y qué rechaza cada servidor real probado, comprobación a comprobación, está en [interop.md](1)."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_RESPONSE`: the answer is not valid KMIP in the version of the connection, and the library does not guess. The server may have performed the request."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_RESPONSE`: la respuesta no es KMIP válido en la versión de la conexión, y la biblioteca no adivina. El servidor puede haber ejecutado la petición."
 
 #: docs/c/troubleshooting.md
 msgid "In JSON or XML, an answer that arrived whole but is not KMIP in that encoding says `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message: a value written by a name KMIP does not define, an answer in another KMIP version than the one asked (`versions`), or a server that does not offer this encoding. The hint says the same. A server that writes names of its own is read with its profile (`profile_product` and `profile_version`, [connecting](1)). TTLV (`encoding` left at 0) is what every server has, and has no names: the same request may be read there, and `kmip_send_raw` shows what the server answered. In JSON or XML a raw send cannot read this answer either, and a trace has only the failure: `keep_unread_answer` in `kmip_options` or `kmip_call` keeps the answer in the error, for `kmip_error_unread_answer_text` ([errors](2)). It can hold secrets: only while diagnosing."
-msgstr ""
+msgstr "En JSON o XML, una respuesta que llegó entera pero que no es KMIP en esa codificación dice `the server's answer is not KMIP in JSON: ...` (o `in XML`), con en qué parte del mensaje: un valor escrito con un nombre que KMIP no define, una respuesta en otra versión de KMIP que la que se pidió (`versions`), o un servidor que no ofrece esta codificación. La pista dice lo mismo. Un servidor que escribe nombres suyos se lee con su perfil (`profile_product` y `profile_version`, [conectar](1)). TTLV (`encoding` a 0) es lo que tiene todo servidor, y no tiene nombres: la misma petición puede que se lea ahí, y `kmip_send_raw` enseña qué respondió el servidor. En JSON o XML un envío sin leer tampoco puede leer esta respuesta, y una traza solo tiene el fallo: `keep_unread_answer` en `kmip_options` o en `kmip_call` guarda la respuesta en el error, para `kmip_error_unread_answer_text` ([errores](2)). Puede contener secretos: solo mientras diagnosticas."
 
 #: docs/c/troubleshooting.md
 msgid "An answer that starts like a KMIP message and then is not TTLV that can be read says `the server's answer is not valid TTLV`, and `kmip_error_detail` says at which byte and why; `keep_unread_answer` keeps its bytes, and `kmip_error_unread_answer_text` gives them in hexadecimal."
-msgstr ""
+msgstr "Una respuesta que empieza como un mensaje KMIP y después no es TTLV que se pueda leer dice `the server's answer is not valid TTLV`, y `kmip_error_detail` dice en qué byte y por qué; `keep_unread_answer` guarda sus bytes, y `kmip_error_unread_answer_text` los da en hexadecimal."
 
 #: docs/c/troubleshooting.md
 msgid "An attribute the library cannot read makes the whole response fail by default. `unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` keeps them, as they arrived, in `unread_attributes` of the response ([options](1))."
-msgstr ""
+msgstr "Un atributo que la biblioteca no puede leer hace fallar por defecto la respuesta entera. `unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` los conserva, tal como llegaron, en `unread_attributes` de la respuesta ([opciones](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_send_raw` (and `kmip_async_send_raw` through a pool) gives the payload as the server wrote it, every attribute in it whatever `unreadable_attributes` says, to see what it was ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_send_raw` (y `kmip_async_send_raw` a través de un pool) da el contenido como lo escribió el servidor, con todos los atributos que lleva diga lo que diga `unreadable_attributes`, para ver qué era ([diagnóstico](1))."
 
 #: docs/c/troubleshooting.md
 msgid "A trace shows the whole message."
-msgstr ""
+msgstr "Una traza enseña el mensaje entero."
 
 #: docs/c/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, say so to its vendor; if it is the library that reads it wrong, report it, with the trace."
-msgstr ""
+msgstr "Si es el servidor quien no sigue KMIP, díselo a su fabricante; si es la biblioteca la que lo lee mal, avisa de ello, con la traza."
 
 #: docs/c/troubleshooting.md
 msgid "Every connection of the pool was in use for longer than `pool_wait_ms`:"
-msgstr ""
+msgstr "Todas las conexiones del pool estuvieron en uso durante más tiempo que `pool_wait_ms`:"
 
 #: docs/c/troubleshooting.md
 msgid "`pool_wait_ms` is 0 by default, which waits for as long as it takes. A pool that is always full is too small for the threads that use it, or its clients are held for longer than one unit of work ([pools](1))."
-msgstr ""
+msgstr "`pool_wait_ms` es 0 por defecto, que espera el tiempo que haga falta. Un pool que está siempre lleno es demasiado pequeño para los hilos que lo usan, o sus clientes se retienen durante más de una unidad de trabajo ([pools](1))."
 
 #: docs/c/troubleshooting.md
 msgid "A call takes far longer than `timeout_ms`"
-msgstr ""
+msgstr "Una llamada tarda mucho más que `timeout_ms`"
 
 #: docs/c/troubleshooting.md
 msgid "`timeout_ms` bounds each read and each write, not a whole call; a server that answers a few bytes at a time keeps each within it, and a retry starts the waits again ([blocking and timeouts](1))."
-msgstr ""
+msgstr "`timeout_ms` limita cada lectura y cada escritura, no una llamada entera; un servidor que responde con unos pocos bytes cada vez mantiene cada una dentro de él, y un reintento empieza otra vez las esperas ([bloqueos y tiempos límite](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`exchange_timeout_ms` bounds a whole exchange; a `kmip_retry` of zero attempts."
-msgstr ""
+msgstr "`exchange_timeout_ms` limita un intercambio entero; un `kmip_retry` de cero intentos."
 
 #: docs/c/troubleshooting.md
 msgid "A request cannot be stopped"
-msgstr ""
+msgstr "No se puede detener una petición"
 
 #: docs/c/troubleshooting.md
 msgid "A request of a client, or of a client lent by a `kmip_pool`, cannot be cancelled."
