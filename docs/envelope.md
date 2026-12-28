@@ -278,10 +278,13 @@ and inspects files in the same format:
 ```bash
 kmipkit encrypt q4.pdf --key-id OLD --out q4.pdf.sealed --context q4
 kmipkit inspect q4.pdf.sealed                    # which KMS key, without the KMS
-kmipkit rewrap q4.pdf.sealed --to NEW            # after rotating the KMS key
+kmipkit rewrap q4.pdf.sealed --from OLD --to NEW # after rotating the KMS key
 kmipkit rewrap-all archive/ --from OLD --to NEW
-kmipkit decrypt q4.pdf.sealed --out q4.pdf --context q4
+kmipkit decrypt q4.pdf.sealed --key-id NEW --out q4.pdf --context q4
 ```
+
+From 1.6.0 on, `rewrap` needs `--from` and `decrypt` needs `--key-id`: like an envelope, they take only
+what that key sealed ([below](#which-keys-it-opens-with)).
 
 ## Which keys it opens with
 

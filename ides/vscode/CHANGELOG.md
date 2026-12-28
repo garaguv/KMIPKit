@@ -19,6 +19,11 @@ A change to the extension adds a line under **Unreleased** in the same commit.
   `vendors/<name>/vendor.yaml`: completion of its keys and of the names of KMIP, what each key is, and a mark
   on what is wrong ([the format](../../vendors/README.md)).
 
+### Changed
+
+- *Open a sealed file* asks for the KMS key that sealed it, and opens it only if it was that one. The
+  command line of 1.6.0 needs it.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
