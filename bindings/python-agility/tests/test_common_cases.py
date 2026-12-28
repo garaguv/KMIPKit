@@ -15,7 +15,17 @@ from kmipkit import Client
 from kmipkit.constants import CryptographicAlgorithm
 
 import kmipkit_agility as agility
-from kmipkit_agility import AgilityError, CentralStatus, Guard, Inventory, Mode, Policy
+from kmipkit_agility import (
+    AgilityError,
+    CentralServer,
+    CentralStatus,
+    Guard,
+    Inventory,
+    Mode,
+    Policy,
+    Source,
+    Store,
+)
 
 from .conftest import Server
 from .test_agility import options
@@ -44,6 +54,19 @@ def test_common_agility_status_that_needs_a_person() -> None:
             assert refused.value.status == agility.INVALID_ARGUMENT
         else:
             assert CentralStatus.of(unhex(json).decode()).has_trouble == (said == "true"), json
+
+
+def test_common_agility_empty_list_of_signers(tmp_path: Path) -> None:
+    (tmp_path / "orders.yaml").write_text("format: 1\nname: orders\n")
+    with pytest.raises(ValueError, match="is empty"):
+        Store(Source.folder(tmp_path), signed_by=[])
+    with pytest.raises(ValueError, match="is empty"):
+        CentralServer(tmp_path, "server.pem", "server.key", "ca.pem", signed_by=[])
+    with pytest.raises(ValueError, match="is empty"):
+        agility.validate(tmp_path, keys=[])
+
+    with Store(Source.folder(tmp_path)) as store, store.guard(Mode.ENFORCE) as guard:
+        assert [policy.name for policy in guard.policies()] == ["orders"]
 
 
 def test_common_agility_interval_of_a_recipe() -> None:

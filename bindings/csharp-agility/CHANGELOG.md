@@ -20,6 +20,28 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
   capabilities) `KMIPKIT_AGILITY_LIBRARY` is not read: who started it wrote its environment. It
   uses the library inside the package.
+- Breaking: an empty list of trusted keys is an `ArgumentException` in
+  `StoreOptions.SignedBy`, `CentralOptions.SignedBy` and `Admin.Validate`. To ask for no
+  signature, leave it null, which is the default.
+- Breaking: a central server takes messages of 2 MiB at most, and not of 16, when
+  `CentralOptions.MaxMessageSize` is not given or is 0. Give another size if a program needs it.
+- Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
+  says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
+  refuses it and a migration makes another, since *Re-key* gives the new key what the old one
+  has. A key whose server does not say it is rotated as before.
+- Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
+  for *Random IV* in the parameters.
+- Breaking: a rule on a field of bytes, or on a Big Integer, is applied: its value is compared in
+  hexadecimal, and that of a Big Integer also as a whole number (`deny: 3`, on *Public Exponent*).
+- Breaking: limits on what a program takes from outside. A source of policies gives 1,024 of them
+  at most, of 16 MiB in all, and a server has ten minutes to give them; a policy has at most
+  65,536 recipes times rules, and so do all those in force together; an inventory, or a list of
+  certificates, has 256 MiB of text at most; a certificate with more than 64 names is not
+  renewed.
+- The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
+  a tab or the end of a line, or that begins with a sign in full width.
+- The documentation says that `Identity` and `Why`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
 
 ### Fixed
 
@@ -31,6 +53,25 @@ A change to the package adds a line under **Unreleased** in the same commit.
   characters escaped.
 - The error of an identifier of a kind that a task does not take says the kind, and not the text
   of the identifier.
+- The error of a `rotate_every` too long for a `TimeSpan` writes the name of the recipe with
+  its control characters escaped.
+- A certificate that is renewed for a new public key is compared by the key inside it with that
+  public key, as the server gives it: a link that says so is not enough. If the server does not
+  give the public key, its own *Certificate Link* is.
+- A certificate is not renewed for a key pair whose public or private key is *Compromised* in the
+  server, though the certificate itself is not.
+- The messages about a key, a policy or a certificate (errors, problems, findings, the changes of a
+  store and the lines of the log) are one line each, whatever a server, a policy or a request
+  has in them: what would break the line is written as an escape.
+- Of a version that a server pushes under a name it does not give, nothing is kept if it can never
+  be put in force.
+- With `WhenUnavailable.Refuse`, a version pushed whose serial cannot be written makes the guards refuse, as one
+  that is read does: the policies are unavailable until it can.
+- The processes of one program may keep their serials in the same file: each keeps the
+  higher ones that the others wrote. They take turns with the file `<path>.lock`.
+- A file of a folder of policies that is changed for a pipe while it is read is not waited for.
+- Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
+  what is read: each type of a field is looked for once, and long lists are not compared one by one.
 
 ## [1.5.0] - 2026-12-27
 

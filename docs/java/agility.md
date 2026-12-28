@@ -980,8 +980,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+If it is not called no signature is asked for; an empty list is an
+`IllegalArgumentException`, as in a central server and in `Admin.validate`,
+which takes null for none.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`PolicySignedExample.java`](../../bindings/java-agility/examples/PolicySignedExample.java)):
@@ -1075,7 +1078,7 @@ names (its `line()` is null), or a policy that a program refused (from 1.4.0
 on). A server that was closed still says its `address()` and its `port()`. `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands, and need no server:
 `Admin.validate(folder, clients, keys, state)` gives a line for each mistake
-of the folder, none if it can be published (`clients` and `state` may be
+of the folder, none if it can be published (`clients`, `keys` and `state` may be
 null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the
 file they wrote, signed again with `signing` if the policy is signed (null
 if it is not).
@@ -1086,7 +1089,9 @@ certificate), `address()` (from where it connected), `connected()`, `listening()
 `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A
 `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its
 *Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`.
-From 1.4.0 on.
+From 1.4.0 on. `identity()` and `why()`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 `CentralServer.builder(folder)` is given what the other `builder` takes as files:
 the certificate of the server in one of three ways, and the authorities of the
@@ -1111,7 +1116,7 @@ and numbers above:
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `start()`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `timeout(Duration)` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `acceptTimeout(Duration)` | null: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `maxMessageSize(long)` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `maxMessageSize(long)` | 0: 2 MiB (16 MiB before 1.6.0) | The largest message accepted, in bytes. |
 | `maxDepth(long)` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `messageTimeout(Duration)` | null: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
 

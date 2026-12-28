@@ -1053,8 +1053,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signed_by`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+An empty list asks for no signature, in a store, in a central server and in
+`validate`: a program that reads its keys from somewhere has to look at whether
+it has any.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`policy_signed.cpp`](../../bindings/cpp-agility/examples/policy_signed.cpp)):
@@ -1163,7 +1166,9 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`.
-From 1.4.0 on.
+From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1187,7 +1192,7 @@ and numbers above:
 | `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `max_message_size` | 0: 2 MiB (16 MiB before 1.6.0) | The largest message accepted, in bytes. |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. |
 

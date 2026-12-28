@@ -52,7 +52,8 @@ public record CentralStatus(List<PolicyStatus> policies, List<ClientStatus> clie
      *
      * @param policy the name of the policy
      * @param state where it stands
-     * @param why why, if it is {@link State#REFUSED} or {@link State#KEPT}; otherwise null
+     * @param why why, if it is {@link State#REFUSED} or {@link State#KEPT}; otherwise null. The program may have
+     *     written it: escape its control characters before a terminal or a log sees it
      */
     public record PolicyStanding(String policy, State state, String why) {}
 

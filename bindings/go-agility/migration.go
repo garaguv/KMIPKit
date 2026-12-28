@@ -377,7 +377,7 @@ func (t *cstrings) id(text string, reference bool) C.kmip_id {
 // idOrReference is the same of an ID; one of another kind is refused.
 func (t *cstrings) idOrReference(id kmipkit.ID, what string) C.kmip_id {
 	if id.Kind != kmipkit.IDText && id.Kind != kmipkit.IDReference && t.err == nil {
-		t.err = argument("%s is an identifier or a reference, not %v", what, id)
+		t.err = argument("%s is an identifier or a reference, not %q", what, id.String())
 	}
 	return t.id(id.Text, id.Kind == kmipkit.IDReference)
 }

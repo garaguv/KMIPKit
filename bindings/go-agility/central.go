@@ -32,8 +32,10 @@ type CentralOptions struct {
 	Every time.Duration
 	// PingEvery is how often it asks each client something; 0: every 10 seconds.
 	PingEvery time.Duration
-	// SignedBy are the keys every policy must be signed by; none: no
-	// signature asked for.
+	// SignedBy are the keys every policy must be signed by; nil: no signature
+	// is asked for. An empty list that is not nil is an *Error of
+	// StatusInvalidArgument, but one that nothing was appended to is nil: look
+	// at its length if it is read from somewhere.
 	SignedBy []*TrustedKey
 	// Clients is the assignments; "": clients.yaml in the folder.
 	Clients string
@@ -90,7 +92,8 @@ type CentralOptions struct {
 	// AcceptTimeout is how long each wait for a connection lasts before the
 	// server waits again; 0: 5 minutes. Negative: for as long as it takes.
 	AcceptTimeout time.Duration
-	// MaxMessageSize is the largest message accepted, in bytes; 0: 16 MiB.
+	// MaxMessageSize is the largest message accepted, in bytes; 0: 2 MiB (16 MiB
+	// before 1.6.0).
 	MaxMessageSize int
 	// MaxDepth is the deepest nesting accepted, at most 128; 0: 64.
 	MaxDepth int
@@ -133,7 +136,7 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	if err != nil {
 		return nil, err
 	}
-	keys, release, err := trusted(options.SignedBy)
+	keys, release, err := signers(options.SignedBy, "SignedBy")
 	if err != nil {
 		return nil, err
 	}
@@ -346,7 +349,9 @@ type PolicyStanding struct {
 	// Policy is the name of the policy.
 	Policy string        `json:"policy"`
 	State  StandingState `json:"state"`
-	// Why is why, if it is StandingRefused or StandingKept; "" otherwise.
+	// Why is why, if it is StandingRefused or StandingKept; "" otherwise. The
+	// program may have written it: escape it (%q) before a terminal or a log
+	// sees it.
 	Why string `json:"why"`
 }
 
@@ -424,7 +429,8 @@ type Delivery struct {
 	Object string `json:"object"`
 	// Answer is what the program answered.
 	Answer DeliveryAnswer `json:"answer"`
-	// Why is why; "" if it is DeliveryApplied.
+	// Why is why; "" if it is DeliveryApplied. The program may have written it:
+	// escape it (%q) before a terminal or a log sees it.
 	Why string `json:"why"`
 }
 
@@ -468,13 +474,14 @@ func (s *CentralServer) Close() error {
 }
 
 // Validate checks a folder as a central server would publish it, without
-// starting anything: each file (with keys, its signature), that no two say
+// starting anything: each file (with keys, its signature; an empty list that
+// is not nil is an *Error of StatusInvalidArgument), that no two say
 // the same name, the assignments (clients, or clients.yaml in the folder
 // if ""), and with the server's state folder, that no serial goes down.
 // One line per mistake, as a compiler writes them; none if it can be
 // published.
 func Validate(folder, clients string, keys []*TrustedKey, state string) ([]string, error) {
-	held, release, err := trusted(keys)
+	held, release, err := signers(keys, "keys")
 	if err != nil {
 		return nil, err
 	}

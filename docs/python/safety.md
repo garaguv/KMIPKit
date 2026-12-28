@@ -193,7 +193,6 @@ What is in Python's memory is the program's, and Python cannot erase it:
 | An `Item` (a key in `GetResponse.object`) | Yes: its value lives in the library's memory, erased when the item is collected. Reading it with `get_bytes` or `key_bytes` makes a Python copy. |
 | `raw_ttlv`, `raw_json`, `raw_xml` of a response | No: `bytes`, with everything in the message, key material included. |
 | The request a transport of the program's own is handed (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [own transport](connecting.md#custom-transports)) | No: a `bytes` copied from the library's buffer for the call, with everything in the message, key material included. Neither the package nor the transport can overwrite it; it goes when the collector takes it. What `exchange` returns is the program's too; the package erases only the copy it hands to the library. Java, C# and Go erase their copy of the request when `exchange` returns ([secrets.md](../secrets.md#what-is-not-erased)). |
-| The request the guard of [`kmipkit-agility`](agility.md) judges, or one given to `guard.decide` | No: a `bytes` with everything in the message, key material included, that goes when it is collected. |
 | `KmipError.unread_answer` (`data` and `text`), only with `keep_unread_answer` | No: `bytes` and a `str`, copied from the error of the library, which erases its own copy when it is freed. They can hold anything the answer had, a key or a password included ([diagnosing](diagnostics.md#an-answer-that-cannot-be-read)). |
 
 ### What `repr` shows

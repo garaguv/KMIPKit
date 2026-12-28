@@ -827,6 +827,14 @@ def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:
         Source.folder(str(tmp_path) + "\0/elsewhere")
     with pytest.raises(ValueError, match="zero byte"):
         agility.deprecate(tmp_path, "payments\0-staging")
+    # What is not Unicode: the error of Python carries the whole text, a password too.
+    files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
+    for name in ("key_passphrase", "pkcs12_password"):
+        password: Any = {name: "a password\udcff"}
+        with pytest.raises(ValueError, match=f"^{name}: it is not valid Unicode text$") as raised:
+            CentralServer(tmp_path, *files, **password)
+        assert type(raised.value) is ValueError
+        assert raised.value.__context__ is None
     # Every connection is mutual TLS; a port is a port.
     with pytest.raises(ValueError, match="mutual TLS"):
         Connection("localhost", certificate_file=server.file("client.pem"), key_file=None)  # type: ignore[arg-type]
@@ -1575,7 +1583,7 @@ def test_signed_policies_of_a_central_server(tmp_path: Path, server: Server) -> 
         ) as central:
             assert "unsigned.yaml" in str(agility.CentralStatus.of(central.status()).problems)
             for signed_by, expected, left in (
-                ([], ChangeKind.WITHDRAWN, 1),
+                (None, ChangeKind.WITHDRAWN, 1),
                 ([trusted], ChangeKind.KEPT, 2),
             ):
                 told: queue.Queue[agility.Change] = queue.Queue()

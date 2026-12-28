@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from ctypes import addressof, byref, c_void_p, sizeof, string_at
+from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof, string_at
 from dataclasses import dataclass
 from enum import IntEnum
 from typing import Any
@@ -21,6 +21,7 @@ from ._owned import (
     bare,
     c_bytes,
     c_text,
+    encoded,
     expect,
     flag,
     known,
@@ -259,16 +260,18 @@ class Guard(Owned):
 
     def decide(self, message: Item) -> Verdict:
         """What the policies say of `message`: the request hook's answer."""
-        # shortcut: an immutable copy of the message, which nobody can wipe;
-        # when the core gives an item to C without one, use that.
-        data = message.encode()
+        # It may carry a key, and the credentials of the client.
+        data = encoded(message)
         decision = _ffi.Decision(size=sizeof(_ffi.Decision))
-        with self._use() as handle:
-            check(
-                lambda error: lib().kmip_agility_guard_decide(
-                    handle, data, len(data), byref(decision), error
+        try:
+            with self._use() as handle:
+                check(
+                    lambda error: lib().kmip_agility_guard_decide(
+                        handle, cast(data, c_char_p), len(data), byref(decision), error
+                    )
                 )
-            )
+        finally:
+            wipe(data)
         try:
             return _verdict(
                 decision.verdict,

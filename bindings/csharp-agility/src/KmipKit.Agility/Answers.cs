@@ -251,7 +251,10 @@ public enum DeliveryAnswer
 /// The <i>Unique Identifier</i> of the version sent, the <c>version</c> of that policy in <see cref="CentralServer.Status"/>.
 /// </param>
 /// <param name="Answer">What the program answered.</param>
-/// <param name="Why">Why; null if it is <see cref="DeliveryAnswer.Applied"/>.</param>
+/// <param name="Why">
+/// Why; null if it is <see cref="DeliveryAnswer.Applied"/>. The program may have written it: escape its control characters
+/// before a terminal or a log sees it.
+/// </param>
 public sealed record Delivery(string Policy, string Object, DeliveryAnswer Answer, string? Why)
 {
     internal static Delivery Of(JsonElement json) => new(
@@ -391,7 +394,8 @@ public sealed record ClientStatus(
 /// <param name="Policy">The name of the policy.</param>
 /// <param name="State">Where it stands.</param>
 /// <param name="Why">
-/// Why, if it is <see cref="PolicyStandingState.Refused"/> or <see cref="PolicyStandingState.Kept"/>; otherwise null.
+/// Why, if it is <see cref="PolicyStandingState.Refused"/> or <see cref="PolicyStandingState.Kept"/>; otherwise null. The
+/// program may have written it: escape its control characters before a terminal or a log sees it.
 /// </param>
 public sealed record PolicyStanding(string Policy, PolicyStandingState State, string? Why)
 {

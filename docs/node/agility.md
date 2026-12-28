@@ -881,8 +881,10 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than the
 one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The example
-signs the sample policy, sees a change made without the key refused, a later
+([signed policies](../agility/policy-format.md#signed-policies)).
+If they are not given no signature is asked for; an empty array is a
+`RangeError`, as in a central server and in `validate`.
+The example signs the sample policy, sees a change made without the key refused, a later
 signed version put in force, and the first version, put back with its good
 signature, refused for its serial
 ([`policy-signed.ts`](../../bindings/node-agility/examples/policy-signed.ts)):
@@ -983,12 +985,12 @@ its commands.
 | Its certificate, and the authorities of the programs' certificates | Required | Below |
 | `address` | `0.0.0.0:5696` | Where it listens; port 0 is any free port |
 | `everyMs`, `pingEveryMs` | 1 s, 10 s | How often it reads the folder, and asks each program whether it is there |
-| `signedBy` | None | The keys every policy must be signed by |
+| `signedBy` | None: no signature is asked for | The keys every policy must be signed by |
 | `clients`, `state` | `clients.yaml` and `.state`, in the folder | The assignments; where it keeps the serials it published |
 | `handshakes`, `handshakeTimeoutMs`, `maxConnections` | `[64, 8]`, 5 s, 2048 | TLS handshakes at once in all and from one address, how long one may take, and connections open |
 | `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below |
 | `acceptTimeoutMs` | 5 min | How long each wait for a connection lasts before the server waits again; negative, for as long as it takes |
-| `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
+| `maxMessageSize`, `maxDepth` | 2 MiB (16 MiB before 1.6.0), 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |
@@ -1012,7 +1014,9 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`.
-From 1.4.0 on.
+From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 A central server and a program of the same process that listens to it
 ([`central.ts`](../../bindings/node-agility/examples/central.ts)):

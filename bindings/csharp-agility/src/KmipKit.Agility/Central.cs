@@ -76,7 +76,10 @@ public sealed class CentralOptions(string folder)
     /// <summary>How often it asks each client something; every 10 seconds by default.</summary>
     public TimeSpan? PingEvery { get; init; }
 
-    /// <summary>Publish only policies signed by one of these keys.</summary>
+    /// <summary>
+    /// Publish only policies signed by one of these keys; null, the default, asks for no signature. An empty list is an
+    /// <see cref="ArgumentException"/>.
+    /// </summary>
     public IReadOnlyList<TrustedKey>? SignedBy { get; init; }
 
     /// <summary>The file of the assignments; <c>clients.yaml</c> in the folder by default.</summary>
@@ -113,7 +116,7 @@ public sealed class CentralOptions(string folder)
     /// </summary>
     public TimeSpan? AcceptTimeout { get; init; }
 
-    /// <summary>The largest message accepted, in bytes; 16 MiB by default (or 0).</summary>
+    /// <summary>The largest message accepted, in bytes; 2 MiB by default, or with 0 (16 MiB before 1.6.0).</summary>
     public int MaxMessageSize { get; init; }
 
     /// <summary>The deepest nesting accepted, at most 128; 64 by default (or 0).</summary>
@@ -194,7 +197,7 @@ public sealed unsafe class CentralServer : NativeObject
         made.Address = arena.WriteText(options.Address, nameof(options.Address));
         made.EveryMs = Given.Millis(options.Every);
         made.PingMs = Given.Millis(options.PingEvery);
-        (made.SignedBy, made.SignedByCount) = holds.Pointers(arena, options.SignedBy);
+        (made.SignedBy, made.SignedByCount) = holds.Signers(arena, options.SignedBy, nameof(options.SignedBy));
         made.ClientsFile = arena.WriteText(options.Clients, nameof(options.Clients));
         made.StateFolder = arena.WriteText(options.State, nameof(options.State));
         made.Handshakes = Count(options.Handshakes);
@@ -296,14 +299,15 @@ public static class Admin
     /// </summary>
     /// <param name="folder">The folder.</param>
     /// <param name="clients">The assignments; null for <c>clients.yaml</c> in the folder.</param>
-    /// <param name="keys">The keys policies must be signed by; null or none: no signature asked for.</param>
+    /// <param name="keys">The keys policies must be signed by; null: no signature is asked for.</param>
     /// <param name="state">The server's state folder, or null.</param>
+    /// <exception cref="ArgumentException"><paramref name="keys"/> is an empty list.</exception>
     public static IReadOnlyList<string> Validate(
         string folder, string? clients = null, IReadOnlyList<TrustedKey>? keys = null, string? state = null)
     {
         using var arena = new MarshalArena();
         using var holds = new Holds();
-        (nint signers, nuint count) = holds.Pointers(arena, keys);
+        (nint signers, nuint count) = holds.Signers(arena, keys, nameof(keys));
         AgilityException.Check(
             AgilityNative.kmip_agility_validate(
                 arena.Required(folder),

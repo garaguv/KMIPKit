@@ -10,10 +10,12 @@ import io.github.kmipkit.Id;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The common tests of crypto-agility: one for each case of {@code tests/common/cases.txt}, under the same name in
@@ -59,6 +61,24 @@ class CommonCasesTest {
             } else {
                 assertEquals(row[0], String.valueOf(CentralStatus.of(status).hasTrouble()), status);
             }
+        }
+    }
+
+    @Test
+    void commonAgilityEmptyListOfSigners(@TempDir Path folder) throws IOException {
+        Files.writeString(folder.resolve("orders.yaml"), "format: 1\nname: orders\n");
+        try (Source source = Source.folder(folder)) {
+            Store.Builder store = Store.builder(source);
+            assertThrows(IllegalArgumentException.class, () -> store.signedBy(List.of()));
+        }
+        CentralServer.Builder central = CentralServer.builder(folder, folder, folder, folder);
+        assertThrows(IllegalArgumentException.class, () -> central.signedBy(List.of()));
+        assertThrows(IllegalArgumentException.class, () -> Admin.validate(folder, null, List.of(), null));
+
+        try (Store store = Store.of(Source.folder(folder)); Guard guard = store.guard(Mode.ENFORCE)) {
+            List<Policy> policies = guard.policies();
+            assertEquals(List.of("orders"), policies.stream().map(Policy::name).toList());
+            policies.forEach(Policy::close);
         }
     }
 

@@ -1014,8 +1014,10 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`SignedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+With null, the default, no signature is asked for; an empty list is an
+`ArgumentException`, as in a central server and in `Admin.Validate`.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`PolicySignedExample.cs`](../../bindings/csharp-agility/examples/PolicySignedExample.cs)):
@@ -1122,7 +1124,9 @@ certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
 *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`.
-From 1.4.0 on.
+From 1.4.0 on. `Identity` and `Why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 `new CentralOptions(folder)` is given what the other constructor takes as files:
 the certificate of the server in one of three ways, and the authorities of the
@@ -1147,7 +1151,7 @@ and numbers above:
 | `CipherList`, `CipherSuites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `AgilityStatus.Configuration` from `CentralServer.Start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `Timeout` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `AcceptTimeout` | null: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `MaxMessageSize` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `MaxMessageSize` | 0: 2 MiB (16 MiB before 1.6.0) | The largest message accepted, in bytes. |
 | `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `MessageTimeout` | null: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.4.0 on). From 1.2.0 on. |
 
