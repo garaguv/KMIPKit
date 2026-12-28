@@ -31,10 +31,18 @@ fn everyone(folder: &Path, names: &str) {
 }
 
 fn keys() -> (SigningKey, TrustedKey) {
+    let (signing, trusted, _) = keys_with_pem();
+    (signing, trusted)
+}
+
+/// [`keys`], and the private one as the program reads it.
+fn keys_with_pem() -> (SigningKey, TrustedKey, Vec<u8>) {
     let key = openssl::pkey::PKey::generate_ed25519().unwrap();
+    let pem = key.private_key_to_pem_pkcs8().unwrap();
     (
-        SigningKey::from_pem(&key.private_key_to_pem_pkcs8().unwrap()).unwrap(),
+        SigningKey::from_pem(&pem).unwrap(),
         TrustedKey::from_pem(&key.public_key_to_pem().unwrap()).unwrap(),
+        pem,
     )
 }
 
@@ -303,7 +311,9 @@ fn the_status_says_where_each_program_stands() {
     let written = eventually("status.json", || {
         let text = std::fs::read_to_string(&path).ok()?;
         let read = kmipkit_agility::Status::from_json(&text).unwrap();
-        (read == server.status()).then_some(read)
+        let mut now = server.status();
+        now.written = read.written;
+        (read == now).then_some(read)
     });
     let shown = written.to_string();
     assert!(shown.contains("payments: deprecated"), "{shown}");
@@ -947,6 +957,8 @@ fn the_program_serves_with_each_of_its_options() {
             ])
             .args(["--handshakes", "4", "--handshakes-per-address", "2"])
             .args(["--max-connections", "8", "--message-timeout", "7"])
+            .args(["--max-connections-per-client", "6"])
+            .args(["--max-message-size", "1000000"])
             .args(["--minimum-tls-version", "1.3"])
             .args(["--cipher-list", "ECDHE+AESGCM"])
             .args(["--cipher-suites", "TLS_AES_256_GCM_SHA384"])
@@ -1061,6 +1073,11 @@ fn the_program_says_what_is_wrong_with_its_options() {
         (&["--handshakes", "0"], "not a whole number above 0"),
         (&["--minimum-tls-version", "1.1"], "is not 1.2 or 1.3"),
         (&["--max-connections", "1.5"], "not a whole number above 0"),
+        (
+            &["--max-connections-per-client", "0"],
+            "not a whole number above 0",
+        ),
+        (&["--max-message-size", "2M"], "not a whole number above 0"),
         (&["status"], "--state or --folder is required"),
         (&["validate"], "--folder is required"),
         (
@@ -1092,4 +1109,278 @@ fn the_program_says_what_is_wrong_with_its_options() {
     ]);
     assert_eq!(code, Some(1));
     assert!(error.contains("the server could not start: "), "{error}");
+}
+
+/// Text that would end a line and write another, and clear a terminal.
+const FORGED: &str = "x\nfolder: ok\u{1b}[2J";
+
+/// The names in a folder are of whoever writes in it, signed or not.
+#[test]
+fn a_mistake_is_one_line_whatever_the_names_are() {
+    let folder = folder("forged-mistakes");
+    write(&folder, "pay", &policy("payments", 1, "DES"));
+    let quoted = FORGED.replace('\n', "\\n").replace('\u{1b}', "\\e");
+    everyone(&folder, &format!("payments, \"{quoted}\""));
+    if cfg!(unix) {
+        std::fs::write(folder.join(format!("{FORGED}.yaml")), "- a\n").unwrap();
+    }
+    let mistakes = validate(&folder, None, &[], None);
+    assert_eq!(mistakes.len(), 1 + usize::from(cfg!(unix)), "{mistakes:?}");
+    for mistake in &mistakes {
+        assert!(!mistake.contains(['\n', '\u{1b}']), "{mistake:?}");
+        assert!(mistake.contains("x\\nfolder: ok\\u{1b}[2J"), "{mistake}");
+    }
+    let mut run = program();
+    run.args(["validate", "--folder"]).arg(&folder);
+    let output = String::from_utf8(run.output().unwrap().stdout).unwrap();
+    assert_eq!(output.lines().count(), mistakes.len(), "{output}");
+    // Nor what `deprecate` says of a file.
+    write(&folder, "other", &format!("name: \"{quoted}\"\n"));
+    let why = deprecate(&folder, FORGED, None).unwrap_err();
+    assert!(!why.contains(['\n', '\u{1b}']), "{why:?}");
+}
+
+#[test]
+fn a_name_in_the_folder_is_one_line_of_the_log() {
+    keep_logs();
+    let certificates = Certificates::new();
+    let folder = folder("forged-names");
+    write(&folder, "pay", &policy("payments", 1, "DES"));
+    everyone(&folder, "payments");
+    let server = server(&certificates, &folder).start().unwrap();
+    // Two files of one name, which is read before any signature.
+    let quoted = "eve-name\\nINFO policy \\\"payments\\\": published\\e[2J";
+    for file in ["one", "two"] {
+        write(&folder, file, &format!("name: \"{quoted}\"\n"));
+    }
+    std::fs::write(
+        folder.join(".state/checks/a\nforged-question.question.json"),
+        "{",
+    )
+    .unwrap();
+    server.refresh();
+    let logged = |what: &str| -> Vec<String> {
+        let logged = LOGGED.lock().unwrap();
+        let lines = logged.iter().filter(|line| line.contains(what));
+        lines.cloned().collect()
+    };
+    let mut lines = logged("eve-name");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    lines.extend(eventually("the question is left out", || {
+        let lines = logged("forged-question");
+        (!lines.is_empty()).then_some(lines)
+    }));
+    for line in lines {
+        assert!(!line.contains(['\n', '\u{1b}']), "{line:?}");
+    }
+}
+
+/// A name that no file says any more is nobody's problem, and there may be as
+/// many of them as reads of the folder.
+#[test]
+fn a_file_that_is_gone_or_says_another_name_is_no_problem() {
+    let certificates = Certificates::new();
+    let folder = folder("many-names");
+    write(&folder, "pay", &policy("payments", 1, "DES"));
+    everyone(&folder, "payments");
+    let server = server(&certificates, &folder).start().unwrap();
+    for number in 0..5 {
+        let name = format!("wrong-{number}");
+        write(&folder, "wrong", &policy(&name, 1, "ECD"));
+        // Its own name, and a long one: the line is cut.
+        let long = format!("name: \"{}\"\n", "n".repeat(100_000 + number));
+        write(&folder, "long", &long);
+        server.refresh();
+        let problems = server.status().problems;
+        assert_eq!(problems.len(), 2, "{number}");
+        assert!(problems.iter().any(|problem| problem.contains(&name)));
+        assert!(problems.iter().all(|problem| problem.len() <= 4096));
+    }
+    std::fs::remove_file(folder.join("wrong.yaml")).unwrap();
+    std::fs::remove_file(folder.join("long.yaml")).unwrap();
+    server.refresh();
+    assert_eq!(server.status().problems, Vec::<String>::new());
+}
+
+/// An older version put back in the folder is not signed again, with a serial
+/// above that of the one published last.
+#[test]
+fn an_older_version_is_neither_deprecated_nor_restored() {
+    let certificates = Certificates::new();
+    let (signing, trusted, pem) = keys_with_pem();
+    for own in [false, true] {
+        let folder = folder(if own { "older-own" } else { "older" });
+        let state = common::folder("older-state");
+        let state = if own { state } else { folder.join(".state") };
+        let first = signing.sign(&policy("payments", 1, "DES")).unwrap();
+        let second = signing.sign(&policy("payments", 2, "DES, RC4")).unwrap();
+        everyone(&folder, "payments");
+        write(&folder, "pay", &first);
+        let server = server(&certificates, &folder)
+            .state(&state)
+            .signed_by(trusted.clone())
+            .start()
+            .unwrap();
+        write(&folder, "pay", &second);
+        assert_eq!(server.refresh(), ["payments"]);
+        drop(server);
+
+        let key = folder.join("signing.pem");
+        std::fs::write(&key, &pem).unwrap();
+        let run = |command: &str| {
+            let mut run = program();
+            run.args([command, "payments", "--folder"]).arg(&folder);
+            run.arg("--sign-with").arg(&key);
+            if own {
+                run.arg("--state").arg(&state);
+            }
+            let output = run.output().unwrap();
+            let said = [output.stdout, output.stderr].concat();
+            (output.status.success(), String::from_utf8(said).unwrap())
+        };
+        write(&folder, "pay", &first);
+        for command in ["deprecate", "restore"] {
+            let (done, said) = run(command);
+            assert!(!done, "{said}");
+            assert!(
+                command == "restore" || said.contains("an older version"),
+                "{said}"
+            );
+        }
+        let left = std::fs::read_to_string(folder.join("pay.yaml")).unwrap();
+        assert_eq!(left, first);
+        // The last one is, and says what serial it has now.
+        write(&folder, "pay", &second);
+        let (done, said) = run("deprecate");
+        assert!(done && said.contains("serial 3"), "{said}");
+        let (done, said) = run("restore");
+        assert!(done && said.contains("serial 4"), "{said}");
+    }
+}
+
+/// `status` is an alarm: a server that is gone does not leave it at rest.
+#[test]
+fn a_status_that_is_not_written_any_more_is_trouble() {
+    let certificates = Certificates::new();
+    let folder = folder("old-status");
+    write(&folder, "pay", &policy("payments", 1, "DES"));
+    everyone(&folder, "payments");
+    let server = server(&certificates, &folder).start().unwrap();
+    let path = folder.join(".state").join("status.json");
+    let read = || {
+        let text = std::fs::read_to_string(&path).ok()?;
+        kmipkit_agility::Status::from_json(&text).ok()
+    };
+    let first = eventually("status.json", read);
+    assert!(!first.has_trouble());
+    // With nothing new to say, it is written again.
+    let second = eventually("it is written again", || {
+        read().filter(|status| status.written > first.written)
+    });
+    assert_eq!(second.policies, first.policies);
+    drop(server);
+
+    let command = |file: &Path| {
+        let output = program()
+            .args(["status", "--state"])
+            .arg(file.parent().unwrap())
+            .output()
+            .unwrap();
+        let shown = String::from_utf8(output.stdout).unwrap();
+        (output.status.code(), shown)
+    };
+    assert_eq!(command(&path).0, Some(0), "stopped a moment ago");
+    let mut old = second;
+    old.written = old.written.map(|written| written - 600);
+    assert!(old.has_trouble());
+    std::fs::write(&path, old.to_json()).unwrap();
+    let (code, shown) = command(&path);
+    assert_eq!(code, Some(1), "{shown}");
+    assert!(
+        shown.contains("PROBLEMS\n  the server wrote this 10 min ago"),
+        "{shown}"
+    );
+    // Of a server that did not say when.
+    old.written = None;
+    assert!(!old.has_trouble());
+}
+
+/// The journal is what an older signed version is told by.
+#[test]
+fn a_server_of_signed_policies_says_that_its_journal_is_not_safe() {
+    keep_logs();
+    let certificates = Certificates::new();
+    let (signing, trusted) = keys();
+    let folder = folder("journal-inside");
+    let own = common::folder("journal-elsewhere");
+    let text = signing.sign(&policy("payments", 1, "DES")).unwrap();
+    write(&folder, "payments", &text);
+    everyone(&folder, "payments");
+    let this = format!("{:?} ", std::thread::current().id());
+    let warned = |state: &Path| -> [bool; 2] {
+        let before = LOGGED.lock().unwrap().len();
+        let server = server(&certificates, &folder)
+            .state(state)
+            .signed_by(trusted.clone())
+            .start();
+        drop(server.unwrap());
+        let logged = LOGGED.lock().unwrap();
+        let logged = logged[before..]
+            .iter()
+            .filter(|line| line.starts_with(&this));
+        let lines: Vec<&String> = logged.collect();
+        [
+            "is in the folder of the policies",
+            "no version published is remembered",
+        ]
+        .map(|what| lines.iter().any(|line| line.contains(what)))
+    };
+    assert_eq!(warned(&folder.join(".state")), [true, true]);
+    assert_eq!(warned(&folder.join(".state")), [true, false]);
+    assert_eq!(warned(&own), [false, true]);
+    assert_eq!(warned(&own), [false, false]);
+}
+
+/// What a client answers when it is asked whether it is there goes to the log,
+/// cut.
+#[test]
+fn why_a_client_is_gone_is_cut_in_the_log() {
+    use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
+    use kmipkit::s2c::{Handler, Refusal};
+    struct Gone;
+    impl Handler for Gone {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_query(
+            &mut self,
+            _: QueryRequest,
+            _: kmipkit::Version,
+        ) -> Result<QueryResponse, Refusal> {
+            let why = "gone-".repeat(2000);
+            let reason = kmipkit::spec::ResultReason::PermissionDenied;
+            Err(Refusal::new(reason, why))
+        }
+    }
+    keep_logs();
+    let certificates = Certificates::new();
+    let folder = folder("gone-client");
+    write(&folder, "pay", &policy("payments", 1, "DES"));
+    everyone(&folder, "payments");
+    let server = server(&certificates, &folder).start().unwrap();
+    let mut client = kmipkit::Client::builder("localhost")
+        .port(server.local_addr().port())
+        .tls(certificates.config())
+        .connect()
+        .unwrap();
+    std::thread::spawn(move || client.serve(&mut Gone));
+    let line = eventually("it is closed", || {
+        let logged = LOGGED.lock().unwrap();
+        let of_it = |line: &&String| line.contains("did not answer") && line.contains("gone-gone");
+        logged.iter().find(of_it).cloned()
+    });
+    assert!(line.len() < 700, "{} characters", line.len());
 }

@@ -10,6 +10,63 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `CentralBuilder::max_connections_per_client`, and `--max-connections-per-client` in
+  `kmipkit-agility-server`: how many connections of a central server may be open at once with
+  one Common Name, 256 by default.
+- `--max-message-size` in `kmipkit-agility-server`: the largest message it takes.
+- `Status::written`, and `written` in `status.json`: when the server wrote it. It writes it every 10
+  seconds, also with nothing new to say.
+- `--state` in the commands `deprecate` and `restore`: where the journal of the server is, if it is
+  not in its default place.
+
+### Changed
+
+- Breaking: a central server closes a new connection of a client that has 256 open. The copies of a
+  program that share a certificate are one client: with more than some 200, give a larger
+  `max_connections_per_client`.
+- Breaking: `kmipkit-agility-server` takes messages of 2 MiB at most, not of 16. The largest that
+  the library sends it has 1 MiB.
+- Breaking: `Status::has_trouble`, and the command `status`, say that there is trouble if the server
+  has not written the status for 60 seconds: it does not run, or cannot write its state folder.
+- Breaking: `deprecate` and `restore` refuse a file older than the version published last, as the
+  journal of the server says.
+- A central server closes a connection when the certificate of its client ends, as it refuses a new
+  one.
+- A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
+  keeps 32 connections of them open, all together. The answer of a client to a policy is read up to
+  64 KiB, and a few large messages at a time are decoded, over all the connections.
+- With `signed_by`, a central server warns if its state folder is in the folder of the policies, or
+  if its journal has nothing in it.
+- `kmipkit-agility-server` writes each line of its log on one line, with its control characters
+  escaped, and cuts it at 8192 characters.
+
+### Fixed
+
+- The answers to a batch are counted as they are made: a batch whose answers do not fit in the
+  response stops there.
+- The answer of a program to a check has at most 1024 connections and 1024 recipes in each, the
+  answers of all of them have 16 MiB at most, and why a program refuses the question is cut at 500
+  characters.
+- At most eight checks left in the state folder are asked at once: the others wait.
+- A central server removes from `checks/` only its own questions and answers, and nothing if `checks`
+  is a link.
+- The journal, the history, and the questions and answers of a check are read only if they are
+  files, and up to a size. What is not a file is an error at once.
+- What a central server logs and `validate` says of a file or of a policy is one line, with the
+  control characters of its name escaped.
+- A policy file that is gone, or that says another name now, is no longer among the problems of a
+  central server.
+- A version whose serial is below that of the version published last is never published, whatever its
+  identifier is.
+- Of the reports of connections that ended, those of connections that never listened go first, and
+  the last one of each program goes the last.
+- A store told to refuse without its policies does so too when its connection to the central server
+  opens and is lost before the server says anything.
+- A file written whole (the serials a store remembers, a policy, the status) is there after a power
+  cut: its folder is written to the disk too.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

@@ -132,6 +132,15 @@ pub fn ended(name: &str, issuer: &Identity) -> Identity {
     lasting(key, name, Some(issuer), None, false, [ago(2), ago(1)])
 }
 
+/// A certificate of a client that ends in so many `seconds`.
+pub fn ending_in(name: &str, issuer: &Identity, seconds: i64) -> Identity {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    let at = |seconds: i64| Asn1Time::from_unix(now.as_secs() as i64 + seconds).unwrap();
+    let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+    let key = PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap();
+    lasting(key, name, Some(issuer), None, false, [at(-60), at(seconds)])
+}
+
 /// [`certified`], from one moment to another.
 fn lasting(
     key: PKey<Private>,
