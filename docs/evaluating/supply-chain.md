@@ -403,7 +403,7 @@ and that build backend the same way, as wheels only: from
 `requirements-dev.txt`, `verifications/python/requirements.txt` and
 `requirements-build.txt`
 ([Python CI](../python/install.md#where-it-is-tested)). The packages of
-Node.js are built with TypeScript, by the version and the SHA-512 of their
+Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their
 `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm
 is in them.
 
@@ -468,10 +468,10 @@ provider is in no package.
 [Dependabot](../../.github/dependabot.yml) proposes the updates, one pull
 request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo),
 the actions of the workflows, Maven (the Java packages, the example of the
-Spring Boot starter and the battery), NuGet (the tests of `KmipKit` and of
-`KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and
-`pyproject.toml`, and its battery's), the Go module, the Terraform provider's
-modules, npm (the two packages of Node.js and their battery, and the extension
+Spring Boot starter and the battery), NuGet (the tests of `KmipKit`, of
+`KmipKit.Agility` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and
+`pyproject.toml`, and its battery's), the Go module, that of
+OpenTelemetry and the example of tokens, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension
 for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it
 is proposed. Each pull request runs every check of a change, and nothing
 merges it automatically. Dependabot's alerts and security updates, which
