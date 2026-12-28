@@ -13,9 +13,8 @@
 //! table, row and name, and the same requests (what the report says it sent). One
 //! that was made stricter since is another check.
 //!
-//! What is not public already is not kept: only the servers of [`PUBLISHED`], whose
-//! pages in `docs/interop` have every check, and of them nothing of the suites of
-//! [`NOT_KEPT`]. What a check that is not green says of a product is for its maker.
+//! Only the servers of [`PUBLISHED`] are kept, whose pages in `docs/interop` have
+//! every check, and of them nothing of the suites of [`NOT_KEPT`].
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -39,7 +38,7 @@ const ENDING: &str = "-results.md";
 /// The servers whose results may be here, whatever their version: every check of
 /// them is published in their pages. The servers of this repository are not of
 /// them: they say nothing of a KMS.
-const PUBLISHED: [&str; 2] = ["cosmian-kms-", "pqctoday-kmip-"];
+const PUBLISHED: [&str; 3] = ["cosmian-kms-", "pqctoday-kmip-", "utimaco-eskm-"];
 
 /// The suites whose results are not kept: what `security` finds is for the maker
 /// of the server, and the pages have only how many cases of `oasis` pass.
@@ -173,9 +172,8 @@ fn is_published(server: &str) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "the results of `{server}` are not kept here: only those of a server whose checks are \
-         published already, as `cosmian-kms-5.31.0` (PUBLISHED, in crates/xtask/src/verification_table.rs). \
-         What a product does not do is for its maker"
+        "the results of `{server}` are not kept here: only those of a server that has its page in \
+         docs/interop, as `cosmian-kms-5.31.0` (PUBLISHED, in crates/xtask/src/verification_table.rs)"
     ))
 }
 
