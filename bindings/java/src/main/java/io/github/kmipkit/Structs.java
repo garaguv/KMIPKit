@@ -506,7 +506,8 @@ final class Structs {
         ADDRESS.withName("on_notify"),
         ADDRESS.withName("on_query"),
         ADDRESS.withName("on_message"),
-        ADDRESS.withName("on_message_extensions"));
+        ADDRESS.withName("on_message_extensions"),
+        JAVA_BOOLEAN.withName("confirms"));
 
     /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.
@@ -538,7 +539,12 @@ final class Structs {
         JAVA_INT.withName("minimum_tls_version"),
         JAVA_LONG.withName("message_timeout_ms"),
         Structs.KMIP_TEXT_LIST.withName("ca_files"),
-        JAVA_BOOLEAN.withName("hand_over_unreadable"));
+        JAVA_BOOLEAN.withName("hand_over_unreadable"),
+        Structs.KMIP_TEXT_LIST.withName("server_names"),
+        ADDRESS.withName("crl_file"),
+        Structs.KMIP_BYTES.withName("crl_pem"),
+        JAVA_LONG.withName("max_handshakes"),
+        JAVA_LONG.withName("max_handshakes_per_address"));
 
     /**
      * What sealed data says of itself, read without the KMS

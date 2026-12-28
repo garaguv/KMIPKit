@@ -334,6 +334,11 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
         c.naming = naming(*opts.naming);
     }
     c.hand_over_unreadable = opts.hand_over_unreadable;
+    c.server_names = texts(opts.server_names);
+    c.crl_file = optional_text(opts.crl_file);
+    c.crl_pem = optional_bytes(opts.crl_pem);
+    c.max_handshakes = opts.max_handshakes;
+    c.max_handshakes_per_address = opts.max_handshakes_per_address;
     return c;
 }
 

@@ -4,7 +4,10 @@
 #include <atomic>
 #include <cctype>
 #include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <future>
+#include <iterator>
 #include <mutex>
 #include <array>
 #include <span>
@@ -60,6 +63,29 @@ ListenerOptions listening(const TestServer& server) {
     opts.ca_file = (server.dir / "ca.pem").string();
     opts.accept_timeout = std::chrono::seconds(30);
     return opts;
+}
+
+const std::string POSTED = "posts 200:application/octet-stream";
+
+/// What a client that posts to `listener` is answered; the failure of accepting it goes in
+/// `refused`.
+std::string posted(TestServer& server, const Listener& listener, const std::string& what,
+                   std::string* refused = nullptr) {
+    auto posting = std::async(std::launch::async, [&] {
+        return server.ask_server("posts " + std::to_string(listener.port()) + " " + what);
+    });
+    try {
+        auto connection = listener.accept();
+        KMIP_CHECK(connection.serve(Handler{}) == ServeEnd::Closed);
+    } catch (const TlsError& error) {
+        if (refused != nullptr) *refused = error.what();
+    }
+    return posting.get();
+}
+
+std::vector<std::uint8_t> file_bytes(const std::filesystem::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
 } // namespace
@@ -550,6 +576,95 @@ int main() {
                 KMIP_CHECK_EQ(coming.get(), "posts 200:application/octet-stream "
                                             "200:application/octet-stream");
             }
+        }},
+        // The client of the tests has the Common Name `client`, and no host name.
+        {"common_listener_that_knows_its_servers", [&] {
+            using Names = std::vector<std::string>;
+            for (const auto& names : {Names{"client"}, Names{"kms.example.com", "client"}}) {
+                auto options = listening(server);
+                options.https = true;
+                options.server_names = names;
+                const auto listener = Listener::bind(options);
+                KMIP_CHECK_EQ(posted(server, listener, "once"), POSTED);
+            }
+            auto options = listening(server);
+            options.https = true;
+            options.server_names = {"kms.example.com"};
+            const auto listener = Listener::bind(options);
+            std::string refused;
+            KMIP_CHECK_EQ(posted(server, listener, "once", &refused), "posts closed");
+            std::ranges::transform(refused, refused.begin(), [](unsigned char letter) {
+                return static_cast<char>(std::tolower(letter));
+            });
+            KMIP_CHECK(refused.find("hostname mismatch") != std::string::npos);
+        }},
+        // The file of the lists is read again for each connection.
+        {"common_listener_that_looks_for_what_was_revoked", [&] {
+            const auto none = file_bytes(server.dir / "ca.crl");
+            const auto revoked = file_bytes(server.dir / "revoked.crl");
+            const auto lists = server.dir / "listener.crl";
+            const auto write = [&](const std::vector<std::uint8_t>& bytes) {
+                std::ofstream file(lists, std::ios::binary | std::ios::trunc);
+                file.write(reinterpret_cast<const char*>(bytes.data()),
+                           static_cast<std::streamsize>(bytes.size()));
+            };
+            write(none);
+            auto options = listening(server);
+            options.https = true;
+            options.crl_file = lists.string();
+            {
+                const auto listener = Listener::bind(options);
+                KMIP_CHECK_EQ(posted(server, listener, "once"), POSTED);
+                write(revoked);
+                std::string refused;
+                KMIP_CHECK_EQ(posted(server, listener, "once", &refused), "posts closed");
+                KMIP_CHECK(refused.find("certificate revoked") != std::string::npos);
+                write(none);
+                KMIP_CHECK_EQ(posted(server, listener, "once"), POSTED);
+            }
+            options.crl_file.reset();
+            options.crl_pem = none;
+            KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), POSTED);
+            options.crl_pem = revoked;
+            KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), "posts closed");
+            auto both = file_bytes(server.dir / "ca.pem");
+            both.insert(both.end(), none.begin(), none.end());
+            auto wrong = listening(server);
+            wrong.ca_file.reset();
+            wrong.ca_pem = both;
+            std::string setting;
+            try {
+                (void)Listener::bind(wrong);
+            } catch (const ConfigurationError& error) {
+                setting = error.values()->setting;
+            }
+            KMIP_CHECK_EQ(setting, "ca_pem");
+        }},
+        // A connection that says nothing, and one that posts beside it.
+        {"common_listener_that_nobody_holds", [&] {
+            auto options = listening(server);
+            options.https = true;
+            KMIP_CHECK_EQ(posted(server, Listener::bind(options), "silent"), POSTED);
+            options.max_handshakes = 1;
+            options.max_handshakes_per_address = 1;
+            options.accept_timeout = std::chrono::milliseconds(300);
+            const auto listener = Listener::bind(options);
+            auto posting = std::async(std::launch::async, [&] {
+                return server.ask_server("posts " + std::to_string(listener.port()) + " silent");
+            });
+            while (posting.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+                // Its time ends, although a handshake is under way.
+                bool ended = false;
+                try {
+                    (void)listener.accept();
+                } catch (const TimeoutError&) {
+                    ended = true;
+                } catch (const TlsError&) {
+                    ended = true;
+                }
+                KMIP_CHECK(ended);
+            }
+            KMIP_CHECK_EQ(posting.get(), "posts closed");
         }},
         // What a listener over HTTPS answers to requests that cannot be read, and what the program
         // is told.

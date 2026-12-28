@@ -4412,6 +4412,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_REFUSAL_ACCEPT =
+        Library.function("kmip_refusal_accept", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Says that the request is accepted: what a 0 needs beside it when the
+     * {@code confirms} of the handler is set. Nothing without it. Null is accepted. From
+     * 1.6.0 on.
+     */
+    static void kmip_refusal_accept(MemorySegment refusal) {
+        try {
+            KMIP_REFUSAL_ACCEPT.invokeExact(refusal);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_REFUSAL_SET_MESSAGE =
         Library.function("kmip_refusal_set_message", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS));
 
@@ -4566,7 +4582,7 @@ final class Native {
      * before the TLS handshake: {@code incoming} receives it. A program that serves
      * many can look at who connected ({@code kmip_incoming_peer}) and make the
      * handshake ({@code kmip_incoming_handshake}) in a thread of the connection's
-     * own, so that a slow one holds no other.
+     * own.
      */
     static int kmip_listener_incoming(MemorySegment listenerPointer, MemorySegment incoming, MemorySegment error) {
         try {
@@ -4657,6 +4673,14 @@ final class Native {
      * Waits for a server to connect and does the TLS handshake with it.
      * {@code connection} receives it, to free with {@code kmip_connection_free}.
      *
+     * A server that is not accepted, or whose handshake does not end in time
+     * ({@code handshake_timeout_ms} of the options), is {@code KMIP_STATUS_TLS}: anybody who
+     * reaches the port can cause it, and THE LISTENER IS STILL USABLE: a loop that
+     * serves servers calls this again. The handshakes of several servers go on
+     * beside each other, and the first that ends is the one given: a server that
+     * connects and says nothing holds no other (from 1.6.0 on). Those that did not
+     * end wait for the next call.
+     *
      * It waits for as long as {@code accept_timeout_ms} of the options says (5
      * minutes unless told otherwise), and then returns {@code KMIP_STATUS_TIMEOUT}
      * (no other failure of this function has that status). That is not a
@@ -4664,9 +4688,8 @@ final class Native {
      * calls this again. Once the listener is closed ({@code kmip_listener_close},
      * or {@code kmip_listener_free} from another thread), a call that waits returns
      * {@code KMIP_STATUS_LISTENER_CLOSED} within a few milliseconds, and so does
-     * every call after it: the end of accepting. A handshake already under
-     * way is finished first (it has the {@code handshake_timeout_ms} of the options,
-     * which is their {@code timeout_ms} unless set).
+     * every call after it: the end of accepting. The servers whose handshake was
+     * under way are closed.
      */
     static int kmip_listener_accept(MemorySegment listenerPointer, MemorySegment connection, MemorySegment error) {
         try {
@@ -7275,6 +7298,7 @@ final class Native {
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
+        "kmip_refusal_accept",
         "kmip_refusal_set_message",
         "kmip_client_serve",
         "kmip_respond",

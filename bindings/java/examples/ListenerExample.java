@@ -34,6 +34,8 @@ import java.util.Arrays;
  * KMIP_CA                PEM file with the authority that      required
  *                        signed the certificates of the
  *                        servers to accept.
+ * KMIP_SERVER_NAME       The name their certificate must be    any of that
+ *                        for.                                  authority
  * </pre>
  *
  * <p>It runs until it is stopped. It uses nothing of the other examples.
@@ -83,12 +85,17 @@ public final class ListenerExample {
         String address = System.getenv().getOrDefault("KMIP_LISTEN", "127.0.0.1:5696");
 
         // Like any TLS server, the listener presents a certificate. It accepts
-        // only servers whose own certificate is signed by the authority given:
-        // what arrives here is key material to trust.
+        // only servers whose own certificate is signed by the authority given
+        // and, if that authority signs others too, is for the name of the
+        // server: what arrives here is key material to trust.
         ListenerOptions options = new ListenerOptions(address)
             .certificateFile(required("KMIP_CERT"))
             .keyFile(required("KMIP_KEY"))
             .caFile(required("KMIP_CA"));
+        String serverName = System.getenv("KMIP_SERVER_NAME");
+        if (serverName != null) {
+            options.serverNames(serverName);
+        }
         Handler handler = new Handler()
             .onPut(ListenerExample::onPut)
             .onNotify(ListenerExample::onNotify);

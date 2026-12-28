@@ -64,7 +64,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 | `ConfigurationError` | `CONFIGURATION` | A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone | No |
 | `ConnectionFailure` | `CONNECTION` | The server cannot be reached, or the connection broke | `nothingWasSent` says |
 | `TimeoutFailure` | `TIMEOUT` | The server did not answer in time. From `listener.accept()`: no server connected in time; accept again. | Maybe: `nothingWasSent` says |
-| `TlsError` | `TLS` | The TLS handshake failed: the server's certificate is not trusted, or is for another name | No |
+| `TlsError` | `TLS` | The TLS handshake failed: the server's certificate is not trusted, or is for another name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again. | No |
 | `InvalidRequest` | `INVALID_REQUEST` | The request is not valid KMIP in the version in use (`isNotInVersion`), or uses what the declared product does not have | No |
 | `InvalidResponse` | `INVALID_RESPONSE` | The answer is not a KMIP response that the library can read, or is about [another object](settings.md#a-response-about-another-object) | Yes: it may have done it |
 | `ServerError` | `SERVER` | The server refused or failed: `resultReason` says why | Yes |

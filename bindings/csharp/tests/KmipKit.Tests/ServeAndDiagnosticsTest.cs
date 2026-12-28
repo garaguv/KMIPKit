@@ -358,6 +358,110 @@ public sealed class ServeAndDiagnosticsTest
             await coming.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
+    private const string Posted = "posts 200:application/octet-stream";
+
+    /// <summary>What a client that posts to the listener is answered, and the failure of accepting it.</summary>
+    private static async Task<(string Answer, string? Refused)> Post(TestServer server, Listener listener, string what)
+    {
+        string command = $"posts {listener.Port} {what}";
+        var posting = Task.Run(() => server.Ask(command));
+        string? refused = null;
+        try
+        {
+            using var connection = listener.Accept();
+            Assert.Equal(ServeEnd.Closed, connection.Serve(new Handler()));
+        }
+        catch (KmipException e) when (e.Kind == ErrorKind.Tls)
+        {
+            refused = e.Message;
+        }
+        return (await posting.WaitAsync(TimeSpan.FromSeconds(30)), refused);
+    }
+
+    /// <summary>The client of the tests has the Common Name `client`, and no host name.</summary>
+    [Fact]
+    public async Task CommonListenerThatKnowsItsServers()
+    {
+        var server = TestServer.Get();
+        foreach (string[] names in new string[][] { ["client"], ["kms.example.com", "client"] })
+        {
+            using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithServerNames(names));
+            Assert.Equal((Posted, null), await Post(server, listener, "once"));
+        }
+        ListenerOptions other = Listening(server, 10, 10).WithHttps().WithServerNames("kms.example.com");
+        Assert.Contains("kms.example.com", other.ToString());
+        using var refusing = Listener.Bind(other);
+        var (answer, refused) = await Post(server, refusing, "once");
+        Assert.Equal("posts closed", answer);
+        Assert.Contains("hostname mismatch", refused, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The file of the lists is read again for each connection.</summary>
+    [Fact]
+    public async Task CommonListenerThatLooksForWhatWasRevoked()
+    {
+        var server = TestServer.Get();
+        byte[] none = File.ReadAllBytes(server.FilePath("ca.crl"));
+        byte[] revoked = File.ReadAllBytes(server.FilePath("revoked.crl"));
+        string lists = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllBytes(lists, none);
+            using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithCrlFile(lists));
+            Assert.Equal((Posted, null), await Post(server, listener, "once"));
+            File.WriteAllBytes(lists, revoked);
+            var (answer, refused) = await Post(server, listener, "once");
+            Assert.Equal("posts closed", answer);
+            Assert.Contains("certificate revoked", refused);
+            File.WriteAllBytes(lists, none);
+            Assert.Equal((Posted, null), await Post(server, listener, "once"));
+        }
+        finally
+        {
+            File.Delete(lists);
+        }
+        using (var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithCrlPem(none)))
+        {
+            Assert.Equal((Posted, null), await Post(server, listener, "once"));
+        }
+        using (var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithCrlPem(revoked)))
+        {
+            Assert.Equal("posts closed", (await Post(server, listener, "once")).Answer);
+        }
+        byte[] both = [.. File.ReadAllBytes(server.FilePath("ca.pem")), .. none];
+        var wrong = Assert.ThrowsAny<KmipException>(
+            () => Listener.Bind(Listening(server, 10, 10).WithCaFile(null).WithCaPem(both)));
+        Assert.Equal("ca_pem", wrong.Values!.Setting);
+    }
+
+    /// <summary>A connection that says nothing, and one that posts beside it.</summary>
+    [Fact]
+    public async Task CommonListenerThatNobodyHolds()
+    {
+        var server = TestServer.Get();
+        using (var listener = Listener.Bind(Listening(server, 10, 10).WithHttps()))
+        {
+            Assert.Equal((Posted, null), await Post(server, listener, "silent"));
+        }
+        ListenerOptions one = Listening(server, 10, 10).WithHttps()
+            .WithMaxHandshakes(1).WithMaxHandshakesPerAddress(1)
+            .WithAcceptTimeout(TimeSpan.FromMilliseconds(300));
+        Assert.Contains("MaxHandshakesPerAddress", one.ToString());
+        using var limited = Listener.Bind(one);
+        string command = $"posts {limited.Port} silent";
+        var posting = Task.Run(() => server.Ask(command));
+        while (!posting.IsCompleted)
+        {
+            // Its time ends, although a handshake is under way.
+            var ended = Assert.ThrowsAny<KmipException>(limited.Accept);
+            Assert.True(ended.Kind is ErrorKind.Timeout or ErrorKind.Tls, ended.ToString());
+        }
+        Assert.Equal("posts closed", await posting);
+        string shown = new ListenerOptions("127.0.0.1:0").WithHttps("/kmip?token=hunter2").ToString();
+        Assert.Contains("/kmip", shown);
+        Assert.DoesNotContain("hunter2", shown);
+    }
+
     /// <summary>A handler's function closes the connection it is called for: Serve ends when it returns.</summary>
     [Fact]
     public async Task AHandlerClosesItsConnection()

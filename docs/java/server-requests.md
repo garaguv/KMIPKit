@@ -105,7 +105,8 @@ static void listen(Handler handler) {
     ListenerOptions options = new ListenerOptions("0.0.0.0:5696")
         .certificateFile(Path.of("client.pem"))      // the certificate this end presents
         .keyFile(Path.of("client.key"))
-        .caFile(Path.of("kms-ca.pem"));              // who signed the servers to accept
+        .caFile(Path.of("kms-ca.pem"))               // who signed the servers to accept
+        .serverNames("kms.example.com");             // and which of its certificates they have
     try (Listener listener = Listener.bind(options)) {
         while (true) {
             Connection connection;
@@ -191,8 +192,40 @@ The functions run on the thread that called `serve`, inside that call:
 A listener is a TLS server. It must be given a certificate to present and
 the authority that signed the certificates of the servers it accepts;
 without either, `Listener.bind` throws a `KmipException` of the kind
-`CONFIGURATION`. **Only a server with a certificate
-of that authority gets in**: what arrives here is key material to trust.
+`CONFIGURATION`. Whoever has no certificate of that authority does not get in: what
+arrives here is key material to trust.
+
+> [!WARNING]
+> **Every certificate of that authority gets in**, not only the one of the KMS. If the
+> authority also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `serverNames(...)` (from
+> 1.6.0 on), or give an authority that signs nothing else.
+
+```java
+static ListenerOptions onlyTheKms(ListenerOptions options) {
+    return options.caFile(Path.of("kms-ca.pem"))
+        .serverNames("kms-1.example.com", "kms-2.example.com")
+        .crlFile(Path.of("kms-ca.crl"));
+}
+```
+
+`serverNames(...)` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`crlFile(Path)`, or `crlPem(byte[])` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`maxHandshakes(long)`), and
+16 from one address (`maxHandshakesPerAddress(long)`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
 
 Every setter of `ListenerOptions` and its default is in
 [settings](settings.md#a-listener); TLS is OpenSSL's, as for a client, with
@@ -276,10 +309,10 @@ virtual thread to its carrier
 ### The handshake apart
 
 `accept()` does two things: it waits for a server to connect, and makes
-the TLS handshake with it. A server that connects and says nothing holds that
-call for as long as the handshake may take
-(`handshakeTimeout`). From 1.4.0 on `incoming()` only
-waits, and gives an `Incoming`: its `peer()` is the address of the server, and
+the TLS handshake with it. The handshakes of several servers go on beside each other: one that
+connects and says nothing holds no other. From 1.4.0 on `incoming()` only
+waits, and gives an `Incoming`, for a program that looks at who connected
+first: its `peer()` is the address of the server, and
 its `handshake()`, in a thread of its own, gives the `Connection`:
 
 ```java
@@ -405,9 +438,8 @@ static void stop(Listener listener, Thread accepting) throws InterruptedExceptio
 }
 ```
 
-A handshake under way when the listener is closed is finished first; it
-has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for
-the whole handshake. `Thread.interrupt()` does not interrupt
+The servers whose handshake was under way when the listener is closed are
+closed. `Thread.interrupt()` does not interrupt
 `accept()` or `serve`, which wait in native code: `close()` is the way.
 `ListenerOptions.timeout` bounds how long `serve` waits for a server's next
 request (30 seconds unless said otherwise): past it, `serve` throws a

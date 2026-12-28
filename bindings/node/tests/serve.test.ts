@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -675,6 +676,89 @@ test('common_listener_behind_a_balancer', { timeout: 60_000 }, async () => {
   }
 });
 
+const posted = '200:application/octet-stream';
+
+/** What a client that posts to the listener is answered, and the failure of accepting it. */
+async function post(listener: k.Listener, what = 'once'): Promise<[string, string]> {
+  const posting = server.say(`posts ${listener.port} ${what}`, 'posts');
+  let refused = '';
+  try {
+    const connection = closing(await listener.accept());
+    assert.equal(await connection.serve({}), k.ServeEnd.CLOSED);
+  } catch (error) {
+    assert.ok(error instanceof k.TlsError, String(error));
+    refused = String(error);
+  }
+  return [await posting, refused];
+}
+
+// The client of the tests has the Common Name `client`, and no host name.
+test('common_listener_that_knows_its_servers', { timeout: 60_000 }, async () => {
+  for (const serverNames of [['client'], ['kms.example.com', 'client']]) {
+    const listener = closing(await Listener.bind(listening({ https: true, serverNames })));
+    assert.deepEqual(await post(listener), [posted, '']);
+  }
+  const other = listening({ https: true, serverNames: ['kms.example.com'] });
+  const [answer, refused] = await post(closing(await Listener.bind(other)));
+  assert.equal(answer, 'closed');
+  assert.match(refused, /hostname mismatch/i);
+  await assert.rejects(Listener.bind(listening({ serverNames: 'client' as never })), TypeError);
+});
+
+// The file of the lists is read again for each connection.
+test('common_listener_that_looks_for_what_was_revoked', { timeout: 60_000 }, async () => {
+  const none = readFileSync(server.file('ca.crl'));
+  const revoked = readFileSync(server.file('revoked.crl'));
+  const crlFile = server.file('listener.crl');
+  writeFileSync(crlFile, none);
+  const listener = closing(await Listener.bind(listening({ https: true, crlFile })));
+  assert.deepEqual(await post(listener), [posted, '']);
+  writeFileSync(crlFile, revoked);
+  const [answer, refused] = await post(listener);
+  assert.equal(answer, 'closed');
+  assert.match(refused, /certificate revoked/);
+  writeFileSync(crlFile, none);
+  assert.deepEqual(await post(listener), [posted, '']);
+  for (const [crlPem, expected] of [
+    [none, posted],
+    [revoked, 'closed'],
+  ] as const) {
+    const fromMemory = closing(await Listener.bind(listening({ https: true, crlPem })));
+    assert.equal((await post(fromMemory))[0], expected);
+  }
+  const caPem = Buffer.concat([readFileSync(server.file('ca.pem')), none]);
+  await assert.rejects(
+    Listener.bind(listening({ caFile: null, caPem })),
+    (error) => error instanceof k.ConfigurationError && error.values?.setting === 'ca_pem',
+  );
+});
+
+// A connection that says nothing, and one that posts beside it.
+test('common_listener_that_nobody_holds', { timeout: 60_000 }, async () => {
+  const listener = closing(await Listener.bind(listening({ https: true })));
+  assert.deepEqual(await post(listener, 'silent'), [posted, '']);
+  const one = closing(
+    await Listener.bind(
+      listening({
+        https: true,
+        maxHandshakes: 1,
+        maxHandshakesPerAddress: 1,
+        acceptTimeoutMs: 300,
+      }),
+    ),
+  );
+  let answer = '';
+  const posting = server.say(`posts ${one.port} silent`, 'posts').then((said) => (answer = said));
+  while (answer === '') {
+    // Its time ends, although a handshake is under way.
+    await assert.rejects(
+      one.accept(),
+      (error) => error instanceof k.TimeoutFailure || error instanceof k.TlsError,
+    );
+  }
+  assert.equal(await posting, 'closed');
+});
+
 test('common_listener_whose_client_comes_back', { timeout: 60_000 }, async () => {
   const listener = closing(await Listener.bind(listening({ https: true })));
   for (const session of ['ticket-1.3', 'ticket-1.2', 'id-1.2']) {
@@ -819,4 +903,36 @@ test('the message extensions of the server', async () => {
   });
   // Without the function none is understood, and that of "acme" is critical.
   assert.deepEqual(await answered({}, 'other', false), unknown);
+
+  // The copies that the library made to read them are freed at once: the collector does not see how
+  // much memory they are.
+  const { kmip_item_clone: clone, kmip_item_free: free } = lib();
+  const functions = lib() as { kmip_item_clone: typeof clone; kmip_item_free: typeof free };
+  const copies = new Set<bigint>();
+  functions.kmip_item_clone = (item) => {
+    const copy = clone(item);
+    if (copy !== null) copies.add(copy);
+    return copy;
+  };
+  functions.kmip_item_free = (item) => {
+    if (typeof item === 'bigint') copies.delete(item);
+    free(item);
+  };
+  try {
+    let held = -1;
+    const counting: k.Handler = {
+      onMessage: () => {
+        copies.clear(); // those of the test, which wrote the request
+      },
+      onMessageExtensions: () => {
+        held = copies.size;
+      },
+    };
+    await answered(counting, 'other', false);
+    // Those of the program: the two vendorExtension, with one item each.
+    assert.equal(held, 2);
+  } finally {
+    functions.kmip_item_clone = clone;
+    functions.kmip_item_free = free;
+  }
 });

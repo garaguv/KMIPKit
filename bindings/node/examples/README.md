@@ -83,6 +83,7 @@ Rust and C examples:
 | `KMIP_WRAPPING_KEY`, `KMIP_TARGET_WRAPPING_KEY` | For `transfer.ts`: the identifier, in each server, of the AES key both have. | Required |
 | `WRAPPING_KEY` | For `byok.ts`: the file with the public key of the cloud. | Required |
 | `KMIP_LISTEN` | For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required). | `127.0.0.1:5696` |
+| `KMIP_SERVER_NAME` | For `listener.ts`: the name that the certificate of the servers it accepts must be for. | any certificate of `KMIP_CA` |
 
 ```bash
 export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key

@@ -339,6 +339,24 @@ server test
 do Posts a request to a listener over HTTPS, reads its answer, and connects again with the TLS session it was given, to post another: with a ticket of TLS 1.3, with one of TLS 1.2, and with an id of TLS 1.2.
 then Both connections make a whole handshake and are answered, and the program has the certificate of the client in each.
 
+case listener_that_knows_its_servers
+row The names of the servers a listener lets in
+server test
+do Posts a request, with a certificate whose Common Name is `client`, to three listeners over HTTPS: one with the name `client`, one with `kms.example.com` and `client`, and one with `kms.example.com` alone.
+then The first two answer it. In the third the program that accepts has an error of TLS that speaks of the name, and the client is closed.
+
+case listener_that_looks_for_what_was_revoked
+row The revocation lists of a listener
+server test
+do Posts a request to a listener over HTTPS whose file of revocation lists has a list with nothing in it, puts in that file a list with the certificate of the client, posts another, and puts the first list again for a third. Then posts one to a listener with each of the two lists in memory. Then binds one whose text of authorities has a list in it.
+then The first and the third are answered; the second is an error of TLS that says `certificate revoked`, and the client is closed. From memory it is the same. The last is a configuration error whose value `setting` is `ca_pem`.
+
+case listener_that_nobody_holds
+row A server that connects to a listener and says nothing
+server test
+do Connects to a listener over HTTPS and says nothing, and with that connection open posts a request over another. Then the same to a listener that takes one handshake at a time from each address.
+then The program accepts the one that posts, and answers it, with the silent one still there. In the second listener the one that posts is closed, and `accept` ends with its time.
+
 # Pools.
 
 case pool_of_size_zero

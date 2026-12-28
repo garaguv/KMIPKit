@@ -43,6 +43,11 @@ public final class ListenerOptions {
     private static final long CIPHER_LIST = offset("cipher_list");
     private static final long CIPHER_SUITES = offset("cipher_suites");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
+    private static final long SERVER_NAMES = offset("server_names");
+    private static final long CRL_FILE = offset("crl_file");
+    private static final long CRL_PEM = offset("crl_pem");
+    private static final long MAX_HANDSHAKES = offset("max_handshakes");
+    private static final long MAX_HANDSHAKES_PER_ADDRESS = offset("max_handshakes_per_address");
 
     private static long offset(String field) {
         return Layouts.offset(Structs.KMIP_LISTENER_OPTIONS, field);
@@ -74,6 +79,11 @@ public final class ListenerOptions {
     private long maxDepth;
     private Naming naming;
     private boolean handOverUnreadable;
+    private List<String> serverNames = List.of();
+    private Path crlFile;
+    private byte[] crlPem;
+    private long maxHandshakes;
+    private long maxHandshakesPerAddress;
 
     /**
      * Options to listen at {@code address}.
@@ -158,7 +168,10 @@ public final class ListenerOptions {
     }
 
     /**
-     * A file with the CAs whose servers are accepted, in PEM.
+     * A file with the CAs whose servers are accepted, in PEM. EVERY certificate
+     * of those CAs is accepted, also the one of another client of the KMS,
+     * unless {@link #serverNames} says which. A revocation list in it is refused:
+     * it goes in {@link #crlFile}.
      *
      * @param path the file
      * @return these options
@@ -188,6 +201,85 @@ public final class ListenerOptions {
      */
     public ListenerOptions caPem(byte[] pem) {
         this.caPem = Show.copy(pem);
+        return this;
+    }
+
+    /**
+     * The names of the servers accepted, host names or IP addresses: only one
+     * whose certificate is for any of them is, as a client looks for the name of
+     * its server (in the <i>Subject Alternative Name</i>, or in the <i>Common
+     * Name</i> of a certificate that has no host name there). The rest fail the
+     * handshake, although a CA of these options signed their certificate. None,
+     * the default: every certificate of those CAs is accepted, which is enough
+     * only if they sign nothing but the certificates of the servers. It needs
+     * {@code kmipkit_c} 1.6.0.
+     *
+     * @param names the names
+     * @return these options
+     */
+    public ListenerOptions serverNames(String... names) {
+        this.serverNames = List.of(names);
+        return this;
+    }
+
+    /**
+     * A PEM file with the certificate revocation lists (CRL) that the certificate
+     * of whoever connects, and every one of its chain, is looked for in, as
+     * {@link ClientOptions#crlFile} says for a client. It is read again for each
+     * connection, and the CAs with it. WHILE IT CANNOT BE USED, OR ITS <i>Next
+     * Update</i> HAS PASSED, NOBODY IS ACCEPTED: each handshake fails, and says
+     * why. Null, the default: nothing is checked. It needs {@code kmipkit_c}
+     * 1.6.0.
+     *
+     * @param pem the file, or null
+     * @return these options
+     */
+    public ListenerOptions crlFile(Path pem) {
+        this.crlFile = pem;
+        return this;
+    }
+
+    /**
+     * The same lists as those of {@link #crlFile}, in memory: they are those of
+     * the listener while it lives. With both, every list counts. It needs
+     * {@code kmipkit_c} 1.6.0.
+     *
+     * @param pem the lists, or null
+     * @return these options
+     */
+    public ListenerOptions crlPem(byte[] pem) {
+        this.crlPem = Show.copy(pem);
+        return this;
+    }
+
+    /**
+     * How many servers may be between connecting and the end of their TLS
+     * handshake at once: those of {@link Listener#accept}, and each
+     * {@link Incoming} until its handshake ends or it is closed. Who connects past
+     * it is closed at once. 0: the default, 64; {@link Long#MAX_VALUE}: no limit.
+     * From 1.6.0 on.
+     *
+     * @param handshakes how many
+     * @return these options
+     * @throws IllegalArgumentException if it is negative
+     */
+    public ListenerOptions maxHandshakes(long handshakes) {
+        this.maxHandshakes = Marshal.size(handshakes, "maxHandshakes");
+        return this;
+    }
+
+    /**
+     * How many of those of {@link #maxHandshakes} may come from one address, or
+     * from one network of 64 bits of IPv6. Behind a balancer or a NAT every server
+     * may come from the same: raise it there. 0: the default, 16;
+     * {@link Long#MAX_VALUE}: no limit. From 1.6.0 on.
+     *
+     * @param handshakes how many
+     * @return these options
+     * @throws IllegalArgumentException if it is negative
+     */
+    public ListenerOptions maxHandshakesPerAddress(long handshakes) {
+        this.maxHandshakesPerAddress = Marshal.size(handshakes, "maxHandshakesPerAddress");
         return this;
     }
 
@@ -274,8 +366,10 @@ public final class ListenerOptions {
      * How long the whole TLS handshake with a server that connected may
      * take, however its reads and writes are spread: past it, the handshake
      * fails and the connection is closed. Null, the default: the
-     * {@link #timeout}. Negative: no bound beyond the timeout of each read
-     * and write. Zero is refused.
+     * {@link #timeout}, and 30 seconds at most. Negative: no bound beyond the
+     * timeout of each read and write, and then {@link Listener#accept} makes one
+     * handshake after another: a server that says nothing holds the rest. Zero is
+     * refused.
      *
      * @param timeout the time
      * @return these options
@@ -451,6 +545,11 @@ public final class ListenerOptions {
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ListenerOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ListenerOptions.cipherSuites"));
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
+        marshal.texts(o, SERVER_NAMES, serverNames, "ListenerOptions.serverNames");
+        o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ListenerOptions.crlFile"));
+        marshal.bytes(o, CRL_PEM, crlPem);
+        o.set(JAVA_LONG, MAX_HANDSHAKES, maxHandshakes);
+        o.set(JAVA_LONG, MAX_HANDSHAKES_PER_ADDRESS, maxHandshakesPerAddress);
         return o;
     }
 
@@ -470,7 +569,7 @@ public final class ListenerOptions {
             "insecureAcceptAnyone", insecureAcceptAnyone ? true : null,
             "encoding", encoding,
             "https", https ? true : null,
-            "httpsPath", httpsPath,
+            "httpsPath", httpsPath == null ? null : httpsPath.split("\\?", 2)[0], // a query may have a token
             "timeout", timeout,
             "acceptTimeout", acceptTimeout,
             "handshakeTimeout", handshakeTimeout,
@@ -481,6 +580,11 @@ public final class ListenerOptions {
             "maxMessageSize", maxMessageSize == 0 ? null : maxMessageSize,
             "maxDepth", maxDepth == 0 ? null : maxDepth,
             "naming", naming,
-            "handOverUnreadable", handOverUnreadable ? true : null);
+            "handOverUnreadable", handOverUnreadable ? true : null,
+            "serverNames", serverNames.isEmpty() ? null : serverNames,
+            "crlFile", crlFile,
+            "crlPem", crlPem,
+            "maxHandshakes", maxHandshakes == 0 ? null : maxHandshakes,
+            "maxHandshakesPerAddress", maxHandshakesPerAddress == 0 ? null : maxHandshakesPerAddress);
     }
 }

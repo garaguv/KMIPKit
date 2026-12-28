@@ -783,6 +783,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_async_batch_send(nint poolPointer, nint batchPointer, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_refusal_accept(nint refusal);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_refusal_set_message(nint refusal, nint message);
 
     [LibraryImport(LibraryName)]
@@ -1428,6 +1431,7 @@ internal static unsafe partial class Native
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
+        "kmip_refusal_accept",
         "kmip_refusal_set_message",
         "kmip_client_serve",
         "kmip_respond",

@@ -59,6 +59,7 @@ Run without arguments to list all available examples.
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | Second server port and HTTPS toggle for `Profiles` | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | External profile YAML file to load for `Profiles` | none |
 | `KMIP_LISTEN` | Bind address for `ListenerExample` | `127.0.0.1:5696` |
+| `KMIP_SERVER_NAME` | For `ListenerExample`: the name that the certificate of the servers it accepts must be for. | any certificate of `KMIP_CA` |
 | `KMIP_HTTPS_PORT` | HTTPS port of the server, for `ProbeExample` | `5696` (Cosmian KMS: `9998`) |
 | `KMIP_PROBE_READ_ONLY` | Set to any non-empty value for `ProbeExample` to send only requests that change nothing | off |
 | `KMIP_PROBE_VENDOR` | Vendor table for `ProbeExample` to try (`cosmian`) | none |

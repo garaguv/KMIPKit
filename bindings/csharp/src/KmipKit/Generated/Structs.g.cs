@@ -443,6 +443,7 @@ internal unsafe struct KmipHandler
     public nint OnQuery;
     public nint OnMessage;
     public nint OnMessageExtensions;
+    public byte Confirms;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -475,6 +476,11 @@ internal unsafe struct KmipListenerOptions
     public long MessageTimeoutMs;
     public KmipTextList CaFiles;
     public byte HandOverUnreadable;
+    public KmipTextList ServerNames;
+    public nint CrlFile;
+    public KmipBytes CrlPem;
+    public nuint MaxHandshakes;
+    public nuint MaxHandshakesPerAddress;
 }
 
 [StructLayout(LayoutKind.Sequential)]

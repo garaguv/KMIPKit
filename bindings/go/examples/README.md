@@ -83,6 +83,7 @@ reads its own:
 | Variable (`listener`) | Meaning | Default |
 |---|---|---|
 | `KMIP_LISTEN` | Address and port to listen on. | `127.0.0.1:5696` |
+| `KMIP_SERVER_NAME` | The name that the certificate of the servers it accepts must be for. | any certificate of `KMIP_CA` |
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the certificate this end presents and its key. | required |
 | `KMIP_CA` | PEM file with the authority that signed the certificates of the servers to accept. | required |
 

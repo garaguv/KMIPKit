@@ -69,7 +69,8 @@ const listener = await Listener.bind({
   address: '0.0.0.0:5697',
   certificateFile: 'listener.pem',
   keyFile: 'listener.key',
-  caFile: 'servers-ca.pem', // only servers this authority signed are accepted
+  caFile: 'servers-ca.pem', // who signed the servers to accept
+  serverNames: ['kms.example.com'], // and which of its certificates they have
 });
 process.once('SIGTERM', () => void listener.close());
 
@@ -96,15 +97,16 @@ for (;;) {
 ```
 
 - `accept()` does the TLS handshake and gives an `AcceptedConnection`, with
-  `peer` (the address of the server) and `peerCertificate` (in DER).
+  `peer` (the address of the server) and `peerCertificate` (in DER). The
+  handshakes of several servers go on beside each other: one that connects and says
+  nothing holds no other.
 - Every connection makes a whole handshake: the listener keeps no TLS session
   and gives no ticket for one, so the certificate, its dates and its authority
   are looked at each time.
 - `incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an
   `Incoming`: its `peer` is the address of the server, and its
-  `handshake()` gives the `AcceptedConnection`. A loop that does not wait for
-  `handshake()` accepts the next server meanwhile, so that a slow one holds no
-  other. `close()` of one whose handshake was not made closes its connection,
+  `handshake()` gives the `AcceptedConnection`: for a program that looks at who
+  connected first. `close()` of one whose handshake was not made closes its connection,
   and `closed` says whether the handshake can no longer be made.
 - `serve(handler)` gives a `ServeEnd`: the server closed the connection
   (`CLOSED`), or gave the roles back (`ROLES_RESTORED`).
@@ -192,12 +194,15 @@ to continue; one that asks to undo is refused whole.
 | `address` | required | Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on) |
 | `certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password` | required | The certificate the listener presents |
 | `keyPassphrase` | none | The passphrase of the private key |
-| `caFile`, `caFiles` (a list) or `caPem` | required | The authorities whose servers are accepted |
+| `caFile`, `caFiles` (a list) or `caPem` | required | The authorities whose servers are accepted. A revocation list in them is refused by `Listener.bind`: nobody would look at it |
+| `serverNames` (a list) | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on |
+| `crlFile`, `crlPem` | none: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on |
+| `maxHandshakes`, `maxHandshakesPerAddress` | 64, 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on |
 | `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on). |
 | `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak. A path turns `https` on by itself |
 | `timeoutMs` | 30 seconds | How long to wait for a server to speak |
 | `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again. 0 does not wait: it takes a server that has already connected |
-| `handshakeTimeoutMs` | `timeoutMs` | The longest a whole TLS handshake may take |
+| `handshakeTimeoutMs` | `timeoutMs`, and 30 seconds at most | The longest a whole TLS handshake may take. Negative: each read and write has `timeoutMs`, and `accept` makes one handshake after another |
 | `messageTimeoutMs` | 120 seconds, or `timeoutMs` if that is longer; none if that is off | The longest a whole message may take, so that who sends a byte now and then cannot hold a connection |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list | The TLS 1.2 and TLS 1.3 suites accepted |
@@ -207,6 +212,43 @@ to continue; one that asks to undo is refused whole.
 
 A negative time is no limit. A time of 0 is refused, but in `acceptTimeoutMs`,
 where it does not wait.
+
+> [!WARNING]
+> **Every certificate of that authority gets in**, not only the one of the KMS. If the
+> authority also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `serverNames` (from
+> 1.6.0 on), or give an authority that signs nothing else.
+
+```ts
+import type { ListenerOptions } from 'kmipkit';
+
+const onlyTheKms: ListenerOptions = {
+  address: '0.0.0.0:5697',
+  certificateFile: 'listener.pem',
+  keyFile: 'listener.key',
+  caFile: 'kms-ca.pem',
+  serverNames: ['kms-1.example.com', 'kms-2.example.com'],
+  crlFile: 'kms-ca.crl',
+};
+```
+
+`serverNames` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`crlFile`, or `crlPem` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`maxHandshakes`), and
+16 from one address (`maxHandshakesPerAddress`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
 
 ## Answering on the client's connection
 

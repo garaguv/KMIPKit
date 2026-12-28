@@ -16,6 +16,9 @@ import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.MessageExtension;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
@@ -521,6 +524,101 @@ class ServeTest {
                     coming.get(30, TimeUnit.SECONDS));
             }
         }
+    }
+
+    private static final String POSTED = "posts 200:application/octet-stream";
+
+    /** What a client that posts to the listener is answered; the failure of accepting it goes in {@code refused}. */
+    private static String posted(TestServer test, Listener listener, String what, AtomicReference<String> refused)
+            throws Exception {
+        String command = "posts " + listener.port() + " " + what;
+        CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
+        try (Connection connection = listener.accept()) {
+            assertEquals(ServeEnd.CLOSED, connection.serve(new Handler()));
+        } catch (KmipException e) {
+            assertEquals(ErrorKind.TLS, e.kind(), e.toString());
+            refused.set(e.getMessage());
+        }
+        return posting.get(30, TimeUnit.SECONDS);
+    }
+
+    /** The client of the tests has the Common Name `client`, and no host name. */
+    @Test
+    void commonListenerThatKnowsItsServers() throws Exception {
+        TestServer test = TestServer.get();
+        AtomicReference<String> refused = new AtomicReference<>();
+        String[][] good = {{"client"}, {"kms.example.com", "client"}};
+        for (String[] names : good) {
+            try (Listener listener = Listener.bind(listening(test).https(null).serverNames(names))) {
+                assertEquals(POSTED, posted(test, listener, "once", refused));
+            }
+        }
+        ListenerOptions other = listening(test).https(null).serverNames("kms.example.com");
+        assertTrue(other.toString().contains("kms.example.com"), other.toString());
+        try (Listener listener = Listener.bind(other)) {
+            assertEquals("posts closed", posted(test, listener, "once", refused));
+            assertTrue(refused.get().toLowerCase(java.util.Locale.ROOT).contains("hostname mismatch"), refused.get());
+        }
+    }
+
+    /** The file of the lists is read again for each connection. */
+    @Test
+    void commonListenerThatLooksForWhatWasRevoked() throws Exception {
+        TestServer test = TestServer.get();
+        AtomicReference<String> refused = new AtomicReference<>();
+        byte[] none = Files.readAllBytes(test.file("ca.crl"));
+        byte[] revoked = Files.readAllBytes(test.file("revoked.crl"));
+        Path lists = Files.createTempFile("kmipkit-listener", ".crl");
+        try {
+            Files.write(lists, none);
+            try (Listener listener = Listener.bind(listening(test).https(null).crlFile(lists))) {
+                assertEquals(POSTED, posted(test, listener, "once", refused));
+                Files.write(lists, revoked);
+                assertEquals("posts closed", posted(test, listener, "once", refused));
+                assertTrue(refused.get().contains("certificate revoked"), refused.get());
+                Files.write(lists, none);
+                assertEquals(POSTED, posted(test, listener, "once", refused));
+            }
+        } finally {
+            Files.delete(lists);
+        }
+        try (Listener listener = Listener.bind(listening(test).https(null).crlPem(none))) {
+            assertEquals(POSTED, posted(test, listener, "once", refused));
+        }
+        try (Listener listener = Listener.bind(listening(test).https(null).crlPem(revoked))) {
+            assertEquals("posts closed", posted(test, listener, "once", refused));
+        }
+        ByteArrayOutputStream both = new ByteArrayOutputStream();
+        both.write(Files.readAllBytes(test.file("ca.pem")));
+        both.write(none);
+        KmipException wrong = assertThrows(KmipException.class,
+            () -> Listener.bind(listening(test).caFile(null).caPem(both.toByteArray())));
+        assertEquals("ca_pem", wrong.values().orElseThrow().setting());
+    }
+
+    /** A connection that says nothing, and one that posts beside it. */
+    @Test
+    void commonListenerThatNobodyHolds() throws Exception {
+        TestServer test = TestServer.get();
+        try (Listener listener = Listener.bind(listening(test).https(null))) {
+            assertEquals(POSTED, posted(test, listener, "silent", new AtomicReference<>()));
+        }
+        ListenerOptions one = listening(test).https(null).maxHandshakes(1).maxHandshakesPerAddress(1)
+            .acceptTimeout(java.time.Duration.ofMillis(300));
+        assertTrue(one.toString().contains("maxHandshakesPerAddress=1"), one.toString());
+        try (Listener listener = Listener.bind(one)) {
+            String command = "posts " + listener.port() + " silent";
+            CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
+            while (!posting.isDone()) {
+                // Its time ends, although a handshake is under way.
+                KmipException ended = assertThrows(KmipException.class, listener::accept);
+                assertTrue(ended.kind() == ErrorKind.TIMEOUT || ended.kind() == ErrorKind.TLS, ended.toString());
+            }
+            assertEquals("posts closed", posting.get());
+        }
+        assertThrows(IllegalArgumentException.class, () -> listening(test).maxHandshakes(-1));
+        String shown = new ListenerOptions("127.0.0.1:0").https("/kmip?token=hunter2").toString();
+        assertTrue(shown.contains("httpsPath=/kmip") && !shown.contains("hunter2"), shown);
     }
 
     /** A handler's function closes the connection it is called for: serve ends when it returns. */

@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -509,4 +511,140 @@ func TestAHandlerClosesItsConnection(t *testing.T) {
 	_, err = connection.Receive()
 	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("once closed: ", err))
 	expect(t, connection.Close() == nil, "close again")
+}
+
+const goodPost = "posts 200:application/octet-stream"
+
+// posted is what a client that posts to the listener is answered, and the
+// error of accepting it.
+func posted(t *testing.T, s *testServer, listener *kmipkit.Listener, what string) (string, error) {
+	t.Helper()
+	posting := make(chan string, 1)
+	go func() { posting <- s.ask(t, fmt.Sprint("posts ", listener.Port(), " ", what)) }()
+	connection, err := listener.Accept()
+	if err == nil {
+		how, failed := connection.Serve(&kmipkit.Handler{})
+		expect(t, failed == nil && how == kmipkit.ServeEndClosed, fmt.Sprint(how, failed))
+		connection.Close()
+	} else {
+		expect(t, errors.Is(err, kmipkit.StatusTLS), err.Error())
+	}
+	return <-posting, err
+}
+
+// The client of the tests has the Common Name "client", and no host name.
+func TestCommonListenerThatKnowsItsServers(t *testing.T) {
+	s := needServer(t)
+	for _, names := range [][]string{{"client"}, {"kms.example.com", "client"}, {"kms.example.com"}} {
+		options := listening(s, 0)
+		options.HTTPS = true
+		options.ServerNames = names
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		answer, err := posted(t, s, listener, "once")
+		listener.Close()
+		if names[len(names)-1] == "client" {
+			expect(t, answer == goodPost, fmt.Sprint(names, answer, err))
+			continue
+		}
+		expect(t, answer == "posts closed" && err != nil &&
+			strings.Contains(strings.ToLower(err.Error()), "hostname mismatch"), fmt.Sprint(answer, err))
+	}
+}
+
+// The file of the lists is read again for each connection.
+func TestCommonListenerThatLooksForWhatWasRevoked(t *testing.T) {
+	s := needServer(t)
+	read := func(name string) []byte {
+		content, err := os.ReadFile(s.file(name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return content
+	}
+	none, revoked := read("ca.crl"), read("revoked.crl")
+	lists := filepath.Join(t.TempDir(), "lists.crl")
+	write := func(content []byte) {
+		if err := os.WriteFile(lists, content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	listen := func(change func(*kmipkit.ListenerOptions)) *kmipkit.Listener {
+		options := listening(s, 0)
+		options.HTTPS = true
+		change(options)
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { listener.Close() })
+		return listener
+	}
+	write(none)
+	listener := listen(func(o *kmipkit.ListenerOptions) { o.CRLFile = lists })
+	answer, err := posted(t, s, listener, "once")
+	expect(t, answer == goodPost, fmt.Sprint(answer, err))
+	write(revoked)
+	answer, err = posted(t, s, listener, "once")
+	expect(t, answer == "posts closed" && err != nil && strings.Contains(err.Error(), "certificate revoked"),
+		fmt.Sprint(answer, err))
+	write(none)
+	answer, err = posted(t, s, listener, "once")
+	expect(t, answer == goodPost, fmt.Sprint(answer, err))
+
+	answer, err = posted(t, s, listen(func(o *kmipkit.ListenerOptions) { o.CRLPEM = none }), "once")
+	expect(t, answer == goodPost, fmt.Sprint(answer, err))
+	answer, _ = posted(t, s, listen(func(o *kmipkit.ListenerOptions) { o.CRLPEM = revoked }), "once")
+	expect(t, answer == "posts closed", answer)
+
+	options := listening(s, 0)
+	options.CAFile, options.CAPEM = "", append(read("ca.pem"), none...)
+	_, err = kmipkit.Listen(options)
+	var wrong *kmipkit.Error
+	expect(t, errors.As(err, &wrong) && wrong.Values != nil && wrong.Values.Setting == "ca_pem", fmt.Sprint(err))
+}
+
+// A connection that says nothing, and one that posts beside it.
+func TestCommonListenerThatNobodyHolds(t *testing.T) {
+	s := needServer(t)
+	options := listening(s, 0)
+	options.HTTPS = true
+	listener, err := kmipkit.Listen(options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	answer, err := posted(t, s, listener, "silent")
+	expect(t, answer == goodPost, fmt.Sprint(answer, err))
+
+	options.MaxHandshakes, options.MaxHandshakesPerAddress = 1, 1
+	options.AcceptTimeout = 300 * time.Millisecond
+	limited, err := kmipkit.Listen(options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer limited.Close()
+	posting := make(chan string, 1)
+	go func() { posting <- s.ask(t, fmt.Sprint("posts ", limited.Port(), " silent")) }()
+	for answer = ""; answer == ""; {
+		// Its time ends, although a handshake is under way.
+		_, err := limited.Accept()
+		expect(t, errors.Is(err, kmipkit.StatusTimeout) || errors.Is(err, kmipkit.StatusTLS), fmt.Sprint(err))
+		select {
+		case answer = <-posting:
+		default:
+		}
+	}
+	expect(t, answer == "posts closed", answer)
+
+	options.HTTPSPath = "/kmip?token=hunter2"
+	for _, form := range []string{"%v", "%+v", "%#v"} {
+		shown := fmt.Sprintf(form, options)
+		expect(t, strings.Contains(shown, "/kmip") && !strings.Contains(shown, "hunter2"), shown)
+	}
+	options.MaxHandshakes = -1
+	_, err = kmipkit.Listen(options)
+	expect(t, err != nil && strings.Contains(err.Error(), "MaxHandshakes"), fmt.Sprint(err))
 }

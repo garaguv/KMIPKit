@@ -14,6 +14,8 @@
 //     KMIP_CA                PEM file with the authority that        required
 //                            signed the certificates of the servers
 //                            to accept.
+//     KMIP_SERVER_NAME       The name their certificate must be for. any of that
+//                                                                    authority
 //
 // It runs until it is stopped.
 #include "common.hpp"
@@ -74,12 +76,16 @@ void serve(Connection& connection, const Handler& handler) {
 
 void example() {
     // Like any TLS server, the listener presents a certificate. It accepts only servers whose own
-    // certificate is signed by the authority given: what arrives here is key material to trust.
+    // certificate is signed by the authority given and, if that authority signs others too, is for
+    // the name of the server: what arrives here is key material to trust.
     ListenerOptions options{};
     options.address = examples::env_or("KMIP_LISTEN", "127.0.0.1:5696");
     options.certificate_file = required("KMIP_CERT");
     options.key_file = required("KMIP_KEY");
     options.ca_file = required("KMIP_CA");
+    if (auto name = examples::env_or("KMIP_SERVER_NAME"); !name.empty()) {
+        options.server_names.push_back(name);
+    }
 
     const auto listener = Listener::bind(options);
     // The port is the one asked for, or the one the system chose for port 0.

@@ -188,7 +188,7 @@ to its specification name.
 | `Configuration` | 1 | Invalid local setting (unreadable file, bad PEM, refused cipher list, invalid host). | No. |
 | `Connection` | 2 | Connection could not be opened or dropped mid-call. | Perhaps. |
 | `Timeout` | 3 | Read/write, handshake, exchange, or `Listener.Accept()` timed out. | Perhaps (`NothingWasSent` clarifies). |
-| `Tls` | 4 | TLS handshake failed (untrusted cert, hostname mismatch, no common TLS version/cipher). | No. |
+| `Tls` | 4 | TLS handshake failed (untrusted cert, hostname mismatch, no common TLS version/cipher). From `Listener.Accept()`: of one server that connected; the listener is still usable, accept again. | No. |
 | `InvalidRequest` | 5 | Feature absent in negotiated KMIP version, message too large, XML control char, or unsupported vendor feature. | No. |
 | `InvalidResponse` | 6 | Response is not valid KMIP, has malformed attributes, or names another object than requested ([settings](settings.md#server-compatibility)). | Yes. |
 | `Server` | 7 | Server understood the request and refused or failed it. | Yes. |

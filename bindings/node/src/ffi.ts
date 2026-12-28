@@ -3043,7 +3043,7 @@ export const kmip_validate_response = {
 } as const;
 
 export const kmip_handler = {
-  size: 56,
+  size: 64,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -3052,11 +3052,12 @@ export const kmip_handler = {
     on_query: [32, 'p'],
     on_message: [40, 'p'],
     on_message_extensions: [48, 'p'],
+    confirms: [56, 'b'],
   },
 } as const;
 
 export const kmip_listener_options = {
-  size: 248,
+  size: 304,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3085,6 +3086,11 @@ export const kmip_listener_options = {
     message_timeout_ms: [216, 'l'],
     ca_files: [224, kmip_text_list],
     hand_over_unreadable: [240, 'b'],
+    server_names: [248, kmip_text_list],
+    crl_file: [264, 'p'],
+    crl_pem: [272, kmip_bytes],
+    max_handshakes: [288, 'z'],
+    max_handshakes_per_address: [296, 'z'],
   },
 } as const;
 
@@ -3452,6 +3458,7 @@ export interface Functions {
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_refusal_accept(refusal: Memory): undefined;
   kmip_refusal_set_message(refusal: Memory, message: Memory): undefined;
   kmip_client_serve(client: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
   kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;

@@ -13,6 +13,15 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   a message may have, counting each structure and each field, in TTLV, JSON and XML. 0
   is the default: 262,144, or one for each 64 bytes of `maxMessageSize` if that is more.
   ([docs/node/settings.md](../../docs/node/settings.md))
+- `ListenerOptions.serverNames`: the names of the servers that a listener accepts, host names or
+  IP addresses. Without them every certificate of the authorities given is accepted
+  ([docs/node/server-requests.md](../../docs/node/server-requests.md#what-the-listener-accepts)).
+- `ListenerOptions.crlFile` and `crlPem`: the revocation lists that the certificate of whoever
+  connects to a listener, and its chain, is looked for in. The file is read again for each
+  connection, and while it cannot be used nobody is accepted.
+- `ListenerOptions.maxHandshakes` and `maxHandshakesPerAddress`: how many servers may be between
+  connecting to a listener and the end of their TLS handshake at once, 64 in all and 16 from one
+  address unless told otherwise. Who connects past it is closed, and the listener goes on.
 
 ### Changed
 
@@ -56,6 +65,14 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`checkUse`) shows that it is the same key.
+- *Breaking*: a file or a text of authorities with a revocation list in it is refused, for a
+  client and for a listener, with a configuration error that says where the list goes (`crlFile`
+  or `crlPem`). It was passed over, and nobody looked at it.
+- `Listener.accept` makes the handshakes of several servers beside each other: one that connects
+  and says nothing holds no other. Closing the listener closes the ones under way instead of
+  finishing one of them.
+- The whole TLS handshake with a listener has 30 seconds at most unless `handshakeTimeoutMs`
+  says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
 
 ### Fixed
 
@@ -92,6 +109,17 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   lists more than 64 MiB of identifiers is told as one whose list does not end.
 - The error of a request that was sent, and could not be sent again after the connection was lost,
   is that of the attempt that may have reached the server: `nothingWasSent` is false of it.
+- `Listener.accept` passes over a connection that its other end gave up before it was accepted,
+  which some systems report as an error, and while the system has no descriptor for another
+  connection it waits and writes a line in the log.
+- The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
+  it only if it has at most 24 characters: it can be a piece of a message.
+- Looking whether an open connection can be used again takes a second at most, whatever the
+  server sends.
+- The memory of the *Message Extensions* given to `onMessageExtensions` is freed when it
+  returns, and not when the collector gets to it.
+- The loop in the documentation of `Listener` goes on after a server that is not accepted, and
+  after a connection that fails.
 
 ## [1.5.0] - 2026-12-27
 
