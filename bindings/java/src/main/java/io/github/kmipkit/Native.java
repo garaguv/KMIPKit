@@ -752,6 +752,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ITEM_MEMORY =
+        Library.function("kmip_item_memory", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * About how many bytes of memory an item takes, with everything in it: for a
+     * program whose garbage collector sees only the pointer, to tell it. 0 if
+     * {@code item} is null, or nested deeper than 128 levels. From 1.6.0 on.
+     */
+    static long kmip_item_memory(MemorySegment item) {
+        try {
+            return (long) KMIP_ITEM_MEMORY.invokeExact(item);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ITEM_FREE =
         Library.function("kmip_item_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -2026,6 +2042,46 @@ final class Native {
     static MemorySegment kmip_attributes_copy_name(MemorySegment attributes) {
         try {
             return (MemorySegment) KMIP_ATTRIBUTES_COPY_NAME.invokeExact(attributes);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VERDICT_SEND =
+        Library.function("kmip_verdict_send", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Sends the request a request hook was asked about as it is. It is what a
+     * hook that says nothing means, unless {@code kmip_request_hook_answered} called it,
+     * which takes that for a refusal. Only during the call of the hook.
+     */
+    static int kmip_verdict_send(MemorySegment verdict, MemorySegment error) {
+        try {
+            return (int) KMIP_VERDICT_SEND.invokeExact(verdict, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REQUEST_HOOK_ANSWERED =
+        Library.function("kmip_request_hook_answered", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * A request hook ({@code kmip_request_hook}) that asks another one and refuses the
+     * request if that one says nothing: it has to call {@code kmip_verdict_send},
+     * {@code kmip_verdict_refuse} or {@code kmip_verdict_fill}. For a hook written in a
+     * language where a function that C calls can end before its first line, as
+     * with the exception of a signal: the request would be sent without having
+     * been judged.
+     *
+     * It is given in place of the hook, with a {@code user} that points to the hook,
+     * which is called with that same {@code user}: a structure whose first field is the
+     * {@code kmip_request_hook} has the rest of what it needs. It must stay valid as
+     * long as the hook. From 1.6.0 on.
+     */
+    static void kmip_request_hook_answered(MemorySegment user, MemorySegment message, long len, MemorySegment verdict) {
+        try {
+            KMIP_REQUEST_HOOK_ANSWERED.invokeExact(user, message, len, verdict);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6995,6 +7051,7 @@ final class Native {
         "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
+        "kmip_item_memory",
         "kmip_item_free",
         "kmip_item_tag",
         "kmip_item_type",
@@ -7071,6 +7128,8 @@ final class Native {
         "kmip_attributes_at",
         "kmip_attributes_get",
         "kmip_attributes_copy_name",
+        "kmip_verdict_send",
+        "kmip_request_hook_answered",
         "kmip_verdict_refuse",
         "kmip_verdict_fill",
         "kmip_profile_check",
