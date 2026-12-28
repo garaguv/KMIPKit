@@ -666,9 +666,17 @@ fn a_kms_source_names_its_policies() {
     assert!(error.to_string().contains("names no policy"), "{error}");
 }
 
+/// Where a connection is made: the store's own thread, which listens to the server,
+/// waits here. It would read too, and tell the changes before the test asks for them.
+fn not_on_the_stores_thread() {
+    while std::thread::current().name() == Some("kmipkit-agility-central") {
+        std::thread::park();
+    }
+}
+
 /// A central server with the policies `names`, that does `after` to the
 /// fake server after the *Locate* number `at`. Every connection is to the
-/// same one.
+/// same one, and the store reads it only when the test says.
 fn central(
     names: &[&str],
     at: usize,
@@ -710,7 +718,10 @@ fn central(
         at,
         after: std::sync::Arc::new(after),
     };
-    Source::central(move || Ok(Client::over(transport.clone(), Version::V2_1)))
+    Source::central(move || {
+        not_on_the_stores_thread();
+        Ok(Client::over(transport.clone(), Version::V2_1))
+    })
 }
 
 /// Takes the last object made away from the fake server.
@@ -932,10 +943,7 @@ fn what_a_server_calls_an_object_is_on_one_line() {
     let mut admin = Client::over(shared.clone(), Version::V2_1);
     let client = shared.clone();
     let source = Source::central(move || {
-        // The store's own thread waits here: it would read too, and tell it first.
-        while std::thread::current().name() == Some("kmipkit-agility-central") {
-            std::thread::park();
-        }
+        not_on_the_stores_thread();
         Ok(Client::over(client.clone(), Version::V2_1))
     });
     let store = Store::builder(source).build();
