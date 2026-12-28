@@ -2603,7 +2603,7 @@ msgstr "El programa pide una clave por el nombre de su receta, y no nombra ning�
 
 #: docs/cpp/agility.md
 msgid "A recipe no policy in force has, or one of a deprecated policy, is an `AgilityError` of status `Refused`, before anything is sent. To send the request another way (in a batch, through a pool), `key_request` gives it:"
-msgstr "Una receta que no tiene ninguna política en vigor, o que es de una política obsoleta, es una `AgilityError` de estado `Refused`, antes de enviar nada. Para enviar la petición de otra manera (en un lote, a través de un pool), `key_request` la da:"
+msgstr "Una receta que no tiene ninguna política en vigor, o que es de una política obsoleta, es un `AgilityError` de estado `Refused`, antes de enviar nada. Para enviar la petición de otra manera (en un lote, a través de un pool), `key_request` la da:"
 
 #: docs/cpp/agility.md
 msgid "Gives it new material. `offset`, if given, is the seconds until the new key is *Active*. Returns a `Rotated`."
@@ -2683,7 +2683,7 @@ msgstr "`created` y `replaced`, un `InventoryCertificate` cada uno, leídos desp
 
 #: docs/cpp/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `AgilityError` whose `status()` is `NotKnown` (the certificate or its *State* cannot be read), `Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done); or what the request threw, as it is. Once there is one it does not fail: look at the problems before you install it."
-msgstr "Lo que hace fallar una renovación antes de que haya un certificado nuevo es una `AgilityError` cuyo `status()` es `NotKnown` (no se puede leer el certificado o su *State*), `Several` (no se sabe cuál lo renueva) o `Refused` (lo que se pide no se puede hacer); o lo que lanzó la petición, tal cual. Una vez que hay uno, no falla: mira los problemas antes de instalarlo."
+msgstr "Lo que hace fallar una renovación antes de que haya un certificado nuevo es un `AgilityError` cuyo `status()` es `NotKnown` (no se puede leer el certificado o su *State*), `Several` (no se sabe cuál lo renueva) o `Refused` (lo que se pide no se puede hacer); o lo que lanzó la petición, tal cual. Una vez que hay uno, no falla: mira los problemas antes de instalarlo."
 
 #: docs/cpp/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `examples::escaped` ([`certificate_expiry.cpp`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
@@ -2983,7 +2983,7 @@ msgstr "Cargan un [perfil de servidor](1) en la biblioteca de criptoagilidad, pa
 
 #: docs/python/agility.md
 msgid "What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`."
-msgstr "Qué salió mal: su `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [los de una rotación](1), [los de una migración](2)) y, para una política que no se puede leer, su `line`, `column` y `key`. Lo que dice el servidor o la conexión es la `KmipError` del núcleo."
+msgstr "Qué salió mal: su `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [los de una rotación](1), [los de una migración](2)) y, para una política que no se puede leer, su `line`, `column` y `key`. Lo que dice el servidor o la conexión es el `KmipError` del núcleo."
 
 #: docs/python/agility.md
 msgid "Each object that holds something of the library (`Policy`, `Guard`, `Store`...) is a context manager: close it when done (`close()` or the end of a `with`), or it is freed once it is no longer reachable. `close()` may be called from any thread, also by several at once, and waits for the calls in progress on the same object; from inside the own listener of a guard it is an `AgilityError` of status `INVALID_ARGUMENT`, and closes nothing. A closed guard refuses every request. A guard of a store keeps the store alive, so that it keeps following it; a store whose listener refers to it, not closed, lasts until Python's garbage collector finds them."
@@ -3007,7 +3007,7 @@ msgstr "La clave pública de un par se llama como la privada, con `PUBLIC_SUFFIX
 
 #: docs/python/agility.md
 msgid "A recipe no policy in force has, or one of a deprecated policy, is an `AgilityError` of status `REFUSED`, before anything is sent. To send the request another way (in a batch, through a pool), `key_request` gives it:"
-msgstr "Una receta que no tiene ninguna política en vigor, o que es de una política obsoleta, es una `AgilityError` de estado `REFUSED`, antes de enviar nada. Para enviar la petición de otra manera (en un lote, a través de un pool), `key_request` la da:"
+msgstr "Una receta que no tiene ninguna política en vigor, o que es de una política obsoleta, es un `AgilityError` de estado `REFUSED`, antes de enviar nada. Para enviar la petición de otra manera (en un lote, a través de un pool), `key_request` la da:"
 
 #: docs/python/agility.md
 msgid "Gives it new material. `offset` is the seconds until the new key is *Active*. Returns a `Rotated`."
@@ -8087,108 +8087,108 @@ msgstr "La guía: [Criptoagilidad en Python](1). Los ejemplos, en [`examples/`](
 
 #: bindings/go-agility/README.md
 msgid "kmipkit-agility for Go"
-msgstr ""
+msgstr "kmipkit-agility para Go"
 
 #: bindings/go-agility/README.md
 msgid "[Crypto-agility](1) in Go: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The module `github.com/garaguv/KMIPKit/bindings/go-agility`, package `agility`."
-msgstr ""
+msgstr "[Criptoagilidad](1) en Go: políticas guardadas fuera del programa, que se aplican a cada petición que envía un cliente, claves creadas como dicen sus recetas, que se rotan, se migran y se listan, y políticas que se mantienen al día desde una carpeta, un KMS o un [servidor central](2). El módulo `github.com/garaguv/KMIPKit/bindings/go-agility`, paquete `agility`."
 
 #: bindings/go-agility/README.md
 msgid "It is a module of its own, next to the core's ([`bindings/go`](1)), which a program that does not use crypto-agility neither builds nor links. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per platform, in the releases of GitHub, which, from 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` fetches."
-msgstr ""
+msgstr "Es un módulo aparte, junto al del núcleo ([`bindings/go`](1)), que un programa que no usa la criptoagilidad ni compila ni enlaza. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), a través de cgo, igual que el núcleo funciona sobre `kmipkit_c`. Las dos vienen como archivos comprimidos, uno por plataforma, en las versiones de GitHub, que, desde la 1.1.0, descarga `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility`."
 
 #: bindings/go-agility/README.md
 msgid "The guide: [Crypto-agility in Go](1). The examples: [`examples/policy`](2) (a policy, keys by recipe), [`examples/policy_rollout`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed`](4) (only signed policies, and no older version), [`examples/policy_tag`](5) (which policies a key was made under), [`examples/policy_async`](6) (one guard for an asynchronous pool), [`examples/store`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip`](8) (a policy kept on the KMS, and replaced), [`examples/central`](9) (a central server, and a program that listens to it), [`examples/policy_targeting`](10) (which policies each program is given), [`examples/policy_deprecate`](11) (a policy deprecated, and restored), [`examples/policy_check`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "La guía: [Criptoagilidad en Go](1). Los ejemplos: [`examples/policy`](2) (una política, claves por receta), [`examples/policy_rollout`](3) (una política más estricta que se prueba en modo de aviso y después se impone), [`examples/policy_signed`](4) (solo políticas firmadas, y ninguna versión anterior), [`examples/policy_tag`](5) (bajo qué políticas se creó una clave), [`examples/policy_async`](6) (una guarda para un pool asíncrono), [`examples/store`](7) (un almacén de una carpeta, que se cambia mientras el programa se ejecuta), [`examples/policy_from_kmip`](8) (una política guardada en el KMS, y sustituida), [`examples/central`](9) (un servidor central, y un programa que lo escucha), [`examples/policy_targeting`](10) (qué políticas se dan a cada programa), [`examples/policy_deprecate`](11) (una política que se deja obsoleta, y se restaura), [`examples/policy_check`](12) (si los KMS pueden crear las claves de una política), [`examples/policy_rotate`](13) (una clave por su nombre, su rotación y el inventario), [`examples/policy_migrate`](14) (una clave de otra longitud, sus datos cifrados otra vez, y dos firmas), [`examples/certificate_expiry`](15) (los certificados que caducan pronto, y su renovación) y [`examples/kms_cbom`](16) (las claves y los certificados del KMS en un CBOM, sin políticas). Las pruebas ejecutan el paquete y los ejemplos contra el servidor simulado de las pruebas del núcleo, y comprueban que la guía enseña lo que tiene el paquete. Cambios: [CHANGELOG.md](17)."
 
 #: bindings/node-agility/README.md
 msgid "kmipkit-agility for Node.js"
-msgstr ""
+msgstr "kmipkit-agility para Node.js"
 
 #: bindings/node-agility/README.md
 msgid "[Crypto-agility](1) in Node.js and TypeScript: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2)."
-msgstr ""
+msgstr "[Criptoagilidad](1) en Node.js y TypeScript: políticas guardadas fuera del programa, que se aplican a cada petición que envía un cliente, claves creadas como dicen sus recetas, que se rotan, se migran y se listan, y políticas que se mantienen al día desde una carpeta, un KMS o un [servidor central](2)."
 
 #: bindings/node-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need:"
-msgstr ""
+msgstr "Es un paquete aparte, junto al del núcleo ([`kmipkit`](1)), que no necesita un programa que no usa la criptoagilidad:"
 
 #: bindings/node-agility/README.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), which the package carries for the same systems as `kmipkit`. The addon that reaches it is that of `kmipkit`, so both packages must be of the same minor version: npm says so if they are not."
-msgstr ""
+msgstr "Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), que el paquete lleva dentro para los mismos sistemas que `kmipkit`. El addon con el que llega a ella es el de `kmipkit`, así que los dos paquetes tienen que ser de la misma versión menor: npm lo dice si no lo son."
 
 #: bindings/node-agility/README.md
 msgid "The guide: [Crypto-agility in Node.js](1)."
-msgstr ""
+msgstr "La guía: [Criptoagilidad en Node.js](1)."
 
 #: bindings/node-agility/README.md
 msgid "In [`examples/`](1), which Node.js runs as they are:"
-msgstr ""
+msgstr "En [`examples/`](1), que Node.js ejecuta tal como están:"
 
 #: bindings/node-agility/README.md
 msgid "A policy, and keys by recipe."
-msgstr ""
+msgstr "Una política, y claves por receta."
 
 #: bindings/node-agility/README.md
 msgid "A stricter policy tried in warn mode, then enforced."
-msgstr ""
+msgstr "Una política más estricta que se prueba en modo de aviso y después se impone."
 
 #: bindings/node-agility/README.md
 msgid "Only signed policies, and no older version."
-msgstr ""
+msgstr "Solo políticas firmadas, y ninguna versión anterior."
 
 #: bindings/node-agility/README.md
 msgid "Which policies a key was made under."
-msgstr ""
+msgstr "Bajo qué políticas se creó una clave."
 
 #: bindings/node-agility/README.md
 msgid "One guard for an asynchronous pool."
-msgstr ""
+msgstr "Una guarda para un pool asíncrono."
 
 #: bindings/node-agility/README.md
 msgid "A store of a folder, changed while the program runs."
-msgstr ""
+msgstr "Un almacén de una carpeta, que se cambia mientras el programa se ejecuta."
 
 #: bindings/node-agility/README.md
 msgid "A policy kept on the KMS, and replaced."
-msgstr ""
+msgstr "Una política guardada en el KMS, y sustituida."
 
 #: bindings/node-agility/README.md
 msgid "A central server, and a program that listens to it."
-msgstr ""
+msgstr "Un servidor central, y un programa que lo escucha."
 
 #: bindings/node-agility/README.md
 msgid "Which policies each program is given."
-msgstr ""
+msgstr "Qué políticas se dan a cada programa."
 
 #: bindings/node-agility/README.md
 msgid "A policy deprecated, and restored."
-msgstr ""
+msgstr "Una política que se deja obsoleta, y se restaura."
 
 #: bindings/node-agility/README.md
 msgid "Whether the KMSs can make the keys of a policy."
-msgstr ""
+msgstr "Si los KMS pueden crear las claves de una política."
 
 #: bindings/node-agility/README.md
 msgid "A key by its name, its rotation and the inventory."
-msgstr ""
+msgstr "Una clave por su nombre, su rotación y el inventario."
 
 #: bindings/node-agility/README.md
 msgid "A key of another length, its data encrypted again, and two signatures."
-msgstr ""
+msgstr "Una clave de otra longitud, sus datos cifrados otra vez, y dos firmas."
 
 #: bindings/node-agility/README.md
 msgid "The certificates that expire soon, and their renewal."
-msgstr ""
+msgstr "Los certificados que caducan pronto, y su renovación."
 
 #: bindings/node-agility/README.md
 msgid "The keys and the certificates of the KMS in a CBOM, without policies."
-msgstr ""
+msgstr "Las claves y los certificados del KMS en un CBOM, sin políticas."
 
 #: bindings/node-agility/README.md
 msgid "In a clone of the repository, with `kmipkit` built first:"
-msgstr ""
+msgstr "En un clon del repositorio, con `kmipkit` compilado antes:"
 
 #: bindings/node-agility/README.md
 msgid "The environment variables `KMIPKIT_LIBRARY` and `KMIPKIT_AGILITY_LIBRARY` name the files of the two C libraries, to use some of your own. The tests run the package and the examples against the test server of the repository. Changes: [CHANGELOG.md](1)."
-msgstr ""
+msgstr "Las variables de entorno `KMIPKIT_LIBRARY` y `KMIPKIT_AGILITY_LIBRARY` nombran los ficheros de las dos bibliotecas de C, para usar unas tuyas. Las pruebas ejecutan el paquete y los ejemplos contra el servidor de pruebas del repositorio. Cambios: [CHANGELOG.md](1)."

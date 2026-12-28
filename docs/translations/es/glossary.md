@@ -207,3 +207,25 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | to overwrite, to erase (a secret) | sobrescribir, borrar |
 | flag (that a program sets) | marca |
 | throwaway certificates | certificados de usar y tirar |
+| in force, to put in force (a policy) | en vigor, poner en vigor |
+| floor (a policy no other can lower) | política mínima |
+| finding (of a guard) | hallazgo |
+| mark (of the policies, on a key) | marca |
+| warn mode | modo de aviso; Warn y Enforce, cuando es el nombre del modo |
+| to enforce | imponer |
+| to report (what a rule found) | informar de |
+| serial (of a policy) | número de serie |
+| it is due (to rotate) | le toca |
+| to re-encrypt | volver a cifrar |
+| replaced key | clave sustituida |
+| "unknown" (the answer of a check) | «no se sabe» |
+| status (of an error, in C and in the agility packages) | estado |
+| to push (a new version) | enviar |
+| to deprecate (a policy) | dejar obsoleta |
+| guard rail | quitamiedos |
+| cryptoperiod | criptoperiodo |
+| pack (of policies, for a standard) | paquete |
+| archive (of a release; PKCS#12) | archivo comprimido; archivo. Es el único *archivo*: un *file* es un fichero |
+| to panic | entrar en pánico |
+| keyword argument | argumento con nombre |
+| unset (a setting) | sin poner |
