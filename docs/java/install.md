@@ -301,9 +301,8 @@ per JVM. It is looked for in this order:
 
 The first two name the **file**, not its directory. A file named and not
 found, or not usable, is an error at once; the search does not go on to the
-next row. Up to 1.5.0 a library installed on the system came before the
-jar's: from 1.6.0 on it is the last, and the property or the variable names it
-if it is the one to use. The working directory is not searched: the entries of
+next row. A library installed on the system is the last, from 1.6.0 on: the
+property or the variable names it if it is the one to use. The working directory is not searched: the entries of
 `java.library.path` that are not whole paths are left out.
 
 A program with more rights than who started it (setuid, setgid, or a file with

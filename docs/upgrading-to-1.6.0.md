@@ -1,0 +1,79 @@
+# Upgrading from 1.5 to 1.6.0
+
+1.6.0 puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot
+trust. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the
+changelog of each package, under *Changed*, first word *Breaking*.
+
+What 1.x stored is still read: envelopes, sealed files and columns, signed policies, and the journals of a
+transfer that only their owner can write.
+
+**Update every package of KMIPKit that a program uses together**, crypto-agility too.
+
+## In every language
+
+| What | In 1.6.0 | What to do |
+|---|---|---|
+| A message of many items | One with more than 262,144 items, counting each structure and each field, is refused. With a larger `max_message_size`, one more for each 64 bytes | Ask in pages (*Maximum Items*), or set `max_message_items` ([what is accepted](configuration.md#what-is-accepted)) |
+| XML | An element has four attributes at most, those KMIP writes, and is in 32 declarations of namespaces at most | Nothing, unless a server adds its own: ask for TTLV or JSON |
+| An item, a trace or a preview, as text | A text or a number that KMIP does not say what it is, such as the value of a vendor's attribute, is `(hidden)`; the text is cut at 1 MiB | Read the value from the item, and not from its text ([what a trace never shows](diagnostics.md#what-a-trace-never-shows)) |
+| The authorities (`ca_file`, `ca_pem`), of a client and of a listener | A revocation list in them is refused, with the name of the setting | Take it out, and give it in `crl_file` or `crl_pem` ([revoked certificates](tls-recipes.md#revoked-certificates)) |
+| `rewrap_file`, with a target that is a link to another file | An error | Give the file that the link leads to ([files](envelope.md#files)) |
+| `open_file`, `rewrap_file`, `rewrap_files`, `info_file`, with a pipe or a device | An error, at once | Open what it gives with `open_stream` |
+| The journal of a transfer | Not read if it is a link or, on Unix, if it is of another user or others can write it. A disk without permissions, as `/mnt/c` in WSL, is one | `chmod 600`, or keep it on another disk ([stopping and going on](transfer.md#stopping-and-going-on)) |
+| A transfer without its journal | Says that an object `differs` when neither its *Digest* nor its use shows that it is the same key | Keep the journal, or set `check_use` |
+| A TLS handshake with a listener | Has 30 seconds, whatever its `timeout` is; 64 may be under way at once, and 16 from one address | `handshake_timeout`, `max_handshakes`, `max_handshakes_per_address`. Behind a balancer every server may come from one address ([listeners](configuration.md#listeners)) |
+
+The names are those of Rust, C, C++ and Python; each language has them in its own form.
+
+## Where a language looks for the native library
+
+| What | In 1.6.0 | What to do |
+|---|---|---|
+| Java and C#, with the library of the package and another installed on the system | The one of the package is used | To use the installed one, name it: `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY`, or in Java the properties `kmipkit.library.path` and `kmipkit.agility.library.path` |
+| C# on Windows | `PATH` is not looked in | Put the library beside the program, or name it |
+| Java on Windows, with a temporary folder on a disk without access lists (FAT) | The library of the jar is not copied there | `-Dkmipkit.library.extractDir` names another folder |
+| A program with more rights than who started it (setuid, setgid, or a file with capabilities) | The variables `KMIPKIT_*` are not read, those of the logs included | Say it in the program: the path of the library, and the logs ([configuration](configuration.md#loading-the-library-bindings)) |
+
+## Crypto-agility
+
+| What | In 1.6.0 | What to do |
+|---|---|---|
+| An empty list of trusted keys, for a store, a central server or `validate` (not Rust, nor C++) | An error | Give none at all to ask for no signature. Where the keys are read from somewhere, look that there is one |
+| A key that the server says is not *Sensitive*, or is *Extractable*, against its recipe | Is not what the recipe says: a rotation refuses it, and a migration makes another | Migrate it ([another algorithm](agility.md#another-algorithm-migration)) |
+| `reencrypt` with OFB or CFB | Needs the IV in the server's answer | Ask for *Random IV* in the parameters |
+| A rule on a field of bytes or on a Big Integer | Is applied | Look at the rules that name one ([the format](agility/policy-format.md)) |
+| Very large sources | 1,024 policies and 16 MiB for each source; 65,536 recipes times rules; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
+
+Of a central server, inside a program or `kmipkit-agility-server`:
+
+| What | In 1.6.0 | What to do |
+|---|---|---|
+| Many copies of a program with one certificate | 256 connections are open at once with one Common Name | With more than some 200 copies, raise `max_connections_per_client` |
+| What a client sends | 64 KiB at most; the answer to a check, 2 MiB, or what `max_message_size` says | Nothing: the library sends less |
+| `has_trouble`, and the command `status` | True also when the status was written over 60 seconds ago | Look whether the server runs, and whether it can write its state folder |
+| `deprecate` and `restore` | Refuse a file older than the version published last | Start from the version in force |
+
+## In one package only
+
+| Package | In 1.6.0 | What to do |
+|---|---|---|
+| The PKCS#11 module as a provider of OpenSSL | It uses only the keys that `keys` names, in `openssl.cnf`. **Without `keys` it uses none** | Write the list, or `keys = *` for any ([as a provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl)) |
+| The PKCS#11 module | A verification asks the KMS for the state of the key: one request each | Count on the KMS to answer |
+| Kubernetes | The objects of a volume have 1 MiB, all together | `KMIPKIT_LOOK_BYTES` in the provider ([what one namespace may take](kubernetes.md#what-one-namespace-may-take)) |
+| Kubernetes | A `secretData` that was in the KMS already must have the type and the value of its Secret, or the reason is `Mismatch` | Make them the same |
+| Kubernetes | With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed` | Destroy the object, give it its name back, or set `Retain` |
+| Spring Boot | A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty` | Bind it with `@ConfigurationProperties` ([the starter](java/spring-boot.md)) |
+| Go | `WithReplacing(nil)` and `WithWrapping(nil)` are refused when the request is sent | Leave the option out |
+| Go | An `Item` of type Integer, Enumeration or Interval whose `Number` does not fit in 32 bits is refused when it is sent | Send a number that fits |
+
+Changelogs: [Rust](../crates/kmipkit/CHANGELOG.md) and [its crypto-agility](../crates/kmipkit-agility/CHANGELOG.md),
+[C](../crates/kmipkit-ffi/CHANGELOG.md) and [its](../crates/kmipkit-agility-ffi/CHANGELOG.md),
+[Java](../bindings/java/CHANGELOG.md) and [its](../bindings/java-agility/CHANGELOG.md),
+[C#](../bindings/csharp/CHANGELOG.md) and [its](../bindings/csharp-agility/CHANGELOG.md),
+[C++](../bindings/cpp/CHANGELOG.md) and [its](../bindings/cpp-agility/CHANGELOG.md),
+[Python](../bindings/python/CHANGELOG.md) and [its](../bindings/python-agility/CHANGELOG.md),
+[Go](../bindings/go/CHANGELOG.md) and [its](../bindings/go-agility/CHANGELOG.md),
+[Node.js](../bindings/node/CHANGELOG.md) and [its](../bindings/node-agility/CHANGELOG.md),
+[Spring Boot](../bindings/java-spring-boot/CHANGELOG.md),
+[the PKCS#11 module](../crates/kmipkit-pkcs11/CHANGELOG.md),
+[Kubernetes](../crates/kmipkit-kubernetes/CHANGELOG.md).

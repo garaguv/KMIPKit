@@ -78,7 +78,7 @@ opts.trace = [](const kmipkit::TraceEvent& event) {
 |---|---|---|
 | `kind` | `Request`, `Response`, `Reconnecting`, `Retrying`, `Failed`, and from 1.2.0 on `Call` and `PoolWaited` ([metrics and traces](telemetry.md)). | All |
 | `text` | The whole event as text, secrets hidden. | All |
-| `message` | The message sent or received, as text, secrets hidden. | `Request`, `Response` |
+| `message` | The message sent or received, as text, secrets hidden. So is a vendor's text or number, which KMIP does not say what it is, and the text is cut at 1 MiB (from 1.6.0 on). | `Request`, `Response` |
 | `elapsed` | How long the server took. | `Response` |
 | `host`, `port` | Where the client connects again. | `Reconnecting` |
 | `attempt`, `attempts` | Which attempt this is, and how many there may be. | `Retrying` |

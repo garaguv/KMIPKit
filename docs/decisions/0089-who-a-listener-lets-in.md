@@ -5,14 +5,13 @@
 
 ## Context
 
-- A listener is the port that a KMIP server connects to, to push keys and to say what changed. It accepted whoever has a certificate
-  of the authorities given to it. The authority of a KMS often signs the certificates of its clients too, and a client looks for the name of
-  its server in the certificate since the first version; the listener looked for none.
+- A listener is the port that a KMIP server connects to, to push keys and to say what changed. The authority of a KMS often signs the
+  certificates of its clients too, so a certificate of that authority does not say by itself that who shows it is the KMS. A client looks
+  for the name of its server in the certificate.
 - [0077](0077-revocation-of-the-servers-certificate.md) left the revocation of the certificates that a listener is shown for later.
-- `accept` made one handshake after another, on the thread that called it. `incoming` gives the connection before its handshake, and
-  the guides made one thread for each, with no bound.
-- An error of the system for one connection that its other end had given up was one of `accept`, and a program could not tell it from the
-  end of the port.
+- `accept` works on the thread that calls it, and `incoming` gives the connection before its handshake, for a program with a thread for
+  each. A server may take long to say something, or say nothing.
+- Some systems report as an error of `accept` a connection that its other end gave up. It is not the end of the port.
 
 ## Decision
 
@@ -23,8 +22,8 @@
 2. **`crl_file` and `crl_pem`, as those of a client**: the whole chain is checked, and what cannot be checked is not accepted. A client reads the
    file for each connection because a pool lives for months; so does a listener, and it reads the authorities with it. A list that cannot be used
    when a server connects is a failure of that handshake and not of the listener: the next one may find it right.
-3. **A revocation list among the authorities is refused**, for a client and for a listener. OpenSSL's reader passes over it, and whoever put it there
-   believed that it was looked at.
+3. **A revocation list among the authorities is refused**, for a client and for a listener. A list is read only where it is given as one, and who puts it
+   there means it to be read.
 4. **`accept` makes the handshakes of several servers beside each other**, on the thread that called it, with sockets that do not wait. It looks at the
    port every 10 ms anyway. So no program has to change to stop being held by a server that says nothing, and no language needs a thread for it. No thread
    of the library's own: the C library may be unloaded, and a thread in it would have to be waited for.
@@ -34,7 +33,7 @@
    same two limits, 64 and 8: its clients open one connection each, and a KMS may open several after a rotation.
 7. **What is wrong with one connection is not an error of `accept`.** A connection given up before it was accepted is passed over. While the system has no
    descriptor for another, `accept` goes on looking, and one line of the log says so: the connection waits in the queue of the system.
-8. **Closing the listener ends the handshakes that `accept` was making.** Before, one of them was finished first, and closing waited for it.
+8. **Closing the listener ends the handshakes that `accept` was making.** It waits for none.
 
 ## What was considered and left out
 

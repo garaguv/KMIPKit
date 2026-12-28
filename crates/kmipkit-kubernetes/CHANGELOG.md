@@ -35,8 +35,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   Secret, or the reason is `Mismatch`. If that Secret is not there, the object is taken, and the message says that nobody
   compared them.
 - Breaking: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
-  reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`. Before, the
-  resource went and the object stayed.
+  reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`.
 - The operator looks at 2 resources of a kind of one namespace at once, and at 8 in all. It was 4 in all.
 - A volume that the driver gave up asks nothing more of the KMS, and more than 16 volumes of a namespace that wait for the
   KMS are told `Busy`: the kubelet asks again.

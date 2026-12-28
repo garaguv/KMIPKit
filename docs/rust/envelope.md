@@ -192,7 +192,9 @@ the end. When it fails, discard everything it wrote.
 `rewrap(client, sealed, new_key)` gives the same sealed data for another
 KMS key: only the key part changes, the data is copied, and the context is
 not needed. The old key must be one the envelope accepts. `rewrap_file`
-does it for a file; the target may be the source.
+does it for a file; the target may be the source. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```rust
 use kmipkit::envelope::{self, Envelope};

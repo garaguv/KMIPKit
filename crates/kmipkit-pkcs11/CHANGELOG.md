@@ -15,13 +15,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 - The OpenSSL inside the module (not in the archives `-system-openssl`) is 4.0.4. It was 3.6.3, whose line has
   no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
-- Breaking: as a provider of OpenSSL, the module uses only the keys that `keys` names, in the section of
-  `openssl.cnf` that names the module: `keys = pkcs11:token=default;object=web;type=private`, with commas between several.
-  Without it no key is used. `keys = *` is any, as before
-  ([docs/pkcs11.md](../../docs/pkcs11.md#as-a-provider-of-openssl)).
-- `C_VerifyInit` asks the KMS for the *State* and the *Cryptographic Usage Mask* that the public key has then. A key that
-  was destroyed, or may no longer verify, went on as it was first seen until the program ended. It is one request for
-  each verification, which needs the KMS to answer.
+- Breaking: as a provider of OpenSSL, the module uses only the keys that `keys` names, in the section of `openssl.cnf`
+  that names the module: `keys = pkcs11:token=default;object=web;type=private`, with commas between several. Without it no
+  key is used. `keys = *` is any ([docs/pkcs11.md](../../docs/pkcs11.md#as-a-provider-of-openssl)).
+- `C_VerifyInit` asks the KMS for the *State* and the *Cryptographic Usage Mask* that the public key has then. It is one
+  request for each verification, which needs the KMS to answer.
 - The identifiers of a search take up to 64 MiB, and the objects that a token remembers up to 512 MiB. More is
   `CKR_DEVICE_ERROR`.
 

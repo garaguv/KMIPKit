@@ -174,7 +174,9 @@ func openReport(client *kmipkit.Client, envelope *kmipkit.Envelope) error {
 the data key with the old key and encrypts it with the new one. Only the
 key part changes; the data is copied, not decrypted, and the context is
 not needed. `RewrapFile` does it for a file (the target may be the
-source). The old key must be one the envelope accepts.
+source). The old key must be one the envelope accepts. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```go
 func rotate(client *kmipkit.Client, sealed []byte, oldKey, newKey string) ([]byte, error) {

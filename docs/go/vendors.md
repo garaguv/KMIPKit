@@ -134,7 +134,7 @@ The value is one of these; anything else is an error of kind
 | Value | Type of KMIP |
 |---|---|
 | `string` | Text String |
-| `int` of 32 bits, `int32` | Integer |
+| `int` of 32 bits, `int32` | Integer. An `Item` whose `Number` does not fit is refused when it is sent (from 1.6.0 on) |
 | `int64` | Long Integer |
 | `bool` | Boolean |
 | `time.Time` | Date Time, to the second |

@@ -31,7 +31,7 @@ lost, a 30-second timeout, and one retry of read-only requests.
 | `Client::builder(host)` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, an empty host, or one with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `Configuration`). | |
 | `.port(n)` | 5696 | The server's port. | The server listens elsewhere, or HTTPS has another port. |
 | `.tls(TlsConfig)` | the system's authorities, no client certificate | Everything about TLS: the rows of `TlsConfig` below. | Almost always: the profiles of KMIP 2.0 and 2.1 have the server require a client certificate, and its own may come from a private authority. |
-| `TlsConfig::ca_file(path)` / `ca_pem(bytes)` | the system's authorities | Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). | The server's certificate comes from a private authority. |
+| `TlsConfig::ca_file(path)` / `ca_pem(bytes)` | the system's authorities | Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). A [revocation list](tls-recipes.md#revoked-certificates) in one is refused, from 1.6.0 on: that goes in `crl_file`. | The server's certificate comes from a private authority. |
 | `TlsConfig::identity_files(cert, key)` / `identity_pem` / `identity_pkcs12` | none | The certificate the client presents. | The server identifies clients by certificate, as the profiles of KMIP 2.0 and 2.1 require and those of 3.0 recommend. |
 | `TlsConfig::key_passphrase(text)` | none: an encrypted PEM key is an error at once | The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal. | The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead. |
 | `TlsConfig::server_name(name)` | the host, an IPv6 address without its zone | The name the server's certificate must have. | Connecting by IP address or through a tunnel. |
@@ -402,10 +402,13 @@ cipher suites, how long it waits for each read and write and for a connection,
 how long a whole message may take, and the largest message and the deepest
 nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
-the other languages, in its own options. The program takes messages of 2 MiB at
-most (`--max-message-size`), all that a central server needs: in a Rust program,
-give the listener the same
-(`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`).
+the other languages, in its own options. From 1.6.0 on, what a client sends has
+64 KiB at most, and the largest message is that of its answer to a
+[check](agility/central-server.md#asking-what-the-kmss-can-do): 2 MiB by default in the
+program and in the languages but Rust, where the listener is given it (`limits`, with
+`max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may
+have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client`
+in the program: the copies of a program that share a certificate are one client.
 
 **Zero, and not given**, are the same in these settings, in every language: a
 time, a number or a size of zero is the default (in Rust, not the times of the
@@ -430,7 +433,15 @@ Not everything fixed is a decision of the client's:
   hexadecimal is left out ([profiles.md](profiles.md#how-json-and-xml-are-written)).
 - **What protects the client from a broken server and no program needs to
   tune.** A line of an HTTP response longer than 8 KiB, or more than 100
-  headers, is refused.
+  headers, is refused. From 1.6.0 on, so is an element of XML with more than four
+  attributes, those KMIP writes, or in more than 32 declarations of namespaces.
+- **How much of a text of the server is shown** (from 1.6.0 on). An item or a
+  message as text is cut at 1 MiB, the message of an error in a line of the log
+  at 8,192 characters, and an identifier in an error at 128. Each says so where
+  it is cut, and the value itself has everything.
+- **What crypto-agility takes from outside** (from 1.6.0 on): its limits are in
+  [its page](agility.md) and in that of
+  [the central server](agility/central-server.md#limits).
 - **`TCP_NODELAY`**, always on: a KMIP request is one small write that must
   leave at once.
 - **How often a listener looks for a connection or a close**: every 10 ms.

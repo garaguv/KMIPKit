@@ -56,17 +56,17 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
 - Breaking: a target of `Envelope::rewrap_file` that is a link to another file than the source is
-  an error, and the file it leads to is no longer replaced: give that file. In place, the path is
-  followed once: the file that is read is the one that is replaced, whatever the path leads to by
-  then. On Unix, if another file has taken its place when it ends, that file is left as it is and
-  the call fails ([Files](../../docs/envelope.md#files)).
+  an error: give that file. In place, the path is followed once: the file that is read is the one
+  that is replaced, whatever the path leads to by then. On Unix, if another file has taken its
+  place when it ends, that file is left as it is and the call fails
+  ([Files](../../docs/envelope.md#files)).
 - Breaking: `Envelope::open_file`, `Envelope::rewrap_file`, `rewrap_files` and
   `envelope::info_file` take regular files. A pipe or a device is an error (`Error::Envelope`),
   and is not waited for: `Envelope::open_stream` opens what one gives.
 - Breaking: the journal of a transfer is not read if somebody else may have written it:
   `Error::Transfer` for a link and, on Unix, for a file of another user or that others can write
   ([Stopping and going on](../../docs/transfer.md#stopping-and-going-on)).
-- Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
+- Breaking: a transfer without its journal says that an object `differs`, and not that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`check_use`) shows that it is the same key.
 - On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
@@ -82,9 +82,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   `ListenerConfig::handshake_timeout` says otherwise. It was the `timeout` of the listener, also
   when that is longer, or none.
 - `{:?}` of a `transport::Received` shows the lengths of what it has, and not the bytes.
-- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
-  no longer as its number, which the server chooses: a backend keeps a series for each value. The span
-  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
+  the server chooses its number: a backend keeps a series for each value. The span still has the
+  number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 - `{:?}` of an `Attribute::Vendor`, an `Attribute::Other`, a `ServerInformation` and a `CallOptions`
   shows the byte strings of a vendor's items as how many bytes they have, and hides their passwords, as
   that of a response does ([docs/rust/safety.md](../../docs/rust/safety.md#secrets)).

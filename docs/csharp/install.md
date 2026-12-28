@@ -175,9 +175,8 @@ or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded,
 loading fails at once with `DllNotFoundException` rather than silently falling
 back to another copy. A library found in rows 3 and 4 wins over the
 package's; if it is of another ABI than the package's, the package's is used
-instead. Up to 1.5.0 one installed on the system came before the package's too:
-from 1.6.0 on it is the last, and `KMIPKIT_LIBRARY` names it if it is the one to
-use. Neither the working directory nor, on Windows, `PATH` is searched, not even
+instead. One installed on the system is the last, from 1.6.0 on: `KMIPKIT_LIBRARY`
+names it if it is the one to use. Neither the working directory nor, on Windows, `PATH` is searched, not even
 for a name without a directory in rows 1 and 2: write `./libkmipkit_c.so`.
 
 A program with more rights than who started it (setuid, setgid, or a file with

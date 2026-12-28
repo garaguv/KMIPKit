@@ -132,8 +132,9 @@ program that asks the same client for something would wait for itself: a
 
 `rewrap` gives the same sealed data for another KMS key: only its data key is
 encrypted again, the data is copied and the context is not needed.
-`rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to
-the envelope's own key:
+`rewrapFile` does it for a file. It takes no link to another file, and no function
+here a pipe or a device, from 1.6.0 on ([files](../envelope.md#files)).
+`rewrapFiles` moves many files, in place, to the envelope's own key:
 
 ```ts
 import { Envelope } from 'kmipkit';

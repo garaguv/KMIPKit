@@ -45,7 +45,7 @@ called.
 |---|---|---|
 | `Host` / `WithHost(string)` | required | Hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`). Never include a port or brackets; invalid hosts fail with `ErrorKind.Configuration`. |
 | `Port` / `WithPort(int)` | `5696` | Server TCP port (`1..65535`; out-of-range throws `ArgumentOutOfRangeException`). |
-| `CaFile` / `WithCaFile(string?)` | OpenSSL system CAs | Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another. |
+| `CaFile` / `WithCaFile(string?)` | OpenSSL system CAs | Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `CrlFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `CaFiles` / `WithCaFiles(params string[])` | None | More such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `CaPem` / `WithCaPem(byte[]?)` | `null` | Trusted CA certificates in PEM format in memory. |
 | `CertificateFile` / `WithCertificateFile(string?)`, `KeyFile` / `WithKeyFile(string?)` | `null` | Paths to client certificate chain and private key PEM files. |
@@ -311,7 +311,7 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `CertificatePem` / `WithCertificatePem`, `KeyPem` / `WithKeyPem` | | Same, in memory. |
 | `Pkcs12`, `Pkcs12Password` / `WithPkcs12` | | Same, as PKCS#12. |
 | `KeyPassphrase` / `WithKeyPassphrase` | `null` | Passphrase for an encrypted PEM private key. |
-| `CaFile` / `WithCaFile`, `CaFiles` / `WithCaFiles`, `CaPem` / `WithCaPem` | required (one form) | Trusted CA certificates for verifying connecting servers. |
+| `CaFile` / `WithCaFile`, `CaFiles` / `WithCaFiles`, `CaPem` / `WithCaPem` | required (one form) | Trusted CA certificates for verifying connecting servers. A revocation list in it is refused: that goes in `CrlFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `InsecureAcceptAnyone` / `WithInsecureAcceptAnyone(bool)` | `false` | Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding over raw TLS. |
 | `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). A path turns `Https` on by itself. |

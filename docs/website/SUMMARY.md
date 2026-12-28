@@ -1055,6 +1055,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [Versions and releases](../releases.md)
   - [Upgrading from 1.4.0 to 1.5.0](../upgrading-to-1.5.0.md)
   - [Upgrading from 1.5.0 to 1.5.1](../upgrading-to-1.5.1.md)
+  - [Upgrading from 1.5 to 1.6.0](../upgrading-to-1.6.0.md)
   - [Changelog: Rust](../../crates/kmipkit/CHANGELOG.md)
   - [Changelog: C](../../crates/kmipkit-ffi/CHANGELOG.md)
   - [Changelog: Java](../../bindings/java/CHANGELOG.md)

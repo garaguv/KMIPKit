@@ -143,7 +143,7 @@ an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`.
 | `.wrapped_with(specification)` | `kmipkit.WithWrapping(specification)`; a nil one is refused when sending | get |
 | `.attribute(tag)` | `kmipkit.WithAttributeReference(attribute)`: a `Tag` or an *Attribute Reference* item | get attributes |
 | `.compromised_at(seconds)` | `kmipkit.WithCompromisedAt(seconds)` | revoke |
-| `.replacing(current)` | `kmipkit.WithReplacing(current)`; a nil one is refused when sending | modify attribute |
+| `.replacing(current)` | `kmipkit.WithReplacing(current)`; a nil one is refused when sending (from 1.6.0 on), as that of `WithWrapping` | modify attribute |
 | `.parameters(parameters)` | `kmipkit.WithParameters(item)` | the six cryptographic starts |
 | `.iv(bytes)` | `kmipkit.WithIV(iv)` | encrypt, decrypt |
 | `.additional_data(bytes)` | `kmipkit.WithAdditionalData(data)` | encrypt, decrypt |

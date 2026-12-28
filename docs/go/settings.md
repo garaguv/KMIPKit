@@ -44,7 +44,7 @@ made, and one `Options` can make several.
 |---|---|---|
 | `Host` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`. |
 | `Port` | 5696 | The server's port. |
-| `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. |
+| `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `CRLFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `CAFiles` | `nil`: none | More such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `CAPEM` | | The same, in memory. |
 | `CertificateFile` | none | The certificate the client presents (with its chain), a PEM file. |
@@ -486,7 +486,7 @@ Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
 | `PKCS12` | | Both as a PKCS #12 archive. |
 | `PKCS12Password` | | The archive's password. |
 | `KeyPassphrase` | none: an encrypted key is `StatusConfiguration` from `Listen` | The passphrase of the PEM private key, if it is encrypted. |
-| `CAFile` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. |
+| `CAFile` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `CRLFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `CAFiles` | `nil`: none | More such files. From 1.5.0 on. |
 | `CAPEM` | | The same, in memory. |
 | `Encoding` | `EncodingTTLV` | The encoding of the messages, straight over TLS. |

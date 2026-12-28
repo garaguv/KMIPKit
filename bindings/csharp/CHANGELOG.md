@@ -66,18 +66,17 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
-- Breaking: a target of `RewrapFile` that is a link to another file than the source is an error,
-  and the file it leads to is no longer replaced: give that file. In place, the path is followed
-  once: the file that is read is the one that is replaced, whatever the path leads to by then. On
-  Unix, if another file has taken its place when it ends, that file is left as it is and the call
-  fails ([Files](../../docs/envelope.md#files)).
+- Breaking: a target of `RewrapFile` that is a link to another file than the source is an error:
+  give that file. In place, the path is followed once: the file that is read is the one that is
+  replaced, whatever the path leads to by then. On Unix, if another file has taken its place when
+  it ends, that file is left as it is and the call fails ([Files](../../docs/envelope.md#files)).
 - Breaking: `Envelope.OpenFile`, `RewrapFile`, `RewrapFiles` and `Envelope.InfoFile` take regular
   files. A pipe or a device is an error (`ErrorKind.Configuration`), and is not waited for:
   `OpenStream` opens what one gives.
 - Breaking: the journal of a transfer is not read if somebody else may have written it:
   `ErrorKind.Configuration` for a link and, on Unix, for a file of another user or that others can
   write ([Stopping and going on](../../docs/transfer.md#stopping-and-going-on)).
-- Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
+- Breaking: a transfer without its journal says that an object `differs`, and not that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`CheckUse`) shows that it is the same key.
 - Breaking: a file or a text of authorities with a revocation list in it is refused, for a
@@ -89,9 +88,9 @@ interface the binding was generated for (`Abi.AbiVersion`).
   finishing one of them.
 - The whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
-- `Telemetry` measures a *Result Reason* that KMIP does not name as `_OTHER`, and
-  no longer as its number, which the server chooses: a backend keeps a series for each value. The activity
-  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `Telemetry` measures a *Result Reason* that KMIP does not name as `_OTHER`, since the server chooses its
+  number: a backend keeps a series for each value. The activity still has the number
+  ([docs/telemetry.md](../../docs/telemetry.md#names)).
 - `ClientOptions.ToString()` shows `HttpsPath` without its query, which may hold a token.
 
 ### Fixed
@@ -103,7 +102,7 @@ interface the binding was generated for (`Abi.AbiVersion`).
   in `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary`: write `./libkmipkit_c.so` for one there.
 - `SealedInfo.ToString` is one line: a control character of the key that the data names is escaped.
 - `Envelope.ClearDataKeys` does not wait behind a setting that waits for the calls running: a
-  stream that stopped no longer holds it.
+  stream that stopped does not hold it.
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
   transfer (`kmipkit-transfer:`): it is told under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
@@ -113,9 +112,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
   after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero
   character in one of its identifiers has no line, since it would be read as another: it is in the
   JSON.
-- An object of the report of a transfer with a zero character in one of its identifiers no longer
-  has that identifier with another character in its place: it is not given, and the reason says
-  why.
+- An object of the report of a transfer with a zero character in one of its identifiers is given
+  without that identifier, and the reason says why.
 - A transfer of an object with thousands of attributes compares them at once, and a server that
   lists more than 64 MiB of identifiers is told as one whose list does not end.
 - The error of a request that was sent, and could not be sent again after the connection was lost,

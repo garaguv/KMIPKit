@@ -33,7 +33,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 |---|---|---|
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port. |
 | `port` | 5696 | Its port. 0 is refused. |
-| `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. |
+| `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crlFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `caFiles` | none | A list of more files of authorities: those of all of them are trusted. From 1.5.0 on |
 | `certificateFile`, `keyFile` | none | The client's certificate (with its chain) and private key, as PEM files |
 | `certificatePem`, `keyPem` | none | The same, in memory |

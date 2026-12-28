@@ -21,7 +21,7 @@ In the others, the table says what 0 does.
 |---|---|---|---|
 | `host` | `std::string` | none: required | A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise). |
 | `port` | `std::optional<std::uint16_t>` | 5696 | The port of KMIP over TLS; a server's HTTPS port may be another. Zero is refused. |
-| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another. |
+| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crl_file` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `ca_files` | `std::vector<std::string>` | none | More files of authorities: those of all of them are trusted. From 1.5.0 on. |
 | `certificate_file` and `key_file` | `std::optional<std::string>` | no client certificate | The client's certificate and its private key, as PEM files. The two go together. |
 | `certificate_pem` and `key_pem` | `std::optional<std::vector<std::uint8_t>>` / `std::optional<Secret>` | | The same two, in memory. |
@@ -164,7 +164,7 @@ overwrites its secrets with zeros.
 | `address` | `std::string` | none: required | Where to listen: `"0.0.0.0:5696"`. Port 0 lets the system choose: `listener.port()` says which. |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | as in `ClientOptions` | none: one of the three is required | The certificate and private key this end presents. |
 | `key_passphrase` | `std::optional<Secret>` | none | The passphrase of an encrypted PEM key. |
-| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. |
+| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. A revocation list in it is refused: that goes in `crl_file` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `ca_files` | `std::vector<std::string>` | none | More files of authorities: those of all of them are accepted. From 1.5.0 on. |
 | `insecure_accept_anyone` | `bool` | `false` | Accepts any peer, with or without a certificate. Only for tests. `options.verifies_clients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | The encoding of the messages. |
