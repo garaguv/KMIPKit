@@ -16,7 +16,7 @@ use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use kmipkit::logging::{self, LevelFilter};
-use log::Record;
+use log::{Level, Record};
 
 /// Where the lines are written. Without a lock, neither one of ours nor that of
 /// the standard library: a child of a process that has several threads (`fork`)
@@ -43,10 +43,15 @@ impl Output {
     /// line that cannot be written is lost: there is nowhere to say it.
     pub(crate) fn write(&self, record: &Record<'_>, text: &str) {
         let line = format!(
-            "{} {:<5} {}: {text}\n",
+            "{} {:<5} {}: {}\n",
             utc_now(),
             record.level(),
-            record.target()
+            record.target(),
+            match record.level() {
+                // A message has a line for each item, which the library escapes.
+                Level::Trace => text.into(),
+                _ => one_line(text),
+            }
         );
         let _ = match self {
             Output::Stderr => stderr(line.as_bytes()),
@@ -55,10 +60,28 @@ impl Output {
     }
 }
 
+/// `text` on one line: what a server says in it cannot pass for another line,
+/// nor act on a terminal. What the library writes is so already, and is as it was.
+fn one_line(text: &str) -> String {
+    let mut line = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
+            true => line.extend(c.escape_default()),
+            false => line.push(c),
+        }
+    }
+    line
+}
+
 /// The level and the place the environment asks for; `None` if it asks for
 /// nothing. A value that is not a level, or a file that cannot be opened, is
-/// said in one line on the standard error and otherwise ignored.
+/// said in one line on the standard error and otherwise ignored. In a program
+/// with more rights than who started it nothing is read: that person would choose
+/// a file that the program writes.
 pub(crate) fn read() -> Option<(LevelFilter, Output)> {
+    if logging::privileged() {
+        return None;
+    }
     let value = std::env::var_os(logging::ENV)?;
     let Some(level) = value.to_str().and_then(logging::parse_level) else {
         complain(format_args!(
@@ -180,6 +203,24 @@ mod tests {
         });
         let limit = std::time::Duration::from_secs(10);
         assert_eq!(written.recv_timeout(limit), Ok(true));
+    }
+
+    /// But a message, which has a line for each item, and is so already.
+    #[test]
+    fn a_text_of_the_server_stays_on_its_line() {
+        let path = std::env::temp_dir().join(format!("kmipkit-line-{}", std::process::id()));
+        let output = Output::File(Arc::new(open(path.as_os_str()).unwrap()));
+        let text = "a\r\nb\u{1b}[2J\u{85}c\u{2028}\\d \u{e9}";
+        for level in [Level::Error, Level::Debug, Level::Trace] {
+            output.write(&Record::builder().level(level).target("t").build(), text);
+        }
+        let written = std::fs::read_to_string(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let said = |level| written.split_once(level).unwrap().1;
+        let escaped = " t: a\\r\\nb\\u{1b}[2J\\u{85}c\\u{2028}\\d \u{e9}\n";
+        assert!(said("ERROR").starts_with(escaped), "{written}");
+        assert!(said("DEBUG").starts_with(escaped), "{written}");
+        assert_eq!(said("TRACE"), format!(" t: {text}\n"));
     }
 
     #[test]

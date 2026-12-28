@@ -191,6 +191,9 @@ KMIPKIT_LOG=debug python my_program.py
 KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=kmipkit.log python my_program.py
 ```
 
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
+
 **From the program**, `kmipkit.enable_logging(level)` gives the lines to
 Python's `logging`, and the program's configuration of it decides where
 they go:

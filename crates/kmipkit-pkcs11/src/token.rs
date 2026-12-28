@@ -30,6 +30,11 @@ use crate::operation::Job;
 /// The most objects of a class that are listed: a server that always gives
 /// others would never end.
 const MOST: usize = 1 << 20;
+/// The most bytes that their identifiers take, and that the objects a token
+/// remembers do: a server chooses how long each is. As much as if every one of
+/// [`MOST`] had 64 bytes, and 512.
+const MOST_LISTED: usize = 64 * MOST;
+const MOST_KEPT: usize = 512 * MOST;
 
 /// The classes of the objects of a token.
 const CLASSES: [CK_OBJECT_CLASS; 4] = [
@@ -95,6 +100,32 @@ struct Access {
 struct Objects {
     all: Vec<Arc<Object>>,
     places: HashMap<String, usize>,
+    /// What they take ([`Object::bytes`]).
+    bytes: usize,
+}
+
+impl Objects {
+    /// Keeps an object, in the place of the one there was with its identifier, if it
+    /// fits in `most` bytes with the others: its handle.
+    fn keep(&mut self, object: Arc<Object>, most: usize) -> Rv<CK_OBJECT_HANDLE> {
+        let place = self.places.get(&object.uid).copied();
+        let before = place.map_or(0, |place| self.all[place].bytes());
+        let bytes = self.bytes - before + object.bytes();
+        if bytes > most {
+            log::error!("the objects of the KMS take more than {most} bytes, and are not kept");
+            return Err(CKR_DEVICE_ERROR);
+        }
+        self.bytes = bytes;
+        let place = place.unwrap_or(self.all.len());
+        match self.all.get_mut(place) {
+            Some(old) => *old = object,
+            None => {
+                self.places.insert(object.uid.clone(), place);
+                self.all.push(object);
+            }
+        }
+        Ok(ulong(place + 1))
+    }
 }
 
 impl Token {
@@ -219,6 +250,20 @@ impl Token {
     pub fn object(&self, handle: CK_OBJECT_HANDLE) -> Option<Arc<Object>> {
         let place = usize::try_from(handle).ok()?.checked_sub(1)?;
         lock(&self.objects).all.get(place).cloned()
+    }
+
+    /// The object as the KMS says it is now, for what is done here without asking it
+    /// anything else: a verification. A key that was destroyed, or may no longer
+    /// verify, would go on verifying as it was first seen.
+    pub fn now(&self, handle: CK_OBJECT_HANDLE) -> Rv<Arc<Object>> {
+        let object = self.object(handle).ok_or(CKR_KEY_HANDLE_INVALID)?;
+        let mut search = Search {
+            token: self,
+            client: self.client()?,
+            privates: None,
+        };
+        let read = search.read(object.class, &object.uid)?;
+        read.map(Arc::new).ok_or(CKR_KEY_HANDLE_INVALID)
     }
 
     fn known(&self, uid: &str) -> Option<(CK_OBJECT_HANDLE, Arc<Object>)> {
@@ -366,15 +411,8 @@ impl Search<'_> {
             return Ok(None);
         };
         let object = Arc::new(object);
-        let mut objects = lock(&self.token.objects);
-        let objects = &mut *objects;
-        let next = objects.all.len();
-        let place = *objects.places.entry(uid.to_string()).or_insert(next);
-        match place == next {
-            true => objects.all.push(object.clone()),
-            false => objects.all[place] = object.clone(),
-        }
-        Ok(Some((ulong(place + 1), object)))
+        let handle = lock(&self.token.objects).keep(object.clone(), MOST_KEPT)?;
+        Ok(Some((handle, object)))
     }
 
     fn read(&mut self, class: CK_OBJECT_CLASS, uid: &str) -> Rv<Option<Object>> {
@@ -585,8 +623,17 @@ impl Search<'_> {
 }
 
 /// The identifiers of every page. `page` is as in [`every_page`].
-fn every_one(page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Vec<String>> {
-    let (all, more) = every_page(MOST, page)?;
+fn every_one(mut page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Vec<String>> {
+    let mut bytes = 0;
+    let (all, more) = every_page(MOST, |received| {
+        let (uids, located) = page(received)?;
+        bytes += uids.iter().map(String::len).sum::<usize>();
+        if bytes > MOST_LISTED {
+            log::error!("the KMS lists identifiers of more than {MOST_LISTED} bytes in all");
+            return Err(CKR_DEVICE_ERROR);
+        }
+        Ok((uids, located))
+    })?;
     if more == Some(true) && all.len() == MOST {
         log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
         return Err(CKR_DEVICE_ERROR);
@@ -660,6 +707,22 @@ fn public_key(material: &KeyMaterial) -> Option<PKey<Public>> {
 }
 
 impl Object {
+    /// The memory it takes, more or less: what the server chooses the length of, and
+    /// the rest.
+    fn bytes(&self) -> usize {
+        let names: usize = self
+            .names
+            .iter()
+            .map(|name| name.len() + size_of::<String>())
+            .sum();
+        let certificate = match &self.kind {
+            Kind::Certificate(certificate) => certificate.to_der().map_or(0, |der| der.len()),
+            _ => self.size(),
+        };
+        // The identifier is also in the places.
+        size_of::<Object>() + 2 * self.uid.len() + self.id.len() + names + certificate
+    }
+
     /// The length of a signature: that of the modulus, or of `r` and `s`.
     pub fn size(&self) -> usize {
         match &self.kind {
@@ -907,6 +970,52 @@ mod tests {
     }
 
     #[test]
+    fn a_list_of_long_identifiers_has_an_end() {
+        let mut pages = 0;
+        let long = every_one(|received| {
+            pages += 1;
+            Ok((vec![format!("{received}{}", "0".repeat(1 << 20))], None))
+        });
+        assert_eq!((long, pages), (Err(CKR_DEVICE_ERROR), 64));
+    }
+
+    #[test]
+    fn what_a_token_remembers_has_an_end() {
+        let object = |uid: &str, name: usize| {
+            Arc::new(Object {
+                names: vec!["a".repeat(name)],
+                ..aes(uid)
+            })
+        };
+        let mut objects = Objects::default();
+        let most = 3 * object("1", 1000).bytes();
+        assert_eq!(objects.keep(object("1", 1000), most), Ok(1));
+        assert_eq!(objects.keep(object("2", 1000), most), Ok(2));
+        // Read again, it takes the place it had.
+        for name in [2000, 10, 2000, 1000] {
+            assert_eq!(objects.keep(object("1", name), most), Ok(1));
+        }
+        assert_eq!(objects.keep(object("3", 1001), most), Err(CKR_DEVICE_ERROR));
+        assert_eq!(objects.keep(object("3", 1000), most), Ok(3));
+        assert_eq!((objects.all.len(), objects.bytes), (3, most));
+    }
+
+    fn aes(uid: &str) -> Object {
+        Object {
+            uid: uid.into(),
+            class: CKO_SECRET_KEY,
+            kind: Kind::Aes(32),
+            id: uid.into(),
+            names: Vec::new(),
+            usage: None,
+            active: true,
+            usable: true,
+            always_sensitive: true,
+            never_extractable: true,
+        }
+    }
+
+    #[test]
     fn a_token_that_ends_keeps_no_object() {
         let token = Token::new(&Server {
             name: "one".into(),
@@ -915,18 +1024,7 @@ mod tests {
             pool: 1,
             address: "localhost:5696".into(),
         });
-        lock(&token.objects).all.push(Arc::new(Object {
-            uid: "1".into(),
-            class: CKO_SECRET_KEY,
-            kind: Kind::Aes(32),
-            id: "1".into(),
-            names: Vec::new(),
-            usage: None,
-            active: true,
-            usable: true,
-            always_sensitive: true,
-            never_extractable: true,
-        }));
+        lock(&token.objects).all.push(Arc::new(aes("1")));
         assert!(token.object(1).is_some());
         token.close();
         assert!(token.object(1).is_none());

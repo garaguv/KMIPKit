@@ -167,7 +167,13 @@ thousands of objects, give the client a certificate that sees only its own.
 The module makes, changes and destroys nothing: a program that asks for it gets
 `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the
 program ends. A key made later is found. One that was revoked is refused by the KMS
-when it is used.
+when it is used. A signature is verified in the module, so when a verification begins the module asks the KMS for the *State* and
+the *Cryptographic Usage Mask* that the public key has then, from 1.6.0 on: one that was destroyed, or may no
+longer verify, does not. It is one request for each verification.
+
+What the KMS lists and what the token remembers has a limit, against a server that never ends: 1,048,576 objects of a class, and
+from 1.6.0 on 64 MiB of identifiers in a search and 512 MiB of objects in a token. More than that is
+`CKR_DEVICE_ERROR`, and the log says which.
 
 ## Programs
 
@@ -257,14 +263,25 @@ activate = 1
 [kmipkit_sect]
 module = /usr/local/lib/libkmipkit_pkcs11.so
 activate = 1
+keys = pkcs11:token=default;object=web;type=private
 ```
 
 - **`default` goes first.** OpenSSL takes the first provider that has what it looks for, and
   this one only signs with keys of the KMS.
+- **`keys` says which keys the program may use**, from 1.6.0 on: their addresses, with commas between
+  them (a comma that is part of a name is `%2C`). Any other is refused, and the KMS is not asked. Without `keys` none may be
+  used, so a configuration written for 1.4.0 or 1.5.0 needs it. An address of the list allows each address of a file that says the
+  same as it, and perhaps more: `pkcs11:object=web` allows `pkcs11:token=default;object=web;type=private`. One with `object`
+  does not allow one that has only `id`, though the key be the same.
 - `nodejs_conf` is the name that Node.js looks for, and the others look for `openssl_conf`.
 - On Windows, write the path with `/`: `C:/kmipkit/kmipkit_pkcs11.dll`.
 - On macOS, a file that a browser downloaded is not loaded until you say so:
   `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`.
+
+> [!WARNING]
+> `keys = *` allows every key that the KMS lets the client of the configuration use, as 1.4.0 and 1.5.0 did. The file
+> of a key says which of them it is, so write `*` only if every file that the program reads is yours. The other
+> provider, `pkcs11-provider`, has no such list.
 
 The program needs two variables, `KMIP_CONFIG` and `OPENSSL_CONF`, with the paths of the two
 files. The file of the key is that of [nginx](#nginx). This makes it without `openssl`:
@@ -301,7 +318,8 @@ not read, is an error: nothing is signed in another way than asked.
 
 The command `openssl` does not read the file with the address through the module either (`-key web.key`).
 
-One is enough: do not put both in the same `openssl.cnf`, since both read the same file.
+One is enough: do not put both in the same `openssl.cnf`, since both read the same file. Only the module
+itself has [`keys`](#as-a-provider-of-openssl).
 
 ### nginx
 
@@ -498,6 +516,7 @@ kept until the last one, and comes out then.
   from 1.5.0 on.
 - **In a program with more rights than who runs it** (setuid) the module does not
   start: that person wrote `KMIP_CONFIG`.
+- **As a provider of OpenSSL it signs only with the keys of [`keys`](#as-a-provider-of-openssl)**, from 1.6.0 on.
 - **A child of a process** starts again, with connections of its own, as PKCS#11 says.
   When it calls `C_Initialize`, the module erases from the child's memory the
   configuration that the parent had read (the client's key and the password in it) and
@@ -528,7 +547,7 @@ The program prints the errors of the provider with those of its OpenSSL, as far 
 | It says | Look at |
 |---|---|
 | `DECODER routines::unsupported`, or `PEM lib` in Python | The module was not loaded, or the file is not one with an address: `OPENSSL_CONF`, the path in it, and `nodejs_conf` for Node.js |
-| `KMS key failed` | What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why |
+| `KMS key failed` | What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why. From 1.6.0 on, most often that the key is not in [`keys`](#as-a-provider-of-openssl) |
 
 ## What it does not have
 

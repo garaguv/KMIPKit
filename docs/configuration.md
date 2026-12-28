@@ -242,7 +242,7 @@ listener writes to the same place
 |---|---|---|
 | C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade | off | The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read. |
 | `KMIPKIT_LOG`, in the environment | off | The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe`, `kmipkit-verify`, the PKCS#11 module and the image for Kubernetes: the lines go to the standard error. `kmipkit-agility-server` reads it too, and without it logs at `info`. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error. |
-| `KMIPKIT_LOG_FILE`, in the environment | the standard error | The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. |
+| `KMIPKIT_LOG_FILE`, in the environment | the standard error | The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. From 1.6.0 on, neither variable is read in a program with more rights than who started it (setuid). |
 | `-Dkmipkit.log`, in Java | off | As `KMIPKIT_LOG`, for one JVM, always to the standard error: it wins over both variables, `KMIPKIT_LOG_FILE` included. |
 
 What the program sets wins over the environment. They are off by default
@@ -481,8 +481,9 @@ environment: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576),
 ## In the PKCS#11 module
 
 From 1.3.0 on, the [PKCS#11 module](pkcs11.md#configure) reads the configuration
-file of the command line, and two settings of its own in it, `pool` and `pool-wait`. It
-decides three itself: a request that was lost is sent once more, also to sign, to
+file of the command line, and two settings of its own in it, `pool` and `pool-wait`. As a
+[provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl) it has one more, in the configuration of OpenSSL: `keys`, the
+keys that it may use, from 1.6.0 on. It decides three itself: a request that was lost is sent once more, also to sign, to
 encrypt and to decrypt; an attribute it cannot read is left out; and, in the released
 files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and
 `SSL_CERT_DIR` name and not the system's authorities.

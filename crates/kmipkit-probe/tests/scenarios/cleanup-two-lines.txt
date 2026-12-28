@@ -1,0 +1,10 @@
+server destroy-refused,active-keys,two-line-messages left
+cleanup
+expect
+exit	1
+stopped	no
+run	ab12cd34
+problem	an object of the probe's own may still be usable on the server: fake-3 (kmipkit-probe-ab12cd34-1): Get still gives the object (#42)
+identity				
+object	fake-3	kmipkit-probe-ab12cd34-1	an object found by its name	4	Get still gives the object (#42)	not destroyed (#7: refused: Permission Denied (Destroy is not for you\u{a}\u{1b}[2Ja second line); #9: refused: Permission Denied (Revoke is not for you\u{a}\u{1b}[2Ja second line); #10: refused: Permission Denied (Destroy is not for you\u{a}\u{1b}[2Ja second line))
+server	untouched 1 0 Destroy,DiscoverVersions,Get,GetAttributes,Locate,Revoke

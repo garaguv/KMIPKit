@@ -14,11 +14,11 @@ use std::path::PathBuf;
 use cryptoki_sys::CKR_GENERAL_ERROR;
 use kmipkit::Secret;
 use kmipkit::client::{ClientBuilder, Retry};
+use kmipkit::logging::privileged;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::Operation;
 
 use crate::memory::Rv;
-use crate::process;
 
 /// The connections of a token, if its `pool` does not say.
 const POOL: usize = 8;
@@ -47,7 +47,7 @@ pub fn read() -> Rv<Vec<Server>> {
 }
 
 fn load() -> Result<Vec<Server>, String> {
-    if process::privileged() {
+    if privileged() {
         return Err(
             "the program runs with more rights than who started it, whose environment is not to be trusted"
                 .into(),

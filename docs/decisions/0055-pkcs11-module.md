@@ -92,7 +92,8 @@ children, and one of which may be the very OpenSSL it needs itself.
   says which is which.
 - The objects are kept as they were first seen. A new name, a new state, or a pair of
   keys that changes its links are seen when the program starts again; the KMS is
-  what refuses.
+  what refuses. A verification is made in the module and the KMS cannot refuse it, so from 1.6.0 on
+  the state and the mask of its key are read again when it begins.
 - The first search for every object reads each of them, and a certificate that is asked
   for by its `CKA_ID`, the identifier of another object, is looked for among all. Later
   searches are a *Locate* and what is new. Without *Located Items*, which neither

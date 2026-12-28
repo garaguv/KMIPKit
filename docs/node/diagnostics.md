@@ -95,6 +95,9 @@ KMIPKIT_LOG=debug node server.js
 KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=kmipkit.log node server.js
 ```
 
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
+
 **From the program**, to a function, for the logger it has:
 
 ```ts

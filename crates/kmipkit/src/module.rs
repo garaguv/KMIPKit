@@ -5,11 +5,15 @@
 //! revocation list that is not in a file
 //! (`docs/decisions/0085-revocation-lists-from-memory.md`), the ciphers
 //! a TLS context was left with, and whether a certificate is for one of several
-//! names. It is the only file of the library with `unsafe`, which `cargo xtask check`
-//! looks after. Every function called here is a public one of OpenSSL 3.0
+//! names. And whether the process has more rights than who started it, which only
+//! the system says. It is the only file of the library with `unsafe`, which
+//! `cargo xtask check` looks after. Every function of OpenSSL called here is a
+//! public one of 3.0
 //! and later.
 #![allow(unsafe_code)]
 
+#[cfg(any(target_os = "linux", target_os = "android"))]
+use std::ffi::c_ulong;
 use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
 use std::net::IpAddr;
 use std::ptr;
@@ -63,6 +67,33 @@ unsafe extern "C" {
 }
 
 type Inspect = unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int;
+
+/// Whether the process has more rights than who started it: a program that is
+/// setuid or setgid or has capabilities of its own. Who started it wrote its
+/// environment, so nothing there may choose a file or a library for it. The one
+/// check of the repository, for what is over this crate too.
+pub fn privileged() -> bool {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    {
+        unsafe extern "C" {
+            fn getauxval(kind: c_ulong) -> c_ulong;
+        }
+        /// `AT_SECURE` of `linux/auxvec.h`.
+        const SECURE: c_ulong = 23;
+        // SAFETY: of the C library; it reads a number the kernel gave the process.
+        unsafe { getauxval(SECURE) != 0 }
+    }
+    #[cfg(all(unix, not(any(target_os = "linux", target_os = "android"))))]
+    {
+        unsafe extern "C" {
+            fn issetugid() -> c_int;
+        }
+        // SAFETY: of the C library; it has no arguments.
+        unsafe { issetugid() != 0 }
+    }
+    #[cfg(not(unix))]
+    false
+}
 
 /// What the provider `fips` says of itself.
 #[derive(Default)]

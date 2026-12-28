@@ -135,6 +135,14 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - To read an item with many items inside, one by one, takes as long as there are.
 - The error of a profile or a vendor table that is refused is one line, whatever the keys of the
   file have in them.
+- `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
+  setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
+  ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
+- What a run or a cleanup of the probe says of a server (its problems, why an object may be left, what *Destroy*
+  answered) is one line, whatever the server put in its *Result Message*: a control character is written as
+  an escape (`\u{a}`).
+- The command of the probe ends with Ctrl-C while no server has answered its `--cleanup`; and a cleanup, also from
+  a program, asks a server that opens connections and answers nothing 13 times at most.
 
 ## [1.5.0] - 2026-12-27
 

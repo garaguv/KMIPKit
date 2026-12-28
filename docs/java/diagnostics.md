@@ -194,6 +194,9 @@ KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=kmipkit.log java -jar my-program.jar
 java -Dkmipkit.log=debug -jar my-program.jar
 ```
 
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
+
 **From the program**, `Kmip.enableLogging` gives each line to the Java
 platform's own logging, `System.Logger`, and the configuration of what is
 behind it (`java.util.logging`, or Log4j or SLF4J with their bridge) says

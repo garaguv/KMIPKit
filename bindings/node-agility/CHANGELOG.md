@@ -106,6 +106,9 @@ follow [Semantic Versioning](https://semver.org/) as
   opens and is lost before the server says anything.
 - A file written whole (the serials a store remembers, a policy, the status) is there after a power
   cut: its folder is written to the disk too.
+- `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
+  setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
+  ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 
 ## [1.5.0] - 2026-12-27
 

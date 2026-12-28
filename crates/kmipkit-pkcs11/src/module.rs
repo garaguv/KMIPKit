@@ -234,7 +234,10 @@ impl Session {
         if token.locked() {
             return Err(CKR_USER_NOT_LOGGED_IN);
         }
-        let key = token.object(key).ok_or(CKR_KEY_HANDLE_INVALID)?;
+        let key = match job {
+            Job::Verify => token.now(key)?,
+            _ => token.object(key).ok_or(CKR_KEY_HANDLE_INVALID)?,
+        };
         let operation = Operation::new(job, mechanism, key)?;
         state.operations.insert(job, operation);
         Ok(())

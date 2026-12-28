@@ -206,7 +206,8 @@ it against yours before deciding: one command, a report
 - **Environment.** The Rust library reads no environment variable by
   itself. The C library, and every language through it, reads `KMIPKIT_LOG`
   and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe,
-  its options, from `KMIPKIT_PROBE_*`. The
+  its options, from `KMIPKIT_PROBE_*`. A program with more rights than who started
+  it (setuid) reads none of these, from 1.6.0 on. The
   bindings read what they document to find the native library (for
   example `KMIPKIT_LIBRARY` in Python).
 - **Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`,

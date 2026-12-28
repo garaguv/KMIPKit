@@ -31,10 +31,6 @@ openssl = "0.10"
 openssl-sys = { version = "0.9", optional = true }
 zeroize = "1"
 
-[target.'cfg(unix)'.dependencies]
-# Whether the program runs with more rights than who started it.
-libc = "0.2"
-
 # The workspace forbids `unsafe`. Here it is in five files, each of which says
 # so at its top: the functions of PKCS#11 (lib.rs), what a caller's pointers
 # lead to (memory.rs), the module of the process (process.rs), the interface of
@@ -51,3 +47,7 @@ all = { level = "warn", priority = -1 }
 [dev-dependencies]
 # A program that uses PKCS#11 modules, from Rust.
 cryptoki = "0.12"
+
+[target.'cfg(unix)'.dev-dependencies]
+# `fork`, and the end of the programs of the tests.
+libc = "0.2"
