@@ -23,6 +23,11 @@ its shared library: the notes of each release say which release of
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
   no longer as its number, which the server chooses: a backend keeps a series for each value. The span
   still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- *Breaking*: `WithReplacing(nil)` and `WithWrapping(nil)` are refused when the request is sent, as
+  `WithAttribute(nil)` is: `Name` of a text that cannot be a name is nil. A program that gives nil for
+  "none" leaves the option out.
+- *Breaking*: an `Item` of type Integer, Enumeration or Interval whose `Number` does not fit in 32
+  bits is refused when it is sent.
 - An `Options` has a `Format`: it prints `HTTPSPath` without its query, which may hold a token.
 
 ### Fixed

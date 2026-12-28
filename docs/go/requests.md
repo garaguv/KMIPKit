@@ -286,7 +286,9 @@ attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
 
 An `*Item` is a tag, a type and a value, or a tag and the items inside it.
 It is a plain struct (`Tag`, `Type`, `Number`, `Bool`, `Text`, `Bytes`,
-`Items`), built with the functions named after the types:
+`Items`), built with the functions named after the types. `Number` has 64 bits,
+and an *Integer*, an *Enumeration* and an *Interval* 32: one that does not fit is
+refused when the item is sent, from 1.6.0 on.
 
 ```go
 func gcmParameters() *kmipkit.Item {

@@ -32,6 +32,9 @@ import (
 //	Byte String, Big Integer                       Bytes (Big Integer: two's complement, big endian)
 //	Structure                                      Items
 //
+// Integer, Enumeration and Interval have 32 bits: a Number that does not fit in
+// them is an error of kind StatusInvalidArgument when the item is sent.
+//
 // The functions named after the types (Integer, Structure, Text, Bytes...)
 // build items with the right fields.
 type Item struct {
@@ -405,6 +408,12 @@ func (a *arena) items(items []*Item) C.kmip_item_list {
 // it cannot be made.
 func (a *arena) ownedItem(i *Item) *C.kmip_item {
 	tag := C.uint32_t(i.Tag)
+	// Another number is not sent in the place of one that does not fit.
+	if n := i.Number; i.Type == ItemTypeInteger && n != int64(int32(n)) ||
+		(i.Type == ItemTypeEnumeration || i.Type == ItemTypeInterval) && n != int64(uint32(n)) {
+		a.fail(argumentError("the Number of the item %v does not fit in the 32 bits of its type, %v", i.Tag, i.Type))
+		return nil
+	}
 	var item *C.kmip_item
 	switch i.Type {
 	case ItemTypeStructure:
