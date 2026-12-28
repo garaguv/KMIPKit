@@ -46,7 +46,8 @@ struct World {
     listed: Kms,
     /// `known`: one that is shown an encrypted key and a device.
     known: Kms,
-    /// `labels`: one whose labels are remembered for two seconds.
+    /// `labels` and `brief`: one whose labels are remembered for an hour by the
+    /// first token, and for a second by the other.
     labels: Kms,
 }
 
@@ -83,7 +84,7 @@ fn world() -> &'static World {
         let slow = fake_servers::serve_trickling(&kms.certificates, pause);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  labels:\n{}    remember-labels: 2\n",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  labels:\n{}    remember-labels: 3600\n  brief:\n{}    remember-labels: 1\n",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -98,6 +99,7 @@ fn world() -> &'static World {
             known.directory.join("phrase").display(),
             known.directory.join("device").display(),
             kms.settings(slow),
+            labels.settings(labels.server.port),
             labels.settings(labels.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
@@ -222,6 +224,7 @@ fn the_tokens_are_the_servers_of_the_file() {
     let expected = [
         ("default", false),
         ("again", false),
+        ("brief", false),
         ("down", false),
         ("garbled", false),
         ("known", false),
@@ -678,19 +681,18 @@ fn what_is_not_there_is_not_found() {
 
 /// With `remember-labels` the KMS is asked once which key has a label, until the
 /// time ends; and never remembered is that no key has it. Without it, each time.
+/// How long the steps take changes nothing: an hour does not end meanwhile, and a
+/// second always has after a longer wait.
 #[test]
 fn a_label_is_remembered_for_as_long_as_it_is_told() {
     let world = world();
-    let started = std::time::Instant::now();
     let kms = &world.labels;
-    let session = world.session("labels");
-    let label = |label: &str| {
-        [
-            Attribute::Class(ObjectClass::SECRET_KEY),
-            Attribute::Label(label.as_bytes().to_vec()),
-        ]
-    };
-    let find = || session.find_objects(&label("root")).unwrap();
+    let (hour, second) = (world.session("labels"), world.session("brief"));
+    let root = [
+        Attribute::Class(ObjectClass::SECRET_KEY),
+        Attribute::Label(b"root".to_vec()),
+    ];
+    let find = |session: &Session| session.find_objects(&root).unwrap();
     // How many times it was asked for that label.
     let asked = |kms: &Kms| {
         let root = kmipkit::ttlv::Value::TextString("root".into());
@@ -703,26 +705,26 @@ fn a_label_is_remembered_for_as_long_as_it_is_told() {
             .filter(|item| item.operation == Operation::Locate && item.payload.iter().any(named))
             .count()
     };
-    assert_eq!(find(), []);
+    assert_eq!(find(&hour), []);
     let first = kms.aes("root", 256);
-    let old = find();
+    let old = find(&hour);
     assert_eq!((old.len(), asked(kms)), (1, 2));
+    let old_of_second = find(&second);
+    assert_eq!((old_of_second.len(), asked(kms)), (1, 3));
     // Another key has the name now.
     let why = kmipkit::spec::RevocationReasonCode::Superseded;
     let why = kmipkit::protocol::attributes::RevocationReason::new(why);
     kms.client().retire(&*first, why).send().unwrap();
     kms.aes("root", 256);
-    assert_eq!(find(), old);
-    assert_eq!(asked(kms), 2, "after {:?}", started.elapsed());
-    thread::sleep(std::time::Duration::from_millis(2100));
-    let new = find();
-    assert_eq!((new.len(), asked(kms)), (1, 3));
-    assert_ne!(new, old);
+    assert_eq!((find(&hour), asked(kms)), (old, 3));
+    thread::sleep(std::time::Duration::from_millis(1500));
+    let new = find(&second);
+    assert_eq!((new.len(), asked(kms)), (1, 4));
+    assert_ne!(new, old_of_second);
 
     let session = world.session("default");
     world.kms.aes("root", 256);
-    let found = |_| session.find_objects(&label("root")).unwrap().len();
-    assert_eq!([0, 0].map(found), [1, 1]);
+    assert_eq!([find(&session).len(), find(&session).len()], [1, 1]);
     assert_eq!(asked(&world.kms), 2);
 }
 
