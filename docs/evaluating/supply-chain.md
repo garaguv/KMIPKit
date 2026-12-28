@@ -292,8 +292,8 @@ crates.io. More than the trees above, because it also holds:
   already lists, to find the messages of a case;
 - **the crate of crypto-agility**, `crates/kmipkit-agility`, and its C
   library, `crates/kmipkit-agility-ffi`: nothing of their own. They need
-  `log` and `saphyr-parser`, which the library already lists
-  (`saphyr-parser` behind the library's feature `profile-files`), and a
+  `log`, `saphyr-parser` and, but on Windows, `libc`, which the library
+  already lists (`saphyr-parser` behind the library's feature `profile-files`), and a
   program that does not use them gets neither;
 - **what only the [PKCS#11 module](#what-is-in-the-pkcs11-module) and its tests
   use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;
