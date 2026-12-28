@@ -1263,171 +1263,171 @@ msgstr "Los datos sellados con [cifrado de sobre](1) no se abren: se han cambiad
 
 #: docs/cpp/errors.md
 msgid "A mistake of the program: a value that cannot be, or an object misused. Nothing was sent."
-msgstr ""
+msgstr "Un error del programa: un valor que no puede ser, o un objeto mal usado. No se envió nada."
 
 #: docs/cpp/errors.md
 msgid "An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un `InvalidArgumentError`: un objeto usado después de su `close()`, o un lote después de enviarlo. Desde la 1.4.0."
 
 #: docs/cpp/errors.md
 msgid "Unexpected internal error."
-msgstr ""
+msgstr "Un error interno inesperado."
 
 #: docs/cpp/errors.md
 msgid "The family of all but the first three. As a class of its own, an error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](1))."
-msgstr ""
+msgstr "La familia de todas menos las tres primeras. Como clase propia, un error del binding: otra versión de la ABI, un objeto que se movió a otro, o una función que no tiene la `kmipkit_c` del programa ([estabilidad](1))."
 
 #: docs/cpp/errors.md
 msgid "Catching and inspecting errors"
-msgstr ""
+msgstr "Capturar los errores y ver qué dicen"
 
 #: docs/cpp/errors.md
 msgid "Accessors on `kmipkit::Error`"
-msgstr ""
+msgstr "Lo que se lee de un `kmipkit::Error`"
 
 #: docs/cpp/errors.md
 msgid "`message()`: what happened. It starts with `KMIPKit: ` or, if the server sent it, `KMIP server: `; the words of a server are never changed."
-msgstr ""
+msgstr "`message()`: qué pasó. Empieza por `KMIPKit: ` o, si lo envió el servidor, por `KMIP server: `; las palabras de un servidor no se cambian nunca."
 
 #: docs/cpp/errors.md
 msgid "`what()`: the message, and after it the hint, if there is one: `the message (hint: the hint)`."
-msgstr ""
+msgstr "`what()`: el mensaje, y detrás la pista, si la hay: `the message (hint: the hint)`."
 
 #: docs/cpp/errors.md
 msgid "`kind()`: `kmipkit::ErrorKind` enum (identical numbering across all KMIPKit bindings)."
-msgstr ""
+msgstr "`kind()`: el enum `kmipkit::ErrorKind` (con los mismos números en todos los bindings de KMIPKit)."
 
 #: docs/cpp/errors.md
 msgid "`origin()` / `from_server()` / `from_library()`: whether the server or the local library produced the error."
-msgstr ""
+msgstr "`origin()` / `from_server()` / `from_library()`: si el error es del servidor o de la biblioteca, en este lado."
 
 #: docs/cpp/errors.md
 msgid "`hint()`: actionable suggestion translated to C++ names (`ClientOptions::ca_file`, `Profile::find`, ...)."
-msgstr ""
+msgstr "`hint()`: qué se puede hacer para arreglarlo, con los nombres de C++ (`ClientOptions::ca_file`, `Profile::find`, ...)."
 
 #: docs/cpp/errors.md
 msgid "`detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add."
-msgstr ""
+msgstr "`detail()`: qué dijo OpenSSL o el sistema, o en qué parte de la respuesta está el problema; vacío si no hay nada que añadir."
 
 #: docs/cpp/errors.md
 msgid "`result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them."
-msgstr ""
+msgstr "`result_status()`, `result_reason()`, `result_message()`: los campos de la respuesta del servidor KMIP. `result_message()` está como lo escribió el servidor, caracteres de control incluidos: para imprimirlo o registrarlo usa `message()`, que los escapa."
 
 #: docs/cpp/errors.md
 msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
-msgstr ""
+msgstr "`correlation_value()`: el valor de correlación asíncrono de un `PendingError`."
 
 #: docs/cpp/errors.md
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates."
-msgstr ""
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: si se puede intentar otra vez, y si es cosa de la versión."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`closed_here()`: si la `Connection` de un listener terminó porque este programa la cerró, y no porque se perdiera ([parar](1)). Desde la 1.5.0."
 
 #: docs/cpp/errors.md
 msgid "`values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them."
-msgstr ""
+msgstr "`values()`: lo que el error sabe, como valores, en un `ErrorValues`, para que un programa no lo busque en el texto: `requested_identifier` y `answered_identifier` (una respuesta sobre otro objeto), `unreadable_attributes` (los tags de los atributos que no se leyeron), `server_versions` (las que ofreció el servidor cuando no hay ninguna en común, como `\"1.4\"`), `waited` (en un pool con todas sus conexiones en uso; en milisegundos enteros, lo que es menos de uno se omite), `item_name` con `kmip_version`, o con `product` y `product_version` (lo que le falta a esa versión de KMIP o del producto de un fabricante), `product_versions` (las que conoce un perfil, cuando se le pide otra), `tag`, `parent_tag`, `expected_tag`, `expected_type` y `found_type` (el item de un mensaje que no es como lo define KMIP, la estructura en la que está, y qué se esperaba), `missing` y `unexpected` (si a esa estructura le falta el item, o lo tiene y no debería, o más veces de las que permite KMIP), `ttlv_problem` (un `TtlvProblem`; un número sin nombre es uno de una kmipkit_c más nueva), `ttlv_offset` y `ttlv_value` (qué está mal en el TTLV, en qué byte, y el número del que se trata), `item_path` (dónde está mal un documento JSON o XML), `problem` (qué está mal en un valor, un documento o un perfil, sin el dónde), `step` (qué estaba haciendo la envoltura de una clave para una nube), y `profile_file`, `profile_line`, `profile_column` y `profile_key` (dónde está mal un perfil). `setting` es el ajuste de TLS que no se puede usar, con [una palabra que es la misma en todos los lenguajes](1) (desde la 1.5.0). Lo que no es de ese fallo está vacío o es 0. `std::nullopt` si el fallo no tiene ninguno."
 
 #: docs/cpp/errors.md
 msgid "`unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](1))."
-msgstr ""
+msgstr "`unread_answer()`: el comienzo de una respuesta que no se pudo leer, si lo pidió `keep_unread_answer`; si no, `std::nullopt`. Puede contener secretos: no es para un registro ([diagnóstico](1))."
 
 #: docs/cpp/errors.md
 msgid "After a failed *Create* or *Destroy*, what matters is whether the server may have done it:"
-msgstr ""
+msgstr "Después de un *Create* o un *Destroy* fallido, lo que importa es si el servidor ha podido hacerlo:"
 
 #: docs/cpp/errors.md
 msgid "If `nothing_was_sent()` is true, asking again cannot make a second key. The library already repeats what is safe to repeat ([what is sent again](1))."
-msgstr ""
+msgstr "Si `nothing_was_sent()` es verdadero, pedirlo otra vez no puede crear una segunda clave. La biblioteca ya repite lo que se puede repetir sin riesgo ([qué se envía otra vez](1))."
 
 #: docs/cpp/errors.md
 msgid "Decide by `result_reason()`, not by the text of the message, which differs between servers:"
-msgstr ""
+msgstr "Decide por `result_reason()`, no por el texto del mensaje, que cambia de un servidor a otro:"
 
 #: docs/cpp/errors.md
 msgid "From an `AsyncPool`"
-msgstr ""
+msgstr "En un `AsyncPool`"
 
 #: docs/cpp/errors.md
 msgid "The error of a request is thrown by the `get()` of its future, not by the call that made it. So is the `ClosedError` of a request to a closed pool, and the `CancelledError` of a stopped `std::stop_token`."
-msgstr ""
+msgstr "El error de una petición lo lanza el `get()` de su future, no la llamada que la hizo. También el `ClosedError` de una petición a un pool cerrado, y el `CancelledError` de un `std::stop_token` que se paró."
 
 #: docs/cpp/errors.md
 msgid "A signature or a MAC that is not valid: the call succeeds, and `validity_indicator` is not `ValidityIndicator::Valid` ([cryptography](1))."
-msgstr ""
+msgstr "Una firma o un MAC que no es válido: la llamada termina bien, y `validity_indicator` no es `ValidityIndicator::Valid` ([criptografía](1))."
 
 #: docs/cpp/errors.md
 msgid "A *Locate* that finds nothing: `unique_identifiers` is empty."
-msgstr ""
+msgstr "Un *Locate* que no encuentra nada: `unique_identifiers` está vacío."
 
 #: docs/cpp/errors.md
 msgid "A request of a batch that failed: `send()` succeeds, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "Una petición de un lote que falló: `send()` termina bien, y `results.get(receipt)` lanza el error de esa petición ([lotes](1))."
 
 #: docs/cpp/errors.md
 msgid "What a trace function throws: it goes to the logger as `a trace failed; the call goes on`, with its `what()`, and the request goes on."
-msgstr ""
+msgstr "Lo que lanza una función de traza: va al registro como `a trace failed; the call goes on`, con su `what()`, y la petición sigue."
 
 #: docs/cpp/troubleshooting.md
 msgid "Part of the [C++ guide](1). The things that go wrong first, in the order they tend to: building, starting, connecting, the requests. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "Parte de la [guía de C++](1). Lo que falla primero, en el orden en que suele fallar: compilar, arrancar, conectar, las peticiones. Cada apartado tiene lo que se ve y qué hacer."
 
 #: docs/cpp/troubleshooting.md
 msgid "Catch `kmipkit::Error` and print its `message()` and its `hint()`: the hint is often the answer ([errors](1)). `detail()` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "Captura `kmipkit::Error` e imprime su `message()` y su `hint()`: la pista suele ser la respuesta ([errores](1)). `detail()` tiene lo que dijo OpenSSL o el sistema. Para ver qué hizo la biblioteca antes de fallar, ejecuta otra vez el programa con `KMIPKIT_LOG=debug` ([los logs de la biblioteca](2))."
 
 #: docs/cpp/troubleshooting.md
 msgid "What fails when connecting, or in a request, fails in the C library, under the binding: the messages are the same in C and in C++, and [the C page](1) has each with its cause. This page has what is of C++, and for the rest says where to go there ([reading the C page](2))."
-msgstr ""
+msgstr "Lo que falla al conectar, o en una petición, falla en la biblioteca de C, debajo del binding: los mensajes son los mismos en C y en C++, y [la página de C](1) tiene cada uno con su causa. Esta página tiene lo que es de C++, y para lo demás dice a qué parte de aquella hay que ir ([cómo leer la página de C](2))."
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library`"
-msgstr ""
+msgstr "CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the C library](1)"
-msgstr ""
+msgstr "[CMake no encuentra la biblioteca de C](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused`"
-msgstr ""
+msgstr "CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Downloading the C library fails](1)"
-msgstr ""
+msgstr "[Falla la descarga de la biblioteca de C](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find a package configuration file provided by \"kmipkit-cpp\"`"
-msgstr ""
+msgstr "CMake: `Could not find a package configuration file provided by \"kmipkit-cpp\"`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the binding](1)"
-msgstr ""
+msgstr "[CMake no encuentra el binding](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
-msgstr ""
+msgstr "CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is installed and the C library is not next to it: [copy it, or name it](1)"
-msgstr ""
+msgstr "El binding está instalado y la biblioteca de C no está a su lado: [cópiala, o nómbrala](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "The compiler refuses `std::span` or `std::stop_token` in the headers"
-msgstr ""
+msgstr "El compilador rechaza `std::span` o `std::stop_token` en las cabeceras"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The program is not compiled as C++20](1)"
-msgstr ""
+msgstr "[El programa no se compila como C++20](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Another ABI](1)"
-msgstr ""
+msgstr "[Otra ABI](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A library older than the headers](1)"
-msgstr ""
+msgstr "[Una biblioteca más antigua que las cabeceras](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting"
@@ -1435,407 +1435,407 @@ msgstr "`ConnectionError`: `the other end closed the connection`, o `TlsError` c
 
 #: docs/cpp/troubleshooting.md
 msgid "[The files cannot be read](1)"
-msgstr ""
+msgstr "[Los ficheros no se pueden leer](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`TimeoutError` in the first request, or `HttpError` with `404 Not Found`"
-msgstr ""
+msgstr "`TimeoutError` en la primera petición, o `HttpError` con `404 Not Found`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The port or the path is another](1)"
-msgstr ""
+msgstr "[El puerto o la ruta son otros](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Not of the version of the connection](1)"
-msgstr ""
+msgstr "[No es de la versión de la conexión](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The server refuses](1); decide [by its reason](2)"
-msgstr ""
+msgstr "[El servidor la rechaza](1); decide [por su motivo](2)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The library does not read the answer](1), [the answer is about another object](2), [a server that is not as the standard](3)"
-msgstr ""
+msgstr "[La biblioteca no lee la respuesta](1), [la respuesta es sobre otro objeto](2), [un servidor que no es como el estándar](3)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An object that is closed, or moved from](1)"
-msgstr ""
+msgstr "[Un objeto que está cerrado, o que se movió a otro](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A function of yours uses what called it](1)"
-msgstr ""
+msgstr "[Una función tuya usa lo que la llamó](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A batch sent twice, or the wrong way](1)"
-msgstr ""
+msgstr "[Un lote enviado dos veces, o de la forma equivocada](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "Nothing is thrown where the request is made"
-msgstr ""
+msgstr "No se lanza nada donde se hace la petición"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The error of an asynchronous request](1)"
-msgstr ""
+msgstr "[El error de una petición asíncrona](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`std::bad_optional_access`, or an exception that `catch (const kmipkit::Error&)` does not catch"
-msgstr ""
+msgstr "`std::bad_optional_access`, o una excepción que no captura `catch (const kmipkit::Error&)`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An exception that is not a kmipkit::Error](1)"
-msgstr ""
+msgstr "[Una excepción que no es un kmipkit::Error](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "A call that does not return"
-msgstr ""
+msgstr "Una llamada que no termina"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the C library"
-msgstr ""
+msgstr "CMake no encuentra la biblioteca de C"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is built against the C library, `kmipkit_c`, and CMake looks for it in the repository and then in the system. One of three:"
-msgstr ""
+msgstr "El binding se compila contra la biblioteca de C, `kmipkit_c`, y CMake la busca en el repositorio y después en el sistema. Una de tres:"
 
 #: docs/cpp/troubleshooting.md
 msgid "with the archive of a release of the C library, pass `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include` and `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so` ([from a release archive](1));"
-msgstr ""
+msgstr "con el archivo comprimido de una versión de la biblioteca de C, pasa `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include` y `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so` ([desde el archivo comprimido de una versión](1));"
 
 #: docs/cpp/troubleshooting.md
 msgid "from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` downloads that archive ([how](1));"
-msgstr ""
+msgstr "desde la 1.1.0, `-DKMIPKIT_CPP_FETCH_C=ON` descarga ese archivo ([cómo](1));"
 
 #: docs/cpp/troubleshooting.md
 msgid "inside the repository, build it first: `cargo build -p kmipkit-ffi` ([from a clone](1))."
-msgstr ""
+msgstr "dentro del repositorio, compílala antes: `cargo build -p kmipkit-ffi` ([desde un clon](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "`Could not find kmipkit.h` is the same for its header, and `-DKMIPKIT_C_INCLUDE_DIR`."
-msgstr ""
+msgstr "`Could not find kmipkit.h` es lo mismo con su cabecera, y `-DKMIPKIT_C_INCLUDE_DIR`."
 
 #: docs/cpp/troubleshooting.md
 msgid "Downloading the C library fails"
-msgstr ""
+msgstr "Falla la descarga de la biblioteca de C"
 
 #: docs/cpp/troubleshooting.md
 msgid "With `KMIPKIT_CPP_FETCH_C`, CMake stops when it configures and says why:"
-msgstr ""
+msgstr "Con `KMIPKIT_CPP_FETCH_C`, CMake se para al configurar y dice por qué:"
 
 #: docs/cpp/troubleshooting.md
 msgid "The message has"
-msgstr ""
+msgstr "El mensaje contiene"
 
 #: docs/cpp/troubleshooting.md
 msgid "GitHub cannot be reached, or the release does not exist. Behind a proxy, CMake reads `https_proxy`."
-msgstr ""
+msgstr "No se puede llegar a GitHub, o no existe esa versión. Detrás de un proxy, CMake lee `https_proxy`."
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not the one that the checksums of the release list: a proxy that rewrites downloads, or a damaged file. Nothing is unpacked."
-msgstr ""
+msgstr "El archivo no es el que dicen las sumas de comprobación de la versión: un proxy que reescribe las descargas, o un fichero dañado. No se descomprime nada."
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not one of a release. Nothing is unpacked."
-msgstr ""
+msgstr "El archivo no es el de una versión publicada. No se descomprime nada."
 
 #: docs/cpp/troubleshooting.md
 msgid "No archive is released for this system: [build the C library](1)."
-msgstr ""
+msgstr "No se publica ningún archivo para este sistema: [compila la biblioteca de C](1)."
 
 #: docs/cpp/troubleshooting.md
 msgid "Or download and check the archive yourself ([from a release archive](1))."
-msgstr ""
+msgstr "O descarga y comprueba tú el archivo ([desde el archivo comprimido de una versión](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the binding"
-msgstr ""
+msgstr "CMake no encuentra el binding"
 
 #: docs/cpp/troubleshooting.md
 msgid "`find_package(kmipkit-cpp CONFIG REQUIRED)` fails with `Could not find a package configuration file provided by \"kmipkit-cpp\"` when the binding was installed to a prefix that CMake does not look in: pass `-DCMAKE_PREFIX_PATH=<prefix>` ([using it in your project](1))."
-msgstr ""
+msgstr "`find_package(kmipkit-cpp CONFIG REQUIRED)` falla con `Could not find a package configuration file provided by \"kmipkit-cpp\"` cuando el binding se instaló en un prefijo en el que CMake no busca: pasa `-DCMAKE_PREFIX_PATH=<prefix>` ([usarlo en tu proyecto](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "The program is not compiled as C++20"
-msgstr ""
+msgstr "El programa no se compila como C++20"
 
 #: docs/cpp/troubleshooting.md
 msgid "The headers need C++20: they use `std::span` and `std::stop_token`. A target that links `kmipkit::cpp` with CMake is compiled as C++20 without asking. With `pkg-config`, or a compiler called by hand, say it: `-std=c++20` (`/std:c++20` with MSVC). A compiler whose standard library lacks them is too old ([which are tested](1))."
-msgstr ""
+msgstr "Las cabeceras necesitan C++20: usan `std::span` y `std::stop_token`. Un target que enlaza con `kmipkit::cpp` por CMake se compila como C++20 sin pedirlo. Con `pkg-config`, o si llamas tú al compilador, dilo: `-std=c++20` (`/std:c++20` con MSVC). Un compilador cuya biblioteca estándar no los tiene es demasiado antiguo ([cuáles se prueban](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "Starting"
-msgstr ""
+msgstr "Arrancar"
 
 #: docs/cpp/troubleshooting.md
 msgid "`kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library that the system looks for when the program starts:"
-msgstr ""
+msgstr "`kmipkit::cpp` está dentro del programa, y `kmipkit_c` es una biblioteca dinámica que el sistema busca cuando arranca el programa:"
 
 #: docs/cpp/troubleshooting.md
 msgid "Install the library in a folder of the system and run `ldconfig`, link with `-Wl,-rpath,<folder>`, or set `LD_LIBRARY_PATH`."
-msgstr ""
+msgstr "Instala la biblioteca en una carpeta del sistema y ejecuta `ldconfig`, enlaza con `-Wl,-rpath,<folder>`, o pon `LD_LIBRARY_PATH`."
 
 #: docs/cpp/troubleshooting.md
 msgid "Link with `-Wl,-rpath,<folder>`, or set `DYLD_LIBRARY_PATH`."
-msgstr ""
+msgstr "Enlaza con `-Wl,-rpath,<folder>`, o pon `DYLD_LIBRARY_PATH`."
 
 #: docs/cpp/troubleshooting.md
 msgid "The program ends with `0xc0000135`"
-msgstr ""
+msgstr "El programa termina con `0xc0000135`"
 
 #: docs/cpp/troubleshooting.md
 msgid "Put `kmipkit_c.dll`, and the DLLs of OpenSSL if it uses them, next to the program or in `PATH`."
-msgstr ""
+msgstr "Deja `kmipkit_c.dll`, y las DLL de OpenSSL si las usa, al lado del programa o en `PATH`."
 
 #: docs/cpp/troubleshooting.md
 msgid "[The C page](1) has more."
-msgstr ""
+msgstr "[La página de C](1) tiene más."
 
 #: docs/cpp/troubleshooting.md
 msgid "Another ABI"
-msgstr ""
+msgstr "Otra ABI"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` with `kmipkit_c ABI version mismatch: expected 2, loaded 1`, when the program connects, opens a pool, sets the logger or runs the probe: the `kmipkit_c` it found is of another ABI than the one the binding was built for (`kmipkit::kExpectedAbiVersion`). Install the `kmipkit_c` of that ABI, or build the binding and the program again with the headers of the library in use ([C ABI compatibility](1))."
-msgstr ""
+msgstr "`LibraryError` con `kmipkit_c ABI version mismatch: expected 2, loaded 1`, cuando el programa conecta, abre un pool, pone la función de los logs o ejecuta la sonda: la `kmipkit_c` que encontró es de una ABI distinta de aquella para la que se hizo el binding (`kmipkit::kExpectedAbiVersion`). Instala la `kmipkit_c` de esa ABI, o compila otra vez el binding y el programa con las cabeceras de la biblioteca que se usa ([compatibilidad de la ABI de C](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "A library older than the headers"
-msgstr ""
+msgstr "Una biblioteca más antigua que las cabeceras"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding needs the `kmipkit_c` it was built with, or a newer one of the same ABI. With an older one the system may not start the program, because a function is missing, or a call throws `InvalidArgumentError` with `the structure sets a field this library does not know`: an option that the library does not have. The message says its version."
-msgstr ""
+msgstr "El binding necesita la `kmipkit_c` con la que se compiló, o una más nueva de la misma ABI. Con una más antigua, puede que el sistema no arranque el programa, porque falta una función, o que una llamada lance `InvalidArgumentError` con `the structure sets a field this library does not know`: una opción que la biblioteca no tiene. El mensaje dice su versión."
 
 #: docs/cpp/troubleshooting.md
 msgid "Use the library of the release of the binding, or a newer one. `kmipkit::library_version()` says which one the program runs with."
-msgstr ""
+msgstr "Usa la biblioteca de la misma versión que el binding, o una más nueva. `kmipkit::library_version()` dice con cuál se ejecuta el programa."
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` with `kmipkit_c was built without asynchronous pool support (KMIP_NO_ASYNC)`, or `without probe support (KMIP_NO_PROBE)`: the binding was compiled for a `kmipkit_c` [built without them](1). `kmipkit::has_async()` and `kmipkit::has_probe()` say it before. The releases have both."
-msgstr ""
+msgstr "`LibraryError` con `kmipkit_c was built without asynchronous pool support (KMIP_NO_ASYNC)`, o `without probe support (KMIP_NO_PROBE)`: el binding se compiló para una `kmipkit_c` [compilada sin ellos](1). `kmipkit::has_async()` y `kmipkit::has_probe()` lo dicen antes. Las versiones publicadas tienen los dos."
 
 #: docs/cpp/troubleshooting.md
 msgid "Connecting, and the requests"
-msgstr ""
+msgstr "Conectar, y las peticiones"
 
 #: docs/cpp/troubleshooting.md
 msgid "Go by the table at the top to the entry of the C page."
-msgstr ""
+msgstr "La tabla del principio lleva al apartado de la página de C."
 
 #: docs/cpp/troubleshooting.md
 msgid "Reading the C page"
-msgstr ""
+msgstr "Cómo leer la página de C"
 
 #: docs/cpp/troubleshooting.md
 msgid "The C page says"
-msgstr ""
+msgstr "La página de C dice"
 
 #: docs/cpp/troubleshooting.md
 msgid "In C++"
-msgstr ""
+msgstr "En C++"
 
 #: docs/cpp/troubleshooting.md
 msgid "The class of the exception, `TlsError`, `ServerError`..., or its `kind()`, `ErrorKind::Tls` ([all of them](1))"
-msgstr ""
+msgstr "La clase de la excepción, `TlsError`, `ServerError`..., o su `kind()`, `ErrorKind::Tls` ([todas](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "A field of `kmip_options`, such as `ca_file` or `server_name`"
-msgstr ""
+msgstr "Un campo de `kmip_options`, como `ca_file` o `server_name`"
 
 #: docs/cpp/troubleshooting.md
 msgid "The field of the same name of `ClientOptions` ([settings](1))"
-msgstr ""
+msgstr "El campo del mismo nombre de `ClientOptions` ([ajustes](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "`Client::connect`, and the method of each operation"
-msgstr ""
+msgstr "`Client::connect`, y el método de cada operación"
 
 #: docs/cpp/troubleshooting.md
 msgid "The hints already have the names of C++."
-msgstr ""
+msgstr "Las pistas ya tienen los nombres de C++."
 
 #: docs/cpp/troubleshooting.md
 msgid "A server that is not as the standard"
-msgstr ""
+msgstr "Un servidor que no es como el estándar"
 
 #: docs/cpp/troubleshooting.md
 msgid "A request that the server refuses or does not understand, or an answer that the library does not read (`InvalidResponseError`), with a product that writes some part of KMIP in its own way. `client.detect_profile()` says whether the library has a [profile](1) of the product, and `opts.with_profile(kmipkit::Profile::find(product, version))` connects with it. For a product it does not have, [the probe](2) measures the server and writes its profile."
-msgstr ""
+msgstr "Una petición que el servidor rechaza o no entiende, o una respuesta que la biblioteca no lee (`InvalidResponseError`), con un producto que escribe alguna parte de KMIP a su manera. `client.detect_profile()` dice si la biblioteca tiene un [perfil](1) del producto, y `opts.with_profile(kmipkit::Profile::find(product, version))` conecta con él. Para un producto que no tiene, [la sonda](2) mide el servidor y escribe su perfil."
 
 #: docs/cpp/troubleshooting.md
 msgid "What is of C++"
-msgstr ""
+msgstr "Lo que es de C++"
 
 #: docs/cpp/troubleshooting.md
 msgid "An object that is closed, or moved from"
-msgstr ""
+msgstr "Un objeto que está cerrado, o que se movió a otro"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ClosedError`, of kind `InvalidArgument`, with `Client is closed` (or `Pool`, `AsyncPool`, `Connection`): the object was closed with `close()`, or moved to another with `std::move`, and then used. A `Client` that a `Pool` lent is closed too when its pool is. `is_open()` says it without throwing ([what is safe](1))."
-msgstr ""
+msgstr "`ClosedError`, del tipo `InvalidArgument`, con `Client is closed` (o `Pool`, `AsyncPool`, `Connection`): el objeto se cerró con `close()`, o se movió a otro con `std::move`, y después se usó. Un `Client` que prestó un `Pool` también se cierra cuando se cierra su pool. `is_open()` lo dice sin lanzar nada ([qué es seguro](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "A function of yours uses what called it"
-msgstr ""
+msgstr "Una función tuya usa lo que la llamó"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` of kind `InvalidArgument`, with `Client is in a call on this thread: a function the library calls (trace, request hook, transport, handler, stream, logger) cannot use or close what it runs under`. The trace, the request hook, a transport or a handler runs inside a call of its client or connection, and asked the same one for something: it would wait for itself. Give the function another client, or have it leave the work for after the call ([what each may do](1))."
-msgstr ""
+msgstr "`LibraryError` del tipo `InvalidArgument`, con `Client is in a call on this thread: a function the library calls (trace, request hook, transport, handler, stream, logger) cannot use or close what it runs under`. La traza, el hook de peticiones, un transporte o un manejador se ejecuta dentro de una llamada de su cliente o de su conexión, y le pidió algo a ese mismo: se esperaría a sí mismo. Da a la función otro cliente, o haz que deje el trabajo para después de la llamada ([qué puede hacer cada una](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch sent twice, or the wrong way"
-msgstr ""
+msgstr "Un lote enviado dos veces, o de la forma equivocada"
 
 #: docs/cpp/troubleshooting.md
 msgid "A `Batch` is sent once: make another."
-msgstr ""
+msgstr "Un `Batch` se envía una sola vez: crea otro."
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch made by an `AsyncPool` is sent with `send_async()`."
-msgstr ""
+msgstr "Un lote creado por un `AsyncPool` se envía con `send_async()`."
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch made by a `Client` is sent with `send()`."
-msgstr ""
+msgstr "Un lote creado por un `Client` se envía con `send()`."
 
 #: docs/cpp/troubleshooting.md
 msgid "The receipt given to `results.get` is of another batch."
-msgstr ""
+msgstr "El resguardo que se dio a `results.get` es de otro lote."
 
 #: docs/cpp/troubleshooting.md
 msgid "[Batches](1) has how each is sent."
-msgstr ""
+msgstr "En [lotes](1) está cómo se envía cada uno."
 
 #: docs/cpp/troubleshooting.md
 msgid "The error of an asynchronous request"
-msgstr ""
+msgstr "El error de una petición asíncrona"
 
 #: docs/cpp/troubleshooting.md
 msgid "A method of an `AsyncPool` returns a `std::future` and throws nothing for what goes wrong with the request: its error is thrown by the `get()` of the future ([from an `AsyncPool`](1)). A future that nobody asks hides its error."
-msgstr ""
+msgstr "Un método de un `AsyncPool` devuelve un `std::future` y no lanza nada por lo que va mal en la petición: su error lo lanza el `get()` del future ([en un `AsyncPool`](1)). Un future al que nadie pregunta oculta su error."
 
 #: docs/cpp/troubleshooting.md
 msgid "An exception that is not a kmipkit::Error"
-msgstr ""
+msgstr "Una excepción que no es un kmipkit::Error"
 
 #: docs/cpp/troubleshooting.md
 msgid "Where it comes from"
-msgstr ""
+msgstr "De dónde viene"
 
 #: docs/cpp/troubleshooting.md
 msgid "`.value()` of a field that the answer did not have. What an answer may leave out is a `std::optional`: look before, or catch it."
-msgstr ""
+msgstr "El `.value()` de un campo que la respuesta no tenía. Lo que una respuesta puede omitir es un `std::optional`: míralo antes, o captura la excepción."
 
 #: docs/cpp/troubleshooting.md
 msgid "The package of crypto-agility. It derives from `std::runtime_error`, not from `kmipkit::Error` ([its guide](1))."
-msgstr ""
+msgstr "El paquete de criptoagilidad. Deriva de `std::runtime_error`, no de `kmipkit::Error` ([su guía](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "What a stream threw"
-msgstr ""
+msgstr "Lo que lanzó un flujo"
 
 #: docs/cpp/troubleshooting.md
 msgid "`Envelope::seal_stream` and `open_stream` throw what their streams throw ([streams](1))."
-msgstr ""
+msgstr "`Envelope::seal_stream` y `open_stream` lanzan lo que lanzan sus flujos ([flujos](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "Seeing what happens"
-msgstr ""
+msgstr "Ver qué pasa"
 
 #: docs/cpp/troubleshooting.md
 msgid "To see"
-msgstr ""
+msgstr "Para ver"
 
 #: docs/cpp/troubleshooting.md
 msgid "The message a request would send, without sending it"
-msgstr ""
+msgstr "El mensaje que enviaría una petición, sin enviarlo"
 
 #: docs/cpp/troubleshooting.md
 msgid "`client.preview_request(req)`, or `.preview()` of a shortcut ([checking and previewing](1))"
-msgstr ""
+msgstr "`client.preview_request(req)`, o el `.preview()` de un atajo ([comprobar y ver antes de enviar](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "Every message sent and received, secrets hidden"
-msgstr ""
+msgstr "Todos los mensajes que se envían y se reciben, con los secretos ocultos"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ClientOptions::trace` ([tracing](1))"
-msgstr ""
+msgstr "`ClientOptions::trace` ([trazar](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "What the library does, line by line"
-msgstr ""
+msgstr "Qué hace la biblioteca, línea a línea"
 
 #: docs/cpp/troubleshooting.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit::set_logger` ([the logs](1))"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, o `kmipkit::set_logger` ([los logs](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "The bytes of an answer the library could not read"
-msgstr ""
+msgstr "Los bytes de una respuesta que la biblioteca no pudo leer"
 
 #: docs/cpp/troubleshooting.md
 msgid "`opts.keep_unread_answer` ([keeping them](1))"
-msgstr ""
+msgstr "`opts.keep_unread_answer` ([conservarlos](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "Open an issue with [what the C page asks for](1). In C++ the versions are `kmipkit::kBindingVersion`, `kmipkit::library_version()`, `kmipkit::abi_version()` and `kmipkit::openssl_version()` (from 1.1.0 on)."
-msgstr ""
+msgstr "Abre una issue con [lo que pide la página de C](1). En C++ las versiones son `kmipkit::kBindingVersion`, `kmipkit::library_version()`, `kmipkit::abi_version()` y `kmipkit::openssl_version()` (desde la 1.1.0)."
 
 #: docs/cpp/settings.md
 msgid "Part of the [C++ guide](1). For what each option means across every language and when to change it, see [configuration.md](2)."
-msgstr ""
+msgstr "Parte de la [guía de C++](1). Qué significa cada opción en todos los lenguajes, y cuándo cambiarla, está en [configuration.md](2)."
 
 #: docs/cpp/settings.md
 msgid "Given to `Client::connect`, `Pool::open` and `AsyncPool::open`. Only `host` is required. With the host and the certificates set, a program gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of the requests that only read."
-msgstr ""
+msgstr "Se dan a `Client::connect`, `Pool::open` y `AsyncPool::open`. Solo es obligatorio `host`. Si pone el host y los certificados, un programa tiene: el puerto 5696, TTLV directamente sobre TLS 1.2 o posterior, la versión de KMIP que prefiere el servidor de las que hablan ambos, una conexión que se queda abierta y se abre otra vez si se pierde, un tiempo límite de 30 segundos, y un reintento de las peticiones que solo leen."
 
 #: docs/cpp/settings.md
 msgid "A field that is an empty `std::optional`, or a list with nothing in it, is \"not set\": the default of the table holds. So is a 0 in `max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`). In the others, the table says what 0 does."
-msgstr ""
+msgstr "Un campo que es un `std::optional` vacío, o una lista sin nada, está «sin poner»: vale el valor por defecto de la tabla. También un 0 en `max_message_size` y en `max_depth`. Un 0 en `port` se rechaza (`InvalidArgumentError`). En los demás, la tabla dice qué hace un 0."
 
 #: docs/cpp/settings.md
 msgid "A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise)."
-msgstr ""
+msgstr "Un nombre, una dirección IPv4 o una dirección IPv6 sin corchetes, nunca con un puerto (si no, `ConfigurationError`)."
 
 #: docs/cpp/settings.md
 msgid "The port of KMIP over TLS; a server's HTTPS port may be another. Zero is refused."
-msgstr ""
+msgstr "El puerto de KMIP sobre TLS; el de HTTPS de un servidor puede ser otro. El cero se rechaza."
 
 #: docs/cpp/settings.md
 msgid "The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another."
-msgstr ""
+msgstr "Las autoridades que pueden haber firmado el certificado del servidor, en PEM. Si son varias, van en un solo PEM, una detrás de otra."
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "Más ficheros de autoridades: se confía en las de todos ellos. Desde la 1.5.0."
 
 #: docs/cpp/settings.md
 msgid "The client's certificate and its private key, as PEM files. The two go together."
-msgstr ""
+msgstr "El certificado del cliente y su clave privada, como ficheros PEM. Los dos van juntos."
 
 #: docs/cpp/settings.md
 msgid "none: an encrypted PEM key is a `ConfigurationError`"
-msgstr ""
+msgstr "ninguna: una clave PEM cifrada es un `ConfigurationError`"
 
 #: docs/cpp/settings.md
 msgid "The passphrase of the private key. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "La frase de paso de la clave privada. Nada la pide en el terminal."
 
 #: docs/cpp/settings.md
 msgid "The certificate and key as a PKCS#12 archive, and its password."
-msgstr ""
+msgstr "El certificado y la clave en un archivo PKCS#12, y su contraseña."
 
 #: docs/cpp/settings.md
 msgid "The name the server's certificate must have, when it is not the host."
-msgstr ""
+msgstr "El nombre que tiene que llevar el certificado del servidor, cuando no es el host."
 
 #: docs/cpp/settings.md
 msgid "Do not verify the server's certificate. For a test with throwaway certificates only."
-msgstr ""
+msgstr "No verificar el certificado del servidor. Solo para una prueba con certificados de usar y tirar."
 
 #: docs/cpp/settings.md
 msgid "TLS 1.2 / the newest OpenSSL has"
-msgstr ""
+msgstr "TLS 1.2 / la más nueva que tenga OpenSSL"
 
 #: docs/cpp/settings.md
 msgid "`TlsVersion::Tls1_2` or `Tls1_3`."
@@ -1843,7 +1843,7 @@ msgstr "`TlsVersion::Tls1_2` o `Tls1_3`."
 
 #: docs/cpp/settings.md
 msgid "The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax."
-msgstr ""
+msgstr "Los conjuntos de cifrado de TLS 1.2 y de TLS 1.3, con la sintaxis de OpenSSL."
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
@@ -1851,11 +1851,11 @@ msgstr "Los grupos de intercambio de claves que se ofrecen, en el formato de Ope
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
-msgstr ""
+msgstr "ninguno: no se comprueba nada"
 
 #: docs/cpp/settings.md
 msgid "Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. A path turns `https` on by itself."
-msgstr ""
+msgstr "Enviar cada mensaje como una petición HTTPS `POST` a esa ruta, en lugar de directamente sobre TLS. Una ruta activa `https` por sí sola."
 
 #: docs/cpp/settings.md
 msgid "`Ttlv`, `Json` or `Xml`."
@@ -1863,47 +1863,47 @@ msgstr "`Ttlv`, `Json` o `Xml`."
 
 #: docs/cpp/settings.md
 msgid "The KMIP versions accepted; the server's preference decides among them. It is asked also if there is one."
-msgstr ""
+msgstr "Las versiones de KMIP que se aceptan; entre ellas decide la preferencia del servidor. Se le pregunta también si solo hay una."
 
 #: docs/cpp/settings.md
 msgid "The wait for each read and each write, not for a whole call. Negative: no limit. Zero is refused (`InvalidArgumentError`)."
-msgstr ""
+msgstr "La espera de cada lectura y de cada escritura, no la de una llamada entera. Negativo: sin límite. El cero se rechaza (`InvalidArgumentError`)."
 
 #: docs/cpp/settings.md
 msgid "as `timeout`"
-msgstr ""
+msgstr "el de `timeout`"
 
 #: docs/cpp/settings.md
 msgid "The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`."
-msgstr ""
+msgstr "La espera de un intercambio entero: escribir una petición y leer toda su respuesta. Negativo: sin más límite que `timeout`."
 
 #: docs/cpp/settings.md
 msgid "The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait."
-msgstr ""
+msgstr "Lo máximo que `Pool::get()` espera una conexión libre. Negativo: para siempre. Con cero no espera."
 
 #: docs/cpp/settings.md
 msgid "16 MiB / 64 levels"
-msgstr ""
+msgstr "16 MiB / 64 niveles"
 
 #: docs/cpp/settings.md
 msgid "The largest and the most deeply nested response read. A depth of more than 128 is taken as 128."
-msgstr ""
+msgstr "La respuesta más grande y la más anidada que se leen. Una profundidad de más de 128 se toma como 128."
 
 #: docs/cpp/settings.md
 msgid "no credential"
-msgstr ""
+msgstr "ninguna credencial"
 
 #: docs/cpp/settings.md
 msgid "From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](1))."
-msgstr ""
+msgstr "Desde la 1.4.0. Más credenciales, de cualquier tipo, que se envían con cada petición: estructuras *Credential* ([cómo](1))."
 
 #: docs/cpp/settings.md
 msgid "none, or the profile's product"
-msgstr ""
+msgstr "ninguno, o el producto del perfil"
 
 #: docs/cpp/settings.md
 msgid "The products the server is: `Vendor::of(\"cosmian\")`, or with a version, `Vendor::of(\"cosmian\", 5, 30, 0)` ([vendors](1))."
-msgstr ""
+msgstr "Los productos que es el servidor: `Vendor::of(\"cosmian\")`, o con una versión, `Vendor::of(\"cosmian\", 5, 30, 0)` ([fabricantes](1))."
 
 #: docs/cpp/settings.md
 msgid "Or `PerRequest`: a connection opened and closed for each request."
@@ -1911,135 +1911,135 @@ msgstr "O `PerRequest`: una conexión que se abre y se cierra para cada petició
 
 #: docs/cpp/settings.md
 msgid "once, for the operations that only read"
-msgstr ""
+msgstr "una vez, en las operaciones que solo leen"
 
 #: docs/cpp/settings.md
 msgid "When a request is sent again after the connection failed ([below](1))."
-msgstr ""
+msgstr "Cuándo se envía otra vez una petición después de que falle la conexión ([más abajo](1))."
 
 #: docs/cpp/settings.md
 msgid "How connecting is tried again: for a server that is starting. Its `also` means nothing."
-msgstr ""
+msgstr "Cómo se vuelve a intentar conectar: para un servidor que está arrancando. Su `also` no significa nada."
 
 #: docs/cpp/settings.md
 msgid "empty: nothing"
-msgstr ""
+msgstr "vacía: nada"
 
 #: docs/cpp/settings.md
 msgid "A function told every request, response, retry and failure ([diagnostics](1))."
-msgstr ""
+msgstr "Una función a la que se avisa de cada petición, respuesta, reintento y fallo ([diagnóstico](1))."
 
 #: docs/cpp/settings.md
 msgid "The server's profile (`with_profile(Profile)` sets both)."
-msgstr ""
+msgstr "El perfil del servidor (`with_profile(Profile)` pone los dos)."
 
 #: docs/cpp/settings.md
 msgid "`opts.wipe()` overwrites the secrets of the options with zeros. What is sent again and what is not: [connections.md](1)."
-msgstr ""
+msgstr "`opts.wipe()` sobrescribe con ceros los secretos de las opciones. Qué se envía otra vez y qué no: [connections.md](1)."
 
 #: docs/cpp/settings.md
 msgid "A file read into memory"
-msgstr ""
+msgstr "Un fichero leído en memoria"
 
 #: docs/cpp/settings.md
 msgid "`ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` are bytes, and those of a file that could not be read are none: empty bytes are refused when connecting (`ConfigurationError`). Give the path (`ca_file`) for an error that names the file."
-msgstr ""
+msgstr "`ca_pem`, `certificate_pem`, `key_pem` y `pkcs12` son bytes, y los de un fichero que no se pudo leer no son ninguno: unos bytes vacíos se rechazan al conectar (`ConfigurationError`). Da la ruta (`ca_file`) para tener un error que nombre el fichero."
 
 #: docs/cpp/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused when connecting (`InvalidArgumentError`)."
-msgstr ""
+msgstr "Cuántas veces más, como mucho. Con 0 los demás campos no significan nada: si se da alguno, se rechaza al conectar (`InvalidArgumentError`)."
 
 #: docs/cpp/settings.md
 msgid "The wait before the first. A negative delay is refused."
-msgstr ""
+msgstr "La espera antes del primero. Una espera negativa se rechaza."
 
 #: docs/cpp/settings.md
 msgid "By how much the wait is multiplied each time; 1 waits the same every time. Zero is refused."
-msgstr ""
+msgstr "Por cuánto se multiplica la espera cada vez; con 1 se espera siempre lo mismo. El cero se rechaza."
 
 #: docs/cpp/settings.md
 msgid "The longest wait. Zero is no wait."
-msgstr ""
+msgstr "La espera más larga. Cero es no esperar."
 
 #: docs/cpp/settings.md
 msgid "Operations to repeat besides the ones that only read (`spec::Operation`)."
-msgstr ""
+msgstr "Operaciones que se repiten además de las que solo leen (`spec::Operation`)."
 
 #: docs/cpp/settings.md
 msgid "`RetryPolicy{}` means \"never try again\", which is not the default: the default is an empty `retry`."
-msgstr ""
+msgstr "`RetryPolicy{}` significa «no volver a intentarlo nunca», que no es el valor por defecto: ese es un `retry` vacío."
 
 #: docs/cpp/settings.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows is told so with its [profile](1), or with these settings, which `ClientOptions`, `CallOptions` and `Settings` all have. An empty one leaves it to the next in line: the call, then the options of the connection, then its profile, then the standard ([what each decides](2))."
-msgstr ""
+msgstr "Lo que hay por defecto es lo que dice KMIP. A un servidor que solo lee algunas de las formas que KMIP permite se le escriben con su [perfil](1), o con estos ajustes, que tienen `ClientOptions`, `CallOptions` y `Settings`. Uno vacío lo deja al siguiente de la fila: la llamada, después las opciones de la conexión, después su perfil, después el estándar ([qué decide cada uno](2))."
 
 #: docs/cpp/settings.md
 msgid "The other value"
-msgstr ""
+msgstr "El otro valor"
 
 #: docs/cpp/settings.md
 msgid "`Keep`: they are in `info.unread_attributes` of the response"
-msgstr ""
+msgstr "`Keep`: están en el `info.unread_attributes` de la respuesta"
 
 #: docs/cpp/settings.md
 msgid "`IdentifierCheck::Match`: a response about another object than the request named throws `InvalidResponseError`"
-msgstr ""
+msgstr "`IdentifierCheck::Match`: una respuesta sobre un objeto distinto del que nombró la petición lanza `InvalidResponseError`"
 
 #: docs/cpp/settings.md
 msgid "A number of bytes, at most `UnreadAnswer::kMaxBytes` (1 MiB): the start of an answer that cannot be read is kept in the error ([diagnostics](1)). 0: nothing, to turn it off for one call; a negative one is refused. It can hold secrets: only while diagnosing."
-msgstr ""
+msgstr "Un número de bytes, como mucho `UnreadAnswer::kMaxBytes` (1 MiB): el comienzo de una respuesta que no se puede leer se conserva en el error ([diagnóstico](1)). 0: nada, para desactivarlo en una llamada; uno negativo se rechaza. Puede contener secretos: solo mientras diagnosticas."
 
 #: docs/cpp/settings.md
 msgid "`negotiation` (`ClientOptions` only)"
-msgstr ""
+msgstr "`negotiation` (solo en `ClientOptions`)"
 
 #: docs/cpp/settings.md
 msgid "`set_settings` changes them on a connected `Client` or an `AsyncPool` ([changing the pool](1)), and `settings()` reads back what one uses; a `Pool` has nothing to change once made. `opts.with_settings(s)` and `call.with_settings(s)` copy the fields a `Settings` has set, and `s.or_else(fallback)` gives a `Settings` whose empty fields are those of `fallback`."
-msgstr ""
+msgstr "`set_settings` los cambia en un `Client` conectado o en un `AsyncPool` ([cambiar el pool](1)), y `settings()` lee los que usa uno; un `Pool` no tiene nada que cambiar una vez creado. `opts.with_settings(s)` y `call.with_settings(s)` copian los campos que tiene puestos un `Settings`, y `s.or_else(fallback)` da un `Settings` cuyos campos vacíos son los de `fallback`."
 
 #: docs/cpp/settings.md
 msgid "Per-request overrides passed to `client.send(req, call)`, `client.send_raw(req, call)`, `batch.call_options(call)`, or `.call(call)` on any shortcut:"
-msgstr ""
+msgstr "Lo que se cambia en una sola petición, que se pasa a `client.send(req, call)`, `client.send_raw(req, call)`, `batch.call_options(call)`, o al `.call(call)` de cualquier atajo:"
 
 #: docs/cpp/settings.md
 msgid "`asynchronous` (`std::optional<spec::AsynchronousIndicator>`): whether the server may answer later: `Optional`, `Mandatory` or `Prohibited`."
-msgstr ""
+msgstr "`asynchronous` (`std::optional<spec::AsynchronousIndicator>`): si el servidor puede responder más tarde: `Optional`, `Mandatory` o `Prohibited`."
 
 #: docs/cpp/settings.md
 msgid "`extensions` (`std::vector<Item>`): vendor extension items appended to the payload. A batch refuses them (`InvalidArgumentError`): `Batch::extensions` gives them to one request."
-msgstr ""
+msgstr "`extensions` (`std::vector<Item>`): items de extensiones de fabricante que se añaden al contenido. Un lote los rechaza (`InvalidArgumentError`): `Batch::extensions` se los da a una sola petición."
 
 #: docs/cpp/settings.md
 msgid "`values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them. In a batch, from 1.5.0 on, it is for every request."
-msgstr ""
+msgstr "`values_as_given` (`bool`): enviar los valores de las enumeraciones y las máscaras como se dan, sin comprobar que la versión de KMIP de la conexión los tiene. En un lote, desde la 1.5.0, vale para todas las peticiones."
 
 #: docs/cpp/settings.md
 msgid "`exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, unless its transport has `limit_next_exchange`; `AsyncPool::over` does limit it."
-msgstr ""
+msgstr "`exchange_timeout` (`std::optional<std::chrono::milliseconds>`): lo máximo que puede durar el intercambio de esta llamada, en lugar del límite de la conexión; negativo: sin límite; el cero se rechaza. `Client::over` lo rechaza, a menos que su transporte tenga `limit_next_exchange`; `AsyncPool::over` sí lo limita."
 
 #: docs/cpp/settings.md
 msgid "`client_correlation_value` (`std::optional<std::string>`): the *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on."
-msgstr ""
+msgstr "`client_correlation_value` (`std::optional<std::string>`): el *Client Correlation Value* de la cabecera de la petición: un texto propio del programa, que un servidor puede escribir en sus registros, para encontrar allí qué hizo esta petición. No es el valor de correlación de una operación asíncrona. Desde la 1.2.0."
 
 #: docs/cpp/settings.md
 msgid "`header_fields` (`std::optional<HeaderFields>`): other fields of the request header, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "`header_fields` (`std::optional<HeaderFields>`): otros campos de la cabecera de la petición, como el *Maximum Response Size* ([más abajo](1)). Desde la 1.4.0."
 
 #: docs/cpp/settings.md
 msgid "`message_extensions` (`std::vector<types::MessageExtension>`): what a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch::message_extensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "`message_extensions` (`std::vector<types::MessageExtension>`): lo que un fabricante permite que un cliente diga de una petición aparte de su contenido ([vendors.md](1)). Un lote las rechaza: `Batch::message_extensions` se las da a una sola petición. Desde la 1.5.0."
 
 #: docs/cpp/settings.md
 msgid "All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`)."
-msgstr ""
+msgstr "Los 12 campos de `Settings` (o varios a la vez, con `call.with_settings(s)`)."
 
 #: docs/cpp/settings.md
 msgid "A batch has one more of its own: `batch.keep_payloads(bool)`, off by default, says whether `BatchResults::payload` gives the payload of every answer, from 1.5.0 on ([batches](1))."
-msgstr ""
+msgstr "Un lote tiene uno más, propio: `batch.keep_payloads(bool)`, desactivado por defecto, dice si `BatchResults::payload` da el contenido de cada respuesta, desde la 1.5.0 ([lotes](1))."
 
 #: docs/cpp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions::header_fields`), for a call (`CallOptions::header_fields`) or for a batch (the `CallOptions` of a batch); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La biblioteca escribe en la *Request Header* lo que le toca saber a ella: la versión, las credenciales, el número de peticiones. Estos campos solo los puede decir el programa, para una conexión (`ClientOptions::header_fields`), para una llamada (`CallOptions::header_fields`) o para un lote (las `CallOptions` de un lote); campo a campo, vale el nivel más cercano que lo diga. Desde la 1.4.0."
 
 #: docs/cpp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientOptions::max_message_size`, which is what the library reads. 0 is refused."
@@ -2051,51 +2051,51 @@ msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, o `TimeStamp::At` 
 
 #: docs/cpp/settings.md
 msgid "Given to `Listener::bind` ([answering the server](1)). Zero in `timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()` overwrites its secrets with zeros."
-msgstr ""
+msgstr "Se dan a `Listener::bind` ([responder al servidor](1)). Un cero en `timeout`, `handshake_timeout` o `message_timeout` se rechaza (`InvalidArgumentError`). `lopts.wipe()` sobrescribe con ceros sus secretos."
 
 #: docs/cpp/settings.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`. Port 0 lets the system choose: `listener.port()` says which."
-msgstr ""
+msgstr "Dónde escuchar: `\"0.0.0.0:5696\"`. El puerto 0 deja que elija el sistema: `listener.port()` dice cuál."
 
 #: docs/cpp/settings.md
 msgid "as in `ClientOptions`"
-msgstr ""
+msgstr "como en `ClientOptions`"
 
 #: docs/cpp/settings.md
 msgid "The passphrase of an encrypted PEM key."
-msgstr ""
+msgstr "La frase de paso de una clave PEM cifrada."
 
 #: docs/cpp/settings.md
 msgid "The authorities whose servers are accepted."
-msgstr ""
+msgstr "Las autoridades de los servidores que se aceptan."
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are accepted. From 1.5.0 on."
-msgstr ""
+msgstr "Más ficheros de autoridades: se aceptan las de todos ellos. Desde la 1.5.0."
 
 #: docs/cpp/settings.md
 msgid "Accepts any peer, with or without a certificate. Only for tests. `options.verifies_clients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "Acepta a cualquiera que se conecte, con certificado o sin él. Solo para pruebas. `options.verifies_clients()` dice si un listener con esas opciones pide ese certificado: verdadero, a menos que se ponga esto (desde la 1.4.0)."
 
 #: docs/cpp/settings.md
 msgid "The encoding of the messages."
-msgstr ""
+msgstr "La codificación de los mensajes."
 
 #: docs/cpp/settings.md
 msgid "How long to wait for a server to speak. Negative: for ever."
-msgstr ""
+msgstr "Cuánto se espera a que hable un servidor. Negativo: para siempre."
 
 #: docs/cpp/settings.md
 msgid "How long `accept()` waits for a server to connect before it throws `TimeoutError`. 0 does not wait: it takes a server that has already connected. Negative: for ever."
-msgstr ""
+msgstr "Cuánto espera `accept()` a que se conecte un servidor antes de lanzar `TimeoutError`. Con 0 no espera: toma un servidor que ya se haya conectado. Negativo: para siempre."
 
 #: docs/cpp/settings.md
 msgid "How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write."
-msgstr ""
+msgstr "Cuánto puede tardar toda la negociación TLS. Negativo: sin más límite que el `timeout` de cada lectura y cada escritura."
 
 #: docs/cpp/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "Cuánto puede tardar un mensaje entero en una conexión, de su primer byte al último, se repartan como se repartan sus bytes: lo que se recibe (sobre HTTPS, la petición entera) y la respuesta que se envía. Si se pasa, `serve()` lanza `TimeoutError` y la conexión se cierra, para que quien envía un byte de vez en cuando no pueda retenerla. La espera al mensaje siguiente no entra aquí: eso es `timeout`. Negativo: sin más límite que el `timeout` de cada lectura y cada escritura. Desde la 1.2.0."
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
@@ -2107,55 +2107,55 @@ msgstr "Los conjuntos de cifrado de TLS 1.2 que se aceptan y los de TLS 1.3, cad
 
 #: docs/cpp/settings.md
 msgid "The largest and the most deeply nested request read. 0: the default. A depth of more than 128 is taken as 128."
-msgstr ""
+msgstr "La petición más grande y la más anidada que se leen. 0: el valor por defecto. Una profundidad de más de 128 se toma como 128."
 
 #: docs/cpp/settings.md
 msgid "none: the forms of the standard"
-msgstr ""
+msgstr "ninguno: las formas del estándar"
 
 #: docs/cpp/settings.md
 msgid "In JSON and XML, a `Naming`: how the answers are written and the requests read."
-msgstr ""
+msgstr "En JSON y XML, un `Naming`: cómo se escriben las respuestas y se leen las peticiones."
 
 #: docs/cpp/settings.md
 msgid "Given to `Item::encode` and `Item::decode`, and to a listener: the forms of JSON and XML outside a connection. Every field is `false` by default, which is the standard."
-msgstr ""
+msgstr "Se da a `Item::encode` y a `Item::decode`, y a un listener: las formas de JSON y XML fuera de una conexión. Todos los campos son `false` por defecto, que es el estándar."
 
 #: docs/cpp/settings.md
 msgid "When `true`"
-msgstr ""
+msgstr "Con `true`"
 
 #: docs/cpp/settings.md
 msgid "`vendors` (a list of names)"
-msgstr ""
+msgstr "`vendors` (una lista de nombres)"
 
 #: docs/cpp/settings.md
 msgid "The names of those products are understood when reading."
-msgstr ""
+msgstr "Al leer, se entienden los nombres de esos productos."
 
 #: docs/cpp/settings.md
 msgid "Their items are written by name, not in hexadecimal."
-msgstr ""
+msgstr "Sus items se escriben por su nombre, no en hexadecimal."
 
 #: docs/cpp/settings.md
 msgid "The enumeration values and the tags of KMIP are written as numbers."
-msgstr ""
+msgstr "Los valores de las enumeraciones y los tags de KMIP se escriben como números."
 
 #: docs/cpp/settings.md
 msgid "Masks are written as numbers, not as the names of their bits."
-msgstr ""
+msgstr "Las máscaras se escriben como números, no con los nombres de sus bits."
 
 #: docs/cpp/settings.md
 msgid "JSON only: numbers and dates are hexadecimal strings."
-msgstr ""
+msgstr "Solo en JSON: los números y las fechas son cadenas en hexadecimal."
 
 #: docs/cpp/settings.md
 msgid "Only the forms of the Profiles are read."
-msgstr ""
+msgstr "Solo se leen las formas de los Profiles."
 
 #: docs/cpp/settings.md
 msgid "The binding reads none. `kmipkit_c` reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](1)). `Probe::command` reads the options of the command from `KMIPKIT_PROBE_...` too ([the probe](2)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the authorities of the system. The examples read `KMIP_HOST` and its like ([examples](3))."
-msgstr ""
+msgstr "El binding no lee ninguna. `kmipkit_c` lee dos, una sola vez, cuando se usa por primera vez: `KMIPKIT_LOG`, el nivel de sus logs, y `KMIPKIT_LOG_FILE`, el fichero al que van en lugar de a la salida de errores ([los logs de la biblioteca](1)). `Probe::command` lee las opciones del comando también de `KMIPKIT_PROBE_...` ([la sonda](2)). OpenSSL lee las suyas (`SSL_CERT_FILE`, `SSL_CERT_DIR`) para encontrar las autoridades del sistema. Los ejemplos leen `KMIP_HOST` y similares ([ejemplos](3))."
 
 #: docs/cpp/batches.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/batch.cpp`](2)."
@@ -2163,15 +2163,15 @@ msgstr "Parte de la [guía de C++](1). El ejemplo completo: [`bindings/cpp/examp
 
 #: docs/cpp/batches.md
 msgid "Sending a batch"
-msgstr ""
+msgstr "Enviar un lote"
 
 #: docs/cpp/batches.md
 msgid "`client.batch()` collects multiple KMIP operations into a single KMIP request message and returns typed `Receipt<Response>` handles whose results are extracted from `BatchResults` after `send()`:"
-msgstr ""
+msgstr "`client.batch()` reúne varias operaciones de KMIP en un solo mensaje de petición, y devuelve resguardos con tipo, `Receipt<Response>`, cuyos resultados se sacan de `BatchResults` después de `send()`:"
 
 #: docs/cpp/batches.md
 msgid "Each `results.get(receipt)` returns the typed response or rethrows the specific `kmipkit::Error` for that batch item if it failed while earlier or later items succeeded under `BatchErrorContinuationOption::Continue`. `results.error(receipt)`, from 1.5.0 on, gives that error without throwing it, or nothing if the request has a response: a `std::optional<Error>`, whose `kind()` says which it is."
-msgstr ""
+msgstr "Cada `results.get(receipt)` devuelve la respuesta con su tipo, o lanza el `kmipkit::Error` de esa petición del lote si falló mientras otras, anteriores o posteriores, salían bien con `BatchErrorContinuationOption::Continue`. `results.error(receipt)`, desde la 1.5.0, da ese error sin lanzarlo, o nada si la petición tiene una respuesta: un `std::optional<Error>`, cuyo `kind()` dice cuál es."
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
@@ -2179,31 +2179,31 @@ msgstr "**`results.payload(receipt)`** es el contenido de una respuesta que no s
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
-msgstr ""
+msgstr "`results.count()` es cuántas respuestas tiene el lote, y `results.raw(encoding)`, la respuesta entera tal como llegó, en un `Secret`: vacío para una codificación en la que no llegó."
 
 #: docs/cpp/batches.md
 msgid "`Batch::id_placeholder()` names the object the request before made or found (the *ID Placeholder*), and `Batch::id_at(index)` the nth identifier of the batch, counting from 0; a negative number counts back ([identifiers](1))."
-msgstr ""
+msgstr "`Batch::id_placeholder()` nombra el objeto que creó o encontró la petición anterior (el *ID Placeholder*), y `Batch::id_at(index)`, el identificador número n del lote, contando desde 0; un número negativo cuenta hacia atrás ([identificadores](1))."
 
 #: docs/cpp/batches.md
 msgid "`batch.settings(...)`, `batch.call_options(...)` and `batch.asynchronous(...)` add up: each keeps what the others said. `call_options` throws `InvalidArgumentError` if `extensions` is set. Fields of a vendor are of one request: `batch.extensions(receipt, {item})` sends them after the fields of that request, and of no other, and adds when it is called again (from 1.4.0 on). `values_as_given`, from 1.5.0 on, is for the requests added after."
-msgstr ""
+msgstr "`batch.settings(...)`, `batch.call_options(...)` y `batch.asynchronous(...)` se suman: cada uno conserva lo que dijeron los otros. `call_options` lanza `InvalidArgumentError` si está puesto `extensions`. Los campos de un fabricante son de una sola petición: `batch.extensions(receipt, {item})` los envía detrás de los campos de esa petición, y de ninguna otra, y si se llama otra vez, añade (desde la 1.4.0). `values_as_given`, desde la 1.5.0, vale para las peticiones que se añaden después."
 
 #: docs/cpp/batches.md
 msgid "A request that the KMIP version of the connection does not have, or that cannot be written, is refused when it is added, with an `InvalidRequestError`, and the batch keeps the others."
-msgstr ""
+msgstr "Una petición que no tiene la versión de KMIP de la conexión, o que no se puede escribir, se rechaza al añadirla, con un `InvalidRequestError`, y el lote conserva las demás."
 
 #: docs/cpp/batches.md
 msgid "A batch is sent once: after that, adding to it, changing it and sending it again throw an `InvalidRequestError`. Ask the client or the pool for another. If the error of sending it says that nothing was sent (`nothing_was_sent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "Un lote se envía una sola vez: después, añadirle algo, cambiarlo o enviarlo otra vez lanza un `InvalidRequestError`. Pide otro al cliente o al pool. Si el error al enviarlo dice que no se envió nada (`nothing_was_sent()`: un lote sin ninguna petición, un hook de peticiones que lo rechazó, un servidor al que no se puede llegar), el lote se queda como estaba, y se puede enviar otra vez."
 
 #: docs/cpp/batches.md
 msgid "`Batch` can also be executed asynchronously via `async_pool.batch()` and `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or `batch.send_async_then(stop_token, on_ok, on_err)`, which calls one of two functions ([when](1))."
-msgstr ""
+msgstr "Un `Batch` se puede enviar también de forma asíncrona, con `async_pool.batch()` y `batch.send_async(stop_token)`, que devuelve `std::future<BatchResults>`, o con `batch.send_async_then(stop_token, on_ok, on_err)`, que llama a una de las dos funciones ([cuándo](1))."
 
 #: docs/cpp/batches.md
 msgid "Program: [`reencrypt.cpp`](1). Against the test server it prints:"
-msgstr ""
+msgstr "El programa: [`reencrypt.cpp`](1). Contra el servidor de pruebas imprime:"
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -2211,7 +2211,7 @@ msgstr "Cada petición de un lote responde con su salida. Una petición puede pe
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** marca una petición ya añadida. Un resguardo que no es de este lote lanza `InvalidArgumentError`, y también en `results.get` (desde la 1.4.0; antes, el de otro lote no se detectaba). KMIP 2.0 y 2.1 lo escriben como el booleano verdadero, y KMIP 3.0 como el valor *Data* de la enumeración *Ephemeral*; las dos cosas significan que la salida Data de la operación no se devuelve. La respuesta de esa petición no tiene `data`."
 
 #: docs/cpp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind::InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -2223,15 +2223,15 @@ msgstr "Entonces cada respuesta tiene que decir de qué petición es (el *Unique
 
 #: docs/cpp/batches.md
 msgid "When a server defers long-running operations (such as key generation or approval-gated requests), say with `CallOptions::asynchronous` that it may answer later (`Optional`), must (`Mandatory`) or must not (`Prohibited`):"
-msgstr ""
+msgstr "Cuando un servidor deja para después las operaciones largas (como generar una clave, o una petición que alguien tiene que aprobar), di con `CallOptions::asynchronous` que puede responder más tarde (`Optional`), que tiene que hacerlo (`Mandatory`) o que no debe (`Prohibited`):"
 
 #: docs/cpp/batches.md
 msgid "Every response has `from_poll`."
-msgstr ""
+msgstr "Toda respuesta tiene `from_poll`."
 
 #: docs/cpp/batches.md
 msgid "Use `client.cancel(CancelRequest)` to abort a pending server-side operation, `client.process(ProcessRequest)` to trigger immediate execution, or `client.query_asynchronous_requests(...)` to list pending tasks (the last two from KMIP 2.1 on)."
-msgstr ""
+msgstr "Usa `client.cancel(CancelRequest)` para cancelar una operación pendiente en el servidor, `client.process(ProcessRequest)` para que se haga de inmediato, o `client.query_asynchronous_requests(...)` para ver la lista de las pendientes (las dos últimas, desde KMIP 2.1)."
 
 #: docs/cpp/request-hook.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/request_hook.cpp`](2)."
@@ -2239,43 +2239,43 @@ msgstr "Parte de la [guía de C++](1). El ejemplo completo: [`bindings/cpp/examp
 
 #: docs/cpp/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in C++."
-msgstr ""
+msgstr "Qué es un hook de peticiones, qué ve y sus reglas son lo mismo en todos los lenguajes y se explican una sola vez en [request-hook.md](1); esta página es cómo se escribe y se da en C++."
 
 #: docs/cpp/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in C++](2)): it reads the file and gives the client its hook, `guard.hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**Es una pieza con la que construir, no el sitio donde se escriben las políticas.** Para permitir solo algunos algoritmos, o para decir cómo se crea cada clave, escribe un fichero de política para [`kmipkit-agility`](1) ([en C++](2)): lee el fichero y da su hook al cliente, `guard.hook()`, sin ningún código tuyo. Escribe tú un hook para lo que no cubre una política: una regla de tu propio programa, o un registro de lo que envía."
 
 #: docs/cpp/request-hook.md
 msgid "A request hook is a `kmipkit::RequestHook`, a `std::function<Verdict(Item message)>`: it is given the request message, without the credentials of its header, and returns a `kmipkit::Verdict`. It may take the message as `Item` or as `const Item&`."
-msgstr ""
+msgstr "Un hook de peticiones es un `kmipkit::RequestHook`, una `std::function<Verdict(Item message)>`: recibe el mensaje de petición, sin las credenciales de su cabecera, y devuelve un `kmipkit::Verdict`. Puede recibir el mensaje como `Item` o como `const Item&`."
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `RefusedError`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "La llamada lanza `RefusedError`, cuyo mensaje lleva `reason`; no se envía nada."
 
 #: docs/cpp/request-hook.md
 msgid "An exception thrown in the hook refuses the request too, with its `what()` as the reason, and so does a message that cannot be written: a request the rule could not judge is not sent."
-msgstr ""
+msgstr "Una excepción que se lanza en el hook también rechaza la petición, con su `what()` como motivo, y también un mensaje que no se puede escribir: una petición que la regla no pudo juzgar no se envía."
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `kmipkit::RefusedError` (`ErrorKind::Refused`, `nothing_was_sent()` true):"
-msgstr ""
+msgstr "La llamada lanza `kmipkit::RefusedError` (`ErrorKind::Refused`, con `nothing_was_sent()` verdadero):"
 
 #: docs/cpp/request-hook.md
 msgid "The hook has a copy of the message, which it can change in place (`Item::find`, `Item::at` and `Item::children` give the items inside to change). The changes count only if it gives the message back. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "El hook tiene una copia del mensaje, que puede cambiar ahí mismo (`Item::find`, `Item::at` e `Item::children` dan los items de dentro para cambiarlos). Los cambios solo cuentan si devuelve el mensaje. Este pone la clave de cada *Create* en un grupo, a menos que el programa nombrara uno (*Object Group*, que KMIP 3.0 no tiene: [una petición con él falla](1)):"
 
 #: docs/cpp/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `RefusedError`."
-msgstr ""
+msgstr "Un mensaje que cambia o quita lo que escribió el programa hace que la llamada lance `RefusedError`."
 
 #: docs/cpp/request-hook.md
 msgid "Where the client is made, in its `ClientOptions`. Every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
-msgstr ""
+msgstr "Donde se crea el cliente, en sus `ClientOptions`. Todos los clientes de un `Pool` creado con ellas, y un `AsyncPool`, le preguntan también:"
 
 #: docs/cpp/request-hook.md
 msgid "On a client that exists, `client.set_request_hook(hook)` sets another from its next request, and `client.set_request_hook({})` stops asking. A client lent by a pool gets the pool's back when it is returned. A probe has none: `Probe::run` refuses one."
-msgstr ""
+msgstr "En un cliente que ya existe, `client.set_request_hook(hook)` pone otro a partir de su siguiente petición, y `client.set_request_hook({})` deja de preguntar. Un cliente que presta un pool recupera el del pool cuando se devuelve. Una sonda no tiene ninguno: `Probe::run` lo rechaza."
 
 #: docs/cpp/request-hook.md
 msgid "`pool.set_request_hook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool::over`, without options, gets a hook."
@@ -2283,31 +2283,31 @@ msgstr "`pool.set_request_hook(hook)` lo hace en un `AsyncPool`, con peticiones 
 
 #: docs/cpp/request-hook.md
 msgid "The rules in C++"
-msgstr ""
+msgstr "Las reglas en C++"
 
 #: docs/cpp/request-hook.md
 msgid "**It runs on the thread that makes the call**, inside it. The clients of a `Pool` share one function, which several threads may call at once: what it captures must be safe for that."
-msgstr ""
+msgstr "**Se ejecuta en el hilo que hace la llamada**, dentro de ella. Los clientes de un `Pool` comparten una sola función, a la que pueden llamar varios hilos a la vez: lo que captura tiene que ser seguro para eso."
 
 #: docs/cpp/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread**: it must not block, nor wait for a future of the pool. `validate_request` and `preview_request` run it on the thread that calls them."
-msgstr ""
+msgstr "**Con un `AsyncPool` se ejecuta en el hilo de la biblioteca**: no debe bloquear, ni esperar a un future del pool. `validate_request` y `preview_request` lo ejecutan en el hilo que los llama."
 
 #: docs/cpp/request-hook.md
 msgid "**It cannot use or close its `Client`, nor close its `Pool` or wait in its `get()`**: that throws `LibraryError` inside the hook, which refuses the request. That of an `AsyncPool` may use the pool, but not close it nor wait for an answer ([what is safe](1))."
-msgstr ""
+msgstr "**No puede usar ni cerrar su `Client`, ni cerrar su `Pool` o esperar en su `get()`**: eso lanza `LibraryError` dentro del hook, que rechaza la petición. El de un `AsyncPool` puede usar el pool, pero no cerrarlo ni esperar una respuesta ([qué es seguro](1))."
 
 #: docs/cpp/request-hook.md
 msgid "**What it captures** lives until the hook is replaced, or its client or pool is closed or destroyed. On an `AsyncPool`, one that was replaced lives until the requests sent before are answered."
-msgstr ""
+msgstr "**Lo que captura** vive hasta que se cambia el hook, o se cierra o se destruye su cliente o su pool. En un `AsyncPool`, uno que se cambió vive hasta que se responde a las peticiones que se enviaron antes."
 
 #: docs/cpp/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*. The `Item` erases them when it is destroyed; a copy the hook keeps is its own to erase."
-msgstr ""
+msgstr "**El mensaje contiene los valores de la petición**, incluido el material de clave en un *Register*. El `Item` los borra al destruirse; si el hook se guarda una copia, le toca a él borrarla."
 
 #: docs/cpp/request-hook.md
 msgid "[`request_hook.cpp`](1) has a rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. Against the test server it prints:"
-msgstr ""
+msgstr "[`request_hook.cpp`](1) tiene una regla para las claves que el programa pide crear al servidor: *Create*, solo con AES y en un grupo; *Create Key Pair*, nunca. **No es una regla para todas las claves**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* y *Join Split Key* también crean claves, y este hook las deja pasar. Una regla que tenga que ser completa las mira también. Contra el servidor de pruebas imprime:"
 
 #: docs/cpp/concurrency.md
 msgid "Part of the [C++ guide](1). Complete examples: [`pool.cpp`](2) and [`async_pool.cpp`](3)."
@@ -2315,51 +2315,51 @@ msgstr "Parte de la [guía de C++](1). Los ejemplos completos: [`pool.cpp`](2) y
 
 #: docs/cpp/concurrency.md
 msgid "A single `kmipkit::Client` owns one network connection and serializes calls through an internal mutex. For concurrent throughput across multiple threads, use `Pool` or `AsyncPool`."
-msgstr ""
+msgstr "Un `kmipkit::Client` tiene una sola conexión de red, y pone las llamadas en fila con un mutex interno. Para hacer trabajo a la vez desde varios hilos, usa `Pool` o `AsyncPool`."
 
 #: docs/cpp/concurrency.md
 msgid "Thread-safe blocking `Pool`"
-msgstr ""
+msgstr "El `Pool` bloqueante, seguro entre hilos"
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::Pool` manages a bounded pool of `Client` connections. Any thread can borrow a `Client` with `pool.get()` (or non-blocking `pool.try_get()`). The borrowed `Client` automatically returns its connection to the pool when destroyed or closed:"
-msgstr ""
+msgstr "`kmipkit::Pool` gestiona un número limitado de conexiones `Client`. Cualquier hilo puede tomar un `Client` con `pool.get()` (o sin bloquear, con `pool.try_get()`). El `Client` que se tomó devuelve solo su conexión al pool cuando se destruye o se cierra:"
 
 #: docs/cpp/concurrency.md
 msgid "Inspect capacity and idle connections with `pool.size()` and `pool.idle()`, how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is open with `pool.is_open()` (from 1.3.0 on), and close the pool early with `pool.close()`: it waits for the calls in progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are 0 from then on. `pool_wait` is how long `get()` waits for a free connection; with zero, and with `try_get()`, it does not wait."
-msgstr ""
+msgstr "La capacidad y las conexiones sin uso se ven con `pool.size()` y `pool.idle()`; cuántas están prestadas, con `pool.in_use()` (desde la 1.2.0), y si el pool está abierto, con `pool.is_open()` (desde la 1.3.0). Con `pool.close()` se cierra antes de tiempo: espera a las llamadas en curso, y cierra los clientes que siguen prestados; `size`, `idle` e `in_use` son 0 a partir de entonces. `pool_wait` es cuánto espera `get()` una conexión libre; con cero, y con `try_get()`, no espera."
 
 #: docs/cpp/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` (from 1.5.0 on) send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the shortcuts (`client.encrypt(...)`), take a client."
-msgstr ""
+msgstr "`pool.send(request)` y `pool.send(request, call)` (desde la 1.5.0) envían una petición sin tomar un cliente: el pool toma uno para ella y lo recupera al final. Para varias peticiones seguidas, o para los atajos (`client.encrypt(...)`), toma un cliente."
 
 #: docs/cpp/concurrency.md
 msgid "`pool.validate_request(request)` and `pool.preview_request(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `options.versions` ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.validate_request(request)` y `pool.preview_request(request)` (desde la 1.4.0) comprueban y muestran una petición sin un cliente del pool: no necesitan conexión, y no envían nada. La petición se comprueba con la versión de KMIP que acordó la primera conexión; antes de que haya una, con la más nueva de `options.versions` ([diagnóstico](1))."
 
 #: docs/cpp/concurrency.md
 msgid "What is set on a borrowed client (`set_trace`, `set_request_hook`, `add_credential`...) lasts until it is returned: the next one gets the pool's."
-msgstr ""
+msgstr "Lo que se pone en un cliente prestado (`set_trace`, `set_request_hook`, `add_credential`...) dura hasta que se devuelve: el siguiente recibe lo del pool."
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::AsyncPool` is backed by the asynchronous Tokio runtime inside `kmipkit_c` and exposes every KMIP operation and all 24 fluent shortcuts returning `std::future<Response>`:"
-msgstr ""
+msgstr "`kmipkit::AsyncPool` se apoya en el runtime asíncrono de Tokio que hay dentro de `kmipkit_c`, y tiene todas las operaciones de KMIP y los 24 atajos encadenables, que devuelven `std::future<Response>`:"
 
 #: docs/cpp/concurrency.md
 msgid "`AsyncPool` also supports `send(req, call_opts, stop_token)`, `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`, `detect_profile(stop_token)`, `retire(id, reason, state, stop_token)`, and `get(stop_token)` for [one connection to keep](1). `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, of the same arguments, and `batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a function instead, for a program that goes on when the answer comes and has no thread to wait for a future. One of the two is called, once, on the pool's thread, or before the call returns if nothing was sent; neither may throw. `in_flight()` is how many requests and batches sent with it have not finished."
-msgstr ""
+msgstr "`AsyncPool` tiene también `send(req, call_opts, stop_token)`, `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`, `detect_profile(stop_token)`, `retire(id, reason, state, stop_token)`, y `get(stop_token)` para [quedarse con una conexión](1). `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, con los mismos argumentos, y `batch.send_async_then(stop_token, on_ok, on_err)` (desde la 1.4.0) llaman en su lugar a una función, para un programa que sigue cuando llega la respuesta y no tiene un hilo que espere a un future. Se llama a una de las dos, una sola vez, en el hilo del pool, o antes de que termine la llamada si no se envió nada; ninguna puede lanzar excepciones. `in_flight()` es cuántas peticiones y cuántos lotes enviados con él no han terminado."
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::has_async()` is false, and `AsyncPool::open` throws `LibraryError`, only if `kmipkit::cpp` was compiled with `KMIP_NO_ASYNC` defined, as it must be for a `kmipkit_c` [built without the pool](1)."
-msgstr ""
+msgstr "`kmipkit::has_async()` es falso, y `AsyncPool::open` lanza `LibraryError`, solo si `kmipkit::cpp` se compiló con `KMIP_NO_ASYNC` definido, como hay que hacer para una `kmipkit_c` [compilada sin el pool](1)."
 
 #: docs/cpp/concurrency.md
 msgid "A [request hook](1) and a trace of an `AsyncPool` run on the library's own thread: they must be quick and must not block, nor wait for a future of the pool. `validate_request` and `preview_request` ask the hook on the thread that calls them. Those of a `Client` or a `Pool` run on the thread that makes the call."
-msgstr ""
+msgstr "El [hook de peticiones](1) y la traza de un `AsyncPool` se ejecutan en el hilo de la propia biblioteca: tienen que ser rápidos y no deben bloquear, ni esperar a un future del pool. `validate_request` y `preview_request` preguntan al hook en el hilo que los llama. Los de un `Client` o un `Pool` se ejecutan en el hilo que hace la llamada."
 
 #: docs/cpp/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives a future of an `AsyncClient`. Destroy it or `close()` it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "Cada petición toma la conexión que esté libre. Para varias que tienen que ir por la misma, como una sesión que el servidor ata a su conexión, `pool.get()` da un future de un `AsyncClient`. Destrúyelo, o llama a su `close()`, para devolver la conexión. Desde la 1.5.0."
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
@@ -2367,43 +2367,43 @@ msgstr "**Es una conexión menos para los demás** hasta que se cierra. Si está
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."
-msgstr ""
+msgstr "**Un `stop_token` que se para** termina la espera y nunca pierde una conexión: si el cliente ya venía de camino, lo tiene el future. Si ya no guardas el future, el cliente vuelve solo."
 
 #: docs/cpp/concurrency.md
 msgid "**Closing it does not wait**, and may be done from a function of the library: its requests in flight end first. Closing the pool closes the clients it lent. `get_then` is `get` for a program that waits for no future."
-msgstr ""
+msgstr "**Cerrarlo no espera**, y se puede hacer desde una función de la biblioteca: antes terminan sus peticiones en curso. Cerrar el pool cierra los clientes que prestó. `get_then` es `get` para un programa que no espera a ningún future."
 
 #: docs/cpp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the functions of a connected client: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` and `set_request_hook`. To renew a ticket, for one:"
-msgstr ""
+msgstr "Lo que dijeron las opciones se puede cambiar mientras se usa el pool, con las funciones de un cliente conectado: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` y `set_request_hook`. Para renovar un ticket, por ejemplo:"
 
 #: docs/cpp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, a request hook) included."
-msgstr ""
+msgstr "No envían nada ni esperan, haya lo que haya en curso. Las puede llamar cualquier hilo, también el de la propia biblioteca (una traza, un hook de peticiones)."
 
 #: docs/cpp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go, with what it captures. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "A la traza vieja todavía la pueden llamar las peticiones que se enviaron antes de que volviera `set_trace`, hasta que se responda a cada una. Después se suelta, con lo que captura. Lo mismo pasa con el hook de peticiones viejo: ninguna petición se envía sin juzgar por culpa del cambio."
 
 #: docs/cpp/concurrency.md
 msgid "`{}` takes the trace or the request hook away."
-msgstr ""
+msgstr "`{}` quita la traza o el hook de peticiones."
 
 #: docs/cpp/concurrency.md
 msgid "Once `close()` has begun, they throw `ClosedError`, as on a closed pool."
-msgstr ""
+msgstr "En cuanto empieza `close()`, lanzan `ClosedError`, como en un pool cerrado."
 
 #: docs/cpp/concurrency.md
 msgid "`AsyncPool::over(transport, version)` is [`Client::over`](1) for an `AsyncPool`. The transport is a `kmipkit::AsyncTransport`: `exchange` starts sending the message and returns, and the answer is given to its `AsyncReply`."
-msgstr ""
+msgstr "`AsyncPool::over(transport, version)` es [`Client::over`](1) para un `AsyncPool`. El transporte es un `kmipkit::AsyncTransport`: `exchange` empieza a enviar el mensaje y termina, y la respuesta se da a su `AsyncReply`."
 
 #: docs/cpp/concurrency.md
 msgid "The pool has one connection: `exchange` is called for one request at a time, on the library's thread, and must not block. The answer may be given at once or later, from any thread."
-msgstr ""
+msgstr "El pool tiene una sola conexión: a `exchange` se le llama para una petición cada vez, en el hilo de la biblioteca, y no debe bloquear. La respuesta se puede dar enseguida o más tarde, desde cualquier hilo."
 
 #: docs/cpp/concurrency.md
 msgid "Without a `version` the pool asks the server which to speak before `over` returns, so the answer must not need the thread that called it. With one, it asks nothing."
-msgstr ""
+msgstr "Sin `version`, el pool pregunta al servidor cuál hablar antes de que termine `over`, así que la respuesta no debe necesitar el hilo que lo llamó. Con una, no pregunta nada."
 
 #: docs/cpp/concurrency.md
 msgid "What `exchange` throws, or `reply.fail(why)`, fails the request with a `ConnectionError` that says it. So does an empty answer, and a reply whose copies are all destroyed without one. Only the first answer counts."
@@ -2411,39 +2411,39 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "`reply.fail_unsent(why)`, or throwing an error of the kind `ErrorKind::Configuration`, says that nothing was sent: the request fails with a `ConfigurationError`, its `nothing_was_sent()` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "`reply.fail_unsent(why)`, o lanzar un error del tipo `ErrorKind::Configuration`, dice que no se envió nada: la petición falla con un `ConfigurationError`, su `nothing_was_sent()` es verdadero, y el transporte se queda para la siguiente."
 
 #: docs/cpp/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout` of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later, even after the pool was closed, is dropped. With no limit (a negative one), an answer that never comes holds up `pool.close()` for ever. A transport that passes the limit of a call on overrides `limit_next_exchange(timeout)`, which is called before `exchange`."
-msgstr ""
+msgstr "Un intercambio que no recibe respuesta en 120 segundos, o en el `exchange_timeout` de sus `CallOptions`, falla con un `TimeoutError`. Una respuesta que llega después, incluso con el pool ya cerrado, se descarta. Sin límite (uno negativo), una respuesta que no llega nunca retiene `pool.close()` para siempre. Un transporte que pasa hacia delante el límite de una llamada redefine `limit_next_exchange(timeout)`, al que se llama antes de `exchange`."
 
 #: docs/cpp/concurrency.md
 msgid "`close` is called once: when an exchange fails, runs out of time or is cancelled, before its future is ready, or else when the pool is closed. The pool cannot open the transport again: after a failed exchange every request fails with a `ConnectionError`, without sending anything. Make a new pool over a new one."
-msgstr ""
+msgstr "A `close` se le llama una vez: cuando un intercambio falla, agota su tiempo o se cancela, antes de que esté listo su future, o si no, cuando se cierra el pool. El pool no puede abrir otra vez el transporte: después de un intercambio fallido, toda petición falla con un `ConnectionError`, sin enviar nada. Crea un pool nuevo sobre uno nuevo."
 
 #: docs/cpp/concurrency.md
 msgid "It is made without options: what it needs is set after ([changing the pool](1))."
-msgstr ""
+msgstr "Se crea sin opciones: lo que necesita se pone después ([cambiar el pool](1))."
 
 #: docs/cpp/concurrency.md
 msgid "Cancellation"
-msgstr ""
+msgstr "Cancelación"
 
 #: docs/cpp/concurrency.md
 msgid "Pass a C++20 `std::stop_token` (from `std::stop_source`) to any `AsyncPool` operation, or to the `send` of a [shortcut](1). When it is stopped the future throws a `CancelledError`, unless its answer arrived first:"
-msgstr ""
+msgstr "Pasa un `std::stop_token` de C++20 (de un `std::stop_source`) a cualquier operación de un `AsyncPool`, o al `send` de un [atajo](1). Cuando se para, el future lanza un `CancelledError`, a menos que su respuesta llegara antes:"
 
 #: docs/cpp/concurrency.md
 msgid "One that was waiting for a connection is not sent, and `nothing_was_sent()` of the error says so. The connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "Una que estaba esperando una conexión no se envía, y el `nothing_was_sent()` del error lo dice. La conexión de una que ya se envió se cierra, y la siguiente petición abre otra. Una conexión que no tiene nada en curso sigue abierta. **Aun así, puede que el servidor lo haya hecho**: allí no se deshace nada. Para averiguarlo, haz *Locate* de lo que creó por el nombre que se le dio, o lee el estado de lo que cambió, antes de enviarla otra vez ([¿se envió algo?](1))."
 
 #: docs/cpp/concurrency.md
 msgid "In the `send` of a shortcut of a `Client` or of a client of a `Pool`, which nothing interrupts, the token is looked at once, before sending. Bound those with an exchange timeout."
-msgstr ""
+msgstr "En el `send` de un atajo de un `Client`, o de un cliente de un `Pool`, que nada interrumpe, el token se mira una sola vez, antes de enviar. A esos ponles un tiempo límite del intercambio."
 
 #: docs/cpp/server-requests.md
 msgid "Answering the server"
-msgstr ""
+msgstr "Responder al servidor"
 
 #: docs/cpp/server-requests.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/listener.cpp`](2)."
@@ -2451,23 +2451,23 @@ msgstr "Parte de la [guía de C++](1). El ejemplo completo: [`bindings/cpp/examp
 
 #: docs/cpp/server-requests.md
 msgid "KMIP defines five server-to-client operations: *Put*, *Notify*, *Query*, *Discover Versions*, and *Set Endpoint Role*. A C++ program populates a `kmipkit::Handler` struct and either accepts incoming TLS/HTTPS connections with `kmipkit::Listener` or swaps roles on an existing client connection with `client.serve(handler)`."
-msgstr ""
+msgstr "KMIP define cinco operaciones del servidor al cliente: *Put*, *Notify*, *Query*, *Discover Versions* y *Set Endpoint Role*. Un programa en C++ rellena una estructura `kmipkit::Handler`, y acepta conexiones TLS o HTTPS entrantes con `kmipkit::Listener`, o intercambia los papeles en una conexión de cliente que ya existe, con `client.serve(handler)`."
 
 #: docs/cpp/server-requests.md
 msgid "Configuring a `Handler`"
-msgstr ""
+msgstr "Preparar un `Handler`"
 
 #: docs/cpp/server-requests.md
 msgid "Set the callback functions on `kmipkit::Handler`. Return normally to accept, or throw `kmipkit::Refusal(reason, message)` to send a KMIP refusal back to the server (`reason()` and `refusal_message()` read them back):"
-msgstr ""
+msgstr "Pon las funciones callback en `kmipkit::Handler`. Si terminan con normalidad, se acepta; si lanzan `kmipkit::Refusal(reason, message)`, se envía al servidor un rechazo de KMIP (`reason()` y `refusal_message()` los leen):"
 
 #: docs/cpp/server-requests.md
 msgid "The library answers *Query* and *Discover Versions* by itself. `on_query`, if set, receives that answer and changes what it wants of it. `on_message` is told the KMIP version of each message before the other functions are called:"
-msgstr ""
+msgstr "La biblioteca responde sola a *Query* y a *Discover Versions*. `on_query`, si está puesta, recibe esa respuesta y cambia de ella lo que quiera. A `on_message` se le dice la versión de KMIP de cada mensaje antes de llamar a las demás funciones:"
 
 #: docs/cpp/server-requests.md
 msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`. `on_message` has nothing to refuse: what it throws is only logged."
-msgstr ""
+msgstr "Lo que lanza una función, si no es un `Refusal`, rechaza la petición con *General Failure* y un mensaje fijo, `the client failed to handle the request`: el texto de la excepción puede decir algo que solo debería saber este lado. Ese va a [los logs](1), si están activados: una línea en `LogLevel::Error`, con el target `kmipkit`, que dice `a handler failed; the request is refused` y el `what()` de la excepción. `on_message` no tiene nada que rechazar: lo que lanza solo se registra."
 
 #: docs/cpp/server-requests.md
 msgid "Serving uses the functions the `Handler` has when it starts: a change of them is for the next time."
