@@ -599,7 +599,7 @@ msgstr "Biblioteca cliente de C++20 para **KMIP 2.0, 2.1 y 3.0** sobre la ABI de
 
 #: bindings/cpp/README.md
 msgid "**KMIP 2.0, 2.1 and 3.0**: all 66 KMIP operations (client-to-server and server-to-client), 24 fluent shortcuts, batching with typed receipts, a hook that checks every request before it leaves, TTLV / JSON / XML encodings over TLS and HTTPS."
-msgstr "**KMIP 2.0, 2.1 y 3.0**: las 66 operaciones de KMIP (de cliente a servidor y de servidor a cliente), 24 atajos encadenables, lotes con resguardos con tipo, un hook que comprueba cada petición antes de que salga, y las codificaciones TTLV / JSON / XML sobre TLS y HTTPS."
+msgstr "**KMIP 2.0, 2.1 y 3.0**: las 66 operaciones de KMIP (de cliente a servidor y de servidor a cliente), 24 atajos encadenables, lotes con recibos con tipo, un hook que comprueba cada petición antes de que salga, y las codificaciones TTLV / JSON / XML sobre TLS y HTTPS."
 
 #: bindings/cpp/README.md
 msgid "**A C++20 API**: RAII handles (`Client`, `Pool`, `AsyncPool`, `Listener`, `Batch`, `Secret`), typed exception hierarchy (`kmipkit::Error` and subclasses with `ErrorOrigin` and `UnreadAnswer`), `std::future<T>` + `std::stop_token` asynchronous pool, C++20 designated initializers, and public headers that never include the C header."
@@ -1699,7 +1699,7 @@ msgstr "Un lote creado por un `Client` se envía con `send()`."
 
 #: docs/cpp/troubleshooting.md
 msgid "The receipt given to `results.get` is of another batch."
-msgstr "El resguardo que se dio a `results.get` es de otro lote."
+msgstr "El recibo que se dio a `results.get` es de otro lote."
 
 #: docs/cpp/troubleshooting.md
 msgid "[Batches](1) has how each is sent."
@@ -2167,7 +2167,7 @@ msgstr "Enviar un lote"
 
 #: docs/cpp/batches.md
 msgid "`client.batch()` collects multiple KMIP operations into a single KMIP request message and returns typed `Receipt<Response>` handles whose results are extracted from `BatchResults` after `send()`:"
-msgstr "`client.batch()` reúne varias operaciones de KMIP en un solo mensaje de petición, y devuelve resguardos con tipo, `Receipt<Response>`, cuyos resultados se sacan de `BatchResults` después de `send()`:"
+msgstr "`client.batch()` reúne varias operaciones de KMIP en un solo mensaje de petición, y devuelve recibos con tipo, `Receipt<Response>`, cuyos resultados se sacan de `BatchResults` después de `send()`:"
 
 #: docs/cpp/batches.md
 msgid "Each `results.get(receipt)` returns the typed response or rethrows the specific `kmipkit::Error` for that batch item if it failed while earlier or later items succeeded under `BatchErrorContinuationOption::Continue`. `results.error(receipt)`, from 1.5.0 on, gives that error without throwing it, or nothing if the request has a response: a `std::optional<Error>`, whose `kind()` says which it is."
@@ -2211,7 +2211,7 @@ msgstr "Cada petición de un lote responde con su salida. Una petición puede pe
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
-msgstr "**`batch.ephemeral(receipt)`** marca una petición ya añadida. Un resguardo que no es de este lote lanza `InvalidArgumentError`, y también en `results.get` (desde la 1.4.0; antes, el de otro lote no se detectaba). KMIP 2.0 y 2.1 lo escriben como el booleano verdadero, y KMIP 3.0 como el valor *Data* de la enumeración *Ephemeral*; las dos cosas significan que la salida Data de la operación no se devuelve. La respuesta de esa petición no tiene `data`."
+msgstr "**`batch.ephemeral(receipt)`** marca una petición ya añadida. Un recibo que no es de este lote lanza `InvalidArgumentError`, y también en `results.get` (desde la 1.4.0; antes, el de otro lote no se detectaba). KMIP 2.0 y 2.1 lo escriben como el booleano verdadero, y KMIP 3.0 como el valor *Data* de la enumeración *Ephemeral*; las dos cosas significan que la salida Data de la operación no se devuelve. La respuesta de esa petición no tiene `data`."
 
 #: docs/cpp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind::InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -2879,7 +2879,7 @@ msgstr "Los clientes de un pool llaman a la traza desde varios hilos, quizá a l
 
 #: docs/cpp/telemetry.md
 msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
-msgstr "`Pool::in_use()` dice cuántas conexiones ha prestado el pool y no le han devuelto; `idle()`, cuántas están abiertas y sin uso, y `size()`, cuántas abre como mucho. `AsyncPool` tiene los mismos tres, y `in_flight()`, cuántas peticiones y cuántos lotes enviados con él no han terminado. Un programa los lee cuando se recogen sus métricas."
+msgstr "`Pool::in_use()` dice cuántas conexiones ha prestado el pool y no le han devuelto; `idle()`, cuántas están abiertas y sin uso, y `size()`, cuántas abre como mucho. `AsyncPool` tiene los mismos tres, e `in_flight()`, cuántas peticiones y cuántos lotes enviados con él no han terminado. Un programa los lee cuando se recogen sus métricas."
 
 #: docs/cpp/telemetry.md
 msgid "`kmipkit::Telemetry`, of `<kmipkit/telemetry.hpp>`, uses [opentelemetry-cpp](1), 1.12 or later. `<kmipkit/kmipkit.hpp>` does not include it, and the library does not depend on it: a program that includes it links opentelemetry-cpp itself."
