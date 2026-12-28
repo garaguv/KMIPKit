@@ -44,6 +44,7 @@ from .client import (
     TlsDetails,
     _Changeable,
     _request_hook_function,
+    _that_answers,
     _tls_details,
     _trace_function,
     fail_reply,
@@ -664,7 +665,7 @@ class AsyncPool(_Changeable, AsyncOperations):
                 traced = _Given(_Function(options.trace, _trace_caller))
                 hooked = _Given(_Function(options.request_hook, _hook_caller))
                 c.trace = traced.function
-                c.request_hook = hooked.function
+                c.request_hook, c.request_hook_user = _that_answers(hooked.function)
                 count = number(size, c_size_t, "size")
                 status = _lib().kmip_async_pool_new(byref(c), count, byref(handle), byref(error))
             finally:
@@ -913,7 +914,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             try:
                 with self._life.call() as handle:
                     status = _lib().kmip_async_pool_set_request_hook(
-                        handle, hooked.function, None, byref(error)
+                        handle, *_that_answers(hooked.function), byref(error)
                     )
                 check(status, error)
             except (KmipError, ValueError, RuntimeError):

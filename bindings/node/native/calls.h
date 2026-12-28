@@ -244,6 +244,10 @@ static void call_kmip_item_clone(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_item * (*)(const kmip_item *))f)(a[0].p);
 }
+static void call_kmip_item_memory(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(const kmip_item *))f)(a[0].p);
+}
 static void call_kmip_item_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_item *))f)(a[0].p);
@@ -718,6 +722,14 @@ _Static_assert(offsetof(kmip_options, crl_file) == 456, "kmip_options.crl_file")
 _Static_assert(offsetof(kmip_options, version) == 464, "kmip_options.version");
 _Static_assert(offsetof(kmip_options, ca_files) == 472, "kmip_options.ca_files");
 _Static_assert(offsetof(kmip_options, crl_pem) == 488, "kmip_options.crl_pem");
+static void call_kmip_verdict_send(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_verdict *, kmip_error **))f)(a[0].p, a[1].p);
+}
+static void call_kmip_request_hook_answered(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(void *, const uint8_t *, size_t, kmip_verdict *))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p);
+}
 static void call_kmip_verdict_refuse(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4054,6 +4066,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_item_text_of", call_kmip_item_text_of, "uupz", 'p'},
     {"kmip_item_add", call_kmip_item_add, "pp", 'b'},
     {"kmip_item_clone", call_kmip_item_clone, "p", 'p'},
+    {"kmip_item_memory", call_kmip_item_memory, "p", 'z'},
     {"kmip_item_free", call_kmip_item_free, "p", 'v'},
     {"kmip_item_tag", call_kmip_item_tag, "p", 'u'},
     {"kmip_item_type", call_kmip_item_type, "p", 'u'},
@@ -4130,6 +4143,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_attributes_at", call_kmip_attributes_at, "pz", 'p'},
     {"kmip_attributes_get", call_kmip_attributes_get, "pu", 'p'},
     {"kmip_attributes_copy_name", call_kmip_attributes_copy_name, "p", 'p'},
+    {"kmip_verdict_send", call_kmip_verdict_send, "pp", 'u'},
+    {"kmip_request_hook_answered", call_kmip_request_hook_answered, "ppzp", 'v'},
     {"kmip_verdict_refuse", call_kmip_verdict_refuse, "ppp", 'u'},
     {"kmip_verdict_fill", call_kmip_verdict_fill, "ppzp", 'u'},
     {"kmip_profile_check", call_kmip_profile_check, "ppp", 'u'},

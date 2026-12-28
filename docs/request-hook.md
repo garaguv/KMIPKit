@@ -109,7 +109,11 @@ The [trace](diagnostics.md) shows the message as it was sent, filled.
 - **It fails closed.** A hook that fails (an exception; a panic in Rust and
   Go), answers something that is not a verdict, or refuses with a reason that
   cannot be read, refuses the request: a request the rule could not judge is
-  not sent. Before 1.5.0 a panic in Rust went on through the call. A
+  not sent. In C a hook that says nothing lets the request go, unless it is
+  given through `kmip_request_hook_answered` ([C](c/request-hook.md#the-rules-in-c)).
+  In Python that covers an exception of a signal (Ctrl+C) that comes before the
+  first line of the hook, from 1.6.0 on: the call raises `Refused`, and the
+  exception is given to `sys.unraisablehook`. Before 1.5.0 a panic in Rust went on through the call. A
   program built with `panic = "abort"` ends there: nothing can catch a panic in it.
 - **It is set where the client is made**, and every client of a pool
   made there asks it; or on a client that exists, which then asks the new

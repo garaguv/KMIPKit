@@ -23,6 +23,9 @@ of the package (docs/releases.md).
 - A text that is not valid Unicode (half a surrogate pair) is a `ValueError` that names the field, as
   `Options.password is not valid Unicode text`, and has nothing of the text. It was a
   `UnicodeEncodeError`, which is a `ValueError` too.
+- A request hook that ends before its first line, as with the exception of a signal (Ctrl+C) that
+  comes right then, refuses the request, as one that fails later does
+  ([docs/request-hook.md](../../docs/request-hook.md#the-rules-of-a-hook)). It needs `kmipkit_c` 1.6.0.
 - The `repr` of `Options` shows `https_path` without its query.
 - The `repr` of an `Item` and of `Attributes` makes no copy of what is inside a structure: it takes
   the memory of its text, however deep the item is nested. An empty text inside one is written

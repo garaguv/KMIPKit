@@ -178,6 +178,23 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 - **The hook is called by several threads at once** when it is given to a
   pool: what `user` points to is protected if the hook writes to it.
 - **It never unwinds**: a C function cannot throw into the library.
+- **One that says nothing lets the request go.** Where the function of the hook may
+  end before its first line, as a callback of a language whose exceptions come
+  at any moment, give `kmip_request_hook_answered` as the hook, from 1.6.0 on. It calls the
+  one its `user` points to, with that same `user`, and refuses the request if
+  that one has not called `kmip_verdict_send`, `kmip_verdict_refuse` or
+  `kmip_verdict_fill`:
+
+```c
+struct rule {
+    kmip_request_hook hook; /* first: what kmip_request_hook_answered calls */
+    const char *team;
+};
+
+struct rule rule = {.hook = my_hook, .team = "payments"};
+opts.request_hook = kmip_request_hook_answered;
+opts.request_hook_user = &rule;
+```
 
 ## A whole program
 
