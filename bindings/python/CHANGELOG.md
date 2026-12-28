@@ -24,6 +24,9 @@ of the package (docs/releases.md).
   `Options.password is not valid Unicode text`, and has nothing of the text. It was a
   `UnicodeEncodeError`, which is a `ValueError` too.
 - The `repr` of `Options` shows `https_path` without its query.
+- The `repr` of an `Item` and of `Attributes` makes no copy of what is inside a structure: it takes
+  the memory of its text, however deep the item is nested. An empty text inside one is written
+  `Comment=`.
 - The example of an `AsyncTransport` over a stream asks `message_length` how much to read, which
   refuses an answer that is too large, and `Transport` and `AsyncTransport` say so
   ([docs/python/concurrency.md](../../docs/python/concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own)).

@@ -838,14 +838,11 @@ def _shown(item: Item) -> str:
     type, never by its text; names, and what is hidden, by `Item.describe`,
     which hides what may be secret."""
     if item.type == ItemType.STRUCTURE:
-        fields = list(item)
         # A Name of KMIP 2.x is its text.
-        if item.tag == Tag.NAME and fields and fields[0].tag == Tag.NAME_VALUE:
-            text = fields[0].get_text()
-            if text is not None:
-                return f"Name={text!r}"
-        return _field(item, iter(item.describe().splitlines()))
-    head, value = _line(item.describe().removesuffix("\n"))
+        first = item[0] if item.tag == Tag.NAME and len(item) else None
+        text = first.get_text() if first is not None and first.tag == Tag.NAME_VALUE else None
+        return _on_one_line(item.describe()) if text is None else f"Name={text!r}"
+    head, _, value = item.describe().partition("\n")[0].partition(": ")
     text = None if value == "(hidden)" else item.get_text()
     if text is not None:
         return f"{head}={text!r}"
@@ -857,22 +854,29 @@ def _shown(item: Item) -> str:
     return f"{head}={value}"
 
 
-def _field(item: Item, lines: Iterator[str]) -> str:
-    """An item as `describe` writes it, `Name=value` (a text as it is, with
-    a line break as `\\n`), or a structure as `Name={...}`. `lines` are those
-    of `describe` from this item on, one for each: what is secret inside a
-    structure depends on the structure, so each is not described alone."""
-    head, value = _line(next(lines))
-    if item.type != ItemType.STRUCTURE:
-        return f"{head}={value}"
-    return f"{head}={{{', '.join(_field(field, lines) for field in item)}}}"
-
-
-def _line(line: str) -> tuple[str, str]:
-    """The name and the value in a line of `describe`, which has every line
-    break of a text escaped; a structure has no value."""
-    head, _, value = line.strip(" ").partition(": ")
-    return head, value
+def _on_one_line(described: str) -> str:
+    """What `Item.describe` writes, on one line: `Name=value` (a text as it is,
+    with a line break as `\\n`), or a structure as `Name={...}`. It has all that
+    is needed, so nothing of the item is copied: a structure has no value, and
+    what is inside it is after it, with two spaces more."""
+    shown: list[str] = []
+    levels = 0  # The structures that are open.
+    between = ""
+    end = ""
+    for line in described.splitlines():
+        if line.startswith("... ("):  # It was cut here.
+            end = f" {line}"
+            break
+        field = line.lstrip(" ")
+        level = (len(line) - len(field)) // 2
+        if level < levels:
+            shown.append("}" * (levels - level))
+            between = ", "
+        name, found, value = field.partition(": ")
+        shown.append(f"{between}{name}={value if found else '{'}")
+        levels = level if found else level + 1
+        between = ", " if found else ""
+    return f"{''.join(shown)}{'}' * levels}{end}"
 
 
 def tag_name(tag: int) -> str | None:
