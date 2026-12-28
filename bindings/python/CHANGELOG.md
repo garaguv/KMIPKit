@@ -18,6 +18,14 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Added
+
+- `Options.max_message_items`, and `max_message_items` of a transport of the program:
+  the most items a message may have, counting each structure and each field, in TTLV,
+  JSON and XML. 0 is the default: 262,144, or one for each 64 bytes of
+  `max_message_size` if that is more. `Item.decode` takes it too.
+  ([docs/python/settings.md](../../docs/python/settings.md))
+
 ### Changed
 
 - The OpenSSL inside the wheels is 4.0.4. It was 3.6.3, whose line has
@@ -27,6 +35,23 @@ of the package (docs/releases.md).
 - Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
   capabilities) `KMIPKIT_LIBRARY` is not read: who started it wrote its environment. It calls
   `load_library(path)`.
+- Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
+  was raised (one more for each 64 bytes) or the program sets the new limit. An item
+  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  `TtlvProblem.TOO_MANY_ITEMS` says it of TTLV.
+- Breaking: `Item.describe()`, the `repr` of an item, a trace and a preview hide a text
+  or a number that KMIP does not say what it is, as `(hidden)`: the value of a vendor's
+  attribute, and what is under a tag that is not KMIP's. The message as it arrived has
+  them ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client.serve`, `Connection.serve` and `respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
+- Breaking: an XML message is refused if an element has more than four attributes, those
+  KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
+  the elements around it.
 
 ### Fixed
 

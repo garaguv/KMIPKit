@@ -1217,7 +1217,9 @@ class AgilityTest {
              Guard guard = Guard.of(policy, Mode.ENFORCE);
              Client client = Client.connect(TestServer.get().options().requestHook(message -> {
                  Verdict verdict = guard.decide(message);
-                 written.set(verdict instanceof Verdict.Fill fill ? fill.message().toString() : "");
+                 // Its toString() hides the value of a vendor's attribute.
+                 written.set(verdict instanceof Verdict.Fill fill
+                     ? new String(fill.message().encode(Encoding.JSON), StandardCharsets.UTF_8) : "");
                  return verdict;
              }))) {
             guard.onFinding(findings::add);

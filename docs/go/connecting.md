@@ -947,6 +947,7 @@ A transport may have more methods. From 1.4.0 on.
 | `LimitNextExchange(timeout time.Duration) bool` | Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `StatusConfiguration`, nothing sent |
 | `Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder` | The next request of the server (nil: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md). | `Serve` fails with `StatusConfiguration`, nothing sent |
 | `MaxMessageSize() int` and `MaxDepth() int`, beside `Receive` | The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `ClientOver`. From 1.5.0 on. | 16 MiB and 64 levels |
+| `MaxMessageItems() int`, beside `Receive` | The most items of such a request, counting each structure and each field. Asked once, by `ClientOver`. From 1.6.0 on. | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)`
 how long the whole message is, and reads the rest. It fails if what arrived is

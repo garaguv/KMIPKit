@@ -144,6 +144,7 @@ executor)` (`ForkJoinPool.commonPool()` if not given).
 | `version(KmipVersion)` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `maxMessageSize(long)` | 16 MiB | The largest response read, in bytes. 0 is the default. |
 | `maxDepth(long)` | 64 levels | The most deeply nested response read. 0 is the default. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it. |
+| `maxMessageItems(long)` | 262,144, or one for each 64 bytes of `maxMessageSize` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. 0 is the default. |
 | `minimumTlsVersion(TlsVersion)` | `TLS_1_2` | The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`. |
 | `maximumTlsVersion(TlsVersion)` | the newest | The newest TLS offered: `TLS_1_2` to see whether a server accepts TLS 1.2. |
 | `cipherList(String)` | OpenSSL's | The TLS 1.2 cipher suites, in OpenSSL's format. |

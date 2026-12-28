@@ -652,7 +652,7 @@ impl ResponseBatchItem {
         self.result_status == ResultStatus::Success
     }
 
-    fn encode(&self, version: Version) -> Result<Ttlv> {
+    pub(crate) fn encode(&self, version: Version) -> Result<Ttlv> {
         let mut item = Writer::new(Tag::BatchItem, version)?;
         item.put_optional_enumeration(Tag::Operation, self.operation)?;
         put_optional_bytes(

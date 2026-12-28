@@ -184,6 +184,8 @@ public enum TtlvProblem : uint
     StructureOverrun = Abi.TtlvProblemStructureOverrun,
     /// <summary>The message does not start with a structure.</summary>
     NotAStructure = Abi.TtlvProblemNotAStructure,
+    /// <summary>The message has more items than <see cref="ClientOptions.MaxMessageItems"/>. From 1.6.0 on.</summary>
+    TooManyItems = Abi.TtlvProblemTooManyItems,
 }
 
 /// <summary>Whether responses must echo the Unique Identifier requested.</summary>

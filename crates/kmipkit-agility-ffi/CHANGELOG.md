@@ -10,6 +10,13 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The connections of a store, of a check and of the reading of a server take
+  `kmip_options.max_message_items` (`kmipkit_c` 1.6.0): the most items a message may
+  have. 0 is the default: 262,144, or one for each 64 bytes of `max_message_size` if
+  that is more.
+
 ### Changed
 
 - The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has

@@ -120,7 +120,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A Message Extension of a request, and those of its answer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An item read from TTLV, JSON or XML within limits of the program's own: the most bytes, the deepest nesting and the most items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -181,7 +181,7 @@ language have a type as objects.
 | The same: asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Time limits: connecting, each read, the whole exchange, waiting for the pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Opening the connection again, and retrying what is safe to send again | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Limits of the size and the depth of a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Limits of the size, the depth and the items of a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A pool of connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version an asynchronous pool speaks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -352,6 +352,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
+- Limits of the size, the depth and the items of a message: `message_of_too_many_items`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.
 - The version an asynchronous pool speaks: `async_pool_says_its_version`.
@@ -361,6 +362,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - A transport of the program's own: `transport_that_throws`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
+- An item as text for a person: `item_shown_to_a_person`.
 - Measuring what a server needs: `probe_scenarios`.
 - The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
 - Reading what comes before the TLS handshake: `listener_behind_a_balancer`.

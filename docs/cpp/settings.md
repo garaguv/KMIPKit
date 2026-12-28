@@ -13,7 +13,8 @@ those both speak, a connection that stays open and is opened again when lost, a
 
 A field that is an empty `std::optional`, or a list with nothing in it, is
 "not set": the default of the table holds. So is a 0 in
-`max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`).
+`max_message_size`, `max_depth` and `max_message_items`. A 0 in `port` is refused
+(`InvalidArgumentError`).
 In the others, the table says what 0 does.
 
 | Field | Type | Default | Meaning |
@@ -43,6 +44,7 @@ In the others, the table says what 0 does.
 | `exchange_timeout` | the same | 120 seconds | The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`. |
 | `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait. |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. A depth of more than 128 is taken as 128. |
+| `max_message_items` | `std::size_t` | 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `username` / `password` | `std::optional<std::string>` / `std::optional<Secret>` | no credential | A *Username and Password* credential sent with every request. |
 | `credentials` | `std::vector<Item>` | none | From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
 | `vendors` | `std::vector<Vendor>` | none, or the profile's product | The products the server is: `Vendor::of("cosmian")`, or with a version, `Vendor::of("cosmian", 5, 30, 0)` ([vendors](vendors.md)). |

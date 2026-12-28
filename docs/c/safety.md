@@ -132,7 +132,8 @@ becomes a status:
 
 - A response larger than `max_message_size` (16 MiB) or nested deeper
   than `max_depth` (64 levels) is refused before memory is set aside for
-  it. No depth above 128 is accepted, whatever `max_depth` says, so that a
+  it, and one with more items than `max_message_items` (262,144) before they are
+  kept. No depth above 128 is accepted, whatever `max_depth` says, so that a
   message cannot overflow the stack that reads it. A thread that calls the
   library should have 320 KB of stack free
   ([what each call uses](../evaluating/stack.md)); on Windows the functions

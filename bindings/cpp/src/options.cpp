@@ -225,6 +225,7 @@ kmip_options Arena::build_options(
     }
     c.max_message_size = opts.max_message_size;
     c.max_depth = opts.max_depth;
+    c.max_message_items = opts.max_message_items;
     c.username = optional_text(opts.username);
     c.password = optional_secret_text(opts.password);
 

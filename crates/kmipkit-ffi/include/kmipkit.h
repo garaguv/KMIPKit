@@ -758,6 +758,11 @@ typedef struct kmip_error_values {
 #define KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE 11u
 
 /**
+ * The message has more items than `max_message_items`. From 1.6.0 on.
+ */
+#define KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS 12u
+
+/**
  * The status the failed call returned.
  */
 kmip_status kmip_error_status(const kmip_error *error);
@@ -1325,7 +1330,10 @@ kmip_bytes kmip_item_get_bytes(const kmip_item *item);
  * The item as text for a person: names instead of numbers, one item per
  * line (a line break in a text is written `\n`, a backslash `\\`), the
  * bytes of a Byte String or a Big Integer hidden, and so is a password or
- * what else a credential holds. For the caller to free with
+ * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+ * does not say what it is: the value of a vendor's attribute, and what is under
+ * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+ * many items are not shown whole. For the caller to free with
  * `kmip_string_free`. Null if `item` is null, or nested deeper than 128
  * levels.
  */
@@ -1482,7 +1490,8 @@ kmip_status kmip_item_decode_naming(
  * which `kmip_item_decode` reads whatever its size) or if structures are
  * nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
  * more is taken as 128). For bytes that come from somewhere the program
- * does not trust. `names` may be null.
+ * does not trust. `names` may be null. The items have their default limit:
+ * `kmip_item_decode_within`.
  */
 kmip_status kmip_item_decode_with(
     uint32_t encoding_number,
@@ -1491,6 +1500,23 @@ kmip_status kmip_item_decode_with(
     const kmip_naming *names,
     size_t max_message_size,
     size_t max_depth,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * `kmip_item_decode_with`, refusing also what has more items than
+ * `max_message_items`, counting each structure and each field (0: the
+ * default, 262,144, or one for each 64 bytes of `max_message_size` if that is
+ * more). From 1.6.0 on.
+ */
+kmip_status kmip_item_decode_within(
+    uint32_t encoding_number,
+    const uint8_t *data,
+    size_t len,
+    const kmip_naming *names,
+    size_t max_message_size,
+    size_t max_depth,
+    size_t max_message_items,
     kmip_item **out,
     kmip_error **error);
 
@@ -2850,6 +2876,13 @@ typedef struct kmip_options {
      * makes another. From 1.5.0 on.
      */
     kmip_bytes crl_pem;
+    /**
+     * The most items a message may have, counting each structure and each
+     * field: an item takes 8 bytes of a message and up to some 180 of memory
+     * once it is read. 0: the default, 262,144, or one for each 64 bytes of
+     * `max_message_size` if that is more. From 1.6.0 on.
+     */
+    size_t max_message_items;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -3826,6 +3859,13 @@ typedef struct kmip_transport {
      * most 128: more is taken as 128.
      */
     size_t max_depth;
+    /**
+     * The most items of such a message, counting each structure and each
+     * field. 0: the default, 262,144, or one for each 64 bytes of
+     * `max_message_size` if that is more. From 1.6.0 on: an earlier library
+     * does not look at it.
+     */
+    size_t max_message_items;
 } kmip_transport;
 
 /** A `kmip_transport` with nothing set. */
@@ -6980,7 +7020,8 @@ typedef struct kmip_probe_options {
      * `insecure_skip_verification`, `cipher_*`, `groups`,
      * `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
      * `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
-     * `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`, and in
+     * `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`,
+     * `max_message_items`, and in
      * `versions` the versions of KMIP to measure (none: every one the server answers in), or
      * in `version` the only one, whatever `versions` says. The probe opens
      * every connection and tries every setting itself, so any other field

@@ -51,6 +51,7 @@ typedef struct kmipkit_go_carried {
     int tells_tls;
     size_t max_message_size;
     size_t max_depth;
+    size_t max_message_items;
 } kmipkit_go_carried;
 
 /* kmip_client_over with the transport of handle. */

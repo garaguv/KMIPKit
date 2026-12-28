@@ -1778,6 +1778,10 @@ fn generate_c_names_cpp(
         ),
         ("KMIP_TTLV_PROBLEM_TOO_LARGE", "TtlvProblem::TooLarge"),
         ("KMIP_TTLV_PROBLEM_TOO_DEEP", "TtlvProblem::TooDeep"),
+        (
+            "KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS",
+            "TtlvProblem::TooManyItems",
+        ),
         ("KMIP_TTLV_PROBLEM_INVALID_TAG", "TtlvProblem::InvalidTag"),
         (
             "KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE",

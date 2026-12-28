@@ -139,6 +139,7 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 | `Version` | 0: one is agreed on | The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest response read, in bytes. Negative is refused. |
 | `MaxDepth` | 64 levels | The most deeply nested response read. Negative is refused. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it. |
+| `MaxMessageItems` | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. Negative is refused. |
 | `MinimumTLSVersion` | `TLS12` | The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`. |
 | `MaximumTLSVersion` | the newest | The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2. |
 | `CipherList` | OpenSSL's | The TLS 1.2 cipher suites, in OpenSSL's format. |

@@ -354,7 +354,8 @@ final class Structs {
         ADDRESS.withName("crl_file"),
         JAVA_INT.withName("version"),
         Structs.KMIP_TEXT_LIST.withName("ca_files"),
-        Structs.KMIP_BYTES.withName("crl_pem"));
+        Structs.KMIP_BYTES.withName("crl_pem"),
+        JAVA_LONG.withName("max_message_items"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -432,7 +433,8 @@ final class Structs {
         ADDRESS.withName("reply"),
         ADDRESS.withName("tls_details"),
         JAVA_LONG.withName("max_message_size"),
-        JAVA_LONG.withName("max_depth"));
+        JAVA_LONG.withName("max_depth"),
+        JAVA_LONG.withName("max_message_items"));
 
     /**
      * One tag, or one enumeration value, that a vendor's product adds to KMIP.

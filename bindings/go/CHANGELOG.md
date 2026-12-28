@@ -18,10 +18,35 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Added
+
+- `Options.MaxMessageItems`, and `MaxMessageItems()` of a `Responder`: the most items a
+  message may have, counting each structure and each field, in TTLV, JSON and XML. 0 is
+  the default: 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more.
+  `DecodeWithin` reads an item with it, in a `DecodeLimits`.
+  ([docs/go/settings.md](../../docs/go/settings.md))
+
 ### Changed
 
 - `kmipkit-library` fetches the C library 1.5.1, whose archives for macOS and Windows have
   OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- Breaking: a message with more than 262,144 items is refused, unless `MaxMessageSize`
+  was raised (one more for each 64 bytes) or the program sets the new limit. An item
+  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  `TTLVProblemTooManyItems` says it of TTLV.
+- Breaking: `Item.String`, a trace and a preview hide a text or a number that KMIP does
+  not say what it is, as `(hidden)`: the value of a vendor's attribute, and what is
+  under a tag that is not KMIP's. The message as it arrived has them
+  ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client.Serve`, `Connection.Serve` and `Respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
+- Breaking: an XML message is refused if an element has more than four attributes, those
+  KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
+  the elements around it.
 
 ### Fixed
 

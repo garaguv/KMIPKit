@@ -46,4 +46,15 @@ public interface Responder {
     default long maxDepth() {
         return 0;
     }
+
+    /**
+     * The most items of such a message, counting each structure and each
+     * field. Asked once, by {@link Client#over}. From 1.6.0 on.
+     *
+     * @return how many; 0, the default, is 262,144, or one for each 64 bytes
+     *     of {@link #maxMessageSize} if that is more
+     */
+    default long maxMessageItems() {
+        return 0;
+    }
 }

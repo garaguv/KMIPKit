@@ -180,7 +180,8 @@ operations on the server ([cryptography](cryptography.md)) rather than calling
 - Request and response `ToString()` methods show `<N bytes>` in place of byte
   arrays.
 - `Item.ToString()` and `Item.Describe()` hide byte strings, passwords and one
-  time passwords.
+  time passwords, and a vendor's texts and numbers, which KMIP does not say what
+  they are.
 - `UnreadAnswer.ToString()` prints only encoding and sizes, never content.
 - Traces, `PreviewRequest`, and native logs (`Kmip.EnableLogging` / `KMIPKIT_LOG`)
   never emit keys, passwords, plaintexts, or ciphertexts.

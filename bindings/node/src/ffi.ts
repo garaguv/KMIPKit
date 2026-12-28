@@ -266,7 +266,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 504,
+  size: 512,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -329,6 +329,7 @@ export const kmip_options = {
     version: [464, 'u'],
     ca_files: [472, kmip_text_list],
     crl_pem: [488, kmip_bytes],
+    max_message_items: [504, 'z'],
   },
 } as const;
 
@@ -380,7 +381,7 @@ export const kmip_profile_identity = {
 } as const;
 
 export const kmip_transport = {
-  size: 112,
+  size: 120,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -396,6 +397,7 @@ export const kmip_transport = {
     tls_details: [88, 'p'],
     max_message_size: [96, 'z'],
     max_depth: [104, 'z'],
+    max_message_items: [112, 'z'],
   },
 } as const;
 
@@ -3275,6 +3277,7 @@ export interface Functions {
   kmip_message_length(header: Memory, len: number | bigint, maxMessageSize: number | bigint, out: Memory, error: Memory): number;
   kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, out: Memory, error: Memory): number;
   kmip_item_decode_with(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, out: Memory, error: Memory): number;
+  kmip_item_decode_within(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, maxMessageItems: number | bigint, out: Memory, error: Memory): number;
   kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
   kmip_mask_describe(tag: number, bits: number): Pointer | null;
   kmip_tag_name(tag: number): Pointer | null;

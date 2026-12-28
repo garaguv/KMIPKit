@@ -198,9 +198,10 @@ Everything read from the network is read by the Rust library, not by Java,
 and is bounded and parsed into errors:
 
 - A response larger than 16 MiB or nested deeper than 64 levels is refused
-  before memory is set aside for it (`maxMessageSize`, `maxDepth` change
-  both; no depth above 128 is accepted, so that a message cannot overflow
-  the stack that reads it).
+  before memory is set aside for it, and one with more than 262,144 items
+  before they are kept (`maxMessageSize`, `maxDepth` and `maxMessageItems`
+  change the three; no depth above 128 is accepted, so that a message cannot
+  overflow the stack that reads it).
 - A response that is not valid KMIP is a `KmipException` of the kind
   `INVALID_RESPONSE`, never skipped over in silence.
 - The server's certificate is verified, and its name, unless the program
@@ -247,7 +248,7 @@ there is not to take it out: [use the key on the server](cryptography.md).
 | `toString()` of a request, a response, `Attributes`, a `Call` | Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`. |
 | `toString()` and `describe()` of an `Item` | The same, for every Byte String and Big Integer: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. A *Password* is `<6 characters>`. A text stays on its line: a line break is written `\n`. |
 | `toString()` of `ClientOptions`, `ListenerOptions` | `keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown. |
-| A trace event, `client.previewRequest(...)` | Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. |
+| A trace event, `client.previewRequest(...)` | Every byte string and big integer as its size, passwords hidden. So is a vendor's text or number, which KMIP does not say what it is: from 1.6.0 on. Names and identifiers are shown. |
 | The library's logs, at any level ([diagnostics](diagnostics.md#the-librarys-logs)) | No key, password or data: a message as a trace shows it. Hosts, names and identifiers are shown: keep their file as the program's other logs. |
 | `getMessage()`, `hint()`, `detail()`, `toString()` of a `KmipException` | What was wrong and what the server said (its *Result Message*). Not the values of a request or a response, nor the answer `unreadAnswer()` gives. |
 | `toString()` of an `UnreadAnswer` | Its encoding and sizes: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`. |

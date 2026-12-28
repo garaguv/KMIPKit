@@ -143,6 +143,7 @@ What is sent again and what is not:
 | `version` | 0: one of `versions` is agreed on | `.version`: this one is spoken, without asking the server; `versions` does nothing then. |
 | `max_message_size` | 16 MiB | `.limits`: the largest response read, in bytes |
 | `max_depth` | 64 levels | `.limits`: the deepest nesting read; at most 128, more is taken as 128 (the stack of the thread that reads) |
+| `max_message_items` | 262,144, or one for each 64 bytes of `max_message_size` if that is more | `.limits`: the most items a response may have, counting each structure and each field. From 1.6.0 on. |
 | `minimum_tls_version` | `KMIP_TLS_1_2` | `TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`. |
 | `maximum_tls_version` | the newest | `TlsConfig::maximum_version` |
 | `cipher_list`, `cipher_suites` | OpenSSL's | `TlsConfig::cipher_list`, `cipher_suites` |

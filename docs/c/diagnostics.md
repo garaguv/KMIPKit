@@ -211,7 +211,8 @@ once, are [its logs](#the-librarys-logs).
 Every Byte String and Big Integer is replaced by its size
 (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and
 digests are all hidden. A password, or another secret that is a text or a
-number, is replaced by `(hidden)`, without its size. Names and identifiers
+number, is replaced by `(hidden)`, without its size, and so is, from 1.6.0 on, a
+vendor's text or number, which KMIP does not say what it is. Names and identifiers
 are shown
 ([what a trace never shows](../diagnostics.md#what-a-trace-never-shows)).
 

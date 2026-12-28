@@ -56,6 +56,7 @@ from kmipkit.constants import (
     Tag,
     TimeStamp,
     TlsVersion,
+    TtlvProblem,
     UnreadableAttributes,
     Version,
 )
@@ -71,6 +72,7 @@ from kmipkit.operations import (
 )
 from kmipkit.structures import MessageExtension
 
+from .cases import rows, unhex
 from .conftest import Servers
 from .test_exchange import TRICKLE, Relay
 
@@ -368,6 +370,36 @@ def test_the_signatures_accepted_and_the_revocation_lists(servers: Servers) -> N
         Client(options(servers, crl_file=lists / "revoked.crl"))
     with pytest.raises(kmipkit.ConfigurationError):
         Client(options(servers, crl_file=lists / "no-such.crl"))
+
+
+def test_common_message_of_too_many_items(servers: Servers) -> None:
+    with pytest.raises(kmipkit.InvalidResponse) as refused:
+        Client(options(servers, max_message_items=2))
+    assert refused.value.values is not None
+    assert refused.value.values.ttlv_problem == TtlvProblem.TOO_MANY_ITEMS
+
+    class Asking:
+        """A server that asks once, and what it is answered."""
+
+        def __init__(self, most: int) -> None:
+            self.max_message_items = most
+            self.requests = [unhex(rows("message_of_too_many_items")[0][0])]
+            self.answer = b""
+
+        def exchange(self, request: bytes) -> bytes:
+            return kmipkit.respond(Handler(), request)[0]
+
+        def receive(self) -> bytes | None:
+            return self.requests.pop() if self.requests else None
+
+        def reply(self, response: bytes) -> None:
+            self.answer = response
+
+    for most in (0, 2):
+        asking = Asking(most)
+        with Client.over(asking, Version.V2_1) as client:
+            assert client.serve(Handler()) == ServeEnd.CLOSED
+        assert (b"item limit" in asking.answer) == (most == 2)
 
 
 def test_common_revocation_lists_from_text(servers: Servers) -> None:

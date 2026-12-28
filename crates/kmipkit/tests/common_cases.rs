@@ -1,14 +1,18 @@
 //! The common tests: one for each case of `tests/common/cases.txt`, under the
 //! same name in every language (docs/testing.md#the-common-tests).
 
+mod certificates;
 mod fake;
+mod servers;
 
 use std::fs;
 use std::io;
 
+use certificates::Certificates;
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
 use kmipkit::client::{CallOptions, Event, HeaderFields, Retry};
+use kmipkit::codec::describe;
 #[cfg(feature = "profile-files")]
 use kmipkit::codec::{Naming, json};
 use kmipkit::envelope::{self, Envelope};
@@ -22,18 +26,20 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest,
-    RegisterRequest,
+    AttributeReference, DestroyRequest, DiscoverVersionsRequest, GetRequest, NotifyRequest,
+    PutRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
+use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
     CertificateType, CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction,
     RevocationReasonCode, SecretDataType, Tag,
 };
-use kmipkit::transport::{self, Transport};
-use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
-use kmipkit::{Client, ErrorKind, Version};
-use std::sync::{Arc, Mutex};
+use kmipkit::transport::{self, Responder, Transport};
+use kmipkit::ttlv::{self, DecodeErrorKind, Limits, TagId, Ttlv, Value};
+use kmipkit::{Client, Error, ErrorKind, Version};
+use servers::serve;
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant, SystemTime};
 
 /// The fields of each `data` line of the case `name`.
@@ -124,11 +130,94 @@ fn common_item_read_within_limits() {
         let mut limits = Limits::default();
         limits.max_message_size = row[1].parse().unwrap();
         limits.max_depth = row[2].parse().unwrap();
+        limits.max_message_items = row[3].parse().unwrap();
         let said = match ttlv::decode_with(&hex(row[0]), &limits) {
             Ok(_) => "read".to_string(),
             Err(error) => error.to_string(),
         };
-        assert!(said.contains(&row[3].replace('_', " ")), "{row:?}: {said}");
+        assert!(said.contains(&row[4].replace('_', " ")), "{row:?}: {said}");
+    }
+}
+
+#[test]
+fn common_item_shown_to_a_person() {
+    let shown = |bytes: &[u8]| {
+        let text = describe(&ttlv::decode(bytes).unwrap());
+        assert!(text.contains("hidden") && !text.contains("s3cr3t"));
+        text
+    };
+    let rows = rows("item_shown_to_a_person");
+    for row in &rows {
+        shown(&hex(row[0]));
+    }
+    let nothing = Ttlv::new(Tag::Data, Value::ByteString(Vec::new()));
+    let mut items = vec![nothing; 50_000];
+    items.push(ttlv::decode(&hex(rows[0][0])).unwrap());
+    let long = shown(&ttlv::encode(&Ttlv::structure(Tag::Attributes, items)).unwrap());
+    let lines: Vec<&str> = long.lines().collect();
+    let left = 50_002 - (lines.len() - 1);
+    let last = format!("... (cut at 1 MiB, {left} items not shown whole)");
+    assert_eq!(lines.last(), Some(&last.as_str()));
+}
+
+#[test]
+fn common_message_of_too_many_items() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut few = Limits::default();
+    few.max_message_items = 2;
+    let refused = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .limits(few)
+        .connect()
+        .unwrap_err();
+    assert!(
+        matches!(&refused, Error::Decode { error, .. }
+            if error.kind == DecodeErrorKind::TooManyItems),
+        "{refused:?}"
+    );
+
+    /// Gives one request, and keeps what it is answered.
+    struct Asked(Option<Vec<u8>>, Limits, mpsc::Sender<Vec<u8>>);
+    impl Transport for Asked {
+        fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            Ok(s2c::respond(&mut Nobody, request, 0).message)
+        }
+        fn responder(&mut self) -> Option<&mut dyn Responder> {
+            Some(self)
+        }
+    }
+    impl Responder for Asked {
+        fn receive(&mut self) -> Result<Option<Vec<u8>>, transport::Error> {
+            Ok(self.0.take())
+        }
+        fn reply(&mut self, response: &[u8]) -> Result<(), transport::Error> {
+            self.2.send(response.to_vec()).unwrap();
+            Ok(())
+        }
+        fn limits(&self) -> Limits {
+            self.1
+        }
+    }
+    struct Nobody;
+    impl Handler for Nobody {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            unreachable!()
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            unreachable!()
+        }
+    }
+    let request = hex(rows("message_of_too_many_items")[0][0]);
+    for (limits, refused) in [(few, true), (Limits::default(), false)] {
+        let (answered, answers) = mpsc::channel();
+        let asked = Asked(Some(request.clone()), limits, answered);
+        let mut client = Client::over(asked, Version::V2_1);
+        client.serve(&mut Nobody).unwrap();
+        let answer = answers.recv().unwrap();
+        let says = |text: &[u8]| answer.windows(text.len()).any(|part| part == text);
+        assert_eq!(says(b"item limit"), refused);
     }
 }
 

@@ -113,7 +113,7 @@ class ClientTest {
             assertEquals(ErrorKind.SERVER, unknown.kind());
             assertTrue(unknown.resultMessage().contains("0x540002"), unknown.resultMessage());
             assertFalse(unknown.isNotInVersion());
-            assertTrue(lastRequest(events).contains("a vendor's field"));
+            assertTrue(lastRequest(events).contains("0x540002: (hidden)"));
             GetResponse again = client.send(get, new Call().asynchronous(AsynchronousIndicator.PROHIBITED));
             assertEquals(ObjectType.SYMMETRIC_KEY, again.objectType());
             assertTrue(lastRequest(events).contains("AsynchronousIndicator"));

@@ -130,6 +130,7 @@ number KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE 11
 number KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN 10
 number KMIP_TTLV_PROBLEM_TOO_DEEP 4
 number KMIP_TTLV_PROBLEM_TOO_LARGE 3
+number KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS 12
 number KMIP_TTLV_PROBLEM_TRAILING_BYTES 2
 number KMIP_TTLV_PROBLEM_TRUNCATED 1
 number KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE 6
@@ -1269,6 +1270,7 @@ function kmip_item_date_time_extended(uint32_t, int64_t) -> kmip_item *
 function kmip_item_decode(uint32_t, const uint8_t *, size_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_item_decode_naming(uint32_t, const uint8_t *, size_t, const kmip_naming *, kmip_item **, kmip_error **) -> kmip_status
 function kmip_item_decode_with(uint32_t, const uint8_t *, size_t, const kmip_naming *, size_t, size_t, kmip_item **, kmip_error **) -> kmip_status
+function kmip_item_decode_within(uint32_t, const uint8_t *, size_t, const kmip_naming *, size_t, size_t, size_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_item_describe(const kmip_item *) -> char *
 function kmip_item_describe_naming(const kmip_item *, const kmip_naming *) -> char *
 function kmip_item_encode(const kmip_item *, uint32_t, kmip_buffer *, kmip_error **) -> kmip_status
@@ -1706,6 +1708,7 @@ struct-sized kmip_options
     uint32_t version
     kmip_text_list ca_files
     kmip_bytes crl_pem
+    size_t max_message_items
 function kmip_options_check_tls(const kmip_options *, kmip_error **) -> kmip_status
 struct-sized kmip_otp_credential
     size_t size
@@ -2497,6 +2500,7 @@ struct-sized kmip_transport
     void (*tls_details)(void *, kmip_tls_details *)
     size_t max_message_size
     size_t max_depth
+    size_t max_message_items
 function kmip_type_free(uint32_t, void *) -> void
 function kmip_type_from_item(uint32_t, const kmip_item *, void *, kmip_error **) -> kmip_status
 function kmip_type_to_item(uint32_t, const void *, kmip_item **, kmip_error **) -> kmip_status

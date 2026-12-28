@@ -528,6 +528,7 @@ class Item:
         *,
         max_message_size: int | None = None,
         max_depth: int | None = None,
+        max_message_items: int | None = None,
     ) -> Item:
         """Reads an item from TTLV, or from the text of JSON or XML.
 
@@ -536,15 +537,21 @@ class Item:
         nesting (at most 128): what is beyond either raises `KmipError`, as
         anything else that cannot be read. With one of them set, the other,
         or 0, is 16 MiB or 64 levels. With none: TTLV of any size and JSON
-        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on."""
+        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on.
+
+        `max_message_items`, from 1.6.0 on, is the most items, counting each
+        structure and each field: with one of the three set and not this one,
+        or 0, 262,144, or one for each 64 bytes of `max_message_size` if that
+        is more."""
         encoding = number(encoding, c_uint32, "the encoding")
         limits = None
-        if max_message_size is not None or max_depth is not None:
-            size = 0 if max_message_size is None else max_message_size
-            depth = 0 if max_depth is None else max_depth
+        given = (max_message_size, max_depth, max_message_items)
+        if any(limit is not None for limit in given):
+            size, depth, items = (0 if limit is None else limit for limit in given)
             limits = (
                 number(size, c_size_t, "max_message_size"),
                 number(depth, c_size_t, "max_depth"),
+                number(items, c_size_t, "max_message_items"),
             )
         keep: list[Any] = []
         names = None if naming is None else naming._c(keep)
@@ -1169,21 +1176,22 @@ def decode_memory(
     length: int,
     encoding: int = Encoding.TTLV,
     names: Any = None,
-    limits: tuple[int, int] | None = None,
+    limits: tuple[int, int, int] | None = None,
 ) -> Item:
     """Reads an item from memory of C, which is not copied into Python.
-    `limits` are the most bytes and the deepest nesting, 0 for the default of
-    each; without them, TTLV of any size."""
+    `limits` are the most bytes, the deepest nesting and the most items, 0 for
+    the default of each; without them, TTLV of any size."""
     error = c_void_p()
     with received(_lib().kmip_item_free) as out:
         if limits is not None:
-            status = _library.lib().kmip_item_decode_with(
+            status = _library.lib().kmip_item_decode_within(
                 encoding,
                 given,
                 length,
                 None if names is None else byref(names),
                 limits[0],
                 limits[1],
+                limits[2],
                 byref(out),
                 byref(error),
             )

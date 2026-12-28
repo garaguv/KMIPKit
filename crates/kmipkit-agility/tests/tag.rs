@@ -99,7 +99,7 @@ fn an_object_made_says_the_policies_in_force_and_the_recipe() {
     // A Locate is not narrowed by it.
     client.locate().send().unwrap();
     assert!(marks(&shared).is_empty());
-    let located = format!("{:?}", shared.0.lock().unwrap().received.last().unwrap());
+    let located = last(&shared);
     assert!(!located.contains(TAG_NAMESPACE), "{located}");
 }
 
@@ -175,6 +175,12 @@ rules:
     assert!(refused.to_string().contains("namespaces"), "{refused}");
 }
 
+/// The last request received, with everything in it.
+fn last(shared: &Shared) -> String {
+    let shared = shared.0.lock().unwrap();
+    format!("{:?}", shared.received.last().unwrap().encode().unwrap())
+}
+
 #[test]
 fn the_other_places_write_the_same_text() {
     let guard = Guard::new(
@@ -184,7 +190,7 @@ fn the_other_places_write_the_same_text() {
     let (mut client, shared) = client(&guard);
     guard.set_tag(PolicyTag::Description);
     guard.create_key(&mut client, "payments-dek", "k").unwrap();
-    let sent = format!("{:?}", shared.0.lock().unwrap().received.last().unwrap());
+    let sent = last(&shared);
     assert!(
         sent.contains("Description: TextString(\"{\\\"policies\\\""),
         "{sent}"
@@ -195,12 +201,12 @@ fn the_other_places_write_the_same_text() {
         .description("mine")
         .send()
         .unwrap();
-    let sent = format!("{:?}", shared.0.lock().unwrap().received.last().unwrap());
+    let sent = last(&shared);
     assert!(!sent.contains("policies"), "{sent}");
 
     guard.set_tag(PolicyTag::VendorAttribute);
     guard.create_key(&mut client, "payments-dek", "k2").unwrap();
-    let sent = format!("{:?}", shared.0.lock().unwrap().received.last().unwrap());
+    let sent = last(&shared);
     assert!(
         sent.contains("VendorIdentification: TextString(\"kmipkit\")")
             && sent.contains("agility-policy")
@@ -221,7 +227,7 @@ fn the_hook_writes_the_same_text_in_each_place_and_nothing_when_off() {
             .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
             .send()
             .unwrap();
-        format!("{:?}", shared.0.lock().unwrap().received.last().unwrap())
+        last(&shared)
     };
     sent(&mut client);
     let [expected] = <[String; 1]>::try_from(marks(&shared)).unwrap();
@@ -339,7 +345,7 @@ fn an_attribute_the_program_wrote_where_the_mark_goes_is_left_unmarked_and_repor
         ))
         .send()
         .unwrap();
-    let sent = format!("{:?}", shared.0.lock().unwrap().received.last().unwrap());
+    let sent = last(&shared);
     assert!(!sent.contains("agility-policy"), "{sent}");
     assert_eq!(not_marked(&findings.lock().unwrap()).len(), 2);
 
@@ -371,7 +377,7 @@ fn a_description_is_not_filled_in_beside_the_mark() {
     guard.set_tag(PolicyTag::Description);
     let (mut client, shared) = client(&guard);
     guard.create_key(&mut client, "payments-dek", "k").unwrap();
-    let sent = format!("{:?}", shared.0.lock().unwrap().received.last().unwrap());
+    let sent = last(&shared);
     assert!(
         sent.contains("payments-dek") && !sent.contains("ours"),
         "{sent}"
@@ -396,6 +402,6 @@ fn a_description_mark_does_not_keep_the_vendor_mark_out() {
         .description(mark)
         .send()
         .unwrap();
-    let sent = format!("{:?}", shared.0.lock().unwrap().received.last().unwrap());
+    let sent = last(&shared);
     assert!(sent.contains("agility-policy"), "{sent}");
 }

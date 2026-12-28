@@ -126,15 +126,72 @@ public sealed class CommonCasesTest
         foreach (string[] row in Rows("item_read_within_limits"))
         {
             Item Read() => Item.Decode(Encoding.Ttlv, Unhex(row[0]), null,
-                nuint.Parse(row[1], CultureInfo.InvariantCulture), nuint.Parse(row[2], CultureInfo.InvariantCulture));
-            if (row[3] == "read")
+                nuint.Parse(row[1], CultureInfo.InvariantCulture), nuint.Parse(row[2], CultureInfo.InvariantCulture),
+                nuint.Parse(row[3], CultureInfo.InvariantCulture));
+            if (row[4] == "read")
             {
                 Read();
             }
             else
             {
-                Assert.Contains(row[3].Replace('_', ' '), Assert.ThrowsAny<KmipException>(Read).Message);
+                Assert.Contains(row[4].Replace('_', ' '), Assert.ThrowsAny<KmipException>(Read).Message);
             }
+        }
+    }
+
+    [Fact]
+    public void CommonItemShownToAPerson()
+    {
+        List<Item> all = [.. Rows("item_shown_to_a_person").Select(row => Item.Decode(Encoding.Ttlv, Unhex(row[0])))];
+        Item many = Item.Structure(
+            Tag.Attributes, [.. Enumerable.Repeat(Item.Bytes(Tag.Data, []), 50_000), all[0]]);
+        foreach (Item item in all.Append(many))
+        {
+            Assert.Contains("hidden", item.Describe());
+            Assert.DoesNotContain("s3cr3t", item.Describe());
+            Assert.DoesNotContain("s3cr3t", item.ToString());
+        }
+        string[] lines = many.Describe().TrimEnd('\n').Split('\n');
+        Assert.Equal($"... (cut at 1 MiB, {50_002 - (lines.Length - 1)} items not shown whole)", lines[^1]);
+    }
+
+    /// <summary>A server that asks once, and what it is answered.</summary>
+    private sealed class Asking(nuint most) : ITransport, IResponder
+    {
+        private byte[]? _request = Unhex(Rows("message_of_too_many_items")[0][0]);
+
+        internal string Answer { get; private set; } = "";
+
+        public nuint MaxMessageItems => most;
+
+        public byte[] Exchange(byte[] request) => Kmip.Respond(new Handler(), request).Bytes;
+
+        public byte[]? Receive()
+        {
+            byte[]? next = _request;
+            _request = null;
+            return next;
+        }
+
+        public void Reply(byte[] response) => Answer = System.Text.Encoding.Latin1.GetString(response);
+    }
+
+    [Fact]
+    public void CommonMessageOfTooManyItems()
+    {
+        TestServer server = TestServer.Get();
+        var refused = Assert.ThrowsAny<KmipException>(
+            () => Client.Connect(server.Options().WithMaxMessageItems(2)));
+        Assert.Equal(ErrorKind.InvalidResponse, refused.Kind);
+        Assert.Equal(TtlvProblem.TooManyItems, refused.Values!.TtlvProblem);
+        foreach (nuint most in new nuint[] { 0, 2 })
+        {
+            var asking = new Asking(most);
+            using (var client = Client.Over(asking, KmipVersion.V2_1))
+            {
+                Assert.Equal(ServeEnd.Closed, client.Serve(new Handler()));
+            }
+            Assert.Equal(most == 2, asking.Answer.Contains("item limit", StringComparison.Ordinal));
         }
     }
 

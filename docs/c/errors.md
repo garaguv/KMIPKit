@@ -180,6 +180,7 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 | `KMIP_TTLV_PROBLEM_INVALID_UTF8` | A text is not UTF-8. |
 | `KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN` | What a structure contains does not end where it does. |
 | `KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE` | The message does not start with a structure. |
+| `KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS` | The message has more items than `max_message_items`. From 1.6.0 on. |
 
 ```c
 const kmip_error_values *values = kmip_error_get_values(error);

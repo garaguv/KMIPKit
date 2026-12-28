@@ -72,12 +72,34 @@ test('common_item_written_and_read', () => {
 });
 
 test('common_item_read_within_limits', () => {
-  for (const [data, maxMessageSize, maxDepth, said] of rows('item_read_within_limits')) {
-    const limits = { maxMessageSize: Number(maxMessageSize), maxDepth: Number(maxDepth) };
+  for (const [data, size, depth, items, said] of rows('item_read_within_limits')) {
+    const limits = {
+      maxMessageSize: Number(size),
+      maxDepth: Number(depth),
+      maxMessageItems: Number(items),
+    };
     const read = () => Item.decode(unhex(data!), k.Encoding.TTLV, undefined, limits);
     if (said === 'read') read();
     else assert.throws(read, new RegExp(said!.replaceAll('_', ' ')));
   }
+});
+
+test('common_item_shown_to_a_person', () => {
+  const lines = rows('item_shown_to_a_person').map(([data]) => unhex(data!));
+  // An Attributes with 50,000 Data and the item of the first line.
+  const inside = Buffer.concat([Buffer.from('4200c20800000000'.repeat(50_000), 'hex'), lines[0]!]);
+  const start = Buffer.from('4201250100000000', 'hex');
+  start.writeUInt32BE(inside.length, 4);
+  const many = Item.decode(Buffer.concat([start, inside]));
+  for (const item of [many, ...lines.map((data) => Item.decode(data))]) {
+    assert.ok(item.describe().includes('hidden'));
+    for (const text of [item.describe(), String(item), inspect(item)]) {
+      assert.ok(!text.includes('s3cr3t'));
+    }
+  }
+  const shown = many.describe().trimEnd().split('\n');
+  const left = 50_002 - (shown.length - 1);
+  assert.equal(shown.at(-1), `... (cut at 1 MiB, ${left} items not shown whole)`);
 });
 
 test('common_item_text_that_is_no_text', async () => {

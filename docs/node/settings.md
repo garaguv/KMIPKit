@@ -109,6 +109,7 @@ options before the profile. Every point, and its name in the other languages:
 | `vendors` | none | The products the server is ([`Vendor`](#vendor), or the name): [vendors](vendors.md) |
 | `maxMessageSize` | 16 MiB | The largest response read, in bytes |
 | `maxDepth` | 64 | The deepest nesting of structures read; at most 128 |
+| `maxMessageItems` | 262,144, or one for each 64 bytes of `maxMessageSize` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `trace` | none | A function told of every exchange ([diagnostics](diagnostics.md#tracing-every-exchange)) |
 | `requestHook` | none | A function asked about every request before it leaves ([request hook](request-hook.md)) |
 

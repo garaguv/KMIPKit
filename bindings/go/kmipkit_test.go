@@ -280,7 +280,7 @@ func (tr *trace) on(event kmipkit.Event) {
 		if strings.Contains(event.Message, "AsynchronousIndicator") {
 			tr.asynchronous++
 		}
-		if strings.Contains(event.Message, "a vendor's field") {
+		if strings.Contains(event.Message, "0x540002: (hidden)") {
 			tr.vendorFields++
 		}
 	case kmipkit.EventResponse:
