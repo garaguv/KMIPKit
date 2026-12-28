@@ -1215,7 +1215,7 @@ fn cleanup_until(
     } else {
         (!same(&ledger.server, &here)).then(|| {
             let (its, here) = (without_digest(&ledger.server), without_digest(&here));
-            match its == here {
+            match same(&its, &here) {
                 true => format!(
                     "the ledger is of a run against another server: the query of its HTTPS path \
                      is not the one given ({here})"
