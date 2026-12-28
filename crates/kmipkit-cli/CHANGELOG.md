@@ -53,6 +53,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Breaking: with `--server` and a server that has its own `password-file`, a `KMIP_PASSWORD` that is set is
   wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD`.
   With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
+- `kmipkit key list` takes identifiers of up to 64 MiB in all: more is an error
+  ([docs/cli/key.md](../../docs/cli/key.md#kmipkit-key-list)).
 
 ### Fixed
 
