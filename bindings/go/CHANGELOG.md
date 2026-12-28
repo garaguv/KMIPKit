@@ -141,8 +141,8 @@ its shared library: the notes of each release say which release of
 - What stops sending a credential that the options gave does so whatever the version of KMIP that was
   agreed on, also for a *Password* credential with a salted password.
 - To read an item with many items inside, one by one, takes as long as there are.
-- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
-  file have in them.
+- Each problem in the error of a profile or a vendor table that is refused is on one line, whatever
+  the keys of the file have in them.
 - `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
   setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).

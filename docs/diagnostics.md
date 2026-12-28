@@ -228,6 +228,11 @@ every text and number that KMIP does not say what it is: the value of a vendor's
 attribute (its name is shown), and what is under a tag that is not KMIP's. Tags,
 enumeration values, numbers, dates, names and identifiers are shown.
 
+Declaring the product of a [vendor](vendors.md), one of the library or one that a program
+loads from [its file](../vendors/README.md), gives names and shows nothing more: its tags and
+the values of its enumerations are written by name, and a text or a number under one of its
+tags is still `(hidden)`, since its file does not say whether it is a secret.
+
 Each item is on a line of its own: a line break, a tab or another control
 character in a text is written escaped (`\n`, `\t`, `\u{1b}`), and so a
 backslash is `\\`, so that a value the server sent cannot start a line

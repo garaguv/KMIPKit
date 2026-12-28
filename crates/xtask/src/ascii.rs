@@ -70,7 +70,7 @@ const EXEMPT: [(&str, &str); 2] = [
 /// Characters the code looks for or puts in the words of others, not in
 /// its own: the file, the literal and why. One that is no longer there has
 /// to leave the list.
-const ALLOWED: [(&str, &str, &str); 15] = [
+const ALLOWED: [(&str, &str, &str); 17] = [
     (
         "crates/kmipkit/src/codec/describe.rs",
         r"\u{2028}",
@@ -78,6 +78,16 @@ const ALLOWED: [(&str, &str, &str); 15] = [
     ),
     (
         "crates/kmipkit/src/codec/describe.rs",
+        r"\u{2029}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit/src/profiles/format.rs",
+        r"\u{2028}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit/src/profiles/format.rs",
         r"\u{2029}",
         "looked for",
     ),

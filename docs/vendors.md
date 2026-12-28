@@ -144,6 +144,11 @@ item is not there, and fails if it is there with another type (which is
 what happens when the server is not that vendor's). Any item can also be
 read by its tag, for what no table has.
 
+In a trace, a preview and the text of an item, a product that is declared gives the names of
+its tags and of the values of its enumerations. A text or a number under a tag of a vendor is
+`(hidden)` there, declared or not ([what a trace never
+shows](diagnostics.md#what-a-trace-never-shows)): read it from the item.
+
 ## The version of the product
 
 A client may be told what it talks to (`.vendor(..)`; each language's page

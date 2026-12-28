@@ -177,7 +177,9 @@ made, says which products the server is: a name (`"Cosmian KMS"`, or
 `"cosmian"`, its first word) or a `Vendor(product, version)`. It never
 changes what a request means. It is what:
 
-- names the vendor's values in the client's traces and previews;
+- names the vendor's tags, and the values of its enumerations, in the client's
+  traces and previews (a text or a number under such a tag is
+  [`(hidden)`](../diagnostics.md#what-a-trace-never-shows) all the same);
 - reads the vendor's names in JSON and XML responses, which are converted
   before anyone can say whose a name is;
 - with `extension_names=ExtensionNames.BY_NAME`, writes its items by name

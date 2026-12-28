@@ -446,6 +446,9 @@ Not everything fixed is a decision of the client's:
   message as text is cut at 1 MiB, the message of an error in a line of the log
   at 8,192 characters, and an identifier in an error at 128. Each says so where
   it is cut, and the value itself has everything.
+- **How large the file of a profile or of a vendor is**: 64 KiB, and lists of 256 items; and a
+  program loads 256 of each at most ([a profile](profiles/format.md),
+  [a vendor](../vendors/README.md#what-a-reader-refuses)).
 - **What crypto-agility takes from outside** (from 1.6.0 on): its limits are in
   [its page](agility.md), in those of [the format of a policy](agility/policy-format.md)
   and of [certificates](certificates.md), and in that of

@@ -145,8 +145,8 @@ says so, and the heading of the release gives the new number.
   `kmip_options` whatever the version of KMIP that was agreed on, also a *Password* credential with a
   salted password.
 - `kmip_item_at` and `kmip_item_at_mut` find an item by its place at once, however many there are.
-- The error of a profile or a vendor table that is refused is one line, whatever the keys of the
-  file have in them.
+- Each problem in the error of a profile or a vendor table that is refused is on one line, whatever
+  the keys of the file have in them.
 - `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
   setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
