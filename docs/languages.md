@@ -218,6 +218,7 @@ language have a type as objects.
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading what comes before the TLS handshake, for the header of a balancer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Receiving and answering them one by one; the time and the limits of an answer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a connection from its own handler, and whether it ended because the program closed it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a listener was closed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -362,6 +363,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Measuring what a server needs: `probe_scenarios`.
 - The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
 - Reading what comes before the TLS handshake: `listener_behind_a_balancer`.
+- A client that comes back to a listener and offers it a TLS session: `listener_whose_client_comes_back`.
 - The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
@@ -449,3 +451,7 @@ any language. Four suites are only in the program of Rust: `oasis`, `security`,
 `load` and `tools`. They measure the server, or a program that is made in Rust,
 and the language that asks changes nothing in the answer: seven more copies would
 say the same ([decision 0082](decisions/0082-the-verification-in-suites.md)).
+Above each check, in the eight, a comment says what it tries and the message it sends
+([how to read it](../verifications/README.md#the-comment-above-each-check)). Which of them have passed
+against a real server, in which language and when, is in
+[the table of the verifications](verification-table.md).

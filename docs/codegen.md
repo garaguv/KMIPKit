@@ -56,6 +56,8 @@ two-column `Name | Value` table from:
   title without the word "Enumeration");
 - the *Bit Masks* chapter: every table to `masks.csv`.
 
+The number and the title of every section go to `sections.csv`.
+
 Rows are copied **as written**, including `(Reserved)`, `(Unused)` and
 `Extensions` rows and any typo, so that each CSV can be compared line by line
 with the document. Only cosmetic changes are made to values: the `0x` prefix

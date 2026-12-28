@@ -17,6 +17,20 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   the forms without which the server answered nothing, and every setting was *not probed*. What it
   cannot tell without TTLV is in [docs/probe.md](../../docs/probe.md#without-ttlv).
 
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 0.1.0 on, did not.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
@@ -213,7 +227,8 @@ script that runs the command, is a MAJOR version. The breaking changes since
   program over the C library: off by default, to the standard error or to a
   file ([guide](../../docs/probe.md#running-it)).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v1.1.0

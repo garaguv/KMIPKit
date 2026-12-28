@@ -16,6 +16,20 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - The configuration file can have `remember-labels`, a setting of the PKCS#11 module that the command line does
   nothing with.
 
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 1.1.0 on, did not.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
@@ -218,7 +232,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.3.0

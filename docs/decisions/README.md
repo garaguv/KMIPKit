@@ -89,6 +89,7 @@ under the table says so.
 | [0084](0084-one-way-in-the-eight-languages.md) | One way in the eight languages, and 1.5.0 is the minor version that breaks | Accepted |
 | [0085](0085-revocation-lists-from-memory.md) | Revocation lists from memory, and the settings of TLS checked before connecting | Accepted |
 | [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
+| [0087](0087-the-openssl-inside-has-support.md) | The OpenSSL inside the packages is one that OpenSSL supports, and it is asked every day | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is

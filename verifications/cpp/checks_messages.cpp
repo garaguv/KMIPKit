@@ -297,6 +297,60 @@ void undo(Session& s) {
 }
 
 void batches(Session& s) {
+    // [messages/batch-several-operations-in-one-message]
+    // Three requests in one message have three answers, in their order: two keys, of 32 and of 16
+    // bytes, and the operations that the server has.
+    // KMIP: Request Message (8.1 in 2.0 and 2.1, 8.1.1 in 3.0); Request Batch Item (8.3 in 2.0 and
+    // 2.1, 8.1.3 in 3.0); Batch Item (9.7 in 2.0 and 2.1, 9.6 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="3"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_0"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="128"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_1"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000002"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryOperations"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch: several operations in one message", "Create, Create and Query",
         "One message with Create (AES-256), Create (AES-128) and Query (Query Operations); then "
@@ -306,10 +360,106 @@ void batches(Session& s) {
     const std::string placeholders =
         "One message with Create (AES-256), Activate and Get, the last two on the ID Placeholder; "
         "then Get Attributes (State)";
+    // [messages/id-placeholder]
+    // The requests after a Create, in the same message, are about the key it made though they do
+    // not have its identifier: the Get gives that key, and it is Active at the end.
+    // It makes 2 checks: written as the Unique Identifier Enumeration value ID Placeholder | by
+    // leaving the Unique Identifier out.
+    // KMIP: Client-to-Server Operations (6.1); Unique Identifier Enumeration (11.56 in 2.0, 11.58
+    // in 2.1, 11.60 in 3.0).
+    // It sends, in KMIP 2.1, for written as the Unique Identifier Enumeration value ID Placeholder
+    // (in the others change UniqueIdentifier):
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="3"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_0"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Activate"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="Enumeration" value="IDPlaceholder"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Get"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000002"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="Enumeration" value="IDPlaceholder"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch: ID Placeholder",
         "written as the Unique Identifier Enumeration value ID Placeholder", placeholders,
         [](Session& x) { id_placeholder(x, false); });
+    // [messages/id-placeholder]
+    // The requests after a Create, in the same message, are about the key it made though they do
+    // not have its identifier: the Get gives that key, and it is Active at the end.
+    // It makes 2 checks: written as the Unique Identifier Enumeration value ID Placeholder | by
+    // leaving the Unique Identifier out.
+    // KMIP: Client-to-Server Operations (6.1); Unique Identifier Enumeration (11.56 in 2.0, 11.58
+    // in 2.1, 11.60 in 3.0).
+    // It sends, in KMIP 2.1, for written as the Unique Identifier Enumeration value ID Placeholder
+    // (in the others change UniqueIdentifier):
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="3"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_0"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Activate"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="Enumeration" value="IDPlaceholder"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Get"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000002"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="Enumeration" value="IDPlaceholder"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch: ID Placeholder", "by leaving the Unique Identifier out", placeholders,
         [](Session& x) { id_placeholder(x, true); });
@@ -317,19 +467,213 @@ void batches(Session& s) {
     const std::string a_failure =
         "One message with Create, Get of an object that does not exist, and Create; then Get "
         "Attributes of the first key and Locate (the Name of the second, which must find nothing)";
+    // [messages/batch-stop]
+    // When the second of three requests fails, the third is not done: the first key exists, and
+    // nobody finds one with the name of the third.
+    // It makes 2 checks: no Batch Error Continuation Option | Stop.
+    // KMIP: Batch Error Continuation Option (9.6 in 2.0 and 2.1, 9.5 in 3.0).
+    // It sends, in KMIP 2.1, for no Batch Error Continuation Option (in the others change
+    // BatchErrorContinuationOption):
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="3"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_0"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Get"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="TextString" value="kmipkit-interop-no-such-object"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000002"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_1"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch Error Continuation Option: Stop (and the default)",
         "no Batch Error Continuation Option", a_failure, [](Session& x) { stop(x, {}); });
+    // [messages/batch-stop]
+    // When the second of three requests fails, the third is not done: the first key exists, and
+    // nobody finds one with the name of the third.
+    // It makes 2 checks: no Batch Error Continuation Option | Stop.
+    // KMIP: Batch Error Continuation Option (9.6 in 2.0 and 2.1, 9.5 in 3.0).
+    // It sends, in KMIP 2.1, for no Batch Error Continuation Option (in the others change
+    // BatchErrorContinuationOption):
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="3"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_0"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Get"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="TextString" value="kmipkit-interop-no-such-object"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000002"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_1"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch Error Continuation Option: Stop (and the default)", "Stop", a_failure,
         [](Session& x) { stop(x, BatchErrorContinuationOption::Stop); });
 
+    // [messages/batch-error-continuation-option-continue]
+    // With Continue, the request after the one that failed is done too: both keys exist.
+    // KMIP: Batch Error Continuation Option (9.6 in 2.0 and 2.1, 9.5 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchErrorContinuationOption type="Enumeration" value="Continue"/>
+    //       <BatchCount type="Integer" value="3"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_0"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Get"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="TextString" value="kmipkit-interop-no-such-object"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000002"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_1"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch Error Continuation Option: Continue", "a failure in the middle",
         "One message (Continue) with Create, Get of an object that does not exist, and Create; "
         "then Get Attributes of both keys",
         continue_after_a_failure);
 
+    // [messages/batch-error-continuation-option-undo]
+    // With Undo, what was done before the failure is undone: the Create is not a Success, and
+    // nobody finds a key with its name.
+    // KMIP: Batch Error Continuation Option (9.6 in 2.0 and 2.1, 9.5 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchErrorContinuationOption type="Enumeration" value="Undo"/>
+    //       <BatchCount type="Integer" value="2"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Create"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //           <Name>
+    //             <NameValue type="TextString" value="$NAME_0"/>
+    //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //           </Name>
+    //         </Attributes>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Get"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="TextString" value="kmipkit-interop-no-such-object"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch Error Continuation Option: Undo", "a failure after a Create",
         "One message (Undo) with Create and Get of an object that does not exist; then Locate "
@@ -427,6 +771,40 @@ void asynchronous(Session& s) {
     for (const auto indicator :
          {AsynchronousIndicator::Prohibited, AsynchronousIndicator::Optional,
           AsynchronousIndicator::Mandatory}) {
+        // [messages/asynchronous-indicator]
+        // Prohibited: the answer is that of the Create, and never Operation Pending. Optional:
+        // either. Mandatory: Operation Pending with an Asynchronous Correlation Value, and Poll
+        // gives the answer of the Create.
+        // It makes 3 checks: Asynchronous Indicator: Prohibited | Asynchronous Indicator: Optional
+        // | Asynchronous Indicator: Mandatory.
+        // KMIP: Asynchronous Indicator (9.2); Poll (6.1.36 in 2.0, 6.1.38 in 2.1, 6.1.45 in 3.0).
+        // It sends, in KMIP 2.1, for Asynchronous Indicator: Prohibited (in the others change
+        // AsynchronousIndicator):
+        //   <RequestMessage>
+        //     <RequestHeader>
+        //       <ProtocolVersion>
+        //         <ProtocolVersionMajor type="Integer" value="2"/>
+        //         <ProtocolVersionMinor type="Integer" value="1"/>
+        //       </ProtocolVersion>
+        //       <AsynchronousIndicator type="Enumeration" value="Prohibited"/>
+        //       <BatchCount type="Integer" value="1"/>
+        //     </RequestHeader>
+        //     <BatchItem>
+        //       <Operation type="Enumeration" value="Create"/>
+        //       <RequestPayload>
+        //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //         <Attributes>
+        //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //           <CryptographicLength type="Integer" value="256"/>
+        //           <Name>
+        //             <NameValue type="TextString" value="$NAME_0"/>
+        //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+        //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //         </Attributes>
+        //       </RequestPayload>
+        //     </BatchItem>
+        //   </RequestMessage>
         s.check(
             AREA, "Asynchronous Indicator: " + to_string(indicator), "on a Create",
             "Create (AES-256) with the Asynchronous Indicator in the header; if the answer is "
@@ -445,19 +823,116 @@ void checks_messages(session* raw) {
     Session s(raw);
     batches(s);
     asynchronous(s);
+    // [messages/maximum-response-size]
+    // An answer that does not fit in 64 bytes is refused with Response Too Large, and is not sent.
+    // KMIP: Maximum Response Size (9.12 in 2.0 and 2.1, 9.10 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <MaximumResponseSize type="Integer" value="64"/>
+    //       <BatchCount type="Integer" value="1"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryOperations"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Maximum Response Size", "on a Query",
         "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
         "it must be refused with Response Too Large",
         maximum_response_size);
+    // [messages/client-correlation-value]
+    // A request with a Client Correlation Value, which the server may write in its log, is answered
+    // as one without it.
+    // KMIP: Correlation Value (Client) (9.9 in 2.0 and 2.1, 9.7 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <ClientCorrelationValue type="TextString" value="kmipkit-interop"/>
+    //       <BatchCount type="Integer" value="1"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryOperations"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Client Correlation Value", "on a Query",
         "Query (Query Operations) with a Client Correlation Value", client_correlation_value);
+    // [messages/message-extension]
+    // An extension that no server knows: if it is critical the message has to be refused; if it is
+    // not, the Query is answered, and the report says what the server did.
+    // It makes 2 checks: not critical | critical.
+    // KMIP: Message Extension (9.13 in 2.0 and 2.1, 9.11 in 3.0).
+    // It sends, in KMIP 2.1, for not critical (in the others change CriticalityIndicator):
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="1"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryOperations"/>
+    //       </RequestPayload>
+    //       <MessageExtension>
+    //         <VendorIdentification type="TextString" value="kmipkit.interop"/>
+    //         <CriticalityIndicator type="Boolean" value="false"/>
+    //         <VendorExtension>
+    //           <TTLV tag="0x54F001" type="TextString" value="kmipkit-interop"/>
+    //         </VendorExtension>
+    //       </MessageExtension>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Message Extension", "not critical",
         "Query (Query Operations) with a Message Extension of an unknown vendor, which "
         "is not critical: the server may pass over it",
         [](Session& x) { message_extension(x, false); });
+    // [messages/message-extension]
+    // An extension that no server knows: if it is critical the message has to be refused; if it is
+    // not, the Query is answered, and the report says what the server did.
+    // It makes 2 checks: not critical | critical.
+    // KMIP: Message Extension (9.13 in 2.0 and 2.1, 9.11 in 3.0).
+    // It sends, in KMIP 2.1, for not critical (in the others change CriticalityIndicator):
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="1"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryOperations"/>
+    //       </RequestPayload>
+    //       <MessageExtension>
+    //         <VendorIdentification type="TextString" value="kmipkit.interop"/>
+    //         <CriticalityIndicator type="Boolean" value="false"/>
+    //         <VendorExtension>
+    //           <TTLV tag="0x54F001" type="TextString" value="kmipkit-interop"/>
+    //         </VendorExtension>
+    //       </MessageExtension>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Message Extension", "critical",
         "Query (Query Operations) with a Message Extension of an unknown vendor, which "

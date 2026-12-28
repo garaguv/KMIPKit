@@ -965,6 +965,7 @@ mod tests {
             config: Config { version, transport },
             outcome,
             notes: Vec::new(),
+            seen: crate::recorded::Seen::nothing(),
         }
     }
 

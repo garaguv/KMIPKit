@@ -37,7 +37,7 @@ static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
 | **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 22 and Java 25, on every change ([where it is tested](java/install.md#where-it-is-tested)). |
 | **Brings in** | No Java dependency: the jar uses the module `java.base`. Only [`Telemetry`](java/telemetry.md#opentelemetry) needs the OpenTelemetry API, which the program that uses it adds. One native library: the jar's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations are the server's. The one provider of the JCA, [`KmipProvider`](java/platform-keys.md), signs, and decrypts RSA with OAEP, with keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](java/envelope.md), and the hash of a long message to sign. A KMIP server. |
-| **State** | Version 1.5.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.0`, tagged `java-v1.5.0`, with a [changelog](../bindings/java/CHANGELOG.md). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.0` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](java/stability.md). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](../bindings/java/CHANGELOG.md). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](java/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [C#](csharp.md),
@@ -53,18 +53,18 @@ library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit</artifactId>
-  <version>1.5.0</version>
+  <version>1.5.1</version>
 </dependency>
 ```
 
-Gradle: `implementation("io.github.kmipkit:kmipkit:1.5.0")`, with
+Gradle: `implementation("io.github.kmipkit:kmipkit:1.5.1")`, with
 `repositories { mavenCentral() }`
 ([both, with the JVM flags](java/install.md#in-a-maven-or-gradle-project)).
 
 The JVM is allowed native access, and nothing else is needed:
 
 ```bash
-java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.5.0.jar:app.jar app.Main
+java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.5.1.jar:app.jar app.Main
 ```
 
 On Linux the jar's library uses the system's OpenSSL 3 if it is installed,
@@ -81,7 +81,7 @@ with Rust, a JDK (22 or later) and Maven (3.9 or later) installed,
 git clone https://github.com/garaguv/KMIPKit
 cd KMIPKit
 cargo build -p kmipkit-ffi --release                     # target/release/libkmipkit_c.so (.dylib, kmipkit_c.dll)
-mvn -q -f bindings/java/pom.xml install -DskipTests      # bindings/java/target/kmipkit-1.5.0.jar, and into ~/.m2
+mvn -q -f bindings/java/pom.xml install -DskipTests      # bindings/java/target/kmipkit-1.5.1.jar, and into ~/.m2
 ```
 
 If the build does not find OpenSSL, see
@@ -122,7 +122,7 @@ import java.util.Arrays;
  *
  * <pre>
  * KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key \
- *     java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.5.0.jar Quickstart.java
+ *     java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.5.1.jar Quickstart.java
  * </pre>
  *
  * <p>With a server this library has a profile for, name it in KMIP_PROFILE,
@@ -231,7 +231,7 @@ export KMIP_CA=/tmp/kmipkit-certs/ca.pem
 export KMIP_CERT=/tmp/kmipkit-certs/client.pem KMIP_KEY=/tmp/kmipkit-certs/client.key
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=target/release/libkmipkit_c.so \
-     -cp bindings/java/target/kmipkit-1.5.0.jar \
+     -cp bindings/java/target/kmipkit-1.5.1.jar \
      bindings/java/examples/Quickstart.java
 ```
 
@@ -441,7 +441,7 @@ of it is needed to start.
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on) | [What is in the KMS, without policies](java/agility.md#what-is-in-the-kms-without-policies) | [`KmsCbomExample.java`](../bindings/java-agility/examples/KmsCbomExample.java) |
 | Check every request before it leaves: refuse what a rule does not allow, add a field every request must have | [Checking requests before they leave](java/request-hook.md) | [`RequestHookExample.java`](../bindings/java/examples/RequestHookExample.java) |
 | Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own) | [Crypto-agility in Java](java/agility.md), [the format of a policy](agility/policy-format.md) | [`PolicyExample.java`](../bindings/java-agility/examples/PolicyExample.java) |
-| Use it in Spring Boot: `kmipkit.*` in `application.yml`, a pool to inject, the envelope, policies and a health indicator (a package of its own) | [Spring Boot](java/spring-boot.md) | [`KmipKitExample.java`](../bindings/java-spring-boot/examples/src/main/java/example/KmipKitExample.java) |
+| Use it in Spring Boot: `kmipkit.*` in `application.yml`, a pool to inject, the envelope, policies and a health indicator (a package of its own) | [Spring Boot](java/spring-boot.md) | [`KmipKitExample.java`](../bindings/java-spring-boot/examples/src/main/java/example/application/KmipKitExample.java) |
 | Use what a product adds to KMIP | [Vendor extensions](java/vendors.md) | [`Certificate.java`](../bindings/java/examples/Certificate.java) |
 
 ## Reference
@@ -465,8 +465,8 @@ The Javadoc is the reference to search: every operation is a method of
 `Shortcuts`, the classes it returns), every request and response a class of
 `io.github.kmipkit`, every tag, enumeration and mask of the specification a
 constant of `io.github.kmipkit.spec`. It is published with the jar, as
-`kmipkit-1.5.0-javadoc.jar` on Maven Central (and in the GitHub release
-`java-v1.5.0`), which an IDE attaches by itself, as it does the sources
+`kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release
+`java-v1.5.1`), which an IDE attaches by itself, as it does the sources
 jar. The project hosts no Javadoc web site. To read it in a browser, build
 it from a clone and open `bindings/java/target/reports/apidocs/index.html`:
 

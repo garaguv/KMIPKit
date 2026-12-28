@@ -287,6 +287,13 @@ func listenForJSON(options *kmipkit.ListenerOptions) (*kmipkit.Listener, error) 
 }
 ```
 
+From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
+TLS session and gives no ticket for one. Unless it accepts anyone
+(`InsecureAcceptAnyone`), the certificate, its dates and its authority are
+looked at each time. This is in the native library, which `go get` does not
+bring: the `kmipkit_c` the program runs with has to be 1.5.1 or newer. An
+older one of the same ABI loads too, and does not do it.
+
 A server that is not accepted makes `listener.Accept()` fail with an
 `*Error` of the kind `StatusTLS`, and an accept timeout (5 minutes unless
 `ListenerOptions.AcceptTimeout` says otherwise) with one of the kind

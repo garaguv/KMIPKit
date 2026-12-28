@@ -345,6 +345,11 @@ pub struct FakeServer {
     /// Its constraints and defaults, if it has *Set Constraints*, *Get
     /// Constraints* and *Set Defaults*. Not by default. It enforces neither.
     pub settings: Option<Settings>,
+    /// Whether it says yes to operations that it does not do and that others
+    /// follow, with identifiers, a ticket or bytes that are of nothing: what a
+    /// client sends after them is then seen (`verifications/rust/src/recorded.rs`).
+    /// Not by default.
+    pub agrees: bool,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
@@ -561,6 +566,7 @@ impl FakeServer {
             refuses_attributes: Vec::new(),
             archived: Vec::new(),
             settings: None,
+            agrees: false,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -801,6 +807,16 @@ impl FakeServer {
                 | Operation::SetConstraints
                 | Operation::SetDefaults),
             ) if self.settings.is_some() => self.settings(operation, fields),
+            Some(
+                operation @ (Operation::Archive
+                | Operation::Recover
+                | Operation::CreateSplitKey
+                | Operation::Login
+                | Operation::CreateCredential
+                | Operation::CreateUser
+                | Operation::CreateGroup
+                | Operation::Encapsulate),
+            ) if self.agrees => Ok(self.agree(operation, fields, version)),
             None if item.operation.value() == VENDOR_OPERATION => Ok(fields.clone()),
             _ => Err((
                 ResultReason::OperationNotSupported,
@@ -1935,6 +1951,45 @@ impl FakeServer {
                 format!("cannot find an object by {other:?}"),
             )),
         }
+    }
+
+    /// The answer to an operation that it does not do ([`FakeServer::agrees`]).
+    fn agree(&mut self, operation: Operation, fields: &[Ttlv], version: Version) -> Vec<Ttlv> {
+        let bytes = |tag| Ttlv::new(tag, Value::ByteString(vec![7; 32]));
+        let asked = |tag| fields.iter().find(|field| field.tag == TagId::from(tag));
+        let made = match (
+            operation,
+            asked(Tag::SplitKeyParts).map(|parts| &parts.value),
+        ) {
+            (Operation::Archive | Operation::Recover, _) => {
+                return asked(Tag::UniqueIdentifier).cloned().into_iter().collect();
+            }
+            (Operation::Login, _) => {
+                let login = spec::Enumeration::value(spec::TicketType::Login);
+                let ticket = vec![
+                    Ttlv::new(Tag::TicketType, Value::Enumeration(login)),
+                    bytes(Tag::TicketValue),
+                ];
+                return vec![Ttlv::structure(Tag::Ticket, ticket)];
+            }
+            (_, Some(Value::Integer(parts))) => *parts,
+            _ => 1,
+        };
+        let mut answer: Vec<Ttlv> = (0..made)
+            .map(|_| {
+                self.created += 1;
+                let id = format!("fake-{}", self.created);
+                let id = match version >= Version::V3_0 {
+                    true => Value::Identifier(id),
+                    false => Value::TextString(id),
+                };
+                Ttlv::new(Tag::UniqueIdentifier, id)
+            })
+            .collect();
+        if operation == Operation::Encapsulate {
+            answer.push(bytes(Tag::Data));
+        }
+        answer
     }
 
     /// The items of a request for its settings: kept as they came.

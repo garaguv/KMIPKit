@@ -1021,6 +1021,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 # Tested KMS servers
 
 - [The servers, at a glance](../interop/README.md)
+- [What has passed against a real server](../verification-table.md)
 - [Cosmian KMS 5.31.0](../interop/cosmian-kms-5.31.0.md)
 - [Utimaco ESKM 8.54.9](../interop/utimaco-eskm-8.54.9.md)
 - [PQCToday KMIP server 0.17.0](../interop/pqctoday-kmip-0.17.0.md)
@@ -1054,6 +1055,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [The scenarios of the probe's tests](../../crates/kmipkit-probe/tests/scenarios/README.md)
 - [Versions and releases](../releases.md)
   - [Upgrading from 1.4.0 to 1.5.0](../upgrading-to-1.5.0.md)
+  - [Upgrading from 1.5.0 to 1.5.1](../upgrading-to-1.5.1.md)
   - [Changelog: Rust](../../crates/kmipkit/CHANGELOG.md)
   - [Changelog: C](../../crates/kmipkit-ffi/CHANGELOG.md)
   - [Changelog: Java](../../bindings/java/CHANGELOG.md)
@@ -1173,3 +1175,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](../decisions/0084-one-way-in-the-eight-languages.md)
   - [0085. Revocation lists from memory, and the settings of TLS checked before connecting](../decisions/0085-revocation-lists-from-memory.md)
   - [0086. Crypto-agility does the same in the eight languages](../decisions/0086-one-behaviour-of-crypto-agility.md)
+  - [0087. The OpenSSL inside the packages is one that OpenSSL supports](../decisions/0087-the-openssl-inside-has-support.md)
