@@ -32,6 +32,7 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   break or another control character is an escape (`\n`), as in an `Item`.
 - What stops sending a credential that the options gave does so whatever the version of KMIP that was
   agreed on, also for a *Password* credential with a salted password.
+- To read an item with many items inside, one by one, takes as long as there are.
 - The error of a profile or a vendor table that is refused is one line, whatever the keys of the
   file have in them.
 

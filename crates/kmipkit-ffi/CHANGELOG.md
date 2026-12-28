@@ -30,6 +30,7 @@ says so, and the heading of the release gives the new number.
 - `kmip_client_remove_credential` and `kmip_async_pool_remove_credential` remove a credential of
   `kmip_options` whatever the version of KMIP that was agreed on, also a *Password* credential with a
   salted password.
+- `kmip_item_at` and `kmip_item_at_mut` find an item by its place at once, however many there are.
 - The error of a profile or a vendor table that is refused is one line, whatever the keys of the
   file have in them.
 
