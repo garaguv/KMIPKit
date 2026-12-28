@@ -4910,8 +4910,8 @@ msgid "In the PKCS#11 module"
 msgstr "En el módulo PKCS#11"
 
 #: docs/configuration.md
-msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and two settings of its own in it, `pool` and `pool-wait`. It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr "Desde la 1.3.0, el [módulo PKCS#11](1) lee el fichero de configuración de la línea de comandos, y en él dos ajustes propios, `pool` y `pool-wait`. Decide tres cosas él mismo: una petición que se perdió se envía una vez más, también para firmar, cifrar y descifrar; un atributo que no puede leer se deja fuera; y, en los ficheros publicados, su OpenSSL es el suyo, así que sin `ca` confía en lo que nombran `SSL_CERT_FILE` y `SSL_CERT_DIR` y no en las autoridades del sistema."
+msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and three settings of its own in it, `pool`, `pool-wait` and `remember-labels` (from 1.6.0 on). It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
+msgstr "Desde la 1.3.0, el [módulo PKCS#11](1) lee el fichero de configuración de la línea de comandos, y en él tres ajustes propios, `pool`, `pool-wait` y `remember-labels` (desde la 1.6.0). Decide tres cosas él mismo: una petición que se perdió se envía una vez más, también para firmar, cifrar y descifrar; un atributo que no puede leer se deja fuera; y, en los ficheros publicados, su OpenSSL es el suyo, así que sin `ca` confía en lo que nombran `SSL_CERT_FILE` y `SSL_CERT_DIR` y no en las autoridades del sistema."
 
 #: docs/configuration.md
 msgid "In Spring Boot and ASP.NET Core"
@@ -10126,8 +10126,8 @@ msgid "`~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml
 msgstr "`~/.config/kmipkit/config.yaml` (o `$XDG_CONFIG_HOME/kmipkit/config.yaml`; `%APPDATA%\\kmipkit\\config.yaml` en Windows), o el fichero que nombren `--config FILE` o `KMIP_CONFIG`. Contiene servidores con nombre; `--server NAME` (o `KMIP_SERVER`) elige uno, y `default:` dice cuál cuando no se nombra ninguno (sin esa línea, el que se llama `default`)."
 
 #: docs/cli.md
-msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool` and `pool-wait`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr "Es el subconjunto de YAML de los perfiles, y nada más: líneas `key: value`, dos espacios más en cada nivel, comentarios después de `#`, valores con comillas o sin ellas (un valor que contiene ` #` necesita comillas); sin tabuladores, listas ni anclas. Las claves son las de la tabla de arriba. `~/` al comienzo de un valor es la carpeta personal (la variable `HOME`: en Windows, donde no suele estar puesta, escribe la ruta entera). Una clave que no conoce, o un secreto (`password:`), es un error con su línea. Su JSON Schema, [`kmipkit-cli.schema.json`](1), da a un editor las claves y su significado ([editores](2)). Desde la 1.3.0 lee también este fichero el [módulo PKCS#11](3), y `pool` y `pool-wait`, que son solo para él. `timeout` es de los dos: hasta la 1.5.0 la línea de comandos no hacía nada con él."
+msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
+msgstr "Es el subconjunto de YAML de los perfiles, y nada más: líneas `key: value`, dos espacios más en cada nivel, comentarios después de `#`, valores con comillas o sin ellas (un valor que contiene ` #` necesita comillas); sin tabuladores, listas ni anclas. Las claves son las de la tabla de arriba. `~/` al comienzo de un valor es la carpeta personal (la variable `HOME`: en Windows, donde no suele estar puesta, escribe la ruta entera). Una clave que no conoce, o un secreto (`password:`), es un error con su línea. Su JSON Schema, [`kmipkit-cli.schema.json`](1), da a un editor las claves y su significado ([editores](2)). Desde la 1.3.0 lee también este fichero el [módulo PKCS#11](3), y `pool`, `pool-wait` y `remember-labels`, que son solo para él. `timeout` es de los dos: hasta la 1.5.0 la línea de comandos no hacía nada con él."
 
 #: docs/cli.md
 msgid "The commands"
@@ -12418,8 +12418,8 @@ msgid "The module reads the [configuration file of the command line](1): `~/.con
 msgstr "El módulo lee el [fichero de configuración de la línea de comandos](1): `~/.config/kmipkit/config.yaml`, o el que nombre `KMIP_CONFIG`."
 
 #: docs/pkcs11.md
-msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Two more settings are only for the module:"
-msgstr "Cada servidor del fichero es un token, cuya etiqueta es su nombre. El que nombra `default:` (sin esa línea, el que se llama `default`) es la primera ranura, y los demás siguen por su nombre. Si `default:` no nombra ninguno de ellos, el módulo no arranca. Aquí funcionan todos los ajustes de la línea de comandos ([la tabla](1), tercera columna): también `profile`, `transport`, `pkcs12` y los tiempos límite. El puerto es el 5696 si no se dice otro, también sobre HTTPS, que Cosmian KMS tiene en el 9998. Hay dos ajustes más que son solo para el módulo:"
+msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:"
+msgstr "Cada servidor del fichero es un token, cuya etiqueta es su nombre. El que nombra `default:` (sin esa línea, el que se llama `default`) es la primera ranura, y los demás siguen por su nombre. Si `default:` no nombra ninguno de ellos, el módulo no arranca. Aquí funcionan todos los ajustes de la línea de comandos ([la tabla](1), tercera columna): también `profile`, `transport`, `pkcs12` y los tiempos límite. El puerto es el 5696 si no se dice otro, también sobre HTTPS, que Cosmian KMS tiene en el 9998. Hay tres ajustes más que son solo para el módulo:"
 
 #: docs/pkcs11.md
 msgid "The most connections to that server at once. Another thread waits for one"
@@ -12428,6 +12428,14 @@ msgstr "El máximo de conexiones a ese servidor a la vez. Otro hilo espera a que
 #: docs/pkcs11.md
 msgid "Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR`"
 msgstr "Los segundos que un hilo espera a que quede una libre, desde la 1.5.0. Después su llamada es `CKR_DEVICE_ERROR`"
+
+#: docs/pkcs11.md
+msgid "It asks each time"
+msgstr "Pregunta cada vez"
+
+#: docs/pkcs11.md
+msgid "Seconds that it remembers which objects have a label, from 1.6.0 on ([below](1))"
+msgstr "Los segundos que recuerda qué objetos tienen una etiqueta, desde la 1.6.0 ([abajo](1))"
 
 #: docs/pkcs11.md
 msgid "A program waits in its call to the module: with the time limits of the library, 30 seconds to connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long."
@@ -12440,6 +12448,22 @@ msgstr "Los certificados, la clave y los ficheros de los secretos (`password-fil
 #: docs/pkcs11.md
 msgid "The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know where the system has its authorities."
 msgstr "Las variables `KMIP_HOST`, `KMIP_CA` y las demás de la línea de comandos no hacen nada aquí: solo `KMIP_CONFIG`. Sin `ca`, los ficheros con OpenSSL dentro solo confían en lo que nombren `SSL_CERT_FILE` o `SSL_CERT_DIR`, porque el OpenSSL que llevan no sabe dónde tiene el sistema sus autoridades."
+
+#: docs/pkcs11.md
+msgid "A program that looks its key up each time"
+msgstr "Un programa que busca su clave cada vez"
+
+#: docs/pkcs11.md
+msgid "Some programs look for the key by its label before each use, as [AWS's proxy for external key stores](1) does. Each search is a *Locate* to the KMS: half of what is asked of it. With `remember-labels: 10`, the module asks once every ten seconds for each label, and in between gives what the KMS said. Another module, or another process, remembers its own."
+msgstr "Algunos programas buscan la clave por su etiqueta antes de cada uso, como hace [el proxy de AWS para almacenes de claves externos](1). Cada búsqueda es un *Locate* al KMS: la mitad de lo que se le pide. Con `remember-labels: 10`, el módulo pregunta una vez cada diez segundos por cada etiqueta, y entre medias da lo que dijo el KMS. Otro módulo, u otro proceso, recuerda lo suyo."
+
+#: docs/pkcs11.md
+msgid "That *no* object has a label is not remembered: a key made now is found now. Nor is a search without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels."
+msgstr "Que *ningún* objeto tiene una etiqueta no se recuerda: una clave creada ahora se encuentra ahora. Tampoco una búsqueda sin etiqueta, por `CKA_ID` o de todos los objetos. `C_Logout` y `C_Finalize` olvidan las etiquetas."
+
+#: docs/pkcs11.md
+msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
+msgstr "**Durante ese tiempo, un programa puede usar una clave que no debería.** Cuando el nombre se da a otra clave (lo hace un *Re-key*), o la clave se revoca o se destruye, la etiqueta sigue encontrando la vieja hasta que terminan los segundos, y nunca más allá. Si el KMS todavía deja usarla, lo que se cifra mientras tanto se cifra con ella. Así que antes de destruir una clave cuyo nombre diste a otra, espera más de ese tiempo, y busca lo que se cifró en él. Pon unos pocos segundos. Para parar una clave en el momento, revócala: eso lo mira el KMS en cada uso."
 
 #: docs/pkcs11.md
 msgid "The PIN"
@@ -12526,8 +12550,8 @@ msgid "A program that lists every object, as `--list-objects` and Java's `KeySto
 msgstr "Un programa que lista todos los objetos, como hacen `--list-objects` y el `KeyStore` de Java, hace que el módulo lea cada uno la primera vez, con hasta cuatro peticiones por cada uno. Con miles de objetos, da al cliente un certificado que solo vea los suyos."
 
 #: docs/pkcs11.md
-msgid "The module makes, changes and destroys nothing: a program that asks for it gets `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the program ends. A key made later is found. One that was revoked is refused by the KMS when it is used."
-msgstr "El módulo no crea, cambia ni destruye nada: un programa que lo pide recibe `CKR_FUNCTION_NOT_SUPPORTED`. El token recuerda los objetos que ha visto hasta que termina el programa. Una clave creada después se encuentra. Una que se revocó la rechaza el KMS cuando se usa."
+msgid "The module makes, changes and destroys nothing: a program that asks for it gets `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the program ends. A key made later is found. One that was revoked is refused by the KMS when it is used. Which of them has a label it asks each time, unless [`remember-labels`](1) says otherwise."
+msgstr "El módulo no crea, cambia ni destruye nada: un programa que lo pide recibe `CKR_FUNCTION_NOT_SUPPORTED`. El token recuerda los objetos que ha visto hasta que termina el programa. Una clave creada después se encuentra. Una que se revocó la rechaza el KMS cuando se usa. Cuál de ellos tiene una etiqueta lo pregunta cada vez, salvo que [`remember-labels`](1) diga otra cosa."
 
 #: docs/pkcs11.md
 msgid "These are the ones that are [tried](1), as they are written here, with the versions of Debian 13. The module speaks to any other that uses the [functions](2) below, but nobody has checked it."
@@ -13058,6 +13082,10 @@ msgid "**`pool`** is how many requests the KMIP server gets at once. The proxy w
 msgstr "**`pool`** es cuántas peticiones recibe a la vez el servidor KMIP. El proxy trabaja en tantas como procesadores tenga la máquina: lo cambia la variable `TOKIO_WORKER_THREADS` del proxy. Pon los dos más o menos iguales."
 
 #: docs/aws-external-key-store.md
+msgid "**`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for the key by its name in every request; with this the module asks the server for it once every five seconds, which is [half the work](1). It is not above because it has a price: for those seconds, a key that was destroyed, or whose name was given to another, is still the one that is used ([read this first](2))."
+msgstr "**`remember-labels: 5`**, desde la 1.6.0, si el servidor KMIP es lento para lo que pide AWS. El proxy busca la clave por su nombre en cada petición; con esto, el módulo pregunta por ella al servidor una vez cada cinco segundos, que es [la mitad del trabajo](1). No está arriba porque tiene un precio: durante esos segundos, una clave que se destruyó, o cuyo nombre se dio a otra, sigue siendo la que se usa ([lee esto antes](2))."
+
+#: docs/aws-external-key-store.md
 msgid "4. The proxy"
 msgstr "4. El proxy"
 
@@ -13320,6 +13348,10 @@ msgstr "**El límite es el servidor KMIP.** Otros dos, en ese mismo portátil y 
 #: docs/aws-external-key-store.md
 msgid "Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*."
 msgstr "Cada petición de AWS son dos de KMIP: un *Locate*, para encontrar la clave por su nombre, y un *Encrypt* o un *Decrypt*. Si el servidor no dice cuántos objetos ha encontrado (*Located Items*), hay un *Locate* más. Un cifrado que AWS pide que se compruebe, como los de los 20 clientes, tiene un *Decrypt* más."
+
+#: docs/aws-external-key-store.md
+msgid "With `remember-labels: 5` that *Locate* is almost gone: one in a run of 3641 requests of KMIP, where without it 2009 of 4696 were. With the test server behind a delay of 8 ms for each answer, one encrypt at a time went from 21 ms to 10, and 20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a *Locate* at once. AWS's 49 tests pass with it as well."
+msgstr "Con `remember-labels: 5` ese *Locate* casi desaparece: uno en una ejecución de 3641 peticiones de KMIP, donde sin él lo eran 2009 de 4696. Con el servidor de pruebas detrás de un retraso de 8 ms en cada respuesta, un cifrado cada vez pasó de 21 ms a 10, y 20 clientes que descifran, de 998 por segundo a 1948. Sin el retraso la diferencia es pequeña: ese servidor responde a un *Locate* en el momento. Las 49 pruebas de AWS pasan también con él."
 
 #: docs/aws-external-key-store.md
 msgid "Measure your own before you count on it, above all if many services use one key."

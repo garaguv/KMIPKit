@@ -4118,8 +4118,8 @@ msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, 
 msgstr "`ClientOptions` con `host`, los setters de TLS, las esperas (`timeout`, `connectTimeout`, `exchangeTimeout`), los límites de una respuesta (`maxMessageSize`, `maxDepth`), `credential` (una vez para cada una), `httpsPath`, y en `versions` las versiones que se miden. Todo lo demás lo decide la propia sonda: cualquier otro que esté puesto se rechaza, por su nombre."
 
 #: docs/java/probe.md
-msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it."
-msgstr "Qué maneras de hablar con el servidor se miden: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Deja una en TTLV: JSON y XML se comparan con ella."
+msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
+msgstr "Qué maneras de hablar con el servidor se miden: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Una en TTLV dice más: JSON y XML se comparan con ella ([sin ella](1))."
 
 #: docs/java/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `FAILED`."

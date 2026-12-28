@@ -154,8 +154,8 @@ msgid "Read its value"
 msgstr "Leer su valor"
 
 #: docs/vendors.md
-msgid "`VendorAttribute::find(&attributes, name)`: nothing if it is not there"
-msgstr "`VendorAttribute::find(&attributes, name)`: nada si no está"
+msgid "`VendorAttribute::find(&attributes, name)`: that of the first with this name that has a value; nothing if none has"
+msgstr "`VendorAttribute::find(&attributes, name)`: el del primero con ese nombre que tenga un valor; nada si no lo tiene ninguno"
 
 #: docs/vendors.md
 msgid "Delete it"
@@ -2398,8 +2398,8 @@ msgid "How each setting is measured"
 msgstr "Cómo se mide cada ajuste"
 
 #: docs/probe.md
-msgid "A form of JSON or XML **works** when the server answers a request written that way as it answers the same request in TTLV, where there is only one form. If TTLV is refused too, the request says nothing and is not used."
-msgstr "Una forma de JSON o XML **funciona** cuando el servidor responde a una petición escrita de esa manera lo mismo que a la misma petición en TTLV, donde solo hay una forma. Si TTLV también se rechaza, la petición no dice nada y no se usa."
+msgid "A form of JSON or XML **works** when the server answers a request written that way as it answers the same request in TTLV, where there is only one form. If TTLV is refused too, the request says nothing and is not used. A server without TTLV is measured [in another way](1)."
+msgstr "Una forma de JSON o XML **funciona** cuando el servidor responde a una petición escrita de esa manera lo mismo que a la misma petición en TTLV, donde solo hay una forma. Si TTLV también se rechaza, la petición no dice nada y no se usa. Un servidor sin TTLV se mide [de otra manera](1)."
 
 #: docs/probe.md
 msgid "The requests"
@@ -2458,8 +2458,20 @@ msgid "a key pair and certificates"
 msgstr "un par de claves y certificados"
 
 #: docs/probe.md
-msgid "For each channel in JSON or XML and each version, the probe starts from the standard forms and tries each setting with each of its values, the others as found so far, until a round changes nothing. A setting no value of which works alone is tried together with each other one. If the server answers no message at all in the standard forms, the probe first looks for the forms it does answer, the fewest changes first; if there is no channel in TTLV to compare with, those are what the profile has. Where the standard form works, it stays. At the end, the settings needed anywhere are tried all together on each channel: where they do not work together, they are a conflict."
-msgstr "En cada canal en JSON o XML y cada versión, la sonda parte de las formas estándar y prueba cada ajuste con cada uno de sus valores, con los demás como se han encontrado hasta entonces, hasta que una vuelta no cambia nada. Un ajuste del que no funciona por sí solo ningún valor se prueba junto con cada uno de los otros. Si el servidor no responde a ningún mensaje en las formas estándar, la sonda busca antes las formas a las que sí responde, empezando por las que cambian menos cosas; si no hay ningún canal en TTLV con el que comparar, esas son las que tiene el perfil. Donde funciona la forma estándar, se queda. Al final, los ajustes que han hecho falta en algún sitio se prueban todos juntos en cada canal: donde no funcionan juntos, son un conflicto."
+msgid "For each channel in JSON or XML and each version, the probe starts from the standard forms and tries each setting with each of its values, the others as found so far, until a round changes nothing. A setting no value of which works alone is tried together with each other one. If the server answers no message at all in the standard forms, the probe first looks for the forms it does answer, the fewest changes first, and starts from them. Where the standard form works, it stays. At the end, the settings needed anywhere are tried all together on each channel: where they do not work together, they are a conflict."
+msgstr "En cada canal en JSON o XML y cada versión, la sonda parte de las formas estándar y prueba cada ajuste con cada uno de sus valores, con los demás como se han encontrado hasta entonces, hasta que una vuelta no cambia nada. Un ajuste del que no funciona por sí solo ningún valor se prueba junto con cada uno de los otros. Si el servidor no responde a ningún mensaje en las formas estándar, la sonda busca antes las formas a las que sí responde, empezando por las que cambian menos cosas, y parte de ellas. Donde funciona la forma estándar, se queda. Al final, los ajustes que han hecho falta en algún sitio se prueban todos juntos en cada canal: donde no funcionan juntos, son un conflicto."
+
+#: docs/probe.md
+msgid "Without TTLV"
+msgstr "Sin TTLV"
+
+#: docs/probe.md
+msgid "A server with nothing but JSON or XML over HTTPS gets a profile too (from kmipkit-probe 1.6.0 on; before, only the forms without which it answered nothing were in it). Each request is then compared with **the same request without what the setting changes**, over the same channel: a *Locate* with a mask, with the *Locate* of the name alone; a *Get* that asks for `PKCS_8`, with one that asks for no format, which is refused because the object does not exist. Where nothing is left without it (*Query*, the *Locate* of the name, the *ID Placeholder* of the probe's key), the form works if the server does what is asked, as KMIP says."
+msgstr "Un servidor que solo tiene JSON o XML sobre HTTPS recibe también un perfil (desde kmipkit-probe 1.6.0; antes, en él solo estaban las formas sin las que no respondía a nada). Entonces cada petición se compara con **la misma petición sin lo que cambia el ajuste**, sobre el mismo canal: un *Locate* con una máscara, con el *Locate* del nombre solo; un *Get* que pide `PKCS_8`, con uno que no pide ningún formato, que se rechaza porque el objeto no existe. Donde sin eso no queda nada (*Query*, el *Locate* del nombre, el *ID Placeholder* de la clave de la sonda), la forma funciona si el servidor hace lo que se le pide, como dice KMIP."
+
+#: docs/probe.md
+msgid "It shows less in one case. If a request works in no form, nobody can say whether the server reads none of them or does not do what is asked, which TTLV tells apart. The request is not used, and a setting with no other is **not probed**, where with TTLV it would be *no value works*. If the server has TTLV at some port, measure it too."
+msgstr "Demuestra menos en un caso. Si una petición no funciona en ninguna forma, nadie puede decir si el servidor no lee ninguna de ellas o no hace lo que se le pide, y eso TTLV sí lo distingue. La petición no se usa, y un ajuste que no tiene ninguna otra queda como **not probed**, donde con TTLV sería *no value works*. Si el servidor tiene TTLV en algún puerto, mídelo también."
 
 #: docs/probe.md
 msgid "**What it cannot see.** A server that ignores what it does not understand, and answers as if nothing had happened, looks like one that read it. That is why `extension_names` needs certificates. For the rest, the complete [verification](1) with the profile is the check that remains."
@@ -2666,8 +2678,8 @@ msgid "The server. The only one required."
 msgstr "El servidor. La única obligatoria."
 
 #: docs/probe.md
-msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. Keep one in TTLV: JSON and XML are compared with it."
-msgstr "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separados por comas. Por defecto: todos. Deja uno en TTLV: JSON y XML se comparan con él."
+msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
+msgstr "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separados por comas. Por defecto: todos. Uno en TTLV dice más: JSON y XML se comparan con él ([sin él](1))."
 
 #: docs/probe.md
 msgid "`2.0`, `2.1`, `3.0`. Default: all."
@@ -2834,8 +2846,8 @@ msgid "Measures what a KMIP server needs from its clients beyond the standard, a
 msgstr "Mide lo que un servidor KMIP necesita de sus clientes más allá del estándar, y lo escribe como un perfil de servidor de [KMIPKit](1), con un informe de cada petición."
 
 #: crates/kmipkit-probe/README.md
-msgid "KMIP servers differ in the forms of JSON and XML they read and in the attributes they write. A profile holds the settings that make a client work with one product. This program finds them: it tries each setting against the server and compares the answer with the same request in TTLV."
-msgstr "Los servidores KMIP difieren en las formas de JSON y XML que leen y en los atributos que escriben. Un perfil contiene los ajustes que hacen que un cliente funcione con un producto. Este programa los encuentra: prueba cada ajuste contra el servidor y compara la respuesta con la misma petición en TTLV."
+msgid "KMIP servers differ in the forms of JSON and XML they read and in the attributes they write. A profile holds the settings that make a client work with one product. This program finds them: it tries each setting against the server and compares the answer with the same request in TTLV, or, if the server has only JSON or XML, with the same request without what the setting changes."
+msgstr "Los servidores KMIP difieren en las formas de JSON y XML que leen y en los atributos que escriben. Un perfil contiene los ajustes que hacen que un cliente funcione con un producto. Este programa los encuentra: prueba cada ajuste contra el servidor y compara la respuesta con la misma petición en TTLV o, si el servidor solo tiene JSON o XML, con la misma petición sin lo que cambia el ajuste."
 
 #: crates/kmipkit-probe/README.md
 msgid "A server that does not say its name, its version or its vendor is not measured until you give them (`--product`, `--product-version`, `--product-vendor`): a profile is of one product at one version."

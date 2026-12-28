@@ -2574,8 +2574,8 @@ msgid "`host` is required."
 msgstr "`host` es obligatorio."
 
 #: docs/cpp/probe.md
-msgid "Which of `ProbeTransport` to measure. Keep one in TTLV: JSON and XML are compared with it."
-msgstr "Qué transportes de `ProbeTransport` se miden. Deja uno en TTLV: JSON y XML se comparan con él."
+msgid "Which of `ProbeTransport` to measure. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
+msgstr "Qué transportes de `ProbeTransport` se miden. Uno en TTLV dice más: JSON y XML se comparan con él ([sin él](1))."
 
 #: docs/cpp/probe.md
 msgid "What the profile says the product is."

@@ -4470,8 +4470,8 @@ msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `con
 msgstr "`Options` con `host`, los campos de TLS, las esperas (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` y `credentials`, `https_path`, y en `versions` las versiones que se miden. Todo lo demás lo decide la propia sonda: cualquier otro campo que esté puesto se rechaza, por su nombre."
 
 #: docs/python/probe.md
-msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it."
-msgstr "Qué maneras de hablar con el servidor se miden: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. Deja una en TTLV: JSON y XML se comparan con ella."
+msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
+msgstr "Qué maneras de hablar con el servidor se miden: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. Una en TTLV dice más: JSON y XML se comparan con ella ([sin ella](1))."
 
 #: docs/python/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExit.FAILED`."

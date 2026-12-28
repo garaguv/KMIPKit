@@ -5458,8 +5458,8 @@ msgid "4 or less"
 msgstr "4 o menos"
 
 #: docs/evaluating/stack.md
-msgid "With `max_depth` at its most, reading JSON of 128 levels uses 201 KB on Linux and 194 KB on Windows."
-msgstr "Con `max_depth` en su máximo, leer JSON de 128 niveles usa 201 KB en Linux y 194 KB en Windows."
+msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
+msgstr "Con `max_depth` en su máximo, leer JSON de 128 niveles usa 177 KB en Linux y 194 KB en Windows."
 
 #: docs/evaluating/stack.md
 msgid "Writing one (`kmip_item_encode`):"
@@ -5502,8 +5502,8 @@ msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Bef
 msgstr "`crates/kmipkit-ffi/tests/stack.rs` llama a las funciones de la ABI de C. Antes de cada llamada escribe un patrón en 1 MB de la pila que hay debajo; después, el byte más bajo que cambió dice hasta dónde bajó la llamada, se ejecutara lo que se ejecutara: esta biblioteca, OpenSSL o el sistema. Los primeros 4 KB no se miran. El servidor es el de las pruebas, en la interfaz local, con TLS 1.3 y un certificado a cada lado."
 
 #: docs/evaluating/stack.md
-msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-27, when 1.5.0 had another reader of it: it is of the old one on Windows still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
-msgstr "Las tablas son del 2026-12-11, y la lectura de JSON en Linux del 2026-12-27, cuando la 1.5.0 pasó a tener otro lector: en Windows todavía es la del antiguo. En x86-64: Linux con el OpenSSL 3 del sistema, y la máquina `windows-latest` de GitHub con el OpenSSL instalado en ella. Otro OpenSSL, otra versión de Windows o un servicio de nombres que carga sus propios módulos pueden usar más. Una compilación en modo debug usa varias veces más: 430 KB para la respuesta en JSON de 64 niveles, en Windows."
+msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
+msgstr "Las tablas son del 2026-12-11, y la lectura de JSON en Linux del 2026-12-28: la 1.5.0 pasó a tener otro lector, que ocupa menos desde la 1.6.0. En Windows todavía es la del antiguo. En x86-64: Linux con el OpenSSL 3 del sistema, y la máquina `windows-latest` de GitHub con el OpenSSL instalado en ella. Otro OpenSSL, otra versión de Windows o un servicio de nombres que carga sus propios módulos pueden usar más. Una compilación en modo debug usa varias veces más: 430 KB para la respuesta en JSON de 64 niveles, en Windows."
 
 #: docs/evaluating/stack.md
 msgid "CI runs it on Linux, macOS and Windows, in debug and in release, and fails if a call uses more than three quarters of what the library makes ready on Windows: 240 KB of 320 in release."

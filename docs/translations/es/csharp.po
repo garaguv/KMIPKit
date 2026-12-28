@@ -4390,8 +4390,8 @@ msgid "`5696` both"
 msgstr "`5696` los dos"
 
 #: docs/csharp/probe.md
-msgid "Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Keep at least one TTLV transport as the baseline."
-msgstr "Algunos de `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Deja al menos un transporte de TTLV como referencia."
+msgid "Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
+msgstr "Un subconjunto de `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Uno en TTLV dice más: JSON y XML se comparan con él ([sin él](1))."
 
 #: docs/csharp/probe.md
 msgid "All four."

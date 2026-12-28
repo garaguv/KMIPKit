@@ -3322,8 +3322,8 @@ msgid "The ports of KMIP over TLS and over HTTPS"
 msgstr "Los puertos de KMIP sobre TLS y sobre HTTPS"
 
 #: docs/node/probe.md
-msgid "Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`"
-msgstr "Qué maneras se miden: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`"
+msgid "Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
+msgstr "Qué maneras de hablar con el servidor se miden: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Una en TTLV dice más: JSON y XML se comparan con ella ([sin ella](1))."
 
 #: docs/node/probe.md
 msgid "The four"
