@@ -11,8 +11,16 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `find-timeout`, in the configuration of a server: the seconds that a whole search may take, with every page of the
+  list and every object that is read. Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR`, nothing of the list is given, and the
+  log says so ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
+
 ### Changed
 
+- A search has 86,400 seconds, a day, if `find-timeout` does not say. It had no limit, and the largest token that
+  the module holds takes less.
 - Breaking: as a provider of OpenSSL, the module uses only the keys that `keys` names, in the section of `openssl.cnf`
   that names the module: `keys = pkcs11:token=default;object=web;type=private`, with commas between several. Without it no
   key is used. `keys = *` is any ([docs/pkcs11.md](../../docs/pkcs11.md#as-a-provider-of-openssl)).

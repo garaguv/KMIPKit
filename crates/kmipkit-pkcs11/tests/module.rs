@@ -9,6 +9,7 @@ use std::ffi::c_ulong;
 use std::sync::OnceLock;
 use std::sync::atomic::Ordering;
 use std::thread;
+use std::time::{Duration, Instant};
 
 use common::{Kms, certificates, fake, servers as fake_servers};
 use cryptoki::context::{CInitializeArgs, CInitializeFlags, Pkcs11};
@@ -79,9 +80,25 @@ fn world() -> &'static World {
         }
         let pause = std::time::Duration::from_millis(100);
         let slow = fake_servers::serve_trickling(&kms.certificates, pause);
+        let (endless, stuck, paged) = (
+            Kms::new("module-endless"),
+            Kms::new("module-stuck"),
+            Kms::new("module-paged"),
+        );
+        endless.server.state.lock().unwrap().lists_for_ever = Some(|_| Duration::from_millis(100));
+        stuck.server.state.lock().unwrap().lists_for_ever =
+            Some(|page| Duration::from_secs(if page > 3 { 60 } else { 0 }));
+        for key in 0..12 {
+            paged.aes(&format!("paged-{key}"), 256);
+        }
+        let mut state = paged.server.state.lock().unwrap();
+        (state.longest_page, state.says_located_items) = (1, false);
+        state.attributes_take = Duration::from_millis(100);
+        drop(state);
+        let paged_settings = paged.settings(paged.server.port);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  endless:\n{}    find-timeout: 2\n  stuck:\n{}    find-timeout: 2\n  hurried:\n{paged_settings}    find-timeout: 1\n  patient:\n{paged_settings}    find-timeout: 60\n",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -96,6 +113,8 @@ fn world() -> &'static World {
             known.directory.join("phrase").display(),
             known.directory.join("device").display(),
             kms.settings(slow),
+            endless.settings(endless.server.port),
+            stuck.settings(stuck.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -219,12 +238,16 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("default", false),
         ("again", false),
         ("down", false),
+        ("endless", false),
         ("garbled", false),
+        ("hurried", false),
         ("known", false),
         ("links", false),
         ("listed", false),
         ("moody", false),
+        ("patient", false),
         ("slow", false),
+        ("stuck", false),
         ("user", true),
         ("young", false),
     ];
@@ -817,6 +840,42 @@ fn nobody_waits_longer_than_it_is_told() {
     let (least, most) = (times[0].min(times[1]), times[0].max(times[1]));
     assert!((0.9..2.5).contains(&least), "{times:?}");
     assert!((2.5..20.0).contains(&most), "{times:?}");
+}
+
+/// `find-timeout` is of a whole search, however many requests it has and however long
+/// each may take: the first of these servers answers all of them, and never ends its
+/// list; the second takes a minute for one.
+#[test]
+fn a_search_ends_when_its_time_does() {
+    let world = world();
+    for label in ["endless", "stuck"] {
+        let session = world.session(label);
+        let started = Instant::now();
+        // Not the list as far as it had come.
+        assert_eq!(code(session.find_objects(&[])), RvError::DeviceError);
+        let took = started.elapsed().as_secs_f32();
+        assert!((1.9..15.0).contains(&took), "{label}: {took}");
+        // The session is free for another.
+        let session = world.session(label);
+        assert_eq!(code(session.find_objects(&[])), RvError::DeviceError);
+    }
+    let log = std::fs::read_to_string(log_file(&world.kms)).unwrap();
+    for label in ["endless", "stuck"] {
+        let line = format!("{label}: the search took the 2 seconds of its find-timeout");
+        assert_eq!(log.matches(&line).count(), 2, "{log}");
+    }
+}
+
+/// Twelve keys, one in each page, and a tenth of a second to read each.
+#[test]
+fn a_slow_search_ends_well_in_the_time_it_is_given() {
+    let world = world();
+    let started = Instant::now();
+    let session = world.session("hurried");
+    assert_eq!(code(session.find_objects(&[])), RvError::DeviceError);
+    let found = world.session("patient").find_objects(&[]).unwrap();
+    assert_eq!(found.len(), 12);
+    assert!(started.elapsed() > Duration::from_secs(2));
 }
 
 /// The settings of TLS reach the connection, and a new list needs no restart.

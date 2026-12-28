@@ -100,7 +100,10 @@ children, and one of which may be the very OpenSSL it needs itself.
   Cosmian KMS 5.30.0 nor Utimaco ESKM 8.54.9 sends, one *Locate* more says that there
   are no others.
 - PKCS#11 waits for each answer, and so does the program: a server with one thread for
-  many clients, as nginx, stops with the KMS. A short `timeout` is what there is. To
+  many clients, as nginx, stops with the KMS. A short `timeout` is what there is, and from
+  1.6.0 on `find-timeout` for a whole search, whose requests a server may answer in time and
+  never end. Its default is a day, more than the largest token takes to be read: the module cannot tell a
+  slow list from one without an end, and to cut the first would leave a program without its keys. To
   fail at once for a while after a failure would be a state to explain and to tune.
 - SSH, which signs a hash, does not work with a server that hashes it again
   (Utimaco ESKM 8.54.9).

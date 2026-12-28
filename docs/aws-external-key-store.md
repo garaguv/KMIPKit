@@ -105,7 +105,9 @@ servers:
 ```
 
 - **The time limits.** AWS waits 250 ms, and the module 30 seconds if nothing is said. The short ones do not make
-  an answer arrive in time: they free the proxy from a server that does not answer.
+  an answer arrive in time: they free the proxy from a server that does not answer. From 1.6.0 on, `find-timeout: 2`
+  does it for one that goes on answering and never ends its list
+  ([the time of a search](pkcs11.md#how-long-a-search-may-take)).
 - **`pool`** is how many requests the KMIP server gets at once. The proxy works on as many as the machine has
   processors: the variable `TOKIO_WORKER_THREADS` of the proxy changes that. Give both about the same.
 

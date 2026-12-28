@@ -503,7 +503,8 @@ environment: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576),
 ## In the PKCS#11 module
 
 From 1.3.0 on, the [PKCS#11 module](pkcs11.md#configure) reads the configuration
-file of the command line, and two settings of its own in it, `pool` and `pool-wait`. As a
+file of the command line, and three settings of its own in it: `pool`, `pool-wait` and, from 1.6.0 on,
+`find-timeout`, [how long a whole search may take](pkcs11.md#how-long-a-search-may-take): a day if it is not said. As a
 [provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl) it has one more, in the configuration of OpenSSL: `keys`, the
 keys that it may use, from 1.6.0 on. It decides three itself: a request that was lost is sent once more, also to sign, to
 encrypt and to decrypt; an attribute it cannot read is left out; and, in the released

@@ -11,6 +11,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
+  ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

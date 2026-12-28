@@ -79,12 +79,13 @@ Each server of the file is a token, whose label is its name. The one that
 and the others follow by name. If `default:` names none of them, the module does not
 start. Every setting of the command line works here ([the table](cli.md#the-connection), third column):
 `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if
-it is not said, also over HTTPS, which Cosmian KMS has on 9998. Two more settings are only for the module:
+it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:
 
 | | Default | |
 |---|---|---|
 | `pool` | 8 | The most connections to that server at once. Another thread waits for one |
 | `pool-wait` | For as long as it takes | Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR` |
+| `find-timeout` | 86400, a day | Seconds that a whole search may take, from 1.6.0 on ([below](#how-long-a-search-may-take)). Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR` |
 
 A program waits in its call to the module: with the time limits of the library, 30 seconds to
 connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long.
@@ -99,6 +100,29 @@ The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing
 here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what
 `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know
 where the system has its authorities.
+
+### How long a search may take
+
+From 1.6.0 on. A search is many requests: the pages of a list, and up to four for each object that the module had not
+seen. Each has the time limits above, and a KMS that answers each one in time may still never end its list.
+`find-timeout` is for that: it is the time of the whole search, all of it in `C_FindObjectsInit`, and of the search for
+the key when the module is [a provider of OpenSSL](#as-a-provider-of-openssl).
+
+```yaml
+# /etc/kmipkit/config.yaml, in the server
+    find-timeout: 10
+```
+
+- **When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was
+  `find-timeout`. A list that is not whole is never given as if it were. The objects that it had read are remembered, so
+  the next search has fewer to read.
+- **The default is above what a token that works takes.** The most that one can hold, some 850,000 pairs of EC keys, is read
+  with four million requests: 70 minutes if each takes a millisecond, and 23 hours if it takes 20.
+- **A program that looks for a few keys can have much less**, as a TLS server or SSH: with `object=web`, a search is some five
+  requests. One that lists thousands of objects needs what they take.
+- The wait for a connection counts, but what ends it is `pool-wait`. A request that is lost is sent once more, with the time that
+  was left to it, so a search may end somewhat later than this says.
+- A module or a `kmipkit` older than 1.6.0 refuses a file that has `find-timeout`.
 
 ### The PIN
 
@@ -172,7 +196,8 @@ the *Cryptographic Usage Mask* that the public key has then, from 1.6.0 on: one 
 longer verify, does not. It is one request for each verification.
 
 What the KMS lists and what the token remembers has a limit, against a server that never ends: 1,048,576 objects of a class, and
-from 1.6.0 on 64 MiB of identifiers in a search and 512 MiB of objects in a token. More than that is
+from 1.6.0 on 64 MiB of identifiers in a search, 512 MiB of objects in a token, and
+[the time of a search](#how-long-a-search-may-take). More than that is
 `CKR_DEVICE_ERROR`, and the log says which.
 
 ## Programs
@@ -536,7 +561,7 @@ kept until the last one, and comes out then.
 | It says | Look at |
 |---|---|
 | `CKR_GENERAL_ERROR` when it starts | The configuration: `KMIPKIT_LOG=error` says the file and the line |
-| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli.md#kmipkit-config-check) with the same file |
+| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli.md#kmipkit-config-check) with the same file. In a search, also [its time](#how-long-a-search-may-take) and the other limits of [what the KMS lists](#the-keys): the log says which |
 | No objects | `KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given |
 | `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
 | `CKR_KEY_SIZE_RANGE`, `CKR_MECHANISM_PARAM_INVALID` | What OpenSSL [refuses to verify](#functions-and-mechanisms), its FIPS provider above all |
