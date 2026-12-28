@@ -15,8 +15,8 @@ use kmipkit::protocol::operations::{
     ReCertifyRequest,
 };
 use kmipkit::spec::{
-    CertificateRequestType, CertificateType, CryptographicAlgorithm, Enumeration, KeyFormatType,
-    LinkType, ObjectType, State, Tag,
+    CertificateRequestType, CertificateType, CryptographicAlgorithm, Enumeration, LinkType,
+    ObjectType, State, Tag,
 };
 use kmipkit::{Client, Error};
 use openssl::asn1::{Asn1Object, Asn1Time, Asn1TimeRef};
@@ -1112,18 +1112,14 @@ fn is_key_of(x509: &X509, block: &KeyBlock) -> Option<bool> {
     Some(x509.public_key().ok()?.public_eq(&its))
 }
 
-/// The public key `id`, as the server gives it: in X.509 if it can.
+/// The public key `id`, in the format the server has it.
 async fn key_block(client: &mut AnyClient<'_>, id: &Identifier) -> Result<KeyBlock, Failed> {
-    let request = |format: Option<KeyFormatType>| GetRequest {
+    // No Key Format Type: the clients of `Steps` do not know a Get with one.
+    let request = GetRequest {
         unique_identifier: Some(id.clone()),
-        key_format_type: format.map(Into::into),
         ..GetRequest::default()
     };
-    let got = match client.send(&request(Some(KeyFormatType::X509))).await {
-        Err(why) if !why.lost() => client.send(&request(None)).await?,
-        got => got?,
-    };
-    match got.object {
+    match client.send(&request).await?.object {
         ManagedObject::PublicKey(block) => Ok(block),
         other => {
             let kind = other.object_type().name();

@@ -420,6 +420,14 @@ static void options_of_a_server(kmip_agility_central_options options,
     options.clients_file = clients;
     options.state_folder = state;
     options.signed_by = keys;
+    /* An array with no key in it is refused: null asks for no signature. */
+    kmip_agility_error *error = NULL;
+    kmip_agility_central *none = NULL;
+    CHECK(kmip_agility_central_start(&options, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL && strstr(kmip_agility_error_message(error), "trusted keys has none") != NULL);
+    kmip_agility_error_free(error);
+    CHECK(kmip_agility_validate(folder, clients, keys, 0, NULL, &found, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
     options.signed_by_count = 1;
     options.ping_ms = 100;
     options.handshakes = 4;
@@ -447,8 +455,10 @@ static void options_of_a_server(kmip_agility_central_options options,
     for (size_t index = 0; index < 2; index++) {
         kmip_agility_source *source = NULL;
         kmip_agility_store_options how = KMIP_AGILITY_STORE_OPTIONS_INIT;
-        how.signed_by = keys;
-        how.signed_by_count = index;
+        if (index == 1) {
+            how.signed_by = keys;
+            how.signed_by_count = 1;
+        }
         CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_OK);
         CHECK(kmip_agility_store_new(source, &how, &stores[index], NULL) == KMIP_STATUS_OK);
         CHECK(kmip_agility_store_on_change(stores[index], told, &withdrawn[index], NULL)
@@ -585,6 +595,32 @@ static void limits_of_a_server(kmip_agility_central_options options,
         kmip_client_free(client);
         kmip_agility_central_free(central);
     }
+    /* Without one, 2 MiB: a password makes a request as long as it is. */
+    enum { TWO_MIB = 2 * 1024 * 1024 };
+    options.max_message_size = options.max_depth = 0;
+    for (int fits = 0; fits < 2; fits++) {
+        char *password = calloc(TWO_MIB + 1, 1);
+        CHECK(password != NULL);
+        if (password == NULL) {
+            return;
+        }
+        memset(password, 'p', TWO_MIB - (fits ? 4096 : 0));
+        opts.username = "u";
+        opts.password = password;
+        kmip_agility_central *central = NULL;
+        CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+        opts.port = kmip_agility_central_port(central);
+        kmip_client *client = NULL;
+        CHECK(kmip_connect(&opts, &client, NULL) == KMIP_STATUS_OK);
+        kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+        kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+        CHECK((kmip_query(client, &query, &answer, NULL) == KMIP_STATUS_OK) == (fits == 1));
+        kmip_response_free(&answer);
+        kmip_client_free(client);
+        kmip_agility_central_free(central);
+        free(password);
+    }
+    opts.username = opts.password = NULL;
     /* Whoever is silent for longer than timeout_ms is gone; every wait for a
      * connection that ends begins again. */
     options.max_depth = 0;

@@ -10,6 +10,51 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an array of trusted keys that is not null and has no key, in `kmip_agility_store_options`,
+  in `kmip_agility_central_options` or in `kmip_agility_validate`, is
+  `KMIP_STATUS_INVALID_ARGUMENT`. Give null to ask for no signature.
+- Breaking: a central server takes messages of 2 MiB at most with `max_message_size` at 0. Give
+  another size if a client needs it.
+- Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
+  says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
+  refuses it and a migration makes another, since *Re-key* gives the new key what the old one
+  has. A key whose server does not say it is rotated as before.
+- Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
+  for *Random IV* in the parameters.
+- Breaking: a rule on a field of bytes, or on a Big Integer, is applied: its value is compared in
+  hexadecimal, and that of a Big Integer also as a whole number (`deny: 3`, on *Public Exponent*).
+- Breaking: limits on what a program takes from outside. A source of policies gives 1,024 of them
+  at most, of 16 MiB in all, and a server has ten minutes to give them; a policy has at most
+  65,536 recipes times rules, and so do all those in force together; an inventory, or a list of
+  certificates, has 256 MiB of text at most; a certificate with more than 64 names is not
+  renewed.
+- The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
+  a tab or the end of a line, or that begins with a sign in full width.
+
+### Fixed
+
+- The certificate of a renewal for a new public key is compared, by the key inside it, with that
+  public key as the server gives it. If the server does not give the public key, its own
+  *Certificate Link* says which certificate it is.
+- A certificate is not renewed for a key pair whose public or private key is *Compromised* in the
+  server.
+- The messages about a key, a policy or a certificate (errors, problems, findings, the changes of a
+  store and the lines of the log) are one line each, whatever a server, a policy or a request
+  has in them: what would break the line is written as an escape.
+- Of a version that a server pushes under a name it does not give, nothing is kept if it can never
+  be put in force.
+- With `KMIP_AGILITY_UNAVAILABLE_REFUSE`, a version pushed whose serial cannot be written makes the guards refuse, as one
+  that is read does: the policies are unavailable until it can.
+- The processes of one program may keep their serials in the same file: each keeps the
+  higher ones that the others wrote. They take turns with the file `<path>.lock`.
+- A file of a folder of policies that is changed for a pipe while it is read is not waited for.
+- Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
+  what is read: each type of a field is looked for once, and long lists are not compared one by one.
+- The header says that `identity`, `cn` and `why`, in what a central server knows of its clients, are
+  texts of the clients.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

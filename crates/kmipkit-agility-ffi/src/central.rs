@@ -17,7 +17,7 @@ use crate::steps::kmip_bytes;
 use crate::store::optional;
 use crate::{
     Failure, call, guard_value, guard_void, kmip_agility_error, kmip_agility_signing_key,
-    kmip_agility_trusted_key, kmip_status, required, sized, str_at, text, trusted,
+    kmip_agility_trusted_key, kmip_status, required, signers, sized, str_at, text,
 };
 
 /// What `_deprecate`, `_restore` and `_check_with_server` could not do.
@@ -26,6 +26,10 @@ const FAILED: kmip_status = 124;
 /// The core's `KMIP_TLS_1_2` and `KMIP_TLS_1_3` (`kmipkit.h`).
 const TLS_1_2: u32 = 12;
 const TLS_1_3: u32 = 13;
+
+/// The largest message a central server accepts by default, as its program: a
+/// client sends it no policy.
+const MESSAGE: usize = 2 * 1024 * 1024;
 
 /// A list of texts (`kmip_agility_strings`).
 pub struct kmip_agility_strings {
@@ -94,7 +98,7 @@ pub unsafe extern "C" fn kmip_agility_validate(
             (
                 str_at(folder, "folder")?,
                 optional(clients_file, "clients_file")?,
-                trusted(keys, count)?,
+                signers(keys, count)?,
                 optional(state_folder, "state_folder")?,
             )
         };
@@ -299,7 +303,7 @@ pub struct kmip_agility_central_options {
     /// the server waits again; 0: 5 minutes; negative: for as long as it
     /// takes.
     pub accept_timeout_ms: i64,
-    /// The largest message accepted, in bytes; 0: 16 MiB.
+    /// The largest message accepted, in bytes; 0: 2 MiB.
     pub max_message_size: usize,
     /// The deepest nesting accepted; 0: 64 levels; at most 128.
     pub max_depth: usize,
@@ -400,7 +404,7 @@ pub unsafe extern "C" fn kmip_agility_central_start(
                 optional(options.address, "options.address")?,
                 optional(options.clients_file, "options.clients_file")?,
                 optional(options.state_folder, "options.state_folder")?,
-                trusted(options.signed_by, options.signed_by_count)?,
+                signers(options.signed_by, options.signed_by_count)?,
             )
         };
         // SAFETY: the same.
@@ -439,7 +443,11 @@ pub unsafe extern "C" fn kmip_agility_central_start(
         if let Some(accept) = wait(options.accept_timeout_ms) {
             listener = listener.accept_timeout(accept);
         }
-        if let Some(limits) = limits(options.max_message_size, options.max_depth) {
+        let largest = match options.max_message_size {
+            0 => MESSAGE,
+            given => given,
+        };
+        if let Some(limits) = limits(largest, options.max_depth) {
             listener = listener.limits(limits);
         }
         // An option at zero is its default.

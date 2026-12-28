@@ -450,6 +450,45 @@ static void common_agility_cancelled_check_ends_its_request(void)
     kmip_async_reply_fail(kept, "too late");
 }
 
+/* An array of signers with none in it is refused; null asks for no signature. */
+static void common_agility_empty_list_of_signers(void)
+{
+    const kmip_agility_trusted_key *const none[] = {NULL};
+    for (int given = 0; given < 2; given++) {
+        const kmip_agility_trusted_key *const *keys = given ? none : NULL;
+        kmip_status expected = given ? KMIP_STATUS_INVALID_ARGUMENT : KMIP_STATUS_OK;
+        kmip_agility_error *error = NULL;
+
+        kmip_agility_store_options how = KMIP_AGILITY_STORE_OPTIONS_INIT;
+        how.signed_by = keys;
+        kmip_agility_source *source = NULL;
+        kmip_agility_store *store = NULL;
+        CHECK(kmip_agility_source_folder(".", &source, NULL) == KMIP_STATUS_OK);
+        CHECK(kmip_agility_store_new(source, &how, &store, &error) == expected);
+        CHECK((store == NULL) == (given == 1));
+        CHECK(!given || strstr(kmip_agility_error_message(error), "trusted keys has none") != NULL);
+        kmip_agility_error_free(error);
+        kmip_agility_store_free(store);
+
+        kmip_agility_strings *found = NULL;
+        CHECK(kmip_agility_validate(".", NULL, keys, 0, NULL, &found, NULL) == expected);
+        kmip_agility_strings_free(found);
+
+        /* Without a certificate it does not start either: it is the reason that counts. */
+        kmip_agility_central_options options = KMIP_AGILITY_CENTRAL_OPTIONS_INIT;
+        options.folder = ".";
+        options.signed_by = keys;
+        kmip_agility_central *central = NULL;
+        error = NULL;
+        CHECK(kmip_agility_central_start(&options, &central, &error)
+              == KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(central == NULL);
+        const char *why = kmip_agility_error_message(error);
+        CHECK((strstr(why, "trusted keys has none") != NULL) == (given == 1));
+        kmip_agility_error_free(error);
+    }
+}
+
 int main(void)
 {
     struct connected on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
@@ -464,6 +503,7 @@ int main(void)
     common_agility_interval_of_a_recipe();
     common_agility_two_policies_do_not_sign_together();
     common_agility_reference_stays_one();
+    common_agility_empty_list_of_signers();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);
         return 1;

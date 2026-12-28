@@ -491,6 +491,22 @@ unsafe fn trusted(
         .collect()
 }
 
+/// The keys that must have signed a policy, where none means that no signature
+/// is asked for: a null `keys` says so, and an array with nothing in it is a
+/// mistake that would turn the check off.
+unsafe fn signers(
+    keys: *const *const kmip_agility_trusted_key,
+    count: usize,
+) -> Result<Vec<TrustedKey>, Failure> {
+    if count == 0 && !keys.is_null() {
+        return Err(Failure::argument(
+            "the array of trusted keys has none: null is what asks for no signature",
+        ));
+    }
+    // SAFETY: the caller's contract, passed on.
+    unsafe { trusted(keys, count) }
+}
+
 /// Its `name`. Null if `policy` is null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_agility_policy_name(

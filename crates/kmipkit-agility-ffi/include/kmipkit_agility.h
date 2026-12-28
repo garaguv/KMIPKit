@@ -2364,14 +2364,22 @@ typedef struct kmip_agility_store_options {
     uint64_t every_ms;
     /** A local policy every policy of the store is put under; null for none. */
     const kmip_agility_policy *floor;
-    /** Accept only policies signed by one of these keys; none: no signature asked for. */
+    /**
+     * Accept only policies signed by one of these signed_by_count keys. Null:
+     * no signature is asked for. Not null and a count of 0 is
+     * KMIP_STATUS_INVALID_ARGUMENT, from 1.6.0 on.
+     */
     const kmip_agility_trusted_key *const *signed_by;
     size_t signed_by_count;
     /** For a central server: the first wait before connecting again; 0: 1 second. */
     uint64_t reconnect_shortest_ms;
     /** The longest wait; 0: 5 minutes. */
     uint64_t reconnect_longest_ms;
-    /** With signatures: the file that keeps the highest serial taken; null: none. */
+    /**
+     * With signatures: the file that keeps the highest serial taken; null:
+     * none. The processes of one program may give the same one, and take turns
+     * with the file beside it that ends in .lock; two programs, two files.
+     */
     const char *remember_serials;
     /** KMIP_AGILITY_UNAVAILABLE_*. */
     uint32_t when_unavailable;
@@ -2655,8 +2663,9 @@ void kmip_agility_strings_free(kmip_agility_strings *strings);
 /**
  * Checks a folder of policies as a central server would publish it,
  * without starting anything or using the network: each file (its format,
- * its name, its signature if `count` keys are given), that no two say the
- * same name, the assignments (`clients_file`, or `clients.yaml` in the
+ * its name, its signature if `count` keys are given; null and 0 are none, and
+ * from 1.6.0 on `keys` with a count of 0 is KMIP_STATUS_INVALID_ARGUMENT), that
+ * no two say the same name, the assignments (`clients_file`, or `clients.yaml` in the
  * folder if null), and, with the server's `state_folder` (null: none),
  * that no serial goes down. `mistakes` receives one line per mistake, as a
  * compiler writes them; none if the folder can be published.
@@ -2719,7 +2728,11 @@ typedef struct kmip_agility_central_options {
     uint64_t every_ms;
     /** How often it asks each client something; 0: every 10 seconds. */
     uint64_t ping_ms;
-    /** Publish only policies signed by one of these keys; none: no signature asked for. */
+    /**
+     * Publish only policies signed by one of these signed_by_count keys. Null:
+     * no signature is asked for. Not null and a count of 0 is
+     * KMIP_STATUS_INVALID_ARGUMENT, from 1.6.0 on.
+     */
     const kmip_agility_trusted_key *const *signed_by;
     size_t signed_by_count;
     /** The assignments; null: clients.yaml in the folder. */
@@ -2791,7 +2804,7 @@ typedef struct kmip_agility_central_options {
      * negative: for as long as it takes.
      */
     int64_t accept_timeout_ms;
-    /** The largest message accepted, in bytes. 0: 16 MiB. */
+    /** The largest message accepted, in bytes. 0: 2 MiB, from 1.6.0 on. */
     size_t max_message_size;
     /** The deepest nesting accepted. 0: 64 levels. At most 128: more is taken as 128. */
     size_t max_depth;
@@ -2855,7 +2868,9 @@ kmip_status kmip_agility_central_policies(
  * for it (null: none, and it is refused), "connected", "since" and "policies":
  * for each, "policy", "state" ("applied", "deprecated", "refused", "kept" or
  * "pending") and, if "refused" or "kept", "why". Another key, or another
- * state, may be added.
+ * state, may be added. "identity", "cn" and "why" are texts of the clients: do
+ * not trust them, and escape their control characters before a terminal or a
+ * log sees them.
  */
 kmip_status kmip_agility_central_status(
     const kmip_agility_central *central,
@@ -2888,7 +2903,9 @@ kmip_status kmip_agility_status_has_trouble(
  * "answer" ("applied", "refused", "failed": it could not be sent, or the
  * answer read; or "kept": the policy is no longer given, and the program
  * keeps it) and "why", null if "applied". Another key, or another answer, may
- * be added. From 1.3.0 on.
+ * be added. "identity" and "why" are texts of the client: do not trust them, and
+ * escape their control characters before a terminal or a log sees them. From
+ * 1.3.0 on.
  */
 kmip_status kmip_agility_central_clients(
     const kmip_agility_central *central,
