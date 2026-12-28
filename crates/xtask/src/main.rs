@@ -68,6 +68,10 @@
 //! - `server-pages [--check] [--report FILE]...`: the page of each tested
 //!   server in `docs/interop`: the tables and checks of its report, with a
 //!   comment on each row from its analysis (`server_pages.rs`).
+//! - `verification-table [--check | --add DIR [--from TEXT]]`: the page of the
+//!   checks that passed against a real server, in each language, from
+//!   `verifications/results`; `--add` keeps there what the reports of a run say
+//!   (`verification_table.rs`).
 //! - `measured [--check]`: generates the table of the keys each tested
 //!   server makes, for `kmipkit-agility`, from those pages (`measured.rs`).
 //! - `check-comments [--check]`: writes the comment above each check of the
@@ -126,6 +130,7 @@ mod supply_chain;
 mod unsafe_code;
 mod vendor_names;
 mod vendors;
+mod verification_table;
 mod verifications;
 mod verify;
 
@@ -238,6 +243,7 @@ fn main() -> ExitCode {
         Some("site") => report(site::run(&repo_root(), &args[1..])),
         Some("verify") => report(verify::run(&repo_root(), &args[1..])),
         Some("server-pages") => report(server_pages::run(&repo_root(), &args[1..])),
+        Some("verification-table") => report(verification_table::run(&repo_root(), &args[1..])),
         Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
         Some("openssl") => report(supply_chain::openssl(&repo_root())),
@@ -286,6 +292,8 @@ fn print_help() {
          whether a pull request from <head> into <base> is allowed by the branch model\n  \
          branches rules           the branch names a pull request may come from, and where each may go\n  \
          server-pages [--check] [--report FILE]   the page of each tested server: tables, comments from its analysis, checks\n  \
+         verification-table [--check | --add DIR [--from TEXT]]\n                           \
+         the page of the checks that passed against a real server, in each language; --add keeps what the reports of a run say\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
          openssl                  whether the OpenSSL inside the packages has support and is the newest of its line, by OpenSSL's page (reads the network)\n  \
          check-comments [--check] write the comment above each check of the verification programs from verifications/checks.txt (--check: fail if out of date)\n  \

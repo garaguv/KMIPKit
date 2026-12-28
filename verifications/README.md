@@ -44,6 +44,9 @@ libraries, or something one of them cannot do.
 
 ## Running it
 
+What has passed so far, check by check, in which language and against which server, is in
+[one table](../docs/verification-table.md).
+
 One language is enough to know a server. There are two ways, and the report is the same:
 
 | | With | For whom |
@@ -612,6 +615,7 @@ request it `shows`. The rest is written:
 ```bash
 KMIPKIT_RECORD=1 cargo test -p kmipkit-verify recorded  # the message, in checks.txt
 cargo xtask check-comments                              # the comments, in the eight
+cargo xtask verification-table                          # its row, red until a server passes it
 ```
 
 A new row goes in the catalogue of every language: `cargo xtask check`

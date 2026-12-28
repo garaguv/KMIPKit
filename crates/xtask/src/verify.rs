@@ -30,7 +30,7 @@ use std::{env, fs};
 use crate::{published, release};
 
 const USAGE: &str = "\
-usage: cargo xtask verify [--languages LIST] [--build-only] [--output DIR]
+usage: cargo xtask verify [--languages LIST] [--build-only] [--keep] [--output DIR]
                           [--published [VERSION] [--wait MINUTES]] OPTIONS...
 
 Builds the verification programs, runs them one after another against a KMIP
@@ -38,6 +38,9 @@ server, and compares what they say.
 
   --languages LIST  which, separated by commas: rust, c, java, csharp, cpp, python, go, node. Default: all
   --build-only      build them, and run nothing
+  --keep            add what passed to the table of docs/verification-table.md
+                    (verifications/results). Only of a server whose checks are
+                    published, named by --name: cosmian-kms-5.31.0
   --output DIR      where the reports go, each in a directory with the name of its
                     language, next to comparison.md. Default: target/verify
   --published [VERSION]  with the packages of the registries (crates.io, Maven Central,
@@ -120,6 +123,7 @@ pub(crate) struct Library {
 struct Asked {
     languages: Vec<Language>,
     build_only: bool,
+    keep: bool,
     /// With the published packages, and up to which version.
     published: Option<Option<String>>,
     wait: Duration,
@@ -221,6 +225,10 @@ pub fn run(root: &Path, arguments: &[String]) -> Result<(), String> {
         "the reports and this comparison are in {}",
         output.display()
     );
+
+    if asked.keep {
+        crate::verification_table::add_reports(root, &output, "by hand")?;
+    }
 
     if !missing.is_empty() {
         return Err(missing.join("\n"));
@@ -342,6 +350,7 @@ fn asked(arguments: &[String]) -> Result<Asked, String> {
     let mut asked = Asked {
         languages: Language::ALL.to_vec(),
         build_only: false,
+        keep: false,
         published: None,
         wait: Duration::ZERO,
         output: None,
@@ -390,6 +399,7 @@ fn asked(arguments: &[String]) -> Result<Asked, String> {
             }
             "--output" => asked.output = Some(value()?.into()),
             "--build-only" => asked.build_only = true,
+            "--keep" => asked.keep = true,
             "--wait" => {
                 let minutes = value()?;
                 let minutes: u64 = minutes

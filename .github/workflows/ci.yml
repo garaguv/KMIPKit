@@ -92,6 +92,8 @@ jobs:
         run: cargo xtask measured --check
       - name: The comments of the verifications are those of checks.txt
         run: cargo xtask check-comments --check
+      - name: The table of the verifications is that of its results
+        run: cargo xtask verification-table --check
       - name: The examples of the documentation are the ones compiled
         run: cargo xtask doc-examples --check
       - name: Every operation has its page, with its examples, in every language
