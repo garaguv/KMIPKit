@@ -1007,7 +1007,16 @@ internal static unsafe partial class Native
     internal static partial uint kmip_blind_index_new_key(nint envelopePointer, nint client, nint sealedKey, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_new_key_for(nint envelopePointer, nint client, nint context, nuint contextLen, nint sealedKey, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_bind_key(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint boundKey, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_blind_index_open(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint index, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_open_bound(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint index, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_blind_index_fingerprint(nint index, nint value, nuint valueLen, nint fingerprint, nint error);
@@ -1505,7 +1514,10 @@ internal static unsafe partial class Native
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
         "kmip_blind_index_new_key",
+        "kmip_blind_index_new_key_for",
+        "kmip_blind_index_bind_key",
         "kmip_blind_index_open",
+        "kmip_blind_index_open_bound",
         "kmip_blind_index_fingerprint",
         "kmip_blind_index_free",
         "kmip_jws_key_read",

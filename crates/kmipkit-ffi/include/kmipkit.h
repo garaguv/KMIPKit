@@ -6422,11 +6422,11 @@ void kmip_sealed_info_free(kmip_sealed_info *info);
 /* ---- blind_index ---- */
 
 /**
- * A new random key for the fingerprints, sealed by `envelope`, with one
- * *Encrypt* of `client`: `sealed_key` receives it. The program keeps it, and
- * every program that uses the column needs the same: if it is lost, every
- * fingerprint must be computed again. `kmip_envelope_rewrap` moves it to
- * another KMS key, and the fingerprints do not change.
+ * A new random key for the fingerprints that opens for any column, as those
+ * of 1.5, sealed by `envelope`, with one *Encrypt* of `client`: `sealed_key`
+ * receives it. For one that several columns share, or that a program older
+ * than 1.6.0 reads; for any other, `kmip_blind_index_new_key_for`. The program
+ * keeps it: if it is lost, every fingerprint must be computed again.
  */
 kmip_status kmip_blind_index_new_key(
     kmip_envelope *envelope_pointer,
@@ -6435,14 +6435,66 @@ kmip_status kmip_blind_index_new_key(
     kmip_error **error);
 
 /**
- * The index of one column, with the key that `kmip_blind_index_new_key`
- * gave, with one *Decrypt* of `client`. `context` names the column, as
- * `customers.iban`: equal values of columns with different contexts have
- * different fingerprints. `index` receives it. The envelope and the client
- * are not needed after this. What is not such a key fails with
- * `KMIP_STATUS_INTEGRITY`.
+ * A new random key for the fingerprints of the column that `context` names,
+ * as `kmip_blind_index_open` is given it, sealed by `envelope`, with one
+ * *Encrypt* of `client`: `sealed_key` receives it. It opens for that column
+ * alone. The program keeps it, and every program that uses the column needs
+ * the same: if it is lost, every fingerprint must be computed again.
+ * `kmip_envelope_rewrap` moves it to another KMS key, and the fingerprints do
+ * not change. From 1.6.0 on.
+ */
+kmip_status kmip_blind_index_new_key_for(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_buffer *sealed_key,
+    kmip_error **error);
+
+/**
+ * The key `sealed_key`, of no column (`kmip_blind_index_new_key`, and every
+ * one before 1.6.0) or already of the column that `context` names, sealed
+ * again for that column alone, with one *Decrypt* and one *Encrypt* of
+ * `client`: `bound_key` receives it. The fingerprints do not change. One key
+ * that several columns share gives one for each. From 1.6.0 on.
+ */
+kmip_status kmip_blind_index_bind_key(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *sealed_key,
+    size_t sealed_key_len,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_buffer *bound_key,
+    kmip_error **error);
+
+/**
+ * The index of one column, with the key that `kmip_blind_index_new_key_for`
+ * or `kmip_blind_index_new_key` gave, with one *Decrypt* of `client`. `context`
+ * names the column, as `customers.iban`: equal values of columns with different
+ * contexts have different fingerprints, and the key of another column does not
+ * open. `index` receives it. The envelope and the client are not needed after
+ * this. What is not such a key fails with `KMIP_STATUS_INTEGRITY`. A key of no
+ * column opens for any, and a line of the logs says so
+ * (`kmip_blind_index_open_bound` takes none).
  */
 kmip_status kmip_blind_index_open(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *sealed_key,
+    size_t sealed_key_len,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_blind_index **index,
+    kmip_error **error);
+
+/**
+ * `kmip_blind_index_open` of a key that is of the column `context` names, and
+ * no other: one of no column, as every one before 1.6.0, fails with
+ * `KMIP_STATUS_INTEGRITY` until `kmip_blind_index_bind_key` binds it. From
+ * 1.6.0 on.
+ */
+kmip_status kmip_blind_index_open_bound(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     const uint8_t *sealed_key,

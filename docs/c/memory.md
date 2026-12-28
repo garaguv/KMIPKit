@@ -250,7 +250,7 @@ one:
 - `kmip_respond`, `kmip_respond_with`, `kmip_connection_receive`,
   `kmip_connection_peer_certificate`
 - `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`,
-  `kmip_blind_index_new_key`
+  `kmip_blind_index_new_key`, `kmip_blind_index_new_key_for`, `kmip_blind_index_bind_key`
 - `kmip_jws_key_sign`, `kmip_signing_key_sign`,
   `kmip_signing_key_decrypt`, `kmip_byok_wrap`
 

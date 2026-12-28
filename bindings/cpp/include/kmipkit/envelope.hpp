@@ -196,8 +196,10 @@ class BlindIndex {
 public:
     /// The index of one column, with one *Decrypt* of `client`: `sealed_key` is what `new_key`
     /// gave, and `context` names the column, as `customers.iban`: equal values of columns with
-    /// different contexts have different fingerprints. The envelope and the client are not needed
-    /// after this. What is not such a key throws `IntegrityError`.
+    /// different contexts have different fingerprints, and the key of another column does not
+    /// open. The envelope and the client are not needed after this. What is not such a key throws
+    /// `IntegrityError`. A key of no column opens for any, and a line of the logs says so:
+    /// `open_bound` takes none.
     BlindIndex(const Envelope& envelope, Client& client, std::span<const std::uint8_t> sealed_key,
         std::string_view context);
     BlindIndex(const BlindIndex&) = delete;
@@ -207,11 +209,28 @@ public:
     /// Frees the index, erasing its key.
     ~BlindIndex() noexcept;
 
-    /// A new random key for the fingerprints, sealed by `envelope` with one *Encrypt* of `client`.
-    /// The program keeps it, and every program that uses the column needs the same: if it is
-    /// lost, every fingerprint must be computed again. `Envelope::rewrap` moves it to another KMS
-    /// key, and the fingerprints do not change.
+    /// The index with a key that is of the column `context` names, and no other: one of no column,
+    /// as every key before 1.6.0, throws `IntegrityError` until `bind_key` binds it. From 1.6.0 on.
+    [[nodiscard]] static BlindIndex open_bound(const Envelope& envelope, Client& client,
+        std::span<const std::uint8_t> sealed_key, std::string_view context);
+
+    /// A new random key for the fingerprints of the column that `context` names, sealed by
+    /// `envelope` with one *Encrypt* of `client`: it opens for that column alone. The program keeps
+    /// it, and every program that uses the column needs the same: if it is lost, every fingerprint
+    /// must be computed again. `Envelope::rewrap` moves it to another KMS key, and the fingerprints
+    /// do not change. From 1.6.0 on.
+    [[nodiscard]] static std::vector<std::uint8_t> new_key(
+        const Envelope& envelope, Client& client, std::string_view context);
+
+    /// A new random key that opens for any column, as those of 1.5: for one that several columns
+    /// share, or that a program older than 1.6.0 reads.
     [[nodiscard]] static std::vector<std::uint8_t> new_key(const Envelope& envelope, Client& client);
+
+    /// The key `sealed_key`, of no column or already of the one `context` names, sealed again for
+    /// that column alone, with one *Decrypt* and one *Encrypt* of `client`. The fingerprints do not
+    /// change. One key that several columns share gives one for each. From 1.6.0 on.
+    [[nodiscard]] static std::vector<std::uint8_t> bind_key(const Envelope& envelope, Client& client,
+        std::span<const std::uint8_t> sealed_key, std::string_view context);
 
     /// The fingerprint of `value` (any bytes; a text in UTF-8): 64 hexadecimal digits in lower
     /// case. Upper case, accents and spaces count: write a value in one way before this, when it
@@ -221,6 +240,7 @@ public:
     [[nodiscard]] std::string fingerprint(std::span<const std::uint8_t> value) const;
 
 private:
+    explicit BlindIndex(std::unique_ptr<detail::BlindIndexState> state) noexcept;
     std::unique_ptr<detail::BlindIndexState> state_;
 };
 

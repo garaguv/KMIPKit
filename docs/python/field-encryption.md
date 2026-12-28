@@ -55,9 +55,9 @@ def normalised(iban: str) -> str:
 def example(envelope: Envelope, pool: Pool) -> None:
     with pool.get() as client:
         # Once: a real program keeps it, sealed as it is, with its settings.
-        sealed_key = BlindIndex.new_key(envelope, client)
+        sealed_key = BlindIndex.new_key(envelope, client, b"customers.iban")
         # When the program starts, for each column.
-        ibans = BlindIndex(envelope, client, sealed_key, b"customers.iban")
+        ibans = BlindIndex.open_bound(envelope, client, sealed_key, b"customers.iban")
 
     class Base(DeclarativeBase):
         pass
@@ -127,10 +127,12 @@ an object is set, the fingerprint is set too, `None` for `None`. A query compare
 the column with `index.fingerprint(value)`.
 
 - The key of the fingerprints is made once, with `BlindIndex.new_key(envelope,
-  client)` or [the command line](../blind-index.md#the-key), and kept with the
+  client, context)` or [the command line](../blind-index.md#the-key), and kept with the
   settings of the program.
-- `BlindIndex(envelope, client, sealed_key, context)` asks the KMS, once. Make it
-  when the program starts, not where the tables are declared.
+- `BlindIndex.open_bound(envelope, client, sealed_key, context)` asks the KMS, once.
+  Make it when the program starts, not where the tables are declared. It takes only a
+  key of that column; `BlindIndex(...)` takes one of any column too, as those of 1.5
+  ([of one column, or of any](../blind-index.md#of-one-column-or-of-any)).
 - Write the value in one way before it is set and before it is looked for, as
   `normalised` does.
 - **A `Table` of SQLAlchemy Core, and an `insert()` or `update()` of many rows, do

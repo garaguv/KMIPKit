@@ -3188,7 +3188,19 @@ static void call_kmip_blind_index_new_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
+static void call_kmip_blind_index_new_key_for(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, a[5].p);
+}
+static void call_kmip_blind_index_bind_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, (size_t)a[5].u, a[6].p, a[7].p);
+}
 static void call_kmip_blind_index_open(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_blind_index **, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, (size_t)a[5].u, a[6].p, a[7].p);
+}
+static void call_kmip_blind_index_open_bound(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_blind_index **, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, (size_t)a[5].u, a[6].p, a[7].p);
 }
@@ -4359,7 +4371,10 @@ static const struct function FUNCTIONS[] = {
     {"kmip_envelope_info_file", call_kmip_envelope_info_file, "ppp", 'u'},
     {"kmip_sealed_info_free", call_kmip_sealed_info_free, "p", 'v'},
     {"kmip_blind_index_new_key", call_kmip_blind_index_new_key, "pppp", 'u'},
+    {"kmip_blind_index_new_key_for", call_kmip_blind_index_new_key_for, "pppzpp", 'u'},
+    {"kmip_blind_index_bind_key", call_kmip_blind_index_bind_key, "pppzpzpp", 'u'},
     {"kmip_blind_index_open", call_kmip_blind_index_open, "pppzpzpp", 'u'},
+    {"kmip_blind_index_open_bound", call_kmip_blind_index_open_bound, "pppzpzpp", 'u'},
     {"kmip_blind_index_fingerprint", call_kmip_blind_index_fingerprint, "ppzpp", 'u'},
     {"kmip_blind_index_free", call_kmip_blind_index_free, "p", 'v'},
     {"kmip_jws_key_read", call_kmip_jws_key_read, "ppppp", 'u'},

@@ -1370,7 +1370,6 @@ mod docs_rust_envelope_4 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        let new_key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::blind_index::BlindIndex;
         use kmipkit::envelope::Envelope;
 
@@ -1381,7 +1380,7 @@ mod docs_rust_envelope_4 {
 
         let envelope = Envelope::new(key.to_string());
         // Once, and kept with the settings of every program that uses the column.
-        let sealed_key: Vec<u8> = BlindIndex::new_key(&envelope, &mut client)?;
+        let sealed_key: Vec<u8> = BlindIndex::new_key_for(&envelope, &mut client, b"customers.iban")?;
         // When the program starts, for each column: one Decrypt.
         let ibans = BlindIndex::open(&envelope, &mut client, &sealed_key, b"customers.iban")?;
 

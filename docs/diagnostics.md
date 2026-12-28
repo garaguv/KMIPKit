@@ -320,7 +320,7 @@ formatted.
 |---|---|
 | `error` | Each call that failed: where it comes from, its kind, its message and its hint. |
 | `warn` | What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past what KMIP defines (`UnreadableAttributes::Keep`, an unreadable answer to *Discover Versions* taken as a refusal), an answer in another KMIP version. |
-| `info` | Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped. |
+| `info` | Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped, and the key of a [blind index](blind-index.md#of-one-column-or-of-any) that is of no column. |
 | `debug` | Each request and response in short (the operations, the size, how long the server took), the settings in force, the technical detail of each failure, a connection lent by a pool. |
 | `trace` | Each message as text, as a trace shows it, without its secrets; the steps of TLS (the handshake, its version and cipher), of HTTPS and of the encodings. |
 

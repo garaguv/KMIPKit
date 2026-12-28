@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-from kmipkit import BlindIndex, Client, Envelope, Integrity
+from kmipkit import BlindIndex, Client, ConfigurationError, Envelope, Integrity
 
+from .cases import rows
 from .conftest import Servers
 from .test_envelope import REPOSITORY, kms_key, options
 
@@ -31,6 +32,49 @@ def test_common_blind_index_vectors(servers: Servers) -> None:
                         assert index.fingerprint(value.decode()) == words[2], line
                 checked += 1
         assert checked == 15
+
+
+def test_common_blind_index_key_of_a_column(servers: Servers) -> None:
+    iban, email = b"customers.iban", b"customers.email"
+    with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
+
+        def made(key: bytes, column: bytes) -> tuple[str | None, str | None]:
+            """The fingerprint of `a`, taking any key and only one of the column;
+            None if the key is not of it."""
+            found: list[str | None] = []
+            for opening in (BlindIndex, BlindIndex.open_bound):
+                try:
+                    with opening(envelope, client, key, column) as index:
+                        found.append(index.fingerprint("a"))
+                except Integrity:
+                    found.append(None)
+            return found[0], found[1]
+
+        of_iban = BlindIndex.new_key(envelope, client, iban)
+        any_key, bound = made(of_iban, iban)
+        assert any_key is not None and any_key == bound
+        assert made(of_iban, email) == (None, None)
+        of_any = BlindIndex.new_key(envelope, client)
+        any_key, bound = made(of_any, iban)
+        assert any_key is not None and bound is None
+        before, bound = made(of_any, email)
+        assert before is not None and bound is None
+        of_email = BlindIndex.bind_key(envelope, client, of_any, email)
+        assert made(of_email, email) == (before, before)
+        assert made(of_email, iban) == (None, None)
+        for unnamed in (
+            lambda: BlindIndex.new_key(envelope, client, b""),
+            lambda: BlindIndex.bind_key(envelope, client, of_any, b""),
+            lambda: BlindIndex.open_bound(envelope, client, of_iban, b""),
+        ):
+            with pytest.raises(ConfigurationError):
+                unnamed()
+        for context, opens, fingerprint in rows("blind_index_key_of_a_column"):
+            sealed = envelope.seal(client, bytes([7]) * 32, unhex(context))
+            assert made(sealed, iban) == (
+                None if opens == "-" else fingerprint,
+                fingerprint if opens == "bound" else None,
+            )
 
 
 def test_a_new_key_outlives_its_kms_key_and_what_is_no_key_does_not_open(

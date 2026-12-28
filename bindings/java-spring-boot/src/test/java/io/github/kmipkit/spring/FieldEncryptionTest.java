@@ -540,6 +540,49 @@ class FieldEncryptionTest {
         }
     }
 
+    /** Each column has its key, which opens for no other; a column without one has those of all. */
+    @Test
+    void aColumnHasTheKeyOfItsFingerprints() {
+        byte[] iban = "customers.iban".getBytes(StandardCharsets.UTF_8);
+        String[] settings = new String[5];
+        runner().run(context -> {
+            Pool pool = context.getBean(Pool.class);
+            settings[0] = KmipKitAutoConfigurationTest.aesKey(pool);
+            try (Client client = pool.get(); Envelope envelope = new Envelope(settings[0])) {
+                Base64.Encoder base64 = Base64.getEncoder();
+                byte[] ofAny = BlindIndex.newKey(envelope, client);
+                byte[] next = BlindIndex.newKey(envelope, client, iban);
+                settings[1] = base64.encodeToString(ofAny);
+                settings[2] = base64.encodeToString(BlindIndex.bindKey(envelope, client, ofAny, iban));
+                settings[3] = base64.encodeToString(next);
+                try (BlindIndex index = new BlindIndex(envelope, client, ofAny, iban)) {
+                    settings[4] = index.fingerprint("x");
+                }
+            }
+        });
+        String of = "kmipkit.envelope.column-index-keys";
+        runner().withPropertyValues("kmipkit.envelope.key=" + settings[0], "kmipkit.envelope.index-keys=" + settings[1],
+            of + "[customers.iban][0]=" + settings[2], of + "[customers.iban][1]=" + settings[3],
+            of + "[customers.note]=" + settings[2], of + "[customers.photo]=" + settings[1]).run(spring -> {
+                // The key that was bound gives the fingerprints it gave.
+                assertThat(KmipFieldEncryption.index("customers.iban").fingerprint("x")).isEqualTo(settings[4]);
+                assertThat(KmipFieldEncryption.index("customers.iban", 1).fingerprint("x")).hasSize(64)
+                    .isNotEqualTo(settings[4]);
+                assertThat(KmipFieldEncryption.index("customers.other").fingerprint("x")).hasSize(64);
+                // That of another column, and one of no column.
+                for (String column : List.of("customers.note", "customers.photo")) {
+                    assertThatThrownBy(() -> KmipFieldEncryption.index(column))
+                        .isInstanceOfSatisfying(KmipException.class,
+                            refused -> assertThat(refused.kind()).isEqualTo(ErrorKind.INTEGRITY));
+                }
+                assertThatThrownBy(() -> KmipFieldEncryption.index("customers.iban", 2))
+                    .hasMessageContaining("kmipkit.envelope.column-index-keys[customers.iban]");
+            });
+        runner().withPropertyValues("kmipkit.envelope.key=" + settings[0], of + "[customers.iban]=a_b-")
+            .run(spring -> assertThat(spring).getFailure().rootCause()
+                .hasMessageStartingWith("kmipkit.envelope.column-index-keys[customers.iban]: not in base64: "));
+    }
+
     @Test
     void theKeysOfTheFingerprintsAreCopied() {
         runner().run(context -> {

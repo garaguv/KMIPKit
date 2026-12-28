@@ -2,14 +2,20 @@ package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 /** The blind index (docs/blind-index.md), with the vectors every language checks. */
 class BlindIndexTest {
@@ -46,6 +52,60 @@ class BlindIndexTest {
                 checked++;
             }
             assertEquals(15, checked);
+        }
+    }
+
+    /** The fingerprint of {@code a}, or null if the key is not of the column. */
+    private static String made(Supplier<BlindIndex> opening) {
+        try (BlindIndex index = opening.get()) {
+            return index.fingerprint("a");
+        } catch (KmipException refused) {
+            assertEquals(ErrorKind.INTEGRITY, refused.kind());
+            return null;
+        }
+    }
+
+    @Test
+    void commonBlindIndexKeyOfAColumn() throws IOException {
+        byte[] iban = utf8("customers.iban");
+        byte[] email = utf8("customers.email");
+        try (Client client = Client.connect(EnvelopeTest.options());
+             Envelope envelope = new Envelope(EnvelopeTest.kmsKey(client))) {
+            BiFunction<byte[], byte[], String> any = (key, column) -> made(() -> new BlindIndex(envelope, client, key, column));
+            BiFunction<byte[], byte[], String> bound = (key, column) -> made(() -> BlindIndex.openBound(envelope, client, key, column));
+
+            byte[] ofIban = BlindIndex.newKey(envelope, client, iban);
+            assertNotNull(any.apply(ofIban, iban));
+            assertEquals(any.apply(ofIban, iban), bound.apply(ofIban, iban));
+            assertNull(any.apply(ofIban, email));
+            assertNull(bound.apply(ofIban, email));
+
+            byte[] ofAny = BlindIndex.newKey(envelope, client);
+            assertNotNull(any.apply(ofAny, iban));
+            assertNull(bound.apply(ofAny, iban));
+            String before = any.apply(ofAny, email);
+            assertNotNull(before);
+
+            byte[] ofEmail = BlindIndex.bindKey(envelope, client, ofAny, email);
+            assertEquals(before, any.apply(ofEmail, email));
+            assertEquals(before, bound.apply(ofEmail, email));
+            assertNull(any.apply(ofEmail, iban));
+            assertNull(bound.apply(ofEmail, iban));
+
+            byte[] none = new byte[0];
+            for (Executable unnamed : List.<Executable>of(() -> BlindIndex.newKey(envelope, client, none),
+                () -> BlindIndex.bindKey(envelope, client, ofAny, none),
+                () -> BlindIndex.openBound(envelope, client, ofIban, none))) {
+                assertEquals(ErrorKind.CONFIGURATION, assertThrows(KmipException.class, unnamed).kind());
+            }
+
+            byte[] key = new byte[32];
+            Arrays.fill(key, (byte) 7);
+            for (String[] row : Cases.rows("blind_index_key_of_a_column")) {
+                byte[] sealed = envelope.seal(client, key, hex(row[0]));
+                assertEquals(row[1].equals("-") ? null : row[2], any.apply(sealed, iban));
+                assertEquals(row[1].equals("bound") ? row[2] : null, bound.apply(sealed, iban));
+            }
         }
     }
 
