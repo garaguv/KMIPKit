@@ -340,7 +340,7 @@ runs the program sets them, in its environment; nothing in a namespace changes t
 | Variable | Default | |
 |---|---|---|
 | `KMIPKIT_LOOK_SECONDS` | 120 | The longest a look at a KMS may take: all the requests for one resource, or for one volume. After it nothing more is asked, and the reason is `KmipTimeout`. The request that is under way ends by the limits of [its connection](#connect), none of which is longer than this |
-| `KMIPKIT_LOOK_BYTES` | 1048576 | The most bytes that the objects of one Secret or of one volume may have, all together: `TooLarge`. The default is what a Secret of Kubernetes holds. An answer of the KMS may have twice as many and 64 KiB more: a longer one is not read, and the reason is `KmipInvalidResponse` |
+| `KMIPKIT_LOOK_BYTES` | 1048576 | The most bytes that the objects of one Secret or of one volume may have, all together: `TooLarge`. The default is what a Secret of Kubernetes holds. An answer of the KMS may have twice as many and 64 KiB more, and 32,768 items, counting each structure and each field: one with more is not read, and the reason is `KmipInvalidResponse` |
 | `KMIPKIT_LOOKS` | 8 | How many looks there may be at once: in the operator, of each of the three kinds of resource; in the provider, of volumes |
 | `KMIPKIT_LOOKS_PER_NAMESPACE` | 2 | How many of those may be of one namespace. The rest of its resources wait, and those of another namespace do not wait for them |
 

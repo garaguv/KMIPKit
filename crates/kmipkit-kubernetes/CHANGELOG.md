@@ -42,6 +42,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   KMS are told `Busy`: the kubelet asks again.
 - `parameters.objects` of a `SecretProviderClass` has 256 KiB at most, also once its aliases are put in their
   place, and a path has no control characters.
+- An answer of a KMS has 32,768 items at most, counting each structure and each field. One with more is not read, and the
+  reason is `KmipInvalidResponse`.
 - A message of a status, of an event or of the log has at most 1024 characters of what a KMS says, and is one line
   of the log. An identifier that a KMS gives has 1024 characters at most: a longer one is refused.
 

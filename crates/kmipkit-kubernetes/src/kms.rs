@@ -310,13 +310,10 @@ fn connect(
     }
     let time = bounds.time;
     let end = Instant::now() + time;
-    let mut limits = Limits::default();
-    // JSON and XML write each byte with two digits.
-    limits.max_message_size = 2 * bounds.bytes + 64 * 1024;
     // The hook sees every request, those of a call that makes several too.
     let mut builder = Client::builder(&spec.host)
         .tls(tls)
-        .limits(limits)
+        .limits(limits(bounds.bytes))
         .request_hook(move |_| {
             if waits.strong_count() == 0 {
                 Verdict::Refuse("nobody waits for the answer any more".into())
@@ -508,6 +505,16 @@ fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> 
         .state
         .is_some_and(|state| destroyed.iter().any(|of| state == *of));
     Ok((!gone).then_some(found))
+}
+
+/// What one answer may have, in a look whose objects may have so many `bytes`.
+fn limits(bytes: usize) -> Limits {
+    let mut limits = Limits::default();
+    // JSON and XML write each byte with two digits.
+    limits.max_message_size = 2 * bytes + 64 * 1024;
+    // An item of 8 bytes takes some 180 of memory once it is read.
+    limits.max_message_items = 32_768;
+    limits
 }
 
 /// The most identifiers a *Locate* of a name may bring, page after page: a
@@ -1154,6 +1161,7 @@ pub fn fetch(
 #[cfg(test)]
 mod tests {
     use kmipkit::spec::ResultStatus;
+    use kmipkit::ttlv::{self, Ttlv};
 
     use super::*;
 
@@ -1236,6 +1244,19 @@ mod tests {
         });
         assert_eq!(failed.unwrap_err().reason, "TooMany");
         assert_eq!(pages, MOST_BYTES / 1_000_000 + 1);
+    }
+
+    /// They are few bytes, and much memory once they are read.
+    #[test]
+    fn an_answer_has_so_many_items_and_no_more() {
+        let read = |fields: usize| {
+            let fields = vec![Ttlv::structure(Tag::Attributes, Vec::new()); fields];
+            let answer = Ttlv::structure(Tag::ResponseMessage, fields);
+            ttlv::decode_with(&ttlv::encode(&answer).unwrap(), &limits(1024 * 1024))
+        };
+        assert!(read(32_767).is_ok());
+        let refused = read(32_768).unwrap_err();
+        assert_eq!(refused.kind, ttlv::DecodeErrorKind::TooManyItems);
     }
 
     #[test]
