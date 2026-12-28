@@ -19,7 +19,7 @@
 //! (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them.
 //!
 //! Decoding a document and decoding the TTLV bytes of the same message give
-//! equal [`Ttlv`](crate::ttlv::Ttlv) trees.
+//! equal [`Ttlv`] trees.
 //!
 //! ```
 //! use kmipkit::codec::{json, xml};
@@ -47,7 +47,7 @@ pub use describe::{describe, describe_naming};
 use std::fmt;
 
 use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, pkcs11_names, tag_values};
-use crate::ttlv::{TagId, Value};
+use crate::ttlv::{EncodeError, TagId, Ttlv, Value};
 use crate::vendors::Vendor;
 
 /// How a message is written in XML and JSON, and how strictly it is read:
@@ -383,6 +383,15 @@ fn tag_name(tag: TagId, names: &Naming) -> Option<&'static str> {
     match tag.known() {
         Some(known) => (!names.hexadecimal_tags).then(|| known.wire_name()),
         None => names.tag_name(tag),
+    }
+}
+
+/// Fails if an item has [`TagId::REFUSED`], the only one that is no tag. Apart from
+/// the writers, which call themselves: in them it would take stack in each level.
+fn tags_of_kmip(item: &Ttlv) -> Result<(), Error> {
+    match item.find(TagId::REFUSED) {
+        Some(_) => Err(Error::new("", EncodeError::InvalidTag.to_string())),
+        None => Ok(()),
     }
 }
 

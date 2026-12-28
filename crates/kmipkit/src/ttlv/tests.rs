@@ -441,17 +441,13 @@ fn the_tag_of_no_message_is_never_written() {
         Tag::Attributes,
         vec![Ttlv::new(TagId::REFUSED, Value::Integer(1))],
     );
-    assert_eq!(
-        encode(&marked),
-        Err(EncodeError::InvalidTag(InvalidTag(TagId::REFUSED.raw())))
-    );
+    assert_eq!(encode(&marked), Err(EncodeError::InvalidTag));
     for text in [
         crate::codec::json::encode(&marked),
         crate::codec::xml::encode(&marked),
     ] {
         let error = text.unwrap_err();
-        assert_eq!(error.message, "0x0 is not a valid KMIP tag");
-        assert_eq!(error.path, "Attributes/0x000000");
+        assert_eq!(error.message, "an item has no tag that KMIP allows");
     }
 }
 
