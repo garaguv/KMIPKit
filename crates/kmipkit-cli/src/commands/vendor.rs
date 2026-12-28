@@ -4,9 +4,20 @@
 
 use serde_json::{Value, json};
 
-use crate::{Args, Done, FINDINGS, Failure, OK};
+use crate::args::{Args, Command, Run, command};
+use crate::{Done, FINDINGS, Failure, OK};
 
-pub fn check(args: &Args) -> Result<Done, Failure> {
+/// Its commands.
+pub const COMMANDS: &[Command] = &[command(
+    "vendor check",
+    "FILE",
+    &[],
+    "Checks the file with what a vendor's product adds to KMIP (vendor.yaml), without the server: all that is wrong, each with its line and an example of the right thing.",
+    "kmipkit vendor check vendor.yaml",
+    Run::Offline(check),
+)];
+
+fn check(args: &Args) -> Result<Done, Failure> {
     let path = args.operand()?;
     let text = std::fs::read_to_string(path)
         .map_err(|error| Failure::Other(format!("{path}: {error}"), None))?;
