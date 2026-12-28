@@ -451,3 +451,5 @@ any language. Four suites are only in the program of Rust: `oasis`, `security`,
 `load` and `tools`. They measure the server, or a program that is made in Rust,
 and the language that asks changes nothing in the answer: seven more copies would
 say the same ([decision 0082](decisions/0082-the-verification-in-suites.md)).
+Above each check, in the eight, a comment says what it tries and the message it sends
+([how to read it](../verifications/README.md#the-comment-above-each-check)).

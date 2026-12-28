@@ -68,8 +68,16 @@ static bool ipv6(session *s, const void *argument)
 
 void checks_connection(session *s)
 {
+    /* [connection/tls-1-2]
+     * The server answers a Query to a client that offers TLS 1.2 and nothing newer.
+     * No message here: what is tried is the handshake; the request is a Query of the Server
+     * Information. */
     check(s, AREA, "TLS 1.2", "nothing newer offered",
           "Query (Server Information), offering TLS 1.2 at most", tls_1_2, NULL);
+    /* [connection/tls-1-3]
+     * The server answers a Query to a client that accepts TLS 1.3 and nothing older.
+     * No message here: what is tried is the handshake; the request is a Query of the Server
+     * Information. */
     check(s, AREA, "TLS 1.3", "nothing older accepted",
           "Query (Server Information), accepting TLS 1.3 only", tls_1_3, NULL);
     const char *row = "TLS 1.3 with X25519MLKEM768";
@@ -77,6 +85,11 @@ void checks_connection(session *s)
     const char *sent = "Query (Server Information), offering TLS 1.3 and the key exchange group "
                        "X25519MLKEM768 only";
     if (hybrid_group_available()) {
+        /* [connection/tls-1-3-with-x25519mlkem768]
+         * The server agrees on X25519MLKEM768, a key exchange with a post-quantum part, when the
+         * client offers TLS 1.3 and no other group.
+         * No message here: what is tried is the handshake; the request is a Query of the Server
+         * Information. */
         check(s, AREA, row, variant, sent, tls_1_3_x25519mlkem768, NULL);
     } else {
         not_run(s, AREA, row, variant, sent, "the OpenSSL of this program is older than 3.5");
@@ -90,5 +103,10 @@ void checks_connection(session *s)
         not_run(s, AREA, row, variant, sent, "needs --ipv6-host");
         return;
     }
+    /* [connection/ipv6]
+     * The server answers at the IPv6 address of --ipv6-host. Without that option the check is not
+     * run.
+     * No message here: what is tried is the network; the request is a Query of the Server
+     * Information. */
     check(s, AREA, row, variant, sent, ipv6, address);
 }

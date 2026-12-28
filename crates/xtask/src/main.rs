@@ -70,6 +70,9 @@
 //!   comment on each row from its analysis (`server_pages.rs`).
 //! - `measured [--check]`: generates the table of the keys each tested
 //!   server makes, for `kmipkit-agility`, from those pages (`measured.rs`).
+//! - `check-comments [--check]`: writes the comment above each check of the
+//!   verification programs from `verifications/checks.txt`
+//!   (`check_comments.rs`).
 //! - `client-profiles [--check]`: writes the table of the client profiles of the
 //!   README from `docs/client-profiles.md` (`client_profiles.rs`).
 //! - `changelog --since <rev>`: every package whose shipped code changed
@@ -89,6 +92,7 @@ mod ascii;
 mod attributes;
 mod branches;
 mod changelog;
+mod check_comments;
 mod client_profiles;
 mod codegen;
 mod common_tests;
@@ -130,7 +134,7 @@ mod verify;
 pub(crate) const VERSIONS: [&str; 3] = ["2.0", "2.1", "3.0"];
 
 /// The commands that write files and take only `--check`.
-const WRITERS: [&str; 12] = [
+const WRITERS: [&str; 13] = [
     "generate",
     "codegen",
     "go",
@@ -143,6 +147,7 @@ const WRITERS: [&str; 12] = [
     "operation-pages",
     "measured",
     "client-profiles",
+    "check-comments",
 ];
 
 type Generator = fn(&Path, bool) -> Result<(), String>;
@@ -236,6 +241,7 @@ fn main() -> ExitCode {
         Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
         Some("openssl") => report(supply_chain::openssl(&repo_root())),
+        Some("check-comments") => report(check_comments::run(&repo_root(), checking)),
         Some("client-profiles") => report(client_profiles::run(&repo_root(), checking)),
         Some("changelog") => report(changelog::run(&repo_root(), &args[1..])),
         Some("help" | "--help" | "-h") | None => {
@@ -282,6 +288,7 @@ fn print_help() {
          server-pages [--check] [--report FILE]   the page of each tested server: tables, comments from its analysis, checks\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
          openssl                  whether the OpenSSL inside the packages has support and is the newest of its line, by OpenSSL's page (reads the network)\n  \
+         check-comments [--check] write the comment above each check of the verification programs from verifications/checks.txt (--check: fail if out of date)\n  \
          client-profiles [--check]\n                           \
          write the table of the client profiles of the README from docs/client-profiles.md (--check: fail if out of date)\n  \
          common-tests             write in docs/languages.md which common tests hold each row\n  \

@@ -169,15 +169,54 @@ void re_key_new_length(Session& s) {
 }
 
 void re_keying(Session& s) {
+    // [rotation/re-key-the-name-moves-to-the-new-key]
+    // After a Re-key the new key has the Name, and the old one has none.
+    // KMIP: Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in 3.0); Name (4.32 in 2.0 and 2.1, 4.36
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ReKey"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Re-key: the Name moves to the new key", "an Active AES key with a Name",
         "Create (with a Name); Activate; Re-key; Get Attributes (Name) of both",
         re_key_name_moves);
+    // [rotation/re-key-the-old-key-still-decrypts]
+    // What the old key encrypted before the Re-key can still be decrypted with it.
+    // KMIP: Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1,
+    // 6.1.16 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Decrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <RandomIV type="Boolean" value="true"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(22 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Re-key: the old key still decrypts", "what it encrypted before",
         "Create; Activate; Encrypt; Re-key; Get Attributes (State) of the old key; Decrypt "
         "with it",
         re_key_old_decrypts);
+    // [rotation/re-key-a-new-cryptographic-length]
+    // A Re-key that asks for another length gives a key of that length: 32 bytes in place of 16.
+    // KMIP: Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in 3.0); Cryptographic Length (4.15 in 2.0
+    // and 2.1, 4.17 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ReKey"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <Attributes>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Re-key: a new Cryptographic Length", "AES-128 to AES-256",
         "Create (AES-128); Activate; Re-key (Attributes: Cryptographic Length 256); Get the "
@@ -224,10 +263,40 @@ void locate_rotate_latest(Session& s) {
 }
 
 void finding_the_key_in_use(Session& s) {
+    // [rotation/locate-by-name-and-state-the-key-in-use]
+    // After a Re-key, the Name and the State Active find the new key and nothing else.
+    // KMIP: Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in 3.0); Locate (6.1.27 in 2.0, 6.1.28 in
+    // 2.1, 6.1.34 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <State type="Enumeration" value="Active"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Locate by Name and State: the key in use after Re-key", "Name and State Active",
         "Create (with a Name); Activate; Re-key; Locate (Name, State Active)",
         locate_name_and_state);
+    // [rotation/locate-by-rotate-name-and-rotate-latest]
+    // After a Re-key, the Rotate Name and Rotate Latest find the new key and nothing else.
+    // KMIP: Rotate Name (4.53 in 2.1, 4.59 in 3.0); Rotate Latest (4.52 in 2.1, 4.58 in 3.0);
+    // Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <RotateName>
+    //         <RotateNameValue type="TextString" value="$NAME_0"/>
+    //         <RotateNameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </RotateName>
+    //       <RotateLatest type="Boolean" value="true"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Locate by Rotate Name and Rotate Latest", "after Re-key",
         "Create (Rotate Name, Rotate Automatic true, no Rotate Interval); Activate; Re-key; "
@@ -271,6 +340,52 @@ void batch_re_encrypt(Session& s) {
 }
 
 void re_encrypting(Session& s) {
+    // [rotation/batch-decrypt-with-ephemeral-then]
+    // Data go from one key to another without leaving the server: the Decrypt, which is Ephemeral,
+    // does not give them, and the Encrypt of the same message takes them.
+    // KMIP: Decrypt (6.1.11 in 2.0 and 2.1, 6.1.16 in 3.0); Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23
+    // in 3.0); Request Batch Item (8.3 in 2.0 and 2.1, 8.1.3 in 3.0); Data Enumeration (11.13).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="2"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Decrypt"/>
+    //       <Ephemeral type="Boolean" value="true"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //         <CryptographicParameters>
+    //           <BlockCipherMode type="Enumeration" value="GCM"/>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <RandomIV type="Boolean" value="true"/>
+    //           <TagLength type="Integer" value="16"/>
+    //         </CryptographicParameters>
+    //         <Data type="ByteString" value="(22 bytes)"/>
+    //         <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //         <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Encrypt"/>
+    //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+    //       <RequestPayload>
+    //         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+    //         <CryptographicParameters>
+    //           <BlockCipherMode type="Enumeration" value="GCM"/>
+    //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //           <RandomIV type="Boolean" value="true"/>
+    //           <TagLength type="Integer" value="16"/>
+    //         </CryptographicParameters>
+    //         <Data type="Enumeration" value="Decrypt"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Batch: Decrypt with Ephemeral, then Encrypt of its output",
         "from one AES key to another",
@@ -360,11 +475,43 @@ void rotate_automatic(Session& s) {
 }
 
 void replacing(Session& s) {
+    // [rotation/replacement-links-written-by-the-client]
+    // The server keeps the links that a client writes between a key and the one that takes its
+    // place.
+    // KMIP: Link (4.31 in 2.0 and 2.1); Add Attribute (6.1.2).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="AddAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <NewAttribute>
+    //       <Link>
+    //         <LinkType type="Enumeration" value="ReplacementObjectLink"/>
+    //         <LinkedObjectIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+    //       </Link>
+    //     </NewAttribute>
+    //   </RequestPayload>
     s.check(
         AREA, "Replacement links written by the client", "Replacement Object and Replaced Object",
         "Create two AES keys; Add Attribute (Link: Replacement Object) to the first and (Link: "
         "Replaced Object) to the second; Get Attributes (Link)",
         replacement_links);
+    // [rotation/rotate-automatic-a-short-interval]
+    // The server makes a new key by itself when the interval has passed, and links it to the old
+    // one.
+    // KMIP: Rotate Automatic (4.48 in 2.1, 4.54 in 3.0); Rotate Interval (4.51 in 2.1, 4.57 in
+    // 3.0); Rotate Generation (4.50 in 2.1, 4.56 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <RotateAutomatic type="Boolean" value="true"/>
+    //       <RotateInterval type="Interval" value="3"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Rotate Automatic: a short interval rotates the key",
         "Rotate Interval of 3 seconds, 4 seconds later",
@@ -396,6 +543,24 @@ void quantum_safe_refused(Session& s) {
 }
 
 void protection(Session& s) {
+    // [rotation/quantum-safe-aes-128-for-13-years]
+    // Asked for a key that a quantum computer must not break in 13 years, the server refuses one of
+    // 128 bits, as the test case QS-M-2 of the KMIP Profiles expects. Without that, it makes it.
+    // KMIP: Quantum Safe (4.45 in 2.0 and 2.1, 4.51 in 3.0); Protection Level (4.42 in 2.0 and 2.1,
+    // 4.48 in 3.0); Protection Period (4.43 in 2.0 and 2.1, 4.49 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="128"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ProtectionLevel type="Enumeration" value="High"/>
+    //       <ProtectionPeriod type="Interval" value="409968000"/>
+    //       <QuantumSafe type="Boolean" value="true"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Quantum Safe: AES-128 for 13 years is refused (QS-M-2)",
         "Protection Level High, Protection Period 409968000 seconds, Quantum Safe true",
@@ -438,6 +603,25 @@ void opaque_last_change(Session& s) {
 }
 
 void policy_objects(Session& s) {
+    // [rotation/opaque-object-last-change-date-follows]
+    // An object has a later Last Change Date after a Name is added to it.
+    // KMIP: Last Change Date (4.29 in 2.0 and 2.1, 4.33 in 3.0); Opaque Object (2.3 in 2.0 and 2.1,
+    // 2.2.3 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="OpaqueObject"/>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <OpaqueObject>
+    //       <OpaqueDataType type="Enumeration" value="0x80000001"/>
+    //       <OpaqueDataValue type="ByteString" value="(64 bytes)"/>
+    //     </OpaqueObject>
+    //   </RequestPayload>
     s.check(
         AREA, "Opaque Object: Last Change Date follows a change", "a Name added",
         "Register (Opaque Object); Get; Get Attributes (Digest, Last Change Date); Add "
@@ -506,11 +690,45 @@ void create_outside_constraints(Session& s) {
 }
 
 void enforcing(Session& s) {
+    // [rotation/protect-stop-date-past-it-encrypt]
+    // A key encrypts before its Protect Stop Date, and is refused after it.
+    // KMIP: Protect Stop Date (4.41 in 2.0 and 2.1, 4.47 in 3.0); Encrypt (6.1.17 in 2.0 and 2.1,
+    // 6.1.23 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ProtectStopDate type="DateTime" value="$NOW+10"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Protect Stop Date: past it, Encrypt is refused",
         "5 seconds after Create, 7 seconds later",
         "Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt",
         protect_stop_date);
+    // [rotation/set-constraints-a-create-outside-them]
+    // With a constraint of 256 bits, a Create of 128 is refused and one of 256 is done. Only with
+    // --server-settings: it changes what every client gets.
+    // KMIP: Set Constraints (6.1.52 in 2.1, 6.1.59 in 3.0); Constraints (7.7 in 2.1 and 3.0);
+    // Create (6.1.8).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="SetConstraints"/>
+    //   <RequestPayload>
+    //     <Constraints>
+    //       <Constraint>
+    //         <ObjectTypes>
+    //           <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         </ObjectTypes>
+    //         <Attributes>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //         </Attributes>
+    //       </Constraint>
+    //     </Constraints>
+    //   </RequestPayload>
     s.check_if(
         AREA, "Set Constraints: a Create outside them is refused",
         "symmetric keys of 256 bits only",
@@ -626,23 +844,142 @@ void re_key_keeps_mark(Session& s) {
 /// Where the mark of the policies can go, past the one instance in a Create the table of
 /// attributes measures: what the package kmipkit-agility writes, and where a server may lose it.
 void marks(Session& s) {
+    // [rotation/application-specific-information-two]
+    // A key keeps two of them, of two namespaces, given in one Create.
+    // KMIP: Application Specific Information (4.4); Create (6.1.8).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    //         <ApplicationData type="TextString" value="one"/>
+    //       </ApplicationSpecificInformation>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-verify"/>
+    //         <ApplicationData type="TextString" value="the program's"/>
+    //       </ApplicationSpecificInformation>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Application Specific Information: two instances in one Create", "two namespaces",
         "Create (AES-256, two Application Specific Information); Get Attributes", two_instances);
+    // [rotation/application-specific-information-1024]
+    // The server keeps 1024 characters of Application Data, whole.
+    // KMIP: Application Specific Information (4.4); Create (6.1.8).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    //         <ApplicationData type="TextString"
+    //             value="{&quot;policies&quot;:[],&quot;pad&quot;:&quot;xxx... (1054 characters)"/>
+    //       </ApplicationSpecificInformation>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Application Specific Information: 1024 characters of Application Data",
         "a JSON text of 1024 characters",
         "Create (AES-256, Application Specific Information); Get Attributes", long_data);
+    // [rotation/application-specific-information]
+    // Given in the attributes that both keys share, both keys have it.
+    // KMIP: Application Specific Information (4.4); Create Key Pair (6.1.9 in 2.0 and 2.1, 6.1.11
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="CreateKeyPair"/>
+    //   <RequestPayload>
+    //     <CommonAttributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    //         <ApplicationData type="TextString" value="pair"/>
+    //       </ApplicationSpecificInformation>
+    //     </CommonAttributes>
+    //     <PrivateKeyAttributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0-private"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Sign"/>
+    //     </PrivateKeyAttributes>
+    //     <PublicKeyAttributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0-public"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
+    //     </PublicKeyAttributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Application Specific Information: in the common attributes of Create Key Pair",
         "RSA-2048",
         "Create Key Pair (Application Specific Information in the common attributes); Get "
         "Attributes of both keys",
         in_key_pair);
+    // [rotation/application-specific-information-kept]
+    // A key that is registered with one keeps it.
+    // KMIP: Application Specific Information (4.4); Register (6.1.39 in 2.0, 6.1.43 in 2.1, 6.1.50
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    //         <ApplicationData type="TextString" value="registered"/>
+    //       </ApplicationSpecificInformation>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         AREA, "Application Specific Information: kept by Register", "an AES-256 key",
         "Register (Symmetric Key, Application Specific Information); Get Attributes",
         kept_by_register);
+    // [rotation/application-specific-information-re-key]
+    // The key that takes the place of another has the one of the old key.
+    // KMIP: Application Specific Information (4.4); Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in
+    // 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="kmipkit-agility"/>
+    //         <ApplicationData type="TextString" value="rotated"/>
+    //       </ApplicationSpecificInformation>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Application Specific Information: Re-key gives it to the new key",
         "an Active AES key with one",
