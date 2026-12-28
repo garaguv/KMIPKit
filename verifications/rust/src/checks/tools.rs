@@ -22,7 +22,7 @@ use openssl::bn::BigNum;
 use openssl::ecdsa::EcdsaSig;
 use openssl::pkey::PKey;
 
-use crate::checks::policy_places;
+use crate::checks::{objects, policy_places};
 use crate::harness::{Area, Checked, Fail, Outcome, Session, Transport, ensure, https_path};
 use crate::kit;
 use crate::local::{self, Folder};
@@ -542,11 +542,16 @@ fn command_line(s: &mut Session) {
         AREA,
         "object backup and restore",
         "an Active AES-256 key, in the place of itself",
-        "Create, Activate; kmipkit object backup, object restore; Get before and after them",
+        "Register, Activate; kmipkit object backup, object restore; Get before and after them",
         &["--cli", "Export", "Import"],
         |s| {
             let folder = Folder::new(s)?;
-            let id = kit::active_aes(s, 256, kit::cipher_usage())?;
+            let id = kit::register_symmetric(
+                s,
+                CryptographicAlgorithm::Aes,
+                &kit::bytes(2, 32),
+                kit::cipher_usage(),
+            )?;
             let before = kit::get_bytes(s, &id)?;
             let file = folder.file("key.backup").to_string_lossy().into_owned();
             let id_text = id.to_string();
@@ -609,18 +614,12 @@ fn command_line(s: &mut Session) {
         AREA,
         "crypto sign and verify",
         "a file, with RSA-2048, PKCS#1 v1.5 and SHA-256",
-        "Create Key Pair, Activate; kmipkit crypto sign, kmipkit crypto verify; Get",
-        &["--cli", "Create Key Pair", "Sign", "Signature Verify"],
+        "Register (RSA-2048 pair), Activate; kmipkit crypto sign, kmipkit crypto verify",
+        &["--cli", "Register", "Sign", "Signature Verify"],
         |s| {
             let folder = Folder::new(s)?;
-            let (private, public) = kit::key_pair(
-                s,
-                CryptographicAlgorithm::Rsa,
-                Some(2048),
-                None,
-                CryptographicUsageMask::SIGN,
-                CryptographicUsageMask::VERIFY,
-            )?;
+            // Its own key: how a server gives a public key is not of this check.
+            let (private, public) = objects::register_rsa(s)?;
             let path = |name| folder.file(name).to_string_lossy().into_owned();
             let [data, signature] = ["data", "signature"].map(path);
             local::io(fs::write(&data, TEXT))?;
@@ -639,14 +638,11 @@ fn command_line(s: &mut Session) {
             // It ends with another status if the server does not say that it is valid.
             kmipkit(s, &folder, &[&verify[..], &how].concat(), |_| {})?;
             // And OpenSSL says the same.
-            let key = kit::public_key_info(s, &public)?;
             let signed = local::io(fs::read(&signature))?;
-            let valid = PKey::public_key_from_der(&key).and_then(|key| {
-                let sha256 = openssl::hash::MessageDigest::sha256();
-                let mut verifier = openssl::sign::Verifier::new(sha256, &key)?;
-                verifier.verify_oneshot(&signed, TEXT)
-            });
-            ensure(valid.is_ok_and(|valid| valid), || {
+            let sha256 = openssl::hash::MessageDigest::sha256();
+            let mut verifier = local::ok(openssl::sign::Verifier::new(sha256, local::rsa()))?;
+            let valid = local::ok(verifier.verify_oneshot(&signed, TEXT))?;
+            ensure(valid, || {
                 "OpenSSL does not verify the signature that was written".into()
             })
         },

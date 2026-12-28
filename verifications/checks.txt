@@ -6372,7 +6372,7 @@ row tools-cli | certificate import and show | an X.509 certificate, in DER | kmi
 check tools-cli/object-backup-and-restore
 tests `kmipkit object backup` writes a key with its attributes to a file, and `kmipkit object restore` puts it back in the place of itself: the server has the same key.
 none the messages are those of the program.
-row tools-cli | object backup and restore | an Active AES-256 key, in the place of itself | Create, Activate; kmipkit object backup, object restore; Get before and after them
+row tools-cli | object backup and restore | an Active AES-256 key, in the place of itself | Register, Activate; kmipkit object backup, object restore; Get before and after them
 
 check tools-cli/crypto-encrypt-and-decrypt
 tests `kmipkit crypto encrypt` has the server encrypt a file, and `kmipkit crypto decrypt` gives it back with the IV and the tag that the first said.
@@ -6382,7 +6382,7 @@ row tools-cli | crypto encrypt and decrypt | a file, encrypted by the server wit
 check tools-cli/crypto-sign-and-verify
 tests `kmipkit crypto sign` has the server sign a file; `kmipkit crypto verify` and OpenSSL say that the signature is valid.
 none the messages are those of the program.
-row tools-cli | crypto sign and verify | a file, with RSA-2048, PKCS#1 v1.5 and SHA-256 | Create Key Pair, Activate; kmipkit crypto sign, kmipkit crypto verify; Get
+row tools-cli | crypto sign and verify | a file, with RSA-2048, PKCS#1 v1.5 and SHA-256 | Register (RSA-2048 pair), Activate; kmipkit crypto sign, kmipkit crypto verify
 
 check tools-cli/info-of-all-that-query-says
 tests `kmipkit info --all` says the operations of the server, and all else that its Query says.
