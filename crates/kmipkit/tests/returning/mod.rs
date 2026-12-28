@@ -3,7 +3,7 @@
 //! since a listener gives none. The client is rustls, which lets a program say
 //! what it offers.
 
-use std::io::{Read, Write};
+use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::thread;
@@ -22,10 +22,11 @@ use crate::servers;
 pub const SESSIONS: [&str; 3] = ["ticket-1.3", "ticket-1.2", "id-1.2"];
 
 /// Connects twice to a server over HTTPS on `port`, and offers it each time the last
-/// `session` it was given: that of [`given_by_another`] or, the second time, that of
-/// the first if there was one. Each time it posts a *Query* and reads the answer. Gives the two answers as [`servers::post_to`] does, `closed` if there was
-/// none, and `resumed` before the answer of a connection that did not make a whole
-/// handshake.
+/// `session` it was given: that of [`given_by_another`] or, the second time, that of the
+/// first if there was one. Each time it posts a *Query* and reads the answer. Gives the
+/// two answers as [`servers::post_to`] does, `closed` if there was none, and `resumed`
+/// before the answer of a connection that did not make a whole handshake; and before them
+/// why it had no session of another to offer, if it had none.
 pub fn come_back(certificates: &Certificates, port: u16, session: &str) -> String {
     let (version, its, of_tls12) = match session {
         "ticket-1.3" => (&TLS13, SslVersion::TLS1_3, Tls12Resumption::Disabled),
@@ -53,8 +54,12 @@ pub fn come_back(certificates: &Certificates, port: u16, session: &str) -> Strin
         .unwrap();
     client.resumption = Resumption::in_memory_sessions(8).tls12_resumption(of_tls12);
     let client = Arc::new(client);
-    given_by_another(&client, certificates, its);
     let mut went = Vec::new();
+    // Said in the answers, and the listener is gone to all the same: the test fails there,
+    // and what runs this goes on for the tests that come after.
+    if let Err(error) = given_by_another(&client, certificates, its) {
+        went.push(format!("[no {session} to offer: {error}]"));
+    }
     for _ in ["first", "second"] {
         // The listener may have been closed, by a test that failed.
         let Ok(mut stream) = connected(&client, port) else {
@@ -71,41 +76,54 @@ pub fn come_back(certificates: &Certificates, port: u16, session: &str) -> Strin
 }
 
 /// Has `client` given a session by a server that keeps them and gives tickets, which
-/// ends here. It is taken up again once, to know that `client` offers what it has.
-fn given_by_another(client: &Arc<ClientConfig>, certificates: &Certificates, version: SslVersion) {
+/// ends here. It is taken up again once, to know that `client` offers what it has: if
+/// it does not, or a connection fails, the error says it.
+fn given_by_another(
+    client: &Arc<ClientConfig>,
+    certificates: &Certificates,
+    version: SslVersion,
+) -> io::Result<()> {
     let mut keeps = certificates.acceptor(version);
     keeps.clear_options(SslOptions::NO_TICKET);
-    keeps.set_num_tickets(2).unwrap();
+    keeps.set_num_tickets(2)?;
     keeps.set_session_cache_mode(SslSessionCacheMode::SERVER);
-    keeps.set_session_id_context(b"another").unwrap();
+    keeps.set_session_id_context(b"another")?;
     let keeps = keeps.build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let serving = thread::spawn(move || {
+    let listener = TcpListener::bind("127.0.0.1:0")?;
+    let port = listener.local_addr()?.port();
+    thread::spawn(move || {
+        // One after another: it has done with a connection before it takes the next.
         for _ in ["first", "second"] {
             let mut stream = keeps.accept(listener.accept().unwrap().0).unwrap();
             stream.write_all(b"!").unwrap();
-            // Until the client closes.
-            let _ = stream.read(&mut [0]);
-            // OpenSSL forgets the id of a session whose connection is not closed so.
-            let _ = stream.shutdown();
+            // The client closes, and then this side. OpenSSL forgets the id of a session
+            // whose connection ends in another way: if this side does not close and,
+            // from 4.0 on, if the client does not.
+            assert_eq!(stream.read(&mut [0]).unwrap(), 0);
+            stream.shutdown().unwrap();
         }
     });
-    let handshakes = ["first", "second"].map(|_| {
-        let mut stream = connected(client, port).unwrap();
+    let mut handshake = None;
+    for _ in ["first", "second"] {
+        let mut stream = connected(client, port)?;
         // The tickets of TLS 1.3 come before it.
-        stream.read_exact(&mut [0]).unwrap();
-        stream.conn.handshake_kind()
-    });
-    assert_eq!(handshakes[1], Some(HandshakeKind::Resumed));
-    serving.join().unwrap();
+        stream.read_exact(&mut [0])?;
+        handshake = stream.conn.handshake_kind();
+        stream.conn.send_close_notify();
+        // Until the server has closed: an end without its close is an error.
+        stream.read_to_end(&mut Vec::new())?;
+    }
+    if handshake == Some(HandshakeKind::Resumed) {
+        return Ok(());
+    }
+    Err(io::Error::other(format!("its handshake was {handshake:?}")))
 }
 
 /// A connection of `client` to `port`, whose handshake is made when it is used.
 fn connected(
     client: &Arc<ClientConfig>,
     port: u16,
-) -> std::io::Result<StreamOwned<ClientConnection, TcpStream>> {
+) -> io::Result<StreamOwned<ClientConnection, TcpStream>> {
     let tcp = TcpStream::connect(("127.0.0.1", port))?;
     tcp.set_read_timeout(Some(Duration::from_secs(20)))?;
     let name = "localhost".try_into().unwrap();
