@@ -2175,7 +2175,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** es el contenido de una respuesta que no se pudo leer, como un item con todos los campos que envió el servidor, y el de la respuesta a una petición de `add_operation` ([un contenido que escribes tú](1)). Lanza el error de una petición que el servidor rechazó. Con una respuesta que sí se leyó es una `InvalidArgumentError`, a menos que antes de enviar el lote se le dijera `keep_payloads(true)`, desde la 1.5.0: entonces toda respuesta tiene su contenido, y se guarda dos veces."
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Cada petición de un lote responde con su salida. Una petición puede pedir al servidor que se quede con sus *Data* en lugar de eso (*Ephemeral*), y una petición posterior los nombra con `OperationData::output_of(...)`. Así unos datos pasan a una clave nueva, o a un algoritmo nuevo, sin que el texto en claro llegue nunca al programa:"
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
