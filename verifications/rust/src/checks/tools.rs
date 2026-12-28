@@ -442,8 +442,8 @@ fn command_line(s: &mut Session) {
         },
     );
     // [tools-cli/key-list-of-identifiers-and-retire]
-    // `kmipkit key list --ids` gives the identifier of an Active key and nothing else, and
-    // `kmipkit key retire` revokes and destroys it.
+    // `kmipkit key list --ids` gives the identifier of an Active key and nothing else, and `kmipkit
+    // key retire` revokes and destroys it.
     // No message here: the messages are those of the program.
     s.check_if(
         AREA,
@@ -687,8 +687,8 @@ fn command_line(s: &mut Session) {
         },
     );
     // [tools-cli/policy-fetch-of-a-policy-that-the-server-keeps]
-    // `kmipkit policy fetch` reads a policy that the server keeps, by its name, and writes the
-    // same text.
+    // `kmipkit policy fetch` reads a policy that the server keeps, by its name, and writes the same
+    // text.
     // No message here: the messages are those of the program.
     s.check_if(
         AREA,

@@ -62,13 +62,16 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | C5.31 | [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | [a run of interop-published.yml](https://github.com/garaguv/KMIPKit/actions/runs/52200082398), with the published packages |
 | C5.31 | [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | a machine of the project, with the sources |
 | P0.17 | [PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | a machine of the project, with the sources |
+| U8.54 | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) | 2026-12-16 | 0.4.0 | Rust, C, Java, C#, C++, Python, Go | a machine of the project, with the sources |
+| U8.54 | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) | 2026-12-17 | 1.0.0 | C++ | a machine of the project, with the sources |
+| U8.54 | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) | 2026-12-23 | 1.2.0 | Rust, Python | a machine of the project, with the sources |
 
 ## How many
 
 | Suite | Checks | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `kmip` | 627 | 501 | 501 | 501 | 501 | 501 | 501 | 501 | 501 |
-| `agility` | 27 | 23 | 23 | 23 | 23 | 23 | 23 | 23 | 23 |
+| `kmip` | 627 | 554 | 554 | 554 | 554 | 554 | 554 | 554 | 501 |
+| `agility` | 27 | 25 | 24 | 24 | 24 | 24 | 25 | 24 | 23 |
 | `data` | 20 | 20 | 19 | 19 | 19 | 20 | 20 | 20 | 19 |
 | `signing` | 13 | 13 | 12 | 13 | 12 | 12 | 12 | 13 | 12 |
 | `transfer` | 13 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
@@ -77,7 +80,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | `oasis` | 253 | — | — | — | — | — | — | — | — |
 | `security` | 20 | — | — | — | — | — | — | — | — |
 | `load` | 9 | 9 | — | — | — | — | — | — | — |
-| `tools` | 12 | 8 | — | — | — | — | — | — | — |
+| `tools` | 21 | 8 | — | — | — | — | — | — | — |
 
 ## Suite `kmip`
 
@@ -85,164 +88,164 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Activate: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Add Attribute: a single-valued attribute not yet set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Add Attribute: another instance of a multi-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Activate: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Add Attribute: a single-valued attribute not yet set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Add Attribute: another instance of a multi-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Adjust Attribute: increment an Interval | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Archive: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Cancel: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Archive: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Cancel: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Certify: a public key, subject as KMIP attributes | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Certify: a PKCS#10 certificate request, signed by an issuer on the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Certify: a PKCS#10 certificate request, signed by an authority of the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Check: Cryptographic Usage Mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Create: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Certify: a PKCS#10 certificate request, signed by an authority of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Check: Cryptographic Usage Mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Create: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Create Credential: a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Create Credential: a device | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Create Credential: a one time password (TOTP) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Create Credential: a hashed password | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Create Credential: a certificate | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Create Group: with a Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Create Key Pair: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Create Key Pair: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Create Split Key: a new key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Create Split Key: a new key, Polynomial Sharing GF(2^8) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Create Split Key: a new key, Polynomial Sharing GF(2^16) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Create Split Key: a new key, Polynomial Sharing Prime Field | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Create Split Key: an existing key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Create Split Key: an existing key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Create User: with a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Deactivate: an Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Decapsulate: ML-KEM-768 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Decapsulate: RSA-2048, RSASVE | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Decrypt: AES-256-GCM, encrypted here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Decrypt: AES-256-GCM, encrypted here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Delegated Login: rights over one operation | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Delete Attribute: by Attribute Reference | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Delete Attribute: by Attribute Reference | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Delete Attribute: by Current Attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Derive Key: PBKDF2 with HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Destroy: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Destroy: an Active key is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Discover Versions: without a list | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Discover Versions: with the client's list | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Derive Key: PBKDF2 with HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Destroy: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Destroy: an Active key is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Discover Versions: without a list | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Discover Versions: with the client's list | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Encapsulate: ML-KEM-768 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Encapsulate: RSA-2048, RSASVE | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Encrypt: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Export: a symmetric key with its attributes, as the library reads it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Export: a symmetric key with its attributes, accepting a Text String as Short Unique Identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Encrypt: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Export: a symmetric key with its attributes, as the library reads it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Export: a symmetric key with its attributes, accepting a Text String as Short Unique Identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Get: a Deactivated key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Get: a Compromised key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get Attribute List: a symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get Attributes: named attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get Attributes: all attributes, as the library reads them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get Attributes: all attributes, accepting a Text String as Short Unique Identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get Constraints: with no constraints set by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get Usage Allocation: a key with Usage Limits | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Hash: SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Get: a Compromised key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get Attribute List: a symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get Attributes: named attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get Attributes: all attributes, as the library reads them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get Attributes: all attributes, accepting a Text String as Short Unique Identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get Constraints: with no constraints set by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get Usage Allocation: a key with Usage Limits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Hash: SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Import: what Export returned, under a new identifier | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Import: Replace Existing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Import: a Deactivated key of another server, with its dates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Interop: Begin | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Join Split Key: the threshold of the parts of an existing key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Join Split Key: the threshold of the parts of an existing key, Polynomial Sharing GF(2^8) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Import: a Deactivated key of another server, with its dates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
+| Interop: Begin | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Join Split Key: the threshold of the parts of an existing key, XOR | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Join Split Key: the threshold of the parts of an existing key, Polynomial Sharing GF(2^8) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Join Split Key: the threshold of the parts of an existing key, Polynomial Sharing GF(2^16) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Join Split Key: the threshold of the parts of an existing key, Polynomial Sharing Prime Field | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Activation Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Locate: by Alternative Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Application Specific Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Locate: by Comment | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Contact Information | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Cryptographic Parameters | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Cryptographic Usage Mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Locate: by Deactivation Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Locate: by Description | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Extractable | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Link | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Locate: by NIST Key Type | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Object Group | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Locate: by PKCS#12 Friendly Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Process Start Date | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Protect Stop Date | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Protection Level | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Protection Period | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Activation Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Alternative Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Application Specific Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Comment | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Contact Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Cryptographic Parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Cryptographic Usage Mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Deactivation Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Description | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Extractable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Link | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by NIST Key Type | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Object Group | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by PKCS#12 Friendly Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Process Start Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Protect Stop Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Protection Level | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Protection Period | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Locate: by Protection Storage Mask | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Locate: by Quantum Safe | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Rotate Automatic | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Rotate Interval | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Rotate Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Locate: by Rotate Offset | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Sensitive | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Rotate Automatic | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Rotate Interval | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Rotate Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Rotate Offset | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Sensitive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Locate: by Usage Limits | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Locate: by Vendor Attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Locate: by Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Locate: by several attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Locate: Maximum Items and Offset Items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Locate: without Maximum Items: the server's own limit, and Offset Items past it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Locate: by State | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Log: a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Login: a ticket that authenticates later requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Logout: the ticket stops working | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| MAC: HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| MAC Verify: HMAC-SHA256, computed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Modify Attribute: a single-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Modify Attribute: one instance of a multi-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Notify: sent by the client | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Locate: by Vendor Attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by several attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: Maximum Items and Offset Items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: without Maximum Items: the server's own limit, and Offset Items past it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate: by State | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Log: a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Login: a ticket that authenticates later requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Logout: the ticket stops working | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| MAC: HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| MAC Verify: HMAC-SHA256, computed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Modify Attribute: a single-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Modify Attribute: one instance of a multi-valued attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Notify: sent by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Obliterate: a Pre-Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Obtain Lease: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Obtain Lease: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | PKCS#11: C_Initialize | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Ping: plain | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Poll: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Process: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Process: a pending Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Put: sent by the client | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Query: operations, objects, server information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Application Namespaces | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Extension List | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Ping: plain | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Poll: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Process: an unknown Asynchronous Correlation Value | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Process: a pending Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Put: sent by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: operations, objects, server information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Application Namespaces | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Extension List | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Query: Query Extension Map | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Query: Query Attestation Types | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query RNGs | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Validations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Profiles | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Capabilities | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Client Registration Methods | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Defaults Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query: Query Storage Protection Masks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Query: Query Credential Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Query Asynchronous Requests: all requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Query Asynchronous Requests: a pending Create is listed | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| RNG Retrieve: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RNG Seed: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query: Query Attestation Types | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query RNGs | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Validations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Profiles | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Capabilities | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Client Registration Methods | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Defaults Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Storage Protection Masks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query: Query Credential Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query Asynchronous Requests: all requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query Asynchronous Requests: a pending Create is listed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RNG Retrieve: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RNG Seed: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Re-Provision: never sent | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Re-certify: a certificate the server issued | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Re-key: an Active AES key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Re-key: with an Offset | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Re-key Key Pair: an Active RSA-2048 pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Recover: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Register: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Register: a key of another server, with its dates and an Alternative Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Revoke: Cessation of Operation | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Revoke: Key Compromise with a Compromise Occurrence Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Set Attribute: replace the value of an attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Re-certify: a certificate the server issued | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Re-key: an Active AES key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Re-key: with an Offset | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Re-key Key Pair: an Active RSA-2048 pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Recover: a key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Register: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Register: a key of another server, with its dates and an Alternative Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
+| Revoke: Cessation of Operation | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Revoke: Key Compromise with a Compromise Occurrence Date | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Set Attribute: replace the value of an attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Set Constraints: a constraint every object of this suite satisfies, then those of before | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Set Defaults: a default Cryptographic Length for symmetric keys | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Set Defaults: Query Defaults Information returns them | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Set Endpoint Role: the client asks to be the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Sign: RSA-2048, RSASSA-PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Signature Verify: RSA-2048, RSASSA-PSS with SHA-256, signed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Validate: a certificate in the request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Validate: a certificate on the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Sign: RSA-2048, RSASSA-PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Signature Verify: RSA-2048, RSASSA-PSS with SHA-256, signed here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Validate: a certificate in the request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Validate: a certificate on the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ### Messages: batches and the Asynchronous Indicator
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Batch: several operations in one message: Create, Create and Query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Batch: ID Placeholder: written as the Unique Identifier Enumeration value ID Placeholder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Batch: ID Placeholder: by leaving the Unique Identifier out | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Batch Error Continuation Option: Stop (and the default): no Batch Error Continuation Option | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Batch Error Continuation Option: Stop (and the default): Stop | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Batch Error Continuation Option: Continue: a failure in the middle | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Batch Error Continuation Option: Undo: a failure after a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Asynchronous Indicator: Prohibited: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Asynchronous Indicator: Optional: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Asynchronous Indicator: Mandatory: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Batch: several operations in one message: Create, Create and Query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Batch: ID Placeholder: written as the Unique Identifier Enumeration value ID Placeholder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Batch: ID Placeholder: by leaving the Unique Identifier out | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Batch Error Continuation Option: Stop (and the default): no Batch Error Continuation Option | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Batch Error Continuation Option: Stop (and the default): Stop | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Batch Error Continuation Option: Continue: a failure in the middle | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Batch Error Continuation Option: Undo: a failure after a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Asynchronous Indicator: Prohibited: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Asynchronous Indicator: Optional: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Asynchronous Indicator: Mandatory: on a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Maximum Response Size: on a Query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Client Correlation Value: on a Query | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Message Extension: not critical | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
@@ -252,7 +255,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| TLS 1.2: nothing newer offered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| TLS 1.2: nothing newer offered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | TLS 1.3: nothing older accepted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | TLS 1.3 with X25519MLKEM768: the hybrid post-quantum group alone | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | IPv6: an IPv6 address of the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
@@ -261,21 +264,21 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Certificate: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Certificate Request: Register and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Symmetric Key: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Symmetric Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Public Key: Create Key Pair and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Public Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Private Key: Create Key Pair and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Private Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Split Key: Register and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Split Key: Get a part that Create Split Key made | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Secret Data: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Secret Data: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Opaque Object: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Certificate: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Request: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Symmetric Key: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Symmetric Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Public Key: Create Key Pair and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Public Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Private Key: Create Key Pair and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Private Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Split Key: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Split Key: Get a part that Create Split Key made | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Secret Data: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Secret Data: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Opaque Object: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | PGP Key: Create, Get, and Register what Get returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| PGP Key: Register a key block made here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| PGP Key: Register a key block made here | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | User: with a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Group: with a Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Password Credential: a password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
@@ -287,104 +290,104 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Attribute: a vendor attribute, set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Attribute: a vendor attribute, set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Credential: Username and Password in the request header | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Credential: Device in the request header | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Credential: none in the request header | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Credential: a ticket that authenticates later requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Key Block: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Key Value: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Key Wrapping Data: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Key Wrapping Specification: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Server Information: operations, objects, server information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Extension Information: returned by Query Extension List | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Credential: none in the request header | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Credential: a ticket that authenticates later requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Key Block: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Key Value: AES-256 symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Key Wrapping Data: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Key Wrapping Specification: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Server Information: operations, objects, server information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Extension Information: returned by Query Extension List | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Extension Information: returned by Query Extension Map | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Data: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Data Length: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Signature Data: RSA-2048, RSASSA-PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| MAC Data: HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Nonce: IV/Counter/Nonce given by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Correlation Value: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Correlation Value: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Correlation Value: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Init Indicator: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Init Indicator: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Init Indicator: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Final Indicator: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Final Indicator: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Final Indicator: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RNG Parameters: returned by Query RNGs | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Profile Information: returned by Query Profiles | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Data: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Data Length: 32 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Signature Data: RSA-2048, RSASSA-PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| MAC Data: HMAC-SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Nonce: IV/Counter/Nonce given by the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Correlation Value: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Correlation Value: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Correlation Value: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Init Indicator: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Init Indicator: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Init Indicator: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Final Indicator: Hash in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Final Indicator: MAC in three parts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Final Indicator: Encrypt and Decrypt in parts (AES-256-CBC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RNG Parameters: returned by Query RNGs | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Profile Information: returned by Query Profiles | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Validation Information: returned by Query Validations | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Capability Information: returned by Query Capabilities | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Capability Information: returned by Query Capabilities | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Authenticated Encryption Additional Data: AES-GCM with additional data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Authenticated Encryption Tag: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Authenticated Encryption Tag: AES-256-GCM, IV from the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ### Transparent key structures
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Symmetric Key: Register in this structure, Get in it and in Raw | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Symmetric Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| DSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| DSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA Private Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA Public Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Symmetric Key: Register in this structure, Get in it and in Raw | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Symmetric Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| DSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| DSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Private Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Public Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| DH Private Key: Register in this structure and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| DH Public Key: Register in this structure and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| DH Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| DH Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | EC Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | EC Private Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | EC Public Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| EC Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ### Key format types
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Symmetric Key: Raw: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Symmetric Key: Raw: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Symmetric Key: Transparent Symmetric Key: Register in this structure, Get in it and in Raw | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Symmetric Key: Transparent Symmetric Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Symmetric Key: Opaque: Get asking for the format | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Secret Data: Raw: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Secret Data: Opaque: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Symmetric Key: Raw: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Symmetric Key: Raw: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Symmetric Key: Transparent Symmetric Key: Register in this structure, Get in it and in Raw | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Symmetric Key: Transparent Symmetric Key: Get a key the server generated | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Symmetric Key: Opaque: Get asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Secret Data: Raw: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Secret Data: Opaque: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA Private Key: PKCS#1: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA Private Key: PKCS#1: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA Private Key: PKCS#1: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA Private Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA Private Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA Private Key: Transparent RSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA Private Key: Transparent RSA Private Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Private Key: PKCS#1: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Private Key: PKCS#1: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Private Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Private Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Private Key: Transparent RSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Private Key: Transparent RSA Private Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA Public Key: PKCS#1: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA Public Key: PKCS#1: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: PKCS#1: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA Public Key: PKCS#1: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA Public Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA Public Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA Public Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | RSA Public Key: Transparent RSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA Public Key: Transparent RSA Public Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA Public Key: X.509: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA Public Key: Transparent RSA Public Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA Public Key: X.509: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA Public Key: X.509: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | EC Private Key: Transparent EC Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | EC Private Key: Transparent EC Private Key: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| EC Private Key: Transparent EC Private Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| EC Private Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| EC Private Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| EC Private Key: ECPrivateKey: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Private Key: Transparent EC Private Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| EC Private Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| EC Private Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| EC Private Key: ECPrivateKey: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | EC Private Key: ECPrivateKey: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| EC Public Key: Transparent EC Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Public Key: Transparent EC Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | EC Public Key: Transparent EC Public Key: the default format of Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| EC Public Key: Transparent EC Public Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| EC Public Key: Transparent EC Public Key: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | EC Public Key: PKCS#8: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | EC Public Key: PKCS#8: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| EC Public Key: X.509: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| EC Public Key: X.509: Get and Export asking for the format | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | EC Public Key: X.509: Register in the format and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| DSA Private Key: Transparent DSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| DSA Public Key: Transparent DSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Certificate: X.509: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| DSA Private Key: Transparent DSA Private Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| DSA Public Key: Transparent DSA Public Key: Register in this structure and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate: X.509: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Certificate: X.509: Signature Verify with a registered certificate | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Certificate Request: PKCS#10: Register and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Certificate Request: PKCS#10: Register and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Private Key: PKCS#12: Import an archive with a key and its certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | ML-KEM Private Key: Seed Private Key: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | ML-KEM Private Key: Seed Private Key: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
@@ -398,41 +401,41 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | ML-DSA Private Key: PKCS#8: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | ML-DSA Public Key: X.509: generated by the server | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | ML-DSA Public Key: X.509: registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Key Compression Type: EC Public Key Type Uncompressed: Get asking for it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Key Compression Type: EC Public Key Type Uncompressed: Get asking for it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Key Compression Type: EC Public Key Type X9.62 Compressed Prime: Get asking for it | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 
 ### Algorithms: symmetric key generation (Create)
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| AES-128: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-192: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| AES-128: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-192: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | AES-512 (for XTS): Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| ChaCha20-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ChaCha20-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | ChaCha20-Poly1305-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | HMAC-SHA1: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HMAC-SHA224: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HMAC-SHA256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC-SHA384: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC-SHA512: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC-SHA3-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HMAC-SHA3-512: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA224: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| HMAC-SHA256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| HMAC-SHA384: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| HMAC-SHA512: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| HMAC-SHA3-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| HMAC-SHA3-512: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | 3DES-168: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Camellia-256: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| ARIA-256: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| SM4-128: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| ARIA-256: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SM4-128: Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Twofish-256: Create and Get | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Secret Data (Create): Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Secret Data (Create): Create and Get | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ### Algorithms: key pairs (Create Key Pair)
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | RSA-1024: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA-2048: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA-3072: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA-4096: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA-2048: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA-3072: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA-4096: RSA | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | EC P-192: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | EC P-224: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | EC P-256: EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
@@ -471,16 +474,16 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | AES-GCM: AES-256, without Tag Length | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-GCM: AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-GCM: AES-192 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-GCM: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-CBC (PKCS#5 padding): AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-CBC (PKCS#5 padding): AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-CBC (PKCS#5 padding): AES-256, no Padding Method: the server pads (the standard gives no default) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| AES-CBC (no padding): AES-256, Padding Method None | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-ECB: AES-256, Padding Method None | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-ECB: AES-256, PKCS5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| AES-CTR: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| AES-GCM: AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-GCM: AES-192 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-GCM: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-CBC (PKCS#5 padding): AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-CBC (PKCS#5 padding): AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-CBC (PKCS#5 padding): AES-256, no Padding Method: the server pads (the standard gives no default) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-CBC (no padding): AES-256, Padding Method None | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-ECB: AES-256, Padding Method None | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-ECB: AES-256, PKCS5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES-CTR: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | AES-CFB: AES-256 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | AES-OFB: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | AES-CCM: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
@@ -493,36 +496,36 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | ChaCha20: a 12-byte nonce (RFC 8439) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | ChaCha20: an 8-byte nonce (the original ChaCha20) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | 3DES-CBC: a 192-bit key, PKCS5 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| RSA-OAEP: Hashing Algorithm SHA-1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA-OAEP: Hashing Algorithm SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA-OAEP: Hashing Algorithm SHA-384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA-OAEP: Hashing Algorithm SHA-512 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSA-OAEP: Hashing Algorithm SHA-1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA-OAEP: Hashing Algorithm SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA-OAEP: Hashing Algorithm SHA-384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA-OAEP: Hashing Algorithm SHA-512 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA-OAEP: SHA-256, without Mask Generator Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA PKCS#1 v1.5: Padding Method PKCS1 v1.5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA PKCS#1 v1.5: Padding Method PKCS1 v1.5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ### Algorithms: Sign and Signature Verify
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| RSASSA-PSS, SHA-256: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSASSA-PSS, SHA-256: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSASSA-PSS, SHA-256: Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | RSASSA-PSS, SHA-256: without Mask Generator Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSASSA-PSS, SHA-384: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSASSA-PSS, SHA-512: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| RSASSA-PSS, SHA-384: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSASSA-PSS, SHA-512: Padding Method PSS and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RSA PKCS#1 v1.5, SHA-1: Padding Method PKCS1 v1.5 and Hashing Algorithm | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| RSA PKCS#1 v1.5, SHA-256: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| RSA PKCS#1 v1.5, SHA-256: Digital Signature Algorithm SHA-256 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| RSA PKCS#1 v1.5, SHA-384: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| RSA PKCS#1 v1.5, SHA-384: Digital Signature Algorithm SHA-384 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| RSA PKCS#1 v1.5, SHA-512: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| RSA PKCS#1 v1.5, SHA-512: Digital Signature Algorithm SHA-512 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| ECDSA P-256, SHA-256: Cryptographic Algorithm ECDSA and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| ECDSA P-256, SHA-256: Digital Signature Algorithm ECDSA with SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| RSA PKCS#1 v1.5, SHA-256: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA PKCS#1 v1.5, SHA-256: Digital Signature Algorithm SHA-256 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA PKCS#1 v1.5, SHA-384: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA PKCS#1 v1.5, SHA-384: Digital Signature Algorithm SHA-384 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA PKCS#1 v1.5, SHA-512: Padding Method PKCS1 v1.5 and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| RSA PKCS#1 v1.5, SHA-512: Digital Signature Algorithm SHA-512 with RSA Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| ECDSA P-256, SHA-256: Cryptographic Algorithm ECDSA and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| ECDSA P-256, SHA-256: Digital Signature Algorithm ECDSA with SHA256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | ECDSA P-256, SHA-256: no Cryptographic Parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| ECDSA P-384, SHA-384: Cryptographic Algorithm ECDSA and Hashing Algorithm | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| ECDSA P-384, SHA-384: Digital Signature Algorithm ECDSA with SHA384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| ECDSA P-521, SHA-512: Cryptographic Algorithm ECDSA and Hashing Algorithm | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| ECDSA P-521, SHA-512: Digital Signature Algorithm ECDSA with SHA512 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| ECDSA P-384, SHA-384: Cryptographic Algorithm ECDSA and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| ECDSA P-384, SHA-384: Digital Signature Algorithm ECDSA with SHA384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| ECDSA P-521, SHA-512: Cryptographic Algorithm ECDSA and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| ECDSA P-521, SHA-512: Digital Signature Algorithm ECDSA with SHA512 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | ECDSA secp256k1, SHA-256: Cryptographic Algorithm ECDSA and Hashing Algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Ed25519: a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Ed448: a pair the server generates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
@@ -545,28 +548,28 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | HMAC-SHA1: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | HMAC-SHA1: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | HMAC-SHA1: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HMAC-SHA224: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA224: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA224: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | HMAC-SHA224: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HMAC-SHA256: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA256: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA256: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | HMAC-SHA256: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC-SHA384: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA384: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA384: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | HMAC-SHA384: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC-SHA512: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA512: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA512: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | HMAC-SHA512: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC-SHA3-224: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-224: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA3-224: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | HMAC-SHA3-224: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HMAC-SHA3-256: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-256: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA3-256: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | HMAC-SHA3-256: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC-SHA3-384: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| HMAC-SHA3-384: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA3-384: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | HMAC-SHA3-384: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HMAC-SHA3-512: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HMAC-SHA3-512: Cryptographic Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HMAC-SHA3-512: no Cryptographic Parameters: the key's algorithm | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | HMAC-SHA3-512: Hashing Algorithm in the parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | AES-CMAC: AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
@@ -578,30 +581,30 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | MD5: one request | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| SHA-1: one request | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| SHA-224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| SHA-256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| SHA-384: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| SHA-512: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA-1: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SHA-224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SHA-256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SHA-384: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SHA-512: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | SHA-512/224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | SHA-512/256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| SHA3-224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| SHA3-256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| SHA3-384: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| SHA3-512: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| SHA3-224: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SHA3-256: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SHA3-384: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| SHA3-512: one request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | RIPEMD-160: one request | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 
 ### Algorithms: Derive Key
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| PBKDF2, SHA-1: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| PBKDF2, SHA-256: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| PBKDF2, SHA-512: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| PBKDF2, SHA-1: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| PBKDF2, SHA-256: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| PBKDF2, SHA-512: from Secret Data, 1000 iterations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | HKDF, SHA-256: with Salt and Derivation Data as info | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | HKDF, SHA-512: with Salt and Derivation Data as info | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| HASH, SHA-256: the hash of the base key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| HMAC, SHA-256: HMAC of the Derivation Data under the base key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| HASH, SHA-256: the hash of the base key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| HMAC, SHA-256: HMAC of the Derivation Data under the base key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | ENCRYPT: from an AES-256 key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | NIST 800-108-C: from an AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | NIST 800-108-F: from an AES-256 key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
@@ -613,14 +616,14 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| AES Key Wrap (RFC 3394): Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| AES Key Wrap (RFC 3394): Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap (RFC 3394): Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES Key Wrap (RFC 3394): Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | AES Key Wrap (RFC 3394): Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| AES Key Wrap (RFC 3394): Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| AES Key Wrap with Padding (RFC 5649): Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| AES Key Wrap with Padding (RFC 5649): Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap (RFC 3394): Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES Key Wrap with Padding (RFC 5649): Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| AES Key Wrap with Padding (RFC 5649): Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | AES Key Wrap with Padding (RFC 5649): Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| AES Key Wrap with Padding (RFC 5649): Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| AES Key Wrap with Padding (RFC 5649): Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | AES-GCM: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | AES-GCM: Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | AES-GCM: Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
@@ -630,149 +633,149 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | RSA-OAEP: Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | RSA PKCS#1 v1.5: Get wrapped (Padding Method PKCS1 v1.5); unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Wrapped for a cloud (RSA-OAEP, then RFC 5649): a private key, PKCS#8; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Encoding Option: TTLV Encoding: Get wrapped, Encoding Option TTLV Encoding | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Encoding Option: TTLV Encoding: Get wrapped with no Encoding Option (the standard's default is TTLV Encoding) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Encoding Option: TTLV Encoding: Get wrapped, Encoding Option TTLV Encoding | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Encoding Option: TTLV Encoding: Get wrapped with no Encoding Option (the standard's default is TTLV Encoding) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Wrapping Method: MAC/sign: Get with a MAC over the key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 
 ### Attributes
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Activation Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Activation Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Activation Date: set by the server: Activation Date after Create (AES-256); Activate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Activation Date: a date in the past at Create makes the key Active | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Alternative Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Alternative Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Always Sensitive: set by the server: Always Sensitive after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Always Sensitive: true for a key created sensitive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Application Specific Information: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Application Specific Information: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Archive Date: set by the server: Archive Date after Archive | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Certificate Attributes: set by the server: Certificate Subject CN after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Certificate Attributes: set by the server: Certificate Issuer CN after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Certificate Attributes: set by the server: Certificate Subject CN after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Certificate Length: set by the server: Certificate Length after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Certificate Length: set by the server: Certificate Length after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Certificate Type: set by the server: Certificate Type after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Certificate Type: set by the server: Certificate Type after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Activation Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Activation Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Activation Date: set by the server: Activation Date after Create (AES-256); Activate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Activation Date: a date in the past at Create makes the key Active | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Alternative Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Alternative Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Always Sensitive: set by the server: Always Sensitive after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Always Sensitive: true for a key created sensitive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Application Specific Information: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Application Specific Information: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Archive Date: set by the server: Archive Date after Archive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Attributes: set by the server: Certificate Subject CN after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Attributes: set by the server: Certificate Issuer CN after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Attributes: set by the server: Certificate Subject CN after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Length: set by the server: Certificate Length after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Length: set by the server: Certificate Length after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Type: set by the server: Certificate Type after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Certificate Type: set by the server: Certificate Type after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Certify Counter: 0 for a key never used | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Comment: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Comment: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Compromise Date: set by the server: Compromise Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Compromise Occurrence Date: set by the server: Compromise Occurrence Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Contact Information: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Contact Information: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Comment: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Comment: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Compromise Date: set by the server: Compromise Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Compromise Occurrence Date: set by the server: Compromise Occurrence Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Contact Information: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Contact Information: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Credential Link: set by the client when a user is created | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Cryptographic Algorithm: set by the server: Cryptographic Algorithm after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Cryptographic Algorithm: set by the server: Cryptographic Algorithm after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Cryptographic Domain Parameters: set by the server: Cryptographic Domain Parameters after Create Key Pair (EC, P-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Cryptographic Length: set by the server: Cryptographic Length after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Cryptographic Parameters: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Cryptographic Parameters: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Cryptographic Usage Mask: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Deactivation Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Deactivation Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Deactivation Date: set by the server: Deactivation Date after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Cryptographic Length: set by the server: Cryptographic Length after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Cryptographic Parameters: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Cryptographic Parameters: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Cryptographic Usage Mask: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Deactivation Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Deactivation Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Deactivation Date: set by the server: Deactivation Date after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Deactivation Reason: set by the server: the one Deactivate gave | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Decrypt Counter: 0 for a key never used | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Description: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Description: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Destroy Date: set by the server: Destroy Date after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Digest: set by the server: Digest after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Description: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Description: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Destroy Date: set by the server: Destroy Date after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Digest: set by the server: Digest after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Digest: of the Key Material: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 | Digest: of the Key Material: RSA-2048, the private key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Digest: of the Key Material: RSA-2048, the public key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Digest: of the Key Material: EC P-256, the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Digest: of the Key Material: EC P-256, the public key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Digital Signature Algorithm: set by the server: Digital Signature Algorithm after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Digital Signature Algorithm: set by the server: Digital Signature Algorithm after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Digital Signature Algorithm: set by the server: Digital Signature Algorithm after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Digital Signature Algorithm: set by the server: Digital Signature Algorithm after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Encrypt Counter: goes up with each Encrypt | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Extractable: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Extractable: set by the server: Extractable after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Extractable: a key that is not extractable is not returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Fresh: set by the server: Fresh after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Fresh: false once the key has been returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Extractable: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Extractable: set by the server: Extractable after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Extractable: a key that is not extractable is not returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Fresh: set by the server: Fresh after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Fresh: false once the key has been returned | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Group Link: set by the client when a key is created | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Initial Date: set by the server: Initial Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Key Format Type: set by the server: Key Format Type after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Key Value Location: set by the server: Key Value Location after Register (AES-256 key without its Key Value, with a Key Value Location) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Key Value Present: set by the server: Key Value Present after Register (AES-256 key without its Key Value, with a Key Value Location) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Last Change Date: set by the server: Last Change Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Lease Time: set by the server: Lease Time after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Link: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Link: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Initial Date: set by the server: Initial Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Key Format Type: set by the server: Key Format Type after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Key Value Location: set by the server: Key Value Location after Register (AES-256 key without its Key Value, with a Key Value Location) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Key Value Present: set by the server: Key Value Present after Register (AES-256 key without its Key Value, with a Key Value Location) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Last Change Date: set by the server: Last Change Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Lease Time: set by the server: Lease Time after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Link: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Link: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Link: set by the server: Link after Certify (of a public key the server holds) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Link: set by the server: Link after Create Key Pair (EC, P-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Never Extractable: set by the server: Never Extractable after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Never Extractable: true for a key created not extractable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| NIST Key Type: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Never Extractable: set by the server: Never Extractable after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Never Extractable: true for a key created not extractable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| NIST Key Type: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | NIST Security Category: 3, for ML-DSA-65 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Object Class: User, for a key created without it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Object Group: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Object Group: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Object Type: set by the server: Object Type after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Object Class: User, for a key created without it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Object Group: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Object Group: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Object Type: set by the server: Object Type after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Opaque Data Type: set by the server: Opaque Data Type after Register (Opaque Object) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Original Creation Date: set by the server: Original Creation Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| PKCS#12 Friendly Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| PKCS#12 Friendly Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Process Start Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Process Start Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Protect Stop Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Protect Stop Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Protection Level: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Protection Level: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Protection Period: set with Create and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Protection Period: set on an existing object and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Original Creation Date: set by the server: Original Creation Date after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| PKCS#12 Friendly Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| PKCS#12 Friendly Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Process Start Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Process Start Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Protect Stop Date: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Protect Stop Date: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Protection Level: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Protection Level: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Protection Period: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Protection Period: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Protection Storage Mask: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Quantum Safe: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Quantum Safe: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Random Number Generator: set by the server: Random Number Generator after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Revocation Reason: set by the server: Revocation Reason after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Rotate Automatic: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Quantum Safe: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Random Number Generator: set by the server: Random Number Generator after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Revocation Reason: set by the server: Revocation Reason after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Rotate Automatic: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Rotate Date: set by the server: Rotate Date after Create (AES-256); Activate; Re-key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Rotate Generation: set by the server: Rotate Generation after Create (AES-256); Activate; Re-key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Rotate Interval: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Rotate Interval: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
+| Rotate Interval: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Rotate Interval: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Rotate Latest: set by the server: Rotate Latest after Create (AES-256); Activate; Re-key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Rotate Latest: not true on the key that was replaced | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Rotate Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Rotate Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Rotate Name: written as a Text String, as KMIP 3.0 writes it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Rotate Offset: set with Create and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Rotate Offset: set on an existing object and read back | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Sensitive: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Sensitive: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Sensitive: set by the server: Sensitive after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Sensitive: a sensitive key is not returned in the clear | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Short Unique Identifier: set by the server, as the library reads it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Short Unique Identifier: set by the server, accepting a Text String where the standard has a Byte String | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Rotate Name: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Rotate Name: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Rotate Name: written as a Text String, as KMIP 3.0 writes it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Rotate Offset: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Rotate Offset: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Sensitive: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Sensitive: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Sensitive: set by the server: Sensitive after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Sensitive: a sensitive key is not returned in the clear | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Short Unique Identifier: set by the server, as the library reads it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Short Unique Identifier: set by the server, accepting a Text String where the standard has a Byte String | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Sign Counter: goes up with each Sign | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 | Signature Verify Counter: goes up with each Signature Verify | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| State: set by the server: State after Create (AES-256); Activate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| State: set by the server: State after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Unique Identifier: set by the server: Unique Identifier after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Usage Limits: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Usage Limits: the count goes down with use | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Vendor Attribute: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Vendor Attribute: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Vendor Attribute: a vendor attribute, set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| X.509 Certificate Identifier: set by the server: X.509 Certificate Identifier after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| X.509 Certificate Identifier: set by the server: X.509 Certificate Identifier after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| X.509 Certificate Issuer: set by the server: X.509 Certificate Issuer after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| X.509 Certificate Issuer: set by the server: X.509 Certificate Issuer after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| X.509 Certificate Subject: set by the server: X.509 Certificate Subject after Certify (a certificate the server issues) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| X.509 Certificate Subject: set by the server: X.509 Certificate Subject after Register (Certificate, X.509, self-signed here) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| State: set by the server: State after Create (AES-256); Activate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| State: set by the server: State after Create (AES-256); Activate; Revoke; Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Unique Identifier: set by the server: Unique Identifier after Create (AES-256) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Usage Limits: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Usage Limits: the count goes down with use | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Vendor Attribute: set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Vendor Attribute: set on an existing object and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Vendor Attribute: a vendor attribute, set with Create and read back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| X.509 Certificate Identifier: set by the server: X.509 Certificate Identifier after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| X.509 Certificate Identifier: set by the server: X.509 Certificate Identifier after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| X.509 Certificate Issuer: set by the server: X.509 Certificate Issuer after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| X.509 Certificate Issuer: set by the server: X.509 Certificate Issuer after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| X.509 Certificate Subject: set by the server: X.509 Certificate Subject after Certify (a certificate the server issues) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| X.509 Certificate Subject: set by the server: X.509 Certificate Subject after Register (Certificate, X.509, self-signed here) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ### What each KMIP version defines
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Query Operations: only operations of the version: the answer in this version | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Query Objects: only object types of the version: the answer in this version | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Get Attributes: every attribute as the version defines it: all those of a symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Links: Link (2.0, 2.1), an attribute for each type (3.0): between the keys of a pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Query Operations: only operations of the version: the answer in this version | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Query Objects: only object types of the version: the answer in this version | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Get Attributes: every attribute as the version defines it: all those of a symmetric key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Links: Link (2.0, 2.1), an attribute for each type (3.0): between the keys of a pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Groups: Object Group (2.0, 2.1), Group Link (3.0): Locate finds the objects of a group | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Unique Identifier: a Name Reference (3.0): Get of an object by its Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 
@@ -780,23 +783,23 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Re-key: the Name moves to the new key: an Active AES key with a Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Re-key: the old key still decrypts: what it encrypted before | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Re-key: the Name moves to the new key: an Active AES key with a Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Re-key: the old key still decrypts: what it encrypted before | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Re-key: a new Cryptographic Length: AES-128 to AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
-| Locate by Name and State: the key in use after Re-key: Name and State Active | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Locate by Rotate Name and Rotate Latest: after Re-key | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Batch: Decrypt with Ephemeral, then Encrypt of its output: from one AES key to another | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Replacement links written by the client: Replacement Object and Replaced Object | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Locate by Name and State: the key in use after Re-key: Name and State Active | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Locate by Rotate Name and Rotate Latest: after Re-key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Batch: Decrypt with Ephemeral, then Encrypt of its output: from one AES key to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Replacement links written by the client: Replacement Object and Replaced Object | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Rotate Automatic: a short interval rotates the key: Rotate Interval of 3 seconds, 4 seconds later | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Quantum Safe: AES-128 for 13 years is refused (QS-M-2): Protection Level High, Protection Period 409968000 seconds, Quantum Safe true | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Opaque Object: Last Change Date follows a change: a Name added | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Protect Stop Date: past it, Encrypt is refused: 5 seconds after Create, 7 seconds later | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
+| Quantum Safe: AES-128 for 13 years is refused (QS-M-2): Protection Level High, Protection Period 409968000 seconds, Quantum Safe true | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Opaque Object: Last Change Date follows a change: a Name added | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Protect Stop Date: past it, Encrypt is refused: 5 seconds after Create, 7 seconds later | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Set Constraints: a Create outside them is refused: symmetric keys of 256 bits only | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Application Specific Information: two instances in one Create: two namespaces | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Application Specific Information: 1024 characters of Application Data: a JSON text of 1024 characters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Application Specific Information: in the common attributes of Create Key Pair: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Application Specific Information: kept by Register: an AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Application Specific Information: Re-key gives it to the new key: an Active AES key with one | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Application Specific Information: two instances in one Create: two namespaces | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Application Specific Information: 1024 characters of Application Data: a JSON text of 1024 characters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Application Specific Information: in the common attributes of Create Key Pair: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Application Specific Information: kept by Register: an AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Application Specific Information: Re-key gives it to the new key: an Active AES key with one | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ## Suite `agility`
 
@@ -804,53 +807,53 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Policy: a key by recipe: AES-256, named by the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: a key pair by recipe: RSA-2048, each key with its Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: whether the server can make its keys: what the check says, and what the server does | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: what a rule refuses is not sent: an AES-128 key, where the policy asks for 256 bits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: a field a rule fills in: Contact Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Policy: warn mode sends and reports: a field it would fill in | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: the mark of the policies in a key: Application Specific Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a key by recipe: AES-256, named by the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: a key pair by recipe: RSA-2048, each key with its Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: whether the server can make its keys: what the check says, and what the server does | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: what a rule refuses is not sent: an AES-128 key, where the policy asks for 256 bits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: a field a rule fills in: Contact Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: warn mode sends and reports: a field it would fill in | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: the mark of the policies in a key: Application Specific Information | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 
 ### Crypto-agility: rotating keys
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Policy: a key rotated by its name: AES-256, with what the old key encrypted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: a key pair rotated by its name: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Policy: a key that is not due is not rotated: just made, with rotate_every 90 days | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a key rotated by its name: AES-256, with what the old key encrypted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: a key pair rotated by its name: RSA-2048 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: a key that is not due is not rotated: just made, with rotate_every 90 days | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Policy: a key rotated over the asynchronous pool: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 
 ### Crypto-agility: moving to another algorithm
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Policy: a key migrated to what the recipe says now: AES-128 to AES-256, with what the old key encrypted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: data encrypted again inside the server: in one batch, without giving the plaintext | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| Policy: data encrypted again through the program: the plaintext comes and goes back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Policy: two signatures of a document: RSA-2048 and RSA-3072, PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a key migrated to what the recipe says now: AES-128 to AES-256, with what the old key encrypted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: data encrypted again inside the server: in one batch, without giving the plaintext | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: data encrypted again through the program: the plaintext comes and goes back | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
+| Policy: two signatures of a document: RSA-2048 and RSA-3072, PSS with SHA-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Policy: two signatures, one of them post-quantum: RSA-2048 (PSS with SHA-256) and ML-DSA-65 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | P0.17 2026-12-28 |
 
 ### Crypto-agility: the inventory
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Policy: the inventory: a key made under the policy, and one the policy would refuse today; whether each resists a quantum computer; the inventory as CSV and as a CBOM | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: the inventory: a key made under the policy, and one the policy would refuse today; whether each resists a quantum computer; the inventory as CSV and as a CBOM | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
 | Inventory: without policies, with the certificates: a key and a certificate, in one CBOM | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 
 ### Crypto-agility: certificates
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Certificates: the one that ends soon: of 30 days, asked for those that end within 60 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
-| Certificates: one issued again: a certificate the server issued | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
+| Certificates: the one that ends soon: of 30 days, asked for those that end within 60 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
+| Certificates: one issued again: a certificate the server issued | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | U8.54 2026-12-23 |
 | Certificates: one of the authority of --issuer: of a PKCS#10 request made here | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
 
 ### Crypto-agility: where policies are kept
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Policy: a new version while the program runs: from a folder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Policy: a new version while the program runs: from a folder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | Store: a policy kept in the KMS, and its new version: an Opaque Object, found by its Name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28 |
 | Store: signed policies only: a folder; one changed without the key, and an older one, are refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Store: the policies of --policy are signed: with a key of --policy-signers | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
@@ -868,10 +871,10 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Envelope: seal and open: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Envelope: a changed byte or another context is refused: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Envelope: rewrap to another key: two Active AES-256 keys | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| Envelope: rewrap of files, resumable: three files sealed with one Active AES-256 key, moved to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Envelope: seal and open: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
+| Envelope: a changed byte or another context is refused: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
+| Envelope: rewrap to another key: two Active AES-256 keys | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
+| Envelope: rewrap of files, resumable: three files sealed with one Active AES-256 key, moved to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28; U8.54 2026-12-23 (Rust, Python) |
 | Envelope: the two suites: an Active AES-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Envelope: a data key used again: 5 messages with one data key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | Envelope: streams read in pieces: the 11 sizes of the common test | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
@@ -1399,6 +1402,15 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | encrypt and decrypt: a file, with envelope encryption | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | run, with a secret of the server: a Secret Data, in a variable of the program | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | send, an operation written in a file: Get Attributes, in JSON and in XML | ❌ |  |
+| attribute add, get and delete: an attribute of a vendor | ❌ |  |
+| key list of identifiers, and retire: an Active AES-256 key | ❌ |  |
+| key import and export, in PEM: an RSA private key | ❌ |  |
+| certificate import and show: an X.509 certificate, in DER | ❌ |  |
+| object backup and restore: an Active AES-256 key, in the place of itself | ❌ |  |
+| crypto encrypt and decrypt: a file, encrypted by the server with AES-GCM | ❌ |  |
+| crypto sign and verify: a file, with RSA-2048, PKCS#1 v1.5 and SHA-256 | ❌ |  |
+| info, of all that Query says: each function in a request | ❌ |  |
+| server ping: one request | ❌ |  |
 | policy fetch, of a policy that the server keeps: a policy, in an Opaque Object | ❌ |  |
 
 ### The probe, kmipkit-probe
