@@ -42,8 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Un proveedor criptográfico o la implementación de un HSM: las operaciones criptográficas se hacen en el servidor KMIP, salvo el [cifrado de sobre y el índice ciego](1) y la comprobación de una firma, que se hacen en el programa. Tampoco es un servidor KMIP."
 
 #: docs/cpp.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0), con la etiqueta [`cpp-v1.5.1`](1). El paquete es `kmipkit-cpp` (`find_package(kmipkit-cpp)` y `pkg-config`), con un [changelog](2). Solo una versión MAJOR rompe un programa. Hasta ahora se ha probado con tres servidores reales ([qué se probó](3)). Véase [estabilidad](4)."
+msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
+msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0), con la etiqueta [`cpp-v1.5.1`](1). El paquete es `kmipkit-cpp` (`find_package(kmipkit-cpp)` y `pkg-config`), con un [changelog](2). Solo una versión MAJOR rompe un programa, con la única excepción de la 1.5.0. Hasta ahora se ha probado con tres servidores reales ([qué se probó](3)). Véase [estabilidad](4)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."

@@ -54,8 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "Un servidor KMIP o un proxy. Una biblioteca criptográfica: los cálculos los hace el servidor. En el programa solo se calculan el [cifrado de sobre y el índice ciego](1), la comprobación de cada firma hecha para un [token](2) o con una [clave privada del KMS](3), y el hash de un mensaje largo que hay que firmar. Python puro hasta el fondo: el protocolo se ejecuta en código nativo."
 
 #: docs/python.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0): en PyPI como `kmipkit` (`pip install kmipkit`), con la etiqueta `python-v1.5.1` y un [changelog](1) ([versiones](2)). Solo una versión MAJOR rompe un programa. Hasta ahora se ha probado con tres servidores reales ([qué se probó](3)). Véase [estabilidad](4)."
+msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
+msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0): en PyPI como `kmipkit` (`pip install kmipkit`), con la etiqueta `python-v1.5.1` y un [changelog](1) ([versiones](2)). Solo una versión MAJOR rompe un programa, con la única excepción de la 1.5.0. Hasta ahora se ha probado con tres servidores reales ([qué se probó](3)). Véase [estabilidad](4)."
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."

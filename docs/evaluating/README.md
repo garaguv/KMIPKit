@@ -149,7 +149,7 @@ reading; nothing is a plan.
   crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the
   crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and
   four of the integrations with frameworks, besides fixes, from 1.1.0 on; three
-  of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; three, from 1.3.0 to
+  of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; four, from 1.3.0 to
   1.5.1, of Node.js and its crypto-agility and of the PKCS#11 module; two,
   1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes. The last is 1.5.1, a fix
   of all but the plugins of the editors ([releases](governance.md#releases-and-versions)).
