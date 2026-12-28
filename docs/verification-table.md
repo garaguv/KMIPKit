@@ -77,7 +77,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | `oasis` | 253 | — | — | — | — | — | — | — | — |
 | `security` | 20 | — | — | — | — | — | — | — | — |
 | `load` | 9 | 9 | — | — | — | — | — | — | — |
-| `tools` | 14 | 8 | — | — | — | — | — | — | — |
+| `tools` | 13 | 8 | — | — | — | — | — | — | — |
 
 ## Suite `kmip`
 
@@ -1399,9 +1399,8 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | encrypt and decrypt: a file, with envelope encryption | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | run, with a secret of the server: a Secret Data, in a variable of the program | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | send, an operation written in a file: Get Attributes, in JSON and in XML | ❌ |  |
-| key import and export, in PEM: an RSA private key | ❌ |  |
-| certificate import and show: an X.509 certificate, in DER | ❌ |  |
-| object backup and restore: an Active AES-256 key, in the place of itself | ❌ |  |
+| crypto encrypt and decrypt: a file, encrypted by the server with AES-GCM | ❌ |  |
+| crypto sign and verify: a file, with RSA-2048, PKCS#1 v1.5 and SHA-256 | ❌ |  |
 
 ### The probe, kmipkit-probe
 

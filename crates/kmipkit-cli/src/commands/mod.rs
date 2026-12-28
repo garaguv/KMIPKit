@@ -5,6 +5,7 @@
 
 mod attribute;
 mod certificate;
+mod crypto;
 mod envelope;
 mod key;
 mod material;
@@ -14,6 +15,7 @@ mod run;
 mod send;
 mod server;
 mod stored;
+mod tokens;
 mod transfer;
 mod vendor;
 
@@ -37,6 +39,8 @@ const GROUPS: &[&[Command]] = &[
     attribute::COMMANDS,
     certificate::COMMANDS,
     envelope::COMMANDS,
+    crypto::COMMANDS,
+    tokens::COMMANDS,
     transfer::COMMANDS,
     policy::COMMANDS,
     run::COMMANDS,

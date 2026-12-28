@@ -1404,6 +1404,8 @@ pub const TABLES: &[Table] = &[
             "key import and export, in PEM",
             "certificate import and show",
             "object backup and restore",
+            "crypto encrypt and decrypt",
+            "crypto sign and verify",
         ],
     },
     Table {

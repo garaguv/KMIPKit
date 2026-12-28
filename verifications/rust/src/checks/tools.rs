@@ -562,6 +562,94 @@ fn command_line(s: &mut Session) {
             })
         },
     );
+    // [tools-cli/crypto-encrypt-and-decrypt]
+    // `kmipkit crypto encrypt` has the server encrypt a file, and `kmipkit crypto decrypt` gives it
+    // back with the IV and the tag that the first said.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "crypto encrypt and decrypt",
+        "a file, encrypted by the server with AES-GCM",
+        "Create, Activate; kmipkit crypto encrypt, kmipkit crypto decrypt",
+        &["--cli", "Encrypt", "Decrypt"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?.to_string();
+            let path = |name| folder.file(name).to_string_lossy().into_owned();
+            let [clear, sealed, again] = ["clear", "sealed", "again"].map(path);
+            local::io(fs::write(&clear, TEXT))?;
+            let encrypt = [
+                "crypto", "encrypt", &id, &clear, "--mode", "gcm", "--out", &sealed,
+            ];
+            let said = kmipkit(s, &folder, &encrypt, |_| {})?;
+            let line = |name: &str| {
+                let value = said.lines().find_map(|line| line.strip_prefix(name));
+                value.ok_or_else(|| Fail::wrong(format!("it does not say the {name} {said}")))
+            };
+            let (iv, tag) = (line("iv: ")?, line("tag: ")?);
+            ensure(local::io(fs::read(&sealed))? != TEXT, || {
+                "the file has the text in clear".into()
+            })?;
+            let decrypt = [
+                "crypto", "decrypt", &id, &sealed, "--mode", "gcm", "--iv", iv, "--tag", tag,
+                "--out", &again,
+            ];
+            kmipkit(s, &folder, &decrypt, |_| {})?;
+            ensure(local::io(fs::read(&again))? == TEXT, || {
+                "the file decrypted is not that of before".into()
+            })
+        },
+    );
+    // [tools-cli/crypto-sign-and-verify]
+    // `kmipkit crypto sign` has the server sign a file; `kmipkit crypto verify` and OpenSSL say
+    // that the signature is valid.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "crypto sign and verify",
+        "a file, with RSA-2048, PKCS#1 v1.5 and SHA-256",
+        "Create Key Pair, Activate; kmipkit crypto sign, kmipkit crypto verify; Get",
+        &["--cli", "Create Key Pair", "Sign", "Signature Verify"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let (private, public) = kit::key_pair(
+                s,
+                CryptographicAlgorithm::Rsa,
+                Some(2048),
+                None,
+                CryptographicUsageMask::SIGN,
+                CryptographicUsageMask::VERIFY,
+            )?;
+            let path = |name| folder.file(name).to_string_lossy().into_owned();
+            let [data, signature] = ["data", "signature"].map(path);
+            local::io(fs::write(&data, TEXT))?;
+            let how = ["--padding", "pkcs1-v1.5", "--hash", "sha-256"];
+            let (signer, verifier) = (private.to_string(), public.to_string());
+            let sign = ["crypto", "sign", &signer, &data, "--out", &signature];
+            kmipkit(s, &folder, &[&sign[..], &how].concat(), |_| {})?;
+            let verify = [
+                "crypto",
+                "verify",
+                &verifier,
+                &data,
+                "--signature",
+                &signature,
+            ];
+            // It ends with another status if the server does not say that it is valid.
+            kmipkit(s, &folder, &[&verify[..], &how].concat(), |_| {})?;
+            // And OpenSSL says the same.
+            let key = kit::public_key_info(s, &public)?;
+            let signed = local::io(fs::read(&signature))?;
+            let valid = PKey::public_key_from_der(&key).and_then(|key| {
+                let sha256 = openssl::hash::MessageDigest::sha256();
+                let mut verifier = openssl::sign::Verifier::new(sha256, &key)?;
+                verifier.verify_oneshot(&signed, TEXT)
+            });
+            ensure(valid.is_ok_and(|valid| valid), || {
+                "OpenSSL does not verify the signature that was written".into()
+            })
+        },
+    );
 }
 
 fn kmipkit(
