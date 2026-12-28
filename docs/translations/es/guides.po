@@ -127,7 +127,7 @@ msgstr "Un compilador de C11"
 
 #: README.md
 msgid "A prebuilt archive of the [release `v1.5.1`](1)"
-msgstr "Un archivo ya compilado de la [versión `v1.5.1`](1)"
+msgstr "Un archivo comprimido ya compilado de la [versión `v1.5.1`](1)"
 
 #: README.md
 msgid "[docs/c-abi.md](1)"
@@ -2043,7 +2043,7 @@ msgstr "Lo mismo que Java y C#"
 
 #: docs/platforms.md
 msgid "Java, C#, C++, Go, C, with a release archive of the C library (as the command `kmipkit-library` of Go and the option `KMIPKIT_CPP_FETCH_C` of C++ fetch)"
-msgstr "Java, C#, C++, Go, C, con el archivo de una versión de la biblioteca de C (como el que descargan el comando `kmipkit-library` de Go y la opción `KMIPKIT_CPP_FETCH_C` de C++)"
+msgstr "Java, C#, C++, Go, C, con el archivo comprimido de una versión de la biblioteca de C (como el que descargan el comando `kmipkit-library` de Go y la opción `KMIPKIT_CPP_FETCH_C` de C++)"
 
 #: docs/platforms.md
 msgid "Installed: OpenSSL 3 (every supported distribution has it)"
@@ -2119,7 +2119,7 @@ msgstr "Las bibliotecas ya compiladas de una versión"
 
 #: docs/platforms.md
 msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.5.1): the archives `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.5.1`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
-msgstr "El workflow de publicación compila la biblioteca de C, y las wheels de Python, los jars y los paquetes NuGet (desde la 1.1.0) y los paquetes de npm (desde la 1.3.0) que la llevan, para Linux x86-64 y arm64 (glibc 2.34 o posterior, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 y posteriores), macOS arm64 y x86-64 (11 o posterior) y Windows x86-64. [releases.md](1) tiene la tabla y qué OpenSSL usa cada uno. Cada versión los publica (la última, 1.5.1): los archivos `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` en Windows) en la versión de GitHub [`v1.5.1`](2), y los paquetes en sus registros ([cuáles](3)). Los programas [`kmipkit-probe`](4) y [`kmipkit`](5) y el [módulo PKCS#11](6) tienen archivos para las mismas cinco plataformas en sus propias versiones (el módulo, dos para cada Linux, desde la 1.5.0); el [proveedor de Terraform](7) y la [imagen para Kubernetes](8) dicen las suyas. Un programa averigua con qué OpenSSL funciona preguntándoselo a la biblioteca (`kmip_openssl_version()` y su equivalente en cada lenguaje, desde la 1.1.0)."
+msgstr "El workflow de publicación compila la biblioteca de C, y las wheels de Python, los jars y los paquetes NuGet (desde la 1.1.0) y los paquetes de npm (desde la 1.3.0) que la llevan, para Linux x86-64 y arm64 (glibc 2.34 o posterior, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 y posteriores), macOS arm64 y x86-64 (11 o posterior) y Windows x86-64. [releases.md](1) tiene la tabla y qué OpenSSL usa cada uno. Cada versión los publica (la última, 1.5.1): los archivos comprimidos `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` en Windows) en la versión publicada en GitHub [`v1.5.1`](2), y los paquetes en sus registros ([cuáles](3)). Los programas [`kmipkit-probe`](4) y [`kmipkit`](5) y el [módulo PKCS#11](6) tienen archivos comprimidos para las mismas cinco plataformas en sus propias versiones (el módulo, dos para cada Linux, desde la 1.5.0); el [proveedor de Terraform](7) y la [imagen para Kubernetes](8) dicen las suyas. Un programa averigua con qué OpenSSL funciona preguntándoselo a la biblioteca (`kmip_openssl_version()` y su equivalente en cada lenguaje, desde la 1.1.0)."
 
 #: docs/platforms.md
 msgid "The systems are GitHub's hosted runners `ubuntu-latest`, `macos-latest` and `windows-latest`: at the time of writing, Linux on x86-64, macOS on arm64 and Windows on x86-64."
@@ -3035,7 +3035,7 @@ msgstr "Una función del programa para cada conexión de un almacén, o de una c
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made [(14)](1)"
-msgstr "Rechazar o avisar de lo que la política no permite; etiquetar lo que se crea [(14)](1)"
+msgstr "Rechazar o avisar de lo que la política no permite; marcar lo que se crea [(14)](1)"
 
 #: docs/languages.md
 msgid "Keys by recipe and by name; rotating, migrating, encrypting again, two signatures"
@@ -9943,7 +9943,7 @@ msgstr "Es el crate `kmipkit-cli`, escrito sobre la biblioteca de Rust, desde la
 
 #: docs/cli.md
 msgid "**A program for your platform**: the [GitHub release](1) has `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) and `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3 (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows OpenSSL is built in. How to check a download: [releases.md](2). From 1.3.0 on, its folder `policies/` has the [policies for standards](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), to copy and use one at a time."
-msgstr "**Un programa para tu plataforma**: la [versión de GitHub](1) tiene `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) y `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Descomprímelo y pon `kmipkit` en tu `PATH`. En Linux necesita OpenSSL 3 (lo tienen RHEL 9, Debian 12, Ubuntu 22.04 y posteriores); en macOS y Windows lleva OpenSSL dentro. Cómo comprobar una descarga: [releases.md](2). Desde la 1.3.0, su carpeta `policies/` tiene las [políticas para normas](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), para copiarlas y usarlas de una en una."
+msgstr "**Un programa para tu plataforma**: la [versión publicada en GitHub](1) tiene `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) y `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Descomprímelo y pon `kmipkit` en tu `PATH`. En Linux necesita OpenSSL 3 (lo tienen RHEL 9, Debian 12, Ubuntu 22.04 y posteriores); en macOS y Windows lleva OpenSSL dentro. Cómo comprobar una descarga: [releases.md](2). Desde la 1.3.0, su carpeta `policies/` tiene las [políticas para normas](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), para copiarlas y usarlas de una en una."
 
 #: docs/cli.md
 msgid "**With Rust** 1.94 or later and OpenSSL 3 with its headers: `cargo install --locked kmipkit-cli`."
@@ -11283,7 +11283,7 @@ msgstr "`kmipkit config check`, que después conecta. Más adelante: `kmipkit co
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
-msgstr "No es para una línea de comandos: un comando hace las llamadas de una en una; los pools y los futuros son para un programa que hace muchas"
+msgstr "No es para una línea de comandos: un comando hace las llamadas de una en una; los pools y los futures son para un programa que hace muchas"
 
 #: docs/cli/coverage.md
 msgid "To come: `--retry`"
@@ -11383,7 +11383,7 @@ msgstr "Más adelante: `kmipkit listen`: lo dice al empezar"
 
 #: docs/cli/coverage.md
 msgid "Every command: its kind, its message with the reason of the server, and a hint; with `--json` too"
-msgstr "Todos los comandos: su clase, su mensaje con el motivo del servidor, y una pista; también con `--json`"
+msgstr "Todos los comandos: su tipo de error, su mensaje con el motivo del servidor, y una pista; también con `--json`"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
@@ -11475,7 +11475,7 @@ msgstr "No es para una línea de comandos: es código del programa; un comando c
 
 #: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
-msgstr "Rechazar o avisar de lo que la política no permite; etiquetar lo que se crea"
+msgstr "Rechazar o avisar de lo que la política no permite; marcar lo que se crea"
 
 #: docs/cli/coverage.md
 msgid "`--policy`. To come: `--policy-mode`"
@@ -11547,7 +11547,7 @@ msgstr "`kmipkit` gestiona claves en cualquier servidor KMIP desde un terminal o
 
 #: crates/kmipkit-cli/README.md
 msgid "Programs for Linux, macOS and Windows are in the [GitHub release](1). The guide, with every command, the configuration file, the JSON shapes and the exit status: [docs/cli.md](2)."
-msgstr "Los programas para Linux, macOS y Windows están en la [versión de GitHub](1). La guía, con todos los comandos, el fichero de configuración, las formas del JSON y los códigos de salida: [docs/cli.md](2)."
+msgstr "Los programas para Linux, macOS y Windows están en la [versión publicada en GitHub](1). La guía, con todos los comandos, el fichero de configuración, las formas del JSON y los códigos de salida: [docs/cli.md](2)."
 
 #: docs/terraform.md
 msgid "Terraform"
@@ -11607,7 +11607,7 @@ msgstr "Los ajustes del proveedor están en [index.md](1). Estas páginas están
 
 #: docs/terraform.md
 msgid "**The provider is not in the Terraform Registry yet**, nor in that of OpenTofu: take it from its [GitHub release](1). The configuration is the same, and once it is there `terraform init` downloads it by itself:"
-msgstr "**El proveedor todavía no está en el Terraform Registry**, ni en el de OpenTofu: tómalo de su [versión de GitHub](1). La configuración es la misma, y cuando esté allí `terraform init` lo descargará por sí solo:"
+msgstr "**El proveedor todavía no está en el Terraform Registry**, ni en el de OpenTofu: tómalo de su [versión publicada en GitHub](1). La configuración es la misma, y cuando esté allí `terraform init` lo descargará por sí solo:"
 
 #: docs/terraform.md
 msgid "Without the registry"
@@ -12919,7 +12919,7 @@ msgstr "El 2026-12-26 se probó el módulo como [proveedor de OpenSSL](1) contra
 
 #: docs/pkcs11.md
 msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
-msgstr "El 2026-12-27 se probó contra el servidor de mentira, en Linux x86-64, el módulo con OpenSSL 4.0.4 dentro, que es el de la 1.5.1: sus funciones y, como proveedor, negociaciones de TLS 1.2 y 1.3 en Python 3.14 y en OpenSSL 3.5.5, y en Node.js 26, cuyo OpenSSL es el 3.5.9."
+msgstr "El 2026-12-27 se probó contra el servidor simulado, en Linux x86-64, el módulo con OpenSSL 4.0.4 dentro, que es el de la 1.5.1: sus funciones y, como proveedor, negociaciones de TLS 1.2 y 1.3 en Python 3.14 y en OpenSSL 3.5.5, y en Node.js 26, cuyo OpenSSL es el 3.5.9."
 
 #: docs/aws-external-key-store.md
 msgid "An external key store of AWS KMS"
@@ -13419,7 +13419,7 @@ msgstr "[El fichero de configuración](1)"
 
 #: docs/editors.md
 msgid "Their stable addresses are those of this site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. The names of KMIP in the policy's schema come from the same tables of the specification as the library (`cargo xtask codegen` writes it), and a test holds the schemas to the readers: every sample of the repository is valid for both, and a set of wrong files is refused by both. A schema cannot see everything a reader checks (the type of a number field, a recipe its own rules refuse, a policy that `clients.yaml` names and that does not exist): `kmipkit policy validate` can, and `kmipkit vendor check` for the file of a vendor."
-msgstr "Sus direcciones estables son las de este sitio: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. Los nombres de KMIP del esquema de las políticas salen de las mismas tablas de la especificación que la biblioteca (lo escribe `cargo xtask codegen`), y una prueba ata los esquemas a los lectores: todas las muestras del repositorio son válidas para los dos, y un conjunto de ficheros equivocados lo rechazan los dos. Un esquema no puede ver todo lo que comprueba un lector (el tipo de un campo numérico, una receta que rechazan sus propias reglas, una política que nombra `clients.yaml` y que no existe): `kmipkit policy validate` sí, y `kmipkit vendor check` en el fichero de un fabricante."
+msgstr "Sus direcciones estables son las de este sitio: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. Los nombres de KMIP del esquema de las políticas salen de las mismas tablas de la especificación que la biblioteca (lo escribe `cargo xtask codegen`), y una prueba garantiza que los esquemas y los lectores coinciden: todas las muestras del repositorio son válidas para los dos, y un conjunto de ficheros equivocados lo rechazan los dos. Un esquema no puede ver todo lo que comprueba un lector (el tipo de un campo numérico, una receta que rechazan sus propias reglas, una política que nombra `clients.yaml` y que no existe): `kmipkit policy validate` sí, y `kmipkit vendor check` en el fichero de un fabricante."
 
 #: docs/editors.md
 msgid "**In any editor** with the YAML language server (Neovim, Helix, Emacs, Sublime Text, Zed, VS Code without the plugin), the first line of a file names its schema:"
@@ -13439,7 +13439,7 @@ msgstr "La extensión `kmipkit.kmipkit`, en [`ides/vscode`](1). También funcion
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-X.Y.Z.vsix` of the [GitHub release](1):"
-msgstr "**Instálala** desde el fichero `kmipkit-X.Y.Z.vsix` de la [versión de GitHub](1):"
+msgstr "**Instálala** desde el fichero `kmipkit-X.Y.Z.vsix` de la [versión publicada en GitHub](1):"
 
 #: docs/editors.md
 msgid "or *Extensions: Install from VSIX...* in the command palette. When it is on the VS Code Marketplace and Open VSX, it is found there as `KMIPKit`. It brings the [YAML extension of Red Hat](1), which applies the schemas; it can be removed, and only the schemas stop."
@@ -13547,7 +13547,7 @@ msgstr "Un solo plugin, `io.github.kmipkit`, para IntelliJ IDEA, PyCharm, GoLand
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of the [GitHub release](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. When it is on the JetBrains Marketplace, it is found there as `KMIPKit`."
-msgstr "**Instálalo** desde el fichero `kmipkit-jetbrains-X.Y.Z.zip` de la [versión de GitHub](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. Cuando esté en el JetBrains Marketplace, se encontrará allí como `KMIPKit`."
+msgstr "**Instálalo** desde el fichero `kmipkit-jetbrains-X.Y.Z.zip` de la [versión publicada en GitHub](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. Cuando esté en el JetBrains Marketplace, se encontrará allí como `KMIPKit`."
 
 #: docs/editors.md
 msgid "The schemas, for the same file names as in VS Code (with the YAML and JSON plugins, which these IDEs bundle). Another file, a `clients.yaml` for one, is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with the schema's address."
@@ -13931,7 +13931,7 @@ msgstr "`KMIP_STATE_ACTIVE` en lugar de 0"
 
 #: docs/shortcuts.md
 msgid "The reason is a *Revocation Reason*: `RevocationReason::new(code)` in Rust; in the bindings an item of that structure, as each makes one: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
-msgstr "El motivo es un *Revocation Reason*: `RevocationReason::new(code)` en Rust; en los bindings un item de esa estructura, como lo hace cada uno: en Java `Structures.revocationReason(code)`, en C# `Structures.RevocationReason(code)`, en C++ `Structures::revocation_reason(code)`, en Python `RevocationReason(...).to_item()`, en Go `kmipkit.RevocationReason{...}.Item()`, en Node.js `revocationReason(code)`, en C `kmip_item_revocation_reason`."
+msgstr "El motivo es una *Revocation Reason*: `RevocationReason::new(code)` en Rust; en los bindings un item de esa estructura, como lo hace cada uno: en Java `Structures.revocationReason(code)`, en C# `Structures.RevocationReason(code)`, en C++ `Structures::revocation_reason(code)`, en Python `RevocationReason(...).to_item()`, en Go `kmipkit.RevocationReason{...}.Item()`, en Node.js `revocationReason(code)`, en C `kmip_item_revocation_reason`."
 
 #: docs/shortcuts.md
 msgid "Where retire is"
@@ -16499,7 +16499,7 @@ msgstr "La 1.5.1 cambia el OpenSSL que KMIPKit lleva dentro: el 4.0.4 en lugar d
 
 #: docs/upgrading-to-1.5.1.md
 msgid "It is for who uses a package that [has OpenSSL inside](1): the Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives `-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates. `openssl_version()`, in the form of each language, says which one a program runs with ([configuration](2))."
-msgstr "Es para quien usa un paquete que [lleva OpenSSL dentro](1): las wheels de Python; el proveedor de Terraform, la imagen para Kubernetes y el módulo PKCS#11, salvo sus archivos `-system-openssl`; en macOS y Windows, todo lo que viene ya compilado; y en Linux los paquetes de Java, C# y Node.js donde el sistema no tiene OpenSSL 3, o con `KMIPKIT_OPENSSL=bundled`. Lo demás usa el OpenSSL del sistema, que tiene sus propias actualizaciones. `openssl_version()`, en la forma de cada lenguaje, dice con cuál se ejecuta un programa ([configuración](2))."
+msgstr "Es para quien usa un paquete que [lleva OpenSSL dentro](1): las wheels de Python; el proveedor de Terraform, la imagen para Kubernetes y el módulo PKCS#11, salvo sus archivos comprimidos `-system-openssl`; en macOS y Windows, todo lo que viene ya compilado; y en Linux los paquetes de Java, C# y Node.js donde el sistema no tiene OpenSSL 3, o con `KMIPKIT_OPENSSL=bundled`. Lo demás usa el OpenSSL del sistema, que tiene sus propias actualizaciones. `openssl_version()`, en la forma de cada lenguaje, dice con cuál se ejecuta un programa ([configuración](2))."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What it corrects"
@@ -16535,7 +16535,7 @@ msgstr "`sm2sig_sm3`, el último"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`."
-msgstr "Las claves que envía primero son de los mismos dos grupos, `X25519MLKEM768` y `x25519`. Un servidor que tiene uno de los grupos nuevos y lo prefiere puede elegirlo: entonces los datos de TLS del cliente dan otro grupo que antes. Los de SM2 todavía no tienen nombre ahí, y son un número: `0x11ee` es `curveSM2MLKEM768`, y `0x0029` es `curveSM2`."
+msgstr "Las claves que envía primero son de los mismos dos grupos, `X25519MLKEM768` y `x25519`. Un servidor que tiene uno de los grupos nuevos y lo prefiere puede elegirlo: entonces los datos de TLS del cliente dan un grupo distinto del de antes. Los de SM2 todavía no tienen nombre ahí, y son un número: `0x11ee` es `curveSM2MLKEM768`, y `0x0029` es `curveSM2`."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had by default (`?` leaves a group out if the provider in use does not have it):"
@@ -16699,7 +16699,7 @@ msgstr "`io.github.kmipkit:kmipkit:1.5.1` en Maven Central"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr "Dentro del jar, para las mismas cinco plataformas que las wheels de Python; en las demás, un archivo de la versión de C [`v1.5.1`](1), o compilada desde las fuentes"
+msgstr "Dentro del jar, para las mismas cinco plataformas que las wheels de Python; en las demás, un archivo comprimido de la versión de C [`v1.5.1`](1), o compilada desde las fuentes"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
@@ -16707,15 +16707,15 @@ msgstr "`KmipKit` 1.5.1 en NuGet"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr "Dentro del paquete, para las mismas cinco plataformas; en las demás, un archivo de la versión de C [`v1.5.1`](1), o compilada desde las fuentes"
+msgstr "Dentro del paquete, para las mismas cinco plataformas; en las demás, un archivo comprimido de la versión de C [`v1.5.1`](1), o compilada desde las fuentes"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr "`kmipkit-cpp-1.5.1.tar.gz`, fuentes para CMake y `pkg-config`, en la versión de GitHub [`v1.5.1`](1)"
+msgstr "`kmipkit-cpp-1.5.1.tar.gz`, fuentes para CMake y `pkg-config`, en la versión publicada en GitHub [`v1.5.1`](1)"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr "Un archivo de la versión de C [`v1.5.1`](1), o compilada desde las fuentes"
+msgstr "Un archivo comprimido de la versión de C [`v1.5.1`](1), o compilada desde las fuentes"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
@@ -16723,15 +16723,15 @@ msgstr "`kmipkit` 1.5.1 en PyPI"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr "Dentro de la wheel en Linux (x86-64, arm64), macOS (arm64, x86-64) y Windows (x86-64); en las demás pip toma el sdist, y la biblioteca se compila desde las fuentes"
+msgstr "Dentro de la wheel en Linux (x86-64, arm64), macOS (arm64, x86-64) y Windows (x86-64); en las demás pip toma la sdist, y la biblioteca se compila desde las fuentes"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr "Un archivo de la versión de C, o compilada desde las fuentes, que se encuentra con pkg-config"
+msgstr "Un archivo comprimido de la versión de C, o compilada desde las fuentes, que se encuentra con pkg-config"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr "[`kmipkit`](1) en npm, desde la 1.3.0 ([instalación](2)); el mismo fichero, `kmipkit-1.5.1.tgz`, está en la versión de GitHub [`v1.5.1`](3)"
+msgstr "[`kmipkit`](1) en npm, desde la 1.3.0 ([instalación](2)); el mismo fichero, `kmipkit-1.5.1.tgz`, está en la versión publicada en GitHub [`v1.5.1`](3)"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"

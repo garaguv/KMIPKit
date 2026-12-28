@@ -343,7 +343,7 @@ msgstr "Clona el repositorio al lado de tu proyecto y depende del clon por su ru
 
 #: docs/rust/install.md
 msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([releases](2)), the file crates.io serves for that version: `cargo add kmipkit` is the normal way and takes the same file. Without crates.io (a machine with no access to it), the `.crate` is a gzipped tar of the crate's sources: unpack it into the project and depend on it by path."
-msgstr "[La versión de GitHub](1) tiene `kmipkit-X.Y.Z.crate` entre sus ficheros ([versiones](2)), el mismo que sirve crates.io para esa versión: lo normal es `cargo add kmipkit`, que toma ese fichero. Sin crates.io (una máquina que no tiene acceso), el `.crate` es un tar comprimido con gzip de las fuentes del crate: descomprímelo en el proyecto y depende de él por su ruta."
+msgstr "[La versión publicada en GitHub](1) tiene `kmipkit-X.Y.Z.crate` entre sus ficheros ([versiones](2)), el mismo que sirve crates.io para esa versión: lo normal es `cargo add kmipkit`, que toma ese fichero. Sin crates.io (una máquina que no tiene acceso), el `.crate` es un tar comprimido con gzip de las fuentes del crate: descomprímelo en el proyecto y depende de él por su ruta."
 
 #: docs/rust/install.md
 msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
@@ -1271,7 +1271,7 @@ msgstr "Programa: [`key_lifecycle.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr "Un objeto en un servidor KMIP tiene un *estado*, y KMIP hace que el servidor imponga el orden: una clave se crea Pre-Active, hay que activarla antes de usarla, y hay que retirarla del uso antes de destruirla. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active se retira antes del uso: *Revoke*, o *Deactivate* en KMIP 3.0. La biblioteca no comprueba el estado; lo hace el servidor, y puede haber servidores que no impongan la regla. Cosmian KMS 5.30.0:"
+msgstr "Un objeto en un servidor KMIP tiene un *estado*, y KMIP hace que el servidor imponga el orden: una clave se crea Pre-Active, hay que activarla antes de usarla, y hay que retirarla del uso antes de destruirla. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active primero se saca de uso: *Revoke*, o *Deactivate* en KMIP 3.0. La biblioteca no comprueba el estado; lo hace el servidor, y puede haber servidores que no impongan la regla. Cosmian KMS 5.30.0:"
 
 #: docs/rust/keys.md
 msgid "`client.retire(&key, reason)` does the right thing in every state (below)."
@@ -1415,7 +1415,7 @@ msgstr "Cada servidor lee el sujeto a su manera. Cosmian KMS 5.30.0 solo lo lee 
 
 #: docs/rust/cryptography.md
 msgid "Part of the [Rust guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr "Parte de la [guía de Rust](1). El programa envía datos y recibe el resultado; la clave nunca sale del servidor. Para eso sirve un servidor de gestión de claves: nada de lo que ejecuta el programa puede filtrar la clave, y el servidor decide quién puede usarla."
+msgstr "Parte de la [guía de Rust](1). El programa envía datos y recibe el resultado; la clave nunca sale del servidor. Para eso sirve un servidor de gestión de claves: nada de aquello en lo que se ejecuta el programa puede filtrar la clave, y el servidor decide quién puede usarla."
 
 #: docs/rust/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(..)`, in [Connecting](2))."
@@ -2215,7 +2215,7 @@ msgstr "Qué devuelve `results.get(&receipt)`"
 
 #: docs/rust/batches.md
 msgid "The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare."
-msgstr "El servidor la respondió sobre un objeto distinto del que nombró la petición; en una petición por el placeholder, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que continúa una operación por partes, por su *Correlation Value*, no se compara ([decisión 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` no compara."
+msgstr "El servidor la respondió sobre un objeto distinto del que nombró la petición; en una petición por el *placeholder*, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que continúa una operación por partes, por su *Correlation Value*, no se compara ([decisión 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` no compara."
 
 #: docs/rust/batches.md
 msgid "`results.payload(&receipt)` is the payload of the answer as the server sent it, with every field it has, also when `get` cannot read it."
@@ -2251,7 +2251,7 @@ msgstr "**Ajustes del mensaje.** Un lote acepta los ajustes de una llamada (`cli
 
 #: docs/rust/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
-msgstr "**JSON y un servidor.** Cosmian KMS 5.30.0 no lee el placeholder en JSON si el cliente no escribe las enumeraciones en hexadecimal, que es lo que hace su perfil ([interop.md](1)). En TTLV sí lo lee."
+msgstr "**JSON y un servidor.** Cosmian KMS 5.30.0 no lee el *placeholder* en JSON si el cliente no escribe las enumeraciones en hexadecimal, que es lo que hace su perfil ([interop.md](1)). En TTLV sí lo lee."
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
@@ -2675,7 +2675,7 @@ msgstr "`listener.close()` para un listener desde cualquier hilo: un `accept` qu
 
 #: docs/rust/server-requests.md
 msgid "The accept timeout (5 minutes unless told otherwise) is something else: it bounds how long one `accept` waits with nothing to show for it, and `is_accept_timeout` tells it from the other failures. Inside a `kmipkit::Error` (`Error::Transport`, as the C ABI and the bindings see it), the timeout is of the [kind](1) `Timeout`, and no other failure of `accept` is; a closed listener is of the kind `ListenerClosed`. Each comes with a hint: \"accept again\" for the timeout, \"stop accepting\" for the closed listener."
-msgstr "El tiempo límite de la espera (5 minutos si no se dice otra cosa) es otra cosa: limita cuánto espera un `accept` sin que llegue nada, e `is_accept_timeout` lo distingue de los demás fallos. Dentro de un `kmipkit::Error` (`Error::Transport`, como lo ven la ABI de C y los bindings), ese tiempo agotado es del [tipo](1) `Timeout`, y no lo es ningún otro fallo de `accept`; un listener cerrado es del tipo `ListenerClosed`. Cada uno viene con una pista: «vuelve a aceptar» para el tiempo agotado, «deja de aceptar» para el listener cerrado."
+msgstr "El tiempo límite de la espera (5 minutos si no se dice otra cosa) es otra cosa: limita cuánto espera un `accept` sin que llegue nada, e `is_accept_timeout` lo distingue de los demás fallos. Dentro de un `kmipkit::Error` (`Error::Transport`, como lo ven la ABI de C y los bindings), ese tiempo agotado es del [tipo](1) `Timeout`, y no lo es ningún otro fallo de `accept`; un listener cerrado es del tipo `ListenerClosed`. Cada uno viene con una pista: «accept again» para el tiempo agotado, «stop accepting» para el listener cerrado."
 
 #: docs/rust/server-requests.md
 msgid "Closing the listener leaves the connections it accepted. To end one that another thread serves, from 1.2.0 on, take its `Closer` before serving it. What the connection is doing, reading or writing, fails at once with an error that `is_closed_here` tells from the others; a handler that is running finishes first. A handler closes its own connection the same way, with a `Closer` it was given: what it answers is not sent."

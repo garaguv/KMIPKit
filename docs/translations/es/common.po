@@ -4183,7 +4183,7 @@ msgstr "vacío"
 
 #: docs/c/building.md
 msgid "From a release archive"
-msgstr "Desde el archivo de una versión"
+msgstr "Desde el archivo comprimido de una versión"
 
 #: docs/c/building.md
 msgid "Platform"
@@ -7039,7 +7039,7 @@ msgstr "Conectar con TLS mutuo; preguntar al servidor qué versiones de KMIP, op
 
 #: bindings/python/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others."
-msgstr "Varias peticiones en un mensaje: crear una clave y leerla a través de un marcador; qué les hace a las demás una petición que falla."
+msgstr "Varias peticiones en un mensaje: crear una clave y leerla a través de un *placeholder*; qué les hace a las demás una petición que falla."
 
 #: bindings/python/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."

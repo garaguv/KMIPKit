@@ -204,6 +204,9 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | to come (a command that is not there yet) | más adelante |
 | dry run | ensayo; `--dry-run`, cuando es la opción |
 | standard input, output, error | la entrada, la salida, la salida de error estándar |
+| placeholder (the *ID Placeholder*) | *placeholder*, en cursiva |
+| to take a key out of use | sacarla de uso |
+| release (on GitHub) | versión publicada |
 | to accept (a listener) | aceptar conexiones |
 | ledger (of the probe) | registro de lo creado |
 | run (of the probe; of a transfer) | ejecución; proceso |

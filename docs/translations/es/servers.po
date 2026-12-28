@@ -2083,7 +2083,7 @@ msgstr "La ejecución no se pudo hacer ([nada dice qué producto es](1), no resp
 
 #: docs/probe.md
 msgid "To see what the library does under a run (each connection, request and refusal), turn on [its logs](1), which carry no key and no password. They are off by default, and go to the standard error, among the progress, or to the end of the file `KMIPKIT_LOG_FILE` names:"
-msgstr "Para ver lo que hace la biblioteca por debajo de una ejecución (cada conexión, petición y rechazo), activa [sus logs](1), que no llevan ninguna clave ni contraseña. Están desactivados por defecto, y van a la salida de errores, entre el progreso, o al final del fichero que nombra `KMIPKIT_LOG_FILE`:"
+msgstr "Para ver lo que hace la biblioteca por debajo de una ejecución (cada conexión, petición y rechazo), activa [sus logs](1), que no llevan ninguna clave ni contraseña. Están desactivados por defecto, y van a la salida de error estándar, entre el progreso, o al final del fichero que nombra `KMIPKIT_LOG_FILE`:"
 
 #: docs/probe.md
 msgid "What the server says it is"
@@ -2171,7 +2171,7 @@ msgstr "Cuando el servidor ha creado un objeto, lo primero que pregunta la sonda
 
 #: docs/probe.md
 msgid "A creating answer that gives a name, a placeholder or a number in the place of the identifier gives none: the object is looked for by its name."
-msgstr "Una respuesta a una creación que da un nombre, un placeholder o un número en el lugar del identificador no da ninguno: el objeto se busca por su nombre."
+msgstr "Una respuesta a una creación que da un nombre, un *placeholder* o un número en el lugar del identificador no da ninguno: el objeto se busca por su nombre."
 
 #: docs/probe.md
 msgid "Before any search by name, the probe asks *Locate* for a name no object has. If the server gives something for it, nothing that *Locate* gives is used."
@@ -3619,7 +3619,7 @@ msgstr "En JSON, un *Unique Identifier* escrito como la Enumeration `IDPlacehold
 
 #: docs/interop.md
 msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `\"0x00000001\"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2)."
-msgstr "El mismo ajuste: con `EnumerationNames::Hexadecimal` el placeholder viaja como `\"0x00000001\"` y el servidor lo admite. Por defecto `a_batch_creates_activates_and_reads_a_key` falla sobre JSON por este motivo (discrepancia D2)."
+msgstr "El mismo ajuste: con `EnumerationNames::Hexadecimal` el *placeholder* viaja como `\"0x00000001\"` y el servidor lo admite. Por defecto `a_batch_creates_activates_and_reads_a_key` falla sobre JSON por este motivo (discrepancia D2)."
 
 #: docs/interop.md
 msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."
@@ -4935,7 +4935,7 @@ msgstr "Los ocho con los paquetes publicados"
 
 #: verifications/README.md
 msgid "The same, with what the registries serve: crates.io, Maven Central, NuGet, PyPI, npm, the Go proxy and the releases of GitHub. It is the proof that a release works, and it does by itself what is [above](1)."
-msgstr "Lo mismo, con lo que sirven los registros: crates.io, Maven Central, NuGet, PyPI, npm, el proxy de Go y las versiones de GitHub. Es la prueba de que una versión funciona, y hace por sí solo lo que está [arriba](1)."
+msgstr "Lo mismo, con lo que sirven los registros: crates.io, Maven Central, NuGet, PyPI, npm, el proxy de Go y las versiones publicadas en GitHub. Es la prueba de que una versión funciona, y hace por sí solo lo que está [arriba](1)."
 
 #: verifications/README.md
 msgid "**The program of each language is that of the tag of its package** (`java-v1.5.0`), the newest that this clone has: `git fetch --tags` first. `--published 1.4.0` takes the newest up to that version."
@@ -5351,7 +5351,7 @@ msgstr "`--help` lista las opciones. El programa termina con 0 cuando se hizo la
 
 #: verifications/rust/README.md
 msgid "To see what the library does while it runs, turn on [its logs](1), as in any program over the C library: off by default, to the standard error, or appended to the file `KMIPKIT_LOG_FILE` names."
-msgstr "Para ver lo que hace la biblioteca mientras se ejecuta, activa [sus logs](1), como en cualquier programa sobre la biblioteca de C: desactivados por defecto, a la salida de errores, o al final del fichero que nombra `KMIPKIT_LOG_FILE`."
+msgstr "Para ver lo que hace la biblioteca mientras se ejecuta, activa [sus logs](1), como en cualquier programa sobre la biblioteca de C: desactivados por defecto, a la salida de error estándar, o al final del fichero que nombra `KMIPKIT_LOG_FILE`."
 
 #: verifications/rust/README.md
 msgid "With a profile"

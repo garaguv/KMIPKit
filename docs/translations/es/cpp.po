@@ -287,7 +287,7 @@ msgstr "o, en un proyecto que añade el binding con `add_subdirectory` o `FetchC
 
 #: docs/cpp/install.md
 msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
-msgstr "Descarga, de la release de GitHub [`v1.5.1`](1), el archivo comprimido de la biblioteca de C para tu plataforma, y de la misma, el de las fuentes de C++, `kmipkit-cpp-1.5.1.tar.gz`:"
+msgstr "Descarga, de la versión publicada en GitHub [`v1.5.1`](1), el archivo comprimido de la biblioteca de C para tu plataforma, y de la misma, el de las fuentes de C++, `kmipkit-cpp-1.5.1.tar.gz`:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -619,7 +619,7 @@ msgstr "**Ninguna otra dependencia**: se compila con CMake 3.21+ y un compilador
 
 #: bindings/cpp/README.md
 msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "La release [`v1.5.1`](1) tiene las fuentes, `kmipkit-cpp-1.5.1.tar.gz`, y la biblioteca `kmipkit_c` para tu plataforma. Compila las primeras contra la segunda con CMake ([cómo](2)); desde la 1.1.0, con `-DKMIPKIT_CPP_FETCH_C=ON` es el propio CMake quien descarga y comprueba la segunda ([cómo](3))."
+msgstr "La versión publicada [`v1.5.1`](1) tiene las fuentes, `kmipkit-cpp-1.5.1.tar.gz`, y la biblioteca `kmipkit_c` para tu plataforma. Compila las primeras contra la segunda con CMake ([cómo](2)); desde la 1.1.0, con `-DKMIPKIT_CPP_FETCH_C=ON` es el propio CMake quien descarga y comprueba la segunda ([cómo](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -875,7 +875,7 @@ msgstr "Desde la 1.4.0, cada atributo de KMIP tiene también un método que lo a
 
 #: docs/cpp/requests.md
 msgid "The first attribute of that name is read, and `std::nullopt` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what its `from_item` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr "Se lee el primer atributo con ese nombre, y es `std::nullopt` si la lista no tiene ninguno, o lo tiene con otro tipo que el que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que su `from_item` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
+msgstr "Se lee el primer atributo con ese nombre, y es `std::nullopt` si la lista no tiene ninguno, o lo tiene con un tipo distinto del que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que su `from_item` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
 
 #: docs/cpp/requests.md
 msgid "Structures that KMIP allows to vary in shape (managed objects, cryptographic parameters, revocation reasons, vendor extensions) are represented as `kmipkit::Item`, a recursive value tree matching TTLV:"

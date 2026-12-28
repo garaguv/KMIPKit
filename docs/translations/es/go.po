@@ -27,7 +27,7 @@ msgstr "La biblioteca de Rust de este proyecto detrás de su [ABI de C](1), a la
 
 #: docs/go.md
 msgid "Go 1.24 or later with cgo, so a C compiler (on Windows, MinGW-w64's GCC). The native library `kmipkit_c`: the archive of a C release (fetched by the command `kmipkit-library` from 1.1.0 on), or built from this repository (Rust 1.94, OpenSSL 3 with its headers: [platforms.md](1)); found with pkg-config or the build tag `kmipkit_manual` ([how](2))."
-msgstr "Go 1.24 o posterior con cgo, y por tanto un compilador de C (en Windows, el GCC de MinGW-w64). La biblioteca nativa `kmipkit_c`: el archivo de una versión de C (que descarga el comando `kmipkit-library` desde la 1.1.0), o compilada desde este repositorio (Rust 1.94, OpenSSL 3 con sus cabeceras: [platforms.md](1)); se encuentra con pkg-config o con el tag de compilación `kmipkit_manual` ([cómo](2))."
+msgstr "Go 1.24 o posterior con cgo, y por tanto un compilador de C (en Windows, el GCC de MinGW-w64). La biblioteca nativa `kmipkit_c`: el archivo comprimido de una versión de C (que descarga el comando `kmipkit-library` desde la 1.1.0), o compilada desde este repositorio (Rust 1.94, OpenSSL 3 con sus cabeceras: [platforms.md](1)); se encuentra con pkg-config o con el tag de compilación `kmipkit_manual` ([cómo](2))."
 
 #: docs/go.md
 msgid "64-bit. The tests run on Linux x86-64 (also with `-race`), macOS arm64 and Windows x86-64, with Go 1.24 and the newest Go, on every change ([where it is tested](1))."
@@ -299,7 +299,7 @@ msgstr "El paquete llama a la biblioteca nativa a través de cgo. Sin un compila
 
 #: docs/go/install.md
 msgid "`kmipkit_c` and its headers, of the ABI the package is built for (`kmipkit.ABI`): the archive of a release of the C library, which the command `kmipkit-library` fetches from 1.1.0 on ([how](1)), or built from this repository ([how](2))"
-msgstr "`kmipkit_c` y sus cabeceras, de la ABI para la que se compila el paquete (`kmipkit.ABI`): el archivo de una versión de la biblioteca de C, que descarga el comando `kmipkit-library` desde la 1.1.0 ([cómo](1)), o compilada desde este repositorio ([cómo](2))"
+msgstr "`kmipkit_c` y sus cabeceras, de la ABI para la que se compila el paquete (`kmipkit.ABI`): el archivo comprimido de una versión de la biblioteca de C, que descarga el comando `kmipkit-library` desde la 1.1.0 ([cómo](1)), o compilada desde este repositorio ([cómo](2))"
 
 #: docs/go/install.md
 msgid "It is the client: the Go package is its interface. Building it from source needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
@@ -319,7 +319,7 @@ msgstr "Al ejecutar"
 
 #: docs/go/install.md
 msgid "`libkmipkit_c` (unless linked statically), of the same ABI, and OpenSSL 3's `libssl` and `libcrypto` (unless the library carries OpenSSL, as the macOS and Windows archives of a release do: nothing to install there, [why](1))"
-msgstr "`libkmipkit_c` (salvo que se enlace de forma estática), de la misma ABI, y `libssl` y `libcrypto` de OpenSSL 3 (salvo que la biblioteca lleve OpenSSL dentro, como los archivos de macOS y Windows de una versión: ahí no hay nada que instalar, [por qué](1))"
+msgstr "`libkmipkit_c` (salvo que se enlace de forma estática), de la misma ABI, y `libssl` y `libcrypto` de OpenSSL 3 (salvo que la biblioteca lleve OpenSSL dentro, como los archivos comprimidos de macOS y Windows de una versión: ahí no hay nada que instalar, [por qué](1))"
 
 #: docs/go/install.md
 msgid "What the program loads when it starts."
@@ -375,7 +375,7 @@ msgstr "Está escrito solo con la biblioteca estándar, y se compila sin cgo y s
 
 #: docs/go/install.md
 msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
-msgstr "Cada versión de la biblioteca de C, `c-vX.Y.Z` (la última es `c-v1.5.1`), tiene un archivo por plataforma en su [versión de GitHub](1): `kmipkit_c-1.5.1-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` y `macos-x86_64`, y `kmipkit_c-1.5.1-windows-x86_64.zip` ([qué contiene](2), [cómo comprobar una descarga](3)). Los archivos de la 1.5.1 son de la ABI 2, para la que se compila el módulo 1.5.1: no compila con las cabeceras de una biblioteca anterior a la 1.5.0, que es de la ABI 1. Toma la biblioteca 1.5.1. La de la 1.5.0 también funciona, sin lo que la 1.5.1 [corrige en ella](4). No hacen falta Rust, ni cargo, ni un clon:"
+msgstr "Cada versión de la biblioteca de C, `c-vX.Y.Z` (la última es `c-v1.5.1`), tiene un archivo comprimido por plataforma en su [versión publicada en GitHub](1): `kmipkit_c-1.5.1-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` y `macos-x86_64`, y `kmipkit_c-1.5.1-windows-x86_64.zip` ([qué contiene](2), [cómo comprobar una descarga](3)). Los archivos de la 1.5.1 son de la ABI 2, para la que se compila el módulo 1.5.1: no compila con las cabeceras de una biblioteca anterior a la 1.5.0, que es de la ABI 1. Toma la biblioteca 1.5.1. La de la 1.5.0 también funciona, sin lo que la 1.5.1 [corrige en ella](4). No hacen falta Rust, ni cargo, ni un clon:"
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
@@ -499,7 +499,7 @@ msgstr "`target/debug` del clon, o `KMIPKIT_LIB`"
 
 #: docs/go/install.md
 msgid "the archive of a release of the C library"
-msgstr "el archivo de una versión de la biblioteca de C"
+msgstr "el archivo comprimido de una versión de la biblioteca de C"
 
 #: docs/go/install.md
 msgid "the unpacked library, wherever it is"
@@ -603,11 +603,11 @@ msgstr "el rpath que imprime en `CGO_LDFLAGS` ([cómo](1))"
 
 #: docs/go/install.md
 msgid "unpacked from the archive of a release, on Linux or macOS"
-msgstr "descomprimida del archivo de una versión, en Linux o macOS"
+msgstr "descomprimida del archivo comprimido de una versión, en Linux o macOS"
 
 #: docs/go/install.md
 msgid "the program was linked with an rpath to its `lib/`, `CGO_LDFLAGS=\"-Wl,-rpath,<archive>/lib\"`, or, on Linux, `LD_LIBRARY_PATH` names that `lib/` (its `lib/pkgconfig/kmipkit.pc`, which works wherever the archive is unpacked, adds no rpath): [from a release archive](1)"
-msgstr "el programa se enlazó con un rpath a su `lib/`, `CGO_LDFLAGS=\"-Wl,-rpath,<archive>/lib\"`, o, en Linux, `LD_LIBRARY_PATH` nombra ese `lib/` (su `lib/pkgconfig/kmipkit.pc`, que funciona donde se descomprima el archivo, no añade ningún rpath): [desde el archivo de una versión](1)"
+msgstr "el programa se enlazó con un rpath a su `lib/`, `CGO_LDFLAGS=\"-Wl,-rpath,<archive>/lib\"`, o, en Linux, `LD_LIBRARY_PATH` nombra ese `lib/` (su `lib/pkgconfig/kmipkit.pc`, que funciona donde se descomprima el archivo, no añade ningún rpath): [desde el archivo comprimido de una versión](1)"
 
 #: docs/go/install.md
 msgid "next to the program"
@@ -751,7 +751,7 @@ msgstr "`libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`; Windows: `kmipkit_c.
 
 #: docs/go/install.md
 msgid "OpenSSL 3: `libssl.so.3` and `libcrypto.so.3` (on Windows, OpenSSL's DLLs), unless the library carries it (the macOS and Windows archives of a release). Most Linux images have them; a `distroless/base` or `debian-slim` image does, `scratch` and `distroless/static` do not."
-msgstr "OpenSSL 3: `libssl.so.3` y `libcrypto.so.3` (en Windows, las DLL de OpenSSL), salvo que la biblioteca lo lleve dentro (los archivos de macOS y Windows de una versión). La mayoría de las imágenes de Linux las tienen; una imagen `distroless/base` o `debian-slim` las tiene, y `scratch` y `distroless/static`, no."
+msgstr "OpenSSL 3: `libssl.so.3` y `libcrypto.so.3` (en Windows, las DLL de OpenSSL), salvo que la biblioteca lo lleve dentro (los archivos comprimidos de macOS y Windows de una versión). La mayoría de las imágenes de Linux las tienen; una imagen `distroless/base` o `debian-slim` las tiene, y `scratch` y `distroless/static`, no."
 
 #: docs/go/install.md
 msgid "No configuration file and nothing else: the library reads what `Options` gives it and the certificate files named there. The two environment variables it knows, `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, turn its logs on ([configuration](1))."
@@ -979,7 +979,7 @@ msgstr "La guía es [`docs/go.md`](1); los ejemplos, un programa por tarea, est�
 
 #: bindings/go/README.md
 msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr "Dos partes: el paquete de Go, que descarga `go get`, y la biblioteca nativa `kmipkit_c`, de la ABI 2: el archivo de una versión de la biblioteca de C (`c-v1.5.1`, para Linux x86-64 y arm64, macOS arm64 y x86-64, y Windows x86-64), o compilada desde un clon del repositorio (Rust 1.94 y OpenSSL 3 con sus cabeceras). Se encuentra con pkg-config (`kmipkit.pc`), o con el tag de compilación `kmipkit_manual` y `CGO_CFLAGS`/`CGO_LDFLAGS`. Hace falta un compilador de C, como para cualquier paquete de cgo: sin él Go desactiva cgo, y la compilación se detiene con `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+msgstr "Dos partes: el paquete de Go, que descarga `go get`, y la biblioteca nativa `kmipkit_c`, de la ABI 2: el archivo comprimido de una versión de la biblioteca de C (`c-v1.5.1`, para Linux x86-64 y arm64, macOS arm64 y x86-64, y Windows x86-64), o compilada desde un clon del repositorio (Rust 1.94 y OpenSSL 3 con sus cabeceras). Se encuentra con pkg-config (`kmipkit.pc`), o con el tag de compilación `kmipkit_manual` y `CGO_CFLAGS`/`CGO_LDFLAGS`. Hace falta un compilador de C, como para cualquier paquete de cgo: sin él Go desactiva cgo, y la compilación se detiene con `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
@@ -1639,7 +1639,7 @@ msgstr "`String` describe los atributos, uno por línea, como `Item.String`, y `
 
 #: docs/go/requests.md
 msgid "The first attribute of that name is read, and `false` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure gives a pointer, `nil` if there is none, and the error of its `FromItem`; one added with a field missing is an error of the request that takes the list. The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr "Se lee el primer atributo de ese nombre, y se da `false` si la lista no tiene ninguno, o si lo tiene con otro tipo que el que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura da un puntero, `nil` si no hay ninguno, y el error de su `FromItem`; uno que se añade y al que le falta un campo es un error de la petición que recibe la lista. Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
+msgstr "Se lee el primer atributo de ese nombre, y se da `false` si la lista no tiene ninguno, o si lo tiene con un tipo distinto del que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura da un puntero, `nil` si no hay ninguno, y el error de su `FromItem`; uno que se añade y al que le falta un campo es un error de la petición que recibe la lista. Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
 
 #: docs/go/requests.md
 msgid "An `*Item` is a tag, a type and a value, or a tag and the items inside it. It is a plain struct (`Tag`, `Type`, `Number`, `Bool`, `Text`, `Bytes`, `Items`), built with the functions named after the types:"
@@ -2107,7 +2107,7 @@ msgstr "Parte de la [guía de Go](1). Lo que hace un programa con los objetos de
 
 #: docs/go/keys.md
 msgid "A key on a KMIP server has a state. It is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP leaves a key that has been re-keyed in the state it had. Some servers leave it Deactivated (Cosmian KMS 5.30.0 does), and then it can be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(ctx, id, reason)` does the right thing in every state (below)."
-msgstr "En un servidor KMIP una clave tiene un estado. Se crea *Pre-Active* (todavía no la puede usar nadie), pasa a estar *Active*, y se revoca (*Deactivated* o *Compromised*) cuando se retira. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active se saca antes de uso (*Revoke*, o *Deactivate* en KMIP 3.0): eso funciona con todos los servidores. La biblioteca no comprueba el estado; lo hace el servidor. Puede que un servidor no imponga la regla; Cosmian KMS 5.30.0 sí (la rechaza con *Wrong Key Lifecycle State*, en la [verificación](1)). KMIP deja una clave a la que se ha hecho un Re-key en el estado que tenía. Algunos servidores la dejan Deactivated (Cosmian KMS 5.30.0 lo hace), y entonces se puede destruir sin revocarla. Cosmian KMS 5.30.0 rechaza además revocar una clave que todavía está Pre-Active, salvo que el motivo sea un compromiso. `client.Retire(ctx, id, reason)` hace lo correcto en cada estado (más abajo)."
+msgstr "En un servidor KMIP una clave tiene un estado. Se crea *Pre-Active* (todavía no la puede usar nadie), pasa a estar *Active*, y se revoca (*Deactivated* o *Compromised*) cuando se retira. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active primero se saca de uso (*Revoke*, o *Deactivate* en KMIP 3.0): eso funciona con todos los servidores. La biblioteca no comprueba el estado; lo hace el servidor. Puede que un servidor no imponga la regla; Cosmian KMS 5.30.0 sí (rechaza la petición con *Wrong Key Lifecycle State*, en la [verificación](1)). KMIP deja una clave a la que se ha hecho un Re-key en el estado que tenía. Algunos servidores la dejan Deactivated (Cosmian KMS 5.30.0 lo hace), y entonces se puede destruir sin revocarla. Cosmian KMS 5.30.0 rechaza además revocar una clave que todavía está Pre-Active, salvo que el motivo sea un compromiso. `client.Retire(ctx, id, reason)` hace lo correcto en cada estado (más abajo)."
 
 #: docs/go/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate`), which 2.0 and 2.1 do not have. `client.Retire` sends the one that is due in the version of the connection."
@@ -2647,7 +2647,7 @@ msgstr "El archivo no es el que lista la versión (un proxy que reescribe las de
 
 #: docs/go/troubleshooting.md
 msgid "Not an archive of a release. Nothing was unpacked."
-msgstr "No es un archivo de una versión. No se descomprimió nada."
+msgstr "No es un archivo comprimido de una versión. No se descomprimió nada."
 
 #: docs/go/troubleshooting.md
 msgid "A platform without archives: build the library from source ([install](1))."
@@ -2751,7 +2751,7 @@ msgstr "`kmipkit.ABIVersion()` es la ABI de la biblioteca cargada; `kmipkit.Libr
 
 #: docs/go/troubleshooting.md
 msgid "The native library is built by cargo and links to the system's OpenSSL, which it needs with its headers. The cure for each system is in the [Rust troubleshooting](1), since it is the same build. The archive of a C release needs no build; those for macOS and Windows have OpenSSL inside ([from a release archive](2))."
-msgstr "La biblioteca nativa la compila cargo y se enlaza con el OpenSSL del sistema, que necesita con sus cabeceras. La solución para cada sistema está en la [solución de problemas de Rust](1), porque es la misma compilación. El archivo de una versión de C no necesita ninguna; los de macOS y Windows llevan OpenSSL dentro ([desde el archivo de una versión](2))."
+msgstr "La biblioteca nativa la compila cargo y se enlaza con el OpenSSL del sistema, que necesita con sus cabeceras. La solución para cada sistema está en la [solución de problemas de Rust](1), porque es la misma compilación. El archivo comprimido de una versión de C no necesita ninguna; los de macOS y Windows llevan OpenSSL dentro ([desde el archivo comprimido de una versión](2))."
 
 #: docs/go/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `CAFile` the client trusts the authorities OpenSSL finds on the machine, and the one that signed the server's certificate may be a private one. Give it:"
@@ -2975,7 +2975,7 @@ msgstr "Un pánico de la biblioteca de Rust no es una caída: se convierte en un
 
 #: docs/go/troubleshooting.md
 msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
-msgstr "La versión y la ABI de la biblioteca nativa, `kmipkit.LibraryVersion()` y `kmipkit.ABIVersion()`; de dónde vino la biblioteca (el archivo de una versión de C, con su plataforma, o el commit desde el que se compiló: `git rev-parse HEAD` en el clon); y la versión del módulo como la tiene `go.mod` (`v1.5.1`, o una pseudoversión para un commit que no se ha publicado)."
+msgstr "La versión y la ABI de la biblioteca nativa, `kmipkit.LibraryVersion()` y `kmipkit.ABIVersion()`; de dónde vino la biblioteca (el archivo comprimido de una versión de C, con su plataforma, o el commit desde el que se compiló: `git rev-parse HEAD` en el clon); y la versión del módulo como la tiene `go.mod` (`v1.5.1`, o una pseudoversión para un commit que no se ha publicado)."
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
@@ -3471,7 +3471,7 @@ msgstr "Está desactivado por defecto porque la respuesta puede contener secreto
 
 #: docs/go/settings.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) names the object its request named. By default a response that names another fails with `StatusInvalidResponse`, and the message names both identifiers: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, a request that names its object by an ID placeholder must be answered with an identifier that an earlier item of the same batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr "KMIP dice que la respuesta a una operación sobre un objeto (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) nombra el objeto que nombró su petición. Por defecto, una respuesta que nombra otro falla con `StatusInvalidResponse`, y el mensaje nombra los dos identificadores: el servidor puede haber confundido dos peticiones, y puede haber hecho lo que se le pidió a cualquiera de los dos objetos. En un lote, a una petición que nombra su objeto con un ID placeholder hay que responderle con un identificador que haya devuelto un item anterior del mismo lote. Una petición sin identificador que continúa una operación en varias partes (tiene un *Correlation Value*) no se compara: su clave es la de la operación que continúa. En lo que se transmite no cambia nada."
+msgstr "KMIP dice que la respuesta a una operación sobre un objeto (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) nombra el objeto que nombró su petición. Por defecto, una respuesta que nombra otro falla con `StatusInvalidResponse`, y el mensaje nombra los dos identificadores: el servidor puede haber confundido dos peticiones, y puede haber hecho lo que se le pidió a cualquiera de los dos objetos. En un lote, a una petición que nombra su objeto con un *ID Placeholder* hay que responderle con un identificador que haya devuelto un item anterior del mismo lote. Una petición sin identificador que continúa una operación en varias partes (tiene un *Correlation Value*) no se compara: su clave es la de la operación que continúa. En lo que se transmite no cambia nada."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, `IdentifierCheckMatch`."
@@ -3835,7 +3835,7 @@ msgstr "uno del tipo `StatusInvalidResponse`"
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
-msgstr "Su respuesta no es válida, o es sobre otro objeto que el que nombró la petición (en una petición por el *placeholder*, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que sigue una operación en varias partes, con su *Correlation Value*, no se compara; [decisión 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` no compara."
+msgstr "Su respuesta no es válida, o es sobre un objeto distinto del que nombró la petición (en una petición por el *placeholder*, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que sigue una operación en varias partes, con su *Correlation Value*, no se compara; [decisión 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` no compara."
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
@@ -3859,7 +3859,7 @@ msgstr "**Los campos de un fabricante** se dan a una sola petición: `batch.Exte
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
-msgstr "**Cada respuesta nombra su objeto.** La respuesta a una petición sobre un objeto tiene que nombrar el objeto que nombró la petición, y la de una por el ID placeholder, un objeto con el que se respondió a una petición anterior del lote (una que continúa una operación en varias partes, por su *Correlation Value*, no se compara); si no, `results.Err(receipt)` es un error del tipo `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` desactiva la comparación en el lote ([ajustes](1))."
+msgstr "**Cada respuesta nombra su objeto.** La respuesta a una petición sobre un objeto tiene que nombrar el objeto que nombró la petición, y la de una por el *ID Placeholder*, un objeto con el que se respondió a una petición anterior del lote (una que continúa una operación en varias partes, por su *Correlation Value*, no se compara); si no, `results.Err(receipt)` es un error del tipo `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` desactiva la comparación en el lote ([ajustes](1))."
 
 #: docs/go/batches.md
 msgid "**The raw message.** `results.Raw(kmipkit.EncodingTTLV)` (or JSON, XML) is the response message as it arrived, readable even when no request succeeded; `results.Wipe()` erases it. `results.Len()` is how many requests there were, and printing the results says how many failed, never what they held."
@@ -3867,7 +3867,7 @@ msgstr "**El mensaje sin tratar.** `results.Raw(kmipkit.EncodingTTLV)` (o JSON, 
 
 #: docs/go/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
-msgstr "**JSON y un servidor.** Cosmian KMS 5.30.0 no lee el placeholder en JSON si el cliente no escribe las enumeraciones en hexadecimal, que es lo que hace su perfil ([conectar](1), [interop.md](2)). En TTLV sí lo lee."
+msgstr "**JSON y un servidor.** Cosmian KMS 5.30.0 no lee el *placeholder* en JSON si el cliente no escribe las enumeraciones en hexadecimal, que es lo que hace su perfil ([conectar](1), [interop.md](2)). En TTLV sí lo lee."
 
 #: docs/go/batches.md
 msgid "**Pools.** A `Pool` has no `SendBatch`: `Acquire` a client and send the batch with it. An `AsyncPool` has `SendBatch` and `GoBatch` ([the asynchronous pool](1))."

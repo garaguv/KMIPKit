@@ -387,7 +387,7 @@ msgstr "**Un solo paquete para todos los sistemas.** Son unos 35 MB de descarga 
 
 #: docs/node/install.md
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "**El fichero de una versión publicada** también se puede instalar, sin conexión con npm o para comprobar dónde se hizo: `npm install ./kmipkit-1.5.1.tgz`, descargado de la release de GitHub [`v1.5.1`](1) ([cómo comprobarlo](2)). Es el mismo fichero. El de `kmipkit-agility` también está ahí."
+msgstr "**El fichero de una versión publicada** también se puede instalar, sin conexión con npm o para comprobar dónde se hizo: `npm install ./kmipkit-1.5.1.tgz`, descargado de la versión publicada en GitHub [`v1.5.1`](1) ([cómo comprobarlo](2)). Es el mismo fichero. El de `kmipkit-agility` también está ahí."
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -1223,7 +1223,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr "Se lee el primer atributo con ese nombre, y es `null` si la lista no tiene ninguno, o lo tiene con otro tipo que el que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que `fromItem` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
+msgstr "Se lee el primer atributo con ese nombre, y es `null` si la lista no tiene ninguno, o lo tiene con un tipo distinto del que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que `fromItem` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."
@@ -1351,7 +1351,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgument` that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**Nada se pierde sin avisar.** Un valor de una enumeración que la biblioteca no conoce es su número. Un campo para el que la estructura no tiene sitio, uno obligatorio que falta o uno repetido donde no puede estarlo es un `InvalidArgument` que lo nombra, y el item se puede seguir leyendo por tags."
 
 #: docs/node/requests.md
 msgid "**The key of a key block is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `types.transparentRsaPrivateKey` and the other transparent formats make and read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
@@ -1359,7 +1359,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `types.keyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `types.rngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**Dos de ellas tienen un `tag`**, porque su item puede tener uno de dos. `types.keyInformation` es una *Encryption Key Information* o, con `Tag.MAC_SIGNATURE_KEY_INFORMATION`, una *MAC/Signature Key Information*; `types.rngParameters` es *RNG Parameters* o, con `Tag.RANDOM_NUMBER_GENERATOR`, un *Random Number Generator*. Si no se pone, es el primero. Al leer un item se rellena, así que lo que se lee se escribe con el mismo tag; dentro de otra estructura lo decide el campo."
 
 #: docs/node/requests.md
 msgid "**A credential for a request's header** is `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword` and `credentialCertificate`: its item goes in `credentials` of the options or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `types.passwordCredential`, `deviceCredential`, `otpCredential` and `hashedPasswordCredential`."
@@ -2991,7 +2991,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions` ([diagnostics](1))."
-msgstr ""
+msgstr "`await pool.validateRequest(request)` y `await pool.previewRequest(request)` (desde la 1.4.0) comprueban y muestran una petición sin un cliente del pool: no necesitan conexión, y no envían nada. La petición se comprueba con la versión de KMIP que acordó la primera conexión; antes de que haya una, con la más nueva de `Options.versions` ([diagnóstico](1))."
 
 #: docs/node/concurrency.md
 msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."

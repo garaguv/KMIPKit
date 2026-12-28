@@ -219,7 +219,7 @@ msgstr "El Javadoc, más abajo"
 
 #: docs/java.md
 msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "El Javadoc es la referencia en la que buscar: cada operación es un método de `Client` (la interfaz `Operations`), cada atajo también (la interfaz `Shortcuts`, las clases que devuelve), cada petición y cada respuesta una clase de `io.github.kmipkit`, y cada tag, enumeración y máscara de la especificación una constante de `io.github.kmipkit.spec`. Se publica con el jar, como `kmipkit-1.5.1-javadoc.jar` en Maven Central (y en la release de GitHub `java-v1.5.1`), que un IDE asocia él solo, igual que el jar de fuentes. El proyecto no tiene ningún sitio web con el Javadoc. Para leerlo en un navegador, genéralo desde un clon y abre `bindings/java/target/reports/apidocs/index.html`:"
+msgstr "El Javadoc es la referencia en la que buscar: cada operación es un método de `Client` (la interfaz `Operations`), cada atajo también (la interfaz `Shortcuts`, las clases que devuelve), cada petición y cada respuesta una clase de `io.github.kmipkit`, y cada tag, enumeración y máscara de la especificación una constante de `io.github.kmipkit.spec`. Se publica con el jar, como `kmipkit-1.5.1-javadoc.jar` en Maven Central (y en la versión publicada en GitHub `java-v1.5.1`), que un IDE asocia él solo, igual que el jar de fuentes. El proyecto no tiene ningún sitio web con el Javadoc. Para leerlo en un navegador, genéralo desde un clon y abre `bindings/java/target/reports/apidocs/index.html`:"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -287,7 +287,7 @@ msgstr "En un proyecto de Maven o de Gradle"
 
 #: docs/java/install.md
 msgid "The coordinates are **`io.github.kmipkit:kmipkit:<version>`**, published to Maven Central by the release workflow with the release `java-vX.Y.Z` ([releases](1)): the jar, its sources and its Javadoc, each with a GPG signature (`.asc`) made with the project's release key ([a signature from Maven Central](2)). The jar of Maven Central is the jar of the GitHub release, with the C library inside from 1.1.0 on ([the library inside the jar](3)). The group id is expected to move to a domain of the project's own in a future MAJOR version ([stability](4))."
-msgstr "Las coordenadas son **`io.github.kmipkit:kmipkit:<version>`**, que el workflow de publicación sube a Maven Central con la versión `java-vX.Y.Z` ([versiones](1)): el jar, sus fuentes y su Javadoc, cada uno con una firma GPG (`.asc`) hecha con la clave de publicación del proyecto ([una firma de Maven Central](2)). El jar de Maven Central es el de la release de GitHub, con la biblioteca de C dentro desde la 1.1.0 ([la biblioteca que va dentro del jar](3)). Se espera que el group id pase a un dominio del propio proyecto en una futura versión MAJOR ([estabilidad](4))."
+msgstr "Las coordenadas son **`io.github.kmipkit:kmipkit:<version>`**, que el workflow de publicación sube a Maven Central con la versión `java-vX.Y.Z` ([versiones](1)): el jar, sus fuentes y su Javadoc, cada uno con una firma GPG (`.asc`) hecha con la clave de publicación del proyecto ([una firma de Maven Central](2)). El jar de Maven Central es el de la versión publicada en GitHub, con la biblioteca de C dentro desde la 1.1.0 ([la biblioteca que va dentro del jar](3)). Se espera que el group id pase a un dominio del propio proyecto en una futura versión MAJOR ([estabilidad](4))."
 
 #: docs/java/install.md
 msgid "Maven:"
@@ -315,7 +315,7 @@ msgstr "Para un equipo, los mismos tres jars se pueden poner en el gestor de rep
 
 #: docs/java/install.md
 msgid "[The release of KMIPKit](1) has the jar and the native library, each with its own version ([what a release contains](2)); up to 1.3.0 each had a release of its own, `java-vX.Y.Z` and `c-vA.B.C`. Check what you download against its checksums and its attestations first ([checking a download](3))."
-msgstr "[La release de KMIPKit](1) tiene el jar y la biblioteca nativa, cada uno con su propia versión ([qué contiene una versión publicada](2)); hasta la 1.3.0 cada uno tenía una release propia, `java-vX.Y.Z` y `c-vA.B.C`. Comprueba antes lo que descargues con sus sumas de comprobación y sus atestaciones ([comprobar una descarga](3))."
+msgstr "[La versión publicada de KMIPKit](1) tiene el jar y la biblioteca nativa, cada uno con su propia versión ([qué contiene una versión publicada](2)); hasta la 1.3.0 cada uno tenía su propia versión publicada, `java-vX.Y.Z` y `c-vA.B.C`. Comprueba antes lo que descargues con sus sumas de comprobación y sus atestaciones ([comprobar una descarga](3))."
 
 #: docs/java/install.md
 msgid "**The native library.** From 1.1.0 on the jar has it, and this is needed only for [a library of your own](1) (and for 1.0.0): the archive of `kmipkit_c` A.B.C for the platform the program runs on, `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows), of the ABI the jar was generated for, the release it was generated against or a newer one ([the library and the jar](2)). The platforms are `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64` ([which systems each runs on](3)). Unpack it anywhere: the library is one file of it, and the JVM is given that **file**:"
@@ -327,7 +327,7 @@ msgstr "`-Dkmipkit.library.path` nombra el fichero, no su directorio ([encontrar
 
 #: docs/java/install.md
 msgid "**The jar, without Maven Central.** The release has `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar` and `kmipkit-X.Y.Z.pom`: the files Maven Central serves, without their signatures. A program run by hand needs only the jar, on the class path; the jar has no dependency. To use them from Maven or Gradle without Maven Central, put them in the local Maven repository:"
-msgstr "**El jar, sin Maven Central.** La release tiene `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar` y `kmipkit-X.Y.Z.pom`: los ficheros que da Maven Central, sin sus firmas. Un programa que se ejecuta a mano solo necesita el jar, en el classpath; el jar no tiene ninguna dependencia. Para usarlos desde Maven o Gradle sin Maven Central, ponlos en el repositorio local de Maven:"
+msgstr "**El jar, sin Maven Central.** La versión publicada tiene `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar` y `kmipkit-X.Y.Z.pom`: los ficheros que da Maven Central, sin sus firmas. Un programa que se ejecuta a mano solo necesita el jar, en el classpath; el jar no tiene ninguna dependencia. Para usarlos desde Maven o Gradle sin Maven Central, ponlos en el repositorio local de Maven:"
 
 #: docs/java/install.md
 msgid "The project then depends on `io.github.kmipkit:kmipkit` as in [the section above](1), reading `mavenLocal()`."
@@ -475,7 +475,7 @@ msgstr "Todo lo demás: [la biblioteca que va dentro del jar](1)."
 
 #: docs/java/install.md
 msgid "The first two name the **file**, not its directory. A file named and not found, or not usable, is an error at once; the search does not go on to the next row. A library found in rows 3 and 4 wins over the jar's, so that one an administrator installed is the one used; if it is of another ABI than the jar's, the jar's is used instead."
-msgstr "Las dos primeras nombran el **fichero**, no su directorio. Un fichero que se nombra y no se encuentra, o no se puede usar, es un error en el acto; la búsqueda no pasa a la fila siguiente. Una biblioteca que se encuentra en las filas 3 y 4 tiene prioridad sobre la del jar, para que se use la que instaló un administrador; si es de otra ABI que la del jar, se usa la del jar en su lugar."
+msgstr "Las dos primeras nombran el **fichero**, no su directorio. Un fichero que se nombra y no se encuentra, o no se puede usar, es un error en el acto; la búsqueda no pasa a la fila siguiente. Una biblioteca que se encuentra en las filas 3 y 4 tiene prioridad sobre la del jar, para que se use la que instaló un administrador; si es de una ABI distinta de la del jar, se usa la del jar en su lugar."
 
 #: docs/java/install.md
 msgid "The file's own dependencies are found by the system, not by Java: OpenSSL 3 must be where the system's loader finds it, unless the library carries it (the jar's on macOS and Windows, its second one on Linux, and the macOS and Windows archives of a C release do). For a library built from source on Windows, that means the directory of OpenSSL's DLLs in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in the project's tests)."
@@ -519,7 +519,7 @@ msgstr "Java no puede cargar una biblioteca desde dentro de un jar: antes se cop
 
 #: docs/java/install.md
 msgid "The jar of kmipkit-agility does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr "El jar de kmipkit-agility hace lo mismo con su biblioteca, y toma el OpenSSL que tomó la del núcleo ([agilidad](1))."
+msgstr "El jar de kmipkit-agility hace lo mismo con su biblioteca, y toma el OpenSSL que tomó la del núcleo ([criptoagilidad](1))."
 
 #: docs/java/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
@@ -723,7 +723,7 @@ msgstr "Un fallo lanza una `KmipException`: `kind()` dice de qué tipo, `resultR
 
 #: bindings/java/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*) is built as an `Item`, and what a response holds as an item (a key, a certificate) is read with it."
-msgstr "Los atributos de un objeto son una lista `Attributes`. Una estructura de KMIP que no es un campo de una petición (*Cryptographic Parameters*, una *Key Wrapping Specification*, un *Revocation Reason*) se monta como un `Item`, y lo que una respuesta lleva como item (una clave, un certificado) se lee con él."
+msgstr "Los atributos de un objeto son una lista `Attributes`. Una estructura de KMIP que no es un campo de una petición (*Cryptographic Parameters*, una *Key Wrapping Specification*, una *Revocation Reason*) se monta como un `Item`, y lo que una respuesta lleva como item (una clave, un certificado) se lee con él."
 
 #: bindings/java/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the constants of `io.github.kmipkit.spec`, and a vendor's of `io.github.kmipkit.vendors`."
@@ -1347,7 +1347,7 @@ msgstr "Lo que devuelve una respuesta (`client.getAttributes(...).attributes()`)
 
 #: docs/java/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr "Se lee el primer atributo con ese nombre, y es `null` si la lista no tiene ninguno, o lo tiene con otro tipo que el que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que `of` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
+msgstr "Se lee el primer atributo con ese nombre, y es `null` si la lista no tiene ninguno, o lo tiene con un tipo distinto del que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que `of` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
 
 #: docs/java/requests.md
 msgid "An `Item` is a tag, a type and a value, or other items inside. Anything the specification defines can be written as one. An item cannot change: it is built with a factory per type, and read with a getter per type, which returns null if the item is not of that type."
@@ -1831,7 +1831,7 @@ msgstr "Programa: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
-msgstr "Una clave se crea *Pre-Active* (todavía no la puede usar nadie), pasa a estar *Active*, y se revoca (*Deactivated* o *Compromised*) cuando se retira. KMIP solo destruye un objeto en el estado *Pre-Active* o *Deactivated* (KMIP 2.1 §6.1.15), y uno *Compromised* pasa a *Destroyed Compromised* (el modelo de estados, §4.57), así que una clave Active primero se saca de uso (*Revoke*, o *Deactivate* en KMIP 3.0): eso funciona con todos los servidores. La biblioteca no comprueba el estado; lo hace el servidor. Puede que un servidor no imponga la regla; Cosmian KMS 5.30.0 sí (la rechaza con *Wrong Key Lifecycle State*, en la [verificación](1)). KMIP no dice que *Re-key* cambie el estado de la clave vieja: algunos servidores la dejan Deactivated después del Re-key (Cosmian KMS 5.30.0 lo hace), y entonces se puede destruir sin revocarla. Cosmian KMS 5.30.0 rechaza además revocar una clave que todavía está Pre-Active, salvo que el motivo sea un compromiso. `client.retire(id, reason)` hace lo correcto en cada estado (más abajo)."
+msgstr "Una clave se crea *Pre-Active* (todavía no la puede usar nadie), pasa a estar *Active*, y se revoca (*Deactivated* o *Compromised*) cuando se retira. KMIP solo destruye un objeto en el estado *Pre-Active* o *Deactivated* (KMIP 2.1 §6.1.15), y uno *Compromised* pasa a *Destroyed Compromised* (el modelo de estados, §4.57), así que una clave Active primero se saca de uso (*Revoke*, o *Deactivate* en KMIP 3.0): eso funciona con todos los servidores. La biblioteca no comprueba el estado; lo hace el servidor. Puede que un servidor no imponga la regla; Cosmian KMS 5.30.0 sí (rechaza la petición con *Wrong Key Lifecycle State*, en la [verificación](1)). KMIP no dice que *Re-key* cambie el estado de la clave vieja: algunos servidores la dejan Deactivated después del Re-key (Cosmian KMS 5.30.0 lo hace), y entonces se puede destruir sin revocarla. Cosmian KMS 5.30.0 rechaza además revocar una clave que todavía está Pre-Active, salvo que el motivo sea un compromiso. `client.retire(id, reason)` hace lo correcto en cada estado (más abajo)."
 
 #: docs/java/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
@@ -1971,7 +1971,7 @@ msgstr "Cada servidor lee el sujeto a su manera. Cosmian KMS 5.30.0 rechaza los 
 
 #: docs/java/cryptography.md
 msgid "Part of the [Java guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr "Parte de la [guía de Java](1). El programa envía datos y recibe el resultado; la clave nunca sale del servidor. Para eso sirve un servidor de gestión de claves: nada de lo que ejecuta el programa puede filtrar la clave, y el servidor decide quién puede usarla."
+msgstr "Parte de la [guía de Java](1). El programa envía datos y recibe el resultado; la clave nunca sale del servidor. Para eso sirve un servidor de gestión de claves: nada de aquello en lo que se ejecuta el programa puede filtrar la clave, y el servidor decide quién puede usarla."
 
 #: docs/java/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `javax.crypto` computes any of it. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(...)`, in [Connecting](2))."
@@ -2167,7 +2167,7 @@ msgstr "Quizá (nada, si es de `accept()`, o si lo que tardó demasiado fue la c
 
 #: docs/java/errors.md
 msgid "What arrived is not a valid KMIP response to the request: not KMIP in the connection's version, an attribute not as KMIP defines it, or JSON or XML that arrived whole but is not KMIP in that encoding (`the server's answer is not KMIP in JSON: ...`), or a response about another object than the one the request named (`the server's answer is about the object ...`: the server may have done what was asked to either; `identifierCheck(IdentifierCheck.OFF)` on the options, a `Call` or a `Batch`, or in a `Settings` given to `ClientOptions.settings`, `Call.settings`, `Batch.settings` or `Client.setSettings`, stops the comparison: [settings](1), [decision 0029](2)). `client.sendRaw` shows what the server sent, over TTLV for JSON or XML that is not KMIP; `keepUnreadAnswer` keeps an answer that cannot be read in `unreadAnswer()` ([above](3), [troubleshooting](4))."
-msgstr "Lo que llegó no es una respuesta KMIP válida a la petición: no es KMIP en la versión de la conexión, tiene un atributo que no es como lo define KMIP, es un JSON o XML que llegó entero pero no es KMIP en esa codificación (`the server's answer is not KMIP in JSON: ...`), o es una respuesta sobre otro objeto que el que nombró la petición (`the server's answer is about the object ...`: puede que el servidor haya hecho lo que se le pidió con cualquiera de los dos; `identifierCheck(IdentifierCheck.OFF)` en las opciones, en un `Call` o en un `Batch`, o en unos `Settings` que se dan a `ClientOptions.settings`, `Call.settings`, `Batch.settings` o `Client.setSettings`, deja de compararlos: [ajustes](1), [decisión 0029](2)). `client.sendRaw` enseña lo que envió el servidor, sobre TTLV si es un JSON o XML que no es KMIP; `keepUnreadAnswer` guarda en `unreadAnswer()` una respuesta que no se puede leer ([arriba](3), [solución de problemas](4))."
+msgstr "Lo que llegó no es una respuesta KMIP válida a la petición: no es KMIP en la versión de la conexión, tiene un atributo que no es como lo define KMIP, es un JSON o XML que llegó entero pero no es KMIP en esa codificación (`the server's answer is not KMIP in JSON: ...`), o es una respuesta sobre un objeto distinto del que nombró la petición (`the server's answer is about the object ...`: puede que el servidor haya hecho lo que se le pidió con cualquiera de los dos; `identifierCheck(IdentifierCheck.OFF)` en las opciones, en un `Call` o en un `Batch`, o en unos `Settings` que se dan a `ClientOptions.settings`, `Call.settings`, `Batch.settings` o `Client.setSettings`, deja de compararlos: [ajustes](1), [decisión 0029](2)). `client.sendRaw` enseña lo que envió el servidor, sobre TTLV si es un JSON o XML que no es KMIP; `keepUnreadAnswer` guarda en `unreadAnswer()` una respuesta que no se puede leer ([arriba](3), [solución de problemas](4))."
 
 #: docs/java/errors.md
 msgid "Every connection of the pool was in use for as long as `poolWait` allows."
@@ -2227,7 +2227,7 @@ msgstr "`AsyncPool` o `Probe` con una biblioteca nativa compilada sin la feature
 
 #: docs/java/errors.md
 msgid "The native library cannot be used: it was not found, is not a file, cannot be loaded as a library, has another ABI than the jar ([troubleshooting](1)), or native access is denied ([troubleshooting](2)). Every use of the binding in that JVM throws the same, with the file and the reason."
-msgstr "La biblioteca nativa no se puede usar: no se encontró, no es un fichero, no se puede cargar como biblioteca, tiene otra ABI que el jar ([solución de problemas](1)), o el acceso nativo está denegado ([solución de problemas](2)). Todo uso del binding en esa JVM lanza lo mismo, con el fichero y el motivo."
+msgstr "La biblioteca nativa no se puede usar: no se encontró, no es un fichero, no se puede cargar como biblioteca, tiene una ABI distinta de la del jar ([solución de problemas](1)), o el acceso nativo está denegado ([solución de problemas](2)). Todo uso del binding en esa JVM lanza lo mismo, con el fichero y el motivo."
 
 #: docs/java/errors.md
 msgid "From an `AsyncPool`, a `KmipException` arrives as the cause of a `CompletionException` (`join()`) or an `ExecutionException` (`get()`); `KmipException.from(failure)` unwraps it ([futures](1))."
@@ -2431,7 +2431,7 @@ msgstr "Linux: `ldd libkmipkit_c.so` muestra `libssl.so.3 => not found`. macOS: 
 
 #: docs/java/troubleshooting.md
 msgid "The library was built for another system or processor than the JVM's (an x86-64 build on an arm64 JVM)."
-msgstr "La biblioteca se compiló para otro sistema u otro procesador que los de la JVM (una compilación de x86-64 en una JVM de arm64)."
+msgstr "La biblioteca se compiló para un sistema o un procesador distintos de los de la JVM (una compilación de x86-64 en una JVM de arm64)."
 
 #: docs/java/troubleshooting.md
 msgid "`file libkmipkit_c.so`; `java -XshowSettings:properties -version` shows `os.arch`."
@@ -3431,7 +3431,7 @@ msgstr "lanza una del tipo `INVALID_RESPONSE`"
 
 #: docs/java/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.identifierCheck(IdentifierCheck.OFF)` does not compare."
-msgstr "Su respuesta no es válida, o es sobre otro objeto que el que nombró la petición (en una petición por el *placeholder*, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que sigue una operación en varias partes, con su *Correlation Value*, no se compara; [decisión 0029](1)). `batch.identifierCheck(IdentifierCheck.OFF)` no compara."
+msgstr "Su respuesta no es válida, o es sobre un objeto distinto del que nombró la petición (en una petición por el *placeholder*, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que sigue una operación en varias partes, con su *Correlation Value*, no se compara; [decisión 0029](1)). `batch.identifierCheck(IdentifierCheck.OFF)` no compara."
 
 #: docs/java/batches.md
 msgid "throws one of the kind `PENDING`"
@@ -3671,7 +3671,7 @@ msgstr "**Muchos hilos virtuales esperando en `pool.get()` pueden parar el progr
 
 #: docs/java/concurrency.md
 msgid "The second was reproduced on this project's machine (Java 25, 20 processors) with 2000 virtual threads, each doing `try (Client client = pool.get()) { ... }` over a `Pool` of 4. It depends on timing: three of six runs stopped for good, the others finished. With 20 threads it never stopped. With `poolWait` set to two seconds no run stopped for good, but in four of five some threads (20 to 139 of the 2000) failed with `POOL_TIMEOUT` while connections sat unused: the timeout breaks the standstill, it does not remove the cause."
-msgstr "Lo segundo se reprodujo en la máquina de este proyecto (Java 25, 20 procesadores) con 2000 hilos virtuales, cada uno haciendo `try (Client client = pool.get()) { ... }` sobre un `Pool` de 4. Depende del momento: tres de seis ejecuciones se pararon del todo, y las demás terminaron. Con 20 hilos no se paró nunca. Con `poolWait` puesto en dos segundos no se paró del todo ninguna ejecución, pero en cuatro de cada cinco algunos hilos (de 20 a 139 de los 2000) fallaron con `POOL_TIMEOUT` mientras había conexiones sin usar: el tiempo límite rompe el atasco, no quita la causa."
+msgstr "Lo segundo se reprodujo en la máquina de este proyecto (Java 25, 20 procesadores) con 2000 hilos virtuales, cada uno haciendo `try (Client client = pool.get()) { ... }` sobre un `Pool` de 4. Depende del momento: tres de seis ejecuciones se pararon del todo, y las demás terminaron. Con 20 hilos no se paró nunca. Con `poolWait` puesto en dos segundos no se paró del todo ninguna ejecución, pero en cuatro de cinco ejecuciones algunos hilos (de 20 a 139 de los 2000) fallaron con `POOL_TIMEOUT` mientras había conexiones sin usar: el tiempo límite rompe el atasco, no quita la causa."
 
 #: docs/java/concurrency.md
 msgid "So, from virtual threads, do not wait in `pool.get()`. Either of these two was run five times with the same 2000 threads and finished every time:"
@@ -4227,7 +4227,7 @@ msgstr "Como las constantes del binding son `int`, el valor de un fabricante va 
 
 #: docs/java/vendors.md
 msgid "The constants are inside the class of the product by their kind: a tag is in `Cosmian.Tag`, and a value in the class of the standard enumeration it extends (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
-msgstr "Las constantes están dentro de la clase del producto, según su clase: un tag está en `Cosmian.Tag`, y un valor, en la clase de la enumeración estándar que amplía (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) es un programa completo que envía el atributo de un fabricante (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
+msgstr "Las constantes están dentro de la clase del producto, según de qué tipo son: un tag está en `Cosmian.Tag`, y un valor, en la clase de la enumeración estándar que amplía (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) es un programa completo que envía el atributo de un fabricante (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
 msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
@@ -4943,7 +4943,7 @@ msgstr "[secretos del KMS](1) en cualquier ajuste de la aplicación (desde la 1.
 
 #: docs/java/spring-boot.md
 msgid "Each bean is made only when the application has none of its own of that type, and a `KmipKitOptionsCustomizer` bean changes the options in code. The starter is thin: it uses the public API of the jar `kmipkit` and nothing else."
-msgstr "Cada bean se crea solo cuando la aplicación no tiene ninguno propio de ese tipo, y un bean `KmipKitOptionsCustomizer` cambia las opciones en código. El starter es fino: usa la API pública del jar `kmipkit` y nada más."
+msgstr "Cada bean se crea solo cuando la aplicación no tiene ninguno propio de ese tipo, y un bean `KmipKitOptionsCustomizer` cambia las opciones en código. El starter es una capa fina: usa la API pública del jar `kmipkit` y nada más."
 
 #: docs/java/spring-boot.md
 msgid "It is written for **Spring Boot 4.0 and later**, built and tested with 4.2, and needs Java 22 or later, as the binding does. Spring Boot 3 is not supported: its health classes are elsewhere."
@@ -5119,7 +5119,7 @@ msgstr "Nunca muestra la contraseña ni una clave. Se desactiva con `management.
 
 #: docs/java/spring-boot.md
 msgid "Envelope and agility"
-msgstr "El sobre y la agilidad"
+msgstr "El sobre y la criptoagilidad"
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit.envelope.key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)); a change of the KMS key keeps the former one in `kmipkit.envelope.accept` until everything is [rewrapped](2)."
@@ -5215,7 +5215,7 @@ msgstr "kmipkit-spring-boot-starter"
 
 #: bindings/java-spring-boot/README.md
 msgid "KMIPKit in [Spring Boot](1) 4.0 and later: `kmipkit.*` in `application.yml`, a `Pool` of connections ready to inject, the [envelope](2), [encrypted columns](3) with JPA (from 1.2.0 on), the policies of [crypto-agility](4), a health indicator for Actuator, and [secrets of the KMS](5) in any setting (from 1.3.0 on). Maven coordinates `io.github.kmipkit:kmipkit-spring-boot-starter`, package `io.github.kmipkit.spring`. It is thin: everything goes through the public API of the core's jar ([`bindings/java`](6))."
-msgstr "KMIPKit en [Spring Boot](1) 4.0 y posteriores: `kmipkit.*` en `application.yml`, un `Pool` de conexiones listo para inyectarlo, el [sobre](2), [columnas cifradas](3) con JPA (desde la 1.2.0), las políticas de [criptoagilidad](4), un indicador de salud para Actuator, y [secretos del KMS](5) en cualquier ajuste (desde la 1.3.0). Coordenadas de Maven `io.github.kmipkit:kmipkit-spring-boot-starter`, paquete `io.github.kmipkit.spring`. Es fino: todo pasa por la API pública del jar del núcleo ([`bindings/java`](6))."
+msgstr "KMIPKit en [Spring Boot](1) 4.0 y posteriores: `kmipkit.*` en `application.yml`, un `Pool` de conexiones listo para inyectarlo, el [sobre](2), [columnas cifradas](3) con JPA (desde la 1.2.0), las políticas de [criptoagilidad](4), un indicador de salud para Actuator, y [secretos del KMS](5) en cualquier ajuste (desde la 1.3.0). Coordenadas de Maven `io.github.kmipkit:kmipkit-spring-boot-starter`, paquete `io.github.kmipkit.spring`. Es una capa fina: todo pasa por la API pública del jar del núcleo ([`bindings/java`](6))."
 
 #: bindings/java-spring-boot/README.md
 msgid "The guide: [Spring Boot](1). The example application: [`examples/`](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0."
@@ -5735,7 +5735,7 @@ msgstr "El número de cada `ErrorKind` (`kind.number()`)"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."
-msgstr "Un número no se cambia ni se vuelve a usar nunca; un tipo nuevo recibe el siguiente ([decisión 0018](1)). Una prueba de la biblioteca tiene la lista, y el enum de Java se genera de la cabecera de C."
+msgstr "Un número no se cambia ni se vuelve a usar nunca; un tipo nuevo recibe el siguiente ([decisión 0018](1)). Una prueba de la biblioteca garantiza la lista, y el enum de Java se genera de la cabecera de C."
 
 #: docs/java/stability.md
 msgid "Which kind comes from where (`origin()`, and whether the exception is a `KmipServerException` or a `KmipLibraryException`)"
@@ -5875,7 +5875,7 @@ msgstr "Cambia la versión de la dependencia. El compilador encuentra lo que cam
 
 #: docs/java/stability.md
 msgid "A new jar may need a newer `kmipkit_c`: the release that has the jar has that library too, and says its ABI. A newer release of `kmipkit_c` of the same ABI can replace the library alone: that is how a fix of the library reaches a program ([releases](1))."
-msgstr "Un jar nuevo puede necesitar una `kmipkit_c` más nueva: la release que tiene el jar tiene también esa biblioteca, y dice su ABI. Una versión más nueva de `kmipkit_c` con la misma ABI puede sustituir solo a la biblioteca: así llega a un programa un arreglo de la biblioteca ([versiones](1))."
+msgstr "Un jar nuevo puede necesitar una `kmipkit_c` más nueva: la versión publicada que tiene el jar tiene también esa biblioteca, y dice su ABI. Una versión más nueva de `kmipkit_c` con la misma ABI puede sustituir solo a la biblioteca: así llega a un programa un arreglo de la biblioteca ([versiones](1))."
 
 #: docs/java/stability.md
 msgid "**A program built from commits of `main`** stays at one commit and writes down which; to move, it reads `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, builds both parts again from the new commit, and deploys the new jar and the new native library together, never one of them alone ([when native code fails](1))."

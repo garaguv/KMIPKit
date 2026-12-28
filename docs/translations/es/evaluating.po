@@ -231,7 +231,7 @@ msgstr "Paquetes en crates.io, Maven Central, PyPI, NuGet, npm; una etiqueta de 
 
 #: docs/evaluating/README.md
 msgid "Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (from 1.3.0 on, that one by hand), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](1)"
-msgstr "Se publican con cada versión: el crate `kmipkit`, `io.github.kmipkit:kmipkit`, el `kmipkit` de Python, el `KmipKit` de NuGet, el `kmipkit` de npm (desde la 1.3.0, esa a mano), el módulo de Go por su etiqueta; la biblioteca de C, y las fuentes del binding de C++, como archivos en sus versiones de GitHub. Ningún paquete de sistema (deb, rpm, Homebrew). [Versiones](1)"
+msgstr "Se publican con cada versión: el crate `kmipkit`, `io.github.kmipkit:kmipkit`, el `kmipkit` de Python, el `KmipKit` de NuGet, el `kmipkit` de npm (desde la 1.3.0, esa a mano), el módulo de Go por su etiqueta; la biblioteca de C, y las fuentes del binding de C++, como archivos en sus versiones publicadas en GitHub. Ningún paquete de sistema (deb, rpm, Homebrew). [Versiones](1)"
 
 #: docs/evaluating/README.md
 msgid "Signed artifacts, checksums, an SBOM, SLSA provenance"
@@ -815,7 +815,7 @@ msgstr "`<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>`; `dotn
 
 #: docs/evaluating/licensing.md
 msgid "A copy of the text, which goes in the source archive of a release."
-msgstr "Una copia del texto, que va en el archivo de fuentes de una versión."
+msgstr "Una copia del texto, que va en el archivo comprimido de fuentes de una versión."
 
 #: docs/evaluating/licensing.md
 msgid "`license = \"Apache-2.0\"`, with a copy of the text in `bindings/python/LICENSE`"
@@ -1115,7 +1115,7 @@ msgstr "¿Hay una versión publicada?"
 
 #: docs/evaluating/governance.md
 msgid "Yes, 1.5.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
-msgstr "Sí, la 1.5.1, de todos menos los plugins de los editores, cada paquete con su propia versión, su changelog y su etiqueta, publicada por la CI. Antes de ella, la 1.5.0 de todos los paquetes, y la 1.4.0, la 1.3.0, la 1.2.0 y la 1.1.0 de la mayoría; antes de esas, la 1.0.0 de los quince primeros; antes, cuatro de Rust, C, Java, Python y Go (de la 0.1.0 a la 0.4.0) y dos de la sonda de perfiles (0.1.0 y 0.2.0); C#, C++ y la criptoagilidad empiezan en la 1.0.0; la línea de comandos, las integraciones con frameworks y los plugins de los editores en la 1.1.0; Node.js, el proveedor de Terraform, la imagen para Kubernetes y el módulo PKCS#11 en la 1.3.0. Se publican en crates.io, Maven Central, PyPI, NuGet y npm, los módulos de Go por sus etiquetas, la imagen para Kubernetes en `ghcr.io`, y lo demás en sus versiones de GitHub."
+msgstr "Sí, la 1.5.1, de todos menos los plugins de los editores, cada paquete con su propia versión, su changelog y su etiqueta, publicada por la CI. Antes de ella, la 1.5.0 de todos los paquetes, y la 1.4.0, la 1.3.0, la 1.2.0 y la 1.1.0 de la mayoría; antes de esas, la 1.0.0 de los quince primeros; antes, cuatro de Rust, C, Java, Python y Go (de la 0.1.0 a la 0.4.0) y dos de la sonda de perfiles (0.1.0 y 0.2.0); C#, C++ y la criptoagilidad empiezan en la 1.0.0; la línea de comandos, las integraciones con frameworks y los plugins de los editores en la 1.1.0; Node.js, el proveedor de Terraform, la imagen para Kubernetes y el módulo PKCS#11 en la 1.3.0. Se publican en crates.io, Maven Central, PyPI, NuGet y npm, los módulos de Go por sus etiquetas, la imagen para Kubernetes en `ghcr.io`, y lo demás en sus versiones publicadas en GitHub."
 
 #: docs/evaluating/governance.md
 msgid "What compatibility is promised?"
@@ -1275,7 +1275,7 @@ msgstr "Paquetes publicados"
 
 #: docs/evaluating/governance.md
 msgid "The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Central, `kmipkit` on PyPI, `KmipKit` on NuGet, and crypto-agility next to each, published with each release by the release workflow after the maintainer approved each job; `kmipkit` and `kmipkit-agility` on npm, whose first version, 1.3.0, was published by hand; the image for Kubernetes on `ghcr.io`; the Go module is fetched by its tag; the C library, the sources of the C++ binding, the Terraform provider, the PKCS#11 module and the plugins of the editors are the files of their GitHub releases ([registries](1))."
-msgstr "El crate `kmipkit` en crates.io, `io.github.kmipkit:kmipkit` en Maven Central, `kmipkit` en PyPI, `KmipKit` en NuGet, y la criptoagilidad al lado de cada uno, publicados con cada versión por el workflow que publica después de que quien mantiene el proyecto apruebe cada trabajo; `kmipkit` y `kmipkit-agility` en npm, cuya primera versión, la 1.3.0, se publicó a mano; la imagen para Kubernetes en `ghcr.io`; el módulo de Go se obtiene por su etiqueta; la biblioteca de C, las fuentes del binding de C++, el proveedor de Terraform, el módulo PKCS#11 y los plugins de los editores son los ficheros de sus versiones de GitHub ([registros](1))."
+msgstr "El crate `kmipkit` en crates.io, `io.github.kmipkit:kmipkit` en Maven Central, `kmipkit` en PyPI, `KmipKit` en NuGet, y la criptoagilidad al lado de cada uno, publicados con cada versión por el workflow que publica después de que quien mantiene el proyecto apruebe cada trabajo; `kmipkit` y `kmipkit-agility` en npm, cuya primera versión, la 1.3.0, se publicó a mano; la imagen para Kubernetes en `ghcr.io`; el módulo de Go se obtiene por su etiqueta; la biblioteca de C, las fuentes del binding de C++, el proveedor de Terraform, el módulo PKCS#11 y los plugins de los editores son los ficheros de sus versiones publicadas en GitHub ([registros](1))."
 
 #: docs/evaluating/governance.md
 msgid "One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*."
@@ -1431,7 +1431,7 @@ msgstr "**Entorno.** La biblioteca de Rust no lee por su cuenta ninguna variable
 
 #: docs/evaluating/governance.md
 msgid "**Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`, they go to the program's logger, the standard error or a file, never over the network, and carry no key, password or data ([diagnostics](1)). What it gives a program to log hides key material ([security](2))."
-msgstr "**Logs.** Desactivados por defecto; los activa el programa o `KMIPKIT_LOG`, y van al logger del programa, a la salida de errores o a un fichero, nunca por la red, y no llevan ninguna clave, contraseña ni dato ([diagnóstico](1)). Lo que da a un programa para que lo registre oculta el material de clave ([seguridad](2))."
+msgstr "**Logs.** Desactivados por defecto; los activa el programa o `KMIPKIT_LOG`, y van al logger del programa, a la salida de error estándar o a un fichero, nunca por la red, y no llevan ninguna clave, contraseña ni dato ([diagnóstico](1)). Lo que da a un programa para que lo registre oculta el material de clave ([seguridad](2))."
 
 #: docs/evaluating/governance.md
 msgid "These can be checked in the source: all network access of the Rust library is in `crates/kmipkit/src/transport/`, and so is the reading of certificates and keys; the other files are in `profiles/loaded.rs`, `envelope.rs` and `transfer.rs` of `crates/kmipkit/src/`. The C library adds the file of the logs (`crates/kmipkit-probe/src/logs/`, which it shares) and the files of the probe (`crates/kmipkit-probe/src/`)."
@@ -4867,7 +4867,7 @@ msgstr "Cada campo se comprueba con la versión del mensaje; un campo que no se 
 
 #: docs/evaluating/security.md
 msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. What the file of a vendor says of itself goes in the comments of generated code, so the reader takes only the characters that end no comment and no text in any language ([what each value may be](1)). A profile never sets TLS, credentials or where the server is ([format](2))."
-msgstr "Un fichero de perfil de servidor no se lee de la red, pero un programa puede cargar uno que le han dado (`profiles::load_file`, feature `profile-files`, desactivada por defecto), y también el fichero de un fabricante (`vendors::load_file`): `saphyr-parser` lee su YAML como eventos, y `profiles/format.rs` rechaza las anclas, los alias, las etiquetas, las claves repetidas, más de cuatro niveles (cinco en un fabricante), las listas de más de 256 elementos, los ficheros de más de 64 KiB y todas las claves y los valores que no tiene el formato, con la línea y la clave. Lo que el fichero de un fabricante dice de sí mismo va a los comentarios del código generado, así que el lector admite solo los caracteres que no terminan un comentario ni un texto en ningún lenguaje ([qué puede ser cada valor](1)). Un perfil no pone nunca TLS, credenciales ni dónde está el servidor ([formato](2))."
+msgstr "Un fichero de perfil de servidor no se lee de la red, pero un programa puede cargar uno que le han dado (`profiles::load_file`, feature `profile-files`, desactivada por defecto), y también el fichero de un fabricante (`vendors::load_file`): `saphyr-parser` lee su YAML como eventos, y `profiles/format.rs` rechaza los anclajes, los alias, los tags, las claves repetidas, más de cuatro niveles (cinco en un fabricante), las listas de más de 256 elementos, los ficheros de más de 64 KiB y todas las claves y los valores que no tiene el formato, con la línea y la clave. Lo que el fichero de un fabricante dice de sí mismo va a los comentarios del código generado, así que el lector admite solo los caracteres que no terminan un comentario ni un texto en ningún lenguaje ([qué puede ser cada valor](1)). Un perfil no pone nunca TLS, credenciales ni dónde está el servidor ([formato](2))."
 
 #: docs/evaluating/security.md
 msgid "Two parsers are dependencies (`serde_json`, `roxmltree`), and a third with `profile-files` (`saphyr-parser`); the rest is in `crates/kmipkit/src`. A program that only uses TTLV over TLS never reaches the JSON, XML or HTTP code."
@@ -5711,7 +5711,7 @@ msgstr "La feature `profile-files` está desactivada por defecto. Activada, perm
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value."
-msgstr "Leer un fichero de perfil como un flujo de eventos de YAML, en el que el cargador de KMIPKit rechaza las anclas, los alias, las etiquetas, las claves repetidas y el anidamiento profundo antes de leer un valor."
+msgstr "Leer un fichero de perfil como un flujo de eventos de YAML, en el que el cargador de KMIPKit rechaza los anclajes, los alias, los tags, las claves repetidas y el anidamiento profundo antes de leer un valor."
 
 #: docs/evaluating/supply-chain.md
 msgid "Pure Rust, YAML 1.2, maintained, and with an event API that lets the loader be strict; `serde_yaml` is archived and `serde_yml` has an advisory. It has no `unsafe` code and asks for Rust 1.85."
@@ -5759,7 +5759,7 @@ msgstr "Compilada sin su feature `async` (`cargo build -p kmipkit-ffi --no-defau
 
 #: docs/evaluating/supply-chain.md
 msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the source of OpenSSL 4.0.4 ([why this one](3)). Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
-msgstr "Compilada con su feature `vendored-openssl`, como los archivos para macOS y Windows de una versión, todas las wheels de Python y [otros ficheros](1) ([por qué](2)), entra un crate más: `openssl-src` (400.0.3+4.0.4 en `Cargo.lock`), que lleva las fuentes de OpenSSL 4.0.4 ([por qué este](3)). Su código se ejecuta solo al compilar, pero lo que compila, OpenSSL, se enlaza en la biblioteca: en esos ficheros OpenSSL es parte de lo que distribuye KMIPKit."
+msgstr "Compilada con su feature `vendored-openssl`, como los archivos comprimidos para macOS y Windows de una versión, todas las wheels de Python y [otros ficheros](1) ([por qué](2)), entra un crate más: `openssl-src` (400.0.3+4.0.4 en `Cargo.lock`), que lleva las fuentes de OpenSSL 4.0.4 ([por qué este](3)). Su código se ejecuta solo al compilar, pero lo que compila, OpenSSL, se enlaza en la biblioteca: en esos ficheros OpenSSL es parte de lo que distribuye KMIPKit."
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in `Cargo.lock` and not in the library"
@@ -5891,7 +5891,7 @@ msgstr "En Go, `go list -m all` en `bindings/go` imprime una sola línea, el pro
 
 #: docs/evaluating/supply-chain.md
 msgid "What every binding does need is the native library, `kmipkit_c`, at run time. Built from source ([below](1)), it links the system's OpenSSL. The C archives of a release for macOS and Windows, and every Python wheel, carry OpenSSL built into it instead ([releases](2)). The jars and the NuGet packages, from 1.1.0 on, and the npm packages carry `kmipkit_c` (and crypto-agility's `kmipkit_agility_c`) themselves, built by the same jobs from the same commit: on Linux both, the one linked to the system's OpenSSL tried first; on macOS and Windows the one with OpenSSL inside. Their releases have the SBOMs of both builds. Go and C++ fetch the archive of a C release, checked against its checksums, by a command and an option of CMake that are off until used."
-msgstr "Lo que sí necesita cada binding es la biblioteca nativa, `kmipkit_c`, en ejecución. Compilada desde las fuentes ([abajo](1)), enlaza con el OpenSSL del sistema. En cambio, los archivos de C de una versión para macOS y Windows, y todas las wheels de Python, llevan OpenSSL dentro de ella ([versiones](2)). Los jars y los paquetes NuGet, desde la 1.1.0, y los paquetes de npm llevan ellos mismos `kmipkit_c` (y la `kmipkit_agility_c` de la criptoagilidad), compiladas por los mismos trabajos a partir del mismo commit: en Linux las dos, y se prueba antes la que enlaza con el OpenSSL del sistema; en macOS y Windows, la que lleva OpenSSL dentro. Sus versiones tienen los SBOM de las dos compilaciones. Go y C++ obtienen el archivo de una versión de C, comprobado con sus sumas, con un comando y una opción de CMake que no hacen nada hasta que se usan."
+msgstr "Lo que sí necesita cada binding es la biblioteca nativa, `kmipkit_c`, en ejecución. Compilada desde las fuentes ([abajo](1)), enlaza con el OpenSSL del sistema. En cambio, los archivos de C de una versión para macOS y Windows, y todas las wheels de Python, llevan OpenSSL dentro de ella ([versiones](2)). Los jars y los paquetes NuGet, desde la 1.1.0, y los paquetes de npm llevan ellos mismos `kmipkit_c` (y la `kmipkit_agility_c` de la criptoagilidad), compiladas por los mismos trabajos a partir del mismo commit: en Linux las dos, y se prueba antes la que enlaza con el OpenSSL del sistema; en macOS y Windows, la que lleva OpenSSL dentro. Sus versiones tienen los SBOM de las dos compilaciones. Go y C++ obtienen el archivo comprimido de una versión de C, comprobado con sus sumas, con un comando y una opción de CMake que no hacen nada hasta que se usan."
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, built from source and in the Linux archives of a release"
@@ -5907,7 +5907,7 @@ msgstr "OpenSSL, en los archivos para macOS y Windows de una versión (las bibli
 
 #: docs/evaluating/supply-chain.md
 msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release, and [every day](1) a workflow asks whether there is a newer one ([what is supported](2)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it (in the archives of the C libraries, the probe and the command line, from 1.5.1 on). Which one a program runs with: `kmip_openssl_version()` and its counterparts."
-msgstr "Dentro de la biblioteca: la feature `vendored-openssl` de `kmipkit-ffi` activa la opción `vendored` del crate `openssl`, que compila el OpenSSL de `openssl-src` (4.0.4 en `Cargo.lock`). Distribuir sus correcciones le toca a KMIPKit, con una versión nueva, y [cada día](1) un workflow pregunta si hay uno más nuevo ([qué se admite](2)); el SBOM de esos ficheros es el `-vendored-openssl`. El texto de su licencia, `LICENSE-OpenSSL.txt`, está en cada paquete que lo lleva (en los archivos de las bibliotecas de C, la sonda y la línea de comandos, desde la 1.5.1). Con cuál se ejecuta un programa: `kmip_openssl_version()` y sus equivalentes."
+msgstr "Dentro de la biblioteca: la feature `vendored-openssl` de `kmipkit-ffi` activa la opción `vendored` del crate `openssl`, que compila el OpenSSL de `openssl-src` (4.0.4 en `Cargo.lock`). Distribuir sus correcciones le toca a KMIPKit, con una versión nueva, y [cada día](1) un workflow pregunta si hay uno más nuevo ([qué se admite](2)); el SBOM de esos ficheros es el `-vendored-openssl`. El texto de su licencia, `LICENSE-OpenSSL.txt`, está en cada paquete que lo lleva (en los archivos comprimidos de las bibliotecas de C, la sonda y la línea de comandos, desde la 1.5.1). Con cuál se ejecuta un programa: `kmip_openssl_version()` y sus equivalentes."
 
 #: docs/evaluating/supply-chain.md
 msgid "C in this repository"
@@ -6123,7 +6123,7 @@ msgstr "SLSA"
 
 #: docs/evaluating/supply-chain.md
 msgid "[SLSA](1) grades how a file can be traced to what built it. By this project's own reading of version 1.2, which nobody else has checked, **the files of its GitHub releases reach Build L2**:"
-msgstr "[SLSA](1) clasifica cómo se puede seguir un fichero hasta lo que lo compiló. Según la lectura del propio proyecto de la versión 1.2, que nadie más ha comprobado, **los ficheros de sus versiones de GitHub llegan a Build L2**:"
+msgstr "[SLSA](1) clasifica cómo se puede seguir un fichero hasta lo que lo compiló. Según la lectura del propio proyecto de la versión 1.2, que nadie más ha comprobado, **los ficheros de sus versiones publicadas en GitHub llegan a Build L2**:"
 
 #: docs/evaluating/supply-chain.md
 msgid "Build L2 asks"
@@ -6163,7 +6163,7 @@ msgstr "Lo que eso deja fuera:"
 
 #: docs/evaluating/supply-chain.md
 msgid "**npm.** `kmipkit` and `kmipkit-agility` 1.3.0 were [published by hand](1), so npm shows no provenance for them. The `.tgz` is the file of the GitHub release, whose attestation says how it was built: download it from there, or check the one npm gives with `gh attestation verify`."
-msgstr "**npm.** `kmipkit` y `kmipkit-agility` 1.3.0 se [publicaron a mano](1), así que npm no muestra ninguna procedencia para ellos. El `.tgz` es el fichero de la versión de GitHub, cuya atestación dice cómo se compiló: descárgalo de allí, o comprueba con `gh attestation verify` el que da npm."
+msgstr "**npm.** `kmipkit` y `kmipkit-agility` 1.3.0 se [publicaron a mano](1), así que npm no muestra ninguna procedencia para ellos. El `.tgz` es el fichero de la versión publicada en GitHub, cuya atestación dice cómo se compiló: descárgalo de allí, o comprueba con `gh attestation verify` el que da npm."
 
 #: docs/evaluating/supply-chain.md
 msgid "**The Go module**, which is source that Go takes from the tag: there is no file to attest."

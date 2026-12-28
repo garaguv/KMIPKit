@@ -23,7 +23,7 @@ msgstr "**Tu programa necesita**"
 
 #: docs/c-abi.md
 msgid "A C99 compiler for the header (the examples are C11), or C++11. The library, from the archive of a release or built from this repository, and the system's OpenSSL 3 (`libssl`, `libcrypto`) at run time; the macOS and Windows archives of a release have OpenSSL built in ([which OpenSSL](1)). No Rust."
-msgstr "Un compilador de C99 para la cabecera (los ejemplos son C11), o de C++11. La biblioteca, del archivo de una versión o compilada desde este repositorio, y el OpenSSL 3 del sistema (`libssl`, `libcrypto`) al ejecutarse; los archivos de macOS y Windows de una versión llevan OpenSSL dentro ([qué OpenSSL](1)). No hace falta Rust."
+msgstr "Un compilador de C99 para la cabecera (los ejemplos son C11), o de C++11. La biblioteca, del archivo comprimido de una versión o compilada desde este repositorio, y el OpenSSL 3 del sistema (`libssl`, `libcrypto`) al ejecutarse; los archivos comprimidos de macOS y Windows de una versión llevan OpenSSL dentro ([qué OpenSSL](1)). No hace falta Rust."
 
 #: docs/c-abi.md
 msgid "**Building the library needs**"
@@ -31,7 +31,7 @@ msgstr "**Para compilar la biblioteca hace falta**"
 
 #: docs/c-abi.md
 msgid "Nothing, with the archive of a release. From source: Rust 1.94 or later, OpenSSL 3.0 or later with its headers, a C compiler ([building](1))."
-msgstr "Nada, con el archivo de una versión. Desde las fuentes: Rust 1.94 o posterior, OpenSSL 3.0 o posterior con sus cabeceras, y un compilador de C ([compilar](1))."
+msgstr "Nada, con el archivo comprimido de una versión. Desde las fuentes: Rust 1.94 o posterior, OpenSSL 3.0 o posterior con sus cabeceras, y un compilador de C ([compilar](1))."
 
 #: docs/c-abi.md
 msgid "Linux, macOS and Windows: CI builds the library and the examples on the three; the C tests run on Linux and macOS ([where it is tested](1))."
@@ -51,15 +51,15 @@ msgstr "Para usarla desde Rust, Java, C#, C++, Python, Go o Node.js: [rust.md](1
 
 #: docs/c-abi.md
 msgid "The GitHub release [`v1.5.1`](1), has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "La versión de GitHub [`v1.5.1`](1) tiene un archivo ya compilado por plataforma: `kmipkit_c-1.5.1-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` y `macos-x86_64`, y `kmipkit_c-1.5.1-windows-x86_64.zip`. Cada uno contiene las tres cabeceras, la biblioteca compartida y la estática y, menos en Windows, `lib/pkgconfig/kmipkit.pc` ([qué contiene, y en qué sistemas funciona](2)). No hace falta Rust. En Linux x86-64:"
+msgstr "La versión publicada en GitHub [`v1.5.1`](1) tiene un archivo comprimido ya compilado por plataforma: `kmipkit_c-1.5.1-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` y `macos-x86_64`, y `kmipkit_c-1.5.1-windows-x86_64.zip`. Cada uno contiene las tres cabeceras, la biblioteca compartida y la estática y, menos en Windows, `lib/pkgconfig/kmipkit.pc` ([qué contiene, y en qué sistemas funciona](2)). No hace falta Rust. En Linux x86-64:"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
-msgstr "Un programa se compila entonces con lo que dice pkg-config. El `kmipkit.pc` del archivo encuentra lo demás desde donde esté descomprimido y no añade un rpath, así que el comando nombra el directorio en el que el programa encuentra la biblioteca al ejecutarse ([desde el archivo de una versión](1)):"
+msgstr "Un programa se compila entonces con lo que dice pkg-config. El `kmipkit.pc` del archivo comprimido encuentra lo demás desde donde esté descomprimido y no añade un rpath, así que el comando nombra el directorio en el que el programa encuentra la biblioteca al ejecutarse ([desde el archivo comprimido de una versión](1)):"
 
 #: docs/c-abi.md
 msgid "The Linux archives use the system's OpenSSL 3 (`libssl.so.3`), which must be installed; the macOS and Windows ones have OpenSSL built in ([which OpenSSL](1)). How to check a download, with its checksums and GitHub's attestation: [checking a download](2)."
-msgstr "Los archivos de Linux usan el OpenSSL 3 del sistema (`libssl.so.3`), que tiene que estar instalado; los de macOS y Windows llevan OpenSSL dentro ([qué OpenSSL](1)). Cómo comprobar una descarga, con sus sumas y la atestación de GitHub: [comprobar una descarga](2)."
+msgstr "Los archivos comprimidos de Linux usan el OpenSSL 3 del sistema (`libssl.so.3`), que tiene que estar instalado; los de macOS y Windows llevan OpenSSL dentro ([qué OpenSSL](1)). Cómo comprobar una descarga, con sus sumas y la atestación de GitHub: [comprobar una descarga](2)."
 
 #: docs/c-abi.md
 msgid "To build the library yourself (another platform, what is on `main` and not released yet, or a library that links the system's OpenSSL on macOS): on Linux and macOS, with Rust, OpenSSL's headers and a C compiler installed,"
@@ -83,7 +83,7 @@ msgstr "Un programa completo: conecta, pide al servidor que cree una clave, la l
 
 #: docs/c-abi.md
 msgid "Build it and run it against your server (`$KMIPKIT/lib` is where the library is: the unpacked archive's, or `$HOME/.local/lib` after `make install`):"
-msgstr "Compílalo y ejecútalo contra tu servidor (`$KMIPKIT/lib` es donde está la biblioteca: la del archivo descomprimido, o `$HOME/.local/lib` después de `make install`):"
+msgstr "Compílalo y ejecútalo contra tu servidor (`$KMIPKIT/lib` es donde está la biblioteca: la del archivo comprimido, una vez descomprimido, o `$HOME/.local/lib` después de `make install`):"
 
 #: docs/c-abi.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and a few operations more, keeping its objects in memory ([which](1)). It is not in a release: run it from a clone of the repository, with Rust and OpenSSL's headers:"
@@ -191,7 +191,7 @@ msgstr "Cada una parte de un programa de [`crates/kmipkit-ffi/examples/`](1) que
 
 #: docs/c-abi.md
 msgid "Some C pages have other names than the same pages of the other languages: [options](1) is their *settings*, [pools](2) their *concurrency*, [messages](3) their *requests*, [building](4) their *install*, and their *internals* is [how it is made](5) and [how it is tested](6) below. [Memory](7) and [for binding authors](8) are C's alone."
-msgstr "Algunas páginas de C tienen otro nombre que las mismas páginas de los demás lenguajes: [opciones](1) son sus *ajustes*, [pools](2), su *concurrencia*, [mensajes](3), sus *peticiones*, [compilar](4), su *instalación*, y lo que en ellos es *cómo está hecho* está aquí en [cómo se hace](5) y [cómo se prueba](6), más abajo. [Memoria](7) y [para autores de bindings](8) son solo de C."
+msgstr "Algunas páginas de C tienen un nombre distinto del que tienen las mismas páginas en los demás lenguajes: [opciones](1) son sus *ajustes*, [pools](2), su *concurrencia*, [mensajes](3), sus *peticiones*, [compilar](4), su *instalación*, y lo que en ellos es *cómo está hecho* está aquí en [cómo se hace](5) y [cómo se prueba](6), más abajo. [Memoria](7) y [para autores de bindings](8) son solo de C."
 
 #: docs/c-abi.md
 msgid "Build the library, install it, link to it: pkg-config, static, Windows, macOS, C++"
@@ -483,7 +483,7 @@ msgstr "Compilar, instalar y enlazar"
 
 #: docs/c/building.md
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "Parte de la [guía de C](1). Cada versión de la biblioteca de C (`c-vX.Y.Z`, la última `c-v1.5.1`) lleva un archivo ya compilado por plataforma con lo que crea `make dist`: descomprimido, no hay que compilar nada ([desde el archivo de una versión](2)). Esta página es también cómo compilar la biblioteca desde un clon del repositorio, con cargo, y cómo enlaza un programa de C con cualquiera de las dos. No la tiene ningún paquete del sistema (deb, rpm, Homebrew) ni ningún gestor de paquetes de C ([versiones](3))."
+msgstr "Parte de la [guía de C](1). Cada versión de la biblioteca de C (`c-vX.Y.Z`, la última `c-v1.5.1`) lleva un archivo comprimido ya compilado por plataforma con lo que crea `make dist`: descomprimido, no hay que compilar nada ([desde el archivo comprimido de una versión](2)). Esta página es también cómo compilar la biblioteca desde un clon del repositorio, con cargo, y cómo enlaza un programa de C con cualquiera de las dos. No la tiene ningún paquete del sistema (deb, rpm, Homebrew) ni ningún gestor de paquetes de C ([versiones](3))."
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -491,7 +491,7 @@ msgstr "1.94 o posterior, con cargo"
 
 #: docs/c/building.md
 msgid "Building the library. Not needed with a release archive, nor afterwards: a program that uses the library needs no Rust."
-msgstr "Compilar la biblioteca. No hace falta con el archivo de una versión, ni después: un programa que usa la biblioteca no necesita Rust."
+msgstr "Compilar la biblioteca. No hace falta con el archivo comprimido de una versión, ni después: un programa que usa la biblioteca no necesita Rust."
 
 #: docs/c/building.md
 msgid "3.0 or later, with its headers"
@@ -499,7 +499,7 @@ msgstr "3.0 o posterior, con sus cabeceras"
 
 #: docs/c/building.md
 msgid "TLS. The library links to the system's OpenSSL, unless it is built with OpenSSL inside ([below](1)). The macOS and Windows archives of a release carry it; the Linux ones use the system's ([why](2))."
-msgstr "TLS. La biblioteca enlaza el OpenSSL del sistema, salvo que se compile con OpenSSL dentro ([más abajo](1)). Los archivos de macOS y Windows de una versión lo llevan; los de Linux usan el del sistema ([por qué](2))."
+msgstr "TLS. La biblioteca enlaza el OpenSSL del sistema, salvo que se compile con OpenSSL dentro ([más abajo](1)). Los archivos comprimidos de macOS y Windows de una versión lo llevan; los de Linux usan el del sistema ([por qué](2))."
 
 #: docs/c/building.md
 msgid "`cc`, `gcc`, `clang` or MSVC"
@@ -671,15 +671,15 @@ msgstr "Un árbol que se puede mover: make dist"
 
 #: docs/c/building.md
 msgid "installs the same files under `DISTDIR`, as a tree that can be moved or unpacked anywhere: its `kmipkit.pc` finds the rest from where it is (pkg-config's `${pcfiledir}`), and on macOS the library's install name is `@rpath/libkmipkit_c.2.dylib`, so a program finds it through its rpath. It is what the archive of a release holds."
-msgstr "instala los mismos ficheros en `DISTDIR`, como un árbol que se puede mover o descomprimir en cualquier sitio: su `kmipkit.pc` encuentra lo demás desde donde está (con el `${pcfiledir}` de pkg-config), y en macOS el install name de la biblioteca es `@rpath/libkmipkit_c.2.dylib`, así que un programa la encuentra por su rpath. Es lo que contiene el archivo de una versión."
+msgstr "instala los mismos ficheros en `DISTDIR`, como un árbol que se puede mover o descomprimir en cualquier sitio: su `kmipkit.pc` encuentra lo demás desde donde está (con el `${pcfiledir}` de pkg-config), y en macOS el install name de la biblioteca es `@rpath/libkmipkit_c.2.dylib`, así que un programa la encuentra por su rpath. Es lo que contiene el archivo comprimido de una versión."
 
 #: docs/c/building.md
 msgid "The archive of a release is that tree, with `LICENSE`, the `CHANGELOG.md` and a `README.txt` beside it ([what it holds](1)). They are the files of [the GitHub release](2), `https://github.com/garaguv/KMIPKit/releases/latest` (up to 1.3.0, `releases/tag/c-vX.Y.Z`), one per platform:"
-msgstr "El archivo de una versión es ese árbol, junto a `LICENSE`, el `CHANGELOG.md` y un `README.txt` ([qué contiene](1)). Son los ficheros de [la versión de GitHub](2), `https://github.com/garaguv/KMIPKit/releases/latest` (hasta la 1.3.0, `releases/tag/c-vX.Y.Z`), uno por plataforma:"
+msgstr "El archivo comprimido de una versión es ese árbol, junto a `LICENSE`, el `CHANGELOG.md` y un `README.txt` ([qué contiene](1)). Son los ficheros de [la versión publicada en GitHub](2), `https://github.com/garaguv/KMIPKit/releases/latest` (hasta la 1.3.0, `releases/tag/c-vX.Y.Z`), uno por plataforma:"
 
 #: docs/c/building.md
 msgid "Archive"
-msgstr "Archivo"
+msgstr "Archivo comprimido"
 
 #: docs/c/building.md
 msgid "The system's OpenSSL 3 (`libssl.so.3`), which must be installed"
@@ -699,7 +699,7 @@ msgstr "En qué sistemas funciona cada uno está en [versiones](1); por qué cam
 
 #: docs/c/building.md
 msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` descarga los mismos dos ficheros; `gh attestation verify` dice qué ejecución del workflow compiló el archivo ([comprobar una descarga](1))."
+msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` descarga los mismos dos ficheros; `gh attestation verify` dice qué ejecución del workflow compiló el archivo comprimido ([comprobar una descarga](1))."
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -799,7 +799,7 @@ msgstr "OpenSSL dentro de la biblioteca"
 
 #: docs/c/building.md
 msgid "The feature `vendored-openssl` builds OpenSSL from source (the version `Cargo.lock` pins) and links it into the library, instead of linking the system's. The library then needs no OpenSSL where it runs; the build needs Perl rather than OpenSSL's headers. The price: a fix of OpenSSL reaches the program only through a new build of the library. To run with a FIPS provider: [FIPS 140](1). The macOS and Windows archives of a release are built this way, the Linux ones are not ([why](2))."
-msgstr "La feature `vendored-openssl` compila OpenSSL desde las fuentes (la versión que fija `Cargo.lock`) y lo enlaza dentro de la biblioteca, en vez de enlazar el del sistema. La biblioteca no necesita entonces ningún OpenSSL donde se ejecuta; para compilar hace falta Perl, en vez de las cabeceras de OpenSSL. El precio: una corrección de OpenSSL solo llega al programa con una compilación nueva de la biblioteca. Para ejecutarla con un proveedor FIPS: [FIPS 140](1). Los archivos de macOS y Windows de una versión se compilan así, y los de Linux no ([por qué](2))."
+msgstr "La feature `vendored-openssl` compila OpenSSL desde las fuentes (la versión que fija `Cargo.lock`) y lo enlaza dentro de la biblioteca, en vez de enlazar el del sistema. La biblioteca no necesita entonces ningún OpenSSL donde se ejecuta; para compilar hace falta Perl, en vez de las cabeceras de OpenSSL. El precio: una corrección de OpenSSL solo llega al programa con una compilación nueva de la biblioteca. Para ejecutarla con un proveedor FIPS: [FIPS 140](1). Los archivos comprimidos de macOS y Windows de una versión se compilan así, y los de Linux no ([por qué](2))."
 
 #: docs/c/building.md
 msgid "The same commands as Linux. OpenSSL is Homebrew's (`brew install openssl@3 pkg-config`); the build finds it by itself. The continuous integration builds the library, the examples with `make` and with CMake, and a program against the installed library with pkg-config, on macOS on arm64."
@@ -807,7 +807,7 @@ msgstr "Los mismos comandos que en Linux. OpenSSL es el de Homebrew (`brew insta
 
 #: docs/c/building.md
 msgid "The archive of a release, `kmipkit_c-X.Y.Z-windows-x86_64.zip`, needs no build: `include\\` has the headers, `bin\\kmipkit_c.dll` the library, with OpenSSL built in, and `lib\\` its import library `kmipkit_c.dll.lib` and the static `kmipkit_c.lib`, built with MSVC. A program is built as the four lines below show, with the headers from `include`, the import library from `lib` and the DLL copied from `bin` (the examples' CMake file expects the DLL and its import library in one directory, as cargo leaves them)."
-msgstr "El archivo de una versión, `kmipkit_c-X.Y.Z-windows-x86_64.zip`, no exige compilar nada: `include\\` tiene las cabeceras; `bin\\kmipkit_c.dll`, la biblioteca, con OpenSSL dentro; y `lib\\`, su biblioteca de importación `kmipkit_c.dll.lib` y la estática `kmipkit_c.lib`, compiladas con MSVC. Un programa se compila como enseñan las cuatro líneas de abajo, con las cabeceras de `include`, la biblioteca de importación de `lib` y la DLL copiada de `bin` (el fichero de CMake de los ejemplos espera la DLL y su biblioteca de importación en un mismo directorio, como las deja cargo)."
+msgstr "El archivo comprimido de una versión, `kmipkit_c-X.Y.Z-windows-x86_64.zip`, no exige compilar nada: `include\\` tiene las cabeceras; `bin\\kmipkit_c.dll`, la biblioteca, con OpenSSL dentro; y `lib\\`, su biblioteca de importación `kmipkit_c.dll.lib` y la estática `kmipkit_c.lib`, compiladas con MSVC. Un programa se compila como enseñan las cuatro líneas de abajo, con las cabeceras de `include`, la biblioteca de importación de `lib` y la DLL copiada de `bin` (el fichero de CMake de los ejemplos espera la DLL y su biblioteca de importación en un mismo directorio, como las deja cargo)."
 
 #: docs/c/building.md
 msgid "To build it, the build is told where OpenSSL is with two environment variables. These are the ones the continuous integration sets, for the OpenSSL its runner has:"
@@ -1107,7 +1107,7 @@ msgstr "Todas las operaciones de KMIP 2.0, 2.1 y 3.0 son una función con esa fo
 
 #: crates/kmipkit-ffi/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0), ABI 2, y 1 antes de la 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Las versiones se etiquetan `c-vX.Y.Z` y llevan un archivo por plataforma, compilado por la CI, en GitHub ([versiones](1)); no la tiene ningún paquete del sistema. Lo que cambia cada una está en el [changelog](2). El número de la ABI solo cambia cuando un programa compilado con una cabecera anterior ya no podría usar la biblioteca ([estabilidad](3)). Hasta ahora se ha probado con tres servidores reales: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 y el servidor KMIP de PQCToday 0.17.0 ([interoperabilidad](4)). La mantiene una sola persona."
+msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0), ABI 2, y 1 antes de la 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Las versiones se etiquetan `c-vX.Y.Z` y llevan un archivo comprimido por plataforma, compilado por la CI, en GitHub ([versiones](1)); no la tiene ningún paquete del sistema. Lo que cambia cada una está en el [changelog](2). El número de la ABI solo cambia cuando un programa compilado con una cabecera anterior ya no podría usar la biblioteca ([estabilidad](3)). Hasta ahora se ha probado con tres servidores reales: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 y el servidor KMIP de PQCToday 0.17.0 ([interoperabilidad](4)). La mantiene una sola persona."
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1159,7 +1159,7 @@ msgstr "`include/kmipkit.h`, que incluye `kmipkit_operations.h` y `kmipkit_const
 
 #: crates/kmipkit-ffi/README.md
 msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "La versión de GitHub [`v1.5.1`](1) tiene un archivo ya compilado para `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) y `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): las cabeceras, la biblioteca compartida y la estática y, menos en Windows, un `kmipkit.pc` que funciona donde se descomprima el archivo. Los de Linux usan el OpenSSL 3 del sistema; los demás lo llevan dentro. No hace falta Rust ([desde el archivo de una versión](2)):"
+msgstr "La versión publicada en GitHub [`v1.5.1`](1) tiene un archivo comprimido ya compilado para `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) y `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): las cabeceras, la biblioteca compartida y la estática y, menos en Windows, un `kmipkit.pc` que funciona donde se descomprima el archivo. Los de Linux usan el OpenSSL 3 del sistema; los demás lo llevan dentro. No hace falta Rust ([desde el archivo comprimido de una versión](2)):"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -1791,7 +1791,7 @@ msgstr "Una *Name Reference*: el *Name* del objeto."
 
 #: docs/c/messages.md
 msgid "An identifier left out (a `.text` that is null) is not refused in C, which cannot tell it from one not wanted: the request is sent without it, and in a batch the server takes the placeholder. The other languages refuse it in their shortcuts, but for Python, Node.js and Go, which warn. An empty text is sent as it is. Look at an identifier that comes from elsewhere before giving it, and say the placeholder when it is what you mean."
-msgstr "Un identificador que se omite (un `.text` que es null) no se rechaza en C, que no puede distinguirlo de uno que no se quiere dar: la petición se envía sin él, y en un lote el servidor toma el placeholder. Los demás lenguajes lo rechazan en sus atajos, menos Python, Node.js y Go, que avisan. Un texto vacío se envía tal cual. Mira un identificador que viene de otro sitio antes de darlo, y di el placeholder cuando es lo que quieres decir."
+msgstr "Un identificador que se omite (un `.text` que es null) no se rechaza en C, que no puede distinguirlo de uno que no se quiere dar: la petición se envía sin él, y en un lote el servidor toma el *placeholder*. Los demás lenguajes lo rechazan en sus atajos, menos Python, Node.js y Go, que avisan. Un texto vacío se envía tal cual. Mira un identificador que viene de otro sitio antes de darlo, y di el *placeholder* cuando es lo que quieres decir."
 
 #: docs/c/messages.md
 msgid "A zero byte in a text of a response is given as U+FFFD; a `kmip_item` has the text whole (`kmip_item_get_text`)."
@@ -1991,7 +1991,7 @@ msgstr "Uno que no se puede añadir (un texto que no es UTF-8, una estructura a 
 
 #: docs/c/messages.md
 msgid "The first attribute of that name is read, and `false` (a null pointer for a text or bytes) if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure ([below](1)) says in `found` whether it is there, and fails if it cannot be read. The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr "Se lee el primer atributo con ese nombre, y es `false` (un puntero null para un texto o unos bytes) si la lista no tiene ninguno, o lo tiene con otro tipo que el que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura ([más abajo](1)) dice en `found` si está, y falla si no se puede leer. Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
+msgstr "Se lee el primer atributo con ese nombre, y es `false` (un puntero null para un texto o unos bytes) si la lista no tiene ninguno, o lo tiene con un tipo distinto del que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura ([más abajo](1)) dice en `found` si está, y falla si no se puede leer. Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
 
 #: docs/c/messages.md
 msgid "A field that is a structure of the specification (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*, a managed object) is given as an item: a tag with a value, or a structure of items. This is what makes the header complete: there is nothing in the protocol that cannot be written this way."
@@ -2983,7 +2983,7 @@ msgstr "`kmip_register_request_set_object(&request, attributes, object, &error)`
 
 #: docs/c/shortcuts.md
 msgid "a `kmip_locate_request`"
-msgstr "una `kmip_locate_request`"
+msgstr "un `kmip_locate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
@@ -4363,7 +4363,7 @@ msgstr "*Invalid Field*, *Invalid Message*"
 
 #: docs/c/troubleshooting.md
 msgid "The server reads a field differently from the specification. The *Result Message* often says which; a [preview](1) shows what was sent."
-msgstr "El servidor lee un campo de otra manera que la especificación. El *Result Message* suele decir cuál; [una vista previa](1) enseña lo que se envió."
+msgstr "El servidor lee un campo de una manera distinta de la que dice la especificación. El *Result Message* suele decir cuál; [una vista previa](1) enseña lo que se envió."
 
 #: docs/c/troubleshooting.md
 msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, or `kmip_retire`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
@@ -4387,7 +4387,7 @@ msgstr "`KMIP_STATUS_INVALID_RESPONSE`: la respuesta no es KMIP válido en la ve
 
 #: docs/c/troubleshooting.md
 msgid "In JSON or XML, an answer that arrived whole but is not KMIP in that encoding says `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message: a value written by a name KMIP does not define, an answer in another KMIP version than the one asked (`versions`), or a server that does not offer this encoding. The hint says the same. A server that writes names of its own is read with its profile (`profile_product` and `profile_version`, [connecting](1)). TTLV (`encoding` left at 0) is what every server has, and has no names: the same request may be read there, and `kmip_send_raw` shows what the server answered. In JSON or XML a raw send cannot read this answer either, and a trace has only the failure: `keep_unread_answer` in `kmip_options` or `kmip_call` keeps the answer in the error, for `kmip_error_unread_answer_text` ([errors](2)). It can hold secrets: only while diagnosing."
-msgstr "En JSON o XML, una respuesta que llegó entera pero que no es KMIP en esa codificación dice `the server's answer is not KMIP in JSON: ...` (o `in XML`), con en qué parte del mensaje: un valor escrito con un nombre que KMIP no define, una respuesta en otra versión de KMIP que la que se pidió (`versions`), o un servidor que no ofrece esta codificación. La pista dice lo mismo. Un servidor que escribe nombres suyos se lee con su perfil (`profile_product` y `profile_version`, [conectar](1)). TTLV (`encoding` a 0) es lo que tiene todo servidor, y no tiene nombres: la misma petición puede que se lea ahí, y `kmip_send_raw` enseña qué respondió el servidor. En JSON o XML un envío sin leer tampoco puede leer esta respuesta, y una traza solo tiene el fallo: `keep_unread_answer` en `kmip_options` o en `kmip_call` guarda la respuesta en el error, para `kmip_error_unread_answer_text` ([errores](2)). Puede contener secretos: solo mientras diagnosticas."
+msgstr "En JSON o XML, una respuesta que llegó entera pero que no es KMIP en esa codificación dice `the server's answer is not KMIP in JSON: ...` (o `in XML`), y en qué parte del mensaje: un valor escrito con un nombre que KMIP no define, una respuesta en una versión de KMIP distinta de la que se pidió (`versions`), o un servidor que no ofrece esta codificación. La pista dice lo mismo. Un servidor que escribe nombres suyos se lee con su perfil (`profile_product` y `profile_version`, [conectar](1)). TTLV (`encoding` a 0) es lo que tiene todo servidor, y no tiene nombres: la misma petición puede que se lea ahí, y `kmip_send_raw` enseña qué respondió el servidor. En JSON o XML un envío sin leer tampoco puede leer esta respuesta, y una traza solo tiene el fallo: `keep_unread_answer` en `kmip_options` o en `kmip_call` guarda la respuesta en el error, para `kmip_error_unread_answer_text` ([errores](2)). Puede contener secretos: solo mientras diagnosticas."
 
 #: docs/c/troubleshooting.md
 msgid "An answer that starts like a KMIP message and then is not TTLV that can be read says `the server's answer is not valid TTLV`, and `kmip_error_detail` says at which byte and why; `keep_unread_answer` keeps its bytes, and `kmip_error_unread_answer_text` gives them in hexadecimal."
@@ -4599,7 +4599,7 @@ msgstr "Null: una clave PEM cifrada es `KMIP_STATUS_CONFIGURATION`"
 
 #: docs/c/options.md
 msgid "`host`, an IPv6 address without its zone"
-msgstr "`host`, una dirección IPv6 sin su zona"
+msgstr "`host`; si es una dirección IPv6, sin su zona"
 
 #: docs/c/options.md
 msgid "`false`: verify"
@@ -5171,7 +5171,7 @@ msgstr "`false`: tolerante"
 
 #: docs/c/options.md
 msgid "Whether only the forms of the Profiles are read ([profiles.md](1))."
-msgstr "Si solo se leen las formas de los perfiles de KMIP ([profiles.md](1))."
+msgstr "Si solo se leen las formas que definen los KMIP Profiles ([profiles.md](1))."
 
 #: docs/c/options.md
 msgid "A listener: `kmip_listener_options`"
@@ -5299,7 +5299,7 @@ msgstr "**`KMIP_ID_PLACEHOLDER`** con `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` es
 
 #: docs/c/batches.md
 msgid "**The batch borrows its client.** The client must outlive the batch, and is not used for anything else until the batch is sent or freed. It is freed with `kmip_batch_free`, sent or not ([memory](1))."
-msgstr "**El lote toma prestado su cliente.** El cliente tiene que vivir más que el lote, y no se usa para nada más hasta que el lote se envía o se libera. Se libera con `kmip_batch_free`, enviado o no ([memoria](1))."
+msgstr "**El lote toma prestado su cliente.** El cliente tiene que vivir más que el lote, y no se usa para nada más hasta que el lote se envía o se libera. El lote se libera con `kmip_batch_free`, enviado o no ([memoria](1))."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_add` and `kmip_batch_get` are the two functions behind the typed ones: they take the operation as a number ([for a binding](1))."
@@ -5323,7 +5323,7 @@ msgstr "El servidor rechazó esta petición o falló: el error tiene su *Result 
 
 #: docs/c/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared): `identifier_check` of the `kmip_call` given with `kmip_batch_set_call` ([options](1))."
-msgstr "Su respuesta no es válida, o es sobre un objeto distinto del que nombró la petición (en una petición por el placeholder, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que continúa una operación por partes, por su *Correlation Value*, no se compara): `identifier_check` del `kmip_call` que se da con `kmip_batch_set_call` ([opciones](1))."
+msgstr "Su respuesta no es válida, o es sobre un objeto distinto del que nombró la petición (en una petición por el *placeholder*, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que continúa una operación por partes, por su *Correlation Value*, no se compara): `identifier_check` del `kmip_call` que se da con `kmip_batch_set_call` ([opciones](1))."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_payload(results, receipt, &payload, &error)` gives the payload of the answer as the server sent it, an item with every field it has, also when the typed function cannot read it. Free it with `kmip_item_free`."
@@ -6123,7 +6123,7 @@ msgstr "Desde la 1.5.1, cada conexión hace una negociación entera: el listener
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
-msgstr "Un servidor que no se acepta hace fallar `kmip_listener_accept` con `KMIP_STATUS_TLS`, y un tiempo agotado de la espera, con `KMIP_STATUS_TIMEOUT` (ningún otro fallo de `kmip_listener_accept` tiene ese estado, y su pista dice «vuelve a aceptar»): en los dos casos el listener sigue sirviendo, y el ejemplo pasa a la conexión siguiente. Un bucle que atiende trata los dos como «vuelve a aceptar», y `KMIP_STATUS_LISTENER_CLOSED`, como el final. **Cualquier otro estado es un fallo del propio listener**, como que no queden descriptores de fichero (`KMIP_STATUS_CONNECTION`): la siguiente llamada fallaría enseguida con lo mismo, así que un bucle que no le hace caso gira sin parar. Di qué ha pasado y sal del bucle, o espera antes de volver a llamar."
+msgstr "Un servidor que no se acepta hace fallar `kmip_listener_accept` con `KMIP_STATUS_TLS`, y un tiempo agotado de la espera, con `KMIP_STATUS_TIMEOUT` (ningún otro fallo de `kmip_listener_accept` tiene ese estado, y su pista dice «accept again»): en los dos casos el listener sigue sirviendo, y el ejemplo pasa a la conexión siguiente. Un bucle que atiende trata los dos como «vuelve a aceptar», y `KMIP_STATUS_LISTENER_CLOSED`, como el final. **Cualquier otro estado es un fallo del propio listener**, como que no queden descriptores de fichero (`KMIP_STATUS_CONNECTION`): la siguiente llamada fallaría enseguida con lo mismo, así que un bucle que no le hace caso gira sin parar. Di qué ha pasado y sal del bucle, o espera antes de volver a llamar."
 
 #: docs/c/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `kmip_incoming_read_exactly` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -7379,7 +7379,7 @@ msgstr "**Al hook lo llaman varios hilos a la vez** cuando se da a un pool: aque
 
 #: docs/c/request-hook.md
 msgid "**It never unwinds**: a C function cannot throw into the library."
-msgstr "**No sale nunca de otra forma que volviendo**: una función de C no puede lanzar una excepción hacia la biblioteca."
+msgstr "**Solo termina volviendo con normalidad**: una función de C no puede lanzar una excepción hacia la biblioteca."
 
 #: docs/c/envelope.md
 msgid "Part of the [C guide](1). From 1.1.0 on."
@@ -7735,11 +7735,11 @@ msgstr "**No uses el cliente que está llamando.** A una función de traza, a un
 
 #: docs/c/safety.md
 msgid "**Do not unwind through the library.** A C++ exception or a `longjmp` that leaves a callback crosses frames of Rust: that is undefined. Catch inside the callback."
-msgstr "**No te saltes la biblioteca al salir.** Una excepción de C++ o un `longjmp` que sale de un callback cruza marcos de pila de Rust: eso es comportamiento indefinido. Captúrala dentro del callback."
+msgstr "**No salgas atravesando la biblioteca.** Una excepción de C++ o un `longjmp` que sale de un callback cruza marcos de pila de Rust: eso es comportamiento indefinido. Captúrala dentro del callback."
 
 #: docs/c/safety.md
 msgid "**Return soon from a completion function**, and from the `exchange` of an asynchronous transport. The asynchronous pool has one thread: while a function runs on it, no other answer is delivered. Giving the pool another request from inside a completion is allowed, and is how one request follows another ([pools](1))."
-msgstr "**Vuelve pronto de una función de finalización**, y del `exchange` de un transporte asíncrono. El pool asíncrono tiene un solo hilo: mientras se ejecuta en él una función, no se entrega ninguna otra respuesta. Dar otra petición al pool desde dentro de una función de finalización está permitido, y es como una petición sigue a otra ([pools](1))."
+msgstr "**Vuelve pronto de una función de finalización**, y del `exchange` de un transporte asíncrono. El pool asíncrono tiene un solo hilo: mientras se ejecuta en él una función, no se entrega ninguna otra respuesta. Dar otra petición al pool desde dentro de una función de finalización está permitido, y así es como una petición sigue a otra ([pools](1))."
 
 #: docs/c/safety.md
 msgid "Every function that talks to a server blocks its thread until the answer arrives or the wait ends: `kmip_connect`, every `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get` when the pool is busy. Each read and each write waits at most `timeout_ms` (30 seconds unless told otherwise), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. `exchange_timeout_ms` bounds one whole exchange, writing the request and reading all of its response: 120 seconds by default; negative, no bound beyond `timeout_ms` for each read and write. To bound a whole call, keep it, use a `kmip_retry` of zero attempts, and set `connect_timeout_ms` too: opening again a connection that was lost happens before the exchange, outside `exchange_timeout_ms` ([timeouts](1))."
@@ -7823,7 +7823,7 @@ msgstr "Todo lo que se lee de la red tiene límites, y lo que está mal acaba en
 
 #: docs/c/safety.md
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr "Una respuesta más grande que `max_message_size` (16 MiB) o con más niveles de anidamiento que `max_depth` (64 niveles) se rechaza antes de reservar memoria para ella. No se acepta ninguna profundidad mayor que 128, diga lo que diga `max_depth`, para que un mensaje no pueda desbordar la pila que lo lee. Un hilo que llama a la biblioteca debería tener 320 KB de pila libres ([lo que usa cada llamada](1)); en Windows las reservan las propias funciones."
+msgstr "Una respuesta más grande que `max_message_size` (16 MiB) o con más niveles de anidamiento que `max_depth` (64 niveles) se rechaza antes de reservar memoria para ella. No se acepta ninguna profundidad mayor que 128, diga lo que diga `max_depth`, para que un mensaje no pueda desbordar la pila que lo lee. Un hilo que llama a la biblioteca debería tener 320 KB de pila libres ([lo que usa cada llamada](1)); en Windows las confirman (*commit*) las propias funciones."
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
@@ -7955,7 +7955,7 @@ msgstr "`2` desde la 1.5.0, `1` antes: `KMIP_ABI_VERSION` en `kmipkit.h`, `kmip_
 
 #: docs/c/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 y 1.5.1, [`v1.5.1`](1). La 1.5.0 y la 1.5.1 son de la ABI 2, y las anteriores, de la ABI 1. Las compila la CI: un archivo por plataforma con las cabeceras, la biblioteca compartida y la estática y `kmipkit.pc`, con sumas, SBOM y procedencia ([qué contiene una versión](2)). La biblioteca también se puede compilar desde un clon ([compilar](3)). No hay ningún paquete para un sistema."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 y 1.5.1, [`v1.5.1`](1). La 1.5.0 y la 1.5.1 son de la ABI 2, y las anteriores, de la ABI 1. Las compila la CI: un archivo comprimido por plataforma con las cabeceras, la biblioteca compartida y la estática y `kmipkit.pc`, con sumas, SBOM y procedencia ([qué contiene una versión](2)). La biblioteca también se puede compilar desde un clon ([compilar](3)). No hay ningún paquete para un sistema."
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
@@ -8127,7 +8127,7 @@ msgstr "Mira si se rompió la interfaz binaria: lo dice el `KMIP_ABI_VERSION` de
 
 #: docs/c/stability.md
 msgid "Build the program again, against the headers of the library it runs with: the same release's archive, or the same commit. The compiler finds what was renamed or changed its signature. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr "Compila otra vez el programa, con las cabeceras de la biblioteca con la que se ejecuta: las del archivo de la misma versión, o las del mismo commit. El compilador encuentra lo que cambió de nombre o de firma. Lo que no puede encontrar es un cambio de comportamiento, y esas son las entradas que hay que leer: un valor por defecto, qué se reintenta, qué se valida."
+msgstr "Compila otra vez el programa, con las cabeceras de la biblioteca con la que se ejecuta: las del archivo comprimido de la misma versión, o las del mismo commit. El compilador encuentra lo que cambió de nombre o de firma. Lo que no puede encontrar es un cambio de comportamiento, y esas son las entradas que hay que leer: un valor por defecto, qué se reintenta, qué se valida."
 
 #: docs/c/stability.md
 msgid "A program that keeps the library behind a few functions of its own has one place to change ([leaving](1))."
@@ -8235,7 +8235,7 @@ msgstr "No pasan nunca: cada función captura un pánico. Una que devuelve un es
 
 #: docs/c/bindings.md
 msgid "There is no standard place for the library: nothing is packaged for a system, and the archive of a release can be unpacked anywhere. So a binding should let its user say where it is. The six do it like this:"
-msgstr "No hay un sitio estándar para la biblioteca: no hay ningún paquete para un sistema, y el archivo de una versión se puede descomprimir en cualquier parte. Por eso un binding debería dejar que su usuario diga dónde está. Los seis lo hacen así:"
+msgstr "No hay un sitio estándar para la biblioteca: no hay ningún paquete para un sistema, y el archivo comprimido de una versión se puede descomprimir en cualquier parte. Por eso un binding debería dejar que su usuario diga dónde está. Los seis lo hacen así:"
 
 #: docs/c/bindings.md
 msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then the system's loader."

@@ -71,7 +71,7 @@ msgstr "Llama a `function` con el nombre y la clave nueva de cada rotación y ca
 
 #: docs/rust/agility.md
 msgid "Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. A function that panics is logged at `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` takes it away."
-msgstr "Llama a `function` con cada `Finding`: qué rechazó, avisó o completó una regla, de qué política, en qué operación, y si se impuso (no se impone en modo de aviso, ni un campo completado en una petición que se rechazó). Además, `FindingKind::Unavailable` y `FindingKind::NotMarked` (un objeto sin marcar porque el programa escribió el atributo en el que va la marca), sin regla. El `preview` y el `validate` de una llamada también preguntan a la guarda, así que se informa de lo que enviarían. Se la llama en el hilo que envía la petición, antes de enviarla: tiene que ser rápida. Si una función entra en pánico se registra en `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` la quita."
+msgstr "Llama a `function` con cada `Finding`: qué rechazó, de qué avisó o qué completó una regla, de qué política, en qué operación, y si se impuso (no se impone en modo de aviso, ni un campo completado en una petición que se rechazó). Además, `FindingKind::Unavailable` y `FindingKind::NotMarked` (un objeto sin marcar porque el programa escribió el atributo en el que va la marca), sin regla. El `preview` y el `validate` de una llamada también preguntan a la guarda, así que se informa de lo que enviarían. Se la llama en el hilo que envía la petición, antes de enviarla: tiene que ser rápida. Si una función entra en pánico se registra en `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` la quita."
 
 #: docs/rust/agility.md
 msgid "Change the policy (one, alone) or the mode for the requests sent from now on."
@@ -311,7 +311,7 @@ msgstr "`None`: los de la propia clave"
 
 #: docs/rust/agility.md
 msgid "Those to encrypt with under the key in use. With GCM, CCM, CTR or ChaCha20, with `random_iv`."
-msgstr "Con cuáles se cifra con la clave en uso. Con GCM, CCM, CTR o ChaCha20, con `random_iv`."
+msgstr "Con cuáles cifra la clave en uso. Con GCM, CCM, CTR o ChaCha20, con `random_iv`."
 
 #: docs/rust/agility.md
 msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
@@ -751,7 +751,7 @@ msgstr "`-Wl,-rpath` es donde el programa busca las bibliotecas compartidas al a
 
 #: docs/c/agility.md
 msgid "The shared libraries and the static ones (`libkmipkit_agility_c.a` with `libkmipkit_c.a`, `-lssl -lcrypto -lpthread -ldl -lm`) both link into one program; each static one carries its own copy of Rust's standard library, and the linker takes one. Both ways are tested on Linux with GCC (`crates/kmipkit-agility-ffi/tests/c.rs`). On macOS and Windows the release tries the shared library of each archive, and not the static one. `make -C crates/kmipkit-agility-ffi dist DISTDIR=<directory>` makes the tree of a release archive, on Linux and macOS."
-msgstr "Las bibliotecas compartidas y las estáticas (`libkmipkit_agility_c.a` con `libkmipkit_c.a`, `-lssl -lcrypto -lpthread -ldl -lm`) se enlazan las dos en un mismo programa; cada una de las estáticas lleva su propia copia de la biblioteca estándar de Rust, y el enlazador toma una. Las dos maneras se prueban en Linux con GCC (`crates/kmipkit-agility-ffi/tests/c.rs`). En macOS y Windows la publicación prueba la biblioteca compartida de cada archivo, y no la estática. `make -C crates/kmipkit-agility-ffi dist DISTDIR=<directory>` crea el árbol de un archivo de publicación, en Linux y macOS."
+msgstr "Tanto las bibliotecas compartidas como las estáticas (`libkmipkit_agility_c.a` con `libkmipkit_c.a`, `-lssl -lcrypto -lpthread -ldl -lm`) se enlazan juntas en un mismo programa; cada una de las estáticas lleva su propia copia de la biblioteca estándar de Rust, y el enlazador toma una. Las dos maneras se prueban en Linux con GCC (`crates/kmipkit-agility-ffi/tests/c.rs`). En macOS y Windows la publicación prueba la biblioteca compartida de cada archivo comprimido, y no la estática. `make -C crates/kmipkit-agility-ffi dist DISTDIR=<directory>` crea el árbol de un archivo comprimido de publicación, en Linux y macOS."
 
 #: docs/c/agility.md
 msgid "Reads a policy and checks it whole. Fails with `KMIP_AGILITY_STATUS_IO` if the file cannot be read, and `KMIP_AGILITY_STATUS_INVALID_POLICY` if it is not a valid policy: `kmip_agility_error_line`, `_column` and `_key` say where, `kmip_agility_error_message` why."
@@ -911,7 +911,7 @@ msgstr "`allowed`, `refused` (con `policy`, `rule` y `why`) o `unknown` (con `wh
 
 #: docs/c/agility.md
 msgid "Whether it is time to rotate it; `null` if it is not known"
-msgstr "Si le toca rotarla; `null` si no se sabe"
+msgstr "Si le toca rotar; `null` si no se sabe"
 
 #: docs/c/agility.md
 msgid "Why the key could not be read, or `null`"
@@ -931,7 +931,7 @@ msgstr "Lo que imprime contra Cosmian KMS 5.30.0, que desactiva la clave que sus
 
 #: docs/c/agility.md
 msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has."
-msgstr "Estas funciones, y las del apartado siguiente, usan un cliente, y esperan. Con un pool asíncrono, o con un cliente tuyo, lleva tú el procedimiento, como hace el `kmip_agility_run` de la cabecera: `kmip_agility_guard_start` empieza una `kmip_agility_task` (a partir de `KMIP_AGILITY_TASK_INIT`; su `kind` es un `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` da una petición, y `kmip_agility_steps_answer` recibe su respuesta, o por qué no la hay, hasta que la `operation` de un paso es 0. Si un paso tiene `next`, él y los que le siguen van en un solo mensaje (un lote), con *Ephemeral* en los que lo dicen, y cada uno tiene su respuesta. El objeto de una petición es su `unique_identifier`, un `kmip_id` que se pasa tal cual. Los `fields` de una petición pueden llevar un texto en claro: no los registres. Dale todos los fallos: una vez que un servidor ha creado una clave, un fallo no termina el procedimiento, y no se pierde el identificador de la clave nueva. Antes de eso, una petición sin respuesta lo termina: `kmip_agility_steps_next` falla con `KMIP_AGILITY_STATUS_SENDING`, y el error es el que tiene el programa."
+msgstr "Estas funciones, y las del apartado siguiente, usan un cliente, y esperan. Con un pool asíncrono, o con un cliente tuyo, lleva tú el procedimiento, como hace el `kmip_agility_run` de la cabecera: `kmip_agility_guard_start` empieza una `kmip_agility_task` (a partir de `KMIP_AGILITY_TASK_INIT`; su `kind` es un `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` da una petición, y `kmip_agility_steps_answer` recibe su respuesta, o por qué no la hay, hasta que la `operation` de un paso es 0. Si un paso tiene `next`, él y los que le siguen van en un solo mensaje (un lote), con *Ephemeral* en los que lo dicen, y cada uno tiene su respuesta. El objeto de una petición es su `unique_identifier`, un `kmip_id` que se pasa tal cual. Los `fields` de una petición pueden llevar un texto en claro: no los registres. Dale todos los fallos: una vez que el servidor ha creado una clave, un fallo no termina el procedimiento, y no se pierde el identificador de la clave nueva. Antes de eso, una petición sin respuesta lo termina: `kmip_agility_steps_next` falla con `KMIP_AGILITY_STATUS_SENDING`, y el error es el que tiene el programa."
 
 #: docs/c/agility.md
 msgid "To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give its error to the steps as any other failure: with no new key, the procedure ends there; with one, go on until the last step, whose result has its identifier."
@@ -1339,7 +1339,7 @@ msgstr "La biblioteca copia lo que se le da, y borra sus copias de una clave. Un
 
 #: docs/c/agility.md
 msgid "The others are those of [a listener](1): which TLS it accepts (unset, TLS 1.2 or later with the default cipher suites), how long it waits, and how large a message may be:"
-msgstr "Los demás son los de [un listener](1): qué TLS acepta (sin decir nada, TLS 1.2 o posterior con los conjuntos de cifrado por defecto), cuánto espera y cómo de grande puede ser un mensaje:"
+msgstr "Los demás son los de [un listener](1): qué TLS acepta (sin poner, TLS 1.2 o posterior con los conjuntos de cifrado por defecto), cuánto espera y cómo de grande puede ser un mensaje:"
 
 #: docs/c/agility.md
 msgid "The oldest TLS accepted from whoever connects. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on."
@@ -1355,7 +1355,7 @@ msgstr "0: 120 segundos, o `timeout_ms` si es más largo o para siempre"
 
 #: docs/c/agility.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative, `(uint64_t)-1`, is no bound beyond `timeout_ms` for each read and write: from 1.3.0 on. The field is from 1.1.0 on."
-msgstr "Cuánto puede tardar un mensaje entero en una conexión, de su primer byte al último, se repartan como se repartan sus bytes: si se pasa, la conexión se cierra, para que quien envía un byte de vez en cuando no pueda retenerla. Negativo, `(uint64_t)-1`, no pone más límite que `timeout_ms` en cada lectura y escritura: desde la 1.3.0. El campo es de la 1.1.0."
+msgstr "Cuánto puede tardar un mensaje entero en una conexión, de su primer byte al último, se repartan como se repartan sus bytes: si se pasa, la conexión se cierra, para que quien envía un byte de vez en cuando no pueda retenerla. Negativo, `(uint64_t)-1`, no pone más límite que `timeout_ms` en cada lectura y escritura: desde la 1.3.0. El campo existe desde la 1.1.0."
 
 #: docs/c/agility.md
 msgid "0: 30 seconds"
@@ -1431,7 +1431,7 @@ msgstr "Comprueba el servidor de `client`: `json` es un informe. El *Query* pasa
 
 #: docs/c/agility.md
 msgid "The same from the *Response Payload*, in TTLV, of a *Query* of the operations, the objects and the server information that the program sent itself, with an asynchronous pool for example."
-msgstr "Lo mismo a partir de la *Response Payload*, en TTLV, de un *Query* de las operaciones, los objetos y la información del servidor que envió el propio programa, por ejemplo con un pool asíncrono."
+msgstr "Lo mismo a partir del *Response Payload*, en TTLV, de un *Query* de las operaciones, los objetos y la información del servidor que envió el propio programa, por ejemplo con un pool asíncrono."
 
 #: docs/c/agility.md
 msgid "Lets a central server check the KMS of `connection` (copied), under `name`. The same name again replaces it. The store connects for each check, on a thread of its own. A program that registers none answers that it has none."
@@ -1715,7 +1715,7 @@ msgstr "Con un `AsyncPool`"
 
 #: docs/java/agility.md
 msgid "What follows runs on the thread of the pool, which must not wait there. To cancel the future stops the task: it sends nothing more, and fails with a `CancellationException`. What only reads, encrypts, signs or verifies cancels the request under way too, and `cancel` returns `true`. `createKeyAsync`, `rotateAsync`, `rotateIfDueAsync`, `migrateAsync` and `renewAsync` wait for it, because its answer may name a new key, and `cancel` returns `false` until they have ended. If there is a new key, or a new certificate, the future does not fail: it gives the result, with what was not done in its `problems()`. If it is that request that fails, the future fails with its error: the server may have made it. An `orTimeout` does not stop the task and loses its result: to give up waiting, do it on a `copy()` of the future and keep the first."
-msgstr "Lo que sigue se ejecuta en el hilo del pool, que no debe esperar ahí. Cancelar el future detiene la tarea: no envía nada más, y falla con una `CancellationException`. Lo que solo lee, cifra, firma o verifica cancela también la petición en curso, y `cancel` devuelve `true`. `createKeyAsync`, `rotateAsync`, `rotateIfDueAsync`, `migrateAsync` y `renewAsync` esperan a esa petición, porque su respuesta puede nombrar una clave nueva, y `cancel` devuelve `false` hasta que han terminado. Si hay una clave nueva, o un certificado nuevo, el future no falla: da el resultado, con lo que no se hizo en sus `problems()`. Si es esa petición la que falla, el future falla con su error: el servidor puede haberla creado. Un `orTimeout` no detiene la tarea y pierde su resultado: para dejar de esperar, hazlo en una `copy()` del future y conserva el primero."
+msgstr "Lo que sigue se ejecuta en el hilo del pool, que no debe esperar ahí. Cancelar el future detiene la tarea: no envía nada más, y falla con una `CancellationException`. Lo que solo lee, cifra, firma o verifica cancela también la petición en curso, y `cancel` devuelve `true`. `createKeyAsync`, `rotateAsync`, `rotateIfDueAsync`, `migrateAsync` y `renewAsync` esperan a esa petición, porque su respuesta puede nombrar una clave nueva, y `cancel` devuelve `false` hasta que han terminado. Si hay una clave nueva, o un certificado nuevo, el future no falla: da el resultado, con lo que no se hizo en sus `problems()`. Si es esa petición la que falla, el future falla con su error: el servidor puede haber creado la clave o el certificado. Un `orTimeout` no detiene la tarea y pierde su resultado: para dejar de esperar, hazlo en una `copy()` del future y conserva el primero."
 
 #: docs/java/agility.md
 msgid "From 1.3.0 on. What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
@@ -1979,7 +1979,7 @@ msgstr "La frase de paso de la clave, si está cifrada. Sin ella, una clave cifr
 
 #: docs/java/agility.md
 msgid "The other options are those of [a listener](1): which TLS it accepts (unset, TLS 1.2 or later with the default cipher suites), and the limits of a message. Zero is the default of each, and of the durations and numbers above:"
-msgstr "Las demás opciones son las de [un listener](1): qué TLS acepta (sin decir nada, TLS 1.2 o posterior con los conjuntos de cifrado por defecto), y los límites de un mensaje. Cero es el valor por defecto de cada una, y de las duraciones y los números de arriba:"
+msgstr "Las demás opciones son las de [un listener](1): qué TLS acepta (sin poner, TLS 1.2 o posterior con los conjuntos de cifrado por defecto), y los límites de un mensaje. Cero es el valor por defecto de cada una, y de las duraciones y los números de arriba:"
 
 #: docs/java/agility.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on."
@@ -2487,7 +2487,7 @@ msgstr "Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility
 
 #: docs/cpp/agility.md
 msgid "Every version from 1.0.0 on, tagged `cpp-agility-vX.Y.Z`, has the source archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`. Install the core's binding first ([how](1)), then this one, against the archives of the two C libraries, `A.B.C` and `D.E.F` below, which are in [the same release](2):"
-msgstr "Todas las versiones desde la 1.0.0, con la etiqueta `cpp-agility-vX.Y.Z`, tienen el archivo de fuentes `kmipkit-agility-cpp-X.Y.Z.tar.gz`. Instala antes el binding del núcleo ([cómo](1)), y después este, contra los archivos de las dos bibliotecas de C, `A.B.C` y `D.E.F` abajo, que están en [la misma versión](2):"
+msgstr "Todas las versiones desde la 1.0.0, con la etiqueta `cpp-agility-vX.Y.Z`, tienen el archivo comprimido de fuentes `kmipkit-agility-cpp-X.Y.Z.tar.gz`. Instala antes el binding del núcleo ([cómo](1)), y después este, contra los archivos comprimidos de las dos bibliotecas de C, `A.B.C` y `D.E.F` abajo, que están en [la misma versión](2):"
 
 #: docs/cpp/agility.md
 msgid "From the root of the repository (Rust, a C++20 compiler, CMake 3.21 or later). It builds the core's binding too, and the tests and the examples:"
@@ -2519,7 +2519,7 @@ msgstr "Las del núcleo ([instalación](1))."
 
 #: docs/cpp/agility.md
 msgid "From 1.1.0 on: when `kmipkit_agility_c` is not found, download the archive of its release, checked against its `SHA256SUMS`, and in a clone the core's library the same way ([as the core's option](1)). From the source archive the core's binding is the installed one: give `KMIPKIT_C_INCLUDE_DIR` and `KMIPKIT_C_LIBRARY`."
-msgstr "Desde la 1.1.0: si no se encuentra `kmipkit_agility_c`, descarga el archivo de su versión, comprobado con su `SHA256SUMS`, y en un clon la biblioteca del núcleo de la misma manera ([como la opción del núcleo](1)). Desde el archivo de fuentes, el binding del núcleo es el que está instalado: da `KMIPKIT_C_INCLUDE_DIR` y `KMIPKIT_C_LIBRARY`."
+msgstr "Desde la 1.1.0: si no se encuentra `kmipkit_agility_c`, descarga el archivo comprimido de su versión, comprobado con su `SHA256SUMS`, y en un clon la biblioteca del núcleo de la misma manera ([como la opción del núcleo](1)). Desde el archivo comprimido de fuentes, el binding del núcleo es el que está instalado: da `KMIPKIT_C_INCLUDE_DIR` y `KMIPKIT_C_LIBRARY`."
 
 #: docs/cpp/agility.md
 msgid "The tests and the examples."
@@ -2627,7 +2627,7 @@ msgstr "El `message`, con el identificador de la clave, y el `kind`: `NameNotMov
 
 #: docs/cpp/agility.md
 msgid "The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](1); from 1.2.0 on. Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](2)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read."
-msgstr "Las `keys`, y si están completas (`complete`); `csv()` y `cbom()` lo escriben como CSV y como un CBOM de CycloneDX 1.6 ([los formatos](1); desde la 1.2.0. De cada una: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (si resiste a un ordenador cuántico; vacío si no se sabe; desde la 1.2.0), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [sin políticas](2)), `policies` y `recipe` (las que nombra su marca), `today`, `due` (vacío si no se sabe) y `error`, por qué no se pudo leer."
+msgstr "Las `keys`, y si están completas (`complete`); `csv()` y `cbom()` lo escriben como CSV y como un CBOM de CycloneDX 1.6 ([los formatos](1); desde la 1.2.0). De cada una: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (si resiste a un ordenador cuántico; vacío si no se sabe; desde la 1.2.0), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [sin políticas](2)), `policies` y `recipe` (las que nombra su marca), `today`, `due` (vacío si no se sabe) y `error`, por qué no se pudo leer."
 
 #: docs/cpp/agility.md
 msgid "Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](1)), the `policy` and the `rule` that refuse it, and `why`."
@@ -2883,7 +2883,7 @@ msgstr "Lo mismo a través de un `AsyncPool`, como un `std::future`. Desde la 1.
 
 #: docs/cpp/agility.md
 msgid "The same report from the answer to a *Query* of `Policy::kCheckAsks` that the program sent itself: nothing is sent. `answer` is its payload, as `send_raw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. From 1.3.0 on."
-msgstr "El mismo informe a partir de la respuesta a un *Query* de `Policy::kCheckAsks` que envió el propio programa: no se envía nada. `answer` es su contenido, como lo da `send_raw`, y `version`, la versión de KMIP con la que se preguntó. Una `AgilityError` si no se puede leer. Desde la 1.3.0."
+msgstr "El mismo informe a partir de la respuesta a un *Query* de `Policy::kCheckAsks` que envió el propio programa: no se envía nada. `answer` es su contenido, como lo da `send_raw`, y `version`, la versión de KMIP con la que se preguntó. Un `AgilityError` si no se puede leer. Desde la 1.3.0."
 
 #: docs/cpp/agility.md
 msgid "What the server says it is (`vendor_identification`, `server_name`, `product_name`, `server_version`, none for what it does not say), the `version` of KMIP, `measured` (`MeasuredOn`: the product and the version whose verification it was compared with) and `recipes`, in the policy's order."
@@ -2927,7 +2927,7 @@ msgstr "Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility
 
 #: docs/python/agility.md
 msgid "It is on PyPI from 1.0.0 on, and brings `kmipkit`. There is a wheel for each platform of the core's ([which](1)), with `kmipkit_agility_c` inside it, in `kmipkit_agility/_lib/`, and OpenSSL built into that: nothing else to install. Elsewhere pip takes the sdist, and the library is built as below."
-msgstr "Está en PyPI desde la 1.0.0, y trae `kmipkit`. Hay una wheel para cada plataforma de las del núcleo ([cuáles](1)), con `kmipkit_agility_c` dentro, en `kmipkit_agility/_lib/`, y con OpenSSL dentro de esa biblioteca: no hay nada más que instalar. En las demás, pip toma el sdist, y la biblioteca se compila como abajo."
+msgstr "Está en PyPI desde la 1.0.0, y trae `kmipkit`. Hay una wheel para cada plataforma de las del núcleo ([cuáles](1)), con `kmipkit_agility_c` dentro, en `kmipkit_agility/_lib/`, y con OpenSSL dentro de esa biblioteca: no hay nada más que instalar. En las demás, pip toma la sdist, y la biblioteca se compila como abajo."
 
 #: docs/python/agility.md
 msgid "From the root of the repository (Rust, Python 3.10 or later):"
@@ -3143,7 +3143,7 @@ msgstr "Las firmas no son lo que se pidió. El atributo `checks` es qué es cada
 
 #: docs/python/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `NOT_LINKED` and `OTHER_NAMES`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](1)). With `NAME_NOT_MOVED` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. What a signal raises waits as in a rotation, and after a migration its attribute `rotated` has the new key. A re-encryption and a verification change nothing on the server, and end with it."
-msgstr "Una migración tiene dos tipos de problema más que una rotación, `NOT_LINKED` y `OTHER_NAMES`; las dos tienen `NOT_AS_RECIPE`, una clave nueva que no es lo que se pidió ([qué hacer con cada uno](1)). Con `NAME_NOT_MOVED` se detuvo antes de su final: llámala otra vez. Si la petición que crea la clave falla sin respuesta, el servidor puede haberla creado: la siguiente llamada la encuentra y lo dice. Lo que lanza una señal espera como en una rotación, y después de una migración su atributo `rotated` tiene la clave nueva. Volver a cifrar y verificar no cambian nada en el servidor, y terminan con ello."
+msgstr "Una migración tiene dos tipos de problema más que una rotación, `NOT_LINKED` y `OTHER_NAMES`; las dos tienen `NOT_AS_RECIPE`, una clave nueva que no es lo que se pidió ([qué hacer con cada uno](1)). Con `NAME_NOT_MOVED` se detuvo antes de su final: llámala otra vez. Si la petición que crea la clave falla sin respuesta, el servidor puede haberla creado: la siguiente llamada la encuentra y lo dice. Lo que lanza una señal espera como en una rotación, y después de una migración su atributo `rotated` tiene la clave nueva. Volver a cifrar y verificar no cambian nada en el servidor, y terminan con lo que lanzó la señal."
 
 #: docs/python/agility.md
 msgid "[`policy_migrate.py`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -3207,7 +3207,7 @@ msgstr "Un `Change` tiene la `policy` (su nombre; vacío para un fichero de la c
 
 #: docs/python/agility.md
 msgid "The listener of `on_change` is called on the thread that read the policy: the store's, the program's (`refresh`, the first `guard`), or the connection to a central server, maybe two at once. It may use its store (a refresh tells its changes on the same thread) and, from 1.5.0 on, close it, which waits for nothing there, but not change any listener (`INVALID_ARGUMENT`). Closing the store stops its thread; its guards keep the policies they have."
-msgstr "Al listener de `on_change` se lo llama en el hilo que leyó la política: el del almacén, el del programa (`refresh`, el primer `guard`) o el de la conexión con un servidor central, quizá desde dos a la vez. Puede usar su almacén (una actualización avisa de sus cambios en el mismo hilo) y, desde la 1.5.0, cerrarlo, que ahí no espera a nada, pero no cambiar ningún listener (`INVALID_ARGUMENT`). Cerrar el almacén detiene su hilo; sus guardas conservan las políticas que tienen."
+msgstr "Al listener de `on_change` se lo llama en el hilo que leyó la política: el del almacén, el del programa (`refresh`, el primer `guard`) o el de la conexión con un servidor central, quizá desde dos a la vez. Puede usar su almacén (una actualización avisa de sus cambios en el mismo hilo) y, desde la 1.5.0, cerrarlo (ahí no se espera a nada), pero no cambiar ningún listener (`INVALID_ARGUMENT`). Cerrar el almacén detiene su hilo; sus guardas conservan las políticas que tienen."
 
 #: docs/python/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`policy_from_kmip.py`](1)). The store reads it with a connection of its own (`Source.kmip`), and again when the program calls `refresh()`, or every so often with `every=` of the `Store`:"
@@ -3231,7 +3231,7 @@ msgstr "Un archivo PKCS#12 en memoria, con el certificado, su cadena y su clave,
 
 #: docs/python/agility.md
 msgid "Four more options are those of [a listener](1): which TLS it accepts (unset, TLS 1.2 or later with the default cipher suites), and how long a whole message may take:"
-msgstr "Otras cuatro opciones son las de [un listener](1): qué TLS acepta (sin decir nada, TLS 1.2 o posterior con los conjuntos de cifrado por defecto), y cuánto puede tardar un mensaje entero:"
+msgstr "Otras cuatro opciones son las de [un listener](1): qué TLS acepta (sin poner, TLS 1.2 o posterior con los conjuntos de cifrado por defecto), y cuánto puede tardar un mensaje entero:"
 
 #: docs/python/agility.md
 msgid "Keyword"
@@ -3275,7 +3275,7 @@ msgstr "Un servidor central y un programa del mismo proceso que lo escucha ([`ce
 
 #: docs/python/agility.md
 msgid "A new version, pushed. `write` puts it [whole](1), from [`_common.py`](2):"
-msgstr "Una versión nueva, que se envía. `write` la pone [entera](1), de [`_common.py`](2):"
+msgstr "Una versión nueva, que se envía. `write`, de [`_common.py`](2), la escribe [entera](1):"
 
 #: docs/python/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`policy_targeting.py`](2)) writes the assignments:"
@@ -3295,7 +3295,7 @@ msgstr "Lo mismo a través de un `AsyncPool`. Desde la 1.4.0."
 
 #: docs/python/agility.md
 msgid "The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself: nothing is sent. `answer` is its payload, as `send_raw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. From 1.3.0 on."
-msgstr "El mismo informe a partir de la respuesta a un *Query* de `Policy.CHECK_ASKS` que envió el propio programa: no se envía nada. `answer` es su contenido, como lo da `send_raw`, y `version`, la versión de KMIP con la que se preguntó. Una `AgilityError` si no se puede leer. Desde la 1.3.0."
+msgstr "El mismo informe a partir de la respuesta a un *Query* de `Policy.CHECK_ASKS` que envió el propio programa: no se envía nada. `answer` es su contenido, como lo da `send_raw`, y `version`, la versión de KMIP con la que se preguntó. Un `AgilityError` si no se puede leer. Desde la 1.3.0."
 
 #: docs/python/agility.md
 msgid "Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait`, a `timedelta` (an hour at most; zero does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `INVALID_POLICY` if the text `policy` is not valid."
@@ -3343,7 +3343,7 @@ msgstr "Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility
 
 #: docs/go/agility.md
 msgid "The module has releases from 1.0.0 on, and brings the core's; its version is `ModuleVersion`. `go get` fetches Go code only. The two C libraries come as archives, one per platform, of [the GitHub release](1): `kmipkit_c` ([installation](2)) and `kmipkit_agility_c`. From 1.1.0 on the core's module fetches both, checked against their checksums, and prints what to set ([the command kmipkit-library](3)):"
-msgstr "El módulo tiene versiones publicadas desde la 1.0.0, y trae el del núcleo; su versión es `ModuleVersion`. `go get` solo descarga código de Go. Las dos bibliotecas de C vienen como archivos comprimidos, uno por plataforma, de [la versión de GitHub](1): `kmipkit_c` ([instalación](2)) y `kmipkit_agility_c`. Desde la 1.1.0, el módulo del núcleo descarga las dos, comprobadas con sus sumas, e imprime lo que hay que poner ([el comando kmipkit-library](3)):"
+msgstr "El módulo tiene versiones publicadas desde la 1.0.0, y trae el del núcleo; su versión es `ModuleVersion`. `go get` solo descarga código de Go. Las dos bibliotecas de C vienen como archivos comprimidos, uno por plataforma, de [la versión publicada en GitHub](1): `kmipkit_c` ([instalación](2)) y `kmipkit_agility_c`. Desde la 1.1.0, el módulo del núcleo descarga las dos, comprobadas con sus sumas, e imprime lo que hay que poner ([el comando kmipkit-library](3)):"
 
 #: docs/go/agility.md
 msgid "By hand, cgo finds both with pkg-config, wherever they are unpacked:"
@@ -3419,7 +3419,7 @@ msgstr "Una receta que no tiene ninguna política en vigor, o que es de una pol�
 
 #: docs/go/agility.md
 msgid "Gives it new material. `options`, which may be nil, is a `RotateOptions`: its `Offset` is how long until the new key is *Active*, in whole seconds (nil: at once). Returns a `*Rotated`."
-msgstr "Le da material nuevo. `options`, que puede ser nil, es unas `RotateOptions`: su `Offset` es cuánto falta para que la clave nueva esté *Active*, en segundos enteros (nil: enseguida). Devuelve un `*Rotated`."
+msgstr "Le da material nuevo. `options`, que puede ser nil, es de tipo `RotateOptions`: su `Offset` es cuánto falta para que la clave nueva esté *Active*, en segundos enteros (nil: enseguida). Devuelve un `*Rotated`."
 
 #: docs/go/agility.md
 msgid "The same if the key is older than the `rotate_every` of its recipe; if not, nil without an error."
@@ -3427,7 +3427,7 @@ msgstr "Lo mismo si la clave es más antigua que el `rotate_every` de su receta;
 
 #: docs/go/agility.md
 msgid "Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500)."
-msgstr "Todas las claves que ve el cliente: un `*Inventory`. `options`, que puede ser nil, es unas `InventoryOptions`: su `PageSize` es el *Maximum Items* de cada *Locate* (0: 500)."
+msgstr "Todas las claves que ve el cliente: un `*Inventory`. `options`, que puede ser nil, es de tipo `InventoryOptions`: su `PageSize` es el *Maximum Items* de cada *Locate* (0: 500)."
 
 #: docs/go/agility.md
 msgid "`Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`."
@@ -3635,7 +3635,7 @@ msgstr "Una carpeta, que se cambia mientras el programa se ejecuta ([`examples/s
 
 #: docs/go/agility.md
 msgid "The listener of `OnChange` is called on the goroutine that read the policy: the store's, the program's (`Refresh`, the first `Guard`), or the connection to a central server, maybe two at once. It may use its store (a refresh tells its changes on the same goroutine) and, from 1.5.0 on, close it, which waits for nothing there, but not change any listener (an `*Error` of `StatusInvalidArgument`). Closing the store stops its goroutine; its guards keep the policies they have. Until then the store goes on, while the program has one of its guards."
-msgstr "Al listener de `OnChange` se lo llama en la goroutine que leyó la política: la del almacén, la del programa (`Refresh`, el primer `Guard`) o la de la conexión con un servidor central, quizá desde dos a la vez. Puede usar su almacén (una actualización avisa de sus cambios en la misma goroutine) y, desde la 1.5.0, cerrarlo, que ahí no espera a nada, pero no cambiar ningún listener (un `*Error` de `StatusInvalidArgument`). Cerrar el almacén detiene su goroutine; sus guardas conservan las políticas que tienen. Hasta entonces el almacén sigue, mientras el programa tenga una de sus guardas."
+msgstr "Al listener de `OnChange` se lo llama en la goroutine que leyó la política: la del almacén, la del programa (`Refresh`, el primer `Guard`) o la de la conexión con un servidor central, quizá desde dos a la vez. Puede usar su almacén (una actualización avisa de sus cambios en la misma goroutine) y, desde la 1.5.0, cerrarlo (ahí no se espera a nada), pero no cambiar ningún listener (un `*Error` de `StatusInvalidArgument`). Cerrar el almacén detiene su goroutine; sus guardas conservan las políticas que tienen. Hasta entonces el almacén sigue, mientras el programa tenga una de sus guardas."
 
 #: docs/go/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`examples/policy_from_kmip`](1)). The store reads it with a connection of its own (`SourceKMIP`), and again when the program calls `Refresh`, or every so often with `Every` of its `StoreOptions`:"
@@ -3687,7 +3687,7 @@ msgstr "Un servidor central y un programa del mismo proceso que lo escucha ([`ex
 
 #: docs/go/agility.md
 msgid "A new version, pushed. `common.Write` puts it [whole](1), from [`common.go`](2):"
-msgstr "Una versión nueva, que se envía. `common.Write` la pone [entera](1), de [`common.go`](2):"
+msgstr "Una versión nueva, que se envía. `common.Write`, de [`common.go`](2), la escribe [entera](1):"
 
 #: docs/go/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`examples/policy_targeting`](2)) writes the assignments:"
@@ -4587,7 +4587,7 @@ msgstr "Sí, no, o no se sabe, solo según su algoritmo y su longitud. Una clave
 
 #: docs/agility.md
 msgid "Whether it is due to rotate"
-msgstr "Si le toca rotarla"
+msgstr "Si le toca rotar"
 
 #: docs/agility.md
 msgid "Yes; no; or not known. Only an *Active* key with a name is due, and a public key never is: it rotates with its private key. A key a rotation would refuse is not due, however old: one that is not what its recipe says now needs a new key, not a rotation. Of a pair only the private key is looked at here; the rotation looks at both."
@@ -4611,7 +4611,7 @@ msgstr "Una versión nueva de una política, aunque solo cambie un comentario, h
 
 #: docs/agility.md
 msgid "A key that cannot be read is listed with its error, and the others go on; if the connection is lost half way, or the client closed, each key left has that error. The inventory says it is not complete if it got fewer keys than the server says it has, or the same page again and again. A key others destroy between two pages may hide another: on a server that does not say how many keys it has, that is not seen. Archived keys are not listed. A large server takes one request for each key. More than 1,048,576 objects of one type are an error (from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end."
-msgstr "Una clave que no se puede leer se lista con su error, y las demás siguen; si se pierde la conexión a medias, o se cierra el cliente, cada clave que quedaba tiene ese error. El inventario dice que no está completo si recibió menos claves de las que el servidor dice tener, o la misma página una y otra vez. Una clave que otros destruyen entre dos páginas puede ocultar otra: en un servidor que no dice cuántas claves tiene, eso no se ve. Las claves archivadas no se listan. Un servidor grande necesita una petición por cada clave. Más de 1.048.576 objetos de un mismo tipo son un error (desde la 1.3.0; en Rust, C y Go, desde la 1.2.0), porque un servidor que da otros en cada página no terminaría nunca."
+msgstr "Una clave que no se puede leer se lista con su error, y las demás siguen; si se pierde la conexión a medias, o se cierra el cliente, cada clave que quedaba tiene ese error. El inventario dice que no está completo si recibió menos claves de las que el servidor dice tener, o la misma página una y otra vez. Una clave que otros destruyen entre dos páginas puede ocultar otra: en un servidor que no dice cuántas claves tiene, eso no se ve. Las claves archivadas no se listan. Un servidor grande necesita una petición por cada clave. Más de 1,048,576 objetos de un mismo tipo son un error (desde la 1.3.0; en Rust, C y Go, desde la 1.2.0), porque un servidor que da otros en cada página no terminaría nunca."
 
 #: docs/agility.md
 msgid "From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in two formats, for a spreadsheet or for tools that read a bill of materials:"
@@ -5475,7 +5475,7 @@ msgstr "Solo para un `Key Pair`: los atributos de la clave pública."
 
 #: docs/agility/policy-format.md
 msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it."
-msgstr "Qué edad puede tener una clave antes de que [`rotate_if_due`](1) la rote: un número entero, 1 o más, un espacio, y `days` u `hours` (también `day` y `hour`): `90 days`, `12 hours`. Sin ella, a la clave no le toca nunca. No es para `Secret Data`, que KMIP no tiene ninguna operación para rotar. Un programa con una versión de la biblioteca que no conoce esta clave rechaza la política entera: actualiza antes los programas, y después publícala."
+msgstr "Qué edad puede tener una clave antes de que [`rotate_if_due`](1) la rote: un número entero, 1 o más, un espacio, y `days` u `hours` (también `day` y `hour`): `90 days`, `12 hours`. Sin ella, a la clave no le toca nunca. No es para `Secret Data`: KMIP no tiene ninguna operación para rotarlos. Un programa con una versión de la biblioteca que no conoce esta clave rechaza la política entera: actualiza antes los programas, y después publícala."
 
 #: docs/agility/policy-format.md
 msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
@@ -8015,7 +8015,7 @@ msgstr "[Criptoagilidad](1) en Java: políticas guardadas fuera del programa, qu
 
 #: bindings/java-agility/README.md
 msgid "It is a package of its own, next to the core's jar ([`bindings/java`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's jar runs on `kmipkit_c`. From 1.1.0 on each jar carries its library for the five platforms of a release (up to 1.0.0 both came as archives of the releases of the two C libraries); the jar is on Maven Central ([how to use it](3))."
-msgstr "Es un paquete aparte, junto al jar del núcleo ([`bindings/java`](1)), que no necesita un programa que no usa la criptoagilidad. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), igual que el jar del núcleo funciona sobre `kmipkit_c`. Desde la 1.1.0 cada jar lleva su biblioteca para las cinco plataformas de una versión (hasta la 1.0.0 las dos venían como archivos comprimidos de las versiones de las dos bibliotecas de C); el jar está en Maven Central ([cómo usarlo](3))."
+msgstr "Es un paquete aparte, junto al jar del núcleo ([`bindings/java`](1)); un programa que no usa la criptoagilidad no lo necesita. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), igual que el jar del núcleo funciona sobre `kmipkit_c`. Desde la 1.1.0 cada jar lleva su biblioteca para las cinco plataformas de una versión (hasta la 1.0.0 las dos venían como archivos comprimidos de las versiones de las dos bibliotecas de C); el jar está en Maven Central ([cómo usarlo](3))."
 
 #: bindings/java-agility/README.md
 msgid "The guide: [Crypto-agility in Java](1). The examples: [`examples/PolicyExample.java`](2) (a policy, keys by recipe), [`examples/PolicyRolloutExample.java`](3) (a stricter policy tried in warn mode, then enforced), [`examples/PolicySignedExample.java`](4) (only signed policies, and no older version), [`examples/PolicyTagExample.java`](5) (which policies a key was made under), [`examples/PolicyAsyncExample.java`](6) (one guard for an asynchronous pool), [`examples/StoreExample.java`](7) (a store of a folder, changed while the program runs), [`examples/PolicyFromKmipExample.java`](8) (a policy kept on the KMS, and replaced), [`examples/CentralExample.java`](9) (a central server, and a program that listens to it), [`examples/PolicyTargetingExample.java`](10) (which policies each program is given), [`examples/PolicyDeprecateExample.java`](11) (a policy deprecated, and restored), [`examples/PolicyCheckExample.java`](12) (whether the KMSs can make the keys of a policy), [`examples/PolicyRotateExample.java`](13) (a key by its name, its rotation and the inventory), [`examples/PolicyMigrateExample.java`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/CertificateExpiryExample.java`](15) (the certificates that expire soon, and their renewal) and [`examples/KmsCbomExample.java`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
@@ -8031,7 +8031,7 @@ msgstr "[Criptoagilidad](1) en C#: políticas guardadas fuera del programa, que 
 
 #: bindings/csharp-agility/README.md
 msgid "It is a package of its own, next to the core's ([`KmipKit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as `KmipKit` runs on `kmipkit_c`; the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file. From 1.1.0 on each package carries its library for the five platforms of a release; up to 1.0.0 both came as archives, one per platform, of the releases of the two C libraries."
-msgstr "Es un paquete aparte, junto al del núcleo ([`KmipKit`](1)), que no necesita un programa que no usa la criptoagilidad. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), igual que `KmipKit` funciona sobre `kmipkit_c`; la variable de entorno `KMIPKIT_AGILITY_LIBRARY` nombra su fichero. Desde la 1.1.0 cada paquete lleva su biblioteca para las cinco plataformas de una versión; hasta la 1.0.0 las dos venían como archivos comprimidos, uno por plataforma, de las versiones de las dos bibliotecas de C."
+msgstr "Es un paquete aparte, junto al del núcleo ([`KmipKit`](1)); un programa que no usa la criptoagilidad no lo necesita. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), igual que `KmipKit` funciona sobre `kmipkit_c`; la variable de entorno `KMIPKIT_AGILITY_LIBRARY` nombra su fichero. Desde la 1.1.0 cada paquete lleva su biblioteca para las cinco plataformas de una versión; hasta la 1.0.0 las dos venían como archivos comprimidos, uno por plataforma, de las versiones de las dos bibliotecas de C."
 
 #: bindings/csharp-agility/README.md
 msgid "The guide: [Crypto-agility in C#](1). The examples, in [`examples/`](2): `PolicyExample` (a policy, keys by recipe), `PolicyRolloutExample` (a stricter policy tried in warn mode, then enforced), `PolicySignedExample` (only signed policies, and no older version), `PolicyTagExample` (which policies a key was made under), `PolicyAsyncExample` (one guard for an asynchronous pool), `StoreExample` (a store of a folder, changed while the program runs), `PolicyFromKmipExample` (a policy kept on the KMS, and replaced), `CentralExample` (a central server, and a program that listens to it), `PolicyTargetingExample` (which policies each program is given), `PolicyDeprecateExample` (a policy deprecated, and restored), `PolicyCheckExample` (whether the KMSs can make the keys of a policy), `PolicyRotateExample` (a key by its name, its rotation and the inventory), `PolicyMigrateExample` (a key of another length, its data encrypted again, and two signatures), `CertificateExpiryExample` (the certificates that expire soon, and their renewal) and `KmsCbomExample` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
@@ -8047,7 +8047,7 @@ msgstr "[Criptoagilidad](1) en C++: políticas guardadas fuera del programa, que
 
 #: bindings/cpp-agility/README.md
 msgid "It is a package of its own, next to the core's binding ([`bindings/cpp`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's binding runs on `kmipkit_c`. From 1.1.0 on CMake fetches its release archive with `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` when it is not installed, and in a clone the core's too ([how](3))."
-msgstr "Es un paquete aparte, junto al binding del núcleo ([`bindings/cpp`](1)), que no necesita un programa que no usa la criptoagilidad. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), igual que el binding del núcleo funciona sobre `kmipkit_c`. Desde la 1.1.0 CMake descarga el archivo de su versión con `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` cuando no está instalada, y en un clon también el del núcleo ([cómo](3))."
+msgstr "Es un paquete aparte, junto al binding del núcleo ([`bindings/cpp`](1)); un programa que no usa la criptoagilidad no lo necesita. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), igual que el binding del núcleo funciona sobre `kmipkit_c`. Desde la 1.1.0 CMake descarga el archivo comprimido de su versión con `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` cuando no está instalada, y en un clon también el del núcleo ([cómo](3))."
 
 #: bindings/cpp-agility/README.md
 msgid "The guide: [Crypto-agility in C++](1). The examples: [`examples/policy.cpp`](2) (a policy, keys by recipe), [`examples/policy_rollout.cpp`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed.cpp`](4) (only signed policies, and no older version), [`examples/policy_tag.cpp`](5) (which policies a key was made under), [`examples/policy_async.cpp`](6) (one guard for an asynchronous pool), [`examples/store.cpp`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip.cpp`](8) (a policy kept on the KMS, and replaced), [`examples/central.cpp`](9) (a central server, and a program that listens to it), [`examples/policy_targeting.cpp`](10) (which policies each program is given), [`examples/policy_deprecate.cpp`](11) (a policy deprecated, and restored), [`examples/policy_check.cpp`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate.cpp`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate.cpp`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry.cpp`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom.cpp`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
@@ -8055,7 +8055,7 @@ msgstr "La guía: [Criptoagilidad en C++](1). Los ejemplos: [`examples/policy.cp
 
 #: bindings/cpp-agility/README.md
 msgid "Released as the source archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`, tagged `cpp-agility-vX.Y.Z` ([how to build it](1)); the commands above are for a clone of the repository."
-msgstr "Se publica como el archivo de fuentes `kmipkit-agility-cpp-X.Y.Z.tar.gz`, con la etiqueta `cpp-agility-vX.Y.Z` ([cómo compilarlo](1)); los comandos de arriba son para un clon del repositorio."
+msgstr "Se publica como el archivo comprimido de fuentes `kmipkit-agility-cpp-X.Y.Z.tar.gz`, con la etiqueta `cpp-agility-vX.Y.Z` ([cómo compilarlo](1)); los comandos de arriba son para un clon del repositorio."
 
 #: bindings/python-agility/README.md
 msgid "kmipkit-agility for Python"
@@ -8067,7 +8067,7 @@ msgstr "[Criptoagilidad](1) en Python: políticas guardadas fuera del programa, 
 
 #: bindings/python-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through `ctypes`, as `kmipkit` runs on `kmipkit_c`. The wheels, for Linux, macOS and Windows, carry it:"
-msgstr "Es un paquete aparte, junto al del núcleo ([`kmipkit`](1)), que no necesita un programa que no usa la criptoagilidad. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), a través de `ctypes`, igual que `kmipkit` funciona sobre `kmipkit_c`. Las wheels, para Linux, macOS y Windows, la llevan dentro:"
+msgstr "Es un paquete aparte, junto al del núcleo ([`kmipkit`](1)); un programa que no usa la criptoagilidad no lo necesita. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), a través de `ctypes`, igual que `kmipkit` funciona sobre `kmipkit_c`. Las wheels, para Linux, macOS y Windows, la llevan dentro:"
 
 #: bindings/python-agility/README.md
 msgid "From a clone of the repository, or with a library of your own, the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file:"
@@ -8091,7 +8091,7 @@ msgstr "[Criptoagilidad](1) en Go: políticas guardadas fuera del programa, que 
 
 #: bindings/go-agility/README.md
 msgid "It is a module of its own, next to the core's ([`bindings/go`](1)), which a program that does not use crypto-agility neither builds nor links. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per platform, in the releases of GitHub, which, from 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` fetches."
-msgstr "Es un módulo aparte, junto al del núcleo ([`bindings/go`](1)), que un programa que no usa la criptoagilidad ni compila ni enlaza. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), a través de cgo, igual que el núcleo funciona sobre `kmipkit_c`. Las dos vienen como archivos comprimidos, uno por plataforma, en las versiones de GitHub, que, desde la 1.1.0, descarga `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility`."
+msgstr "Es un módulo aparte, junto al del núcleo ([`bindings/go`](1)), que un programa que no usa la criptoagilidad ni compila ni enlaza. Funciona sobre la biblioteca de C de la criptoagilidad, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), a través de cgo, igual que el núcleo funciona sobre `kmipkit_c`. Las dos vienen como archivos comprimidos, uno por plataforma, en las versiones publicadas en GitHub, que, desde la 1.1.0, descarga `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility`."
 
 #: bindings/go-agility/README.md
 msgid "The guide: [Crypto-agility in Go](1). The examples: [`examples/policy`](2) (a policy, keys by recipe), [`examples/policy_rollout`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed`](4) (only signed policies, and no older version), [`examples/policy_tag`](5) (which policies a key was made under), [`examples/policy_async`](6) (one guard for an asynchronous pool), [`examples/store`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip`](8) (a policy kept on the KMS, and replaced), [`examples/central`](9) (a central server, and a program that listens to it), [`examples/policy_targeting`](10) (which policies each program is given), [`examples/policy_deprecate`](11) (a policy deprecated, and restored), [`examples/policy_check`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
@@ -8107,7 +8107,7 @@ msgstr "[Criptoagilidad](1) en Node.js y TypeScript: políticas guardadas fuera 
 
 #: bindings/node-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need:"
-msgstr "Es un paquete aparte, junto al del núcleo ([`kmipkit`](1)), que no necesita un programa que no usa la criptoagilidad:"
+msgstr "Es un paquete aparte, junto al del núcleo ([`kmipkit`](1)); un programa que no usa la criptoagilidad no lo necesita:"
 
 #: bindings/node-agility/README.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), which the package carries for the same systems as `kmipkit`. The addon that reaches it is that of `kmipkit`, so both packages must be of the same minor version: npm says so if they are not."

@@ -299,11 +299,11 @@ msgstr "Para usar desde un clon local un commit que no se ha publicado, empaqué
 
 #: docs/csharp/install.md
 msgid "[The release of KMIPKit](1) has the NuGet package and the native library, each with its own version ([what a release contains](2)); up to 1.3.0 each had a release of its own, `csharp-vX.Y.Z` and `c-vA.B.C`. Check what you download against its checksums and its attestations first ([checking a download](3))."
-msgstr "[La release de KMIPKit](1) tiene el paquete NuGet y la biblioteca nativa, cada uno con su propia versión ([qué contiene una versión publicada](2)); hasta la 1.3.0 cada uno tenía una release propia, `csharp-vX.Y.Z` y `c-vA.B.C`. Comprueba antes lo que descargues con sus sumas de comprobación y sus atestaciones ([comprobar una descarga](3))."
+msgstr "[La versión publicada de KMIPKit](1) tiene el paquete NuGet y la biblioteca nativa, cada uno con su propia versión ([qué contiene una versión publicada](2)); hasta la 1.3.0 cada uno tenía su propia versión publicada, `csharp-vX.Y.Z` y `c-vA.B.C`. Comprueba antes lo que descargues con sus sumas de comprobación y sus atestaciones ([comprobar una descarga](3))."
 
 #: docs/csharp/install.md
 msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.5.1 it is `c-v1.5.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
-msgstr "**La biblioteca nativa.** Desde la 1.1.0 la lleva el paquete, y esto solo hace falta para [una biblioteca tuya](1) (y para la 1.0.0). Es la de la misma release, o una más nueva de su ABI. Para `KmipKit` 1.5.1 es `c-v1.5.1`. Descomprime `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` en Windows) para `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` o `windows-x86_64`:"
+msgstr "**La biblioteca nativa.** Desde la 1.1.0 la lleva el paquete, y esto solo hace falta para [una biblioteca tuya](1) (y para la 1.0.0). Es la de la misma versión publicada, o una más nueva de su ABI. Para `KmipKit` 1.5.1 es `c-v1.5.1`. Descomprime `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` en Windows) para `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` o `windows-x86_64`:"
 
 #: docs/csharp/install.md
 msgid "The headers, the static library and `kmipkit.pc` of the archive are for C programs: C# needs none of them."
@@ -311,7 +311,7 @@ msgstr "Las cabeceras, la biblioteca estática y el `kmipkit.pc` del archivo com
 
 #: docs/csharp/install.md
 msgid "**The `.nupkg`, without NuGet.org.** The release carries `KmipKit.X.Y.Z.nupkg`, which you can install from a local folder or push to an internal NuGet feed."
-msgstr "**El `.nupkg`, sin NuGet.org.** La release lleva `KmipKit.X.Y.Z.nupkg`, que se puede instalar desde una carpeta local o subir a un feed interno de NuGet."
+msgstr "**El `.nupkg`, sin NuGet.org.** La versión publicada lleva `KmipKit.X.Y.Z.nupkg`, que se puede instalar desde una carpeta local o subir a un feed interno de NuGet."
 
 #: docs/csharp/install.md
 msgid "For another platform, a library that links to the system's OpenSSL everywhere, or an unreleased commit:"
@@ -371,7 +371,7 @@ msgstr "Todo lo demás: [la biblioteca que va dentro del paquete](1)."
 
 #: docs/csharp/install.md
 msgid "Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)` or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded, loading fails at once with `DllNotFoundException` rather than silently falling back to another copy. A library found in rows 3 to 5 wins over the package's, so that one an administrator installed is the one used; if it is of another ABI than the package's, the package's is used instead. Calling `Kmip.LoadLibrary(path)` after the library is already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()` with `null` is a no-op once loaded)."
-msgstr "Las filas 1 y 2 nombran el **fichero**, no su directorio. Cuando se da `Kmip.LoadLibrary(path)` o `KMIPKIT_LIBRARY`, solo se prueba ese fichero: si no se puede cargar, falla enseguida con `DllNotFoundException`, en lugar de pasar en silencio a otra copia. Una biblioteca que se encuentra en las filas 3 a 5 tiene prioridad sobre la del paquete, para que se use la que instaló un administrador; si es de otra ABI que la del paquete, se usa la del paquete en su lugar. Llamar a `Kmip.LoadLibrary(path)` con la biblioteca ya cargada lanza `InvalidOperationException` (llamar a `Kmip.LoadLibrary()` con `null` no hace nada cuando ya está cargada)."
+msgstr "Las filas 1 y 2 nombran el **fichero**, no su directorio. Cuando se da `Kmip.LoadLibrary(path)` o `KMIPKIT_LIBRARY`, solo se prueba ese fichero: si no se puede cargar, falla enseguida con `DllNotFoundException`, en lugar de pasar en silencio a otra copia. Una biblioteca que se encuentra en las filas 3 a 5 tiene prioridad sobre la del paquete, para que se use la que instaló un administrador; si es de una ABI distinta de la del paquete, se usa la del paquete en su lugar. Llamar a `Kmip.LoadLibrary(path)` con la biblioteca ya cargada lanza `InvalidOperationException` (llamar a `Kmip.LoadLibrary()` con `null` no hace nada cuando ya está cargada)."
 
 #: docs/csharp/install.md
 msgid "The file's own dependencies are resolved by the operating system's loader: OpenSSL 3 must be on the loader's search path unless the library carries OpenSSL inside (the package's on macOS and Windows, its second one on Linux, and the macOS and Windows release archives do). For a build from source on Windows, put OpenSSL's `bin` directory in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in CI)."
@@ -403,7 +403,7 @@ msgstr "`KMIPKIT_OPENSSL=system` o `bundled` toma solo esa; `system` en macOS o 
 
 #: docs/csharp/install.md
 msgid "The package `KmipKit.Agility` does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr "El paquete `KmipKit.Agility` hace lo mismo con su biblioteca, y toma el OpenSSL que tomó la del núcleo ([agilidad](1))."
+msgstr "El paquete `KmipKit.Agility` hace lo mismo con su biblioteca, y toma el OpenSSL que tomó la del núcleo ([criptoagilidad](1))."
 
 #: docs/csharp/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the package does not cover: name it with `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`, put it next to the program, or install it where the system finds libraries (rows 1 to 5 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
@@ -435,7 +435,7 @@ msgstr "`KmipKit.csproj` pone `<IsAotCompatible>true</IsAotCompatible>` y usa de
 
 #: docs/csharp/install.md
 msgid "Included automatically by `dotnet publish` from the NuGet package."
-msgstr "Lo incluye solo `dotnet publish` a partir del paquete NuGet."
+msgstr "`dotnet publish` lo incluye automáticamente a partir del paquete NuGet."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, included by `dotnet publish` from the package too: nothing else to ship. A library of your own: one build per OS and architecture the program runs on, of matching ABI (`Abi.AbiVersion`), next to the app, in `runtimes/<rid>/native/`, or pointed to by `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`."
@@ -1251,7 +1251,7 @@ msgstr "Las respuestas devuelven la misma clase `Attributes`: mírala con `First
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr "Se lee el primer atributo con ese nombre, y es `null` si la lista no tiene ninguno, o lo tiene con otro tipo que el que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que `Of` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
+msgstr "Se lee el primer atributo con ese nombre, y es `null` si la lista no tiene ninguno, o lo tiene con un tipo distinto del que dice KMIP: su item sigue ahí, por su tag. Uno que es una estructura lanza lo mismo que `Of` ([más abajo](1)). Los enlaces de KMIP 3.0 (*Private Key Link*, *Next Link*...) son cada uno un atributo que solo tiene la 3.0; *Link* es el de la 2.0 y la 2.1."
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"
@@ -1679,7 +1679,7 @@ msgstr "Programa: [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr "Una clave se crea *Pre-Active* (todavía no la puede usar nadie), pasa a estar *Active*, y se revoca (*Deactivated* o *Compromised*) cuando se retira. KMIP solo destruye un objeto en el estado *Pre-Active* o *Deactivated* (KMIP 2.1 §6.1.15), y uno *Compromised* pasa a *Destroyed Compromised* (el modelo de estados, §4.57), así que una clave Active primero se saca de uso (*Revoke*, o *Deactivate* en KMIP 3.0): eso funciona con todos los servidores. La biblioteca no comprueba el estado; lo hace el servidor. Puede que un servidor no imponga la regla; Cosmian KMS 5.30.0 sí (la rechaza con *Wrong Key Lifecycle State*, en la [verificación](1)). KMIP no dice que *Re-key* cambie el estado de la clave vieja: algunos servidores la dejan Deactivated después del Re-key (Cosmian KMS 5.30.0 lo hace), y entonces se puede destruir sin revocarla. Cosmian KMS 5.30.0 rechaza además revocar una clave que todavía está Pre-Active, salvo que el motivo sea un compromiso. `client.Retire(id, reason)` hace lo correcto en cada estado (más abajo)."
+msgstr "Una clave se crea *Pre-Active* (todavía no la puede usar nadie), pasa a estar *Active*, y se revoca (*Deactivated* o *Compromised*) cuando se retira. KMIP solo destruye un objeto en el estado *Pre-Active* o *Deactivated* (KMIP 2.1 §6.1.15), y uno *Compromised* pasa a *Destroyed Compromised* (el modelo de estados, §4.57), así que una clave Active primero se saca de uso (*Revoke*, o *Deactivate* en KMIP 3.0): eso funciona con todos los servidores. La biblioteca no comprueba el estado; lo hace el servidor. Puede que un servidor no imponga la regla; Cosmian KMS 5.30.0 sí (rechaza la petición con *Wrong Key Lifecycle State*, en la [verificación](1)). KMIP no dice que *Re-key* cambie el estado de la clave vieja: algunos servidores la dejan Deactivated después del Re-key (Cosmian KMS 5.30.0 lo hace), y entonces se puede destruir sin revocarla. Cosmian KMS 5.30.0 rechaza además revocar una clave que todavía está Pre-Active, salvo que el motivo sea un compromiso. `client.Retire(id, reason)` hace lo correcto en cada estado (más abajo)."
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
@@ -2067,7 +2067,7 @@ msgstr "Algo que no existe en la versión de KMIP acordada, un mensaje demasiado
 
 #: docs/csharp/errors.md
 msgid "Response is not valid KMIP, has malformed attributes, or names another object than requested ([settings](1))."
-msgstr "La respuesta no es KMIP válido, tiene atributos mal formados, o nombra otro objeto que el que se pidió ([ajustes](1))."
+msgstr "La respuesta no es KMIP válido, tiene atributos mal formados, o nombra un objeto distinto del que se pidió ([ajustes](1))."
 
 #: docs/csharp/errors.md
 msgid "Server understood the request and refused or failed it."
@@ -2431,11 +2431,11 @@ msgstr "En TTLV, usa `client.SendRaw(request)` para ver el contenido como `Item`
 
 #: docs/csharp/troubleshooting.md
 msgid "If a server echoes a different Unique Identifier than requested, `KmipKit` refuses the response with `ErrorKind.InvalidResponse` ([decision 0029](1)). If a server deliberately normalizes identifier formatting (e.g. case or prefix), disable the check with `.WithIdentifierCheck(IdentifierCheck.Off)` on `ClientOptions`, `Call`, or `Batch`."
-msgstr "Si un servidor devuelve otro Unique Identifier que el que se pidió, `KmipKit` rechaza la respuesta con `ErrorKind.InvalidResponse` ([decisión 0029](1)). Si un servidor cambia a propósito la forma de los identificadores (por ejemplo, las mayúsculas o un prefijo), desactiva la comprobación con `.WithIdentifierCheck(IdentifierCheck.Off)` en `ClientOptions`, `Call` o `Batch`."
+msgstr "Si un servidor devuelve un Unique Identifier distinto del que se pidió, `KmipKit` rechaza la respuesta con `ErrorKind.InvalidResponse` ([decisión 0029](1)). Si un servidor cambia a propósito la forma de los identificadores (por ejemplo, las mayúsculas o un prefijo), desactiva la comprobación con `.WithIdentifierCheck(IdentifierCheck.Off)` en `ClientOptions`, `Call` o `Batch`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Some JSON/XML servers accept only numeric bitmasks or hexadecimal enumerations. Apply the server's profile (`WithProfile(Profile.Find(\"Cosmian KMS\", \"5.30.0\"))`), load a custom profile (`Profile.FromFile`), measure it with [`Probe.Run`](1), or set `.WithMaskNames(MaskNames.Number)` / `.WithEnumerationNames(EnumerationNames.Hexadecimal)` directly ([settings](2))."
-msgstr "Algunos servidores de JSON y XML solo aceptan máscaras numéricas o enumeraciones en hexadecimal. Aplica el perfil del servidor (`WithProfile(Profile.Find(\"Cosmian KMS\", \"5.30.0\"))`), carga un perfil propio (`Profile.FromFile`), mídelo con [`Probe.Run`](1), o pon directamente `.WithMaskNames(MaskNames.Number)` / `.WithEnumerationNames(EnumerationNames.Hexadecimal)` ([ajustes](2))."
+msgstr "Algunos servidores de JSON y XML solo aceptan máscaras numéricas o enumeraciones en hexadecimal. Aplica el perfil del servidor (`WithProfile(Profile.Find(\"Cosmian KMS\", \"5.30.0\"))`), carga un perfil propio (`Profile.FromFile`), mide el servidor con [`Probe.Run`](1), o pon directamente `.WithMaskNames(MaskNames.Number)` / `.WithEnumerationNames(EnumerationNames.Hexadecimal)` ([ajustes](2))."
 
 #: docs/csharp/troubleshooting.md
 msgid "`Profile.Find` refuses unknown product versions with `ErrorKind.InvalidArgument` and lists the versions it knows. Either pass a known version explicitly, configure individual settings on `ClientOptions`, or create and load a YAML profile file ([loading a profile](1))."
@@ -3255,7 +3255,7 @@ msgstr "lanza `KmipLibraryException` (`ErrorKind.InvalidResponse`)"
 
 #: docs/csharp/batches.md
 msgid "The item response was invalid or named a different object than requested ([decision 0029](1)). Disable via `batch.WithIdentifierCheck(IdentifierCheck.Off)`."
-msgstr "La respuesta de este elemento no era válida, o nombraba otro objeto que el que se pidió ([decisión 0029](1)). Se desactiva con `batch.WithIdentifierCheck(IdentifierCheck.Off)`."
+msgstr "La respuesta de este elemento no era válida, o nombraba un objeto distinto del que se pidió ([decisión 0029](1)). Se desactiva con `batch.WithIdentifierCheck(IdentifierCheck.Off)`."
 
 #: docs/csharp/batches.md
 msgid "throws `KmipServerException` (`ErrorKind.Pending`)"
@@ -4119,7 +4119,7 @@ msgstr "`Configuration.AddKmipSecrets(...)`: [secretos del KMS](1) como ajustes 
 
 #: docs/csharp/aspnetcore.md
 msgid "Each service is added only when the program has not added its own before. The package is thin: it uses the public API of `KmipKit`, and the rest is in the shared framework `Microsoft.AspNetCore.App` (no other package). It targets **.NET 8** (ASP.NET Core 8.0 and later)."
-msgstr "Cada servicio se añade solo cuando el programa no ha añadido antes el suyo. El paquete es fino: usa la API pública de `KmipKit`, y lo demás está en el framework compartido `Microsoft.AspNetCore.App` (ningún otro paquete). Está hecho para **.NET 8** (ASP.NET Core 8.0 y posteriores)."
+msgstr "Cada servicio se añade solo cuando el programa no ha añadido antes el suyo. El paquete es una capa fina: usa la API pública de `KmipKit`, y lo demás está en el framework compartido `Microsoft.AspNetCore.App` (ningún otro paquete). Está hecho para **.NET 8** (ASP.NET Core 8.0 y posteriores)."
 
 #: docs/csharp/aspnetcore.md
 msgid "It brings `KmipKit`, which carries the C library ([install](1)). From a clone of the repository, for what is not released yet, reference the project `bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj` and build the C library (`cargo build -p kmipkit-ffi`, then `KMIPKIT_LIBRARY=target/debug/libkmipkit_c.so`)."
@@ -4259,7 +4259,7 @@ msgstr "`AddDataProtection().ProtectKeysWithKmip()` sella con ese sobre cada una
 
 #: docs/csharp/aspnetcore.md
 msgid "Agility"
-msgstr "La agilidad"
+msgstr "La criptoagilidad"
 
 #: docs/csharp/aspnetcore.md
 msgid "`KmipKit.AspNetCore` does not depend on `KmipKit.Agility`, so that a program without policies does not carry its library. With it, give the guard's hook in the delegate:"
@@ -4327,7 +4327,7 @@ msgstr "KmipKit.AspNetCore"
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KMIPKit in ASP.NET Core 8.0 and later: the section `KmipKit` of the configuration, a `Pool` of connections ready to inject, the [envelope](1), [encrypted columns](2) with Entity Framework Core (from 1.2.0 on), a health check, the key ring of Data Protection sealed with a KMS key, and [secrets of the KMS](3) as settings (from 1.3.0 on). It is thin: everything goes through the public API of the package `KmipKit` ([`bindings/csharp`](4)), and the rest is in the shared framework `Microsoft.AspNetCore.App`."
-msgstr "KMIPKit en ASP.NET Core 8.0 y posteriores: la sección `KmipKit` de la configuración, un `Pool` de conexiones listo para inyectarlo, el [sobre](1), [columnas cifradas](2) con Entity Framework Core (desde la 1.2.0), una comprobación de salud, las claves de Data Protection selladas con una clave del KMS, y [secretos del KMS](3) como ajustes (desde la 1.3.0). Es fino: todo pasa por la API pública del paquete `KmipKit` ([`bindings/csharp`](4)), y lo demás está en el framework compartido `Microsoft.AspNetCore.App`."
+msgstr "KMIPKit en ASP.NET Core 8.0 y posteriores: la sección `KmipKit` de la configuración, un `Pool` de conexiones listo para inyectarlo, el [sobre](1), [columnas cifradas](2) con Entity Framework Core (desde la 1.2.0), una comprobación de salud, las claves de Data Protection selladas con una clave del KMS, y [secretos del KMS](3) como ajustes (desde la 1.3.0). Es una capa fina: todo pasa por la API pública del paquete `KmipKit` ([`bindings/csharp`](4)), y lo demás está en el framework compartido `Microsoft.AspNetCore.App`."
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "The guide: [ASP.NET Core](1). The example applications: [`examples/Program.cs`](2), [`examples/FieldEncryption`](3) (an encrypted column) and [`examples/Tokens`](4) (signed tokens and their JWK Set). The changes: [CHANGELOG.md](5). Licence: Apache-2.0."
@@ -5603,7 +5603,7 @@ msgstr "La serie de versiones"
 
 #: docs/csharp/stability.md
 msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
-msgstr "Con la etiqueta `csharp-vX.Y.Z` (la última es [`csharp-v1.5.1`](1)). El workflow de publicación compila `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), lo adjunta a la release de GitHub, y lo publica en NuGet ([versiones](2))."
+msgstr "Con la etiqueta `csharp-vX.Y.Z` (la última es [`csharp-v1.5.1`](1)). El workflow de publicación compila `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), lo adjunta a la versión publicada en GitHub, y lo publica en NuGet ([versiones](2))."
 
 #: docs/csharp/stability.md
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
