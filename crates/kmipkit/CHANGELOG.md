@@ -14,6 +14,22 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Added
+
+- The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
+  ([the format](../../vendors/README.md)), which `vendors::load_file` and `vendors::load_str` read. Only the
+  name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
+  versions are optional. A file of 1.5.0, without `format`, is still loaded.
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML, and `Vendor::value` and `Vendor::value_named` take the tag of the vendor.
+
+### Changed
+
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example. `LoadError::others` has those after the first.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+
 ### Fixed
 
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the

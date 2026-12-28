@@ -3833,8 +3833,8 @@ const char *kmip_vendor_product(const char *name);
  * the program.
  *
  * The same table loaded again is the one loaded first. The file is refused,
- * with its line and key in the message of the error
- * (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+ * with all that is wrong in the message of the error, each with its line and
+ * key (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
  * number or a name KMIP does not leave to vendors, if it says something else
  * than the table the library has of that product, or if the program has
  * loaded as many as it may (256). Its `attributes` are checked and not kept:
@@ -3894,16 +3894,17 @@ typedef struct kmip_vendor_entry {
     const char *wire_name;
     /**
      * The name of the enumeration in the specification (`"Block Cipher
-     * Mode"`); null for a tag.
+     * Mode"`), or that of the vendor's tag it is of; null for a tag.
      */
     const char *enumeration;
     /**
      * The standard tags whose values are of that enumeration; empty for a
-     * tag.
+     * tag, and for an enumeration of the vendor's own.
      */
     kmip_u32_list tags;
     /**
-     * The first version of the product known to have it: `"5.30.0"`.
+     * The first version of the product known to have it: `"5.30.0"`;
+     * `"0.0.0"` if its file says none.
      */
     const char *since;
     /**
@@ -3951,8 +3952,9 @@ const kmip_vendor_entry *kmip_vendor_value_at(const char *product, size_t index)
 uint32_t kmip_vendor_tag(const char *product, const char *name);
 
 /**
- * The number of a value a vendor adds to the enumeration of the standard
- * tag `tag`, from its name; 0 if it is not known.
+ * The number of a value a vendor adds to the enumeration of the tag `tag`,
+ * from its name; 0 if it is not known. The tag is one of the standard or, for
+ * an enumeration of the vendor's own, one of the vendor.
  */
 uint32_t kmip_vendor_value(const char *product, uint32_t tag, const char *name);
 

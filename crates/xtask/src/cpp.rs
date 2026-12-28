@@ -133,21 +133,7 @@ pub(crate) fn cpp_pascal(name: &str) -> Result<String, String> {
     if name == "3DES" {
         return Ok("TripleDES".into());
     }
-    let mut out = String::new();
-    for word in name
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| !w.is_empty())
-    {
-        if out.ends_with(|c: char| c.is_ascii_digit())
-            && word.starts_with(|c: char| c.is_ascii_digit())
-        {
-            out.push('_');
-        }
-        let mut chars = word.chars();
-        let first = chars.next().expect("non-empty word");
-        out.push(first.to_ascii_uppercase());
-        out.extend(chars);
-    }
+    let out = crate::vendors::format::pascal(name);
     if out.is_empty() || out.starts_with(|c: char| c.is_ascii_digit()) {
         return Err(format!(
             "cannot make a C++ identifier of {name:?}: teach cpp_pascal in crates/xtask/src/cpp.rs"
@@ -742,12 +728,14 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
              /// The tags {product} adds.\n\
              namespace Tag {{"
         );
-        for (name, value) in &vendor.tags {
+        for tag in &vendor.tags {
             let _ = writeln!(
                 out,
-                "/// *{name}*.\n\
-                 inline constexpr spec::Tag {} = spec::tag_from_raw(0x{value:06X}u);",
-                cpp_pascal(name)?
+                "/// {}\n\
+                 inline constexpr spec::Tag {} = spec::tag_from_raw(0x{:06X}u);",
+                tag.doc,
+                cpp_pascal(&tag.name)?,
+                tag.value
             );
         }
         out.push_str("} // namespace Tag\n");
@@ -762,12 +750,14 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
                 out,
                 "\n/// The values {product} adds to *{enumeration}*.\nnamespace {space} {{"
             );
-            for (name, value) in values {
+            for value in values {
                 let _ = writeln!(
                     out,
-                    "/// *{name}*.\n\
-                     inline constexpr {enum_cpp} {} = static_cast<{enum_cpp}>(0x{value:08X}u);",
-                    cpp_pascal(name)?
+                    "/// {}\n\
+                     inline constexpr {enum_cpp} {} = static_cast<{enum_cpp}>(0x{:08X}u);",
+                    value.doc,
+                    cpp_pascal(&value.name)?,
+                    value.value
                 );
             }
             let _ = writeln!(out, "}} // namespace {space}");
@@ -1855,11 +1845,11 @@ fn generate_c_names_cpp(
         }
         for vendor in crate::vendors::constants(root, spec)? {
             let module = &vendor.module;
-            let tags = vendor.tags.iter().map(|(name, _)| ("Tag", name.as_str()));
+            let tags = vendor.tags.iter().map(|tag| ("Tag", tag.name.as_str()));
             let values = vendor
                 .values
                 .iter()
-                .map(|(e, name, _)| (e.as_str(), name.as_str()));
+                .map(|(e, value)| (e.as_str(), value.name.as_str()));
             for (group, name) in tags.chain(values) {
                 spec_const_map.insert(
                     format!(

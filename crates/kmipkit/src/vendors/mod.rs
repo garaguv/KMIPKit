@@ -70,7 +70,7 @@ mod loaded;
 pub use crate::profiles::LoadError;
 pub use generated::*;
 #[cfg(feature = "profile-files")]
-pub use loaded::{MAX_LOADED, load_file, load_str};
+pub use loaded::{MAX_LOADED, check, load_file, load_str};
 
 #[cfg(test)]
 mod tests;
@@ -116,7 +116,8 @@ pub enum Since {
 /// The versions of the product in which a vendor item exists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Life {
-    /// The first version known to have the item.
+    /// The first version known to have the item; `0.0.0` if the file of the
+    /// vendor says none.
     pub since: ProductVersion,
     /// Whether `since` is where the item was introduced or only the oldest
     /// version checked.
@@ -170,9 +171,11 @@ impl TagEntry {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ValueEntry {
     /// The name of the enumeration or the mask in the specification:
-    /// `"Recommended Curve"`.
+    /// `"Recommended Curve"`. For an enumeration of the vendor's own, the name
+    /// of its tag.
     pub enumeration: &'static str,
-    /// The tags whose values are of that enumeration or mask.
+    /// The tags of KMIP whose values are of that enumeration or mask; none for
+    /// an enumeration of the vendor's own.
     pub tags: &'static [Tag],
     /// The value's number.
     pub value: u32,
@@ -210,20 +213,38 @@ impl Vendor {
             .find(|entry| !wire_name.is_empty() && entry.wire_name == wire_name)
     }
 
-    /// The vendor's value `value` of the enumeration that `tag` holds.
-    pub fn value(&self, tag: Tag, value: u32) -> Option<&'static ValueEntry> {
+    /// The vendor's value `value` of the enumeration that `tag`, of KMIP or of
+    /// the vendor, holds.
+    pub fn value(&self, tag: impl Into<TagId>, value: u32) -> Option<&'static ValueEntry> {
+        let tag = tag.into();
         self.values
             .iter()
-            .find(|entry| entry.value == value && entry.tags.contains(&tag))
+            .find(|entry| entry.value == value && self.holds(tag, entry))
     }
 
     /// The vendor's value with this JSON and XML name, of the enumeration
-    /// that `tag` holds.
-    pub fn value_named(&self, tag: Tag, wire_name: &str) -> Option<&'static ValueEntry> {
+    /// that `tag`, of KMIP or of the vendor, holds.
+    pub fn value_named(
+        &self,
+        tag: impl Into<TagId>,
+        wire_name: &str,
+    ) -> Option<&'static ValueEntry> {
+        let tag = tag.into();
         self.values
             .iter()
             .filter(|entry| !wire_name.is_empty() && entry.wire_name == wire_name)
-            .find(|entry| entry.tags.contains(&tag))
+            .find(|entry| self.holds(tag, entry))
+    }
+
+    /// Whether `tag` holds the enumeration of `entry`.
+    fn holds(&self, tag: TagId, entry: &ValueEntry) -> bool {
+        match tag.known() {
+            Some(tag) => entry.tags.contains(&tag),
+            None => {
+                let own = self.tag(tag).map(|tag| tag.name);
+                entry.tags.is_empty() && own == Some(entry.enumeration)
+            }
+        }
     }
 }
 
@@ -298,7 +319,7 @@ impl Product {
         match &message.value {
             Value::Structure(children) => children.iter().find_map(|child| self.missing_in(child)),
             Value::Enumeration(value) => {
-                let entry = self.vendor.value(message.tag.known()?, *value)?;
+                let entry = self.vendor.value(message.tag, *value)?;
                 absent(&entry.life).then_some(entry.name)
             }
             Value::Integer(bits) => {

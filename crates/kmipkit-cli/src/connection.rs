@@ -6,15 +6,18 @@ use std::collections::BTreeMap;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
+use kmipkit::client::Verdict;
+use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
 use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
+use crate::args::Args;
 use crate::server::{
     self, Problem, SECRETS, SETTINGS, default_config, expand, read_config, variable,
 };
-use crate::{Args, Failure};
+use crate::{Failure, dry_run, plain};
 
 impl From<Problem> for Failure {
     fn from(problem: Problem) -> Failure {
@@ -244,6 +247,19 @@ impl Settings {
         Ok(None)
     }
 
+    /// How the items of a vendor are read and written: by the names of the one
+    /// of the settings, or of the product of the profile.
+    pub fn names(&self) -> Result<Naming, Failure> {
+        let get = |name: &str| self.get(name).map(str::to_string);
+        let mut names = Naming::default();
+        names.vendor_names = true;
+        names.vendors.extend(server::vendor("--", get)?);
+        let profile = server::profile("--", get)?;
+        let product = profile.and_then(|profile| profile.product());
+        names.vendors.extend(product.map(|product| product.vendor));
+        Ok(names)
+    }
+
     /// Connects, through the policies of `--policy` if it is given.
     pub fn connect(&self, args: &Args) -> Result<(Client, Option<Guard>), Failure> {
         let host = self.get("host").ok_or_else(|| {
@@ -265,8 +281,24 @@ impl Settings {
             return Err(Failure::Usage("password-file needs username".into()));
         }
         let guard = args.value("policy").map(guard).transpose()?;
-        if let Some(guard) = &guard {
-            builder = builder.request_hook(guard.hook());
+        let dry = args.on("dry-run");
+        if guard.is_some() || dry {
+            let policies = guard.as_ref().map(Guard::hook);
+            // The general door shows what it was given, whatever it asks for.
+            let all = args.command.path == "send";
+            builder = builder.request_hook(move |message| {
+                let said = policies
+                    .as_ref()
+                    .map_or(Verdict::Send, |hook| hook(message));
+                if dry {
+                    dry_run::stop(message, said, all)
+                } else {
+                    said
+                }
+            });
+        }
+        if args.on("trace") {
+            builder = builder.trace(|event| eprintln!("{}", plain(&event.to_string())));
         }
         let client = builder.connect().map_err(|error| match error {
             Error::Transport(transport::Error::Setting { setting, reason }) => {

@@ -168,7 +168,7 @@ const PACKAGES: &[Package] = &[
 
 /// The packages whose code changed and whose changelog has no line added,
 /// given the paths that changed and those with lines added.
-fn missing(changed: &[String], added: &[String]) -> Vec<&'static str> {
+pub(crate) fn missing(changed: &[String], added: &[String]) -> Vec<&'static str> {
     PACKAGES
         .iter()
         .filter(|package| changed.iter().any(|path| (package.ships)(path)))
@@ -177,7 +177,7 @@ fn missing(changed: &[String], added: &[String]) -> Vec<&'static str> {
         .collect()
 }
 
-fn git(root: &Path, arguments: &[&str]) -> Result<String, String> {
+pub(crate) fn git(root: &Path, arguments: &[&str]) -> Result<String, String> {
     let output = Command::new("git")
         .current_dir(root)
         .args(arguments)

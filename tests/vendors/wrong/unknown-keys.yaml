@@ -1,0 +1,21 @@
+format: 1
+product: Acme KMS
+colour: red
+tags:
+  row: 1
+  rows:
+    - value: "54A001"
+      name: Rack Position
+      wirename: RackPosition
+      type: Integer
+      client: sets
+      where: here
+enumeration:
+  Operation:
+    rows: []
+#! 3:1 colour: the format has no such key
+#! 5:3 tags.row: the format has no such key; is it "rows"?
+#! 9:7 tags[0].wirename: the format has no such key; is it "wire_name"?
+#! 11:7 tags[0].client: a tag does not have this key, which is of an attribute
+#! 12:7 tags[0].where: the format has no such key
+#! 13:1 enumeration: the format has no such key; is it "enumerations"?

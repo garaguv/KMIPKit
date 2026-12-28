@@ -537,7 +537,7 @@ kept until the last one, and comes out then.
 | It says | Look at |
 |---|---|
 | `CKR_GENERAL_ERROR` when it starts | The configuration: `KMIPKIT_LOG=error` says the file and the line |
-| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli.md#kmipkit-config-check) with the same file |
+| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli/server.md#kmipkit-config-check) with the same file |
 | No objects | `KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given |
 | `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
 | `CKR_KEY_SIZE_RANGE`, `CKR_MECHANISM_PARAM_INVALID` | What OpenSSL [refuses to verify](#functions-and-mechanisms), its FIPS provider above all |

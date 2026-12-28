@@ -164,7 +164,7 @@ as its default ([profiles.md](profiles.md#adding-a-profile)).
 | What | Where |
 |---|---|
 | The profile | `profiles/<product>/`, and `cargo xtask generate` builds it in ([how](profiles.md#adding-a-profile)) |
-| What the product adds to KMIP (tags, values of enumerations, operations, vendor attributes) | `vendors/<product>/vendor.yaml`: [adding a vendor](vendors.md#adding-a-vendor), step by step |
+| What the product adds to KMIP (tags, values of enumerations, operations, vendor attributes) | `vendors/<product>/vendor.yaml`: [adding a vendor](vendors.md#adding-a-vendor): one file, from an example |
 | The page of the server: the run, what it says about the library, its profile, between two marks the tables of the report, then the analysis, then two marks for the list of every check | `docs/interop/<product>-<version>.md`, like [that of Cosmian KMS](interop/cosmian-kms-5.31.0.md), and its entry in the menu (`docs/website/SUMMARY.md`) |
 | The tables and the checks, from the report of the Rust program | `cargo xtask server-pages --report <product>-<version>-results.md`. Then `cargo xtask server-pages --check` fails on any row with a wrong result, a library error or a transport error that the analysis does not explain |
 | What passed, in each language, for [the table of the verifications](verification-table.md), if every check of the server may be published | Its name in `PUBLISHED` (`crates/xtask/src/verification_table.rs`), and `--keep` in the run of `cargo xtask verify`, or `cargo xtask verification-table --add reports/` afterwards |

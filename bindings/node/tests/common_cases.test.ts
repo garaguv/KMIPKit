@@ -210,8 +210,13 @@ test('common_vendor_of_the_program', () => {
   const text = readFileSync(path, 'utf8');
   assert.equal(k.loadVendorText(text), acme);
   assert.throws(
-    () => k.loadVendorText(text.replace('Rack Position', 'Rack Place')),
+    () => k.loadVendorText(text.replace('name: Rack Position', 'name: Rack Place')),
     (error) => error instanceof k.InvalidArgument && error.message.includes('something else'),
+  );
+  const wrong = text.replace('"54A001"', '"420001"').replace('8000A002', '00000002');
+  assert.throws(
+    () => k.loadVendorText(wrong),
+    (error: Error) => error.message.includes('420001') && error.message.includes('00000002'),
   );
 });
 

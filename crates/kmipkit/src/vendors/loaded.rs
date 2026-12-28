@@ -19,7 +19,6 @@ use crate::profiles::loaded::{leak, read, refusal};
 use crate::spec::{
     EXTENSIBLE, Enumeration, ItemType, Tag, TagValues, enumeration_names, tag_values,
 };
-use crate::ttlv::TagId;
 
 /// The most products whose tables can be loaded in one program: what is loaded
 /// is never freed, and a program that loads in a loop must not grow without
@@ -49,8 +48,9 @@ pub(super) fn loaded() -> Vec<&'static Vendor> {
 /// Loading what the library already has gives what it has. Tables of a product
 /// it has that say something else are refused: the library never holds two for
 /// one product, and never replaces one. So is a file that is not in the format
-/// (what is wrong, the line and the key), and one more once [`MAX_LOADED`] are
-/// loaded.
+/// (all that is wrong, each with its line and its key), and one more once
+/// [`MAX_LOADED`] are loaded. A file of KMIPKit 1.5.0, without `format`, is
+/// read as it was then.
 ///
 /// Its `attributes` are checked and not kept: a vendor attribute needs no
 /// table, only its two texts.
@@ -61,17 +61,13 @@ pub(super) fn loaded() -> Vec<&'static Vendor> {
 ///
 /// let acme = vendors::load_str(
 ///     r#"
+/// format: 1
 /// product: Example KMS
-/// source: its administration guide
-/// since: "2.0.0"
-/// since_is: verified
 /// tags:
-///   source: page 12
 ///   rows:
 ///     - { value: "540010", name: Tenant, wire_name: Tenant, type: Text String }
 /// enumerations:
 ///   Object Type:
-///     source: page 14
 ///     rows:
 ///       - { value: "80000010", name: Token Vault, wire_name: TokenVault }
 /// "#,
@@ -91,8 +87,27 @@ pub fn load_file(path: impl AsRef<Path>) -> Result<&'static Vendor, LoadError> {
     load(&read(WHAT, path)?, Some(path))
 }
 
+/// All that is wrong in `text` for a `vendor.yaml` of the repository, in the
+/// format of now: what `kmipkit vendor check` says, without loading it. The
+/// tables of a product the library has may say something else: they are newer.
+#[doc(hidden)]
+pub fn check(text: &str) -> Result<(), LoadError> {
+    let known: Vec<(String, String)> = (crate::profiles::VENDORS.iter())
+        .map(|(name, vendor)| ((*name).to_string(), vendor.product.to_string()))
+        .collect();
+    (format::check(text, &Kmip, &known).map(drop)).map_err(|problems| refusals(None, problems))
+}
+
+/// One error with all the problems of a file.
+fn refusals(path: Option<&Path>, problems: Vec<Problem>) -> LoadError {
+    let mut errors = (problems.into_iter()).map(|problem| refusal(WHAT, path, problem));
+    let mut first = errors.next().expect("a file is refused for something");
+    first.others = errors.collect();
+    first
+}
+
 fn load(text: &str, path: Option<&Path>) -> Result<&'static Vendor, LoadError> {
-    let file = format::parse(text, &Kmip).map_err(|problem| refusal(WHAT, path, problem))?;
+    let file = format::parse(text, &Kmip).map_err(|problems| refusals(path, problems))?;
     let mut loaded = LOADED
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -141,7 +156,8 @@ fn vendor(file: File) -> Vendor {
     });
     let mut values = Vec::new();
     for (table, rows) in file.tables {
-        let (enumeration, _, tags) = extensible(&table).expect("the format checked the table");
+        // An enumeration of the vendor's own has the name of its tag, and no tag of KMIP.
+        let (enumeration, _, tags) = extensible(&table).unwrap_or_else(|| (leak(table), None, &[]));
         values.extend(rows.into_iter().map(|row| ValueEntry {
             enumeration,
             tags,
@@ -161,7 +177,8 @@ fn vendor(file: File) -> Vendor {
 fn life(life: &format::Life) -> Life {
     let version = |[major, minor, patch]: [u16; 3]| ProductVersion::new(major, minor, patch);
     Life {
-        since: version(life.since),
+        // In every version: from the first there can be.
+        since: life.since.map_or(ProductVersion::new(0, 0, 0), version),
         since_is: if life.introduced {
             Since::Introduced
         } else {
@@ -209,8 +226,8 @@ fn extensible(table: &str) -> Option<(&'static str, Option<u32>, &'static [Tag])
 struct Kmip;
 
 impl Standard for Kmip {
-    fn is_extension_tag(&self, tag: u32) -> bool {
-        TagId::new(tag).is_ok_and(|tag| tag.is_extension())
+    fn has_tag(&self, name: &str) -> bool {
+        Tag::from_name(name).is_some()
     }
 
     fn has_tag_named(&self, wire_name: &str) -> bool {
@@ -220,6 +237,10 @@ impl Standard for Kmip {
     fn room(&self, table: &str) -> Option<Room> {
         let (_, bits, _) = extensible(table)?;
         Some(bits.map_or(Room::Values, Room::Bits))
+    }
+
+    fn tables(&self) -> Vec<&str> {
+        EXTENSIBLE.iter().map(|(name, _, _)| *name).collect()
     }
 
     fn has_value_named(&self, table: &str, wire_name: &str) -> bool {

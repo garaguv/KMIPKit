@@ -127,13 +127,16 @@ data critical 42007b01000000d042007a0100000048420069010000002042006a020000000400
 
 case vendor_of_the_program
 row A vendor the library does not know, from its file
+row All that is wrong in the file of a vendor, in one error
+row The values of an enumeration of a vendor's own, by name
 server none
-do Loads vendors/example.yaml from its file. Writes the item of each line in JSON with the names of that product, and reads it back. Loads the text of the file, and then that text with another name for its tag.
-then Loading gives `Acme KMS`, each time that it is not refused, and it is among the products the library knows. The JSON has the word of the line, and gives the bytes of the line back. The last text is refused, with an error that says `something else`.
+do Loads vendors/example.yaml from its file. Writes the item of each line in JSON with the names of that product, and reads it back. Loads the text of the file, that text with another name for its tag, and that text with `420001` for the number of a tag and `00000002` for that of an operation.
+then Loading gives `Acme KMS`, each time that it is not refused, and it is among the products the library knows. The JSON has the word of the line, and gives the bytes of the line back. The last two texts are refused: the first with an error that says `something else`, the other with one that says what is wrong with both numbers.
 data 54a00102000000040000000700000000 RackPosition
 data 42005705000000048000a00100000000 TokenVault
 data 42005c05000000048000a00100000000 Tokenize
 data 42002c02000000040100000400000000 Tokenize
+data 54a00405000000048000000100000000 DarkRed
 
 case request_with_an_empty_identifier
 row An identifier that is an empty text is sent

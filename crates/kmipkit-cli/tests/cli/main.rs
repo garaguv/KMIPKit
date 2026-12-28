@@ -2,14 +2,20 @@
 //! (`crates/kmipkit/tests/fake`): each command, its errors, its `--json`
 //! shapes, the confirmations, the files it writes, the secrets it never
 //! shows, and the configuration file with the order of its settings.
+//!
+//! The commands of a group of `src/commands/` are tested in the file of its name
+//! beside this one, with the [`Lab`] of here.
 #![allow(missing_docs, dead_code, unreachable_pub)]
 
-#[path = "../../kmipkit/tests/certificates/mod.rs"]
+#[path = "../../../kmipkit/tests/certificates/mod.rs"]
 mod certificates;
-#[path = "../../kmipkit/tests/fake/mod.rs"]
+#[path = "../../../kmipkit/tests/fake/mod.rs"]
 mod fake;
-#[path = "../../kmipkit/tests/servers/mod.rs"]
+#[path = "../../../kmipkit/tests/servers/mod.rs"]
 mod servers;
+
+mod framework;
+mod send;
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -90,8 +96,19 @@ impl Lab {
     /// The command with nothing of the environment of the one who runs the
     /// tests: no variable KMIP_..., a home of its own.
     fn bare(&self, args: &[&str], env: &[(&str, &str)]) -> Ran {
+        self.given(args, env, None)
+    }
+
+    /// The same with this on its standard input.
+    fn given(&self, args: &[&str], env: &[(&str, &str)], input: Option<&[u8]>) -> Ran {
         let mut command = Command::new(env!("CARGO_BIN_EXE_kmipkit"));
         command.args(args).stdin(Stdio::null());
+        // A file: one that does not read it all does not break a pipe.
+        if let Some(input) = input {
+            let file = self.dir.join("standard-input");
+            std::fs::write(&file, input).unwrap();
+            command.stdin(std::fs::File::open(file).unwrap());
+        }
         for (name, _) in std::env::vars() {
             if name.starts_with("KMIP") || name == "XDG_CONFIG_HOME" {
                 command.env_remove(name);
@@ -114,8 +131,17 @@ impl Lab {
         self.run_at(self.server.port, args)
     }
 
+    /// The same with this on its standard input.
+    fn run_with(&self, args: &[&str], input: &[u8]) -> Ran {
+        self.at(self.server.port, args, Some(input))
+    }
+
     /// The command against one with the certificates of this lab on that port.
     fn run_at(&self, port: u16, args: &[&str]) -> Ran {
+        self.at(port, args, None)
+    }
+
+    fn at(&self, port: u16, args: &[&str], input: Option<&[u8]>) -> Ran {
         let port = port.to_string();
         let (ca, cert, key) = (
             self.path("ca.pem"),
@@ -139,7 +165,7 @@ impl Lab {
             "Cosmian KMS 5.30.0",
         ];
         all.extend_from_slice(args);
-        self.bare(&all, &[])
+        self.given(&all, &[], input)
     }
 
     fn ok(&self, args: &[&str]) -> Value {
