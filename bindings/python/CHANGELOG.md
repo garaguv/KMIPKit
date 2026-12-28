@@ -18,6 +18,13 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- `kmipkit.sqlalchemy`: a `StatementError` that comes before the statement is sent, as when another
+  column refuses its value, does not have the parameters, which are not sealed yet. The errors of
+  the database have them as always, as they were sent
+  ([docs/python/field-encryption.md](../../docs/python/field-encryption.md#what-can-go-wrong)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
