@@ -199,9 +199,13 @@ Every setter of `ListenerOptions` and its default is in
 the versions and cipher suites the
 [Rust guide](../rust/server-requests.md#what-the-listener-accepts) says.
 
-Every connection makes a whole handshake: the listener keeps no TLS session
-and gives no ticket for one, so the certificate, its dates and its authority
-are looked at each time.
+From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
+TLS session and gives no ticket for one. Unless it accepts anyone
+(`insecureAcceptAnyone(true)`), the certificate, its dates and its authority
+are looked at each time. This is in the native library: the one inside the jar
+does it, and one of your own, or installed on the system ([which is
+used](install.md#finding-the-native-library)), has to be `kmipkit_c` 1.5.1 or
+newer.
 
 A server that is not accepted makes `listener.accept()` throw a
 `KmipException` of the kind `TLS`; the listener is still usable, and the

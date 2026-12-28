@@ -675,6 +675,7 @@ test('common_listener_behind_a_balancer', { timeout: 60_000 }, async () => {
   }
 });
 
+// A client that comes back, with a TLS session of another server to offer.
 test('common_listener_whose_client_comes_back', { timeout: 60_000 }, async () => {
   const listener = closing(await Listener.bind(listening({ https: true })));
   for (const session of ['ticket-1.3', 'ticket-1.2', 'id-1.2']) {

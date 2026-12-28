@@ -20,7 +20,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
+  handshake, in which its certificate is looked at. The fix is in the native library, which the
+  package carries: one of your own has to be `kmipkit_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 

@@ -22,7 +22,8 @@ its shared library: the notes of each release say which release of
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
+  handshake, in which its certificate is looked at. The fix is in the native library: it needs
+  `kmipkit_c` 1.5.1. The ABI is the same, so an older one loads too, without the fix.
 
 ## [1.5.0] - 2026-12-27
 

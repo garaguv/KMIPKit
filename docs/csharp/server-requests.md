@@ -192,9 +192,13 @@ makes `Listener.Bind` fail with `ErrorKind.Configuration`. **Only servers whose
 certificates chain to that CA are accepted** (unless `WithInsecureAcceptAnyone()`
 is enabled for tests).
 
-Every connection makes a whole handshake: the listener keeps no TLS session
-and gives no ticket for one, so the certificate, its dates and its authority
-are looked at each time.
+From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
+TLS session and gives no ticket for one. Unless it accepts anyone
+(`WithInsecureAcceptAnyone()`), the certificate, its dates and its authority
+are looked at each time. This is in the native library: the one inside the
+package does it, and one of your own, or installed on the system ([which is
+used](install.md#finding-the-native-library)), has to be `kmipkit_c` 1.5.1 or
+newer.
 
 Every option on `ListenerOptions` is listed in
 [settings](settings.md#a-listener). `connection.Peer` returns the peer's

@@ -2794,7 +2794,7 @@ static void common_listener_behind_a_balancer(void)
     }
 }
 
-/* A client that comes back with the TLS session of its first connection. */
+/* A client that comes back, with a TLS session of another server to offer. */
 static void common_listener_whose_client_comes_back(void)
 {
     static const char *const sessions[] = {"ticket-1.3", "ticket-1.2", "id-1.2"};

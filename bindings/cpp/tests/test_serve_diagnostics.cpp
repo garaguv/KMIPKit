@@ -530,7 +530,7 @@ int main() {
                                                  : "posts closed");
             }
         }},
-        // A client that comes back with the TLS session of its first connection.
+        // A client that comes back, with a TLS session of another server to offer.
         {"common_listener_whose_client_comes_back", [&] {
             auto options = listening(server);
             options.https = true;
