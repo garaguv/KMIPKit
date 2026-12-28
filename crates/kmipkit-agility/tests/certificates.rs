@@ -1488,11 +1488,11 @@ fn a_certificate_of_another_key_does_not_take_the_name() {
             }),
         };
         add(&mut client, &other, link);
-        let options = RenewOptions::default().public_key(public);
+        let options = RenewOptions::default().public_key(public.clone());
         let renewed = renew_certificate(&mut client, &old, &options).unwrap();
         assert_eq!(kinds(&renewed), [RotationProblemKind::NotAsReplaced]);
-        let why = &renewed.problems[0].message;
-        assert!(why.contains("is not that of the public key"), "{why}");
+        let why = format!("the key of {other} is not that of the public key {public}");
+        assert_eq!(renewed.problems[0].message, why);
         assert_eq!(renewed.replaced.names, ["web"]);
         assert_eq!(renewed.replaced.replaced_by, None);
         assert_eq!(names(&mut client, &old), ["web"]);

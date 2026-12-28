@@ -1457,11 +1457,11 @@ fn what_was_destroyed_in_the_target_is_not_made_again() {
         std::fs::remove_file(&pair.journal).unwrap();
         let before = pair.target(|target| target.stored());
         let report = pair.run(&options);
-        let password = of(&report, "password");
-        assert_eq!(password.outcome, TransferOutcome::NotMoved, "{password:#?}");
+        let object = of(&report, "password");
+        assert_eq!(object.outcome, TransferOutcome::NotMoved, "{object:#?}");
         assert!(
-            reason(password).contains("it is not made again"),
-            "{password:#?}"
+            reason(object).contains("it is not made again"),
+            "{object:#?}"
         );
         assert_eq!(pair.target(|target| target.stored()), before);
 
@@ -1480,8 +1480,8 @@ fn what_was_destroyed_in_the_target_is_not_made_again() {
         let report = pair.run(&options);
         let told = |note: &&String| note.contains("archived and destroyed");
         assert_eq!(report.notes.iter().filter(told).count(), 1, "{report:#?}");
-        let password = of(&report, "password");
-        assert_eq!(password.outcome, TransferOutcome::Moved, "{password:#?}");
+        let object = of(&report, "password");
+        assert_eq!(object.outcome, TransferOutcome::Moved, "{object:#?}");
     }
 }
 

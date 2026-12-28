@@ -517,7 +517,8 @@ mod tests {
             assert!(!kmip_item_add(parameters, ptr::null_mut()));
             assert!(kmip_item_add(parameters, length(12)));
             assert_eq!(kmip_item_count(parameters), 2);
-            assert_eq!((*kmip_item_at(parameters, 1)).value, Value::Integer(12));
+            let second = kmip_item_at(parameters, 1).as_ref();
+            assert_eq!(second.map(|item| &item.value), Some(&Value::Integer(12)));
             assert!(kmip_item_at(parameters, 2).is_null());
             assert!(kmip_item_at_mut(parameters, 2).is_null());
             assert!(kmip_item_child(parameters, 0).is_null());

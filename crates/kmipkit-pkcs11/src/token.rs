@@ -165,7 +165,6 @@ impl Objects {
         let before = place.map_or(0, |place| self.all[place].bytes());
         let bytes = self.bytes - before + object.bytes();
         if bytes > most {
-            log::error!("the objects of the KMS take more than {most} bytes, and are not kept");
             return Err(CKR_DEVICE_ERROR);
         }
         self.bytes = bytes;
@@ -528,7 +527,12 @@ impl Search<'_> {
             return Ok(None);
         };
         let object = Arc::new(object);
-        let handle = lock(&self.token.objects).keep(object.clone(), MOST_KEPT)?;
+        let kept = lock(&self.token.objects).keep(object.clone(), MOST_KEPT);
+        let handle = kept.inspect_err(|_| {
+            log::error!(
+                "the objects of the KMS take more than {MOST_KEPT} bytes, and are not kept"
+            );
+        })?;
         Ok(Some((handle, object)))
     }
 
@@ -1165,7 +1169,7 @@ mod tests {
             ..aes("40af5391-1ebe-4443-a243-f559cc30988b")
         };
         let pairs = MOST_KEPT / (2 * half.bytes());
-        assert!((800_000..900_000).contains(&pairs), "{pairs}");
+        assert_eq!(pairs / 100_000, 8, "some 850,000, as docs/pkcs11.md says");
         // Get Attributes of the private key and, twice, that and Get of the public one.
         let requests = u32::try_from(5 * pairs).unwrap();
         assert!(requests * Duration::from_millis(20) < config::FIND);
