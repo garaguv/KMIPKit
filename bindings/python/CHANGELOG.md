@@ -20,6 +20,13 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- A text that is not valid Unicode (half a surrogate pair) is a `ValueError` that names the field, as
+  `Options.password is not valid Unicode text`, and has nothing of the text. It was a
+  `UnicodeEncodeError`, which is a `ValueError` too.
+- The `repr` of `Options` shows `https_path` without its query.
+- The example of an `AsyncTransport` over a stream asks `message_length` how much to read, which
+  refuses an answer that is too large, and `Transport` and `AsyncTransport` say so
+  ([docs/python/concurrency.md](../../docs/python/concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own)).
 - `kmipkit.sqlalchemy`: a `StatementError` that comes before the statement is sent, as when another
   column refuses its value, does not have the parameters, which are not sealed yet. The errors of
   the database have them as always, as they were sent

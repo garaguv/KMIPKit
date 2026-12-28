@@ -887,6 +887,16 @@ class Options:
     crl_pem: bytes | None = None
     version: int | None = None
 
+    def __repr__(self) -> str:
+        """The options without the secrets, and `https_path` without its query,
+        which may hold one."""
+        path = self.https_path
+        if path is not None and "?" in str(path):
+            return repr(dataclasses.replace(self, https_path=str(path).partition("?")[0]))
+        fields = (field.name for field in dataclasses.fields(self) if field.repr)
+        shown = ", ".join(f"{name}={getattr(self, name)!r}" for name in fields)
+        return f"{type(self).__name__}({shown})"
+
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
         settings (`ClientBuilder::settings` in Rust); what `settings` does
@@ -1250,6 +1260,10 @@ class Transport(Protocol):
         """Sends one request message (TTLV, or `encoding`) and returns the
         response message, in the same.
         An exception says there is none; its text is the reason.
+
+        The library sees the size of the response when it is whole. A transport
+        that reads it from a stream takes how much to read from
+        `kmipkit.message_length`, which refuses one that is too large.
 
         `request` is an immutable `bytes` with the whole message, key
         material included: neither the package nor the transport can erase

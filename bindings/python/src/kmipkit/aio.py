@@ -450,6 +450,10 @@ class AsyncTransport(Protocol):
         text is the reason. One runs at a time. One that runs out of time (120
         seconds, or the `exchange_timeout_ms` of its `Call`) is cancelled.
 
+        The library sees the size of the response when it is whole. A transport
+        that reads it from a stream takes how much to read from
+        `kmipkit.message_length`, which refuses one that is too large.
+
         `request` is an immutable `bytes` with the whole message, key
         material included: neither the package nor the transport can erase
         it, and it stays in memory until it is collected. So does what this

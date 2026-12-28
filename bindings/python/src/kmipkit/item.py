@@ -53,7 +53,7 @@ from typing import Any, NamedTuple, NoReturn
 
 from . import _ffi, _library
 from ._life import received, taken
-from ._values import buffer, flag, number, text, wipe
+from ._values import buffer, flag, number, text, utf8, wipe
 from .constants import Encoding, ItemType, LinkType, Tag, Version
 from .errors import KmipError, check
 
@@ -67,7 +67,7 @@ def _whole(kind: int, tag: int, value: str) -> Any:
     read can have it. None for any other."""
     if not isinstance(value, str) or "\0" not in value:
         return None
-    text = value.encode("utf-8")
+    text = utf8(value, "a text of KMIP")
     return _library.lib().kmip_item_text_of(_tag(tag), kind, text, len(text))
 
 
