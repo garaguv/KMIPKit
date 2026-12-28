@@ -1399,7 +1399,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`error.kind` ([errors](1))"
-msgstr ""
+msgstr "`error.kind` ([errores](1))"
 
 #: docs/node/requests.md
 msgid "`V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`)"
