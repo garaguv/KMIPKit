@@ -274,8 +274,9 @@ Builds the C libraries and the eight programs, runs them one after another with
 the options given, and compares what they say check by check. The reports go
 to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`.
 It ends with an error if one cannot be built, does not end well, runs no
-check (an `--only` that matches no row), or says something else than the
-others.
+check (an `--only` that matches no row), or says something else than another
+of a check that both ran. A check that a language does not have, or did not run, is
+no difference: `comparison.md` names the languages that ran it.
 
 Everything is built each time: a program left from before a change would
 measure another thing and nothing would say it. They never run at the same

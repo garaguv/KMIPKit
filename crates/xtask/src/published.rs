@@ -83,15 +83,12 @@ pub(crate) fn programs(
              the new ones)"
         ));
     }
-    let mut waiting = Vec::new();
-    for language in languages {
-        waiting.push(wanted(root, *language, version, &tags)?);
-    }
+    let show = |file: &str| git(root, &["show", file]);
+    let (mut waiting, mut missing) = every_wanted(languages, version, &tags, &show);
 
     let work = work()?;
     let started = Instant::now();
     let mut programs = Vec::new();
-    let mut missing = Vec::new();
     loop {
         let mut late = Vec::new();
         for wanted in waiting {
@@ -126,13 +123,32 @@ pub(crate) fn programs(
     }
 }
 
+/// The program of each language, and why there is none of the others: a
+/// language that had no package yet does not stop the rest.
+fn every_wanted(
+    languages: &[Language],
+    version: Option<&str>,
+    tags: &[&str],
+    show: &dyn Fn(&str) -> Result<String, String>,
+) -> (Vec<Wanted>, Vec<String>) {
+    let (mut found, mut missing) = (Vec::new(), Vec::new());
+    for language in languages {
+        match wanted(*language, version, tags, show) {
+            Ok(wanted) => found.push(wanted),
+            Err(why) => missing.push(why),
+        }
+    }
+    (found, missing)
+}
+
 /// The program of a language at `version`: that of the newest tag of its
 /// package that is not above it, because not every package has every number.
+/// `show` gives a file of a tag, `TAG:FILE`.
 fn wanted(
-    root: &Path,
     language: Language,
     version: Option<&str>,
     tags: &[&str],
+    show: &dyn Fn(&str) -> Result<String, String>,
 ) -> Result<Wanted, String> {
     let core = package(language.key());
     let tag = newest(tags, core.tag_prefix, version).ok_or_else(|| {
@@ -142,10 +158,7 @@ fn wanted(
             version.unwrap_or("today, in the tags of this clone (`git fetch --tags`)")
         )
     })?;
-    let at = |package: &'static Package| {
-        let read = |file: &str| git(root, &["show", &format!("{tag}:{file}")]);
-        package.version_in(read)
-    };
+    let at = |package: &'static Package| package.version_in(|file| show(&format!("{tag}:{file}")));
     let agility = package(&format!("{}-agility", language.key()));
     let library = match language {
         Language::Rust => core,
@@ -444,6 +457,46 @@ pub(crate) fn git(root: &Path, arguments: &[&str]) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
+/// What `git archive` is asked for of a tag, whose files `git ls-tree -r` lists.
+fn selected(language: Language, tag: &str, listed: &str) -> Result<Vec<&'static str>, String> {
+    // `100644 blob 5f3a0c...`, a tab, and the path.
+    let files: Vec<(&str, &Path)> = listed
+        .lines()
+        .filter_map(|line| line.split_once('\t'))
+        .map(|(kind, file)| (kind, Path::new(file)))
+        .collect();
+    // The older tags have not all. With none, `git archive` would take the whole tag.
+    let mut folders = COPIED.to_vec();
+    folders.retain(|folder| files.iter().any(|(_, file)| file.starts_with(folder)));
+    if !folders.contains(&"verifications") {
+        return Err(format!(
+            "{tag} has no verifications/, where the programs are"
+        ));
+    }
+    let all = language == Language::Rust;
+    let taken = |file: &Path| all || folders.iter().any(|folder| file.starts_with(folder));
+    let link = |(kind, file): &&(&str, &Path)| kind.starts_with("120000") && taken(file);
+    if let Some((_, link)) = files.iter().find(link) {
+        return Err(format!(
+            "{tag}: {} is a symbolic link, and could lead out of the copy",
+            link.display()
+        ));
+    }
+    Ok(if all {
+        [&["."][..], &NOT_IN_RUST].concat()
+    } else {
+        folders
+    })
+}
+
+/// Whether a `Cargo.toml` has a dependency, by its key: a comment may name it too.
+fn depends_on(manifest: &str, package: &str) -> bool {
+    manifest.lines().any(|line| {
+        let key = line.split_once('=').map(|(key, _)| key.trim());
+        key == Some(package) || line.trim() == format!("[dependencies.{package}]")
+    })
+}
+
 /// Copies the program out of the repository, puts the published packages in
 /// place of the sources, builds it, and says how it is run.
 fn program(
@@ -458,13 +511,8 @@ fn program(
     }
     fs::create_dir_all(directory).map_err(failed)?;
     let archive = directory.join("program.tar");
-    // Those of `COPIED` that the tag has: the older ones have not all.
-    let there = [&["ls-tree", "--name-only", &wanted.tag, "--"], &COPIED[..]].concat();
-    let there = git(root, &there)?;
-    let paths = match wanted.language {
-        Language::Rust => [&["."][..], &NOT_IN_RUST].concat(),
-        _ => there.lines().collect(),
-    };
+    let listed = git(root, &["ls-tree", "-r", &wanted.tag])?;
+    let paths = selected(wanted.language, &wanted.tag, &listed)?;
     build(
         Command::new("git")
             .current_dir(root)
@@ -507,7 +555,7 @@ fn program(
             )?;
             let manifest = fs::read_to_string(project.join("Cargo.toml")).map_err(failed)?;
             for package in WITH_THE_LIBRARY {
-                if manifest.contains(package) {
+                if depends_on(&manifest, package) {
                     build(
                         cargo()
                             .args(["add", "--package", package])
@@ -779,7 +827,7 @@ mod tests {
 
     #[test]
     fn what_the_programs_read_is_copied() {
-        // The library: the published packages are put in its place.
+        // The published packages are put in the place of these.
         const LIBRARY: [&str; 9] = [
             "bindings/cpp-agility",
             "bindings/csharp/src",
@@ -812,12 +860,20 @@ mod tests {
                     path == *library
                         || library.ends_with("/src") && Path::new(&path).starts_with(library)
                 });
-                let is_there =
-                    !path.is_empty() && files.clone().any(|file| file.starts_with(&path));
-                if !is_there || of_the_library {
+                // Not the repository itself, nor what a build leaves, nor the programs.
+                let no_file = path.is_empty()
+                    || ["target", "verifications"]
+                        .iter()
+                        .any(|folder| Path::new(&path).starts_with(folder));
+                if no_file || of_the_library {
                     continue;
                 }
-                outside += usize::from(!path.starts_with("verifications"));
+                outside += 1;
+                assert!(
+                    files.clone().any(|file| file.starts_with(&path)),
+                    "{} reads {path}, which the repository does not have",
+                    file.display()
+                );
                 assert!(
                     COPIED
                         .iter()
@@ -845,7 +901,12 @@ mod tests {
                 .collect()
         };
         let library = ["kmipkit", "kmipkit-agility"];
-        let used = by_path(crates.join("../verifications/rust/Cargo.toml"));
+        let program = crates.join("../verifications/rust/Cargo.toml");
+        let manifest = fs::read_to_string(&program).unwrap();
+        for package in WITH_THE_LIBRARY {
+            assert!(depends_on(&manifest, package), "{package}");
+        }
+        let used = by_path(program);
         assert!(
             library.iter().all(|name| used.iter().any(|u| u == name)),
             "{used:?}"
@@ -863,6 +924,92 @@ mod tests {
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn a_dependency_is_a_key_of_the_manifest() {
+        let player = WITH_THE_LIBRARY[0];
+        // Of rust-v1.4.0, which has not the player, with a comment that names it.
+        let old = "[dependencies]\n# Not kmipkit-oasis-player = yet.\n\
+                   kmipkit = { path = \"../../crates/kmipkit\", features = [\"profile-files\"] }\n\
+                   log = \"0.4\"\n";
+        assert!(!depends_on(old, player));
+        // Of rust-v1.5.0.
+        let new = format!(
+            "{old}# The suite `oasis`.\n{player} = {{ path = \"../../crates/{player}\" }}\n"
+        );
+        assert!(depends_on(&new, player));
+        assert!(depends_on(
+            &format!("{old}[dependencies.{player}]\npath = \"x\"\n"),
+            player
+        ));
+    }
+
+    #[test]
+    fn a_copy_has_the_programs_and_no_link() {
+        let tree = |files: &[&str]| -> String {
+            files
+                .iter()
+                .map(|file| format!("100644 blob 5f3a\t{file}\n"))
+                .collect()
+        };
+        let program = "verifications/c/main.c";
+        let new = tree(&[
+            "Cargo.toml",
+            program,
+            "tests/common/cases.txt",
+            "crates/kmipkit-ffi/examples/a.h",
+        ]);
+        let of = |language, listed: &str| selected(language, "c-v1.5.0", listed);
+        assert_eq!(
+            of(Language::C, &new).unwrap(),
+            [
+                "verifications",
+                "tests/common",
+                "crates/kmipkit-ffi/examples"
+            ]
+        );
+        // As of 1.4.0: `git archive` stops at a folder that the tag has not.
+        let old = tree(&["Cargo.toml", program, "tests/vectors/a.json"]);
+        assert_eq!(of(Language::C, &old).unwrap(), ["verifications"]);
+        let rust = of(Language::Rust, &old).unwrap();
+        assert_eq!(rust, [&["."][..], &NOT_IN_RUST].concat());
+        // With no path at all it would copy the library too.
+        for none in [
+            "",
+            &tree(&["Cargo.toml", "tests/common/cases.txt", "verifications.md"]),
+        ] {
+            assert!(
+                of(Language::C, none)
+                    .unwrap_err()
+                    .contains("no verifications/")
+            );
+        }
+        let link = format!("{new}120000 blob 5f3a\ttests/common/more.txt\n");
+        assert!(
+            of(Language::C, &link)
+                .unwrap_err()
+                .contains("tests/common/more.txt is a symbolic link")
+        );
+        // One that is not copied harms nobody, but that of Rust has the whole tag.
+        let elsewhere = format!("{new}120000 blob 5f3a\tides/a\n");
+        assert!(of(Language::C, &elsewhere).is_ok());
+        assert!(of(Language::Rust, &elsewhere).is_err());
+    }
+
+    #[test]
+    fn a_language_without_a_package_does_not_stop_the_others() {
+        let tags = ["rust-v1.2.0", "rust-v1.3.0", "node-v1.3.0"];
+        let show = |_: &str| Ok("[package]\nversion = \"1.2.0\"\n".to_string());
+        let languages = [Language::Node, Language::Rust];
+        let (found, missing) = every_wanted(&languages, Some("1.2.0"), &tags, &show);
+        let found: Vec<&str> = found.iter().map(|wanted| wanted.tag.as_str()).collect();
+        assert_eq!(found, ["rust-v1.2.0"]);
+        assert_eq!(missing.len(), 1);
+        assert!(
+            missing[0].starts_with("node: no package up to 1.2.0"),
+            "{missing:?}"
+        );
     }
 
     #[test]
