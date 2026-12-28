@@ -147,7 +147,7 @@ msgstr "Usar el servidor desde varios hilos, o desde hilos virtuales"
 
 #: docs/java.md
 msgid "Send requests without a thread waiting for each: `CompletableFuture`"
-msgstr "Enviar peticiones sin que haya un hilo esperando por cada una: `CompletableFuture`"
+msgstr "Enviar peticiones sin un hilo que espere a cada una: `CompletableFuture`"
 
 #: docs/java.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `Probe.run`, and the command with `java -jar`"
@@ -607,7 +607,7 @@ msgstr "Un ajuste del programa que viene del KMS: una contraseña que se lee por
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each."
-msgstr "El pool asíncrono: peticiones en curso como `CompletableFuture`s, sin que haya un hilo esperando por cada una."
+msgstr "El pool asíncrono: peticiones en curso como `CompletableFuture`s, sin un hilo que espere a cada una."
 
 #: bindings/java/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."

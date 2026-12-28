@@ -229,3 +229,11 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | to panic | entrar en pánico |
 | keyword argument | argumento con nombre |
 | unset (a setting) | sin poner |
+| from source (built) | desde las fuentes (compilado) |
+| request form (of an operation); shortcut, its start, its refinements | forma con petición; atajo, su comienzo, sus variantes |
+| keyword argument; frozen dataclass; context manager (Python) | argumento con nombre; dataclass inmutable; gestor de contexto |
+| to preview, a preview | ver antes de enviar, vista previa |
+| to come before, to win over (a setting) | tener prioridad sobre, ganar a |
+| to panic, a panic | entrar en pánico, un pánico |
+| garbage collector; to be collected | recolector de basura; se lo lleva el recolector |
+| record, setter, getter, bean, classpath, module path, traceback, future, addon | igual, en masculino |
