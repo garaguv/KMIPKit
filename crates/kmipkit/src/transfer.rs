@@ -1102,16 +1102,21 @@ fn locate(
     storage: Option<StorageStatusMask>,
 ) -> Result<(Vec<String>, Option<String>), Error> {
     every_page(|offset| {
-        let page = client.send(&LocateRequest {
-            maximum_items: Some(PAGE),
-            offset_items: (offset > 0).then_some(offset),
-            storage_status_mask: storage,
-            object_group_member: None,
-            object_class_mask: None,
-            attributes: Vec::new(),
-        })?;
+        let page = client.send(&page(storage, offset))?;
         Ok((page.unique_identifiers, page.located_items))
     })
+}
+
+/// The request for the page of every object that comes after `offset` of them.
+fn page(storage: Option<StorageStatusMask>, offset: i32) -> LocateRequest {
+    LocateRequest {
+        maximum_items: Some(PAGE),
+        offset_items: (offset > 0).then_some(offset),
+        storage_status_mask: storage,
+        object_group_member: None,
+        object_class_mask: None,
+        attributes: Vec::new(),
+    }
 }
 
 /// The pages that `page` gives, each from how many came before it.
@@ -1914,13 +1919,13 @@ impl Run<'_> {
         self.find_in_all(&mark)
     }
 
-    /// Notes that the target refused to look for what is not on line, which it
-    /// is not asked again.
+    /// Notes that what the target does not have on line is not looked at, and
+    /// `why`. It is not asked for it again.
     fn does_not_find_destroyed(&mut self, why: &str) {
         self.finds_destroyed = false;
         self.report.notes.push(format!(
-            "the target does not look for archived or destroyed objects ({why}): without the \
-             journal, one that an earlier run moved and is destroyed there since then is not \
+            "the archived and destroyed objects of the target were not looked at ({why}): without \
+             the journal, one that an earlier run moved and is destroyed there since then is not \
              found, and is moved again"
         ));
     }
@@ -1928,22 +1933,23 @@ impl Run<'_> {
     /// The object with `mark`, among all of the target.
     fn find_in_all(&mut self, mark: &Attribute) -> Step<Option<String>> {
         if self.marks.is_none() {
-            let failed = |error| match error {
+            let (mut all, more) = locate(self.target, None).map_err(|error| match error {
                 // It would be the same for every other object.
                 Error::Transfer(_) => Why::Stop(format!("target: {error}")),
                 error => of("target")(error),
-            };
-            let (mut all, mut more) = locate(self.target, None).map_err(failed)?;
+            })?;
             if self.finds_destroyed {
-                let others = match locate(self.target, Some(not_on_line())) {
-                    Err(error @ Error::Transfer(_)) => return Err(failed(error)),
-                    others => asked("target", others)?,
-                };
-                match others {
-                    Ok((others, more_others)) => {
+                let others = self.target.send(&page(Some(not_on_line()), 0));
+                match asked("target", others)? {
+                    // Each is a request, and a server keeps the record of all it
+                    // ever destroyed: there may be hundreds for each of the others.
+                    Ok(others) if others.unique_identifiers.len() >= PAGE as usize => {
+                        self.does_not_find_destroyed(&format!("it has {PAGE} or more"));
+                    }
+                    Ok(others) => {
                         let known: HashSet<String> = all.iter().cloned().collect();
-                        all.extend(others.into_iter().filter(|id| !known.contains(id)));
-                        more = more.or(more_others);
+                        let others = others.unique_identifiers.iter().map(Identifier::to_string);
+                        all.extend(others.filter(|id| !known.contains(id)));
                     }
                     Err(why) => self.does_not_find_destroyed(&why),
                 }

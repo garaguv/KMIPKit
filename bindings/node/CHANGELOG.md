@@ -34,8 +34,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
   transfer (`kmipkit-transfer:`): it is told under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
-  that what somebody destroyed there is not made again. If the target refuses to, a note of the
-  report says so.
+  that what somebody destroyed there is not made again. If the target refuses to, or has too many
+  to read each, a note of the report says so.
 - In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
   after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero
   character in one of its identifiers has no line, since it would be read as another: it is in the

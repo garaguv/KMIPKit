@@ -1465,11 +1465,20 @@ fn what_was_destroyed_in_the_target_is_not_made_again() {
         );
         assert_eq!(pair.target(|target| target.stored()), before);
 
-        // A target that does not look for it: the report says that.
+        // A target that does not look for it, or that finds nothing by the mark
+        // and destroyed too many to read each: the report says that.
         std::fs::remove_file(&pair.journal).unwrap();
-        pair.target(|target| (target.refuses_storage, target.repeats_names) = (true, true));
+        pair.target(|target| {
+            target.refuses_storage = !ignores;
+            target.repeats_names = true;
+            for index in 0..if ignores { 500 } else { 0 } {
+                let key = KeyBlock::raw(vec![1; 32], CryptographicAlgorithm::Aes, 256);
+                let key = ManagedObject::SymmetricKey(key);
+                target.place(&format!("gone-{index}"), key, State::Destroyed, Vec::new());
+            }
+        });
         let report = pair.run(&options);
-        let told = |note: &&String| note.contains("archived or destroyed");
+        let told = |note: &&String| note.contains("archived and destroyed");
         assert_eq!(report.notes.iter().filter(told).count(), 1, "{report:#?}");
         let password = of(&report, "password");
         assert_eq!(password.outcome, TransferOutcome::Moved, "{password:#?}");
