@@ -230,7 +230,8 @@ pub enum Error {
         /// The identifier the request named, or, for a request of a batch
         /// that named its object by the *ID Placeholder*, the identifiers
         /// the earlier requests of the batch were answered with, separated
-        /// by `, `.
+        /// by `, `. Whole, as `answered` is: the message quotes the first
+        /// 128 characters of each.
         requested: String,
         /// The identifier the response carries.
         answered: String,
@@ -318,6 +319,26 @@ impl fmt::Display for Error {
     }
 }
 
+/// The most characters of an identifier a message quotes: three UUIDs fit.
+const SHOWN_IDENTIFIER: usize = 128;
+
+/// An identifier as a message quotes it: whole, or its beginning
+/// ([`SHOWN_IDENTIFIER`]) and how long it is. The server writes it, of any
+/// length; the fields of the error have it whole.
+struct Quoted<'a>(&'a str);
+
+impl fmt::Display for Quoted<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0.char_indices().nth(SHOWN_IDENTIFIER) {
+            None => write!(f, "`{}`", self.0),
+            Some((end, _)) => {
+                let length = self.0.chars().count();
+                write!(f, "`{}...`, of {length} characters", &self.0[..end])
+            }
+        }
+    }
+}
+
 /// What the `Display` of an error says, with the server's words as they
 /// came.
 struct Message<'a>(&'a Error);
@@ -401,8 +422,9 @@ impl fmt::Display for Message<'_> {
                 answered,
             } => write!(
                 f,
-                "the server's answer is about the object `{answered}`, not the one the \
-                 request named (`{requested}`)"
+                "the server's answer is about the object {}, not the one the request named ({})",
+                Quoted(answered),
+                Quoted(requested)
             ),
             Error::Pending(_) => f.write_str(
                 "the request was accepted and is being performed asynchronously: poll for its \
@@ -3146,6 +3168,38 @@ mod tests {
             assert_eq!(error.is_server(), prefix == "KMIP server: ");
             assert_eq!(error.is_library(), !error.is_server());
         }
+    }
+
+    #[test]
+    fn a_message_quotes_the_beginning_of_a_long_identifier() {
+        let mismatch = |requested: &str, answered: &str| {
+            let error = Error::IdentifierMismatch {
+                requested: requested.into(),
+                answered: answered.into(),
+            };
+            (error.to_string(), logging::Failure(&error).to_string())
+        };
+        // As many characters as are shown, of more than one byte each.
+        let most = "\u{f1}".repeat(SHOWN_IDENTIFIER);
+        let (message, _) = mismatch("a", &most);
+        assert_eq!(
+            message,
+            format!(
+                "KMIPKit: the server's answer is about the object `{most}`, not the one the \
+                 request named (`a`)"
+            )
+        );
+        let longer = "\u{f1}".repeat(1_000_000);
+        let (message, line) = mismatch(&longer, &longer);
+        let quoted = format!("`{most}...`, of 1000000 characters");
+        assert_eq!(
+            message,
+            format!(
+                "KMIPKit: the server's answer is about the object {quoted}, not the one the \
+                 request named ({quoted})"
+            )
+        );
+        assert!(line.len() < 2048, "{} bytes", line.len());
     }
 
     /// What a server may write where the library expects a name: a line of

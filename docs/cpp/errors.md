@@ -69,7 +69,8 @@ try {
 - `closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on.
 - `values()`: what the error knows as values, an `ErrorValues`, so that a
   program does not look for them in the text: `requested_identifier` and
-  `answered_identifier` (an answer about another object),
+  `answered_identifier` (an answer about another object; they are whole, and
+  the message has the first 128 characters of each),
   `unreadable_attributes` (the tags of the attributes not read),
   `server_versions` (those the server offered when none is in common, as
   `"1.4"`), `waited` (for a pool whose connections were all in use; in whole

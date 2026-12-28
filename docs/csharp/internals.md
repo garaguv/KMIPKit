@@ -101,7 +101,8 @@ every pull request and every push to `main` and to a release branch. After chang
   holds those that replaced it (`AsyncPool.Registered`).
 - **Error translation (`CNames.cs`).** Reads embedded `KmipKit.c-names.txt` to
   translate C identifiers inside error messages, hints, and logs into their C#
-  equivalents.
+  equivalents. A text of more than 4096 characters stays as it is
+  ([what every binding does](../c/bindings.md#mapping-statuses-to-errors)).
 
 ## How it is tested
 

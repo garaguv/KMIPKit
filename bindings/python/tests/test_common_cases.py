@@ -462,6 +462,19 @@ def test_common_nobody_listens() -> None:
     assert failed.value.nothing_was_sent
 
 
+def test_common_error_with_a_long_identifier() -> None:
+    for length, answer in rows("error_with_a_long_identifier"):
+        with (
+            Client.over(Canned(unhex(answer)), Version.V2_1) as client,
+            pytest.raises(InvalidResponse) as failed,
+        ):
+            client.destroy("key")
+        values, said = failed.value.values, failed.value.message
+        assert values is not None and values.answered_identifier == "k" * int(length)
+        assert "k" * 128 in said and "k" * 129 not in said
+        assert ("of 300 characters" in said) == (int(length) > 128)
+
+
 # Batches.
 
 

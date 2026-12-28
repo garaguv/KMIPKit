@@ -124,6 +124,12 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - Looking whether an open connection can be used again takes a second at most, whatever the
   server sends.
 - `ListenerOptions` prints the path of HTTPS without its query, which may have a token.
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `RequestedIdentifier`
+  and `AnsweredIdentifier` of `ErrorValues` are
+  whole, as before ([docs/csharp/errors.md](../../docs/csharp/errors.md)).
+- A message or a hint of more than 4096 characters, which none of the library's
+  own has, stays as it is: the names in it are not rewritten in those of C#.
 
 ## [1.5.0] - 2026-12-27
 

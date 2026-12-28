@@ -547,6 +547,26 @@ public sealed class CommonCasesTest
     public void CommonNobodyListens() => Assert.True(Fails(ErrorKind.Connection,
         () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).NothingWasSent);
 
+    [Fact]
+    public void CommonErrorWithALongIdentifier()
+    {
+        foreach (string[] row in Rows("error_with_a_long_identifier"))
+        {
+            string whole = new('k', int.Parse(row[0], CultureInfo.InvariantCulture));
+            (Client client, _) = Connected(_ => Unhex(row[1]));
+            using (client)
+            {
+                KmipException failed = Fails(ErrorKind.InvalidResponse,
+                    () => client.Send(new DestroyRequest().WithUniqueIdentifier("key")));
+                Assert.Equal(whole, failed.Values?.AnsweredIdentifier);
+                Assert.Contains(new string('k', 128), failed.Message, StringComparison.Ordinal);
+                Assert.DoesNotContain(new string('k', 129), failed.Message, StringComparison.Ordinal);
+                Assert.Equal(whole.Length > 128,
+                    failed.Message.Contains("of 300 characters", StringComparison.Ordinal));
+            }
+        }
+    }
+
     // Batches.
 
     private static string OperationAs(int type) =>

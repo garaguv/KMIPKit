@@ -524,6 +524,22 @@ class CommonCasesTest {
             () -> Client.connect(new ClientOptions().host("127.0.0.1").port(1))).nothingWasSent());
     }
 
+    @Test
+    void commonErrorWithALongIdentifier() {
+        for (String[] row : rows("error_with_a_long_identifier")) {
+            String whole = "k".repeat(Integer.parseInt(row[0]));
+            try (Client client = Client.over(request -> unhex(row[1]), KmipVersion.V2_1)) {
+                KmipException failed = fails(ErrorKind.INVALID_RESPONSE,
+                    () -> client.send(new DestroyRequest().uniqueIdentifier("key")));
+                assertEquals(whole, failed.values().orElseThrow().answeredIdentifier());
+                String said = failed.getMessage();
+                assertTrue(said.contains("k".repeat(128)), said);
+                assertFalse(said.contains("k".repeat(129)), said);
+                assertEquals(whole.length() > 128, said.contains("of 300 characters"), said);
+            }
+        }
+    }
+
     // Batches.
 
     private static byte[] operation(int type) {

@@ -508,9 +508,16 @@ def _in_python(text: str) -> str:
     return _C_NAME.sub(_python_name, text)
 
 
+# The most characters of a text that is translated: no text of the library's
+# own is as long, and a longer one quotes somebody else's.
+_LONGEST = 4096
+
+
 def in_python(text: str) -> str:
     """A message or hint of the library with the Python names of what it
-    calls by its C name."""
+    calls by its C name. One of more than `_LONGEST` characters, as it is."""
+    if len(text) > _LONGEST:
+        return text
     if text.startswith(LIBRARY_PREFIX):
         return LIBRARY_PREFIX + _in_python(text[len(LIBRARY_PREFIX) :])
     return _in_python(text)

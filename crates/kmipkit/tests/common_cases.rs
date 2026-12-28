@@ -622,6 +622,25 @@ fn common_nobody_listens() {
     assert!(error.nothing_was_sent());
 }
 
+#[test]
+fn common_error_with_a_long_identifier() {
+    for row in rows("error_with_a_long_identifier") {
+        let whole = "k".repeat(row[0].parse().unwrap());
+        let transport = Canned(hex(row[1]), Arc::default());
+        let mut client = Client::over(transport, Version::V2_1);
+        let error = client.destroy("key").send().unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidResponse);
+        let said = error.to_string();
+        assert!(said.contains(&"k".repeat(128)), "{said}");
+        assert!(!said.contains(&"k".repeat(129)), "{said}");
+        assert_eq!(said.contains("of 300 characters"), whole.len() > 128);
+        assert!(
+            matches!(&error, Error::IdentifierMismatch { answered, .. } if *answered == whole),
+            "{error:?}"
+        );
+    }
+}
+
 // Batches.
 
 /// Answers as the server does, with each Operation of *Query* an Integer.

@@ -373,7 +373,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The names of the servers a listener lets in: `listener_that_knows_its_servers`.
 - The revocation lists of a listener: `listener_that_looks_for_what_was_revoked`.
 - A server that connects to a listener and says nothing: `listener_that_nobody_holds`.
-- The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
+- The kind of error, whose it is: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.

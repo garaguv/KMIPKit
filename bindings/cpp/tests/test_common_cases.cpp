@@ -473,6 +473,20 @@ int main() {
                 [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
             KMIP_CHECK(failed.nothing_was_sent());
         }},
+        {"common_error_with_a_long_identifier", [] {
+            for (const auto& row : rows("error_with_a_long_identifier")) {
+                const std::string whole(std::stoul(row[0]), 'k');
+                Connected on([&](std::span<const std::uint8_t>) { return unhex_bytes(row[1]); });
+                const auto failed = error_of<InvalidResponseError>(
+                    [&] { (void)on.client.destroy("key").send(); }, ErrorKind::InvalidResponse);
+                KMIP_CHECK_EQ(failed.values().value().answered_identifier, whole);
+                const auto says = [&](const std::string& words) {
+                    return failed.message().find(words) != std::string::npos;
+                };
+                KMIP_CHECK(says(std::string(128, 'k')) && !says(std::string(129, 'k')));
+                KMIP_CHECK_EQ(says("of 300 characters"), whole.size() > 128);
+            }
+        }},
 
         // Batches.
         {"common_batch_answer_that_cannot_be_read", [] {

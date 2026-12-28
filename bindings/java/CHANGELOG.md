@@ -132,6 +132,14 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - The loop in the documentation of `Listener` goes on after a server that is not accepted, and
   after a connection that fails.
 - `ListenerOptions` prints the path of HTTPS without its query, which may have a token.
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `requestedIdentifier()`
+  and `answeredIdentifier()` of `ErrorValues` are
+  whole, as before ([docs/java/errors.md](../../docs/java/errors.md)).
+- A message or a hint of more than 4096 characters, which none of the library's
+  own has, stays as it is: the names in it are not rewritten in those of Java.
+- `Event.text()` and `Event.error()` have what the server wrote as it wrote it:
+  only the hint is rewritten in the names of Java.
 
 ## [1.5.0] - 2026-12-27
 

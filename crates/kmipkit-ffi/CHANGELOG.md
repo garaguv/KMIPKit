@@ -124,6 +124,10 @@ says so, and the heading of the release gives the new number.
   it only if it has at most 24 characters: it can be a piece of a message.
 - Looking whether an open connection can be used again takes a second at most, whatever the
   server sends.
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `requested_identifier`
+  and `answered_identifier` of `kmip_error_values` are
+  whole, as before ([docs/c/errors.md](../../docs/c/errors.md)).
 
 ## [1.5.0] - 2026-12-27
 
