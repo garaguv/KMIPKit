@@ -135,6 +135,7 @@ keeps it. The guides above say how to use them; these list everything.
 | [vendor-cases.md](vendor-cases.md) | How to write a case of your own for a KMS, a file with requests and right answers, without code. |
 | [oasis-player.md](oasis-player.md) | The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in. |
 | [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |
+| [verification-table.md](verification-table.md) | Every check of the verification programs, in the eight languages: which have passed against a real server, which one and when. |
 | [interop.md](interop.md) | Quick tests of the library against a real server, and the record of each server tested. |
 
 ## I am evaluating it
