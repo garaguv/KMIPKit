@@ -29,6 +29,11 @@ var noWrapper = map[string]string{
 	// no tree of the library to change in place.
 	"kmip_item_at_mut":   "items are Go values, changed in Go",
 	"kmip_item_find_mut": "items are Go values, changed in Go",
+	"kmip_item_memory":   "items are Go values, which the collector sees",
+
+	// goRequestHook refuses by itself what gives no Verdict, a panic too.
+	"kmip_request_hook_answered": "goRequestHook refuses what the hook says nothing of",
+	"kmip_verdict_send":          "a Send leaves the verdict as it was",
 
 	// One function behind all: the binding sends with the _with forms, and
 	// a nil CallOptions is what the plain ones do.
