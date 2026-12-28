@@ -44,8 +44,8 @@ use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, DestroyRequest, GetAttributesRequest, GetRequest, Operation,
-    RevokeRequest,
+    AttributeReference, CreateRequest, DestroyRequest, GetAttributesRequest, GetRequest,
+    LocateResponse, Operation, RevokeRequest,
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
@@ -206,6 +206,28 @@ struct Located {
 }
 
 impl Located {
+    /// What an answer gives. It may be as many identifiers as fit in one.
+    fn of(found: &LocateResponse) -> Located {
+        let matching = found
+            .located_items
+            .and_then(|items| usize::try_from(items).ok())
+            .unwrap_or(0);
+        let mut located = Located {
+            ids: Vec::new(),
+            more: matching.saturating_sub(found.unique_identifiers.len()),
+        };
+        let mut given = HashSet::new();
+        for id in &found.unique_identifiers {
+            let id = literal(id);
+            if id.is_empty() {
+                located.more += 1;
+            } else if given.insert(id.clone()) {
+                located.ids.push(id);
+            }
+        }
+        located
+    }
+
     fn count(&self) -> usize {
         self.ids.len() + self.more
     }
@@ -227,27 +249,9 @@ fn locate(session: &mut Session, place: Place, name: &str) -> Result<Located, (u
         place.choice.settings(),
         true,
     );
-    let found = result.map_err(|error| (number, answer_of(&error)))?;
-    let given = found.unique_identifiers.len();
-    let matching = found
-        .located_items
-        .and_then(|items| usize::try_from(items).ok())
-        .unwrap_or(0);
-    let mut located = Located {
-        ids: Vec::new(),
-        more: matching.saturating_sub(given),
-    };
-    // A server may give as many as fit in an answer.
-    let mut given = HashSet::new();
-    for id in &found.unique_identifiers {
-        let id = literal(id);
-        if id.is_empty() {
-            located.more += 1;
-        } else if given.insert(id.clone()) {
-            located.ids.push(id);
-        }
-    }
-    Ok(located)
+    result
+        .map(|found| Located::of(&found))
+        .map_err(|error| (number, answer_of(&error)))
 }
 
 /// What the server says of an object.
@@ -1038,6 +1042,24 @@ impl Remains {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// As many identifiers as fit in an answer, one of them twice.
+    #[test]
+    fn a_long_answer_is_read_at_once() {
+        const MANY: usize = 900_000;
+        let ids = (0..MANY)
+            .chain([7])
+            .map(|id| Identifier::Id(id.to_string()));
+        let answer = LocateResponse {
+            located_items: Some(MANY as i32 + 6),
+            unique_identifiers: ids.chain([Identifier::placeholder()]).collect(),
+            ..LocateResponse::default()
+        };
+        let start = std::time::Instant::now();
+        let located = Located::of(&answer);
+        assert!(start.elapsed().as_secs() < 60);
+        assert_eq!((located.ids.len(), located.more), (MANY, 4 + 1));
+    }
 
     /// An identifier of another kind is not turned into one of an object.
     #[test]
