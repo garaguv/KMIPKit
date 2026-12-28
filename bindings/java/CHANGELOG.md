@@ -30,6 +30,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 - The `toString()` of a request, a response and the options writes each text on one line: a line
   break or another control character is an escape (`\n`), as in an `Item`.
+- What stops sending a credential that the options gave does so whatever the version of KMIP that was
+  agreed on, also for a *Password* credential with a salted password.
 - The error of a profile or a vendor table that is refused is one line, whatever the keys of the
   file have in them.
 

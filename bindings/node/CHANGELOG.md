@@ -15,6 +15,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- What stops sending a credential that the options gave does so whatever the version of KMIP that was
+  agreed on, also for a *Password* credential with a salted password.
 - The error of a profile or a vendor table that is refused is one line, whatever the keys of the
   file have in them.
 
