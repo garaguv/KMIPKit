@@ -22,7 +22,9 @@ msgid "`540000` to `54FFFF`"
 msgstr "De `540000` a `54FFFF`"
 
 #: docs/vendors.md
-msgid "`tags` of the vendor's table: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list"
+#, fuzzy
+#| msgid "`tags` of the vendor's table: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list"
+msgid "`tags` of the vendor's file: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list"
 msgstr "`tags` de la tabla del fabricante: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. Los campos entran, y vuelven, en las `extensions` de una llamada; los de la *Server Information*, en su propia lista"
 
 #: docs/vendors.md
@@ -36,6 +38,14 @@ msgstr "De `80000000` a `8FFFFFFF`"
 #: docs/vendors.md
 msgid "`enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`, wherever the standard value goes"
 msgstr "`enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`, en cualquier sitio donde vaya el valor estándar"
+
+#: docs/vendors.md
+msgid "An enumeration of its own: the values of a tag of the vendor whose type is *Enumeration*"
+msgstr ""
+
+#: docs/vendors.md
+msgid "`enumerations`, under the name of the tag: `Acme.RackColor.DARK_RED`. A plain number, which goes in the item with that tag"
+msgstr ""
 
 #: docs/vendors.md
 msgid "An operation, which is a value of *Operation*"
@@ -86,7 +96,9 @@ msgid "This library treats them as it treats the standard, with one difference t
 msgstr "Esta biblioteca lo trata como trata el estándar, con una diferencia de la que se sigue todo lo demás: **dos fabricantes pueden usar el mismo número para cosas distintas**, así que los items de un fabricante no se mezclan nunca con los de la especificación ni con los de otro."
 
 #: docs/vendors.md
-msgid "A program that uses only what KMIP defines needs nothing of this page: no setting, no import. The page is for a program that uses what one product adds. To use it, read [Sending](1), [Receiving](2) and [What is included](3), then the vendors page of your language, which has the code ([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)); the rest is how it is built and how to add a vendor."
+#, fuzzy
+#| msgid "A program that uses only what KMIP defines needs nothing of this page: no setting, no import. The page is for a program that uses what one product adds. To use it, read [Sending](1), [Receiving](2) and [What is included](3), then the vendors page of your language, which has the code ([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)); the rest is how it is built and how to add a vendor."
+msgid "A program that uses only what KMIP defines needs nothing of this page: no setting, no import. The page is for a program that uses what one product adds. To use it, read [Sending](1), [Receiving](2) and [What is included](3), then the vendors page of your language, which has the code ([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)); the rest is how it is built and how to add a vendor. **If you make a KMS and want your product here, go to [Adding a vendor](12)**: you write one file."
 msgstr "Un programa que solo usa lo que define KMIP no necesita nada de esta página: ni un ajuste ni una importación. La página es para un programa que usa lo que añade un producto. Para usarlo, lee [Enviar](1), [Recibir](2) y [Qué viene incluido](3), y después la página de fabricantes de tu lenguaje, que tiene el código ([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)); lo demás es cómo está hecho y cómo se añade un fabricante."
 
 #: docs/vendors.md
@@ -110,8 +122,8 @@ msgid "**Receiving: nothing is interpreted until the caller asks.** A response a
 msgstr "**Recibir: no se interpreta nada hasta que lo pide quien llama.** Llega una respuesta con un tag `540001` y la biblioteca no puede saber de quién es. Conserva el item como vino; quien llama lo lee con el trait del fabricante."
 
 #: docs/vendors.md
-msgid "**Every row has the version of the product it exists since.**"
-msgstr "**Cada fila lleva la versión del producto desde la que existe.**"
+msgid "**A row may say the versions of the product it exists in**; one that says none exists in every version."
+msgstr ""
 
 #: docs/vendors.md
 msgid "A vendor's enumeration value goes wherever the standard one would: it is accepted wherever the standard enumeration is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
@@ -158,24 +170,430 @@ msgid "The code is in the page of each language ([Rust](1), [C](2), [Java](3), [
 msgstr "El código está en la página de cada lenguaje ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)). Los nombres de un producto son constantes, cada uno con su fabricante (`cosmian::Attribute::RequestedValidityDays`). No se envía nunca ninguno si no lo da el programa."
 
 #: docs/vendors.md
+#, fuzzy
+#| msgid "Their *Vendor Identification* is `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself. Read from the sources of the version in the table; the names are those of the constants, written as each language writes them."
+msgid "Those of each product are in [What is included](1). The ones of Cosmian KMS have the *Vendor Identification* `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself."
+msgstr "Su *Vendor Identification* es `cosmian`, la que el servidor tiene por defecto. Un servidor arrancado con otra (`KMS_VENDOR_IDENTIFICATION`) admite esa en su lugar, y entonces el par lo escribe el propio programa. Leídos del código de la versión que está en la tabla; los nombres son los de las constantes, escritos como los escribe cada lenguaje."
+
+#: docs/vendors.md
+msgid "Vendor structures by name"
+msgstr "Estructuras de fabricante por su nombre"
+
+#: docs/vendors.md
+msgid "**What a structure of a vendor has today** is its tag, as a constant of every language, and in the documentation of that constant the names of its fields (`fields` of the file). A program puts the fields in and reads them by their tags: `acme::Tag::RackLocation.structure(fields)` in Rust, `Item.structure(tag, ...)` in the others."
+msgstr ""
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
+msgid "A type with the fields by name is not made from the file: it is code, written by hand in the library, for a structure that many programs need. Cosmian KMS has one (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
+msgstr "Una estructura de un fabricante que los programas necesitan a menudo tiene un tipo propio, escrito a mano junto al módulo generado (`crates/kmipkit/src/vendors/structures/`), y se llega a ella a través de él. Cosmian KMS tiene una: *Certificate Attributes*, el sujeto y el emisor de *Certify*, con los 24 campos de KMIP 2.1 §4.6 por su nombre. El servidor rechaza la estructura si no están en ella todos los campos, también los vacíos, y el tipo los escribe todos ([interop.md](1))."
+
+#: docs/vendors.md
+msgid "Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](1)), C `kmip_item_cosmian_certificate_attributes` ([vendors](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](6)), Go `cosmian.CertificateAttributes` ([vendors](7)) and Node.js `Cosmian.certificateAttributes` ([vendors](8))."
+msgstr "Todos los lenguajes la tienen: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([fabricantes](1)), C `kmip_item_cosmian_certificate_attributes` ([fabricantes](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([fabricantes](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([fabricantes](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([fabricantes](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([fabricantes](6)), Go `cosmian.CertificateAttributes` ([fabricantes](7)) y Node.js `Cosmian.certificateAttributes` ([fabricantes](8))."
+
+#: docs/vendors.md
+msgid "Every response keeps the fields of its payload whose tag is in the extension range, as they arrived (in Rust, its `extensions` field), instead of the error an unexpected field is. A field of KMIP that does not belong in the payload is still an error. An attribute the library cannot read as a KMIP attribute is kept whole, as it arrived."
+msgstr "Cada respuesta conserva los campos de su contenido cuyo tag está en el rango de las extensiones, como llegaron (en Rust, su campo `extensions`), en vez del error que es un campo inesperado. Un campo de KMIP que no corresponde a ese contenido sigue siendo un error. Un atributo que la biblioteca no puede leer como un atributo de KMIP se conserva entero, como llegó."
+
+#: docs/vendors.md
+msgid "Nothing of it is interpreted until the program asks, with the vendor's reader: one per tag of the vendor, on responses and on attribute lists, and one per enumeration the vendor extends. A reader gives nothing if the item is not there, and fails if it is there with another type (which is what happens when the server is not that vendor's). Any item can also be read by its tag, for what no table has."
+msgstr "No se interpreta nada de ello hasta que lo pide el programa, con el lector del fabricante: uno por cada tag del fabricante, en las respuestas y en las listas de atributos, y uno por cada enumeración que amplía el fabricante. Un lector no da nada si el item no está, y falla si está con otro tipo (que es lo que ocurre cuando el servidor no es de ese fabricante). Cualquier item se puede leer también por su tag, para lo que no tiene ninguna tabla."
+
+#: docs/vendors.md
+msgid "The version of the product"
+msgstr "La versión del producto"
+
+#: docs/vendors.md
+msgid "A client may be told what it talks to (`.vendor(..)`; each language's page shows it). It is optional, and never changes what a request means."
+msgstr "A un cliente se le puede decir con qué habla (`.vendor(..)`; lo enseña la página de cada lenguaje). Es opcional, y no cambia nunca lo que significa una petición."
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct` (kind `InvalidRequest`), before anything is sent. \"Does not have\" means: older than a row marked `introduced`, or newer than its `until`. A row marked `verified` says nothing about older versions, so it never fails for them. Items of other vendors, and numbers no table has, are not judged."
+msgid "With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct` (kind `InvalidRequest`), before anything is sent. \"Does not have\" means: older than a row marked `introduced`, or newer than its `until`. A row marked `verified` says nothing about older versions, so it never fails for them, and so one that says no version. Items of other vendors, and numbers no table has, are not judged."
+msgstr "Con una versión, una petición que usa algo de ese fabricante que la versión no tiene falla con `Error::NotInProduct` (tipo `InvalidRequest`), antes de enviar nada. «No tiene» significa: anterior a una fila marcada `introduced`, o posterior a su `until`. Una fila marcada `verified` no dice nada de las versiones anteriores, así que con ellas no falla nunca. No se juzgan los items de otros fabricantes, ni los números que no tiene ninguna tabla."
+
+#: docs/vendors.md
+msgid "The Profiles give no name to a vendor's item: it is written in hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), which is what this library writes by default. A product may write, and only read, its own names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name ([interop.md](1))."
+msgstr "Los perfiles de KMIP no dan ningún nombre al item de un fabricante: se escribe en hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), que es lo que escribe por defecto esta biblioteca. Un producto puede escribir sus propios nombres, y puede leer solo esos: Cosmian KMS 5.30.0 lee sus *Certificate Attributes* solo por su nombre ([interop.md](1))."
+
+#: docs/vendors.md
+msgid "**Reading.** The text is converted before anyone can say whose a name is, so this is the one thing a connection must know: with `.vendor(..)`, the names of that vendor are read, after those of KMIP. Hexadecimal is always read."
+msgstr "**Leer.** El texto se convierte antes de que nadie pueda decir de quién es un nombre, así que esto es lo único que tiene que saber una conexión: con `.vendor(..)`, se leen los nombres de ese fabricante, después de los de KMIP. El hexadecimal se lee siempre."
+
+#: docs/vendors.md
+msgid "**Writing.** `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection."
+msgstr "**Escribir.** `.extension_names(ExtensionNames::ByName)` escribe por su nombre los items de los fabricantes declarados; el valor por defecto, `Hexadecimal`, es la forma estándar. Una llamada o un lote pueden decirlo para su propio mensaje (`client.certify(..).extension_names(ExtensionNames::ByName)`), y el perfil del servidor puede decirlo para la conexión."
+
+#: docs/vendors.md
+msgid "A vendor's name that KMIP also uses stays with KMIP (the table leaves its `wire_name` empty, and generation fails otherwise): Cosmian KMS calls its `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`."
+msgstr "Un nombre de un fabricante que usa también KMIP se queda con KMIP (la tabla deja vacío su `wire_name`, y si no, la generación falla): Cosmian KMS llama a su `88800006` *X25519MLKEM768*, el nombre que KMIP 3.0 da a `0000005C`."
+
+#: docs/vendors.md
+msgid "A transport built by hand, and an item encoded on its own, take the same choices as a *naming* (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); each language's vendors page says how."
+msgstr "Un transporte montado a mano, y un item que se codifica por separado, admiten las mismas elecciones como un *naming* (que dice también en cuál de las formas que permiten los perfiles de KMIP se escriben los propios items de KMIP: [profiles.md](1)); la página de fabricantes de cada lenguaje dice cómo."
+
+#: docs/vendors.md
+msgid "Adding a vendor"
+msgstr "Añadir un fabricante"
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "For whoever makes a KMS, or knows one well. Nothing of KMIPKit has to be known first, and no code is written: a file is, and a command makes the constants of the eight languages from it. The example is a product that does not exist, Acme KMS."
+msgid "For whoever makes a KMS, or knows one well. **You write one file and send it.** You need not know KMIPKit, nor any of its languages: the code of the eight is made from your file, by us. The example is a product that does not exist, Acme KMS."
+msgstr "Para quien hace un KMS, o conoce bien uno. No hace falta saber antes nada de KMIPKit, ni se escribe código: se escribe un fichero, y un comando hace de él las constantes de los ocho lenguajes. El ejemplo es un producto que no existe, Acme KMS."
+
+#: docs/vendors.md
+msgid "flowchart LR\n  copy[\"Copy the example\"] --> fill[\"Fill it in\"] --> check[\"Check it:<br/>kmipkit vendor check\"] --> send[\"Send that file:<br/>a pull request\"]\n  send --> ours[\"We make the code<br/>from it, and test it\"] --> out[\"The next release,<br/>in eight languages\"]\n"
+msgstr ""
+
+#: docs/vendors.md
+msgid "See first that it may be published"
+msgstr ""
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "**0. See that it may be published.** What is in the file is public for ever, under the licence of this repository. The numbers and the names of your own product are yours to publish. Those of documentation under a non-disclosure agreement are not, unless its owner says so in writing. A table that may not, or that you do not want public, is used all the same, from the program: [Defining your own vendor](1)."
+msgid "What is in the file is public for ever, under the licence of this repository. The numbers and the names of your own product are yours to publish. Those of documentation under a non-disclosure agreement are not, unless its owner says so in writing. A file that may not be published, or that you do not want public, is used all the same, from the program: [Defining your own vendor](1)."
+msgstr "**0. Mira si se puede publicar.** Lo que hay en el fichero es público para siempre, con la licencia de este repositorio. Los números y los nombres de tu propio producto los puedes publicar tú. Los de una documentación con un acuerdo de confidencialidad no, salvo que lo diga por escrito su dueño. Una tabla que no se puede publicar, o que no quieres que sea pública, se usa igualmente, desde el programa: [Definir tu propio fabricante](1)."
+
+#: docs/vendors.md
+msgid "1. Copy the example"
+msgstr ""
+
+#: docs/vendors.md
+msgid "[`vendors/example.yaml`](1) has everything a vendor can add, and explains each key where it is used: what it is, what happens without it, and a common mistake. Save it as `vendor.yaml`, anywhere."
+msgstr ""
+
+#: docs/vendors.md
+msgid "You will need much less. This is a whole file:"
+msgstr ""
+
+#: docs/vendors.md
+msgid "2. Fill it in"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Change what it says for what your product has, and delete the rest. [The page of the format](1) has every key in a table. With the first line of the example, an editor completes the keys and marks the mistakes while you write ([which editors](2))."
+msgstr ""
+
+#: docs/vendors.md
+msgid "Four things are easy to get wrong:"
+msgstr ""
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "`wire_name` is the name your server writes in JSON and XML, to the letter. If it writes the number, or a name KMIP gives to something else, leave it out."
+msgid "**`wire_name`** is the name your server writes in JSON and XML, to the letter. If it writes the number, or a name that KMIP gives to something else, leave it out."
+msgstr "`wire_name` es el nombre que escribe tu servidor en JSON y XML, letra por letra. Si escribe el número, o un nombre que KMIP da a otra cosa, no lo pongas."
+
+#: docs/vendors.md
+msgid "**`since`** is the version where the thing appeared. If all you know is that it is in the oldest version you looked at, say so: `since_is: verified`."
+msgstr ""
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "`client` of a vendor attribute is `sets` if a client may send it, and `reads` if only the server writes it."
+msgid "**`client`** of a vendor attribute is `sets` if a client may send it, and `reads` if only the server writes it."
+msgstr "El `client` de un atributo de fabricante es `sets` si lo puede enviar un cliente, y `reads` si solo lo escribe el servidor."
+
+#: docs/vendors.md
+msgid "**`evidence`** is where a reader can see that it is so: a page of a manual and its date. It is for a file written by somebody who does not make the product; if the product is yours, leave it out. It never says where code goes: nothing in the file does."
+msgstr ""
+
+#: docs/vendors.md
+msgid "3. Check it"
+msgstr ""
+
+#: docs/vendors.md
+msgid "[Install the command line](1) and run it on your file. It needs no server, nor a copy of this repository:"
+msgstr ""
+
+#: docs/vendors.md
+msgid "It says all that is wrong at once, each with its line, what it must be, and an example of the right thing. When it says `valid`, the file is good for us."
+msgstr ""
+
+#: docs/vendors.md
+msgid "If you can, try it against your server too: [load the file in a program](1), and see that the server takes and gives what the file says. We do not have your server."
+msgstr ""
+
+#: docs/vendors.md
+msgid "4. Send it"
+msgstr ""
+
+#: docs/vendors.md
+msgid "A pull request with that file and nothing else, in a folder of `vendors/` with the short name of the product: `vendors/acme/vendor.yaml`."
+msgstr ""
+
+#: docs/vendors.md
+msgid "**From the browser**, with nothing installed:"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Open <https://github.com/garaguv/KMIPKit/new/main/vendors>. GitHub makes a copy of the repository for you."
+msgstr ""
+
+#: docs/vendors.md
+msgid "Name the file `acme/vendor.yaml` and paste yours."
+msgstr ""
+
+#: docs/vendors.md
+msgid "*Commit changes*. In the description, write as the last line `Signed-off-by: Your Name <your address>`, with the address that GitHub shows as that of the commit: [what it says](1)."
+msgstr ""
+
+#: docs/vendors.md
+msgid "*Propose changes*, and *Create pull request*. Say in it which version of the product you tried the file with, if you did."
+msgstr ""
+
+#: docs/vendors.md
+msgid "**With git**: in a branch of your fork, whatever its name,"
+msgstr ""
+
+#: docs/vendors.md
+msgid "What happens next"
+msgstr ""
+
+#: docs/vendors.md
+msgid "**A check runs on your pull request, `vendor file`.** It does what you did in step 3, makes the code of the eight languages from the file, and compiles it. It says what is wrong in its page, as the command does. If it is your first pull request here, it waits until the maintainer lets it run."
+msgstr ""
+
+#: docs/vendors.md
+msgid "**GitHub also says that other checks are expected.** They are not for you: they are those of the code, which is not in your pull request. Yours is not merged as it is."
+msgstr ""
+
+#: docs/vendors.md
+msgid "**We review the file**: that it may be published, that each `wire_name` is what the server writes and each `since` what is known, and that the names are clear to somebody who does not know the product. We ask in the pull request."
+msgstr ""
+
+#: docs/vendors.md
+msgid "**We make the code from it**, in another pull request that has your commit, with your name, and the code, the changelogs and [the table of this page](1). When that one is merged, yours is closed."
+msgstr ""
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "**When it comes out:** in the next release of the eight packages. Until then, your users load the same file from their programs, and when the release comes they delete that line."
+msgid "**It comes out in the next release** of the eight packages. Until then your users load the same file from their programs, and when the release comes they delete that line."
+msgstr "**Cuándo sale:** en la siguiente versión de los ocho paquetes. Hasta entonces, tus usuarios cargan el mismo fichero desde sus programas, y cuando llega la versión borran esa línea."
+
+#: docs/vendors.md
+msgid "To change something later, send the file again. A row is not taken away when a version of the product drops it: it gets an `until`."
+msgstr ""
+
+#: docs/vendors.md
+msgid "What each block becomes"
+msgstr ""
+
+#: docs/vendors.md
+msgid "You do not need this to write the file: it is where each thing goes, for the curious. The names are those of the example."
+msgstr ""
+
+#: docs/vendors.md
+msgid "Block"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Rust and C++"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Java, Python and Node.js"
+msgstr ""
+
+#: docs/vendors.md
+msgid "`enumerations`, of KMIP"
+msgstr ""
+
+#: docs/vendors.md
+msgid "`enumerations`, an operation"
+msgstr ""
+
+#: docs/vendors.md
+msgid "`enumerations`, of your own"
+msgstr ""
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "Each goes where the one of KMIP would go. An operation is sent by its number: in Rust, `acme::Operation::Tokenize.value()`; in C++, `to_raw(acme::Operation::Tokenize)`; in the others, the constant itself."
+msgid "Each goes where the one of KMIP would go. An operation is sent by its number: in Rust, `acme::Operation::Tokenize.value()`; in C++, `to_raw(acme::Operation::Tokenize)`; in the others, the constant itself. A vendor attribute is the pair of its *Vendor Identification* and its *Attribute Name*. The `description` of a row, its type, its versions and its fields are the documentation of the constant."
+msgstr "Cada uno va donde iría el de KMIP. Una operación se envía por su número: en Rust, `acme::Operation::Tokenize.value()`; en C++, `to_raw(acme::Operation::Tokenize)`; en los demás, la propia constante."
+
+#: docs/vendors.md
+msgid "The `type` of a tag, or of a vendor attribute, says how its value is written and read:"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Rust, `Value::`"
+msgstr ""
+
+#: docs/vendors.md
+msgid "C, `kmip_item_`"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Java and Node.js, `Item.`"
+msgstr ""
+
+#: docs/vendors.md
+msgid "C# and Go (`Item.` and `kmipkit.`)"
+msgstr ""
+
+#: docs/vendors.md
+msgid "C++ and Python, `Item::` and `Item.`"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Big Integer"
+msgstr ""
+
+#: docs/vendors.md
+msgid "`bool`; in Node.js, `boolean`"
+msgstr ""
+
+#: docs/vendors.md
+msgid "`Bool`; in Go, `Boolean`"
+msgstr ""
+
+#: docs/vendors.md
+msgid "For the maintainer"
+msgstr ""
+
+#: docs/vendors.md
+msgid "A pull request with a vendor's file is never merged as it is: `main` would have a file without its code. Everything else ignores it (the workflows have `paths-ignore: vendors/*/vendor.yaml`), so the checks that `main` requires stay pending and GitHub does not let it in. From an up-to-date `main`, with nothing changed:"
+msgstr ""
+
+#: docs/vendors.md
+msgid "`123` is the number of the pull request. It takes the file **as data**: nothing of the fork runs, and the generator is that of `main`. It refuses a pull request that touches anything but one `vendor.yaml`, a file that is not valid, and a commit without the sign-off of its author, and says what to answer to the vendor. Then, in a branch `feature/vendor-<short name>`:"
+msgstr ""
+
+#: docs/vendors.md
+msgid "it puts the vendor's commits, with their author and their sign-off;"
+msgstr ""
+
+#: docs/vendors.md
+msgid "it makes the code of the eight languages, and the table of [what is included](1);"
+msgstr ""
+
+#: docs/vendors.md
+msgid "it adds the line of each changelog, and commits all that, signed off by you."
+msgstr ""
+
+#: docs/vendors.md
+msgid "It pushes nothing. What it prints at the end is what is left: to push the branch and to open the pull request, which closes the vendor's."
+msgstr ""
+
+#: docs/vendors.md
+msgid "In a clone, `cargo xtask vendor check` checks every file of `vendors/`, `cargo xtask generate` makes the code after a change, and CI fails if one is not as the other says ([code generation](1)). The generated module of Rust, `crates/kmipkit/src/vendors/generated/<short name>.rs`, has:"
+msgstr ""
+
+#: docs/vendors.md
+msgid "The tables as data (`Vendor`)."
+msgstr "Las tablas como datos (`Vendor`)."
+
+#: docs/vendors.md
+msgid "The product at a version (`Product`)."
+msgstr "El producto en una versión (`Product`)."
+
+#: docs/vendors.md
+msgid "One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`."
+msgstr "Una variante por tag: `id()`, `entry()`, `item(value)`, `structure(fields)`."
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "One enum per extended enumeration or mask"
+msgid "One enum per extended enumeration or mask, and per enumeration of the vendor's own"
+msgstr "Un enum por cada enumeración o máscara ampliada"
+
+#: docs/vendors.md
+msgid "`value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`."
+msgstr "`value()`, `from_value()`, `read()`, `entry()`, y la conversión en el `Enumerated` estándar."
+
+#: docs/vendors.md
+msgid "One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`."
+msgstr "Una variante por atributo de fabricante: `name()`, y `Attribute::VENDOR_IDENTIFICATION`."
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "The trait with one reading method per tag, named `<vendor>_<tag>`."
+msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
+msgstr "El trait con un método de lectura por tag, que se llama `<vendor>_<tag>`."
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. The file goes with the program, or the program has its text inside."
+msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
+msgstr "Un programa puede usar un producto que KMIPKit no tiene, o que no se puede publicar, sin esperar a nadie: lee el mismo `vendor.yaml`, con las mismas comprobaciones, cuando se ejecuta. El fichero va con el programa, o el programa lleva dentro su texto."
+
+#: docs/vendors.md
+msgid "From a file"
+msgstr "Desde un fichero"
+
+#: docs/vendors.md
+msgid "From its text"
+msgstr "Desde su texto"
+
+#: docs/vendors.md
+msgid "[Rust](1) (feature `profile-files`)"
+msgstr "[Rust](1) (feature `profile-files`)"
+
+#: docs/vendors.md
+#, fuzzy
+#| msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code."
+msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
+msgstr "Da el nombre del producto, y desde entonces la biblioteca conoce el producto por ese nombre como conoce a Cosmian KMS: sus nombres en JSON y XML, el texto de un mensaje para una persona, la comprobación de la versión. Lo que no recibe el programa son constantes: pide un número por su nombre (`vendor_tag`, `vendor_value`), o escribe las suyas. Un programa en Rust puede además describir el producto con los tipos de la biblioteca, en su propio código."
+
+#: docs/vendors.md
+msgid "What is included"
+msgstr "Qué viene incluido"
+
+#: docs/vendors.md
+msgid "Product"
+msgstr "Producto"
+
+#: docs/vendors.md
+msgid "Tags"
+msgstr "Tags"
+
+#: docs/vendors.md
+msgid "Values of enumerations"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Bits of masks"
+msgstr ""
+
+#: docs/vendors.md
+msgid "Vendor attributes"
+msgstr "Atributos de fabricante"
+
+#: docs/vendors.md
+msgid "[Cosmian KMS](1)"
+msgstr ""
+
+#: docs/vendors.md
+msgid "26, in 7 enumerations"
+msgstr "26, en 7 enumeraciones"
+
+#: docs/vendors.md
 msgid "The vendor attributes of Cosmian KMS"
 msgstr "Los atributos de fabricante de Cosmian KMS"
 
 #: docs/vendors.md
-msgid "Their *Vendor Identification* is `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself. Read from the sources of the version in the table; the names are those of the constants, written as each language writes them."
-msgstr "Su *Vendor Identification* es `cosmian`, la que el servidor tiene por defecto. Un servidor arrancado con otra (`KMS_VENDOR_IDENTIFICATION`) admite esa en su lugar, y entonces el par lo escribe el propio programa. Leídos del código de la versión que está en la tabla; los nombres son los de las constantes, escritos como los escribe cada lenguaje."
+msgid "Their *Vendor Identification* is `cosmian`."
+msgstr ""
 
 #: docs/vendors.md
 msgid "*Attribute Name*"
 msgstr "*Attribute Name*"
 
 #: docs/vendors.md
-msgid "Since"
-msgstr "Desde"
-
-#: docs/vendors.md
 msgid "sets it"
 msgstr "lo pone"
+
+#: docs/vendors.md
+msgid "verified in 5.30.0 (earlier versions not checked)"
+msgstr ""
 
 #: docs/vendors.md
 msgid "A JSON array of texts; Get Attributes gives it only when it is asked for"
@@ -274,307 +692,17 @@ msgid "HSM Label"
 msgstr "HSM Label"
 
 #: docs/vendors.md
-msgid "5.31.0 (introduced)"
-msgstr "5.31.0 (introducido)"
+msgid "introduced in 5.31.0"
+msgstr ""
 
 #: docs/vendors.md
 msgid "On a key of an HSM"
 msgstr "En una clave de un HSM"
 
 #: docs/vendors.md
-msgid "Vendor structures by name"
-msgstr "Estructuras de fabricante por su nombre"
-
-#: docs/vendors.md
-msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
-msgstr "Una estructura de un fabricante que los programas necesitan a menudo tiene un tipo propio, escrito a mano junto al módulo generado (`crates/kmipkit/src/vendors/structures/`), y se llega a ella a través de él. Cosmian KMS tiene una: *Certificate Attributes*, el sujeto y el emisor de *Certify*, con los 24 campos de KMIP 2.1 §4.6 por su nombre. El servidor rechaza la estructura si no están en ella todos los campos, también los vacíos, y el tipo los escribe todos ([interop.md](1))."
-
-#: docs/vendors.md
-msgid "Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](1)), C `kmip_item_cosmian_certificate_attributes` ([vendors](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](6)), Go `cosmian.CertificateAttributes` ([vendors](7)) and Node.js `Cosmian.certificateAttributes` ([vendors](8))."
-msgstr "Todos los lenguajes la tienen: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([fabricantes](1)), C `kmip_item_cosmian_certificate_attributes` ([fabricantes](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([fabricantes](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([fabricantes](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([fabricantes](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([fabricantes](6)), Go `cosmian.CertificateAttributes` ([fabricantes](7)) y Node.js `Cosmian.certificateAttributes` ([fabricantes](8))."
-
-#: docs/vendors.md
-msgid "Every response keeps the fields of its payload whose tag is in the extension range, as they arrived (in Rust, its `extensions` field), instead of the error an unexpected field is. A field of KMIP that does not belong in the payload is still an error. An attribute the library cannot read as a KMIP attribute is kept whole, as it arrived."
-msgstr "Cada respuesta conserva los campos de su contenido cuyo tag está en el rango de las extensiones, como llegaron (en Rust, su campo `extensions`), en vez del error que es un campo inesperado. Un campo de KMIP que no corresponde a ese contenido sigue siendo un error. Un atributo que la biblioteca no puede leer como un atributo de KMIP se conserva entero, como llegó."
-
-#: docs/vendors.md
-msgid "Nothing of it is interpreted until the program asks, with the vendor's reader: one per tag of the vendor, on responses and on attribute lists, and one per enumeration the vendor extends. A reader gives nothing if the item is not there, and fails if it is there with another type (which is what happens when the server is not that vendor's). Any item can also be read by its tag, for what no table has."
-msgstr "No se interpreta nada de ello hasta que lo pide el programa, con el lector del fabricante: uno por cada tag del fabricante, en las respuestas y en las listas de atributos, y uno por cada enumeración que amplía el fabricante. Un lector no da nada si el item no está, y falla si está con otro tipo (que es lo que ocurre cuando el servidor no es de ese fabricante). Cualquier item se puede leer también por su tag, para lo que no tiene ninguna tabla."
-
-#: docs/vendors.md
-msgid "The version of the product"
-msgstr "La versión del producto"
-
-#: docs/vendors.md
-msgid "A client may be told what it talks to (`.vendor(..)`; each language's page shows it). It is optional, and never changes what a request means."
-msgstr "A un cliente se le puede decir con qué habla (`.vendor(..)`; lo enseña la página de cada lenguaje). Es opcional, y no cambia nunca lo que significa una petición."
-
-#: docs/vendors.md
-msgid "With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct` (kind `InvalidRequest`), before anything is sent. \"Does not have\" means: older than a row marked `introduced`, or newer than its `until`. A row marked `verified` says nothing about older versions, so it never fails for them. Items of other vendors, and numbers no table has, are not judged."
-msgstr "Con una versión, una petición que usa algo de ese fabricante que la versión no tiene falla con `Error::NotInProduct` (tipo `InvalidRequest`), antes de enviar nada. «No tiene» significa: anterior a una fila marcada `introduced`, o posterior a su `until`. Una fila marcada `verified` no dice nada de las versiones anteriores, así que con ellas no falla nunca. No se juzgan los items de otros fabricantes, ni los números que no tiene ninguna tabla."
-
-#: docs/vendors.md
-msgid "The Profiles give no name to a vendor's item: it is written in hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), which is what this library writes by default. A product may write, and only read, its own names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name ([interop.md](1))."
-msgstr "Los perfiles de KMIP no dan ningún nombre al item de un fabricante: se escribe en hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), que es lo que escribe por defecto esta biblioteca. Un producto puede escribir sus propios nombres, y puede leer solo esos: Cosmian KMS 5.30.0 lee sus *Certificate Attributes* solo por su nombre ([interop.md](1))."
-
-#: docs/vendors.md
-msgid "**Reading.** The text is converted before anyone can say whose a name is, so this is the one thing a connection must know: with `.vendor(..)`, the names of that vendor are read, after those of KMIP. Hexadecimal is always read."
-msgstr "**Leer.** El texto se convierte antes de que nadie pueda decir de quién es un nombre, así que esto es lo único que tiene que saber una conexión: con `.vendor(..)`, se leen los nombres de ese fabricante, después de los de KMIP. El hexadecimal se lee siempre."
-
-#: docs/vendors.md
-msgid "**Writing.** `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection."
-msgstr "**Escribir.** `.extension_names(ExtensionNames::ByName)` escribe por su nombre los items de los fabricantes declarados; el valor por defecto, `Hexadecimal`, es la forma estándar. Una llamada o un lote pueden decirlo para su propio mensaje (`client.certify(..).extension_names(ExtensionNames::ByName)`), y el perfil del servidor puede decirlo para la conexión."
-
-#: docs/vendors.md
-msgid "A vendor's name that KMIP also uses stays with KMIP (the table leaves its `wire_name` empty, and generation fails otherwise): Cosmian KMS calls its `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`."
-msgstr "Un nombre de un fabricante que usa también KMIP se queda con KMIP (la tabla deja vacío su `wire_name`, y si no, la generación falla): Cosmian KMS llama a su `88800006` *X25519MLKEM768*, el nombre que KMIP 3.0 da a `0000005C`."
-
-#: docs/vendors.md
-msgid "A transport built by hand, and an item encoded on its own, take the same choices as a *naming* (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); each language's vendors page says how."
-msgstr "Un transporte montado a mano, y un item que se codifica por separado, admiten las mismas elecciones como un *naming* (que dice también en cuál de las formas que permiten los perfiles de KMIP se escriben los propios items de KMIP: [profiles.md](1)); la página de fabricantes de cada lenguaje dice cómo."
-
-#: docs/vendors.md
-msgid "The tables"
-msgstr "Las tablas"
-
-#: docs/vendors.md
-msgid "For contributors who add or change a vendor. `vendors/<vendor>/vendor.yaml` has them, in the format of [`vendors/README.md`](1). `cargo xtask generate` makes the constants of every language from it, and CI fails if one is out of date. In Rust they are `crates/kmipkit/src/vendors/generated/<vendor>.rs`. The generated module has:"
-msgstr "Para quien contribuye y añade o cambia un fabricante. Las tiene `vendors/<vendor>/vendor.yaml`, en el formato de [`vendors/README.md`](1). `cargo xtask generate` hace de él las constantes de todos los lenguajes, y la CI falla si alguna no está al día. En Rust son `crates/kmipkit/src/vendors/generated/<vendor>.rs`. El módulo generado tiene:"
-
-#: docs/vendors.md
-msgid "The tables as data (`Vendor`)."
-msgstr "Las tablas como datos (`Vendor`)."
-
-#: docs/vendors.md
-msgid "The product at a version (`Product`)."
-msgstr "El producto en una versión (`Product`)."
-
-#: docs/vendors.md
-msgid "One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`."
-msgstr "Una variante por tag: `id()`, `entry()`, `item(value)`, `structure(fields)`."
-
-#: docs/vendors.md
-msgid "One enum per extended enumeration or mask"
-msgstr "Un enum por cada enumeración o máscara ampliada"
-
-#: docs/vendors.md
-msgid "`value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`."
-msgstr "`value()`, `from_value()`, `read()`, `entry()`, y la conversión en el `Enumerated` estándar."
-
-#: docs/vendors.md
-msgid "One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`."
-msgstr "Una variante por atributo de fabricante: `name()`, y `Attribute::VENDOR_IDENTIFICATION`."
-
-#: docs/vendors.md
-msgid "The trait with one reading method per tag, named `<vendor>_<tag>`."
-msgstr "El trait con un método de lectura por tag, que se llama `<vendor>_<tag>`."
-
-#: docs/vendors.md
-msgid "Generation fails, instead of guessing, if a row:"
-msgstr "La generación falla, en vez de adivinar, si una fila:"
-
-#: docs/vendors.md
-msgid "has a key the format does not have, or the same key twice;"
-msgstr "tiene una clave que no tiene el formato, o la misma clave dos veces;"
-
-#: docs/vendors.md
-msgid "has no `source`;"
-msgstr "no tiene `source`;"
-
-#: docs/vendors.md
-msgid "has no `since`, or one that is not `major.minor.patch`; has `until` before `since`; has a `since_is` that is not `introduced` or `verified`;"
-msgstr "no tiene `since`, o tiene uno que no es `major.minor.patch`; tiene `until` antes de `since`; tiene un `since_is` que no es `introduced` ni `verified`;"
-
-#: docs/vendors.md
-msgid "has a tag outside the extension range, or a value outside `80000000` to `8FFFFFFF`;"
-msgstr "tiene un tag fuera del rango de las extensiones, o un valor fuera de `80000000` a `8FFFFFFF`;"
-
-#: docs/vendors.md
-msgid "has a bit of a mask that is not one single bit, or one that some version of KMIP uses;"
-msgstr "tiene un bit de una máscara que no es un solo bit, o uno que usa alguna versión de KMIP;"
-
-#: docs/vendors.md
-msgid "names something that is not an enumeration or a mask of KMIP, or one no tag holds;"
-msgstr "nombra algo que no es una enumeración ni una máscara de KMIP, o una que no contiene ningún tag;"
-
-#: docs/vendors.md
-msgid "has a `wire_name` that KMIP uses for a tag or for a value of the same enumeration (one that differs only in underscores is the same for a reader), that is not a plain identifier, or that XML reads as something else (`TTLV`, `x540001`);"
-msgstr "tiene un `wire_name` que KMIP usa para un tag o para un valor de la misma enumeración (uno que se diferencia solo en los guiones bajos es el mismo para quien lee), que no es un identificador simple, o que XML lee como otra cosa (`TTLV`, `x540001`);"
-
-#: docs/vendors.md
-msgid "has a field with a line break;"
-msgstr "tiene un campo con un salto de línea;"
-
-#: docs/vendors.md
-msgid "repeats a number, an identifier or a name of the same vendor."
-msgstr "repite un número, un identificador o un nombre del mismo fabricante."
-
-#: docs/vendors.md
-msgid "Adding a vendor"
-msgstr "Añadir un fabricante"
-
-#: docs/vendors.md
-msgid "For whoever makes a KMS, or knows one well. Nothing of KMIPKit has to be known first, and no code is written: a file is, and a command makes the constants of the eight languages from it. The example is a product that does not exist, Acme KMS."
-msgstr "Para quien hace un KMS, o conoce bien uno. No hace falta saber antes nada de KMIPKit, ni se escribe código: se escribe un fichero, y un comando hace de él las constantes de los ocho lenguajes. El ejemplo es un producto que no existe, Acme KMS."
-
-#: docs/vendors.md
-msgid "**0. See that it may be published.** What is in the file is public for ever, under the licence of this repository. The numbers and the names of your own product are yours to publish. Those of documentation under a non-disclosure agreement are not, unless its owner says so in writing. A table that may not, or that you do not want public, is used all the same, from the program: [Defining your own vendor](1)."
-msgstr "**0. Mira si se puede publicar.** Lo que hay en el fichero es público para siempre, con la licencia de este repositorio. Los números y los nombres de tu propio producto los puedes publicar tú. Los de una documentación con un acuerdo de confidencialidad no, salvo que lo diga por escrito su dueño. Una tabla que no se puede publicar, o que no quieres que sea pública, se usa igualmente, desde el programa: [Definir tu propio fabricante](1)."
-
-#: docs/vendors.md
-msgid "**1. Install** git, [Rust](1) 1.94 or later, a C compiler and OpenSSL with its headers ([each system](2)). On Debian and Ubuntu:"
-msgstr "**1. Instala** git, [Rust](1) 1.94 o posterior, un compilador de C y OpenSSL con sus cabeceras ([cada sistema](2)). En Debian y Ubuntu:"
-
-#: docs/vendors.md
-msgid "None of the other languages is needed: CI has them."
-msgstr "No hace falta ninguno de los demás lenguajes: los tiene la CI."
-
-#: docs/vendors.md
-msgid "**2. Take a copy.** Make a fork of <https://github.com/garaguv/KMIPKit> with GitHub's button *Fork*, and in it a branch, whose name starts with `feature/`:"
-msgstr "**2. Haz una copia.** Haz un fork de <https://github.com/garaguv/KMIPKit> con el botón *Fork* de GitHub y, en él, una rama cuyo nombre empiece por `feature/`:"
-
-#: docs/vendors.md
-msgid "**3. Write the file.** The directory has the short name of the product, in lower case, with digits and `_` if it needs them. It becomes the name in the code. [`vendors/example.yaml`](1) is the whole file of Acme KMS, with one of each thing a vendor can add:"
-msgstr "**3. Escribe el fichero.** El directorio lleva el nombre corto del producto, en minúsculas, con cifras y `_` si los necesita. Pasa a ser el nombre en el código. [`vendors/example.yaml`](1) es el fichero entero de Acme KMS, con una de cada una de las cosas que puede añadir un fabricante:"
-
-#: docs/vendors.md
-msgid "Change what it says for what your product has, and delete the tables it does not need. [`vendors/README.md`](1) says what each key is. Four things are easy to get wrong:"
-msgstr "Cambia lo que dice por lo que tiene tu producto, y borra las tablas que no necesita. [`vendors/README.md`](1) dice qué es cada clave. Hay cuatro cosas en las que es fácil equivocarse:"
-
-#: docs/vendors.md
-msgid "`wire_name` is the name your server writes in JSON and XML, to the letter. If it writes the number, or a name KMIP gives to something else, leave it out."
-msgstr "`wire_name` es el nombre que escribe tu servidor en JSON y XML, letra por letra. Si escribe el número, o un nombre que KMIP da a otra cosa, no lo pongas."
-
-#: docs/vendors.md
-msgid "`since` with `verified` is the oldest version you looked at. Say `introduced` only where you know that the version before did not have it."
-msgstr "`since` con `verified` es la versión más antigua que miraste. Di `introduced` solo donde sepas que la versión anterior no lo tenía."
-
-#: docs/vendors.md
-msgid "`source` is where a reader can see it: a page of the manual and its date."
-msgstr "`source` es dónde puede verlo quien lo lea: una página del manual y su fecha."
-
-#: docs/vendors.md
-msgid "`client` of a vendor attribute is `sets` if a client may send it, and `reads` if only the server writes it."
-msgstr "El `client` de un atributo de fabricante es `sets` si lo puede enviar un cliente, y `reads` si solo lo escribe el servidor."
-
-#: docs/vendors.md
-msgid "**4. Generate.**"
-msgstr "**4. Genera.**"
-
-#: docs/vendors.md
-msgid "It checks the file and writes the constants of every language. What is wrong is said with its line and its key, and nothing is guessed. What it writes for Acme KMS:"
-msgstr "Comprueba el fichero y escribe las constantes de todos los lenguajes. Lo que está mal se dice con su línea y su clave, y no se adivina nada. Lo que escribe para Acme KMS:"
-
-#: docs/vendors.md
-msgid "An operation"
-msgstr "Una operación"
-
-#: docs/vendors.md
-msgid "A vendor attribute"
-msgstr "Un atributo de fabricante"
-
-#: docs/vendors.md
-msgid "Each goes where the one of KMIP would go. An operation is sent by its number: in Rust, `acme::Operation::Tokenize.value()`; in C++, `to_raw(acme::Operation::Tokenize)`; in the others, the constant itself."
-msgstr "Cada uno va donde iría el de KMIP. Una operación se envía por su número: en Rust, `acme::Operation::Tokenize.value()`; en C++, `to_raw(acme::Operation::Tokenize)`; en los demás, la propia constante."
-
-#: docs/vendors.md
-msgid "**5. Test.** The first two need no server and no other language. The third is of your product: load the file in any program ([Defining your own vendor](1)), or use the new constants, and see that your server takes and gives what the file says."
-msgstr "**5. Prueba.** Las dos primeras no necesitan ningún servidor ni ningún otro lenguaje. La tercera es de tu producto: carga el fichero en cualquier programa ([Definir tu propio fabricante](1)), o usa las constantes nuevas, y mira que tu servidor admite y da lo que dice el fichero."
-
-#: docs/vendors.md
-msgid "**6. Write it down.**"
-msgstr "**6. Déjalo por escrito.**"
-
-#: docs/vendors.md
-msgid "A row in [What is included](1), on this page."
-msgstr "Una fila en [Qué viene incluido](1), en esta página."
-
-#: docs/vendors.md
-msgid "A line in the changelog of each language, under `[Unreleased]`, `### Added`: `crates/kmipkit`, `crates/kmipkit-ffi` and `bindings/` `java`, `csharp`, `cpp`, `python`, `go` and `node`, each `CHANGELOG.md`. The same line will do: `- The tags, values and vendor attributes of Acme KMS.`"
-msgstr "Una línea en el changelog de cada lenguaje, en `[Unreleased]`, `### Added`: `crates/kmipkit`, `crates/kmipkit-ffi` y `bindings/` `java`, `csharp`, `cpp`, `python`, `go` y `node`, cada uno con su `CHANGELOG.md`. Vale la misma línea: `- The tags, values and vendor attributes of Acme KMS.`"
-
-#: docs/vendors.md
-msgid "One in those of the two editor extensions, `ides/vscode` and `ides/jetbrains`, whose help for a profile file knows the product now: `- A profile file can name Acme KMS as its vendor.`"
-msgstr "Una en los de las dos extensiones de editores, `ides/vscode` e `ides/jetbrains`, cuya ayuda para un fichero de perfil conoce ahora el producto: `- A profile file can name Acme KMS as its vendor.`"
-
-#: docs/vendors.md
-msgid "**7. Commit and send.** With `-s`, which signs the commit off with your name and your address: [what that says](1)."
-msgstr "**7. Haz el commit y envíalo.** Con `-s`, que firma el commit con tu nombre y tu dirección: [qué dice eso](1)."
-
-#: docs/vendors.md
-msgid "`git push` prints the address where the pull request is opened, to `main`. CI then builds the eight languages on Linux, macOS and Windows, runs their tests, and checks that the generated files are those of your file, that every changed package has a line in its changelog, the name of the branch and the sign-off. If it is your first pull request here, it waits until the maintainer lets it run."
-msgstr "`git push` imprime la dirección donde se abre el pull request, hacia `main`. Después la CI compila los ocho lenguajes en Linux, macOS y Windows, ejecuta sus pruebas, y comprueba que los ficheros generados son los de tu fichero, que cada paquete que cambió tiene una línea en su changelog, el nombre de la rama y la firma. Si es tu primer pull request aquí, espera a que quien mantiene el proyecto deje que se ejecute."
-
-#: docs/vendors.md
-msgid "**What we look at in the review:** that the tables may be published and say where they come from; that each `wire_name` is what the server writes, and each `since` what is known; and that names are clear to someone who does not know the product. We do not have your server, so say in the pull request what was tried against it, and with which version."
-msgstr "**Qué miramos en la revisión:** que las tablas se pueden publicar y dicen de dónde vienen; que cada `wire_name` es lo que escribe el servidor, y cada `since` lo que se sabe; y que los nombres los entiende alguien que no conoce el producto. No tenemos tu servidor, así que di en el pull request qué se probó contra él, y con qué versión."
-
-#: docs/vendors.md
-msgid "**When it comes out:** in the next release of the eight packages. Until then, your users load the same file from their programs, and when the release comes they delete that line."
-msgstr "**Cuándo sale:** en la siguiente versión de los ocho paquetes. Hasta entonces, tus usuarios cargan el mismo fichero desde sus programas, y cuando llega la versión borran esa línea."
-
-#: docs/vendors.md
-msgid "A row is not taken away when a version of the product drops it: it gets an `until`. A structure that programs need often may also get a type of its own, by hand ([Vendor structures by name](1)): that is code, and another pull request."
-msgstr "Una fila no se quita cuando una versión del producto deja de tener lo que dice: recibe un `until`. Una estructura que los programas necesitan a menudo puede tener además un tipo propio, a mano ([Estructuras de fabricante por su nombre](1)): eso es código, y otro pull request."
-
-#: docs/vendors.md
-msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. The file goes with the program, or the program has its text inside."
-msgstr "Un programa puede usar un producto que KMIPKit no tiene, o que no se puede publicar, sin esperar a nadie: lee el mismo `vendor.yaml`, con las mismas comprobaciones, cuando se ejecuta. El fichero va con el programa, o el programa lleva dentro su texto."
-
-#: docs/vendors.md
-msgid "From a file"
-msgstr "Desde un fichero"
-
-#: docs/vendors.md
-msgid "From its text"
-msgstr "Desde su texto"
-
-#: docs/vendors.md
-msgid "[Rust](1) (feature `profile-files`)"
-msgstr "[Rust](1) (feature `profile-files`)"
-
-#: docs/vendors.md
-msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code."
-msgstr "Da el nombre del producto, y desde entonces la biblioteca conoce el producto por ese nombre como conoce a Cosmian KMS: sus nombres en JSON y XML, el texto de un mensaje para una persona, la comprobación de la versión. Lo que no recibe el programa son constantes: pide un número por su nombre (`vendor_tag`, `vendor_value`), o escribe las suyas. Un programa en Rust puede además describir el producto con los tipos de la biblioteca, en su propio código."
-
-#: docs/vendors.md
-msgid "What is included"
-msgstr "Qué viene incluido"
-
-#: docs/vendors.md
-msgid "Module"
-msgstr "Módulo"
-
-#: docs/vendors.md
-msgid "Tags"
-msgstr "Tags"
-
-#: docs/vendors.md
-msgid "Enumeration values"
-msgstr "Valores de enumeraciones"
-
-#: docs/vendors.md
-msgid "Vendor attributes"
-msgstr "Atributos de fabricante"
-
-#: docs/vendors.md
-msgid "Verified with"
-msgstr "Verificado con"
-
-#: docs/vendors.md
-msgid "Cosmian KMS"
-msgstr "Cosmian KMS"
-
-#: docs/vendors.md
-msgid "26, in 7 enumerations"
-msgstr "26, en 7 enumeraciones"
-
-#: docs/vendors.md
-msgid "5.30.0 (see [interop.md](1))"
-msgstr "5.30.0 (véase [interop.md](1))"
-
-#: docs/vendors.md
-msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked. One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
+#, fuzzy
+#| msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked. One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
+msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
 msgstr "Las filas de Cosmian son `verified` en 5.30.0: se leyeron de su código en esa etiqueta y no se comprobó ninguna versión anterior. Un atributo de fabricante, `hsm-label`, es `introduced` en 5.31.0."
 
 #: docs/vendors.md
@@ -922,10 +1050,6 @@ msgid "The profiles built into the library:"
 msgstr "Los perfiles que vienen con la biblioteca:"
 
 #: docs/profiles.md
-msgid "Product"
-msgstr "Producto"
-
-#: docs/profiles.md
 msgid "Versions known"
 msgstr "Versiones conocidas"
 
@@ -936,6 +1060,10 @@ msgstr "Tablas de fabricante"
 #: docs/profiles.md
 msgid "What it sets, and the server measured"
 msgstr "Qué pone, y el servidor que se midió"
+
+#: docs/profiles.md
+msgid "Cosmian KMS"
+msgstr "Cosmian KMS"
 
 #: docs/profiles.md
 msgid "[Cosmian KMS](1); 5.31.0 needs the same"
@@ -1880,10 +2008,6 @@ msgstr "Instalarla"
 #: docs/probe.md
 msgid "The command comes with KMIPKit in every language. It is one program, inside the library: the options, the files it writes, what it prints and the exit codes are the same everywhere, so take it from the language you have:"
 msgstr "El comando viene con KMIPKit en todos los lenguajes. Es un solo programa, dentro de la biblioteca: las opciones, los ficheros que escribe, lo que imprime y los códigos de salida son iguales en todas partes, así que tómalo del lenguaje que tengas:"
-
-#: docs/probe.md
-msgid "With"
-msgstr "Con"
 
 #: docs/probe.md
 msgid "Install it"
@@ -3738,80 +3862,28 @@ msgid "With the [TLS settings below](1). **With the default settings the library
 msgstr "Con los [ajustes de TLS de abajo](1). **Con los ajustes por defecto la biblioteca no afirma ningún perfil**: ofrece conjuntos de cifrado que los perfiles no listan."
 
 #: docs/client-profiles.md
-msgid "Client profile"
-msgstr "Perfil de cliente"
+msgid "Mandatory test cases that pass"
+msgstr ""
 
 #: docs/client-profiles.md
-msgid "KMIP 2.0"
-msgstr "KMIP 2.0"
+msgid "Shown by"
+msgstr "Lo demuestra"
 
 #: docs/client-profiles.md
-msgid "KMIP 2.1"
-msgstr "KMIP 2.1"
-
-#: docs/client-profiles.md
-msgid "Baseline Client"
-msgstr "Baseline Client"
-
-#: docs/client-profiles.md
-msgid "HTTPS Client"
-msgstr "HTTPS Client"
-
-#: docs/client-profiles.md
-msgid "XML Client"
-msgstr "XML Client"
-
-#: docs/client-profiles.md
-msgid "JSON Client"
-msgstr "JSON Client"
-
-#: docs/client-profiles.md
-msgid "Symmetric Key Lifecycle Client"
-msgstr "Symmetric Key Lifecycle Client"
-
-#: docs/client-profiles.md
-msgid "Symmetric Key Foundry Client: Basic, Intermediate, Advanced"
-msgstr "Symmetric Key Foundry Client: Basic, Intermediate, Advanced"
-
-#: docs/client-profiles.md
-msgid "Asymmetric Key Lifecycle Client"
-msgstr "Asymmetric Key Lifecycle Client"
-
-#: docs/client-profiles.md
-msgid "Basic, Advanced and RNG Cryptographic Client"
-msgstr "Basic, Advanced and RNG Cryptographic Client"
-
-#: docs/client-profiles.md
-msgid "Opaque Managed Object Store Client"
-msgstr "Opaque Managed Object Store Client"
-
-#: docs/client-profiles.md
-msgid "Storage Array with Self-Encrypting Drives Client"
-msgstr "Storage Array with Self-Encrypting Drives Client"
-
-#: docs/client-profiles.md
-msgid "AES XTS Client"
-msgstr "AES XTS Client"
-
-#: docs/client-profiles.md
-msgid "Quantum Safe Client"
-msgstr "Quantum Safe Client"
+msgid "[in part](1)"
+msgstr ""
 
 #: docs/client-profiles.md
 msgid "yes, with OpenSSL 3.5 or later"
 msgstr "sí, con OpenSSL 3.5 o posterior"
 
 #: docs/client-profiles.md
-msgid "Tape Library Client"
-msgstr "Tape Library Client"
+msgid "none of `PKCS11-M-1`"
+msgstr ""
 
 #: docs/client-profiles.md
-msgid "[no](1)"
-msgstr "[no](1)"
-
-#: docs/client-profiles.md
-msgid "PKCS#11 Client"
-msgstr "PKCS#11 Client"
+msgid "*Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass. *In part* is none: [what is missing](1). The table of the [README](2) is made of this one by `cargo xtask client-profiles`, which counts the cases."
+msgstr ""
 
 #: docs/client-profiles.md
 msgid "The tests are of the Rust library. The other seven languages use that same library through its C interface, with the same settings."
@@ -3908,10 +3980,6 @@ msgstr "Cláusula"
 #: docs/client-profiles.md
 msgid "What it asks of a client"
 msgstr "Qué pide a un cliente"
-
-#: docs/client-profiles.md
-msgid "Shown by"
-msgstr "Lo demuestra"
 
 #: docs/client-profiles.md
 msgid "SHOULD support TLS 1.3, MAY support TLS 1.2"
@@ -4438,7 +4506,9 @@ msgid "`crates/kmipkit-oasis-player/tests/client_profiles.rs` takes each request
 msgstr "`crates/kmipkit-oasis-player/tests/client_profiles.rs` toma cada petición de cada caso obligatorio, la lee en la petición con tipo de su operación y la envía con el cliente, sobre TLS con los ajustes de arriba. El mensaje que escribe el cliente tiene que ser el del caso. Pueden diferir dos cosas: el valor de *Unique Batch Item ID*, que la sección 4.1.2 deja al cliente, y un *Batch Order Option* a true, que el cliente no pone. El otro extremo responde lo que dice el caso, y el cliente tiene que leer esa respuesta."
 
 #: docs/client-profiles.md
-msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist."
+#, fuzzy
+#| msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist."
+msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist, or if the table of the README is not the one of this page."
 msgstr "`cargo xtask check` falla si esta página nombra una prueba o un caso de prueba que no existe."
 
 #: verifications/README.md
@@ -4492,6 +4562,10 @@ msgstr "Lo que la documentación de cada servidor dice que admite, como datos, p
 #: verifications/README.md
 msgid "One project per language: when the library exists in another one, its verification goes in a folder next to `rust/`, with the same checks, the same options and the same report. Two reports of the same server made with two languages must say the same: a difference is a defect of one of the libraries, or something one of them cannot do."
 msgstr "Un proyecto por lenguaje: cuando la biblioteca existe en otro, su verificación va en una carpeta al lado de `rust/`, con las mismas comprobaciones, las mismas opciones y el mismo informe. Dos informes del mismo servidor hechos con dos lenguajes tienen que decir lo mismo: una diferencia es un defecto de una de las bibliotecas, o algo que una de ellas no puede hacer."
+
+#: verifications/README.md
+msgid "What has passed so far, check by check, in which language and against which server, is in [one table](1)."
+msgstr ""
 
 #: verifications/README.md
 msgid "One language is enough to know a server. There are two ways, and the report is the same:"
@@ -4830,7 +4904,9 @@ msgid "The eight at once"
 msgstr "Los ocho a la vez"
 
 #: verifications/README.md
-msgid "Builds the C libraries and the eight programs, runs them one after another with the options given, and compares what they say check by check. The reports go to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`. It ends with an error if one cannot be built, does not end well, runs no check (an `--only` that matches no row), or says something else than the others."
+#, fuzzy
+#| msgid "Builds the C libraries and the eight programs, runs them one after another with the options given, and compares what they say check by check. The reports go to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`. It ends with an error if one cannot be built, does not end well, runs no check (an `--only` that matches no row), or says something else than the others."
+msgid "Builds the C libraries and the eight programs, runs them one after another with the options given, and compares what they say check by check. The reports go to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`. It ends with an error if one cannot be built, does not end well, runs no check (an `--only` that matches no row), or says something else than another of a check that both ran. A check that a language does not have, or did not run, is no difference: `comparison.md` names the languages that ran it."
 msgstr "Compila las bibliotecas de C y los ocho programas, los ejecuta uno detrás de otro con las opciones que se dan, y compara lo que dicen comprobación a comprobación. Los informes van a `target/verify/<language>/` (o a `--output DIR`), al lado de `comparison.md`. Termina con un error si uno no se puede compilar, no termina bien, no ejecuta ninguna comprobación (un `--only` que no coincide con ninguna fila), o dice otra cosa que los demás."
 
 #: verifications/README.md
@@ -4884,6 +4960,10 @@ msgstr "Node.js 22.18 o posterior con npm, un compilador de C"
 #: verifications/README.md
 msgid "`--languages rust,c` runs only those, and `--build-only` only builds."
 msgstr "`--languages rust,c` ejecuta solo esos, y `--build-only` solo compila."
+
+#: verifications/README.md
+msgid "With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed is added to [the table of what has passed against a real server](1), in [`results/`](2). Only for the servers whose pages have every check already: what the programs find in another product is for its maker."
+msgstr ""
 
 #: verifications/README.md
 msgid "The eight with the published packages"
@@ -5106,7 +5186,9 @@ msgid "`tools` runs each program where its option says, with the connection of t
 msgstr "`tools` ejecuta cada programa donde dice su opción, con la conexión de la ejecución, y mira con la biblioteca lo que hizo. Sin la opción, esa parte queda sin ejecutar (*not run*)."
 
 #: verifications/README.md
-msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, and gives a secret to a program"
+#, fuzzy
+#| msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, and gives a secret to a program"
+msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file"
 msgstr "[`kmipkit`](1) crea, encuentra, revoca y destruye una clave, sella y abre un fichero, y da un secreto a un programa"
 
 #: verifications/README.md
@@ -5202,6 +5284,34 @@ msgid "A claims file says, row by row, what a server's documentation claims. The
 msgstr "Un fichero de afirmaciones (*claims*) dice, fila a fila, lo que afirma la documentación de un servidor. El formato está descrito al principio de [`claims/cosmian-kms-5.30.0.claims`](1); las tablas y las filas son las de [`rust/src/catalogue.rs`](2). Una fila que no está en el fichero cuenta como no mencionada, y una fila que no se menciona y funciona se marca como una diferencia. Una tabla para la que el fichero no tiene sección, y una versión de KMIP que no nombra su línea `versions:`, no están cubiertas: sus celdas *Claimed* están vacías y no se compara nada."
 
 #: verifications/README.md
+msgid "The comment above each check"
+msgstr ""
+
+#: verifications/README.md
+msgid "Above each check, in the eight languages, there is a comment that says what it tries, the sections of the standard that say so, and the KMIP message it sends:"
+msgstr ""
+
+#: verifications/README.md
+msgid "**The message is in XML**, as OASIS writes its test cases: it says the names of KMIP, one in each line, and it can be copied to [a case of your own](1)."
+msgstr ""
+
+#: verifications/README.md
+msgid "**It is the request the check is about**, without its header, which is the same in all: the version of KMIP, and in 2.x how many requests there are. A check about the header shows it. The requests before it (*Create*, *Activate*) are in the text of the call."
+msgstr ""
+
+#: verifications/README.md
+msgid "**What is not the same each time has a name in its place**, as in those test cases: `$UNIQUE_IDENTIFIER_0` is the first object that the request names, `$NAME_0` a name of this run, `$NOW+3600` an hour after it began. `(32 bytes)` are bytes: a key, a text, a signature. A key that is made for the run may have a few more or fewer."
+msgstr ""
+
+#: verifications/README.md
+msgid "**A call in a loop makes several checks**: the comment says how many, the first of them, the message of one, and what changes in the others."
+msgstr ""
+
+#: verifications/README.md
+msgid "The comments are generated from [`checks.txt`](1), the same for the eight (`cargo xtask check-comments`), and they cannot say what is not so: a test of the program in Rust ([`recorded.rs`](2)) runs every check against the test server of the repository, and compares what that server received with what the comments say."
+msgstr ""
+
+#: verifications/README.md
 msgid "Adding a check"
 msgstr "Añadir una comprobación"
 
@@ -5212,6 +5322,10 @@ msgstr "Una comprobación va en el fichero de `rust/src/checks/` de su parte de 
 #: verifications/README.md
 msgid "A check added to the Rust program is added to the other seven (C++ compiles the catalogue of C): the eight must give the same counts against the same server, and that is how a forgotten one is noticed ([decision 0020](1))."
 msgstr "Una comprobación que se añade al programa de Rust se añade a los otros siete (C++ compila el catálogo de C): los ocho tienen que dar las mismas cuentas contra el mismo servidor, y así es como se nota una que se olvidó ([decisión 0020](1))."
+
+#: verifications/README.md
+msgid "Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the eight; and in [`checks.txt`](1), an entry with that id: what it `tests`, the `standard`, and the request it `shows`. The rest is written:"
+msgstr ""
 
 #: verifications/README.md
 msgid "A new row goes in the catalogue of every language: `cargo xtask check` fails, naming each row that differs, unless the seven catalogues (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) hold the same tables and the same rows in the same order. It compares the rows, not the checks of each row: those are code, and only a run against a server shows a check that one program lacks."
@@ -5552,6 +5666,10 @@ msgstr "No se probó nada, y el informe dice por qué. No es un fallo ni está e
 #: docs/verifying-your-server.md
 msgid "If the server refuses with *Constraint Violation*, the line says that it is of a constraint. With any other reason, look at the warning at the top."
 msgstr "Si el servidor lo rechaza con *Constraint Violation*, la línea dice que es por una restricción. Con cualquier otro motivo, mira el aviso del principio."
+
+#: docs/verifying-your-server.md
+msgid "What has passed against a real server, check by check and in each language, is in [one table](1). Above each check in the source of the programs, a comment says what it tries, the section of KMIP, and the message it sends ([how to read it](2))."
+msgstr ""
 
 #: docs/verifying-your-server.md
 msgid "What to do with a failure"

@@ -74,7 +74,9 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**Qué es.** Un cliente KMIP para KMIP 2.0, 2.1 y 3.0: todas las operaciones, TTLV, JSON y XML, sobre TLS y HTTPS, desde Rust, C, Java, C#, C++, Python, Go y Node.js. No es un servidor, ni KMIP 1.x, ni una biblioteca criptográfica ([alcance](1))."
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+#, fuzzy
+#| msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
 msgstr "**Madurez.** Completa respecto a la especificación y sus 609 casos de prueba de OASIS; joven en todo lo demás. Versión 1.5.0 (la primera versión estable fue la 1.0.0); historia desde el 2026-12-07, tres servidores reales probados ([interoperabilidad](1)). La interfaz está asentada: desde la 1.0.0, solo una versión MAJOR rompe un programa, con la excepción de la 1.5.0 ([estabilidad](2))."
 
 #: docs/evaluating/README.md
@@ -194,7 +196,9 @@ msgid "**Support.** The issue tracker, best effort. No contract, no response tim
 msgstr "**Soporte.** El gestor de incidencias, en la medida de lo posible. Sin contrato y sin tiempos de respuesta ([soporte](1))."
 
 #: docs/evaluating/README.md
-msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Ten releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.5.0, besides fixes; five of the profile probe, and a fix; six of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and four of the integrations with frameworks, besides fixes, from 1.1.0 on; three of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; three, from 1.3.0 to 1.5.0, of Node.js and its crypto-agility and of the PKCS#11 module; two, 1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes ([releases](1))."
+#, fuzzy
+#| msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Ten releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.5.0, besides fixes; five of the profile probe, and a fix; six of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and four of the integrations with frameworks, besides fixes, from 1.1.0 on; three of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; three, from 1.3.0 to 1.5.0, of Node.js and its crypto-agility and of the PKCS#11 module; two, 1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes ([releases](1))."
+msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Ten releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.5.0, besides fixes; five of the profile probe, and a fix; six of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and four of the integrations with frameworks, besides fixes, from 1.1.0 on; three of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; three, from 1.3.0 to 1.5.1, of Node.js and its crypto-agility and of the PKCS#11 module; two, 1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes. The last is 1.5.1, a fix of all but the plugins of the editors ([releases](1))."
 msgstr "**Versiones.** Diecisiete paquetes, y ocho de criptoagilidad, cada uno con su propia versión, su changelog y su etiqueta, compilados y publicados por la CI. Diez versiones de cinco de ellos (Rust, C, Java, Python y Go), de la 0.1.0 a la 1.5.0, además de correcciones; cinco de la sonda de perfiles, y una corrección; seis de C# y C++ y de la criptoagilidad de Java, C#, C++ y Python, desde la 1.0.0, y cinco de la criptoagilidad de Rust, C y Go, que no tiene 1.4.0; cinco de la línea de comandos, y cuatro de las integraciones con frameworks, además de correcciones, desde la 1.1.0; tres de los plugins de los editores, 1.1.0, 1.2.0 y 1.5.0, y una corrección; tres, de la 1.3.0 a la 1.5.0, de Node.js y su criptoagilidad y del módulo PKCS#11; dos, 1.3.0 y 1.5.0, y una corrección del proveedor de Terraform y de la imagen para Kubernetes ([versiones](1))."
 
 #: docs/evaluating/README.md
@@ -222,7 +226,9 @@ msgid "A release, a tag"
 msgstr "Una versión publicada, una etiqueta"
 
 #: docs/evaluating/README.md
-msgid "1.5.0 of every package. Before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
+#, fuzzy
+#| msgid "1.5.0 of every package. Before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
+msgid "1.5.1, of all but the plugins of the editors. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
 msgstr "La 1.5.0 de todos los paquetes. Antes de ella, la 1.4.0, la 1.3.0, la 1.2.0 y la 1.1.0 de la mayoría; antes de esas, la 1.0.0 de cada uno de los quince primeros, y las 0.1.0, 0.2.0, 0.3.0 y 0.4.0 de cinco (Rust, C, Java, Python y Go), y las 0.1.0 y 0.2.0 de la sonda de perfiles; C#, C++ y la criptoagilidad empiezan en la 1.0.0; la línea de comandos, las integraciones con frameworks y los plugins de los editores en la 1.1.0; Node.js, el proveedor de Terraform, la imagen para Kubernetes y el módulo PKCS#11 en la 1.3.0. Una historia corta: toda de diciembre de 2026. [Gobierno](1)"
 
 #: docs/evaluating/README.md
@@ -542,7 +548,9 @@ msgid "When not to use it"
 msgstr "Cuándo no usarla"
 
 #: docs/evaluating/adoption.md
-msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.5.0 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
+#, fuzzy
+#| msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.5.0 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
+msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.5.1 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
 msgstr "**Necesitas algo maduro y con soporte hoy.** La 1.0.0 fue la primera versión estable, la 1.5.0 es la última. Su historia es corta, toda de diciembre de 2026 (C# y C++ empiezan en la 1.0.0), y la mantiene una sola persona ([gobierno](1), [versiones](2)). Si tu política necesita un proveedor, un contrato o una rama estable, todavía no es esto."
 
 #: docs/evaluating/adoption.md
@@ -1114,7 +1122,9 @@ msgid "Is there a release?"
 msgstr "¿Hay una versión publicada?"
 
 #: docs/evaluating/governance.md
-msgid "Yes, 1.5.0 of every package, each with its own version, changelog and tag, released by CI. Before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
+#, fuzzy
+#| msgid "Yes, 1.5.0 of every package, each with its own version, changelog and tag, released by CI. Before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
+msgid "Yes, 1.5.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
 msgstr "Sí, la 1.5.0 de todos los paquetes, cada uno con su propia versión, su changelog y su etiqueta, publicada por la CI. Antes de ella, la 1.4.0, la 1.3.0, la 1.2.0 y la 1.1.0 de la mayoría; antes de esas, la 1.0.0 de los quince primeros; antes, cuatro de Rust, C, Java, Python y Go (de la 0.1.0 a la 0.4.0) y dos de la sonda de perfiles (0.1.0 y 0.2.0); C#, C++ y la criptoagilidad empiezan en la 1.0.0; la línea de comandos, las integraciones con frameworks y los plugins de los editores en la 1.1.0; Node.js, el proveedor de Terraform, la imagen para Kubernetes y el módulo PKCS#11 en la 1.3.0. Se publican en crates.io, Maven Central, PyPI, NuGet y npm, los módulos de Go por sus etiquetas, la imagen para Kubernetes en `ghcr.io`, y lo demás en sus versiones de GitHub."
 
 #: docs/evaluating/governance.md
@@ -1258,7 +1268,9 @@ msgid "Tags and releases"
 msgstr "Etiquetas y versiones"
 
 #: docs/evaluating/governance.md
-msgid "1.5.0 of every package; before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
+#, fuzzy
+#| msgid "1.5.0 of every package; before it, 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
+msgid "1.5.1, of all but the plugins of the editors; before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
 msgstr "La 1.5.0 de todos los paquetes; antes de ella, la 1.4.0, la 1.3.0, la 1.2.0 y la 1.1.0 de la mayoría; la 1.0.0 de los quince primeros; de la 0.1.0 a la 0.4.0 de Rust, C, Java, Python y Go, y la 0.1.0 y la 0.2.0 de la sonda de perfiles. Las versiones las compila el workflow [`release.yml`](1), a partir de un commit que ha pasado todas las comprobaciones, en `main` o en una rama `release/` o `hotfix/`; la primera versión de cada paquete se lanzó a mano, y las siguientes empiezan solas. Las etiquetas de versión están protegidas: no se mueven ni se borran nunca."
 
 #: docs/evaluating/governance.md
@@ -4866,7 +4878,9 @@ msgid "Every field is checked against the version of the message; a field that i
 msgstr "Cada campo se comprueba con la versión del mensaje; un campo que no se entiende es un error, no se salta. Los valores de enumeración desconocidos y los items de los fabricantes se conservan como están, sin interpretarlos."
 
 #: docs/evaluating/security.md
-msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. A profile never sets TLS, credentials or where the server is ([format](1))."
+#, fuzzy
+#| msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. A profile never sets TLS, credentials or where the server is ([format](1))."
+msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. What the file of a vendor says of itself goes in the comments of generated code, so the reader takes only the characters that end no comment and no text in any language ([what each value may be](1)). A profile never sets TLS, credentials or where the server is ([format](2))."
 msgstr "Un fichero de perfil de servidor no se lee de la red, pero un programa puede cargar uno que le han dado (`profiles::load_file`, feature `profile-files`, desactivada por defecto), y también el fichero de un fabricante (`vendors::load_file`): `saphyr-parser` lee su YAML como eventos, y `profiles/format.rs` rechaza las anclas, los alias, las etiquetas, las claves repetidas, más de cuatro niveles (cinco en un fabricante), las listas de más de 256 elementos, los ficheros de más de 64 KiB y todas las claves y los valores que no tiene el formato, con la línea y la clave. Un perfil no pone nunca TLS, credenciales ni dónde está el servidor ([formato](1))."
 
 #: docs/evaluating/security.md
@@ -5106,7 +5120,9 @@ msgid "What CI checks"
 msgstr "Qué comprueba la CI"
 
 #: docs/evaluating/security.md
-msgid "Seventeen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and four only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`. The ones that matter here:"
+#, fuzzy
+#| msgid "Seventeen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and four only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`. The ones that matter here:"
+msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
 msgstr "Diecisiete workflows de [`.github/workflows/`](1) comprueban los cambios: trece de ellos, cualquier cambio (uno, `docs.yml`, publica además el sitio web; otro, `branches.yml`, mira solo las ramas de un pull request), y cuatro, solo un cambio de lo que comprueban. `interop.yml` verifica Cosmian KMS cada noche, nunca con un cambio, `release.yml` hace las versiones, e `interop-published.yml` prueba lo que publicó cada una ([todos ellos](2)). «Cada cambio», abajo, es cada pull request y cada push a `main`, `release/*` y `hotfix/*`. Los que importan aquí:"
 
 #: docs/evaluating/security.md
@@ -5120,6 +5136,14 @@ msgstr "[cargo-deny](1) con [`deny.toml`](2): ninguna vulnerabilidad conocida ni
 #: docs/evaluating/security.md
 msgid "Every change, and daily."
 msgstr "Con cada cambio, y a diario."
+
+#: docs/evaluating/security.md
+msgid "That the OpenSSL inside the packages is of a line that OpenSSL supports and the newest of it, and the tests of the crates with it ([decision 0087](1))."
+msgstr ""
+
+#: docs/evaluating/security.md
+msgid "A change of a lock file, and daily."
+msgstr ""
 
 #: docs/evaluating/security.md
 msgid "The twelve fuzzers."
@@ -5158,7 +5182,9 @@ msgid "Each binding's tests on the three systems; Go also under the race detecto
 msgstr "Las pruebas de cada binding en los tres sistemas; las de Go, además, con el detector de carreras."
 
 #: docs/evaluating/security.md
-msgid "The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors."
+#, fuzzy
+#| msgid "The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors."
+msgid "The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors; the files of the vendors, and that what is made from them compiles."
 msgstr "Las pruebas del proveedor de Terraform, de lo que se ejecuta en Kubernetes, del módulo PKCS#11 y de los plugins de los editores."
 
 #: docs/evaluating/security.md
@@ -5518,7 +5544,9 @@ msgid "How many crates does the Rust library bring?"
 msgstr "¿Cuántos crates trae la biblioteca de Rust?"
 
 #: docs/evaluating/supply-chain.md
-msgid "20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more."
+#, fuzzy
+#| msgid "20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more."
+msgid "20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
 msgstr "20 en Linux: 7 elegidos, 13 que traen esos. 15 acaban en tu programa; 5 solo se ejecutan en el compilador. Con el cliente asíncrono, 6 más; con los ficheros de perfiles, 5 más."
 
 #: docs/evaluating/supply-chain.md
@@ -5526,7 +5554,9 @@ msgid "And the native library every other language loads?"
 msgstr "¿Y la biblioteca nativa que cargan todos los demás lenguajes?"
 
 #: docs/evaluating/supply-chain.md
-msgid "Those 26, the 5 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 32, and nothing else."
+#, fuzzy
+#| msgid "Those 26, the 5 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 32, and nothing else."
+msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
 msgstr "Esos 26, los 5 de los [ficheros de perfiles](1) y, en Linux y macOS, `nix`, que usa la sonda: 32, y nada más."
 
 #: docs/evaluating/supply-chain.md
@@ -5566,7 +5596,9 @@ msgid "Who watches for vulnerabilities in them?"
 msgstr "¿Quién vigila sus vulnerabilidades?"
 
 #: docs/evaluating/supply-chain.md
-msgid "`cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](1))."
+#, fuzzy
+#| msgid "`cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](1))."
+msgid "`cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](1)). Whether the OpenSSL inside the packages has support and is the newest of its line, from 1.5.1 on, [`openssl.yml`](2), every day."
 msgstr "`cargo-deny`, con cada cambio y cada día, contra la base de datos de avisos de RustSec. Dependabot propone actualizaciones cada semana ([abajo](1))."
 
 #: docs/evaluating/supply-chain.md
@@ -5698,7 +5730,9 @@ msgid "With profile files"
 msgstr "Con los ficheros de perfiles"
 
 #: docs/evaluating/supply-chain.md
-msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 5 crates."
+#, fuzzy
+#| msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 5 crates."
+msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 4 crates, besides those that the macro of `openssl` has already."
 msgstr "La feature `profile-files` está desactivada por defecto. Activada, permite que un programa cargue perfiles de servidor de ficheros YAML en ejecución ([formato](1), [decisión 0031](2)), y las tablas de un fabricante ([formato](3)), y añade el intérprete de YAML y lo que trae: 5 crates."
 
 #: docs/evaluating/supply-chain.md
@@ -5710,11 +5744,15 @@ msgid "Pure Rust, YAML 1.2, maintained, and with an event API that lets the load
 msgstr "Rust puro, YAML 1.2, con mantenimiento, y con una API de eventos que permite que el cargador sea estricto; `serde_yaml` está archivado y `serde_yml` tiene un aviso de seguridad. No tiene código `unsafe` y pide Rust 1.85."
 
 #: docs/evaluating/supply-chain.md
-msgid "`arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`, which uses `syn` 3."
+#, fuzzy
+#| msgid "`arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`, which uses `syn` 3."
+msgid "`arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`."
 msgstr "`arraydeque` (un búfer circular de tamaño fijo, con el que mira hacia delante; tiene código `unsafe`, en ese búfer sobre memoria todavía sin escribir), y `thiserror` con su macro procedural `thiserror-impl`, que usa `syn` 3."
 
 #: docs/evaluating/supply-chain.md
-msgid "Of the 5, two only run in the compiler (`thiserror-impl` and `syn` 3); `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in profiles are generated into the library from the same files by `cargo xtask codegen`, with the same module, and need none of them."
+#, fuzzy
+#| msgid "Of the 5, two only run in the compiler (`thiserror-impl` and `syn` 3); `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in profiles are generated into the library from the same files by `cargo xtask codegen`, with the same module, and need none of them."
+msgid "Of the 4, one only runs in the compiler (`thiserror-impl`); `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in profiles are generated into the library from the same files by `cargo xtask codegen`, with the same module, and need none of them."
 msgstr "De los 5, dos solo se ejecutan en el compilador (`thiserror-impl` y `syn` 3); se enlazan `arraydeque`, `saphyr-parser` y `thiserror`. Los perfiles que vienen con la biblioteca los genera dentro de ella `cargo xtask codegen` a partir de los mismos ficheros, con el mismo módulo, y no necesitan ninguno de ellos."
 
 #: docs/evaluating/supply-chain.md
@@ -5722,7 +5760,9 @@ msgid "With OpenTelemetry"
 msgstr "Con OpenTelemetry"
 
 #: docs/evaluating/supply-chain.md
-msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 7 crates, of which `thiserror` and its macro are those of profile files."
+#, fuzzy
+#| msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 7 crates, of which `thiserror` and its macro are those of profile files."
+msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 6 crates, of which `thiserror` and its macro are those of profile files."
 msgstr "La feature `opentelemetry` está desactivada por defecto. Activada, añade la API de OpenTelemetry para Rust, para las métricas y los spans de [`kmipkit::telemetry`](1), y lo que trae: 7 crates, de los que `thiserror` y su macro son los de los ficheros de perfiles."
 
 #: docs/evaluating/supply-chain.md
@@ -5734,7 +5774,9 @@ msgid "The project's own API for Rust, the one every OpenTelemetry exporter for 
 msgstr "La API del propio proyecto para Rust, con la que funcionan todos los exportadores de OpenTelemetry para Rust; solo sus partes `metrics` y `trace`. El SDK y el exportador los elige el programa."
 
 #: docs/evaluating/supply-chain.md
-msgid "`futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl` and `syn` 3."
+#, fuzzy
+#| msgid "`futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl` and `syn` 3."
+msgid "`futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl`."
 msgstr "`futures-core`, `futures-sink`, `pin-project-lite`, y `thiserror` con `thiserror-impl` y `syn` 3."
 
 #: docs/evaluating/supply-chain.md
@@ -5742,15 +5784,21 @@ msgid "The native library of the other languages"
 msgstr "La biblioteca nativa de los demás lenguajes"
 
 #: docs/evaluating/supply-chain.md
-msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 31 crates, the 26 of the asynchronous client and the 5 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 32. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+#, fuzzy
+#| msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 31 crates, the 26 of the asynchronous client and the 5 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 32. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
 msgstr "`kmipkit-ffi` (la biblioteca `kmipkit_c`) depende de `kmipkit` con el cliente asíncrono y los ficheros de perfiles, y de `tokio` y `zeroize`, que ya están, y de `log`, que también: 31 crates, los 26 del cliente asíncrono y los 5 de los ficheros de perfiles. Depende además de `kmipkit-probe`, la [sonda de perfiles](1), que es de este repositorio y que, en Linux y macOS, trae un crate más: `nix`, solo con su parte `user`, para saber de quién es el proceso antes de leer el registro de lo creado de una ejecución; lo que necesita `nix` ya está. Con eso son 32. El manejo de señales está solo en el programa de la sonda. El árbol de Linux, que es también el de macOS (`--target` lo da en cualquier sistema):"
 
 #: docs/evaluating/supply-chain.md
-msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 5 of profile files."
+#, fuzzy
+#| msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 5 of profile files."
+msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
 msgstr "Compilada sin su feature `async` (`cargo build -p kmipkit-ffi --no-default-features`) son los 20 del primer árbol y los 5 de los ficheros de perfiles."
 
 #: docs/evaluating/supply-chain.md
-msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (300.6.1+3.6.3 in `Cargo.lock`), which carries the source of OpenSSL 3.6.3. Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
+#, fuzzy
+#| msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (300.6.1+3.6.3 in `Cargo.lock`), which carries the source of OpenSSL 3.6.3. Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
+msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the source of OpenSSL 4.0.4 ([why this one](3)). Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
 msgstr "Compilada con su feature `vendored-openssl`, como los archivos para macOS y Windows de una versión, todas las wheels de Python y [otros ficheros](1) ([por qué](2)), entra un crate más: `openssl-src` (300.6.1+3.6.3 en `Cargo.lock`), que lleva las fuentes de OpenSSL 3.6.3. Su código se ejecuta solo al compilar, pero lo que compila, OpenSSL, se enlaza en la biblioteca: en esos ficheros OpenSSL es parte de lo que distribuye KMIPKit."
 
 #: docs/evaluating/supply-chain.md
@@ -5898,7 +5946,9 @@ msgid "OpenSSL, in the macOS and Windows archives of a release (the C libraries,
 msgstr "OpenSSL, en los archivos para macOS y Windows de una versión (las bibliotecas de C, la sonda, la línea de comandos), en todas las wheels de Python, en los jars y los paquetes NuGet (desde la 1.1.0) y los paquetes de npm donde el sistema no tiene ninguno, en el proveedor de Terraform, en la imagen para Kubernetes y en el módulo PKCS#11"
 
 #: docs/evaluating/supply-chain.md
-msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](1)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts."
+#, fuzzy
+#| msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](1)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts."
+msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release, and [every day](1) a workflow asks whether there is a newer one ([what is supported](2)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it (in the archives of the C libraries, the probe and the command line, from 1.5.1 on). Which one a program runs with: `kmip_openssl_version()` and its counterparts."
 msgstr "Dentro de la biblioteca: la feature `vendored-openssl` de `kmipkit-ffi` activa la opción `vendored` del crate `openssl`, que compila el OpenSSL de `openssl-src` (3.6.3 en `Cargo.lock`). Distribuir sus correcciones le toca a KMIPKit, con una versión nueva ([qué se admite](1)); el SBOM de esos ficheros es el `-vendored-openssl`. El texto de su licencia, `LICENSE-OpenSSL.txt`, está en cada paquete que lo lleva. Con cuál se ejecuta un programa: `kmip_openssl_version()` y sus equivalentes."
 
 #: docs/evaluating/supply-chain.md
@@ -6006,7 +6056,9 @@ msgid "None: the token of the job"
 msgstr "Ninguno: el token del trabajo"
 
 #: docs/evaluating/supply-chain.md
-msgid "What builds a release is pinned too: the Rust toolchain by its version (`RUST_TOOLCHAIN` in `release.yml`, not \"stable\"); uv by its version; cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the programs, by its version and `--locked`; the CycloneDX Maven plugin, which writes those of the jars (from 1.2.0 on), by its version; `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its digest; hatchling and what it needs by version and SHA-256 (`requirements-build.txt`, checked with `--require-hashes`); and, in the Linux container, rustup's installer, `rustup-init`, by version and SHA-256. CI installs the Python test tools, the battery's `cryptography` and that build backend the same way, as wheels only: from `requirements-dev.txt`, `verifications/python/requirements.txt` and `requirements-build.txt` ([Python CI](1)). The packages of Node.js are built with TypeScript, by the version and the SHA-512 of their `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm is in them."
+#, fuzzy
+#| msgid "What builds a release is pinned too: the Rust toolchain by its version (`RUST_TOOLCHAIN` in `release.yml`, not \"stable\"); uv by its version; cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the programs, by its version and `--locked`; the CycloneDX Maven plugin, which writes those of the jars (from 1.2.0 on), by its version; `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its digest; hatchling and what it needs by version and SHA-256 (`requirements-build.txt`, checked with `--require-hashes`); and, in the Linux container, rustup's installer, `rustup-init`, by version and SHA-256. CI installs the Python test tools, the battery's `cryptography` and that build backend the same way, as wheels only: from `requirements-dev.txt`, `verifications/python/requirements.txt` and `requirements-build.txt` ([Python CI](1)). The packages of Node.js are built with TypeScript, by the version and the SHA-512 of their `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm is in them."
+msgid "What builds a release is pinned too: the Rust toolchain by its version (`RUST_TOOLCHAIN` in `release.yml`, not \"stable\"); uv by its version; cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the programs, by its version and `--locked`; the CycloneDX Maven plugin, which writes those of the jars (from 1.2.0 on), by its version; `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its digest; hatchling and what it needs by version and SHA-256 (`requirements-build.txt`, checked with `--require-hashes`); and, in the Linux container, rustup's installer, `rustup-init`, by version and SHA-256. CI installs the Python test tools, the battery's `cryptography` and that build backend the same way, as wheels only: from `requirements-dev.txt`, `verifications/python/requirements.txt` and `requirements-build.txt` ([Python CI](1)). The packages of Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm is in them."
 msgstr "Lo que compila una versión también está fijado: la cadena de herramientas de Rust, por su versión (`RUST_TOOLCHAIN` en `release.yml`, no «stable»); uv, por su versión; cargo-cyclonedx, que escribe los SBOM de los crates, de las bibliotecas de C y de los programas, por su versión y con `--locked`; el plugin de CycloneDX para Maven, que escribe los de los jars (desde la 1.2.0), por su versión; `wheel` y `auditwheel`, que etiquetan las wheels y comprueban las de Linux, y lo que necesitan, por versión y SHA-256 (en `release.yml`, se suben a mano); la imagen de AlmaLinux 9 en la que se compilan las bibliotecas para Linux, por su digest; hatchling y lo que necesita, por versión y SHA-256 (`requirements-build.txt`, comprobado con `--require-hashes`); y, en el contenedor de Linux, `rustup-init`, el instalador de rustup, por versión y SHA-256. La CI instala de la misma manera, solo como wheels, las herramientas de prueba de Python, el `cryptography` de la batería y ese backend de compilación: de `requirements-dev.txt`, `verifications/python/requirements.txt` y `requirements-build.txt` ([CI de Python](1)). Los paquetes de Node.js se compilan con TypeScript, por la versión y el SHA-512 de su `package-lock.json`, instalado con `npm ci --ignore-scripts`; en ellos no hay nada de npm."
 
 #: docs/evaluating/supply-chain.md
@@ -6046,7 +6098,9 @@ msgid "Automated updates"
 msgstr "Actualizaciones automáticas"
 
 #: docs/evaluating/supply-chain.md
-msgid "[Dependabot](1) proposes the updates, one pull request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo), the actions of the workflows, Maven (the Java packages, the example of the Spring Boot starter and the battery), NuGet (the tests of `KmipKit` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and its battery's), the Go module, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it is proposed. Each pull request runs every check of a change, and nothing merges it automatically. Dependabot's alerts and security updates, which come as soon as an advisory is published, are on in the repository's settings ([branching](2)). The Rust toolchain of the release workflow is not a dependency Dependabot sees: it is raised by hand, and so are mdBook and Mermaid, which build the website."
+#, fuzzy
+#| msgid "[Dependabot](1) proposes the updates, one pull request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo), the actions of the workflows, Maven (the Java packages, the example of the Spring Boot starter and the battery), NuGet (the tests of `KmipKit` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and its battery's), the Go module, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it is proposed. Each pull request runs every check of a change, and nothing merges it automatically. Dependabot's alerts and security updates, which come as soon as an advisory is published, are on in the repository's settings ([branching](2)). The Rust toolchain of the release workflow is not a dependency Dependabot sees: it is raised by hand, and so are mdBook and Mermaid, which build the website."
+msgid "[Dependabot](1) proposes the updates, one pull request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo), the actions of the workflows, Maven (the Java packages, the example of the Spring Boot starter and the battery), NuGet (the tests of `KmipKit`, of `KmipKit.Agility` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and its battery's), the Go module, that of OpenTelemetry and the example of tokens, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it is proposed. Each pull request runs every check of a change, and nothing merges it automatically. Dependabot's alerts and security updates, which come as soon as an advisory is published, are on in the repository's settings ([branching](2)). The Rust toolchain of the release workflow is not a dependency Dependabot sees: it is raised by hand, and so are mdBook and Mermaid, which build the website."
 msgstr "[Dependabot](1) propone las actualizaciones, un pull request a la semana por ecosistema: el workspace de Rust, los fuzzers y lo que se ejecuta en Kubernetes (cargo), las actions de los workflows, Maven (los paquetes de Java, el ejemplo del starter de Spring Boot y la batería), NuGet (las pruebas de `KmipKit` y de `KmipKit.AspNetCore`), pip (los `requirements-*.txt` y el `pyproject.toml` del binding de Python, y los de su batería), el módulo de Go, los módulos del proveedor de Terraform, npm (los dos paquetes de Node.js y su batería, y la extensión para VS Code) y Gradle (el plugin para los IDE de JetBrains). Una versión nueva espera siete días antes de que se proponga. Cada pull request pasa todas las comprobaciones de un cambio, y nada lo fusiona automáticamente. Las alertas y las actualizaciones de seguridad de Dependabot, que llegan en cuanto se publica un aviso, están activadas en los ajustes del repositorio ([ramas](2)). La cadena de herramientas de Rust del workflow que publica no es una dependencia que vea Dependabot: se sube a mano, igual que mdBook y Mermaid, que construyen el sitio web."
 
 #: docs/evaluating/supply-chain.md
@@ -6058,11 +6112,15 @@ msgid "A release's files are checked as [releases.md](1) says. The other way to 
 msgstr "Los ficheros de una versión se comprueban como dice [releases.md](1). La otra manera de saber qué ejecutas es compilarlo desde las fuentes que revisaste:"
 
 #: docs/evaluating/supply-chain.md
-msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.0`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
+#, fuzzy
+#| msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.0`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
+msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
 msgstr "Anota ese commit (o toma la etiqueta de una versión, como `c-v1.5.0`): es la versión que revisaste. Después, con las dependencias exactamente como están fijadas:"
 
 #: docs/evaluating/supply-chain.md
-msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.0`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
+#, fuzzy
+#| msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.0`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
+msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
 msgstr "deja `libkmipkit_c.so` (o `.dylib`, o `kmipkit_c.dll`) y `libkmipkit_c.a` en `target/release/`. Un programa en Rust no necesita ese paso: depende del crate (de crates.io, cuyo fichero `.crate` es el de la versión `v1.5.0`; o como dependencia `git`, con el commit en su `Cargo.lock`; o de un clon, por su ruta), y cargo lo compila con el programa."
 
 #: docs/evaluating/supply-chain.md

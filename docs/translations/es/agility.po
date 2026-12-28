@@ -7534,10 +7534,6 @@ msgid "Without valid assignments it does not start, and says the shortest that w
 msgstr "Sin unas asignaciones válidas no arranca, y dice las más cortas que servirían (todos los programas, todas las políticas). Imprime `listening on <address>` y sigue en marcha hasta que se para. Su registro va a la salida de error estándar: una línea por cada versión publicada o que se deja fuera, por cada conexión y por cada respuesta de un programa. `KMIPKIT_LOG=debug` para más, `KMIPKIT_LOG=warn` para menos; `info` por defecto."
 
 #: docs/agility/central-server.md
-msgid "Commands"
-msgstr "Comandos"
-
-#: docs/agility/central-server.md
 msgid "The same program, with a command first, does what an administrator does by hand, without the network:"
 msgstr "El mismo programa, con un comando delante, hace lo que un administrador hace a mano, sin la red:"
 
@@ -7806,7 +7802,9 @@ msgid "**Whoever controls the server, or its folder, controls the cryptography o
 msgstr "**Quien controla el servidor, o su carpeta, controla la criptografía de todos los programas que lo escuchan.** Da a cada programa una [política mínima](1) con lo que no se debe permitir nunca, y firma las políticas ([políticas firmadas](2)) con una clave que el servidor no tenga: entonces, un servidor del que alguien se ha apoderado solo puede enviar lo que se firmó, y ninguna versión anterior a la que está en vigor."
 
 #: docs/agility/central-server.md
-msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
+#, fuzzy
+#| msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
+msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. From 1.5.1 on, every connection makes a whole handshake: the server gives no TLS ticket and keeps no session, so the certificate, its dates and its authority are looked at each time. In the other languages this is in the native library, which has to be `kmipkit_agility_c` 1.5.1 or newer. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
 msgstr "**TLS mutuo**: el servidor solo acepta programas cuyo certificado haya firmado una autoridad de `--ca`, y los programas, solo un servidor en el que confíe su cliente. En Rust, un listener que acepta a cualquiera (`insecure_accept_anyone`) impide que arranque el servidor."
 
 #: docs/agility/central-server.md
