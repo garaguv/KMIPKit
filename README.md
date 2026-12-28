@@ -77,6 +77,47 @@ what each release contains and how to check a download.
 kept outside the program, is a package of its own in each of the eight
 languages, `kmipkit-agility`. It is optional.
 
+## The KMIP profiles it covers
+
+A profile says which part of KMIP a client or a server has, and OASIS publishes test cases for
+each. These are the client profiles of *KMIP Profiles* 2.0, 2.1 and 3.0, and how many of the
+mandatory cases of each pass: the library sends the requests of the case with its own typed calls, over
+TLS, and reads the answers.
+
+<!-- The table below is written by `cargo xtask client-profiles`. -->
+
+| Client profile | KMIP 2.0 | KMIP 2.1 | KMIP 3.0 |
+|---|---|---|---|
+| Baseline Client | 13 of 13 | 13 of 13 | 21 of 21 |
+| HTTPS Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| XML Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| JSON Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| Symmetric Key Lifecycle Client | 3 of 3 | 3 of 3 | 3 of 3 |
+| Basic Symmetric Key Foundry Client | 4 of 4 | 4 of 4 | 4 of 4 |
+| Intermediate Symmetric Key Foundry Client | 4 of 4 | 4 of 4 | 4 of 4 |
+| Advanced Symmetric Key Foundry Client | 4 of 4 | 4 of 4 | 4 of 4 |
+| Asymmetric Key Lifecycle Client | 3 of 3 | 3 of 3 | 3 of 3 |
+| Basic Cryptographic Client | 21 of 21 | 21 of 21 | 22 of 22 |
+| Advanced Cryptographic Client | 18 of 18 | 18 of 18 | 18 of 18 |
+| RNG Cryptographic Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| Opaque Managed Object Store Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| Storage Array with Self-Encrypting Drives Client | 3 of 3 | 3 of 3 | 3 of 3 |
+| Tape Library Client | in part, 3 of 3 | in part, 3 of 3 | in part, 3 of 3 |
+| AES XTS Client | 2 of 2 | 2 of 2 | 2 of 2 |
+| Quantum Safe Client | 2 of 2 | 2 of 2 | 2 of 2, with OpenSSL 3.5 or later |
+| PKCS#11 Client | in part, 0 of 1 | in part, 0 of 1 | in part, 0 of 1 |
+
+<!-- End of the table of the client profiles. -->
+
+- **It is what the tests of this project show, and not a certificate**: nobody else has checked it.
+- It is with [these TLS settings](docs/client-profiles.md#the-tls-settings). By default the client
+  also offers cipher suites that the profiles do not list.
+- *In part*: something that the profile asks for is not there, or is for the program to do:
+  [what, and why](docs/client-profiles.md#what-is-not-claimed).
+- The profiles of a server are not here: the library is a client.
+
+[Clause by clause, with the test of each](docs/client-profiles.md).
+
 ## A first request
 
 Connect with mutual TLS, have the server make an AES key, and encrypt with
