@@ -87,9 +87,10 @@ an archive per platform on its
 `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`
 ([what it holds](../releases.md#what-a-release-contains),
 [how to check a download](../releases.md#checking-a-download)). The
-archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for;
-the module 1.5.1 does not compile against the headers of an older one,
-so take the library 1.5.0 or newer with it.
+archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it
+does not compile against the headers of a library before 1.5.0, of ABI 1.
+Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1
+[corrects in it](../upgrading-to-1.5.1.md#what-it-corrects).
 No Rust, cargo or clone is needed:
 
 ```bash

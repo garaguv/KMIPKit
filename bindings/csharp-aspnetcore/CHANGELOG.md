@@ -14,7 +14,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- It brings `KmipKit` and `KmipKit.Agility` 1.5.1, with OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- It brings `KmipKit` 1.5.1, with OpenSSL 4.0.4 inside
+  ([what a program may notice](../../docs/upgrading-to-1.5.1.md)) and a listener that
+  lets in a client that comes back with a TLS ticket. `KmipKit.Agility` is a package apart: a program
+  that uses it updates it to 1.5.1 too.
 
 ## [1.5.0] - 2026-12-27
 
