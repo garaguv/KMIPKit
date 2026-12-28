@@ -12,7 +12,9 @@ algorithm and length, state, names. Filters: `--name NAME`, `--state NAME`
 (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...),
 `--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has
 more than are shown, it says so on standard error; or that it may have more, if the
-server gives the same page again and does not say how many there are.
+server gives the same page again and does not say how many there are. Identifiers
+of more than 64 MiB in all are an error (from 1.6.0 on): no option changes that number, and
+a lower `--limit` asks for fewer.
 
 ```text
 $ kmipkit key list --state active --algorithm aes

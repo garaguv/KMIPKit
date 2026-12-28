@@ -261,8 +261,8 @@ that is not in these pages, is an error.
 
 | What | With |
 |---|---|
-| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
-| A store that remembers the serials of its policies in a file, the highest of each key that signed them | Not for a command line: a command reads its policies once and ends |
+| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`, `--trusted`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
+| A store that remembers the serials of its policies in a file, the highest of each key that signed them | Not for a command line: a command reads its policies once and ends. `--trusted` looks at who signed them, and not at the serial |
 | Reading them from a KMS over any connection | To come: `kmipkit policy fetch` |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | Not for a command line: it is code of the program; a command connects once |
 | Refusing or reporting what the policy does not allow; tagging what is made | `--policy`. To come: `--policy-mode` |
@@ -284,7 +284,7 @@ that is not in these pages, is an error.
 | Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` |
 | Its status, field by field, and whether something in it needs a person | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` with `status` |
 | A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` |
-| How long an inventory, or the list of the certificates, may take in all | An hour, in every command that lists them |
+| How long an inventory, or the list of the certificates, may take in all | `--time-limit`, in every command that lists them |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | `kmipkit-agility-server`, a [program of its own](../agility/central-server.md). To come: `kmipkit policy server` with `status` |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | To come: `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies |
 

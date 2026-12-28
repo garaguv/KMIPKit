@@ -4,14 +4,13 @@ use kmipkit::Client;
 use kmipkit::protocol::Identifier;
 use kmipkit::spec::Enumeration;
 use kmipkit_agility::{
-    Guard, InventoryCertificate, InventoryOptions, KeyError, RenewOptions, certificates,
-    renew_certificate,
+    Guard, InventoryCertificate, KeyError, RenewOptions, certificates, renew_certificate,
 };
 use serde_json::{Value, json};
 
-use super::{DRY_RUN, number};
+use super::{DRY_RUN, TIME_LIMIT, listing, number};
 use crate::args::{Args, Command, Flag, Run, command, flag};
-use crate::{Done, FINDINGS, Failure};
+use crate::{Done, FINDINGS, Failure, one_line};
 
 const WITHIN: Flag = flag(
     "within",
@@ -39,7 +38,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "certificate expiring",
         "",
-        &[WITHIN],
+        &[WITHIN, TIME_LIMIT],
         "The certificates of the server that end soon, by the date in each one. For a monitor: exit status 3 if one does, 1 if one cannot be read.",
         "kmipkit certificate expiring --within 30",
         Run::Client(expiring),
@@ -72,8 +71,7 @@ fn certificate_line(one: &InventoryCertificate) -> String {
         openssl::asn1::Asn1Time::from_unix(at)
             .map_or_else(|_| at.to_string(), |date| date.to_string())
     });
-    // A line for each: a name cannot begin another.
-    format!(
+    one_line(&format!(
         "{}  {}  {}  until {until}",
         one.unique_identifier,
         if one.names.is_empty() {
@@ -82,14 +80,13 @@ fn certificate_line(one: &InventoryCertificate) -> String {
             one.names.join(",")
         },
         one.subject.as_deref().unwrap_or("-"),
-    )
-    .replace('\n', "\\n")
+    ))
 }
 
 fn expiring(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let days: u32 = number(args, "within", "a number of days")?.unwrap_or(30);
     let within = std::time::Duration::from_secs(u64::from(days) * 86_400);
-    let found = certificates(client, within, InventoryOptions::default())?;
+    let found = certificates(client, within, listing(args)?)?;
     let (mut soon, mut unknown, mut text) = (0, 0, String::new());
     for one in &found.certificates {
         match one.expiring {
@@ -102,7 +99,7 @@ fn expiring(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done,
                 unknown += 1;
                 let why = one.error.as_deref().unwrap_or("the server does not say");
                 let line = format!("not known: {}: {why}", certificate_line(one));
-                text.push_str(&(line.replace('\n', "\\n") + "\n"));
+                text.push_str(&(one_line(&line) + "\n"));
             }
         }
     }
@@ -142,7 +139,7 @@ fn renew(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         .transpose()?;
     let renewed = renew_certificate(client, id, &options).map_err(|error| match error {
         KeyError::Client(error) => Failure::Kmip(error),
-        other => Failure::Other(other.to_string(), None),
+        other => Failure::Other(one_line(&other.to_string()), None),
     })?;
     let mut text = format!(
         "{id} is replaced by {}\n",
@@ -150,7 +147,7 @@ fn renew(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
     );
     let problems: Vec<String> = renewed.problems.iter().map(ToString::to_string).collect();
     for problem in &problems {
-        text.push_str(&format!("  problem: {problem}\n"));
+        text.push_str(&format!("  problem: {}\n", one_line(problem)));
     }
     Ok(Done {
         json: json!({"replaced": id, "id": renewed.created.unique_identifier.to_string(),

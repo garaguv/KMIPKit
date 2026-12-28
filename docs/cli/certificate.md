@@ -6,7 +6,9 @@ Which of them end soon, and their renewal: [Certificates](../certificates.md) sa
 
 The certificates of the server that end soon, by the date inside each one
 ([Certificates](../certificates.md)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is
-not given. It changes nothing. The exit status is for a monitor: 3 if one ends
+not given. It changes nothing. From 1.6.0 on it takes an hour at most, or what
+`--time-limit SECONDS` says: then it fails if the server has not ended its list, and those that were not
+read count as not known. The exit status is for a monitor: 3 if one ends
 within that time or has ended; 1 if none does, but one could not be read or
 the server did not list them all, which is not a no; 0 if every certificate
 in use lasts longer.

@@ -12,7 +12,7 @@ use super::{
     ALGORITHM, DRY_RUN, GROUP, NAME, OUT, OWNER_ONLY, SHOW, fill, hex, named, owner_file, usage,
 };
 use crate::args::{Args, Command, Flag, Run, command, flag};
-use crate::{Done, Failure};
+use crate::{Done, Failure, one_line};
 
 const LENGTH: Flag = flag(
     "length",
@@ -131,6 +131,13 @@ fn curve(algorithm: CryptographicAlgorithm, length: i32) -> Option<RecommendedCu
     }
 }
 
+/// An identifier that a shell takes as it is, for a command to be pasted: the
+/// server chooses it.
+fn shell_word(id: &str) -> Option<&str> {
+    let is_plain = |byte: u8| byte.is_ascii_alphanumeric() || b"-_.:".contains(&byte);
+    (!id.starts_with('-') && id.bytes().all(is_plain)).then_some(id)
+}
+
 fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
     let (ids, pair) = if let Some(recipe) = args.value("recipe") {
         let guard = guard
@@ -205,10 +212,12 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
     if args.on("activate") {
         for id in &ids {
             client.activate(id).send().map_err(|error| {
+                let id = id.to_string();
+                let word = shell_word(&id).unwrap_or("ID");
                 Failure::Other(
-                    format!("{id} was created and is not active: {error}"),
+                    one_line(&format!("{id} was created and is not active: {error}")),
                     Some(format!(
-                        "kmipkit key activate {id}, or kmipkit key destroy {id}"
+                        "kmipkit key activate {word}, or kmipkit key destroy {word}"
                     )),
                 )
             })?;
@@ -219,15 +228,15 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
     Ok(if pair {
         Done::ok(
             json!({"private_key": ids[0].to_string(), "public_key": ids[1].to_string(), "activated": activated}),
-            format!(
-                "private key {} and public key {} ({state})\n",
+            one_line(&format!(
+                "private key {} and public key {} ({state})",
                 ids[0], ids[1]
-            ),
+            )) + "\n",
         )
     } else {
         Done::ok(
             json!({"id": ids[0].to_string(), "activated": activated}),
-            format!("{} ({state})\n", ids[0]),
+            one_line(&format!("{} ({state})", ids[0])) + "\n",
         )
     })
 }
@@ -330,6 +339,6 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     }
     Ok(Done::ok(
         json!({"id": id.to_string(), "activated": args.on("activate")}),
-        format!("{id}: registered from {path}\n"),
+        format!("{}: registered from {path}\n", one_line(&id.to_string())),
     ))
 }

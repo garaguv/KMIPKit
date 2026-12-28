@@ -16,19 +16,32 @@ need no option: they read the suite from the file, and `rewrap` keeps it.
 
 ## `kmipkit decrypt FILE`
 
-Opens a sealed file into `--out FILE`, which only its owner can read,
+Opens a sealed file, if the KMS key `--key-id ID` sealed it, into `--out FILE`, which only its owner can read,
 written only once the whole file is verified. It **replaces a file of that name**
 without asking. To the terminal only with
 `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to
 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the
-file, and a line on standard error says so. With `--key-id ID` it opens only
-what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed.
+file, and a line on standard error says so. `--context` as when it was sealed.
+
+From 1.6.0 on `--key-id` is needed, or `--any-key` in its place, which opens the file with
+whatever key it names, as `decrypt` did until 1.5. Who can write the file writes that name too, so
+with `--any-key` a file that opens may be of anyone who can encrypt with some key that you
+may decrypt with ([which keys it opens with](../envelope.md#which-keys-it-opens-with)).
+[`inspect`](#kmipkit-inspect-file) says which key a file names.
 
 ## `kmipkit rewrap FILE`
 
-Encrypts the data key of a sealed file for another KMS key, `--to ID`,
-without decrypting the data: what to do after rotating a KMS key. In place,
+Moves a sealed file from the KMS key `--from ID` to another, `--to ID`: encrypts its data key again,
+without decrypting the data. It is what to do after rotating a KMS key. In place,
 or into `--out FILE`.
+
+`--from` is needed from 1.6.0 on, as in `rewrap-all`: a file that names another key is refused and
+left as it was. [`inspect`](#kmipkit-inspect-file) says which key a file names.
+
+```text
+$ kmipkit rewrap q4.pdf.sealed --from 9a1d... --to 8b02...
+q4.pdf.sealed: its data key is now encrypted with 8b02... (was 9a1d...)
+```
 
 ## `kmipkit rewrap-all PATH...`
 

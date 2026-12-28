@@ -294,6 +294,11 @@ pub const GLOBAL: &[Flag] = &[
         "",
         "Write each message sent and received on standard error, as text without its secrets.",
     ),
+    many(
+        "trusted",
+        "FILE",
+        "A public key (PEM) that may have signed the policies of --policy, or those of a policy command: one that none of the keys given signed is refused. Without it no signature is looked at.",
+    ),
     flag(
         "json",
         "",

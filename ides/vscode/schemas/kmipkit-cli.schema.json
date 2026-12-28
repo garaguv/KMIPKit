@@ -15,7 +15,7 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "host": { "description": "The server. Required, here or as a flag or a variable.", "type": "string" },
+          "host": { "description": "The server. Required, here or as a flag or a variable. The settings of a server are for this host alone.", "type": "string" },
           "port": { "description": "Default 5696, also over HTTPS, which Cosmian KMS has on 9998.", "type": ["integer", "string"] },
           "ca": { "description": "The CA certificates (PEM) the server is verified with. Default: the system's.", "type": "string" },
           "cert": { "description": "The client certificate (PEM), with key.", "type": "string" },

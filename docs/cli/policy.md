@@ -8,8 +8,10 @@ Every key of the server, for who has no policies and wants to know what is in
 the KMS ([without policies](../agility.md#without-policies)); from 1.4.0 on. Of each
 key, what `key list` says and whether it resists a quantum computer. It reads
 every page, and it changes nothing. A key that could not be read says why, in its
-line. It takes an hour at most, from 1.6.0 on ([what happens then](../agility.md#the-inventory)), as
-`kmipkit policy inventory`, `kmipkit policy rotate` and `kmipkit certificate expiring` do.
+line. From 1.6.0 on it takes an hour at most, or what `--time-limit SECONDS` says
+([what happens then](../agility.md#the-inventory)): so do `kmipkit policy inventory`,
+`kmipkit policy rotate` and [`kmipkit certificate expiring`](certificate.md#kmipkit-certificate-expiring).
+With `--certificates`, the list of the certificates has as much again.
 It says nothing of policies: to compare the keys with them,
 [`kmipkit policy inventory PATH`](#kmipkit-policy-inventory-path). The exit
 status is 0 whatever keys there are, and 1 if they cannot be listed.
@@ -55,7 +57,7 @@ Whether the KMS can make what each recipe of the policies asks
 Every key of the server against the policies
 ([the inventory](../agility.md#the-inventory)): under which policies it was
 made, whether they allow it today, whether it is due to rotate. Exit status
-3 when a key breaks them (a rule refuses it).
+3 when a key breaks them (a rule refuses it). `--time-limit` as [`inventory`](#kmipkit-inventory).
 
 ```text
 $ kmipkit policy inventory policies/payments.yaml
@@ -84,7 +86,8 @@ is [`kmipkit inventory`](#kmipkit-inventory).
 ## `kmipkit policy rotate PATH`
 
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
-has passed). It says which first and asks; `--dry-run` only says.
+has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for
+finding them, as [`inventory`](#kmipkit-inventory), and not for rotating them.
 
 ```text
 $ kmipkit policy rotate policies/ --dry-run

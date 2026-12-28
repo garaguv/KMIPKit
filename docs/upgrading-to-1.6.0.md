@@ -60,6 +60,15 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | `has_trouble`, and the command `status` | True also when the status was written over 60 seconds ago | Look whether the server runs, and whether it can write its state folder |
 | `deprecate` and `restore` | Refuse a file older than the version published last | Start from the version in force |
 
+## The command line, `kmipkit`
+
+| What | In 1.6.0 | What to do |
+|---|---|---|
+| `kmipkit decrypt` without `--key-id` | Is wrong usage (exit status 2) | Say the KMS key that sealed the file: `--key-id ID`. [`kmipkit inspect`](cli/envelope.md#kmipkit-inspect-file) says which one the file names, and `--any-key` opens it with that one, as 1.5 did |
+| `kmipkit rewrap` without `--from` | Is wrong usage. A file that names another key is refused, and left as it was | `--from ID`, the key it is sealed with, as in `rewrap-all` |
+| `--host` or `KMIP_HOST`, with a configuration file whose server has another `host` | The server of `default:` is not used at all, nor its password or its certificates. One named with `--server` or `KMIP_SERVER` is wrong usage | Write the other host as another server of the file ([a server is for its host](cli.md#a-server-of-the-file-is-for-its-host)) |
+| `KMIP_PASSWORD`, with `--server NAME` and a server that has its own `password-file` | Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` | Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](cli.md#the-connection)) |
+
 ## In one package only
 
 | Package | In 1.6.0 | What to do |
@@ -82,5 +91,6 @@ Changelogs: [Rust](../crates/kmipkit/CHANGELOG.md) and [its crypto-agility](../c
 [Go](../bindings/go/CHANGELOG.md) and [its](../bindings/go-agility/CHANGELOG.md),
 [Node.js](../bindings/node/CHANGELOG.md) and [its](../bindings/node-agility/CHANGELOG.md),
 [Spring Boot](../bindings/java-spring-boot/CHANGELOG.md),
+[the command line](../crates/kmipkit-cli/CHANGELOG.md),
 [the PKCS#11 module](../crates/kmipkit-pkcs11/CHANGELOG.md),
 [Kubernetes](../crates/kmipkit-kubernetes/CHANGELOG.md).

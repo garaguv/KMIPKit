@@ -307,7 +307,16 @@ fn command_line(s: &mut Session) {
             ensure(!read.windows(TEXT.len()).any(|part| part == TEXT), || {
                 "the sealed file has the text in clear".into()
             })?;
-            let open = ["decrypt", &sealed, "--out", &again, "--context", "a"];
+            let open = [
+                "decrypt",
+                &sealed,
+                "--key-id",
+                &id,
+                "--out",
+                &again,
+                "--context",
+                "a",
+            ];
             kmipkit(s, &folder, &open, |_| {})?;
             ensure(local::io(fs::read(&again))? == TEXT, || {
                 "the file opened is not that of before".into()

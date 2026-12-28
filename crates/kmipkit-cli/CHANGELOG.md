@@ -36,14 +36,42 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit vendor check FILE`: all that is wrong in the file with what a vendor's product adds to
   KMIP, each with its line and an example of the right thing, without a server
   ([docs/cli/vendor.md](../../docs/cli/vendor.md#kmipkit-vendor-check-file)).
+- `--trusted FILE`, once or more: the public keys, one of which has to have signed each policy, those of
+  `--policy` and those of `kmipkit policy validate`, `check`, `inventory` and `rotate`. One that none signed is
+  refused ([docs/cli.md](../../docs/cli.md#--trusted-file-only-policies-that-a-key-signed)).
 - The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
   ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
 
 ### Changed
 
+- Breaking: `kmipkit rewrap` needs `--from ID`, the KMS key the file is sealed with, as `rewrap-all`
+  does. A file that names another key is refused and left as it was
+  ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-rewrap-file)).
+- Breaking: `kmipkit decrypt` needs `--key-id ID`, the KMS key that sealed the file, or `--any-key`,
+  which opens it with the key it names, as before without either
+  ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-decrypt-file)).
+- Breaking: what the configuration file says of a server is for the `host` of that server alone. If
+  `--host` or `KMIP_HOST` says another, the server of `default:` is not used at all: neither its user name,
+  password and certificates, nor its `ca`, `server-name` and `insecure`. If the server was named, with
+  `--server` or `KMIP_SERVER`, it is wrong usage. A server without `host` is for any
+  ([docs/cli.md](../../docs/cli.md#a-server-of-the-file-is-for-its-host)).
+- Breaking: with `--server` and a server that has its own `password-file`, a `KMIP_PASSWORD` that is set is
+  wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD`.
+  With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
+- `kmipkit key list` takes identifiers of up to 64 MiB in all: more is an error
+  ([docs/cli/key.md](../../docs/cli/key.md#kmipkit-key-list)).
 - What reads every key or certificate of the server (`kmipkit inventory`, `kmipkit policy inventory`,
-  `kmipkit policy rotate` and `kmipkit certificate expiring`) takes an hour at most. If the server has not ended
+  `kmipkit policy rotate` and `kmipkit certificate expiring`) takes an hour at most, or what
+  `--time-limit SECONDS` says ([docs/cli/policy.md](../../docs/cli/policy.md#kmipkit-inventory)). If the server has not ended
   its list by then, it is an error; what was listed and not read yet has its error in its line.
+
+### Fixed
+
+- A text of the server or of a file (an identifier, a name, an error, what is wrong in a policy) stays on its
+  line in the output of every command and in the question of `kmipkit policy rotate`: a line break in it
+  is shown as `\n`. Some commands did it already.
+- The commands that `kmipkit key create --activate` suggests when the key is not activated have its
+  identifier only if it is of letters, digits and `-_.:`; if not, they say `ID`.
 
 ## [1.5.1] - 2026-12-28
 

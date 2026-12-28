@@ -34,7 +34,7 @@ Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia).
   | Check this policy against the server | `kmipkit policy check FILE`, in a terminal |
   | Inventory of the server's keys against this policy | `kmipkit policy inventory FILE`, in a terminal |
   | Seal a file | `kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal |
-  | Open a sealed file | `kmipkit decrypt FILE.sealed --out FILE`, in a terminal |
+  | Open a sealed file | `kmipkit decrypt FILE.sealed --key-id ID --out FILE`, in a terminal; it asks for the key and where to write |
   | Test the connection to the server | `kmipkit config check`, in a terminal |
 
   The connection is the tool's: its configuration file, its variables

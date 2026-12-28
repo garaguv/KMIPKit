@@ -5,15 +5,14 @@ use std::path::Path;
 use kmipkit::Client;
 use kmipkit::spec::Enumeration;
 use kmipkit_agility::{
-    Capability, Guard, Inventory, InventoryOptions, MadeUnder, Policy, RotateOptions, RulesToday,
-    certificates,
+    Capability, Guard, Inventory, MadeUnder, RotateOptions, RulesToday, TrustedKey, certificates,
 };
 use serde_json::{Value, json};
 
-use super::{DRY_RUN, YES, line};
+use super::{DRY_RUN, TIME_LIMIT, YES, line, listing};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
-use crate::connection::guard;
-use crate::{Done, FINDINGS, Failure};
+use crate::connection::{guard, policy, trusted};
+use crate::{Done, FINDINGS, Failure, one_line};
 
 const FORMAT: Flag = flag(
     "format",
@@ -31,7 +30,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "inventory",
         "",
-        &[FORMAT, CERTIFICATES],
+        &[FORMAT, CERTIFICATES, TIME_LIMIT],
         "Every key of the server, without any policy: its type, algorithm, length, state and names, and whether it resists a quantum computer. As a CBOM, with its certificates too.",
         "kmipkit inventory --format cbom --certificates > cbom.json",
         Run::Client(without_policies),
@@ -55,7 +54,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy inventory",
         "PATH",
-        &[FORMAT, CERTIFICATES],
+        &[FORMAT, CERTIFICATES, TIME_LIMIT],
         "Every key of the server against the policies: under which it was made, whether they allow it today, whether it is due to rotate.",
         "kmipkit policy inventory policies/ --json",
         Run::Client(with_policies),
@@ -63,7 +62,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy rotate",
         "PATH",
-        &[DRY_RUN, YES],
+        &[DRY_RUN, YES, TIME_LIMIT],
         "Rotates every key whose recipe says it is due. Says which first, and asks.",
         "kmipkit policy rotate policies/ --dry-run",
         Run::Client(rotate_due),
@@ -73,9 +72,10 @@ pub const COMMANDS: &[Command] = &[
 fn validate(args: &Args) -> Result<Done, Failure> {
     let path = args.operand()?;
     let folder = Path::new(path);
+    let trusted = trusted(args)?;
     let problems: Vec<Value> = if folder.join(kmipkit_agility::CLIENTS_FILE).exists() {
         // The folder of a central server: the crate checks it whole.
-        kmipkit_agility::validate(path, None, &[], None)
+        kmipkit_agility::validate(path, None, &trusted, None)
             .into_iter()
             .map(|text| json!({"file": null, "line": null, "column": null, "message": text}))
             .collect()
@@ -91,18 +91,15 @@ fn validate(args: &Args) -> Result<Done, Failure> {
         files.sort();
         let mut problems = Vec::new();
         for file in files {
-            problems.extend(problem_of(&file.display().to_string())?);
+            problems.extend(problem_of(&file.display().to_string(), &trusted)?);
         }
         problems
     } else {
-        problem_of(path)?.into_iter().collect()
+        problem_of(path, &trusted)?.into_iter().collect()
     };
     let mut text = String::new();
     for problem in &problems {
-        text.push_str(&format!(
-            "{}\n",
-            problem["message"].as_str().unwrap_or_default()
-        ));
+        text.push_str(&(one_line(problem["message"].as_str().unwrap_or_default()) + "\n"));
     }
     let valid = problems.is_empty();
     if valid {
@@ -116,8 +113,8 @@ fn validate(args: &Args) -> Result<Done, Failure> {
 }
 
 /// The problem of one policy file, if it has one.
-fn problem_of(path: &str) -> Result<Option<Value>, Failure> {
-    match Policy::from_file(path) {
+fn problem_of(path: &str, trusted: &[TrustedKey]) -> Result<Option<Value>, Failure> {
+    match policy(path, trusted) {
         Ok(_) => Ok(None),
         Err(kmipkit_agility::PolicyError::Invalid(problem)) => Ok(Some(json!({
             "file": path,
@@ -131,7 +128,7 @@ fn problem_of(path: &str) -> Result<Option<Value>, Failure> {
 
 /// The policies of the operand.
 fn policies(args: &Args) -> Result<Guard, Failure> {
-    guard(args.operand()?)
+    guard(args, args.operand()?)
 }
 
 fn check(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
@@ -229,7 +226,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
                 .into(),
         ));
     }
-    let options = InventoryOptions::default();
+    let options = listing(args)?;
     let inventory = match guard {
         Some(guard) => guard.inventory(client, options)?,
         None => kmipkit_agility::inventory(client, options)?,
@@ -272,7 +269,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
     for key in &keys {
         if guard.is_none() {
             let why = key["error"].as_str();
-            let why = why.map(|why| format!("  not read: {}", why.replace('\n', "\\n")));
+            let why = why.map(|why| format!("  not read: {}", one_line(why)));
             text.push_str(&format!(
                 "{}  quantum-safe: {}{}\n",
                 line(key).trim_end(),
@@ -304,7 +301,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
                 .unwrap_or_default(),
             yes_no(&key["due"]),
         );
-        text.push_str(&(one.replace('\n', "\\n") + "\n"));
+        text.push_str(&(one_line(&one) + "\n"));
     }
     if !inventory.complete {
         text.push_str(&format!("{NOT_COMPLETE}\n"));
@@ -318,7 +315,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
 
 fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let guard = policies(args)?;
-    let (keys, _) = listed(&guard.inventory(client, InventoryOptions::default())?);
+    let (keys, _) = listed(&guard.inventory(client, listing(args)?)?);
     let due: Vec<(String, String, String)> = keys
         .iter()
         .filter(|key| key["due"] == json!(true))
@@ -338,10 +335,10 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         .collect();
     let mut text: String = due
         .iter()
-        .map(|(id, name, recipe)| format!("due: {name} ({id}), recipe {recipe}\n"))
+        .map(|(id, name, recipe)| one_line(&format!("due: {name} ({id}), recipe {recipe}")) + "\n")
         .collect();
     for id in &unnamed {
-        text.push_str(&format!("due, not rotated: {id} has no Name\n"));
+        text.push_str(&format!("due, not rotated: {} has no Name\n", one_line(id)));
     }
     let code = |failed: bool| {
         if failed || !unnamed.is_empty() {
@@ -374,18 +371,17 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         match guard.rotate(client, recipe, name, RotateOptions::default()) {
             Ok(done) => {
                 let problems: Vec<String> = done.problems.iter().map(ToString::to_string).collect();
-                text.push_str(&format!(
-                    "rotated {name}: {id} -> {}\n",
-                    done.created.unique_identifier
-                ));
+                let new = &done.created.unique_identifier;
+                text.push_str(&one_line(&format!("rotated {name}: {id} -> {new}")));
+                text.push('\n');
                 for problem in &problems {
-                    text.push_str(&format!("  problem: {problem}\n"));
+                    text.push_str(&format!("  problem: {}\n", one_line(problem)));
                 }
                 rotated.push(json!({"name": name, "replaced": id, "id": done.created.unique_identifier.to_string(), "problems": problems}));
             }
             Err(error) => {
                 failed = true;
-                text.push_str(&format!("not rotated {name}: {error}\n"));
+                text.push_str(&(one_line(&format!("not rotated {name}: {error}")) + "\n"));
                 rotated.push(json!({"name": name, "replaced": id, "error": error.to_string()}));
             }
         }

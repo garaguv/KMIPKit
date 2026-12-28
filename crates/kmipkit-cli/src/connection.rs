@@ -1,6 +1,6 @@
 //! The connection: each setting from a flag, else a variable `KMIP_...`,
-//! else the server named in the configuration file. A password is never a
-//! flag nor in that file.
+//! else the server named in the configuration file, whose settings are of its
+//! own host alone. A password is never a flag nor in that file.
 
 use std::collections::BTreeMap;
 use std::io::IsTerminal;
@@ -10,7 +10,7 @@ use kmipkit::client::Verdict;
 use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
-use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
+use kmipkit_agility::{Guard, Mode, Policy, PolicyError, Source, Store, TrustedKey};
 use serde_json::{Value, json};
 
 use crate::args::Args;
@@ -42,6 +42,9 @@ pub struct Settings {
     target: bool,
     /// The configuration file read, and the server of it.
     pub file: Option<(PathBuf, String)>,
+    /// The host of that server, if it is another than the one to connect to:
+    /// nothing of it is used then.
+    unused: Option<String>,
 }
 
 fn other(message: impl Into<String>, hint: &str) -> Failure {
@@ -82,6 +85,7 @@ impl Settings {
                 .is_some_and(|value| value == "true")
                 .then_some("file"),
             file: Some((path, name.to_string())),
+            unused: None,
             target: true,
         })
     }
@@ -112,7 +116,7 @@ impl Settings {
             .or_else(|| variable("KMIP_CONFIG"));
         let path = named.clone().map(PathBuf::from).or_else(default_config);
         let mut file_settings = BTreeMap::new();
-        let mut file = None;
+        let (mut file, mut unused) = (None, None);
         if let Some(path) = path.filter(|path| named.is_some() || path.exists()) {
             let text = std::fs::read_to_string(&path).map_err(|error| {
                 other(
@@ -126,12 +130,12 @@ impl Settings {
                     "docs/cli.md#the-configuration-file says its format",
                 )
             })?;
-            let server = args
+            let named = args
                 .value("server")
                 .map(str::to_string)
-                .or_else(|| variable("KMIP_SERVER"))
-                .or(default);
-            if let Some(server) = server {
+                .or_else(|| variable("KMIP_SERVER"));
+            let is_named = named.is_some();
+            if let Some(server) = named.or(default) {
                 file_settings = servers.remove(&server).ok_or_else(|| {
                     let names: Vec<&String> = servers.keys().collect();
                     other(
@@ -139,6 +143,16 @@ impl Settings {
                         &format!("its servers: {names:?}"),
                     )
                 })?;
+                if let Some((own, given)) = other_host(args, &file_settings) {
+                    if is_named {
+                        return Err(Failure::Usage(format!(
+                            "{}: server {server} is {own}, and --host or KMIP_HOST says {given}: give one of the two",
+                            path.display()
+                        )));
+                    }
+                    file_settings.clear();
+                    unused = Some(own);
+                }
                 file = Some((path, server));
             }
         } else if args.value("server").is_some() {
@@ -169,6 +183,7 @@ impl Settings {
             insecure,
             target: false,
             file,
+            unused,
         })
     }
 
@@ -203,9 +218,12 @@ impl Settings {
         let mut json = serde_json::Map::new();
         let mut text = String::new();
         if let Some((path, server)) = &self.file {
+            let unused = self.unused.as_ref();
+            let unused = unused.map(|own| format!(", not used: it is {own}"));
             text.push_str(&format!(
-                "configuration: {} (server {server})\n",
-                path.display()
+                "configuration: {} (server {server}{})\n",
+                path.display(),
+                unused.unwrap_or_default()
             ));
         }
         for (name, (value, from)) in &self.found {
@@ -247,6 +265,25 @@ impl Settings {
         Ok(None)
     }
 
+    /// Refuses the password of a variable for a server that `--server` names and
+    /// that has its own: whose it is, nobody knows, and it would be sent.
+    fn one_password(&self, args: &Args) -> Result<(), Failure> {
+        let named = args.value("server").filter(|_| !self.target);
+        for (name, of) in [
+            ("password-file", "KMIP_PASSWORD"),
+            ("device-password-file", "KMIP_DEVICE_PASSWORD"),
+        ] {
+            if let (Some(server), Some((_, "file"))) = (named, self.found.get(name))
+                && variable(of).is_some()
+            {
+                return Err(Failure::Usage(format!(
+                    "server {server} has its {name}, and {of} is set: unset it, or name the server with KMIP_SERVER to send it"
+                )));
+            }
+        }
+        Ok(())
+    }
+
     /// How the items of a vendor are read and written: by the names of the one
     /// of the settings, or of the product of the profile.
     pub fn names(&self) -> Result<Naming, Failure> {
@@ -267,6 +304,7 @@ impl Settings {
                 "no server: give --host, KMIP_HOST, or a server of the configuration file (kmipkit config check)".into(),
             )
         })?;
+        self.one_password(args)?;
         let get = |name: &str| self.get(name).map(str::to_string);
         let secret = |name: &str| self.secret(name);
         let insecure = self.insecure.is_some();
@@ -280,7 +318,15 @@ impl Settings {
         } else if self.get("password-file").is_some() {
             return Err(Failure::Usage("password-file needs username".into()));
         }
-        let guard = args.value("policy").map(guard).transpose()?;
+        let policies = args.value("policy");
+        // It would do nothing, and nobody would know.
+        if policies.is_none()
+            && args.value("trusted").is_some()
+            && !args.command.path.starts_with("policy ")
+        {
+            return Err(Failure::Usage("--trusted needs --policy".into()));
+        }
+        let guard = policies.map(|path| guard(args, path)).transpose()?;
         let dry = args.on("dry-run");
         if guard.is_some() || dry {
             let policies = guard.as_ref().map(Guard::hook);
@@ -310,20 +356,61 @@ impl Settings {
     }
 }
 
-/// The policies of a file, or of a folder of them, enforced.
-pub fn guard(path: &str) -> Result<Guard, Failure> {
+/// The host of a server of the file and the one that `--host` or `KMIP_HOST`
+/// says, if it is another. A server without a host is of whichever is said.
+fn other_host(args: &Args, server: &BTreeMap<String, String>) -> Option<(String, String)> {
+    let own = server.get("host")?;
+    let given = args.value("host").map(str::to_string);
+    let given = given.or_else(|| variable("KMIP_HOST"))?;
+    (!given.eq_ignore_ascii_case(own)).then(|| (own.clone(), given))
+}
+
+/// The keys of `--trusted`.
+pub fn trusted(args: &Args) -> Result<Vec<TrustedKey>, Failure> {
+    let key = |path: &str| {
+        let wrong = |error: String| {
+            other(
+                format!("{path}: {error}"),
+                "--trusted names the public key of who signs the policies, in PEM",
+            )
+        };
+        let pem = std::fs::read(path).map_err(|error| wrong(error.to_string()))?;
+        TrustedKey::from_pem(&pem).map_err(|error| wrong(error.to_string()))
+    };
+    args.every("trusted").map(key).collect()
+}
+
+/// The policy of a file, signed by one of `trusted` if there are any.
+pub fn policy(path: &str, trusted: &[TrustedKey]) -> Result<Policy, PolicyError> {
+    use std::io::Read;
+    if trusted.is_empty() {
+        return Policy::from_file(path);
+    }
+    let mut text = String::new();
+    // More than a policy may have, so that a longer one is said to be so.
+    std::fs::File::open(path)
+        .and_then(|file| file.take(1 << 20).read_to_string(&mut text))
+        .map_err(PolicyError::Io)?;
+    Policy::from_signed_yaml(&text, trusted)
+}
+
+/// The policies of a file, or of a folder of them, enforced; only those of a
+/// key of `--trusted`, if it is given.
+pub fn guard(args: &Args, path: &str) -> Result<Guard, Failure> {
+    let trusted = trusted(args)?;
     if Path::new(path).is_dir() {
-        Store::builder(Source::folder(path))
-            .build()
-            .guard(Mode::Enforce)
-            .map_err(|error| {
-                other(
-                    format!("{path}: {error}"),
-                    "kmipkit policy validate says what is wrong",
-                )
-            })
+        let mut store = Store::builder(Source::folder(path));
+        for key in trusted {
+            store = store.signed_by(key);
+        }
+        store.build().guard(Mode::Enforce).map_err(|error| {
+            other(
+                format!("{path}: {error}"),
+                "kmipkit policy validate says what is wrong",
+            )
+        })
     } else {
-        let policy = Policy::from_file(path).map_err(|error| {
+        let policy = policy(path, &trusted).map_err(|error| {
             other(
                 format!("{path}: {error}"),
                 "kmipkit policy validate says what is wrong",
@@ -386,6 +473,7 @@ mod tests {
                 insecure: None,
                 target: false,
                 file: None,
+                unused: None,
             }
         };
         assert!(at(None).is_same_server(&at(Some("/kmip"))));
