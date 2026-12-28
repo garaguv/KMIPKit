@@ -508,6 +508,7 @@ What each does, and what to be careful with, in every language:
 |---|---|
 | `ReencryptOptions.ThroughTheClient` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and the slices of this module are wiped; but **those of the core's module, and what the Go runtime copied, are not**: they stay in the memory of the process until it is used again. |
 | `ReencryptOptions.CryptographicParameters` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); nil for the key's own. |
+| `ReencryptOptions.OldKeys` | From 1.6.0 on. The old keys whose data is encrypted again, each an `OldKey` with its `UniqueIdentifier` and the `CryptographicParameters` the data has to say, or nil. The key and the parameters of the data have to be those of one of them; other data is `StatusRefused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `VerifyOptions.OneIsEnough` | Accepts one valid signature. |
 | `VerifyOptions.AcceptDenied` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `VerifyOptions.WithoutPrivateKey` | Accepts one whose private key the server does not say. |

@@ -639,6 +639,30 @@ data 1 86400
 data 90 7776000
 data 36525 3155760000
 
+case agility_serials_of_each_key
+row A store that remembers the serials of its policies
+server none
+do Keeps the serials of a store in a file. With the public keys `one` and `two` trusted, takes the policy `orders` of serial 2 signed by `two`, and then that of serial 9 signed by `one`. Then, for each line in their order, begins again with a new store and the same file: it trusts the keys that the line says first, `both` or `two`, and is given the policy that the key it says second signed, with the serial of the line.
+then The first guard is given, if the line says `taken`; if it says `refused`, the error says `older than the version`.
+data two two 1 refused
+data two two 3 taken
+data both one 8 refused
+data both one 10 taken
+data two two 2 refused
+data two two 4 taken
+
+case agility_old_keys_of_a_reencryption
+row Encrypting again only what the program, or the links of the server, say
+server test
+do Encrypts a text with AES-GCM under the key of a recipe, and migrates that key to a longer one; makes another active key. For each line, asks to encrypt the text again, with AES-GCM: its data says first the key that encrypted it (`its`) or the `other` one; second, the parameters it was encrypted with (`its`), or CTR and no tag (`ctr`); and the list of old keys has what the line says third: nothing (`none`), its key and its parameters (`its`), or the other key with its parameters (`other`).
+then It is encrypted again, if the line says `done`; if it says `refused`, the error is of the kind Refused.
+data its its none done
+data other its none refused
+data its ctr none refused
+data its its its done
+data its ctr its refused
+data its its other refused
+
 case agility_two_policies_do_not_sign_together
 row Keys by recipe and by name
 server test

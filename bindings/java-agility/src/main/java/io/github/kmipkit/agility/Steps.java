@@ -584,6 +584,14 @@ final class Steps {
         return made;
     }
 
+    static MemorySegment c(Arena arena, OldKey key) {
+        MemorySegment made = sized(arena, Native.OLD_KEY);
+        Id id = key.uniqueIdentifier();
+        Native.id(arena, made, Native.OLD_KEY, "unique_identifier", id.text(), id.kind() == IdKind.REFERENCE);
+        put(arena, made, Native.OLD_KEY, "cryptographic_parameters", key.cryptographicParameters());
+        return made;
+    }
+
     static MemorySegment c(Arena arena, SignWith key) {
         MemorySegment made = sized(arena, Native.SIGN_WITH);
         made.set(ADDRESS, Native.offset(Native.SIGN_WITH, "recipe"), Native.c(arena, key.recipe()));

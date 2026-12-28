@@ -44,6 +44,7 @@ use crate::admin;
 use crate::clients::Clients;
 use crate::folder::read_file;
 use crate::policy::Policy;
+use crate::seen::{Seen, passed_over};
 use crate::signature::TrustedKey;
 use crate::store::{NO_DIGEST, hex, or_default, sha256};
 use crate::yaml::MAX_BYTES;
@@ -601,18 +602,25 @@ impl State {
         // Nor does a restart while a file cannot be published (wrong, older,
         // two of one name, gone): the version published last, from the
         // history, is published again.
-        let missing: Vec<(String, u64, String)> = {
+        let missing: Vec<(String, Seen)> = {
             let policies = lock(&self.policies);
             lock(&self.journal)
                 .iter()
                 .filter(|(name, _)| {
                     !policies.contains_key(*name) && (seen.contains(*name) || named.contains(*name))
                 })
-                .map(|(name, (serial, id))| (name.clone(), *serial, id.clone()))
+                .filter_map(|(name, known)| {
+                    Some((name.clone(), known.last(&self.trusted)?.clone()))
+                })
                 .collect()
         };
-        for (name, serial, id) in missing {
-            if let Some(published) = self.kept_in_history(&name, serial, &id) {
+        for (name, last) in missing {
+            if let Some(published) = self.kept_in_history(&name, last.serial, &last.version) {
+                // It may not be the last line, whose key is trusted no more.
+                let path = admin::kept(&self.state, &name, last.serial, &last.version);
+                if let Err(why) = self.journaled(&published, last.key, &path) {
+                    log::warn!(target: LOG_TARGET, "policy {name:?}: {why}");
+                }
                 lock(&self.policies).insert(name, published);
             }
         }
@@ -649,9 +657,11 @@ impl State {
         }
         let journal = lock(&self.journal).clone();
         let mut history = Vec::new();
-        for (name, (serial, id)) in &journal {
+        for (name, known) in &journal {
             let read = named.get_mut(name);
-            if matches!(read, Some(Ok(()))) || self.in_history(name, *serial, id).is_err() {
+            let kept = known.last(&self.trusted);
+            let kept = kept.map(|last| self.in_history(name, last.serial, &last.version));
+            if matches!(read, Some(Ok(()))) || !kept.is_some_and(|kept| kept.is_ok()) {
                 continue;
             }
             match read {
@@ -790,33 +800,13 @@ impl State {
             digest,
             changed: now(),
         };
-        let known = lock(&self.journal)
-            .get(name)
-            .is_some_and(|(_, version)| *version == published.id);
-        if !known {
-            let entry = admin::Entry {
-                time: published.changed,
-                policy: name,
-                version: &published.id,
-                serial: published.serial,
-                deprecated: published.deprecated,
-                file: path,
-                text: bytes,
-            };
-            // Not published until it is kept: after a restart, an older one
-            // could take its place. Tried again at each reading.
-            if let Err(error) = admin::record(&self.state, &entry) {
-                let why = format!(
-                    "version {} could not be kept in {}: {error}",
-                    published.id,
-                    self.state.display()
-                );
-                self.left_out(name, why.clone(), || {
-                    format!("policy {name:?}: {why}; not published")
-                });
-                return None;
-            }
-            lock(&self.journal).insert(name.to_string(), (published.serial, published.id.clone()));
+        // Not published until it is kept: after a restart, an older one could
+        // take its place. Tried again at each reading.
+        if let Err(why) = self.journaled(&published, policy.signer, path) {
+            self.left_out(name, why.clone(), || {
+                format!("policy {name:?}: {why}; not published")
+            });
+            return None;
         }
         self.mended(name);
         let what = if published.deprecated {
@@ -826,6 +816,48 @@ impl State {
         };
         log::info!(target: LOG_TARGET, "policy {name:?}: version {} (serial {}) published, {what}", shown(&published.id), published.serial);
         Some(published)
+    }
+
+    /// Keeps `published`, that `key` signed and is in the file `path`, in the
+    /// history and as the last line of its policy in the journal.
+    fn journaled(
+        &self,
+        published: &Published,
+        key: Option<String>,
+        path: &Path,
+    ) -> Result<(), String> {
+        let name = &published.name;
+        let known = lock(&self.journal)
+            .get(name)
+            .is_some_and(|known| known.last.version == published.id);
+        if known {
+            return Ok(());
+        }
+        let entry = admin::Entry {
+            time: published.changed,
+            policy: name,
+            version: &published.id,
+            serial: published.serial,
+            deprecated: published.deprecated,
+            key: key.as_deref(),
+            file: path,
+            text: &published.text,
+        };
+        admin::record(&self.state, &entry).map_err(|error| {
+            format!(
+                "version {} could not be kept in {}: {error}",
+                published.id,
+                self.state.display()
+            )
+        })?;
+        let one = Seen {
+            key,
+            serial: published.serial,
+            version: published.id.clone(),
+            deprecated: published.deprecated,
+        };
+        admin::Journaled::add(&mut lock(&self.journal), name, one);
+        Ok(())
     }
 
     /// Whether `text` is a valid policy named `name`, signed if the server
@@ -844,12 +876,15 @@ impl State {
     }
 
     /// `policy`, the version `id`, unless its serial is below that of the
-    /// version published last (or, with signatures, the same): an old
-    /// file put back by mistake is not published, across restarts too.
+    /// version published last (or, with signatures, the same, and of those
+    /// signed with a key trusted now): an old file put back by mistake is not
+    /// published, across restarts too.
     fn later(&self, name: &str, id: &str, policy: Policy) -> Result<Policy, String> {
         let signed = !self.trusted.is_empty();
         let journal = lock(&self.journal);
-        match admin::not_above(journal.get(name), id, policy.serial(), signed) {
+        let seen = journal.get(name);
+        let seen = seen.map_or_else(Vec::new, |known| known.counted(&self.trusted));
+        match admin::not_above(&seen, id, policy.serial(), signed) {
             Some(why) => Err(why),
             None => Ok(policy),
         }
@@ -1127,6 +1162,11 @@ impl CentralBuilder {
                 real(&state_path).is_some_and(|state| state.starts_with(folder))
             }) {
                 log::warn!(target: LOG_TARGET, "the state folder {} is in the folder of the policies: who writes there can write its journal too, which tells an older signed version from the last; give one elsewhere (--state)", state_path.display());
+            }
+            for (name, known) in &journal {
+                if let Some(line) = passed_over(name, known.each(), &self.trusted) {
+                    log::warn!(target: LOG_TARGET, "{line}");
+                }
             }
             if journal.is_empty() {
                 log::warn!(target: LOG_TARGET, "no version published is remembered in {}: the serials of the files there now are taken as the last", state_path.display());

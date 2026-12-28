@@ -267,7 +267,7 @@ class MigrationTest {
             assertNull(on.guard.reencrypt(on.client, "dek", "java-inside", moved));
             // The server refuses data that is not whole: the client's own exception.
             Encrypted wrong = new Encrypted(kept.uniqueIdentifier(), kept.data(), kept.ivCounterNonce(),
-                new byte[2], SHELF, gcm());
+                new byte[16], SHELF, gcm());
             for (boolean through : List.of(false, true)) {
                 assertThrows(KmipException.class, () -> on.guard.reencrypt(on.client, "dek", "java-inside", wrong,
                     new ReencryptOptions().cryptographicParameters(gcm()).throughTheClient(through)));
@@ -292,9 +292,14 @@ class MigrationTest {
     void dataWithoutATagIsWrong(boolean through) {
         // The first server authenticates nothing, so nor the additional data.
         try (Connected on = new Connected(TestServer.get().port)) {
-            Encrypted kept = on.encrypted("java-wrong-" + through);
+            Encrypted all = on.encrypted("java-wrong-" + through);
+            Encrypted kept = new Encrypted(all.id(), all.data(), null, null, SHELF, null);
+            ReencryptOptions options = new ReencryptOptions().throughTheClient(through);
+            fails(AgilityException.REFUSED,
+                () -> on.guard.reencrypt(on.client, "dek", "java-wrong-" + through, kept, options));
+            // Also if the program says that this key encrypts without one.
             fails(AgilityException.WRONG_DATA, () -> on.guard.reencrypt(on.client, "dek", "java-wrong-" + through,
-                kept, new ReencryptOptions().throughTheClient(through)));
+                kept, options.oldKeys(List.of(new OldKey(kept.id(), null)))));
         }
     }
 

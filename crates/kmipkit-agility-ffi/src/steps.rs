@@ -17,7 +17,7 @@ use kmipkit::spec::{Enumeration, Tag};
 use kmipkit::ttlv::{self, Ttlv};
 use kmipkit::{Secret, Version};
 use kmipkit_agility::{
-    Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, ReencryptOptions,
+    Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, OldKey, ReencryptOptions,
     RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SignWith, SignatureCheck, Step,
     Steps, StepsError, VerifyOptions, identifier_kind,
 };
@@ -150,6 +150,22 @@ pub struct kmip_agility_task {
     pub keys: [*const kmip_agility_sign_with; 2],
     /// The two signatures to verify.
     pub signatures: [*const kmip_agility_signature; 2],
+    /// The old keys whose data is encrypted again; null: those that the one in
+    /// use replaced.
+    pub old_keys: *const *const kmip_agility_old_key,
+    /// How many.
+    pub old_keys_count: usize,
+}
+
+/// An old key, and the parameters of its data (`kmip_agility_old_key`).
+#[repr(C)]
+pub struct kmip_agility_old_key {
+    /// `sizeof(kmip_agility_old_key)`: set by `KMIP_AGILITY_OLD_KEY_INIT`.
+    pub size: usize,
+    /// The key.
+    pub unique_identifier: kmip_id,
+    /// The *Cryptographic Parameters* its data has to say, in TTLV; null: none.
+    pub cryptographic_parameters: kmip_bytes,
 }
 
 /// How an inventory, or the certificates of a server, are read
@@ -673,6 +689,32 @@ unsafe fn encrypted_at(
     }
 }
 
+/// The old keys of a task.
+unsafe fn old_keys_at(
+    keys: *const *const kmip_agility_old_key,
+    count: usize,
+    version: Version,
+) -> Result<Vec<OldKey>, Failure> {
+    if count == 0 {
+        return Ok(Vec::new());
+    }
+    if keys.is_null() {
+        return Err(Failure::argument("task.old_keys is null"));
+    }
+    // SAFETY: the header says it has that many pointers.
+    let keys = unsafe { std::slice::from_raw_parts(keys, count) };
+    let read = |key: &*const kmip_agility_old_key| {
+        // SAFETY: the caller's contract, for each structure and what it has.
+        unsafe {
+            let it = one(*key, "a key of task.old_keys")?;
+            let mut key = OldKey::new(named(it.unique_identifier, "old_key.unique_identifier")?);
+            key.cryptographic_parameters = parameters_at(it.cryptographic_parameters, version)?;
+            Ok(key)
+        }
+    };
+    keys.iter().map(read).collect()
+}
+
 unsafe fn sign_with_at(
     pointer: *const kmip_agility_sign_with,
     version: Version,
@@ -764,6 +806,7 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
                 let data = unsafe {
                     options.cryptographic_parameters =
                         parameters_at(task.cryptographic_parameters, version)?;
+                    options.old_keys = old_keys_at(task.old_keys, task.old_keys_count, version)?;
                     encrypted_at(task.encrypted, version)?
                 };
                 Asked::Reencrypt {

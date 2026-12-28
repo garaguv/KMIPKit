@@ -9,11 +9,14 @@ use std::time::{Duration, Instant};
 
 use keys::{At, active, connected, fake, over, sent};
 use kmipkit::protocol::Identifier;
-use kmipkit::spec::Operation;
-use kmipkit::{ErrorKind, Version};
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::operations::EncryptRequest;
+use kmipkit::spec::{BlockCipherMode, Operation};
+use kmipkit::{Error, ErrorKind, Version};
 use kmipkit_agility::{
-    Guard, InventoryOptions, KeyError, KeySignature, Mode, Policy, PolicyError, SignWith, Status,
-    VerifyOptions, certificates, inventory,
+    Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy, PolicyError,
+    ReencryptOptions, SignWith, SigningKey, Source, Status, Store, TrustedKey, VerifyOptions,
+    certificates, inventory,
 };
 
 /// The fields of each `data` line of the case `name`.
@@ -202,4 +205,90 @@ fn common_agility_listener_that_throws() {
     client.create_aes_key(128).send().unwrap();
     assert_eq!(TOLD.load(Ordering::Relaxed), 1);
     assert_eq!(shared.0.lock().unwrap().stored(), 1);
+}
+
+#[test]
+fn common_agility_serials_of_each_key() {
+    let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("common-serials");
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(folder.join("policies")).unwrap();
+    let pair = || {
+        let key = openssl::pkey::PKey::generate_ed25519().unwrap();
+        let pem = key.private_key_to_pem_pkcs8().unwrap();
+        let public = key.public_key_to_pem().unwrap();
+        (
+            SigningKey::from_pem(&pem).unwrap(),
+            TrustedKey::from_pem(&public).unwrap(),
+        )
+    };
+    let (one, two) = (pair(), pair());
+    let taken = |trusted: &str, signer: &str, serial: &str| {
+        let signing = if signer == "one" { &one.0 } else { &two.0 };
+        let text = format!("format: 1\nname: orders\nserial: {serial}\n");
+        let path = folder.join("policies/orders.yaml");
+        std::fs::write(path, signing.sign(&text).unwrap()).unwrap();
+        let mut builder = Store::builder(Source::folder(folder.join("policies")))
+            .remember_serials(folder.join("serials.json"))
+            .signed_by(two.1.clone());
+        if trusted == "both" {
+            builder = builder.signed_by(one.1.clone());
+        }
+        let guard = builder.build().guard(Mode::Enforce);
+        if let Err(why) = &guard {
+            assert!(why.to_string().contains("older than the version"), "{why}");
+        }
+        guard.is_ok()
+    };
+    assert!(taken("both", "two", "2") && taken("both", "one", "9"));
+    for row in rows("agility_serials_of_each_key") {
+        assert_eq!(taken(row[0], row[1], row[2]), row[3] == "taken", "{row:?}");
+    }
+}
+
+#[test]
+fn common_agility_old_keys_of_a_reencryption() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    shared.0.lock().unwrap().authenticates = true;
+    let of = |mode: BlockCipherMode| CryptographicParameters {
+        block_cipher_mode: Some(mode.into()),
+        tag_length: (mode == BlockCipherMode::Gcm).then_some(16),
+        random_iv: Some(true),
+        ..Default::default()
+    };
+    let gcm = of(BlockCipherMode::Gcm);
+    let old = active(&mut client, &guard, "dek", "k").unique_identifier;
+    let request = EncryptRequest {
+        unique_identifier: Some(old.clone()),
+        data: Some(b"a text".into()),
+        cryptographic_parameters: Some(gcm.clone()),
+        ..Default::default()
+    };
+    let kept = Encrypted::try_from(client.send(&request).unwrap()).unwrap();
+    let kept = kept.parameters(gcm.clone());
+    guard.set_policy(keys::after());
+    guard.migrate(&mut client, "dek", "k").unwrap().unwrap();
+    let other = active(&mut client, &guard, "dek", "another").unique_identifier;
+    for row in rows("agility_old_keys_of_a_reencryption") {
+        let mut data = kept.clone();
+        if row[0] == "other" {
+            data.unique_identifier = other.clone();
+        }
+        if row[1] == "ctr" {
+            data.cryptographic_parameters = Some(of(BlockCipherMode::Ctr));
+            data.authenticated_encryption_tag = None;
+        }
+        let mut options = ReencryptOptions::default().parameters(gcm.clone());
+        if row[2] != "none" {
+            let key = if row[2] == "its" { &old } else { &other };
+            options = options.old_key(OldKey::new(key.clone()).parameters(gcm.clone()));
+        }
+        let again = guard.reencrypt(&mut client, "dek", "k", &data, &options);
+        match row[3] {
+            "done" => assert!(again.unwrap().is_some(), "{row:?}"),
+            _ => assert!(
+                matches!(again, Err(KeyError::Client(Error::Refused(_)))),
+                "{row:?}: {again:?}"
+            ),
+        }
+    }
 }

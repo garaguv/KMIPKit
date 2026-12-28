@@ -1017,6 +1017,30 @@ typedef struct kmip_agility_signature {
     kmip_bytes cryptographic_parameters;
 } kmip_agility_signature;
 
+/**
+ * An old key, and how the data under it was encrypted: what the program knows
+ * of it, and not what the data says (kmip_agility_task.old_keys). From 1.6.0 on.
+ */
+typedef struct kmip_agility_old_key {
+    /** sizeof(kmip_agility_old_key): set by its _INIT macro. */
+    size_t size;
+    /** The key, of the kinds of kmip_agility_encrypted. Required. */
+    kmip_id unique_identifier;
+    /**
+     * The Cryptographic Parameters the data under it has to say, all of them, in
+     * TTLV; null: it has to say none, and they are the key's own.
+     */
+    kmip_bytes cryptographic_parameters;
+} kmip_agility_old_key;
+
+/** A kmip_agility_old_key ready to be filled. */
+#ifdef __cplusplus
+#define KMIP_AGILITY_OLD_KEY_INIT \
+    ([] { kmip_agility_old_key value = kmip_agility_old_key(); value.size = sizeof(kmip_agility_old_key); return value; }())
+#else
+#define KMIP_AGILITY_OLD_KEY_INIT { .size = sizeof(kmip_agility_old_key) }
+#endif
+
 /** The three ready to be filled. */
 #ifdef __cplusplus
 #define KMIP_AGILITY_ENCRYPTED_INIT \
@@ -1060,6 +1084,17 @@ typedef struct kmip_agility_task {
     const kmip_agility_sign_with *keys[2];
     /** The two signatures to verify. */
     const kmip_agility_signature *signatures[2];
+    /**
+     * The old keys whose data is encrypted again, old_keys_count pointers, each
+     * with the parameters of its data: the key and the parameters that
+     * `encrypted` says have to be those of one of them. A key whose data has
+     * several is there once for each. Null, or none: the key has to be the one
+     * in use, or one it replaced, as the server's links say, and the data has to
+     * have a tag that the server checks; other data is KMIP_STATUS_REFUSED. From
+     * 1.6.0 on: a library before it refuses the field if it is not null.
+     */
+    const kmip_agility_old_key *const *old_keys;
+    size_t old_keys_count;
 } kmip_agility_task;
 
 /** A kmip_agility_task ready to be filled. */
@@ -2188,8 +2223,12 @@ static inline kmip_status kmip_agility_migrate(
  * had encrypted it already. Store it whole before letting go of the old.
  * Nothing is given that was not checked: if it fails (as kmip_agility_run,
  * and KMIP_AGILITY_STATUS_WRONG_DATA), keep the old data.
+ *
+ * `old_keys` are the keys whose data is encrypted again, `old_keys_count`
+ * pointers, each with the parameters of its data, as in kmip_agility_task; with
+ * null and 0, those that the key in use replaced. From 1.6.0 on.
  */
-static inline kmip_status kmip_agility_reencrypt(
+static inline kmip_status kmip_agility_reencrypt_with_old_keys(
     kmip_client *client,
     const kmip_agility_guard *guard,
     const char *recipe,
@@ -2197,6 +2236,8 @@ static inline kmip_status kmip_agility_reencrypt(
     const kmip_agility_encrypted *encrypted,
     const kmip_item *parameters,
     uint32_t options,
+    const kmip_agility_old_key *const *old_keys,
+    size_t old_keys_count,
     kmip_agility_step *reencrypted,
     kmip_agility_error **agility_error,
     kmip_error **error)
@@ -2217,9 +2258,34 @@ static inline kmip_status kmip_agility_reencrypt(
     task.cryptographic_parameters.data = encoded.data;
     task.cryptographic_parameters.len = encoded.len;
     task.options = options;
+    task.old_keys = old_keys;
+    task.old_keys_count = old_keys_count;
     kmip_status status = kmip_agility_run(client, guard, &task, reencrypted, agility_error, error);
     kmip_buffer_free(&encoded);
     return status;
+}
+
+/**
+ * kmip_agility_reencrypt_with_old_keys without any: the key of `encrypted` has
+ * to be the one in use, or one it replaced, as the server's links say, and the
+ * data has to have a tag that the server checks; other data is
+ * KMIP_STATUS_REFUSED (from 1.6.0 on), and is not decrypted.
+ */
+static inline kmip_status kmip_agility_reencrypt(
+    kmip_client *client,
+    const kmip_agility_guard *guard,
+    const char *recipe,
+    const char *name,
+    const kmip_agility_encrypted *encrypted,
+    const kmip_item *parameters,
+    uint32_t options,
+    kmip_agility_step *reencrypted,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    return kmip_agility_reencrypt_with_old_keys(client, guard, recipe, name, encrypted, parameters,
+                                                options, NULL, 0, reencrypted, agility_error,
+                                                error);
 }
 
 /**
@@ -2486,6 +2552,8 @@ typedef struct kmip_agility_store_options {
      * With signatures: the file that keeps the highest serial taken; null:
      * none. The processes of one program may give the same one, and take turns
      * with the file beside it that ends in .lock; two programs, two files.
+     * From 1.6.0 on it has the highest serial of each key, and only those of
+     * the keys of signed_by count.
      */
     const char *remember_serials;
     /** KMIP_AGILITY_UNAVAILABLE_*. */

@@ -3735,7 +3735,11 @@ _Static_assert(offsetof(kmip_agility_signature, size) == 0, "kmip_agility_signat
 _Static_assert(offsetof(kmip_agility_signature, public_key) == 8, "kmip_agility_signature.public_key");
 _Static_assert(offsetof(kmip_agility_signature, signature) == 24, "kmip_agility_signature.signature");
 _Static_assert(offsetof(kmip_agility_signature, cryptographic_parameters) == 40, "kmip_agility_signature.cryptographic_parameters");
-_Static_assert(sizeof(kmip_agility_task) == 120, "kmip_agility_task");
+_Static_assert(sizeof(kmip_agility_old_key) == 40, "kmip_agility_old_key");
+_Static_assert(offsetof(kmip_agility_old_key, size) == 0, "kmip_agility_old_key.size");
+_Static_assert(offsetof(kmip_agility_old_key, unique_identifier) == 8, "kmip_agility_old_key.unique_identifier");
+_Static_assert(offsetof(kmip_agility_old_key, cryptographic_parameters) == 24, "kmip_agility_old_key.cryptographic_parameters");
+_Static_assert(sizeof(kmip_agility_task) == 136, "kmip_agility_task");
 _Static_assert(offsetof(kmip_agility_task, size) == 0, "kmip_agility_task.size");
 _Static_assert(offsetof(kmip_agility_task, kind) == 8, "kmip_agility_task.kind");
 _Static_assert(offsetof(kmip_agility_task, page_size) == 12, "kmip_agility_task.page_size");
@@ -3750,6 +3754,8 @@ _Static_assert(offsetof(kmip_agility_task, keys) + 0 * sizeof(((kmip_agility_tas
 _Static_assert(offsetof(kmip_agility_task, keys) + 1 * sizeof(((kmip_agility_task *)0)->keys[1]) == 96, "kmip_agility_task.keys[1]");
 _Static_assert(offsetof(kmip_agility_task, signatures) + 0 * sizeof(((kmip_agility_task *)0)->signatures[0]) == 104, "kmip_agility_task.signatures[0]");
 _Static_assert(offsetof(kmip_agility_task, signatures) + 1 * sizeof(((kmip_agility_task *)0)->signatures[1]) == 112, "kmip_agility_task.signatures[1]");
+_Static_assert(offsetof(kmip_agility_task, old_keys) == 120, "kmip_agility_task.old_keys");
+_Static_assert(offsetof(kmip_agility_task, old_keys_count) == 128, "kmip_agility_task.old_keys_count");
 _Static_assert(sizeof(kmip_agility_inventory_options) == 24, "kmip_agility_inventory_options");
 _Static_assert(offsetof(kmip_agility_inventory_options, size) == 0, "kmip_agility_inventory_options.size");
 _Static_assert(offsetof(kmip_agility_inventory_options, page_size) == 8, "kmip_agility_inventory_options.page_size");

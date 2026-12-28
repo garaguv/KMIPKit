@@ -8,9 +8,9 @@ Only a MAJOR version breaks a program, though [a MINOR may be stricter where tha
 safer](releases.md#where-a-minor-may-be-stricter): these changes are that.
 
 What 1.x stored is still read: envelopes, sealed files and columns, the sealed keys of blind indexes, signed policies,
-and the journals of a transfer that only their owner can write. The other way round, a program of 1.5 does not open the
-key of a blind index that 1.6.0 made [for one column](blind-index.md#of-one-column-or-of-any): update every program that
-uses the column first.
+the file of serials of a store of policies, the journal of a central server, and the journals of a transfer that only
+their owner can write. The other way round, a program of 1.5 does not open the key of a blind index that 1.6.0 made
+[for one column](blind-index.md#of-one-column-or-of-any): update every program that uses the column first.
 
 **Update every package of KMIPKit that a program uses together**, crypto-agility too.
 
@@ -46,6 +46,8 @@ The names are those of Rust, C, C++ and Python; each language has them in its ow
 | An empty list of trusted keys, for a store, a central server or `validate` (not Rust, nor C++) | An error | Give none at all to ask for no signature. Where the keys are read from somewhere, look that there is one |
 | A key that the server says is not *Sensitive*, or is *Extractable*, against its recipe | Is not what the recipe says: a rotation refuses it, and a migration makes another | Migrate it ([another algorithm](agility.md#another-algorithm-migration)) |
 | `reencrypt` with OFB or CFB | Needs the IV in the server's answer | Ask for *Random IV* in the parameters |
+| `reencrypt` of data whose key the server does not link to the one in use, or without a tag | Is refused, and the data is not decrypted | Give the old key and the *Cryptographic Parameters* of its data: `old_keys` ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)) |
+| The file of serials of a store, and the journal of a central server | Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys | Nothing. After a signing key was stolen, delete once the file that 1.5 wrote ([signed policies](agility/policy-format.md#signed-policies)) |
 | A rule on a field of bytes or on a Big Integer | Is applied | Look at the rules that name one ([the format](agility/policy-format.md)) |
 | Very large sources | 1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
 

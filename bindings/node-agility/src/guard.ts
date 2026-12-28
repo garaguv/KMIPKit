@@ -36,12 +36,13 @@ import { attempt, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, Held, made, readItem } from './held.ts';
 import { lib } from './library.ts';
-import type { Encrypted, EncryptedFields, KeySignature, SignWith } from './migration.ts';
+import type { Encrypted, EncryptedFields, KeySignature, OldKey, SignWith } from './migration.ts';
 import {
   bare,
   encryptedToC,
   lendBytes,
   lendParameters,
+  oldKeysToC,
   signatureToC,
   signWithToC,
 } from './migration.ts';
@@ -124,6 +125,11 @@ export interface ReencryptOptions {
   /** Whether the plaintext may come to this program and go back. It is never given nor logged, and
    * is erased in the memory of the library and of this package. */
   throughTheClient?: boolean | undefined;
+  /** The old keys whose data is encrypted again, each with the parameters of its data: the key and the
+   * parameters that `data` says have to be those of one of them. Without any, the key has to be the one
+   * in use, or one it replaced, as the server's links say, and the data has to have a tag that the
+   * server checks. From 1.6.0 on. */
+  oldKeys?: readonly OldKey[] | undefined;
   /** Stops the task when it is aborted (docs/node/agility.md, "With an AsyncPool, and stopping a
    * task"). */
   signal?: AbortSignal | null | undefined;
@@ -148,6 +154,7 @@ export interface VerifyDualOptions {
 const REENCRYPT: ReadonlySet<string> = new Set([
   'cryptographicParameters',
   'throughTheClient',
+  'oldKeys',
   'signal',
 ]);
 const VERIFY: ReadonlySet<string> = new Set([
@@ -525,7 +532,8 @@ export class Guard extends Held {
    *
    * The plaintext does not leave the server, and the `AgilityError` is `PLAINTEXT_NEEDED` if it cannot
    * do it, as Cosmian KMS 5.30.0: `throughTheClient` allows it to come. `WRONG_DATA` if what the
-   * server encrypted is not the same data. */
+   * server encrypted is not the same data. `REFUSED`, and it is not decrypted, if its key or its
+   * parameters are not among those that `ReencryptOptions.oldKeys` says. */
   async reencrypt(
     client: Client | AsyncPool,
     recipe: string,
@@ -536,6 +544,7 @@ export class Guard extends Held {
     const {
       cryptographicParameters,
       throughTheClient = false,
+      oldKeys = [],
       signal,
     } = fields(options, REENCRYPT, 'the options of reencrypt');
     const through = flag(throughTheClient, 'throughTheClient');
@@ -545,6 +554,7 @@ export class Guard extends Held {
       task.set('name', arena.text(text(name, 'the name')));
       task.set('encrypted', encryptedToC(data, arena));
       lendParameters(cryptographicParameters, task.get('cryptographic_parameters'), arena);
+      oldKeysToC(oldKeys, task, arena);
       if (through) task.set('options', ffi.KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT);
     });
     return done.encrypted;

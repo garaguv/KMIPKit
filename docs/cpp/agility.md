@@ -481,6 +481,7 @@ Without options each is as safe as it can be:
 |---|---|
 | `ReencryptOptions::through_the_client` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and of this package is wiped, but **not every copy the core's binding makes** of a message on its way. |
 | `ReencryptOptions::cryptographic_parameters` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own. |
+| `ReencryptOptions::old_keys` | From 1.6.0 on. The old keys whose data is encrypted again, each an `OldKey` with its `unique_identifier` and the `cryptographic_parameters` the data has to say, if any. The key and the parameters of the data have to be those of one of them; other data is `Refused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `VerifyOptions::one_is_enough` | Accepts one valid signature. |
 | `VerifyOptions::accept_denied` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `VerifyOptions::without_private_key` | Accepts one whose private key the server does not say. |

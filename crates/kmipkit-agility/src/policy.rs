@@ -30,6 +30,8 @@ pub struct Policy {
     pub(crate) version: String,
     pub(crate) serial: u64,
     pub(crate) deprecated: bool,
+    /// The key that signed it ([`TrustedKey::id`]), if it was asked.
+    pub(crate) signer: Option<String>,
     pub(crate) recipes: Vec<Recipe>,
     pub(crate) rules: Vec<Rule>,
 }
@@ -245,7 +247,7 @@ impl Policy {
     /// [`SigningKey::sign`]: crate::SigningKey::sign
     pub fn from_signed_yaml(text: &str, keys: &[TrustedKey]) -> Result<Policy, PolicyError> {
         yaml::check_size(text.len())?;
-        let signed = signature::verified(text, keys).map_err(|message| {
+        let (signed, key) = signature::verified(text, keys).map_err(|message| {
             PolicyError::Invalid(Problem {
                 line: 0,
                 column: 0,
@@ -256,6 +258,7 @@ impl Policy {
         let mut policy = Policy::from_yaml(signed)?;
         // The whole file, signature included: as the central server names it.
         policy.version = version_of(text)?;
+        policy.signer = Some(key.id().to_string());
         Ok(policy)
     }
 
@@ -360,6 +363,7 @@ impl Policy {
             version: self.version.clone(),
             serial: self.serial,
             deprecated: false,
+            signer: self.signer.clone(),
             recipes: self.recipes.clone(),
             rules,
         };
@@ -407,6 +411,7 @@ pub(crate) fn combine(members: &[&Policy], floor: Option<&Policy>) -> Result<Pol
         version: String::new(),
         serial: 0,
         deprecated: false,
+        signer: None,
         recipes: Vec::new(),
         rules: Vec::new(),
     };
@@ -645,6 +650,7 @@ fn parse(text: &str) -> Result<Policy, Problem> {
         version: String::new(),
         serial,
         deprecated,
+        signer: None,
         recipes,
         rules,
     };

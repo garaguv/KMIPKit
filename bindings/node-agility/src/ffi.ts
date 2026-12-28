@@ -87,8 +87,17 @@ export const kmip_agility_signature = {
   },
 } as const;
 
+export const kmip_agility_old_key = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    unique_identifier: [8, ffi.kmip_id],
+    cryptographic_parameters: [24, ffi.kmip_bytes],
+  },
+} as const;
+
 export const kmip_agility_task = {
-  size: 120,
+  size: 136,
   fields: {
     size: [0, 'z'],
     kind: [8, 'u'],
@@ -104,6 +113,8 @@ export const kmip_agility_task = {
     keys_1: [96, 'p'],
     signatures_0: [104, 'p'],
     signatures_1: [112, 'p'],
+    old_keys: [120, 'p'],
+    old_keys_count: [128, 'z'],
   },
 } as const;
 

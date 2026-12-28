@@ -585,7 +585,8 @@ public sealed unsafe class Guard : NativeObject
     /// </summary>
     /// <exception cref="AgilityException">
     /// <see cref="AgilityStatus.PlaintextNeeded"/>; <see cref="AgilityStatus.WrongData"/> if what the server encrypted is
-    /// not the same data; or as <see cref="Rotate"/>.
+    /// not the same data; <see cref="AgilityStatus.Refused"/>, without decrypting it, if its key or its parameters are not
+    /// among those that <see cref="ReencryptOptions.OldKeys"/> says; or as <see cref="Rotate"/>.
     /// </exception>
     public Encrypted? Reencrypt(
         Client client, string recipe, string name, Encrypted data, ReencryptOptions? options = null) =>
@@ -612,6 +613,16 @@ public sealed unsafe class Guard : NativeObject
             task->Encrypted = data.Write(arena);
             task->CryptographicParameters = Steps.Parameters(arena, options?.CryptographicParameters);
             task->Options = options?.ThroughTheClient == true ? 1u : 0;
+            if (options?.OldKeys is { Count: > 0 } keys)
+            {
+                var all = (nint*)arena.Alloc((nuint)keys.Count * (nuint)sizeof(nint));
+                for (var index = 0; index < keys.Count; index++)
+                {
+                    all[index] = keys[index].Write(arena);
+                }
+                task->OldKeys = (nint)all;
+                task->OldKeysCount = (nuint)keys.Count;
+            }
         }).Then(done => done.Encrypted);
     }
 

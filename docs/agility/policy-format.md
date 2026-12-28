@@ -479,13 +479,28 @@ asked for: a store that asks for signatures says at `warn` that it has none.
 The processes of one program may share the file (from 1.6.0 on): each keeps the
 higher serials that the others wrote, and they take turns with a file beside it,
 of the same name and `.lock`. Two programs need two files, since each asks its
-source for every policy of its file. **If a signing key was stolen**, stop trusting it,
-sign the policies with another, and then delete the file of serials of each program,
-which has those taken under the old key.
-Without it the [local floor](../agility.md#where-policies-are-kept-the-store)
+source for every policy of its file.
+Without the file the [local floor](../agility.md#where-policies-are-kept-the-store)
 stays the defence of what must never be allowed. A deprecation is a
 version like any other: with the file, an older version cannot undo it
 after a restart either.
+
+**The file has the highest serial of each key** (from 1.6.0 on), and only those of
+the keys trusted now count. So **if a signing key was stolen**, stop trusting it and sign
+the policies with another: whatever serials were signed with the old one, the versions of
+the new are taken, and no older version of the new than the last. The serials of the old
+key stay in the file, and count again if it is trusted again. The log says at `warn`
+that the highest serial does not count. A policy that only the old key signed is not dropped
+for that: give it signed with the new one, or a deprecation of it.
+
+A file that a version before 1.6.0 wrote is read as it is. It does not say which key signed, so
+the serials in it count whatever the keys, also after the file is written again,
+which is when a version with a higher serial is taken. To forget them, after a
+key was stolen, delete the file once. In what 1.6.0 writes, each policy has what the versions
+before it read (`serial`, `content`, `deprecated`), with the highest of all, and `keys`: the same
+three for each key, named by the SHA-256 of its public key, which
+`openssl pkey -pubin -in signer.pub -outform DER | sha256sum` gives. What an earlier version wrote is
+there under an empty name.
 
 **The key** is any key OpenSSL verifies with
 ([decision 0037](../decisions/0037-the-central-server-who-gets-what.md)):

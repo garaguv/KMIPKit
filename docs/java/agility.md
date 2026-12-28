@@ -449,6 +449,7 @@ Without options each is as safe as it can be:
 |---|---|
 | `new ReencryptOptions().throughTheClient(true)` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries is wiped, but **not every `byte[]` it was in**: the core's package makes some, and the garbage collector may have copied any. They stay in the heap until it is used again. |
 | `.cryptographicParameters(item)` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own. |
+| `.oldKeys(keys)` | From 1.6.0 on. The old keys whose data is encrypted again, a list of `new OldKey(id, parameters)` with the parameters the data has to say, or null. The key and the parameters of the data have to be those of one of them; other data is `REFUSED`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `new VerifyOptions().oneIsEnough(true)` | Accepts one valid signature. |
 | `.acceptDenied(true)` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `.withoutPrivateKey(true)` | Accepts one whose private key the server does not say. |

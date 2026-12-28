@@ -211,6 +211,19 @@ func (e *Error) dataOf(failure *C.kmip_agility_error) {
 	}
 }
 
+// OldKey is an old key, and how the data under it was encrypted: what the
+// program knows of it, and not what the data says. From 1.6.0 on.
+type OldKey struct {
+	// UniqueIdentifier is the identifier of the key.
+	UniqueIdentifier string
+	// CryptographicParameters are those the data has to say, all of them; nil
+	// if it has to say none, and they are the key's own.
+	CryptographicParameters *kmipkit.Item
+	// Reference is whether UniqueIdentifier is a Reference of KMIP 3.0, as in
+	// Encrypted.
+	Reference bool
+}
+
 // ReencryptOptions are the options of Reencrypt.
 type ReencryptOptions struct {
 	// ThroughTheClient lets the plaintext come to this program and go back,
@@ -219,6 +232,12 @@ type ReencryptOptions struct {
 	// CryptographicParameters are those of the new data; nil for the key's
 	// own. For a mode with an IV, with RandomIV.
 	CryptographicParameters *kmipkit.Item
+	// OldKeys are the old keys whose data is encrypted again, each with the
+	// parameters of its data: the key and the parameters that the data says
+	// have to be those of one of them. Without any, the key has to be the one
+	// in use, or one it replaced, as the server's links say, and the data has
+	// to have a tag that the server checks. From 1.6.0 on.
+	OldKeys []OldKey
 }
 
 // VerifyOptions are the options of VerifyDual. What each accepts is less
@@ -272,6 +291,8 @@ func (g *Guard) migrateWith(ctx context.Context, client sender, recipe, name str
 // one that the Go runtime or the core's module may have made of them.
 //
 // StatusWrongData if what the server encrypted is not the same data.
+// StatusRefused, and it is not decrypted, if its key or its parameters are not
+// among those that OldKeys says.
 func (g *Guard) Reencrypt(ctx context.Context, client *kmipkit.Client, recipe, name string, data Encrypted, options *ReencryptOptions) (*Encrypted, error) {
 	return g.reencryptWith(ctx, byClient(client), recipe, name, data, options)
 }
@@ -291,6 +312,17 @@ func (g *Guard) reencryptWith(ctx context.Context, client sender, recipe, name s
 		old.cryptographic_parameters = texts.item(data.CryptographicParameters)
 		task.encrypted = old
 		task.cryptographic_parameters = texts.item(options.CryptographicParameters)
+		if count := len(options.OldKeys); count != 0 {
+			keys := unsafe.Slice(lent[*C.kmip_agility_old_key](texts, C.size_t(count)*C.size_t(unsafe.Sizeof(uintptr(0)))), count)
+			for index, one := range options.OldKeys {
+				key := lent[C.kmip_agility_old_key](texts, C.sizeof_kmip_agility_old_key)
+				key.size = C.sizeof_kmip_agility_old_key
+				key.unique_identifier = texts.id(one.UniqueIdentifier, one.Reference)
+				key.cryptographic_parameters = texts.item(one.CryptographicParameters)
+				keys[index] = key
+			}
+			task.old_keys, task.old_keys_count = &keys[0], C.size_t(count)
+		}
 		if options.ThroughTheClient {
 			task.options = C.KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT
 		}

@@ -6,15 +6,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.Client;
+import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.Item;
+import io.github.kmipkit.spec.BlockCipherMode;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -101,6 +107,71 @@ class CommonCasesTest {
             Id made = on.make("dek", "java-common-page");
             assertTrue(on.guard.inventory(on.client, 0).keys().stream()
                 .anyMatch(key -> key.uniqueIdentifier().equals(made)));
+        }
+    }
+
+    private static boolean taken(Path folder, Map<String, KeyPair> pairs, String trusted, String signer,
+            String serial) throws IOException {
+        Path policies = folder.resolve("policies");
+        try (SigningKey signing = SigningKey.fromPem(AgilityTest.pem("PRIVATE KEY",
+                 pairs.get(signer).getPrivate().getEncoded()).getBytes(StandardCharsets.US_ASCII));
+             TrustedKey one = trusted(pairs.get("one"));
+             TrustedKey two = trusted(pairs.get("two"))) {
+            Files.writeString(policies.resolve("orders.yaml"),
+                signing.sign("format: 1\nname: orders\nserial: " + serial + "\n"));
+            try (Store store = Store.builder(Source.folder(policies))
+                    .signedBy(trusted.equals("both") ? List.of(one, two) : List.of(two))
+                    .rememberSerials(folder.resolve("serials.json")).build()) {
+                store.guard(Mode.ENFORCE).close();
+                return true;
+            } catch (AgilityException refused) {
+                assertTrue(refused.getMessage().contains("older than the version"), refused.getMessage());
+                return false;
+            }
+        }
+    }
+
+    private static TrustedKey trusted(KeyPair pair) {
+        return TrustedKey.fromPem(
+            AgilityTest.pem("PUBLIC KEY", pair.getPublic().getEncoded()).getBytes(StandardCharsets.US_ASCII));
+    }
+
+    @Test
+    void commonAgilitySerialsOfEachKey(@TempDir Path folder) throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+        generator.initialize(256);
+        Map<String, KeyPair> pairs = Map.of("one", generator.generateKeyPair(), "two", generator.generateKeyPair());
+        Files.createDirectory(folder.resolve("policies"));
+        assertTrue(taken(folder, pairs, "both", "two", "2"));
+        assertTrue(taken(folder, pairs, "both", "one", "9"));
+        for (String[] row : rows("agility_serials_of_each_key")) {
+            assertEquals(row[3].equals("taken"), taken(folder, pairs, row[0], row[1], row[2]), String.join(" ", row));
+        }
+    }
+
+    @Test
+    void commonAgilityOldKeysOfAReencryption() throws IOException {
+        Item gcm = MigrationTest.gcm();
+        Item ctr = new CryptographicParameters().blockCipherMode(BlockCipherMode.CTR).randomIv(true).item();
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().pairs)) {
+            Encrypted kept = on.encrypted("java-common-old-keys");
+            Id other = on.make("dek", "java-common-another");
+            Map<String, List<OldKey>> lists = Map.of("none", List.of(), "its", List.of(new OldKey(kept.id(), gcm)),
+                "other", List.of(new OldKey(other, gcm)));
+            for (String[] row : rows("agility_old_keys_of_a_reencryption")) {
+                boolean stream = row[1].equals("ctr");
+                Encrypted data = new Encrypted(row[0].equals("other") ? other : kept.id(), kept.data(),
+                    kept.ivCounterNonce(), stream ? null : kept.authenticatedEncryptionTag(),
+                    kept.authenticatedEncryptionAdditionalData(), stream ? ctr : gcm);
+                ReencryptOptions options =
+                    new ReencryptOptions().cryptographicParameters(gcm).oldKeys(lists.get(row[2]));
+                if (row[3].equals("done")) {
+                    assertNotNull(on.guard.reencrypt(on.client, "dek", "java-common-old-keys", data, options));
+                } else {
+                    assertEquals(AgilityException.REFUSED, assertThrows(AgilityException.class,
+                        () -> on.guard.reencrypt(on.client, "dek", "java-common-old-keys", data, options)).status());
+                }
+            }
         }
     }
 

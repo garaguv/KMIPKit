@@ -24,6 +24,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
   the list of the certificates, may take in all (0: an hour; negative: for as long as it takes).
   `kmip_agility_inventory_with` and `kmip_agility_certificates_with` take it, and for who sends the
   requests itself, `kmip_agility_inventory_start_with` and `kmip_agility_certificates_start_with`.
+- `kmip_agility_old_key`, `old_keys` and `old_keys_count` at the end of `kmip_agility_task`, and
+  `kmip_agility_reencrypt_with_old_keys`: the old keys whose data is encrypted again, each with
+  the *Cryptographic Parameters* of its data. The key and the parameters that the data says have
+  to be those of one of them.
 
 ### Changed
 
@@ -44,6 +48,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
   says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
   has. A key whose server does not say it is rotated as before.
+- Breaking: `kmip_agility_reencrypt` decrypts data only of the key in use, or of one it replaced
+  as the links of the server say, and with a tag that the server checks. Other data is refused,
+  `KMIP_STATUS_REFUSED`, and no *Decrypt* is sent: give its key, with the *Cryptographic
+  Parameters* of its data, in `kmip_agility_reencrypt_with_old_keys` ([the
+  page](../../docs/agility.md#re-encrypting-what-the-old-key-encrypted)).
 - Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
   for *Random IV* in the parameters.
 - Breaking: a rule on a field of bytes, or on a Big Integer, is applied: its value is compared in
@@ -53,6 +62,12 @@ A change to the library adds a line under **Unreleased** in the same commit.
   65,536 recipes times rules, and so do all those in force together, and its name has 1,024 bytes
   at most; an inventory, or a list of certificates, has 256 MiB of text at most; a certificate with
   more than 64 names is not renewed.
+- The file of serials of a store and the journal of a central server have the highest serial of
+  each key that signed a policy, and only those of the keys trusted now count: once a key is not
+  trusted, its serials do not decide which versions of the others are taken, and they count again
+  if it is trusted again. A file that an earlier version wrote is read, and its serials count
+  whatever the keys; what is written has also what the earlier versions read ([the
+  format](../../docs/agility/policy-format.md#signed-policies)).
 - The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
   a tab or the end of a line, or that begins with a sign in full width.
 - A central server closes a connection when the certificate of its client ends, as it refuses a new

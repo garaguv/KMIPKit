@@ -24,6 +24,7 @@ use crate::check::Checks;
 use crate::folder::{MAX_POLICIES, add};
 use crate::names::one_line;
 use crate::policy::{MAX_NAME, Policy, PolicyError, combine};
+use crate::seen::{Seen, counted, last, not_after, passed_over, see};
 use crate::signature::TrustedKey;
 use crate::yaml::MAX_BYTES;
 use crate::{Guard, LOG_TARGET, Mode};
@@ -619,19 +620,16 @@ struct Set {
     unavailable: Option<String>,
     /// The guards; those the program no longer holds are dropped.
     guards: Vec<Guard>,
-    /// The highest serial taken of each policy, the content of that
-    /// version, and whether it is deprecated, as
-    /// [`StoreBuilder::remember_serials`] keeps them.
-    remembered: HashMap<String, Remembered>,
+    /// The highest serial taken of each policy under each key, with the
+    /// content of that version, as [`StoreBuilder::remember_serials`] keeps
+    /// them.
+    remembered: HashMap<String, Vec<Seen>>,
     /// The names the source gave at its last read.
     given: Vec<String>,
     /// The files whose policy is not known at the last read, and why, so
     /// that they are reported once.
     unread: String,
 }
-
-/// A serial remembered: the serial, the content, and whether deprecated.
-type Remembered = (u64, String, bool);
 
 impl Set {
     /// The set as it is, without its guards: what [`Shared::commit`] goes
@@ -727,8 +725,11 @@ const LONGEST_REASON: usize = 4096;
 /// The most bytes read of a file of serials.
 const MAX_SERIALS: usize = 16 * 1024 * 1024;
 
-/// The serials remembered in `path`: none if there is no such file.
-fn load_serials(path: &Path) -> Result<HashMap<String, Remembered>, String> {
+/// The serials remembered in `path`: none if there is no such file. Each policy
+/// has those of each key under `keys` and, beside it, what a version before
+/// 1.6.0 wrote and still reads: the highest. Without `keys` a version before it
+/// wrote the file, and that one is of no key.
+fn load_serials(path: &Path) -> Result<HashMap<String, Vec<Seen>>, String> {
     let text = match crate::folder::read_text(path, MAX_SERIALS) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(HashMap::new()),
@@ -736,18 +737,26 @@ fn load_serials(path: &Path) -> Result<HashMap<String, Remembered>, String> {
     };
     let wrong = || format!("{}: not a file of serials", path.display());
     let value: serde_json::Value = serde_json::from_str(&text).map_err(|_| wrong())?;
+    let seen = |key: &str, entry: &serde_json::Value| {
+        Some(Seen {
+            key: (!key.is_empty()).then(|| key.to_string()),
+            serial: entry["serial"].as_u64()?,
+            version: entry["content"].as_str()?.to_string(),
+            // A file of a version that did not say it: not deprecated.
+            deprecated: entry
+                .get("deprecated")
+                .map_or(Some(false), serde_json::Value::as_bool)?,
+        })
+    };
     let mut serials = HashMap::new();
     for (name, entry) in value.as_object().ok_or_else(wrong)? {
-        let serial = entry["serial"].as_u64().ok_or_else(wrong)?;
-        let content = entry["content"].as_str().ok_or_else(wrong)?;
-        // A file of a version that did not say it: not deprecated.
-        let deprecated = entry
-            .get("deprecated")
-            .map_or(Some(false), serde_json::Value::as_bool);
-        serials.insert(
-            name.clone(),
-            (serial, content.to_string(), deprecated.ok_or_else(wrong)?),
-        );
+        let all: Option<Vec<Seen>> = match entry.get("keys") {
+            None => seen("", entry).map(|one| vec![one]),
+            Some(keys) => keys
+                .as_object()
+                .and_then(|keys| keys.iter().map(|(key, entry)| seen(key, entry)).collect()),
+        };
+        serials.insert(name.clone(), all.ok_or_else(wrong)?);
     }
     Ok(serials)
 }
@@ -756,31 +765,35 @@ fn load_serials(path: &Path) -> Result<HashMap<String, Remembered>, String> {
 /// serial there that is higher than the one here stays: another process of the
 /// program may keep its own in the same file. They take turns, with the file
 /// `<path>.lock`.
-fn save_serials(path: &Path, serials: &HashMap<String, Remembered>) -> Result<(), String> {
+fn save_serials(path: &Path, serials: &HashMap<String, Vec<Seen>>) -> Result<(), String> {
     let wrong = |error: std::io::Error| error.to_string();
     let mut turn = path.as_os_str().to_owned();
     turn.push(".lock");
     let turn = std::fs::File::create(turn).map_err(wrong)?;
     // A file system without locks: two that write at once may lose one.
     let _ = turn.lock();
-    let mut serials = serials.clone();
-    for (name, there) in load_serials(path)? {
-        if serials.get(&name).is_none_or(|own| own.0 < there.0) {
-            serials.insert(name, there);
-        }
+    let mut all = load_serials(path)?;
+    for (name, own) in serials {
+        let there = all.entry(name.clone()).or_default();
+        own.iter().for_each(|one| see(there, one.clone()));
     }
-    let mut names: Vec<&String> = serials.keys().collect();
-    names.sort();
-    let entries: serde_json::Map<String, serde_json::Value> = names
-        .into_iter()
-        .map(|name| {
-            let (serial, content, deprecated) = &serials[name];
-            (
-                name.clone(),
-                serde_json::json!({ "serial": serial, "content": content, "deprecated": deprecated }),
-            )
+    let entry = |one: &Seen| {
+        serde_json::json!({
+            "serial": one.serial,
+            "content": one.version,
+            "deprecated": one.deprecated,
         })
-        .collect();
+    };
+    let mut entries = serde_json::Map::new();
+    for (name, seen) in all {
+        let Some(highest) = seen.iter().max_by_key(|one| one.serial) else {
+            continue;
+        };
+        let mut written = entry(highest);
+        let key = |one: &Seen| one.key.clone().unwrap_or_default();
+        written["keys"] = seen.iter().map(|one| (key(one), entry(one))).collect();
+        entries.insert(name, written);
+    }
     let text = format!("{:#}\n", serde_json::Value::Object(entries));
     crate::admin::write_whole(path, text.as_bytes()).map_err(wrong)
 }
@@ -847,16 +860,17 @@ impl Shared {
         // After a restart: the version remembered, or a later one.
         if set.member(name).is_none()
             && !self.trusted.is_empty()
-            && let Some((serial, remembered, _)) = set.remembered.get(name)
-            && (policy.serial() < *serial || (policy.serial() == *serial && content != remembered))
+            && let Some(seen) = set.remembered.get(name)
+            && let Some(last) = not_after(&counted(seen, &self.trusted), policy.serial(), content)
         {
             return Err(PolicyError::Invalid(crate::yaml::Problem {
                 line: 0,
                 column: 0,
                 key: "serial".into(),
                 message: format!(
-                    "serial {} is older than the version with serial {serial} this program took before (remembered in {})",
+                    "serial {} is older than the version with serial {} this program took before (remembered in {})",
                     policy.serial(),
+                    last.serial,
                     self.serials
                         .as_ref()
                         .map_or(String::new(), |path| path.display().to_string())
@@ -939,23 +953,27 @@ impl Shared {
         (out, why)
     }
 
-    /// Keeps `serial` as the highest taken of `name`, if the store remembers
-    /// serials: [`commit`](Shared::commit) writes them.
-    fn remember(&self, set: &mut Set, name: &str, policy: &Policy, content: &str) {
-        let serial = policy.serial();
-        if self.serials.is_none()
-            || self.trusted.is_empty()
-            || set
-                .remembered
-                .get(name)
-                .is_some_and(|(known, ..)| *known > serial)
-        {
+    /// Keeps the serial of `policy` as the highest taken of `name` under the key
+    /// `signer`, if the store remembers serials: [`commit`](Shared::commit)
+    /// writes them.
+    fn remember(
+        &self,
+        set: &mut Set,
+        name: &str,
+        signer: Option<&str>,
+        policy: &Policy,
+        content: &str,
+    ) {
+        if self.serials.is_none() || self.trusted.is_empty() {
             return;
         }
-        set.remembered.insert(
-            name.to_string(),
-            (serial, content.to_string(), policy.deprecated()),
-        );
+        let one = Seen {
+            key: signer.map(str::to_string),
+            serial: policy.serial(),
+            version: content.to_string(),
+            deprecated: policy.deprecated(),
+        };
+        see(set.remembered.entry(name.to_string()).or_default(), one);
     }
 
     /// Works out the members in force as one.
@@ -1060,14 +1078,22 @@ impl Shared {
                     Err(why) => return self.apply(set, name, Err(why)),
                 };
                 // The same text is not a new version, if its signature is
-                // good: one stripped or forged is checked as any other.
+                // good: one stripped or forged is checked as any other. Signed
+                // by another key, it is seen under that one too.
+                let signer = || match self.trusted.is_empty() {
+                    true => Some(None),
+                    false => crate::signature::verified(&text, &self.trusted)
+                        .map(|(_, key)| Some(key.id()))
+                        .ok(),
+                };
                 if let Some(member) = set.members.iter_mut().find(|member| member.name == name)
                     && member.content == content
-                    && (self.trusted.is_empty()
-                        || crate::signature::verified(&text, &self.trusted).is_ok())
+                    && let Some(signer) = signer()
                 {
                     member.fingerprint = fingerprint;
+                    let policy = Arc::clone(&member.policy);
                     set.reported.remove(name);
+                    self.remember(set, name, signer, &policy, &content);
                     return None;
                 }
                 // Whether another policy may change it: what is wrong with a
@@ -1127,7 +1153,7 @@ impl Shared {
         } else {
             (ChangeKind::Applied, format!("fingerprint {fingerprint}"))
         };
-        self.remember(set, &name, &policy, &content);
+        self.remember(set, &name, policy.signer.as_deref(), &policy, &content);
         let member = Member {
             name: name.clone(),
             policy: Arc::new(policy),
@@ -1244,7 +1270,12 @@ impl Shared {
             let mut missing: Vec<&str> = set
                 .remembered
                 .iter()
-                .filter(|(name, (.., deprecated))| !deprecated && !given.contains(name))
+                .filter(|(name, seen)| {
+                    // One that only keys trusted no more signed was applied too.
+                    let counted = counted(seen, &self.trusted);
+                    let last = last(&counted).or_else(|| last(&seen.iter().collect::<Vec<_>>()));
+                    last.is_some_and(|last| !last.deprecated) && !given.contains(name)
+                })
                 .map(|(name, _)| name.as_str())
                 .collect();
             if !missing.is_empty() {
@@ -1715,6 +1746,13 @@ impl StoreBuilder {
     /// the first guard fail. Off by default: the library writes no file it
     /// was not asked for.
     ///
+    /// The highest serial of each key is kept apart (from 1.6.0 on), and only
+    /// those of the keys trusted now count: once a key is trusted no more, what
+    /// it signed says nothing of the versions of the others, whose own serials
+    /// still do. Trusted again, its serial counts again. A file of a version
+    /// before is read: the serials in it, of which it does not say the key,
+    /// count whatever the keys, and stay when it is written.
+    ///
     /// The processes of one program may give the same `path`: each keeps the
     /// serials of the others that are higher than its own, and they take turns
     /// with the file `<path>.lock`. Two programs give two paths: each asks for
@@ -1885,6 +1923,11 @@ impl Store {
                     log::warn!(target: LOG_TARGET, "serials are remembered only for signed policies: {} is not used", path.display());
                 } else {
                     let remembered = load_serials(path).map_err(StoreError::Unavailable)?;
+                    for (name, seen) in &remembered {
+                        if let Some(line) = passed_over(name, seen, &self.shared.trusted) {
+                            log::warn!(target: LOG_TARGET, "{line} (in {})", path.display());
+                        }
+                    }
                     lock(&self.shared.set).remembered = remembered;
                 }
             } else if !self.shared.trusted.is_empty() {
