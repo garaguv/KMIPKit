@@ -46,7 +46,8 @@ final class Native {
         Library.function("kmip_string_free", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Frees text the library returned as {@code char *}. Null is accepted.
+     * Frees text the library returned as {@code char *}, and erases it: it may be a
+     * password ({@code kmip_item_copy_text}). Null is accepted.
      */
     static void kmip_string_free(MemorySegment text) {
         try {

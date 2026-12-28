@@ -27,6 +27,7 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 - The error of a profile or a vendor table that is refused is one line, whatever the keys of the
   file have in them.
+- To check a signature here, the message is read where it is, and not copied.
 
 ## [1.5.0] - 2026-12-27
 
