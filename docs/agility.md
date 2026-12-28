@@ -617,7 +617,8 @@ way with Cosmian KMS 5.30.0.
   new data has a good tag whatever the old was. The data is decrypted only if its key is the
   one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM,
   ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the
-  mode, the server chooses it, and the tag has to be there. Other data is refused, and no
+  mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the
+  old key with its parameters, as below. Other data is refused, and no
   *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in
   use back, up to 64 of them: a rotation and a migration write it.
 - **Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic
