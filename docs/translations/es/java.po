@@ -27,7 +27,7 @@ msgstr "La biblioteca de Rust de este proyecto detrás de su [ABI de C](1), a la
 
 #: docs/java.md
 msgid "Java 22 or later. The native library `kmipkit_c`: inside the jar from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](1)). The JVM started with `--enable-native-access` ([why](2))."
-msgstr "Java 22 o posterior. La biblioteca nativa `kmipkit_c`: dentro del jar desde la 1.1.0, para las cinco plataformas de una versión publicada; si no, el archivo de una versión de C, o compilada desde este repositorio (Rust 1.94, OpenSSL 3 con sus cabeceras, un compilador de C: [platforms.md](1)). La JVM, arrancada con `--enable-native-access` ([por qué](2))."
+msgstr "Java 22 o posterior. La biblioteca nativa `kmipkit_c`: dentro del jar desde la 1.1.0, para las cinco plataformas de una versión publicada; si no, el archivo comprimido de una versión de C, o compilada desde este repositorio (Rust 1.94, OpenSSL 3 con sus cabeceras, un compilador de C: [platforms.md](1)). La JVM, arrancada con `--enable-native-access` ([por qué](2))."
 
 #: docs/java.md
 msgid "64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 22 and Java 25, on every change ([where it is tested](1))."
@@ -239,7 +239,7 @@ msgstr "`Kmip.libraryVersion()` y `Kmip.openSslVersion()` dicen con qué bibliot
 
 #: docs/java/install.md
 msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.0, the latest C library 1.5.0, of ABI 2."
-msgstr "El binding son dos partes: las clases de Java (sin más dependencia que el módulo `java.base`; solo [`Telemetry`](1) necesita una, que añade el programa) y la propia biblioteca, en Rust, detrás de su ABI de C (`libkmipkit_c.so` en Linux, `libkmipkit_c.dylib` en macOS, `kmipkit_c.dll` en Windows), una compilación por sistema y procesador. El jar necesita una biblioteca de la interfaz binaria para la que se generó (su ABI, `Kmip.abiVersion()`; [la biblioteca y el jar](2)). Hasta la 1.0.0 el jar no llevaba ninguna biblioteca: venía del archivo de una versión de C o de una compilación, y se le decía a la JVM dónde estaba ([una biblioteca tuya](3)). El jar lleva la etiqueta `java-vX.Y.Z`, y la biblioteca de C, `c-vX.Y.Z`, cada uno con su propia versión; el último jar es el 1.5.0, y la última biblioteca de C, la 1.5.0, de ABI 2."
+msgstr "El binding son dos partes: las clases de Java (sin más dependencia que el módulo `java.base`; solo [`Telemetry`](1) necesita una, que añade el programa) y la propia biblioteca, en Rust, detrás de su ABI de C (`libkmipkit_c.so` en Linux, `libkmipkit_c.dylib` en macOS, `kmipkit_c.dll` en Windows), una compilación por sistema y procesador. El jar necesita una biblioteca de la interfaz binaria para la que se generó (su ABI, `Kmip.abiVersion()`; [la biblioteca y el jar](2)). Hasta la 1.0.0 el jar no llevaba ninguna biblioteca: venía del archivo comprimido de una versión de C o de una compilación, y se le decía a la JVM dónde estaba ([una biblioteca tuya](3)). El jar lleva la etiqueta `java-vX.Y.Z`, y la biblioteca de C, `c-vX.Y.Z`, cada uno con su propia versión; el último jar es el 1.5.0, y la última biblioteca de C, la 1.5.0, de ABI 2."
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -251,7 +251,7 @@ msgstr "La Foreign Function & Memory API (`java.lang.foreign`) es definitiva des
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, nothing to install: on Linux the jar's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](1)). A library of your own built from source, or from a Linux archive of a C release, needs the system's."
-msgstr "Desde la 1.1.0 no hay que instalar nada: en Linux, la biblioteca del jar usa el OpenSSL 3 del sistema (`libssl.so.3`) si lo tiene, y si no, lleva el suyo; en macOS y Windows lleva el suyo ([cuál, y por qué](1)). Una biblioteca tuya compilada desde las fuentes, o la del archivo de Linux de una versión de C, necesita el del sistema."
+msgstr "Desde la 1.1.0 no hay que instalar nada: en Linux, la biblioteca del jar usa el OpenSSL 3 del sistema (`libssl.so.3`) si lo tiene, y si no, lleva el suyo; en macOS y Windows lleva el suyo ([cuál, y por qué](1)). Una biblioteca tuya compilada desde las fuentes, o la del archivo comprimido de Linux de una versión de C, necesita el del sistema."
 
 #: docs/java/install.md
 msgid "To build the jar and the library from source, also:"
@@ -319,11 +319,11 @@ msgstr "[La release de KMIPKit](1) tiene el jar y la biblioteca nativa, cada uno
 
 #: docs/java/install.md
 msgid "**The native library.** From 1.1.0 on the jar has it, and this is needed only for [a library of your own](1) (and for 1.0.0): the archive of `kmipkit_c` A.B.C for the platform the program runs on, `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows), of the ABI the jar was generated for, the release it was generated against or a newer one ([the library and the jar](2)). The platforms are `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64` ([which systems each runs on](3)). Unpack it anywhere: the library is one file of it, and the JVM is given that **file**:"
-msgstr "**La biblioteca nativa.** Desde la 1.1.0 la lleva el jar, y esto solo hace falta para [una biblioteca tuya](1) (y para la 1.0.0): el archivo de `kmipkit_c` A.B.C para la plataforma en la que se ejecuta el programa, `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` en Windows), de la ABI para la que se generó el jar, en la versión con la que se generó o en una más nueva ([la biblioteca y el jar](2)). Las plataformas son `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` y `windows-x86_64` ([en qué sistemas funciona cada una](3)). Descomprímelo donde quieras: la biblioteca es uno de sus ficheros, y a la JVM se le da ese **fichero**:"
+msgstr "**La biblioteca nativa.** Desde la 1.1.0 la lleva el jar, y esto solo hace falta para [una biblioteca tuya](1) (y para la 1.0.0): el archivo comprimido de `kmipkit_c` A.B.C para la plataforma en la que se ejecuta el programa, `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` en Windows), de la ABI para la que se generó el jar, en la versión con la que se generó o en una más nueva ([la biblioteca y el jar](2)). Las plataformas son `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` y `windows-x86_64` ([en qué sistemas funciona cada una](3)). Descomprímelo donde quieras: la biblioteca es uno de sus ficheros, y a la JVM se le da ese **fichero**:"
 
 #: docs/java/install.md
 msgid "`-Dkmipkit.library.path` names the file, not its directory ([finding the native library](1)). The headers, the static library and `kmipkit.pc` of the archive are for C programs: Java needs none of them. [What to ship](2) is the same as for a build."
-msgstr "`-Dkmipkit.library.path` nombra el fichero, no su directorio ([encontrar la biblioteca nativa](1)). Las cabeceras, la biblioteca estática y el `kmipkit.pc` del archivo son para programas en C: Java no necesita ninguno. [Qué hay que distribuir](2) es lo mismo que con una compilación."
+msgstr "`-Dkmipkit.library.path` nombra el fichero, no su directorio ([encontrar la biblioteca nativa](1)). Las cabeceras, la biblioteca estática y el `kmipkit.pc` del archivo comprimido son para programas en C: Java no necesita ninguno. [Qué hay que distribuir](2) es lo mismo que con una compilación."
 
 #: docs/java/install.md
 msgid "**The jar, without Maven Central.** The release has `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar` and `kmipkit-X.Y.Z.pom`: the files Maven Central serves, without their signatures. A program run by hand needs only the jar, on the class path; the jar has no dependency. To use them from Maven or Gradle without Maven Central, put them in the local Maven repository:"
@@ -335,7 +335,7 @@ msgstr "El proyecto depende entonces de `io.github.kmipkit:kmipkit` como en [el 
 
 #: docs/java/install.md
 msgid "For a platform no C release has an archive for, a library that links to the system's OpenSSL everywhere, or a commit that is not released. The jar `mvn install` makes has no C library inside (the release puts it in with `-Dkmipkit.native=<directory>`): the program is given the one cargo builds."
-msgstr "Para una plataforma de la que ninguna versión de C tiene un archivo, para una biblioteca que enlace con el OpenSSL del sistema en todas partes, o para un commit que no se ha publicado. El jar que hace `mvn install` no lleva dentro la biblioteca de C (la versión publicada la pone con `-Dkmipkit.native=<directory>`): al programa se le da la que compila cargo."
+msgstr "Para una plataforma de la que ninguna versión de C tiene un archivo comprimido, para una biblioteca que enlace con el OpenSSL del sistema en todas partes, o para un commit que no se ha publicado. El jar que hace `mvn install` no lleva dentro la biblioteca de C (la versión publicada la pone con `-Dkmipkit.native=<directory>`): al programa se le da la que compila cargo."
 
 #: docs/java/install.md
 msgid "`--release` is the build to deploy: about a tenth of the size of the debug build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is over 100 MB on Linux. Both behave the same."
@@ -479,7 +479,7 @@ msgstr "Las dos primeras nombran el **fichero**, no su directorio. Un fichero qu
 
 #: docs/java/install.md
 msgid "The file's own dependencies are found by the system, not by Java: OpenSSL 3 must be where the system's loader finds it, unless the library carries it (the jar's on macOS and Windows, its second one on Linux, and the macOS and Windows archives of a C release do). For a library built from source on Windows, that means the directory of OpenSSL's DLLs in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in the project's tests)."
-msgstr "Las dependencias del propio fichero las encuentra el sistema, no Java: OpenSSL 3 tiene que estar donde lo encuentre el cargador del sistema, a menos que lo lleve la biblioteca (lo llevan la del jar en macOS y Windows, la segunda que tiene en Linux, y las de los archivos de macOS y Windows de una versión de C). Para una biblioteca compilada desde las fuentes en Windows, eso significa que el directorio de las DLL de OpenSSL esté en `PATH` (`C:\\Program Files\\OpenSSL\\bin` en las pruebas del proyecto)."
+msgstr "Las dependencias del propio fichero las encuentra el sistema, no Java: OpenSSL 3 tiene que estar donde lo encuentre el cargador del sistema, a menos que lo lleve la biblioteca (lo llevan la del jar en macOS y Windows, la segunda que tiene en Linux, y las de los archivos comprimidos de macOS y Windows de una versión de C). Para una biblioteca compilada desde las fuentes en Windows, eso significa que el directorio de las DLL de OpenSSL esté en `PATH` (`C:\\Program Files\\OpenSSL\\bin` en las pruebas del proyecto)."
 
 #: docs/java/install.md
 msgid "Only 64-bit systems are supported: the binding refuses to load on a 32-bit JVM."
@@ -523,7 +523,7 @@ msgstr "El jar de kmipkit-agility hace lo mismo con su biblioteca, y toma el Ope
 
 #: docs/java/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr "Una biblioteca compilada desde las fuentes, una con un OpenSSL más nuevo, o una para una plataforma que no cubre el jar: nómbrala con `-Dkmipkit.library.path` o `KMIPKIT_LIBRARY`, o instálala donde el sistema encuentra las bibliotecas (filas 1 a 4 de arriba). Del archivo de una versión de C, como necesitaba la 1.0.0: [desde los ficheros de una versión publicada](1)."
+msgstr "Una biblioteca compilada desde las fuentes, una con un OpenSSL más nuevo, o una para una plataforma que no cubre el jar: nómbrala con `-Dkmipkit.library.path` o `KMIPKIT_LIBRARY`, o instálala donde el sistema encuentra las bibliotecas (filas 1 a 4 de arriba). Del archivo comprimido de una versión de C, como necesitaba la 1.0.0: [desde los ficheros de una versión publicada](1)."
 
 #: docs/java/install.md
 msgid "The library and the jar"
@@ -795,7 +795,7 @@ msgstr "El jar está en Maven Central como `io.github.kmipkit:kmipkit:1.5.0` (pu
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
-msgstr "Desde la 1.1.0 lleva la biblioteca nativa para Linux (x86-64, arm64), macOS (arm64, x86-64) y Windows (x86-64); en Linux usa el OpenSSL 3 del sistema cuando lo hay, y si no, el suyo. Hasta la 1.0.0 la biblioteca venía del archivo de una versión de C, o se compilaba desde las fuentes ([instalar](1))."
+msgstr "Desde la 1.1.0 lleva la biblioteca nativa para Linux (x86-64, arm64), macOS (arm64, x86-64) y Windows (x86-64); en Linux usa el OpenSSL 3 del sistema cuando lo hay, y si no, el suyo. Hasta la 1.0.0 la biblioteca venía del archivo comprimido de una versión de C, o se compilaba desde las fuentes ([instalar](1))."
 
 #: bindings/java/README.md
 msgid "A failure is a `KmipServerException` (the server answered, and refused) or a `KmipLibraryException` (no answer to act on), both `KmipException`, with a hint of what may fix it ([exceptions](1)). `KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` or `Kmip.enableLogging` shows what the library does ([its logs](2))."
@@ -823,7 +823,7 @@ msgstr "Una biblioteca tuya, nombrada con la propiedad del sistema `kmipkit.libr
 
 #: bindings/java/README.md
 msgid "[Installing and running](1) has the details: the files of a release (the jar, and the native library from the archive of the C release: [from a release's files](2)), the module path, what to ship, the systems tested."
-msgstr "[Instalar y ejecutar](1) tiene los detalles: los ficheros de una versión publicada (el jar, y la biblioteca nativa del archivo de la versión de C: [desde los ficheros de una versión publicada](2)), el module path, qué hay que distribuir, los sistemas probados."
+msgstr "[Instalar y ejecutar](1) tiene los detalles: los ficheros de una versión publicada (el jar, y la biblioteca nativa del archivo comprimido de la versión de C: [desde los ficheros de una versión publicada](2)), el module path, qué hay que distribuir, los sistemas probados."
 
 #: bindings/java/README.md
 msgid "The library. The `*Request`/`*Response` classes, `Operations`, `AsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `CryptographicParameters`, `types/`, `spec/` and `vendors/` are generated by `cargo xtask java`; the rest, the shortcuts among it (`Shortcuts`, `AsyncShortcuts`, `CreateCall`...), is written by hand ([how it is made](1))."
@@ -2447,7 +2447,7 @@ msgstr "En Linux, una glibc anterior a aquella con la que se compiló la bibliot
 
 #: docs/java/troubleshooting.md
 msgid "`ldd libkmipkit_c.so` says which `GLIBC_` version is not found. Build on the oldest system it runs on ([what to ship](1)); the Linux archives of a release need glibc 2.34 or newer ([releases](2))."
-msgstr "`ldd libkmipkit_c.so` dice qué versión `GLIBC_` no se encuentra. Compila en el sistema más antiguo en el que se ejecuta ([qué hay que distribuir](1)); los archivos de Linux de una versión publicada necesitan glibc 2.34 o más nueva ([versiones](2))."
+msgstr "`ldd libkmipkit_c.so` dice qué versión `GLIBC_` no se encuentra. Compila en el sistema más antiguo en el que se ejecuta ([qué hay que distribuir](1)); los archivos comprimidos de Linux de una versión publicada necesitan glibc 2.34 o más nueva ([versiones](2))."
 
 #: docs/java/troubleshooting.md
 msgid "A 32-bit JVM is refused before any of this: `UnsatisfiedLinkError: KMIPKit for Java needs a 64-bit system`."
@@ -3323,7 +3323,7 @@ msgstr "Cómo se escriben las respuestas en JSON y XML, con qué rigor se leen l
 
 #: docs/java/settings.md
 msgid "`Naming` says how JSON and XML are written and read, with flags, as `kmip_naming` does in C: for a listener (`ListenerOptions.naming`) and for `item.encode(encoding, naming)` and `Item.decode(encoding, bytes, naming)` ([vendors](1)). A new `Naming()` is the standard's forms with KMIP's names only; each setter returns it."
-msgstr "`Naming` dice cómo se escriben y se leen JSON y XML, con indicadores, como hace `kmip_naming` en C: para un listener (`ListenerOptions.naming`) y para `item.encode(encoding, naming)` e `Item.decode(encoding, bytes, naming)` ([fabricantes](1)). Un `Naming()` nuevo son las formas del estándar, solo con los nombres de KMIP; cada setter lo devuelve."
+msgstr "`Naming` dice cómo se escriben y se leen JSON y XML, con marcas, como hace `kmip_naming` en C: para un listener (`ListenerOptions.naming`) y para `item.encode(encoding, naming)` e `Item.decode(encoding, bytes, naming)` ([fabricantes](1)). Un `Naming()` nuevo son las formas del estándar, solo con los nombres de KMIP; cada setter lo devuelve."
 
 #: docs/java/settings.md
 msgid "A product (`Kmip.vendorProduct`) whose names are understood when reading. Call it once per product."
@@ -3643,7 +3643,7 @@ msgstr "Lo que se cambia en un cliente prestado (`setSettings`, `addCredential`,
 
 #: docs/java/concurrency.md
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr "`pool.size()` es el máximo de conexiones que puede tener; `pool.idle()`, cuántas están abiertas y sin usar; `pool.inUse()` (desde la 1.2.0), cuántas están prestadas. En un pool cerrado, los tres lanzan `IllegalStateException`."
+msgstr "`pool.size()` es el máximo de conexiones que puede tener; `pool.idle()`, cuántas están abiertas y sin uso; `pool.inUse()` (desde la 1.2.0), cuántas están prestadas. En un pool cerrado, los tres lanzan `IllegalStateException`."
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
@@ -4003,7 +4003,7 @@ msgstr "En JSON o XML, el listener responde en las formas del estándar y lee la
 
 #: docs/java/server-requests.md
 msgid "A listener has no profile: what a profile sets for a client, the `Naming` says with flags of the same meaning (`maskNumbers` for `MaskNames.NUMBER`...)."
-msgstr "Un listener no tiene perfil: lo que un perfil pone para un cliente lo dice el `Naming` con indicadores que significan lo mismo (`maskNumbers` para `MaskNames.NUMBER`...)."
+msgstr "Un listener no tiene perfil: lo que un perfil pone para un cliente lo dice el `Naming` con marcas que significan lo mismo (`maskNumbers` para `MaskNames.NUMBER`...)."
 
 #: docs/java/server-requests.md
 msgid "`accept` hands out one connection, and `serve` stays on it until it ends. To serve several at once, give each connection to a thread. One `Handler` can serve them all, once its functions are set; the functions are then called from each thread and must be safe for that."
@@ -4167,7 +4167,7 @@ msgstr "**Interrumpir el hilo** que llamó (`Thread.interrupt()`, `Future.cancel
 
 #: docs/java/probe.md
 msgid "**The end of the JVM** (Ctrl-C, SIGTERM, `System.exit`) stops it too, and waits for the cleanup: while it runs, the probe has a shutdown hook. Nothing has to be done for it. The result is then lost with the JVM; the ledger says what the run had made."
-msgstr "**El final de la JVM** (Ctrl-C, SIGTERM, `System.exit`) también la para, y espera a la limpieza: mientras se ejecuta, la sonda tiene un *shutdown hook*. No hay que hacer nada para eso. El resultado se pierde entonces con la JVM; lo que había creado la ejecución lo dice el libro de registro."
+msgstr "**El final de la JVM** (Ctrl-C, SIGTERM, `System.exit`) también la para, y espera a la limpieza: mientras se ejecuta, la sonda tiene un *shutdown hook*. No hay que hacer nada para eso. El resultado se pierde entonces con la JVM; lo que había creado la ejecución lo dice el registro de lo creado."
 
 #: docs/java/probe.md
 msgid "If the JVM is killed"
@@ -4183,7 +4183,7 @@ msgstr "El servidor y los puertos tienen que ser los de la ejecución. Se puede 
 
 #: docs/java/probe.md
 msgid "**Without a ledger**, a JVM that is killed leaves nothing that says what the run had made. If the program knows the identifier of the run (it set `run` itself), `Probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr "**Sin un libro de registro**, una JVM a la que se mata no deja nada que diga lo que había creado la ejecución. Si el programa conoce el identificador de la ejecución (puso él mismo `run`), `Probe.cleanup` con `run` busca los objetos por sus nombres, y eso solo funciona en un servidor que busque objetos por nombre y diga el *Name* de cada uno. Sin ninguno de los dos, hay que encontrar los objetos con las herramientas del servidor: sus nombres empiezan por `kmipkit-probe-`."
+msgstr "**Sin un registro de lo creado**, una JVM a la que se mata no deja nada que diga lo que había creado la ejecución. Si el programa conoce el identificador de la ejecución (puso él mismo `run`), `Probe.cleanup` con `run` busca los objetos por sus nombres, y eso solo funciona en un servidor que busque objetos por nombre y diga el *Name* de cada uno. Sin ninguno de los dos, hay que encontrar los objetos con las herramientas del servidor: sus nombres empiezan por `kmipkit-probe-`."
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
@@ -5115,7 +5115,7 @@ msgstr "El sobre y la agilidad"
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit.envelope.key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)); a change of the KMS key keeps the former one in `kmipkit.envelope.accept` until everything is [rewrapped](2)."
-msgstr "Con `kmipkit.envelope.key`, inyecta `Envelope` y úsalo con un cliente del pool ([cifrado de sobre](1)); un cambio de la clave del KMS mantiene la antigua en `kmipkit.envelope.accept` hasta que todo se ha [envuelto otra vez](2)."
+msgstr "Con `kmipkit.envelope.key`, inyecta `Envelope` y úsalo con un cliente del pool ([cifrado de sobre](1)); un cambio de la clave del KMS mantiene la antigua en `kmipkit.envelope.accept` hasta que todo se ha [vuelto a envolver](2)."
 
 #: docs/java/spring-boot.md
 msgid "With JPA on the class path, a column can be sealed on write and opened on read with that envelope: [encrypted columns](1) (from 1.2.0 on)."
@@ -5559,7 +5559,7 @@ msgstr "Un array nuevo en el montón de Java. El programa puede llenarlo de cero
 
 #: docs/java/safety.md
 msgid "The raw message of a response (`rawTtlv()`...)"
-msgstr "El mensaje en bruto de una respuesta (`rawTtlv()`...)"
+msgstr "El mensaje sin tratar de una respuesta (`rawTtlv()`...)"
 
 #: docs/java/safety.md
 msgid "A `byte[]` with everything in it, the key of a *Get* included, kept by the response until the collector frees it."
@@ -5671,7 +5671,7 @@ msgstr "El propio `byte[]` (`Arrays.toString`, `HexFormat`)"
 
 #: docs/java/safety.md
 msgid "So: log exceptions, events, requests, responses and items freely; never log a raw message, an encoded item, an array or the text of an unread answer. A test of the binding (`SecretsTest`) goes over every request and response class by reflection and fails if a `toString()` shows the bytes it was given."
-msgstr "Así que registra sin problema excepciones, eventos, peticiones, respuestas e items; nunca registres un mensaje en bruto, un item codificado, un array ni el texto de una respuesta que no se pudo leer. Una prueba del binding (`SecretsTest`) recorre por reflexión todas las clases de petición y de respuesta, y falla si un `toString()` muestra los bytes que se le dieron."
+msgstr "Así que registra sin problema excepciones, eventos, peticiones, respuestas e items; nunca registres un mensaje sin tratar, un item codificado, un array ni el texto de una respuesta que no se pudo leer. Una prueba del binding (`SecretsTest`) recorre por reflexión todas las clases de petición y de respuesta, y falla si un `toString()` muestra los bytes que se le dieron."
 
 #: docs/java/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes: ciphertexts, IVs, signatures and certificates too."
@@ -5879,7 +5879,7 @@ msgstr "Un sitio web con el Javadoc: el Javadoc es el `-javadoc.jar` de Maven Ce
 
 #: docs/java/stability.md
 msgid "A native library inside the jar for a platform the C release has no archive for (Linux on musl, 32-bit systems, Windows on arm64): it is built from source there ([building from source](1))."
-msgstr "Una biblioteca nativa dentro del jar para una plataforma de la que la versión de C no tiene un archivo (Linux con musl, sistemas de 32 bits, Windows en arm64): ahí se compila desde las fuentes ([compilar desde las fuentes](1))."
+msgstr "Una biblioteca nativa dentro del jar para una plataforma de la que la versión de C no tiene un archivo comprimido (Linux con musl, sistemas de 32 bits, Windows en arm64): ahí se compila desde las fuentes ([compilar desde las fuentes](1))."
 
 #: docs/java/stability.md
 msgid "A check, when loading, that the native library is the very build the jar was made with: the jar checks the ABI, not the release ([the library and the jar](1))."

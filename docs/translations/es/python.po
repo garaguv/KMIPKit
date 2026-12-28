@@ -423,11 +423,11 @@ msgstr "Cada wheel es `py3-none-<tag>`: una sola para todos los Python desde el 
 
 #: docs/python/install.md
 msgid "The wheel's OpenSSL is the one built into its library, fixed only by a new release of the package; `kmipkit.openssl_version()` (from 1.1.0 on) says which it is. A wheel cannot carry a library linked to the system's OpenSSL, as the jars and the NuGet packages do on Linux: the `manylinux` rules do not let it link `libssl`. To use the system's OpenSSL (its updates, its configuration, [a FIPS provider](1)), point `KMIPKIT_LIBRARY` at a library that links it, as the Linux archive of a C release or one built from source does: it comes before the wheel's ([how the library is found](2))."
-msgstr "El OpenSSL de la wheel es el que va compilado en su biblioteca, y solo cambia con una versión nueva del paquete; `kmipkit.openssl_version()` (desde la 1.1.0) dice cuál es. Una wheel no puede llevar una biblioteca enlazada con el OpenSSL del sistema, como hacen en Linux los jars y los paquetes NuGet: las reglas de `manylinux` no le dejan enlazar `libssl`. Para usar el OpenSSL del sistema (sus actualizaciones, su configuración, [un proveedor FIPS](1)), indica con `KMIPKIT_LIBRARY` una biblioteca que enlace con él, como la del archivo de Linux de una versión de C o una compilada desde las fuentes: tiene prioridad sobre la de la wheel ([cómo se encuentra la biblioteca](2))."
+msgstr "El OpenSSL de la wheel es el que va compilado en su biblioteca, y solo cambia con una versión nueva del paquete; `kmipkit.openssl_version()` (desde la 1.1.0) dice cuál es. Una wheel no puede llevar una biblioteca enlazada con el OpenSSL del sistema, como hacen en Linux los jars y los paquetes NuGet: las reglas de `manylinux` no le dejan enlazar `libssl`. Para usar el OpenSSL del sistema (sus actualizaciones, su configuración, [un proveedor FIPS](1)), indica con `KMIPKIT_LIBRARY` una biblioteca que enlace con él, como la del archivo comprimido de Linux de una versión de C o una compilada desde las fuentes: tiene prioridad sobre la de la wheel ([cómo se encuentra la biblioteca](2))."
 
 #: docs/python/install.md
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.0` for the package 1.5.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "En cualquier otro sistema (Linux con musl, una glibc anterior a la 2.34, otro procesador), pip descarga la sdist, `kmipkit-X.Y.Z.tar.gz`. Instala el paquete y ninguna biblioteca: `import kmipkit` funciona, y el primer `Client` o `load_library()` lanza `OSError` hasta que se [encuentra](1) una `kmipkit_c` de la ABI del paquete. Los archivos de una versión de C se compilan para los mismos sistemas que las wheels, así que ahí la biblioteca se compila desde las fuentes ([más abajo](2)), en la etiqueta de la versión (`c-v1.5.0` para el paquete 1.5.0), y `KMIPKIT_LIBRARY` nombra el fichero ([el paquete y la biblioteca](3))."
+msgstr "En cualquier otro sistema (Linux con musl, una glibc anterior a la 2.34, otro procesador), pip descarga la sdist, `kmipkit-X.Y.Z.tar.gz`. Instala el paquete y ninguna biblioteca: `import kmipkit` funciona, y el primer `Client` o `load_library()` lanza `OSError` hasta que se [encuentra](1) una `kmipkit_c` de la ABI del paquete. Los archivos comprimidos de una versión de C se compilan para los mismos sistemas que las wheels, así que ahí la biblioteca se compila desde las fuentes ([más abajo](2)), en la etiqueta de la versión (`c-v1.5.0` para el paquete 1.5.0), y `KMIPKIT_LIBRARY` nombra el fichero ([el paquete y la biblioteca](3))."
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -3443,7 +3443,7 @@ msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, o `TimeStamp.AT` con
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
-msgstr "Las mismas opciones como indicadores, tal como las tiene el `kmip_naming` de la biblioteca de C: para un listener (`ListenerOptions.naming`, [responder al servidor](1)) y para `Item.encode` e `Item.decode` ([fabricantes](2)). Una dataclass inmutable; todos los indicadores son `False` por defecto, que es la forma del estándar."
+msgstr "Las mismas opciones como marcas, tal como las tiene el `kmip_naming` de la biblioteca de C: para un listener (`ListenerOptions.naming`, [responder al servidor](1)) y para `Item.encode` e `Item.decode` ([fabricantes](2)). Una dataclass inmutable; todas las marcas son `False` por defecto, que es la forma del estándar."
 
 #: docs/python/settings.md
 msgid "Meaning, when `True`"
@@ -3883,7 +3883,7 @@ msgstr "Como en un cliente, en la versión que habla el pool. No necesitan conex
 
 #: docs/python/concurrency.md
 msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "La versión acordada; el máximo de conexiones; las que están abiertas y sin usar; las que están prestadas a una petición (desde la 1.2.0); las peticiones que se han recibido y no han terminado todavía."
+msgstr "La versión acordada; el máximo de conexiones; las que están abiertas y sin uso; las que están prestadas a una petición (desde la 1.2.0); las peticiones que se han recibido y no han terminado todavía."
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
@@ -4359,7 +4359,7 @@ msgstr "Cómo se escriben las respuestas"
 
 #: docs/python/server-requests.md
 msgid "Over JSON or XML, a listener writes its answers in the forms of the standard, as a client writes its requests. A server that reads only the other forms KMIP allows gets them from a `Naming`, the same choices as the settings of a client ([profiles.md](1)), as flags:"
-msgstr "En JSON o XML, un listener escribe sus respuestas en las formas del estándar, igual que un cliente escribe sus peticiones. A un servidor que solo lee las otras formas que permite KMIP se le escriben con un `Naming`, que son las mismas opciones que los ajustes de un cliente ([profiles.md](1)), como indicadores:"
+msgstr "En JSON o XML, un listener escribe sus respuestas en las formas del estándar, igual que un cliente escribe sus peticiones. A un servidor que solo lee las otras formas que permite KMIP se le escriben con un `Naming`, que son las mismas opciones que los ajustes de un cliente ([profiles.md](1)), como marcas:"
 
 #: docs/python/server-requests.md
 msgid "More than one server, and stopping"
@@ -5475,7 +5475,7 @@ msgstr "Los campos que pueden contener un secreto no salen en el `repr` de las d
 
 #: docs/python/safety.md
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr "`Attributes` muestra sus atributos de la misma forma. `describe()`, una traza y una vista previa muestran de todo Byte String y todo Big Integer solo el tamaño, y de las contraseñas, nada ([diagnóstico](1)). Un texto se queda en su línea: un salto de línea u otro carácter de control se escribe escapado (`\\n`), para que un texto no pueda hacerse pasar por otro item. Los mensajes en bruto no están en ningún `repr`."
+msgstr "`Attributes` muestra sus atributos de la misma forma. `describe()`, una traza y una vista previa muestran de todo Byte String y todo Big Integer solo el tamaño, y de las contraseñas, nada ([diagnóstico](1)). Un texto se queda en su línea: un salto de línea u otro carácter de control se escribe escapado (`\\n`), para que un texto no pueda hacerse pasar por otro item. Los mensajes sin tratar no están en ningún `repr`."
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"

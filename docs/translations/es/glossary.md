@@ -191,7 +191,7 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | wrapping key | clave de envoltura |
 | request form (as opposed to a shortcut) | la forma con petición |
 | refinements (of a shortcut) | variantes |
-| to preview (a request) | verla antes de enviarla |
+| to preview (a request); a preview | verla antes de enviarla; vista previa |
 | harmless | inofensivo |
 | compromise (the reason of a *Revoke*) | compromiso |
 | in flight | en curso |
@@ -226,14 +226,12 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | cryptoperiod | criptoperiodo |
 | pack (of policies, for a standard) | paquete |
 | archive (of a release; PKCS#12) | archivo comprimido; archivo. Es el único *archivo*: un *file* es un fichero |
-| to panic | entrar en pánico |
+| to panic, a panic | entrar en pánico, un pánico |
 | keyword argument | argumento con nombre |
 | unset (a setting) | sin poner |
 | from source (built) | desde las fuentes (compilado) |
-| request form (of an operation); shortcut, its start, its refinements | forma con petición; atajo, su comienzo, sus variantes |
-| keyword argument; frozen dataclass; context manager (Python) | argumento con nombre; dataclass inmutable; gestor de contexto |
-| to preview, a preview | ver antes de enviar, vista previa |
 | to come before, to win over (a setting) | tener prioridad sobre, ganar a |
-| to panic, a panic | entrar en pánico, un pánico |
 | garbage collector; to be collected | recolector de basura; se lo lleva el recolector |
 | record, setter, getter, bean, classpath, module path, traceback, future, addon | igual, en masculino |
+| start (of a shortcut) | comienzo |
+| frozen dataclass; context manager (Python) | dataclass inmutable; gestor de contexto |
