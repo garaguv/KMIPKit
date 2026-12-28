@@ -512,56 +512,360 @@ void pgp_register_made_here(Session& s) {
 void object_types(Session& s) {
     constexpr ::area AREA = AREA_OBJECT_TYPE;
 
+    // [managed-objects/symmetric-key/create-and-get]
+    // Get gives a Symmetric Key for a key that the server made.
+    // KMIP: Symmetric Key (2.9 in 2.0 and 2.1, 2.2.9 in 3.0); Create (6.1.8).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Symmetric Key", "Create and Get", "Create (Symmetric Key, AES-256); Get",
         symmetric_create_and_get);
+    // [managed-objects/symmetric-key/register-and-get]
+    // Get gives the same bytes that were registered.
+    // KMIP: Symmetric Key (2.9 in 2.0 and 2.1, 2.2.9 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in
+    // 2.1, 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         AREA, "Symmetric Key", "Register and Get", "Register (Symmetric Key, Raw); Get",
         symmetric_register_and_get);
 
+    // [managed-objects/secret-data/register-and-get]
+    // Get gives the same Secret Data, a password: its type and its bytes.
+    // KMIP: Secret Data (2.7 in 2.0 and 2.1, 2.2.7 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in 2.1,
+    // 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SecretData"/>
+    //     <Attributes>
+    //       <CryptographicUsageMask type="Integer" value="DeriveKey"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SecretData>
+    //       <SecretDataType type="Enumeration" value="Password"/>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(26 bytes)"/>
+    //         </KeyValue>
+    //       </KeyBlock>
+    //     </SecretData>
+    //   </RequestPayload>
     s.check(
         AREA, "Secret Data", "Register and Get", "Register (Secret Data, Password, Raw); Get",
         secret_register_and_get);
+    // [managed-objects/secret-data/create-and-get]
+    // The server makes a secret of 256 bits, and Get gives it as Secret Data of 32 bytes.
+    // It makes 2 checks: Secret Data | Secret Data (Create).
+    // KMIP: Secret Data (2.7 in 2.0 and 2.1, 2.2.7 in 3.0); Create (6.1.8).
+    // It sends, in KMIP 2.1, for Secret Data:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SecretData"/>
+    //     <Attributes>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="DeriveKey"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Secret Data", "Create and Get",
         "Create (Secret Data, Cryptographic Length 256); Get", secret_create_and_get);
     s.also(AREA_KEY_GENERATION, "Secret Data (Create)");
 
+    // [managed-objects/private-key/create-key-pair-and-get]
+    // Get gives the private key of a pair that the server made, and it is that of its public key.
+    // It makes 2 checks: Private Key | Public Key.
+    // KMIP: Private Key (2.5 in 2.0 and 2.1, 2.2.5 in 3.0); Create Key Pair (6.1.9 in 2.0 and 2.1,
+    // 6.1.11 in 3.0).
+    // It sends, in KMIP 2.1, for Private Key:
+    //   <Operation type="Enumeration" value="CreateKeyPair"/>
+    //   <RequestPayload>
+    //     <CommonAttributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //     </CommonAttributes>
+    //     <PrivateKeyAttributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0-private"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Sign"/>
+    //     </PrivateKeyAttributes>
+    //     <PublicKeyAttributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0-public"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
+    //     </PublicKeyAttributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Private Key", "Create Key Pair and Get",
         "Create Key Pair (RSA 2048); Get the private key", private_create_and_get);
     s.also(AREA, "Public Key");
+    // [managed-objects/private-key/register-and-get]
+    // Get gives the same private key that was registered.
+    // KMIP: Private Key (2.5 in 2.0 and 2.1, 2.2.5 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in 2.1,
+    // 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Sign Decrypt UnwrapKey"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="PKCS_8"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(
         AREA, "Private Key", "Register and Get", "Register (Private Key, RSA 2048, PKCS#8); Get",
         private_register_and_get);
+    // [managed-objects/public-key]
+    // Get gives the same public key that was registered.
+    // KMIP: Public Key (2.6 in 2.0 and 2.1, 2.2.6 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in 2.1,
+    // 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PublicKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Verify Encrypt WrapKey"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PublicKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="X_509"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(294 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PublicKey>
+    //   </RequestPayload>
     s.check(
         AREA, "Public Key", "Register and Get",
         "Register (Public Key, RSA 2048, SubjectPublicKeyInfo as X.509); Get",
         public_register_and_get);
 
+    // [managed-objects/certificate]
+    // Get gives the same X.509 certificate that was registered, byte for byte.
+    // It makes 2 checks: Certificate | Certificate: X.509.
+    // KMIP: Certificate (2.1 in 2.0 and 2.1, 2.2.1 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in 2.1,
+    // 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1, for Certificate:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="Certificate"/>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <Certificate>
+    //       <CertificateType type="Enumeration" value="X_509"/>
+    //       <CertificateValue type="ByteString" value="(bytes)"/>
+    //     </Certificate>
+    //   </RequestPayload>
     s.check(
         AREA, "Certificate", "Register and Get", "Register (Certificate, X.509 DER); Get",
         certificate_register_and_get);
     s.also(AREA_KEY_FORMAT, "Certificate: X.509");
 
+    // [managed-objects/certificate-request]
+    // Get gives the same PKCS#10 request that was registered, byte for byte.
+    // It makes 2 checks: Certificate Request | Certificate Request: PKCS#10.
+    // KMIP: Certificate Request (2.2 in 2.0 and 2.1, 2.2.2 in 3.0); Register (6.1.39 in 2.0, 6.1.43
+    // in 2.1, 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1, for Certificate Request:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="CertificateRequest"/>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <CertificateRequest>
+    //       <CertificateRequestType type="Enumeration" value="PKCS_10"/>
+    //       <CertificateRequestValue type="ByteString" value="(667 bytes)"/>
+    //     </CertificateRequest>
+    //   </RequestPayload>
     s.check(
         AREA, "Certificate Request", "Register and Get",
         "Register (Certificate Request, PKCS#10 DER); Get", request_register_and_get);
     s.also(AREA_KEY_FORMAT, "Certificate Request: PKCS#10");
 
+    // [managed-objects/opaque-object]
+    // Get gives the same bytes that were registered, and their type, which is of a vendor.
+    // KMIP: Opaque Object (2.3 in 2.0 and 2.1, 2.2.3 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in
+    // 2.1, 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="OpaqueObject"/>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <OpaqueObject>
+    //       <OpaqueDataType type="Enumeration" value="0x80000001"/>
+    //       <OpaqueDataValue type="ByteString" value="(100 bytes)"/>
+    //     </OpaqueObject>
+    //   </RequestPayload>
     s.check(
         AREA, "Opaque Object", "Register and Get",
         "Register (Opaque Object, a vendor Opaque Data Type); Get", opaque_register_and_get);
 
+    // [managed-objects/split-key/register-and-get]
+    // Get gives the same part of a key that was registered: which one it is, of how many, the
+    // threshold and its bytes.
+    // KMIP: Split Key (2.8 in 2.0 and 2.1, 2.2.8 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in 2.1,
+    // 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SplitKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SplitKey>
+    //       <SplitKeyParts type="Integer" value="3"/>
+    //       <KeyPartIdentifier type="Integer" value="1"/>
+    //       <SplitKeyThreshold type="Integer" value="3"/>
+    //       <SplitKeyMethod type="Enumeration" value="XOR"/>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SplitKey>
+    //   </RequestPayload>
     s.check(
         AREA, "Split Key", "Register and Get",
         "Register (Split Key: part 1 of 3, threshold 3, XOR, Raw key block); Get",
         split_register_and_get);
 
+    // [managed-objects/pgp-key/create-get-and-register-what-get]
+    // The server makes a PGP key, and what Get gives of it can be registered again as it came.
+    // KMIP: PGP Key (2.4 in 2.0 and 2.1, 2.2.4 in 3.0); Create (6.1.8).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PGPKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "PGP Key", "Create, Get, and Register what Get returned",
         "Create (PGP Key, RSA 2048); Get; Register (PGP Key, the same key block); Get",
         pgp_create_get_register);
+    // [managed-objects/pgp-key/register-a-key-block-made-here]
+    // The server takes a PGP key whose bytes it is not asked to understand.
+    // KMIP: PGP Key (2.4 in 2.0 and 2.1, 2.2.4 in 3.0); Register (6.1.39 in 2.0, 6.1.43 in 2.1,
+    // 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PGPKey"/>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PGPKey>
+    //       <PGPKeyVersion type="Integer" value="4"/>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(64 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PGPKey>
+    //   </RequestPayload>
     s.check(
         AREA, "PGP Key", "Register a key block made here",
         "Register (PGP Key, version 4, Raw key block with arbitrary bytes)",
@@ -844,6 +1148,26 @@ void cipher_in_parts(Session& s) {
 void base_objects(Session& s) {
     constexpr ::area AREA = AREA_BASE_OBJECT;
 
+    // [base-objects/attribute]
+    // The server keeps an attribute of a vendor that it does not know, and gives it back with its
+    // value.
+    // It makes 2 checks: Attribute | Vendor Attribute.
+    // KMIP: Vendor Attribute (4.53 in 2.0, 4.60 in 2.1, 4.70 in 3.0); Attribute Reference (5.5).
+    // It sends, in KMIP 2.1, for Attribute:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Attribute>
+    //         <VendorIdentification type="TextString" value="kmipkit"/>
+    //         <AttributeName type="TextString" value="interop-note"/>
+    //         <AttributeValue type="TextString" value="set by the client"/>
+    //       </Attribute>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA, "Attribute", "a vendor attribute, set with Create and read back",
         "Create with an Attribute structure (Vendor Identification, Attribute Name, Attribute "
@@ -851,30 +1175,163 @@ void base_objects(Session& s) {
         vendor_attribute);
     s.also(AREA_ATTRIBUTE, "Vendor Attribute");
 
+    // [base-objects/credential/username-and-password-in-the-request]
+    // The server answers a request with a user name and a password: those of --username, if it
+    // gives them.
+    // KMIP: Credential (9.11 in 2.0 and 2.1, 9.9 in 3.0); Authentication (9.4).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <Authentication>
+    //         <Credential>
+    //           <CredentialType type="Enumeration" value="UsernameAndPassword"/>
+    //           <CredentialValue>
+    //             <Username type="TextString" value="kmipkit-interop-user"/>
+    //             <Password type="TextString"
+    //                 value="not checked by a server that trusts the certificate"/>
+    //           </CredentialValue>
+    //         </Credential>
+    //       </Authentication>
+    //       <BatchCount type="Integer" value="1"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryServerInformation"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Credential", "Username and Password in the request header",
         "Query with a Credential (Username and Password)", credential_in_header);
+    // [base-objects/credential/device-in-the-request-header]
+    // The server answers a request whose client says which device it is.
+    // KMIP: Credential (9.11 in 2.0 and 2.1, 9.9 in 3.0); Authentication (9.4).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <Authentication>
+    //         <Credential>
+    //           <CredentialType type="Enumeration" value="Device"/>
+    //           <CredentialValue>
+    //             <DeviceSerialNumber type="TextString" value="kmipkit-interop-serial"/>
+    //             <Password type="TextString"
+    //                 value="not checked by a server that trusts the certificate"/>
+    //             <DeviceIdentifier type="TextString" value="kmipkit-interop-device"/>
+    //             <NetworkIdentifier type="TextString" value="kmipkit-interop-network"/>
+    //             <MachineIdentifier type="TextString" value="kmipkit-interop-machine"/>
+    //             <MediaIdentifier type="TextString" value="kmipkit-interop-media"/>
+    //           </CredentialValue>
+    //         </Credential>
+    //       </Authentication>
+    //       <BatchCount type="Integer" value="1"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryServerInformation"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Credential", "Device in the request header",
         "Query with a Credential (Device: serial number, password, device, network, machine and "
         "media identifiers)",
         device_in_header);
+    // [base-objects/credential/none-in-the-request-header]
+    // The server answers a client that sends no Credential, and is known by its certificate alone.
+    // KMIP: Authentication (9.4).
+    // It sends, in KMIP 2.1:
+    //   <RequestMessage>
+    //     <RequestHeader>
+    //       <ProtocolVersion>
+    //         <ProtocolVersionMajor type="Integer" value="2"/>
+    //         <ProtocolVersionMinor type="Integer" value="1"/>
+    //       </ProtocolVersion>
+    //       <BatchCount type="Integer" value="1"/>
+    //     </RequestHeader>
+    //     <BatchItem>
+    //       <Operation type="Enumeration" value="Query"/>
+    //       <RequestPayload>
+    //         <QueryFunction type="Enumeration" value="QueryServerInformation"/>
+    //       </RequestPayload>
+    //     </BatchItem>
+    //   </RequestMessage>
     s.check(
         AREA, "Credential", "none in the request header",
         "Query (Server Information) without a Credential, even if --username gives one",
         no_credential);
 
+    // [base-objects/nonce]
+    // With the IV that the client gives, the server encrypts as OpenSSL does: the same bytes and
+    // the same tag.
+    // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
+    // and 2.1, 4.18 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(25 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="1938577695B4D3F211304F6E"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Nonce", "IV/Counter/Nonce given by the client",
         "Register (AES-256); Encrypt (AES, GCM, IV/Counter/Nonce: 12 bytes); compare with OpenSSL",
         nonce_from_client);
 
+    // [base-objects/authenticated-encryption-additional-data]
+    // The additional data protects the message: OpenSSL opens it with them, and Decrypt gives the
+    // data with the same ones and refuses others.
+    // KMIP: Authenticated Encryption Additional Data (7.1 in 2.0, 7.3 in 2.1 and 3.0); Encrypt
+    // (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1, 6.1.16 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <RandomIV type="Boolean" value="true"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(19 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="686561646572"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Authenticated Encryption Additional Data", "AES-GCM with additional data",
         "Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; "
         "Decrypt with the same Additional Data, then with other (must fail)",
         additional_data);
 
+    // [base-objects/correlation-value/hash-in-three-parts]
+    // A hash made in three requests is that of the three parts together. The server gives a
+    // Correlation Value with the first, and the others carry it.
+    // It makes 3 checks: Correlation Value | Init Indicator | Final Indicator.
+    // KMIP: Correlation Value (7.4 in 2.0, 7.8 in 2.1 and 3.0); Init Indicator (7.13 in 2.0, 7.17
+    // in 2.1, 7.18 in 3.0); Final Indicator (7.10 in 2.0, 7.14 in 2.1, 7.15 in 3.0); Hash (6.1.23
+    // in 2.0, 6.1.24 in 2.1, 6.1.30 in 3.0).
+    // It sends, in KMIP 2.1, for Correlation Value:
+    //   <Operation type="Enumeration" value="Hash"/>
+    //   <RequestPayload>
+    //     <CryptographicParameters>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="61"/>
+    //     <InitIndicator type="Boolean" value="true"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Correlation Value", "Hash in three parts",
         "Hash (SHA-256, Init Indicator, \"a\"); Hash (Correlation Value, \"b\"); Hash (Correlation "
@@ -883,6 +1340,22 @@ void base_objects(Session& s) {
     s.also(AREA, "Init Indicator");
     s.also(AREA, "Final Indicator");
 
+    // [base-objects/correlation-value/mac-in-three-parts]
+    // A MAC made in three requests is the one that OpenSSL computes of the three parts together.
+    // It makes 3 checks: Correlation Value | Init Indicator | Final Indicator.
+    // KMIP: Correlation Value (7.4 in 2.0, 7.8 in 2.1 and 3.0); Init Indicator (7.13 in 2.0, 7.17
+    // in 2.1, 7.18 in 3.0); Final Indicator (7.10 in 2.0, 7.14 in 2.1, 7.15 in 3.0); MAC (6.1.31 in
+    // 2.0, 6.1.32 in 2.1, 6.1.38 in 3.0).
+    // It sends, in KMIP 2.1, for Correlation Value:
+    //   <Operation type="Enumeration" value="MAC"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <CryptographicAlgorithm type="Enumeration" value="HMAC_SHA256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="6F6E6520"/>
+    //     <InitIndicator type="Boolean" value="true"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Correlation Value", "MAC in three parts",
         "Register (HMAC-SHA256 key); MAC (Init Indicator); MAC (Correlation Value); MAC "
@@ -891,6 +1364,26 @@ void base_objects(Session& s) {
     s.also(AREA, "Init Indicator");
     s.also(AREA, "Final Indicator");
 
+    // [base-objects/correlation-value/encrypt-and-decrypt-in-parts-aes-256]
+    // Data encrypted in several requests are what OpenSSL gives for all of it, and are decrypted in
+    // several requests too.
+    // It makes 3 checks: Correlation Value | Init Indicator | Final Indicator.
+    // KMIP: Correlation Value (7.4 in 2.0, 7.8 in 2.1 and 3.0); Init Indicator (7.13 in 2.0, 7.17
+    // in 2.1, 7.18 in 3.0); Final Indicator (7.10 in 2.0, 7.14 in 2.1, 7.15 in 3.0); Encrypt
+    // (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1, 6.1.16 in 3.0).
+    // It sends, in KMIP 2.1, for Correlation Value:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="CBC"/>
+    //       <PaddingMethod type="Enumeration" value="PKCS5"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="1D3C5B7A99B8D7F61534537291B0CFEE"/>
+    //     <InitIndicator type="Boolean" value="true"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Correlation Value", "Encrypt and Decrypt in parts (AES-256-CBC)",
         "Register (AES-256); Encrypt (CBC, PKCS5, IV, Init Indicator); Encrypt (Correlation Value, "
@@ -1111,6 +1604,36 @@ void dh_public_key(Session& s) {
 void transparent_keys(Session& s) {
     constexpr ::area AREA = AREA_TRANSPARENT_KEY;
 
+    // [transparent-keys/symmetric-key]
+    // A key registered in this structure is given back in it and as its bytes.
+    // It makes 2 checks: Symmetric Key | Symmetric Key: Transparent Symmetric Key.
+    // KMIP: Transparent Symmetric Key (3.4 in 2.0 and 2.1, 3.5 in 3.0).
+    // It sends, in KMIP 2.1, for Symmetric Key:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentSymmetricKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <Key type="ByteString" value="(32 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         AREA, "Symmetric Key", "Register in this structure, Get in it and in Raw",
         "Register (Symmetric Key, Transparent Symmetric Key); Get (Key Format Type Raw); Get (Key "
@@ -1118,12 +1641,61 @@ void transparent_keys(Session& s) {
         transparent_symmetric);
     s.also(AREA_KEY_FORMAT, "Symmetric Key: Transparent Symmetric Key");
 
+    // [transparent-keys/rsa-private-key/register-in-this-structure-and-get]
+    // A key registered with all its numbers is the same key in PKCS#8 and in this structure.
+    // It makes 2 checks: RSA Private Key | RSA Private Key: Transparent RSA Private Key.
+    // KMIP: Transparent RSA Private Key (3.7 in 2.0 and 2.1, 3.8 in 3.0).
+    // It sends, in KMIP 2.1, for RSA Private Key:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Sign"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentRSAPrivateKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <Modulus type="BigInteger" value="(264 bytes)"/>
+    //             <PrivateExponent type="BigInteger" value="(256 bytes)"/>
+    //             <PublicExponent type="BigInteger" value="0000000000010001"/>
+    //             <P type="BigInteger" value="(136 bytes)"/>
+    //             <Q type="BigInteger" value="(136 bytes)"/>
+    //             <PrimeExponentP type="BigInteger" value="(128 bytes)"/>
+    //             <PrimeExponentQ type="BigInteger" value="(136 bytes)"/>
+    //             <CRTCoefficient type="BigInteger" value="(136 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(
         AREA, "RSA Private Key", "Register in this structure and Get",
         "Register (Private Key, Transparent RSA Private Key with every field); Get (PKCS#8); Get "
         "(Transparent RSA Private Key)",
         transparent_rsa_private);
     s.also(AREA_KEY_FORMAT, "RSA Private Key: Transparent RSA Private Key");
+    // [transparent-keys/rsa-private-key/get-a-key-the-server-generated]
+    // Both keys of a pair that the server made are given in their structures, with the same
+    // modulus.
+    // It makes 2 checks: RSA Private Key | RSA Public Key.
+    // KMIP: Transparent RSA Private Key (3.7 in 2.0 and 2.1, 3.8 in 3.0); Transparent RSA Public
+    // Key (3.8 in 2.0 and 2.1, 3.9 in 3.0).
+    // It sends, in KMIP 2.1, for RSA Private Key:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="TransparentRSAPrivateKey"/>
+    //   </RequestPayload>
     s.check(
         AREA, "RSA Private Key", "Get a key the server generated",
         "Create Key Pair (RSA 2048); Get private (Transparent RSA Private Key); Get public "
@@ -1139,6 +1711,37 @@ void transparent_keys(Session& s) {
         });
     s.also(AREA, "RSA Public Key");
 
+    // [transparent-keys/rsa-public-key]
+    // A key registered with its two numbers is the same key in X.509 and in this structure.
+    // It makes 2 checks: RSA Public Key | RSA Public Key: Transparent RSA Public Key.
+    // KMIP: Transparent RSA Public Key (3.8 in 2.0 and 2.1, 3.9 in 3.0).
+    // It sends, in KMIP 2.1, for RSA Public Key:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PublicKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PublicKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentRSAPublicKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <Modulus type="BigInteger" value="(264 bytes)"/>
+    //             <PublicExponent type="BigInteger" value="0000000000010001"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PublicKey>
+    //   </RequestPayload>
     s.check(
         AREA, "RSA Public Key", "Register in this structure and Get",
         "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA "
@@ -1146,12 +1749,56 @@ void transparent_keys(Session& s) {
         transparent_rsa_public);
     s.also(AREA_KEY_FORMAT, "RSA Public Key: Transparent RSA Public Key");
 
+    // [transparent-keys/ec-private-key/register-in-this-structure-and-get]
+    // A key registered with its curve and its number is the same key in PKCS#8 and in this
+    // structure.
+    // It makes 2 checks: EC Private Key | EC Private Key: Transparent EC Private Key.
+    // KMIP: Transparent EC Private Key (3.11 in 2.0 and 2.1, 3.12 in 3.0).
+    // It sends, in KMIP 2.1, for EC Private Key:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="EC"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Sign"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentECPrivateKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <RecommendedCurve type="Enumeration" value="P_256"/>
+    //             <D type="BigInteger" value="(32 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="EC"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(
         AREA, "EC Private Key", "Register in this structure and Get",
         "Register (Private Key, Transparent EC Private Key, P-256); Get (PKCS#8); Get (Transparent "
         "EC Private Key)",
         transparent_ec_private);
     s.also(AREA_KEY_FORMAT, "EC Private Key: Transparent EC Private Key");
+    // [transparent-keys/ec-private-key/get-a-key-the-server-generated]
+    // Both keys of a pair that the server made are given in their structures: the point of the
+    // public key is that of the private one.
+    // It makes 2 checks: EC Private Key | EC Public Key.
+    // KMIP: Transparent EC Private Key (3.11 in 2.0 and 2.1, 3.12 in 3.0); Transparent EC Public
+    // Key (3.12 in 2.0 and 2.1, 3.13 in 3.0).
+    // It sends, in KMIP 2.1, for EC Private Key:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="TransparentECPrivateKey"/>
+    //   </RequestPayload>
     s.check(
         AREA, "EC Private Key", "Get a key the server generated",
         "Create Key Pair (EC, P-256); Get private (Transparent EC Private Key); Get public "
@@ -1168,6 +1815,37 @@ void transparent_keys(Session& s) {
         });
     s.also(AREA, "EC Public Key");
 
+    // [transparent-keys/ec-public-key]
+    // A key registered with its curve and its point is given back with the same ones.
+    // It makes 2 checks: EC Public Key | EC Public Key: Transparent EC Public Key.
+    // KMIP: Transparent EC Public Key (3.12 in 2.0 and 2.1, 3.13 in 3.0).
+    // It sends, in KMIP 2.1, for EC Public Key:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PublicKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="EC"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PublicKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentECPublicKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <RecommendedCurve type="Enumeration" value="P_256"/>
+    //             <QString type="ByteString" value="(65 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="EC"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </PublicKey>
+    //   </RequestPayload>
     s.check(
         AREA, "EC Public Key", "Register in this structure and Get",
         "Register (Public Key, Transparent EC Public Key, P-256, uncompressed point); Get "
@@ -1175,20 +1853,150 @@ void transparent_keys(Session& s) {
         transparent_ec_public);
     s.also(AREA_KEY_FORMAT, "EC Public Key: Transparent EC Public Key");
 
+    // [transparent-keys/dsa-private-key]
+    // A key registered with its numbers is given back with the same ones.
+    // It makes 2 checks: DSA Private Key | DSA Private Key: Transparent DSA Private Key.
+    // KMIP: Transparent DSA Private Key (3.5 in 2.0 and 2.1, 3.6 in 3.0).
+    // It sends, in KMIP 2.1, for DSA Private Key:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="DSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Sign"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentDSAPrivateKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <P type="BigInteger" value="(264 bytes)"/>
+    //             <Q type="BigInteger" value="(40 bytes)"/>
+    //             <G type="BigInteger" value="(264 bytes)"/>
+    //             <X type="BigInteger" value="(32 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="DSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(
         AREA, "DSA Private Key", "Register in this structure and Get",
         "Register (Private Key, Transparent DSA Private Key, 2048 bits); Get", dsa_private);
     s.also(AREA_KEY_FORMAT, "DSA Private Key: Transparent DSA Private Key");
+    // [transparent-keys/dsa-public-key]
+    // A key registered with its numbers is given back with the same ones.
+    // It makes 2 checks: DSA Public Key | DSA Public Key: Transparent DSA Public Key.
+    // KMIP: Transparent DSA Public Key (3.6 in 2.0 and 2.1, 3.7 in 3.0).
+    // It sends, in KMIP 2.1, for DSA Public Key:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PublicKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="DSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PublicKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentDSAPublicKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <P type="BigInteger" value="(264 bytes)"/>
+    //             <Q type="BigInteger" value="(40 bytes)"/>
+    //             <G type="BigInteger" value="(264 bytes)"/>
+    //             <Y type="BigInteger" value="(264 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="DSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PublicKey>
+    //   </RequestPayload>
     s.check(
         AREA, "DSA Public Key", "Register in this structure and Get",
         "Register (Public Key, Transparent DSA Public Key, 2048 bits); Get", dsa_public);
     s.also(AREA_KEY_FORMAT, "DSA Public Key: Transparent DSA Public Key");
 
     // J, which is optional, is not sent.
+    // [transparent-keys/dh-private-key]
+    // A key registered with its numbers is given back with the same ones.
+    // KMIP: Transparent DH Private Key (3.9 in 2.0 and 2.1, 3.10 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="DH"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="KeyAgreement"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentDHPrivateKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <P type="BigInteger" value="(264 bytes)"/>
+    //             <Q type="BigInteger" value="(40 bytes)"/>
+    //             <G type="BigInteger" value="(256 bytes)"/>
+    //             <X type="BigInteger" value="(32 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="DH"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(
         AREA, "DH Private Key", "Register in this structure and Get",
         "Register (Private Key, Transparent DH Private Key, RFC 5114 2048-bit group); Get",
         dh_private_key);
+    // [transparent-keys/dh-public-key]
+    // A key registered with its numbers is given back with the same ones.
+    // KMIP: Transparent DH Public Key (3.10 in 2.0 and 2.1, 3.11 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PublicKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="DH"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="KeyAgreement"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PublicKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="TransparentDHPublicKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <P type="BigInteger" value="(264 bytes)"/>
+    //             <Q type="BigInteger" value="(40 bytes)"/>
+    //             <G type="BigInteger" value="(256 bytes)"/>
+    //             <Y type="BigInteger" value="(bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="DH"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PublicKey>
+    //   </RequestPayload>
     s.check(
         AREA, "DH Public Key", "Register in this structure and Get",
         "Register (Public Key, Transparent DH Public Key, RFC 5114 2048-bit group); Get",
@@ -1252,25 +2060,98 @@ void secret_opaque(Session& s) {
 void symmetric_formats(Session& s) {
     constexpr ::area AREA = AREA_KEY_FORMAT;
 
+    // [key-formats/symmetric-key-raw/the-default-format-of-get]
+    // Get without a format gives a symmetric key as its bytes: Raw.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Symmetric Key: Raw", "the default format of Get",
         "Create (AES-256); Get without Key Format Type", raw_by_default);
+    // [key-formats/symmetric-key-raw/get-and-export-asking-for-the-format]
+    // Get and Export give the bytes that were registered when they are asked for Raw.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Export (6.1.18 in 2.0 and 2.1, 6.1.24 in
+    // 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="Raw"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Symmetric Key: Raw", "Get and Export asking for the format",
         "Register (AES-256, Raw); Get (Key Format Type Raw); Export (Key Format Type Raw)",
         raw_asked_for);
+    // [key-formats/symmetric-key-transparent-symmetric-key]
+    // A key that the server made is the same in this structure and as its bytes.
+    // It makes 2 checks: Symmetric Key: Transparent Symmetric Key | Symmetric Key.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Transparent Symmetric Key (3.4 in 2.0 and
+    // 2.1, 3.5 in 3.0).
+    // It sends, in KMIP 2.1, for Symmetric Key: Transparent Symmetric Key:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="TransparentSymmetricKey"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Symmetric Key: Transparent Symmetric Key", "Get a key the server generated",
         "Create (AES-256); Get; Get (Key Format Type Transparent Symmetric Key)",
         transparent_symmetric_generated);
     s.also(AREA_TRANSPARENT_KEY, "Symmetric Key");
+    // [key-formats/symmetric-key-opaque]
+    // The server gives a symmetric key as Opaque when it is asked for so.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="Opaque"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Symmetric Key: Opaque", "Get asking for the format",
         "Create (AES-256); Get (Key Format Type Opaque)", opaque_asked_for);
 
+    // [key-formats/secret-data-raw]
+    // Get without a format gives a secret as its bytes: Raw.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Secret Data (2.7 in 2.0 and 2.1, 2.2.7 in
+    // 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Secret Data: Raw", "the default format of Get",
         "Register (Secret Data, Raw); Get without Key Format Type", secret_raw_by_default);
+    // [key-formats/secret-data-opaque]
+    // A secret registered as Opaque is given back with the same bytes.
+    // KMIP: Secret Data (2.7 in 2.0 and 2.1, 2.2.7 in 3.0); Key Format Type (4.26 in 2.0 and 2.1,
+    // 4.29 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SecretData"/>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SecretData>
+    //       <SecretDataType type="Enumeration" value="Password"/>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Opaque"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(24 bytes)"/>
+    //         </KeyValue>
+    //       </KeyBlock>
+    //     </SecretData>
+    //   </RequestPayload>
     s.check(
         AREA, "Secret Data: Opaque", "Register in the format and Get",
         "Register (Secret Data, Opaque key block); Get", secret_opaque);
@@ -1343,6 +2224,19 @@ void register_in_format(Session& s, const FormatCase& c, Encoder encoder) {
 void fetch_checks(Session& s, const std::vector<FormatCase>& cases, const std::string& registered) {
     for (const FormatCase& c : cases) {
         const std::string format = to_string(c.format);
+        // [key-formats/get-and-export-in-the-format]
+        // Get and Export give the key in the format they are asked for, and OpenSSL reads in it the
+        // key that was registered.
+        // It makes 13 checks: RSA Private Key: PKCS#1 | RSA Private Key: PKCS#8 | RSA Private Key:
+        // Transparent RSA Private Key | RSA Public Key: PKCS#1 | and more.
+        // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Export (6.1.18 in 2.0 and 2.1, 6.1.24
+        // in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29 in 3.0).
+        // It sends, in KMIP 2.1, for RSA Private Key: PKCS#1 (in the others change KeyFormatType):
+        //   <Operation type="Enumeration" value="Get"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <KeyFormatType type="Enumeration" value="PKCS_1"/>
+        //   </RequestPayload>
         s.check(
             AREA_KEY_FORMAT, c.row, "Get and Export asking for the format",
             std::format(
@@ -1358,6 +2252,39 @@ void fetch_checks(Session& s, const std::vector<FormatCase>& cases, const std::s
 }
 
 void register_check(Session& s, const FormatCase& c, const std::string& sent, Encoder encoder) {
+    // [key-formats/register-and-get-in-the-format]
+    // The server takes a key in that format, and gives the same key in PKCS#8 if it is private and
+    // in X.509 if it is public.
+    // It makes 9 checks: RSA Private Key: PKCS#1 | RSA Private Key: PKCS#8 | RSA Public Key: PKCS#1
+    // | RSA Public Key: PKCS#8 | and more.
+    // KMIP: Register (6.1.39 in 2.0, 6.1.43 in 2.1, 6.1.50 in 3.0); Key Format Type (4.26 in 2.0
+    // and 2.1, 4.29 in 3.0).
+    // It sends, in KMIP 2.1, for RSA Private Key: PKCS#1 (in the others change
+    // CryptographicAlgorithm, CryptographicLength, CryptographicUsageMask, KeyFormatType,
+    // KeyMaterial and more):
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Sign"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //         <CryptographicLength type="Integer" value="2048"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(AREA_KEY_FORMAT, c.row, "Register in the format and Get", sent, [&](Session& x) {
         if (c.misnamed()) {
             of_private_keys(x, [&] { register_in_format(x, c, encoder); });
@@ -1372,12 +2299,36 @@ void rsa_formats(Session& s) {
 
     const auto private_default =
         FormatCase{"RSA Private Key: PKCS#1", false, true, KeyFormatType::PKCS1};
+    // [key-formats/default-format-of-a-generated-pair]
+    // Get without a format gives a key of a pair in the one that KMIP says is the default of its
+    // type.
+    // It makes 4 checks: RSA Private Key: PKCS#1 | RSA Public Key: PKCS#1 | EC Private Key:
+    // Transparent EC Private Key | EC Public Key: Transparent EC Public Key.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29
+    // in 3.0).
+    // It sends, in KMIP 2.1, for RSA Private Key: PKCS#1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         AREA, private_default.row, "the default format of Get",
         "Register (RSA private key, PKCS#8); Get without Key Format Type",
         [&](Session& x) { default_format(x, private_default); });
     const auto public_default =
         FormatCase{"RSA Public Key: PKCS#1", false, false, KeyFormatType::PKCS1};
+    // [key-formats/default-format-of-a-generated-pair]
+    // Get without a format gives a key of a pair in the one that KMIP says is the default of its
+    // type.
+    // It makes 4 checks: RSA Private Key: PKCS#1 | RSA Public Key: PKCS#1 | EC Private Key:
+    // Transparent EC Private Key | EC Public Key: Transparent EC Public Key.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29
+    // in 3.0).
+    // It sends, in KMIP 2.1, for RSA Private Key: PKCS#1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         AREA, public_default.row, "the default format of Get",
         "Register (RSA public key, SubjectPublicKeyInfo); Get without Key Format Type",
@@ -1449,6 +2400,18 @@ void ec_formats(Session& s) {
     const auto private_default = FormatCase{
         "EC Private Key: Transparent EC Private Key", true, true,
         KeyFormatType::TransparentECPrivateKey};
+    // [key-formats/default-format-of-a-generated-pair]
+    // Get without a format gives a key of a pair in the one that KMIP says is the default of its
+    // type.
+    // It makes 4 checks: RSA Private Key: PKCS#1 | RSA Public Key: PKCS#1 | EC Private Key:
+    // Transparent EC Private Key | EC Public Key: Transparent EC Public Key.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29
+    // in 3.0).
+    // It sends, in KMIP 2.1, for RSA Private Key: PKCS#1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         AREA, private_default.row, "the default format of Get",
         "Register (EC P-256 private key, PKCS#8); Get without Key Format Type",
@@ -1456,6 +2419,18 @@ void ec_formats(Session& s) {
     const auto public_default = FormatCase{
         "EC Public Key: Transparent EC Public Key", true, false,
         KeyFormatType::TransparentECPublicKey};
+    // [key-formats/default-format-of-a-generated-pair]
+    // Get without a format gives a key of a pair in the one that KMIP says is the default of its
+    // type.
+    // It makes 4 checks: RSA Private Key: PKCS#1 | RSA Public Key: PKCS#1 | EC Private Key:
+    // Transparent EC Private Key | EC Public Key: Transparent EC Public Key.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29
+    // in 3.0).
+    // It sends, in KMIP 2.1, for RSA Private Key: PKCS#1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         AREA, public_default.row, "the default format of Get",
         "Register (EC P-256 public key, SubjectPublicKeyInfo); Get without Key Format Type",
@@ -1492,6 +2467,17 @@ void ec_formats(Session& s) {
         "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)",
         local_public_key_to_der);
 
+    // [key-formats/key-compression-type-ec-public-key-type]
+    // The server gives the point of a public key with its two coordinates when it is asked for so.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Transparent EC Public Key (3.12 in 2.0 and
+    // 2.1, 3.13 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="TransparentECPublicKey"/>
+    //     <KeyCompressionType type="Enumeration" value="ECPublicKeyTypeUncompressed"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Key Compression Type: EC Public Key Type Uncompressed", "Get asking for it",
         "Register (EC P-256 public key); Get (Key Format Type Transparent EC Public Key, Key "
@@ -1501,6 +2487,18 @@ void ec_formats(Session& s) {
                 x, KeyCompressionType::ECPublicKeyTypeUncompressed, 65, {4},
                 "the point is not an uncompressed P-256 point");
         });
+    // [key-formats/key-compression-type-ec-public-key-type-2]
+    // The server gives the point of a public key compressed, with one coordinate, when it is asked
+    // for so.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Transparent EC Public Key (3.12 in 2.0 and
+    // 2.1, 3.13 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="TransparentECPublicKey"/>
+    //     <KeyCompressionType type="Enumeration" value="ECPublicKeyTypeX9_62CompressedPrime"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Key Compression Type: EC Public Key Type X9.62 Compressed Prime",
         "Get asking for it",
@@ -1633,12 +2631,64 @@ void verify_with_certificate(Session& s) {
 void other_formats(Session& s) {
     constexpr ::area AREA = AREA_KEY_FORMAT;
 
+    // [key-formats/private-key-pkcs-12]
+    // From an archive whose password is in a secret of the server, it takes the key and its
+    // certificate: the key has a Link to the certificate, which is that of the archive.
+    // KMIP: Import (6.1.24 in 2.0, 6.1.25 in 2.1, 6.1.31 in 3.0); Link (4.31 in 2.0 and 2.1).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Import"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$NAME_0"/>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <Link>
+    //         <LinkType type="Enumeration" value="PKCS_12PasswordLink"/>
+    //         <LinkedObjectIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //       </Link>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="PKCS_12"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="EC"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(
         AREA, "Private Key: PKCS#12", "Import an archive with a key and its certificate",
         "Register (Secret Data: the password); Import (Private Key, PKCS#12 key block, Link "
         "PKCS#12 Password Link to the secret); Get; Get Attributes (Link); Get of the certificate "
         "it links to, which must be the one of the archive",
         pkcs12_import);
+    // [vendor-cosmian/import-a-pkcs-12-with-its-password]
+    // Cosmian KMS takes the password of an archive in the Link itself: the key can be read, and has
+    // a Link to its certificate.
+    // KMIP: Import (6.1.24 in 2.0, 6.1.25 in 2.1, 6.1.31 in 3.0); Link (4.31 in 2.0 and 2.1).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Import"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$NAME_0"/>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <Link>
+    //         <LinkType type="Enumeration" value="PKCS_12PasswordLink"/>
+    //         <LinkedObjectIdentifier type="TextString" value="kmipkit-interop-password"/>
+    //       </Link>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="PKCS_12"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="EC"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     s.check(
         AREA_VENDOR_COSMIAN, "Import: a PKCS#12 with its password in the link", "an EC P-256 key",
         "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object "
@@ -1647,6 +2697,23 @@ void other_formats(Session& s) {
 
     // Verifying with the registered certificate shows the server reads
     // the key inside an X.509 certificate.
+    // [key-formats/certificate-x-509]
+    // A signature is verified with a certificate that was registered: Valid for its data, and not
+    // for other data.
+    // KMIP: Signature Verify (6.1.50 in 2.0, 6.1.56 in 2.1, 6.1.63 in 3.0); Certificate (2.1 in 2.0
+    // and 2.1, 2.2.1 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="SignatureVerify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(27 bytes)"/>
+    //     <SignatureData type="ByteString" value="(256 bytes)"/>
+    //   </RequestPayload>
     s.check(
         AREA, "Certificate: X.509", "Signature Verify with a registered certificate",
         "Register (Certificate, X.509, RSA, Cryptographic Usage Mask Verify); Activate; Signature "

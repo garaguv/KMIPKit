@@ -96,29 +96,127 @@ public final class Clients {
 
     public static void run(Session s) {
         // The common case pool_shared_by_threads.
+        // [client-pool/shared-by-threads]
+        // More threads than connections take turns: each makes, reads and destroys its keys, and at
+        // the end no connection is in use.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Create"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //     </Attributes>
+        //   </RequestPayload>
         s.checkIf(Area.POOL, "Pool: shared by threads", "--concurrency threads over 2 connections, 3 keys each",
             "Create; Get; Destroy (each thread, 3 times)", KEYS, Clients::poolShared);
         // The common case pool_closed_with_a_client_lent.
+        // [client-pool/closed-with-a-client-lent]
+        // A pool that is closed while a client of it is lent refuses to lend another, and that
+        // client cannot send either.
+        // No message here: nothing may be sent.
         s.check(Area.POOL, "Pool: closed with a client lent", "a pool of 2 connections",
             "Discover Versions, which must not be sent", Clients::poolClosedWithAClientLent);
 
         // The common case async_pool_with_many_at_once.
+        // [client-async/many-calls-at-once]
+        // Many calls at once over two connections: each has the answer to its own request.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Create"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //     </Attributes>
+        //   </RequestPayload>
         s.checkIf(Area.ASYNC, "Asynchronous pool: many calls at once", "--concurrency calls over 2 connections",
             "Create (all at once); Get (all at once); Destroy (all at once)", KEYS, Clients::asyncManyAtOnce);
+        // [client-async/one-client-kept-for-several-calls]
+        // A client that is kept makes several calls in order, and its connection goes back to the
+        // pool.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Create"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //     </Attributes>
+        //   </RequestPayload>
         s.checkIf(Area.ASYNC, "Asynchronous pool: one client kept for several calls",
             "a key made, read and destroyed", "Create; Get; Destroy", KEYS, Clients::asyncOneClient);
         // The common case async_pool_after_a_cancel. It only reads: what is
         // cancelled may have been done.
+        // [client-cancel/the-pool-goes-on-after-it]
+        // Of six requests at once, three are cancelled: the others have their answers, and the pool
+        // still works.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="DiscoverVersions"/>
+        //   <RequestPayload/>
         s.check(Area.CANCEL, "Cancel: the pool goes on after it", "3 of 6 requests over 1 connection",
             "Discover Versions (6 at once, 3 of them cancelled); Discover Versions", Clients::cancelAndGoOn);
 
         // The common case batch_each_request_has_its_answer.
+        // [client-batches/each-request-has-its-answer]
+        // Three requests in one message: the second one fails, and its error is that of the server,
+        // while the first and the third have their keys.
+        // KMIP: Request Batch Item (8.3 in 2.0 and 2.1, 8.1.3 in 3.0); Batch Error Continuation
+        // Option (9.6 in 2.0 and 2.1, 9.5 in 3.0).
+        // It sends, in KMIP 2.1:
+        //   <RequestMessage>
+        //     <RequestHeader>
+        //       <ProtocolVersion>
+        //         <ProtocolVersionMajor type="Integer" value="2"/>
+        //         <ProtocolVersionMinor type="Integer" value="1"/>
+        //       </ProtocolVersion>
+        //       <BatchErrorContinuationOption type="Enumeration" value="Continue"/>
+        //       <BatchCount type="Integer" value="3"/>
+        //     </RequestHeader>
+        //     <BatchItem>
+        //       <Operation type="Enumeration" value="Create"/>
+        //       <UniqueBatchItemID type="ByteString" value="0000000000000000"/>
+        //       <RequestPayload>
+        //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //         <Attributes>
+        //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //           <CryptographicLength type="Integer" value="256"/>
+        //         </Attributes>
+        //       </RequestPayload>
+        //     </BatchItem>
+        //     <BatchItem>
+        //       <Operation type="Enumeration" value="Get"/>
+        //       <UniqueBatchItemID type="ByteString" value="0000000000000001"/>
+        //       <RequestPayload>
+        //         <UniqueIdentifier type="TextString" value="kmipkit-no-such-object"/>
+        //       </RequestPayload>
+        //     </BatchItem>
+        //     <BatchItem>
+        //       <Operation type="Enumeration" value="Create"/>
+        //       <UniqueBatchItemID type="ByteString" value="0000000000000002"/>
+        //       <RequestPayload>
+        //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //         <Attributes>
+        //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //           <CryptographicLength type="Integer" value="128"/>
+        //         </Attributes>
+        //       </RequestPayload>
+        //     </BatchItem>
+        //   </RequestMessage>
         s.checkIf(Area.BATCHES, "Batch: each request has its answer",
             "two keys of other lengths and, between them, an object that is not there",
             "Create (AES-256), Get and Create (AES-128) in a message (Batch Error Continuation Option: Continue); "
                 + "Get (each key)",
             KEYS, Clients::batchEachItsAnswer);
 
+        // [client-retry/a-connection-that-was-closed-is-opened]
+        // The other end closes the connection between two requests. The library opens another by
+        // itself, and the second is answered.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Get"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //   </RequestPayload>
         s.checkIf(Area.RETRY, "Retry: a connection that was closed is opened again",
             "closed by the other end between two requests", "Create; Get, over a new connection", KEYS,
             s1 -> throughRelay(s1, (relay, id) -> {
@@ -126,40 +224,193 @@ public final class Clients {
                 Kit.get(s1, id);
                 relay.had(2);
             }));
+        // [client-retry/a-get-whose-answer-was-lost-is-sent]
+        // The answer to a Get is lost. The library sends it again, because reading twice changes
+        // nothing.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Get"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //   </RequestPayload>
         s.checkIf(Area.RETRY, "Retry: a Get whose answer was lost is sent again", "closed once the server has answered",
             "Create; Get (twice: the first answer is lost)", KEYS, s1 -> throughRelay(s1, (relay, id) -> {
                 relay.next.set(Cut.ANSWER);
                 Kit.get(s1, id);
                 relay.had(2);
             }));
+        // [client-retry/a-create-that-may-have-arrived-is-not]
+        // The connection is lost when a Create is sent. The library does not send it again, because
+        // there could be two keys: the error says that it may have arrived.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Create"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //       <Name>
+        //         <NameValue type="TextString" value="$NAME_0"/>
+        //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+        //       </Name>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //     </Attributes>
+        //   </RequestPayload>
         s.checkIf(Area.RETRY, "Retry: a Create that may have arrived is not sent again",
             "closed when it is sent, before the server has it", "Create; Create, which is lost; Get (the first key)",
             KEYS, s1 -> throughRelay(s1, (relay, id) -> notACreate(s1, relay, id)));
 
         // The common case hook_refuses.
+        // [client-hooks/refuses-a-request]
+        // A function of the program refuses a Destroy: it is never sent, and the error has the
+        // reason that the program gave.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Create"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //       <Name>
+        //         <NameValue type="TextString" value="$NAME_0"/>
+        //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+        //       </Name>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //     </Attributes>
+        //   </RequestPayload>
         s.checkIf(Area.HOOKS, "Hook: refuses a request", "every Destroy",
             "Create; Destroy, which is refused here; Destroy", KEYS, Clients::hookRefuses);
+        // [client-hooks/fills-a-field]
+        // A function of the program writes a Name in every Create that has none, and the key has
+        // it.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Create"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //       <Name>
+        //         <NameValue type="TextString" value="$NAME_0"/>
+        //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+        //       </Name>
+        //     </Attributes>
+        //   </RequestPayload>
         s.checkIf(Area.HOOKS, "Hook: fills a field", "a Name in every Create",
             "Create, without a Name; Get Attributes (Name)", List.of("Create", "Get Attributes", "Destroy"),
             Clients::hookFills);
+        // [client-hooks/an-event-for-each-call]
+        // The program is told of each of four calls, with its operation, and which one failed.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Get"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //   </RequestPayload>
         s.checkIf(Area.HOOKS, "Telemetry: an event for each call", "4 calls, one of them refused",
             "Create; Get; Destroy; Get, which fails", KEYS, Clients::telemetryOfEachCall);
+        // [client-hooks/no-secret-in-it]
+        // With everything logged, a password that is registered and read is in no line.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Register"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SecretData"/>
+        //     <Attributes>
+        //       <CryptographicUsageMask type="Integer" value="DeriveKey"/>
+        //       <Name>
+        //         <NameValue type="TextString" value="$NAME_0"/>
+        //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+        //       </Name>
+        //     </Attributes>
+        //     <SecretData>
+        //       <SecretDataType type="Enumeration" value="Password"/>
+        //       <KeyBlock>
+        //         <KeyFormatType type="Enumeration" value="Raw"/>
+        //         <KeyValue>
+        //           <KeyMaterial type="ByteString" value="(23 bytes)"/>
+        //         </KeyValue>
+        //       </KeyBlock>
+        //     </SecretData>
+        //   </RequestPayload>
         s.checkIf(Area.HOOKS, "Log: no secret in it", "a password registered and read, with everything logged",
             "Register (Secret Data); Get; Destroy", List.of("Register", "Get", "Destroy"),
             Clients::logWithoutSecrets);
 
         // The common case error_of_the_server.
+        // [client-errors/what-the-server-refuses]
+        // The error of a Get of an object that is not there says that the server refused it, with
+        // its status and its reason.
+        // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Result Reason (9.18 in 2.0 and 2.1,
+        // 9.16 in 3.0).
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Get"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="kmipkit-no-such-object"/>
+        //   </RequestPayload>
         s.checkIf(Area.ERRORS, "Error: what the server refuses", "an object that is not there", "Get",
             List.of("Get"), Clients::errorOfTheServer);
         // The common case closed_says_so.
+        // [client-errors/what-was-closed]
+        // A client, a pool or an envelope that the program closed refuses to do more, with an error
+        // that says so, and closing it again is no error. Rust has none of this: what is closed
+        // there cannot be named.
+        // No message here: nothing may be sent.
         s.check(Area.ERRORS, "Error: what was closed",
             "a client, a pool, an asynchronous pool and an envelope, closed twice", "nothing",
             Clients::errorOfWhatWasClosed);
 
+        // [client-calls/what-is-shown-is-what-is-sent]
+        // The library shows a Create as text without sending it, and the message that is sent then
+        // is that one.
+        // It sends, in KMIP 2.1:
+        //   <RequestMessage>
+        //     <RequestHeader>
+        //       <ProtocolVersion>
+        //         <ProtocolVersionMajor type="Integer" value="2"/>
+        //         <ProtocolVersionMinor type="Integer" value="1"/>
+        //       </ProtocolVersion>
+        //       <BatchCount type="Integer" value="1"/>
+        //     </RequestHeader>
+        //     <BatchItem>
+        //       <Operation type="Enumeration" value="Create"/>
+        //       <RequestPayload>
+        //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //         <Attributes>
+        //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //           <CryptographicLength type="Integer" value="256"/>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //         </Attributes>
+        //       </RequestPayload>
+        //     </BatchItem>
+        //   </RequestMessage>
         s.checkIf(Area.CALLS, "Call: what is shown is what is sent", "a Create", "Create; Destroy", KEYS,
             Clients::shownIsSent);
+        // [client-calls/a-message-already-encoded]
+        // The library sends the bytes of a message that the program wrote, and reads the answer.
+        // KMIP: Request Message (8.1 in 2.0 and 2.1, 8.1.1 in 3.0).
+        // It sends, in KMIP 2.1:
+        //   <RequestMessage>
+        //     <RequestHeader>
+        //       <ProtocolVersion>
+        //         <ProtocolVersionMajor type="Integer" value="2"/>
+        //         <ProtocolVersionMinor type="Integer" value="1"/>
+        //       </ProtocolVersion>
+        //       <BatchCount type="Integer" value="1"/>
+        //     </RequestHeader>
+        //     <BatchItem>
+        //       <Operation type="Enumeration" value="DiscoverVersions"/>
+        //       <RequestPayload/>
+        //     </BatchItem>
+        //   </RequestMessage>
         s.check(Area.CALLS, "Call: a message already encoded", "written by the program in TTLV", "Discover Versions",
             Clients::alreadyEncoded);
+        // [client-calls/the-answer-as-the-server-wrote-it]
+        // The library gives the payload of an answer as the items that the server wrote, without
+        // reading them.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="GetAttributes"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //   </RequestPayload>
         s.checkIf(Area.CALLS, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
             "Create; Get Attributes (State)", List.of("Create", "Get Attributes", "Destroy"), s1 -> {
                 String id = Kit.createAes(s1, 256, Kit.CIPHER_USAGE);
@@ -167,17 +418,40 @@ public final class Clients {
                     .attributeReferences(List.of(Kit.makeReference(Tag.STATE))), null);
                 Session.ensure(payload.child(Tag.UNIQUE_IDENTIFIER) != null, "the payload has no Unique Identifier");
             });
+        // [client-calls/an-object-retired]
+        // One call takes an Active key out of use and destroys it, with the operations that the
+        // version of KMIP has for it.
+        // KMIP: Revoke (6.1.40 in 2.0, 6.1.44 in 2.1, 6.1.51 in 3.0); Deactivate (6.1.14 in 3.0);
+        // Destroy (6.1.15 in 2.0 and 2.1, 6.1.20 in 3.0).
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Destroy"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //   </RequestPayload>
         s.checkIf(Area.CALLS, "Call: an object retired", "an Active key",
             "Create; Activate; Get Attributes (State); Revoke, or Deactivate in KMIP 3.0; Destroy",
             List.of("Create", "Activate", "Get Attributes", "Destroy"), Clients::retire);
 
+        // [client-listener/a-notify-or-a-put-of-the-server]
+        // A server that is set to do it tells the program, at --listen, that a key changed. Without
+        // that option the check is not run.
+        // KMIP: Notify (6.2.2); Put (6.2.3).
+        // No message here: the message of this check is the one of the server.
         s.checkIf(Area.LISTENER, "Listener: a Notify or a Put of the server",
             "at --listen, 30 seconds after a key changes",
             "Create; Activate; Revoke; Destroy, and the server sends Notify or Put",
             List.of("--listen", "--cert", "--key", "--ca"), Clients::listenerIsTold);
 
+        // [client-profile/the-one-that-fits]
+        // The library says which of its profiles is of this server, by the name and the version
+        // that the server gives. One it has no profile for is not run.
+        // No message here: the message is a Query of the Server Information.
         s.check(Area.PROFILE, "Profile: the one that fits", "by what the server says it is",
             "Query (Query Server Information)", Clients::profileOfTheServer);
+        // [client-profile/a-key-with-it]
+        // With that profile, a key is made, read and destroyed.
+        // No message here: it is sent only to a server that KMIPKit has a profile for: a Query, a
+        // Create, a Get and a Destroy.
         s.checkIf(Area.PROFILE, "Profile: a key with it", "a key made, read and destroyed",
             "Query (Query Server Information); Create; Get; Destroy", KEYS, s1 -> {
                 Profile profile = profileOfTheServer(s1);

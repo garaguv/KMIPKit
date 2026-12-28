@@ -15,6 +15,9 @@ public final class SchemaProviderFactory implements JsonSchemaProviderFactory {
         return List.of(
             new Provider("KMIPKit policy", "kmip-policy.schema.json", f -> f.getName().matches(".*\\.kmip-policy\\.ya?ml")),
             new Provider("KMIPKit server profile", "kmip-profile.schema.json", f -> f.getName().matches(".*\\.kmip-profile\\.ya?ml")),
+            new Provider("KMIPKit vendor file", "kmip-vendor.schema.json",
+                f -> f.getName().matches(".*\\.kmip-vendor\\.ya?ml")
+                    || f.getPath().matches(".*/vendors/[^/]+/vendor\\.yaml")),
             new Provider("kmipkit configuration file", "kmipkit-cli.schema.json",
                 f -> f.getName().equals("config.yaml") && f.getParent() != null && f.getParent().getName().equals("kmipkit")));
     }

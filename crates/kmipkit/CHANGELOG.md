@@ -14,6 +14,37 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Added
+
+- The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
+  ([the format](../../vendors/README.md)), which `vendors::load_file` and `vendors::load_str` read. Only the
+  name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
+  versions are optional. A file of 1.5.0, without `format`, is still loaded.
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML, and `Vendor::value` and `Vendor::value_named` take the tag of the vendor.
+
+### Changed
+
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example. `LoadError::others` has those after the first.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list. A list that
+  OpenSSL refuses though it has every group of it (more key shares than it
+  sends, say) is refused as a list, and the error names no group.
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
@@ -1192,7 +1223,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.3.0

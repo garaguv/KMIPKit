@@ -176,7 +176,9 @@
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
 //! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
 //! `slow`, `servers::post_to`), and is answered, once the listener has answered
-//! or closed the connection, with `posts <status>:<Content-Type>...`.
+//! or closed the connection, with `posts <status>:<Content-Type>...`. If `<what>` is
+//! `ticket-1.3`, `ticket-1.2` or `id-1.2`, it posts a *Query* and comes back to post
+//! another, and offers a TLS session of that kind (`returning::come_back`).
 //!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
@@ -203,6 +205,8 @@ mod deviant;
 mod fake;
 #[path = "../../kmipkit/tests/receiver/mod.rs"]
 mod receiver;
+#[path = "../../kmipkit/tests/returning/mod.rs"]
+mod returning;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -387,7 +391,12 @@ fn main() {
             Some(("posts", given)) => {
                 let (port, what) = given.split_once(' ').expect("posts <port> <what>");
                 let port = port.parse().expect("posts <port> <what>");
-                format!("posts {}", servers::post_to(&certificates, port, what))
+                let answers = if returning::SESSIONS.contains(&what) {
+                    returning::come_back(&certificates, port, what)
+                } else {
+                    servers::post_to(&certificates, port, what)
+                };
+                format!("posts {answers}")
             }
             Some(("deep", levels)) => {
                 let levels = levels

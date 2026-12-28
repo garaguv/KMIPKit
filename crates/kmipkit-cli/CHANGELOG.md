@@ -11,6 +11,44 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `--dry-run` in every command that changes something in the server: it shows the first request that would
+  change it, without its secrets, and does not send it
+  ([docs/cli.md](../../docs/cli.md#trying-it-first---dry-run)).
+- `-` in the place of an identifier: `key show`, `activate`, `revoke`, `destroy` and `rotate` are done for
+  each line of the standard input, over one connection
+  ([docs/cli.md](../../docs/cli.md#identifiers-from-the-standard-input)).
+- `--trace`: each message sent and received, as text without its secrets, on standard error.
+- `kmipkit key --help` lists the commands that begin with `key`.
+- `kmipkit send FILE`: any operation of KMIP or of a vendor, written in JSON, XML or TTLV: the payload of one,
+  several in one message, or a whole message, sent as it is. It asks before what may not be undone, and
+  tells the answer without its secrets, unless `--show` or `--out`
+  ([docs/cli/send.md](../../docs/cli/send.md)).
+- `kmipkit message show` and `message convert`: a message or any item of KMIP as text without its secrets,
+  or in another encoding, without a server.
+- `--vendor` and `--vendor-file` (`KMIP_VENDOR`, `KMIP_VENDOR_FILE`, `vendor`, `vendor-file`): the vendor whose
+  tags and values are known by their names.
+- What the library does and with which command, row by row
+  ([docs/cli/coverage.md](../../docs/cli/coverage.md)).
+- `kmipkit vendor check FILE`: all that is wrong in the file with what a vendor's product adds to
+  KMIP, each with its line and an example of the right thing, without a server
+  ([docs/cli/vendor.md](../../docs/cli/vendor.md#kmipkit-vendor-check-file)).
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- The archives for macOS and Windows have the licence of the OpenSSL inside,
+  `LICENSE-OpenSSL.txt`. Those of the versions before, from 1.1.0 on, did not.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
@@ -213,7 +251,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.3.0

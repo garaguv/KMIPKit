@@ -1,0 +1,385 @@
+number,title
+1,Introduction
+1.1,IPR Policy
+1.2,Terminology
+1.3,Normative References
+1.4,Non-Normative References
+1.5,Item Data Types
+2,Objects
+2.1,Certificate
+2.2,Certificate Request
+2.3,Opaque Object
+2.4,PGP Key
+2.5,Private Key
+2.6,Public Key
+2.7,Secret Data
+2.8,Split Key
+2.9,Symmetric Key
+3,Object Data Structures
+3.1,Key Block
+3.2,Key Value
+3.3,Key Wrapping Data
+3.4,Transparent Symmetric Key
+3.5,Transparent DSA Private Key
+3.6,Transparent DSA Public Key
+3.7,Transparent RSA Private Key
+3.8,Transparent RSA Public Key
+3.9,Transparent DH Private Key
+3.10,Transparent DH Public Key
+3.11,Transparent EC Private Key
+3.12,Transparent EC Public Key
+4,Object Attributes
+4.1,Activation Date
+4.2,Alternative Name
+4.3,Always Sensitive
+4.4,Application Specific Information
+4.5,Archive Date
+4.6,Certificate Attributes
+4.7,Certificate Type
+4.8,Certificate Length
+4.9,Comment
+4.10,Compromise Date
+4.11,Compromise Occurrence Date
+4.12,Contact Information
+4.13,Cryptographic Algorithm
+4.14,Cryptographic Domain Parameters
+4.15,Cryptographic Length
+4.16,Cryptographic Parameters
+4.17,Cryptographic Usage Mask
+4.18,Deactivation Date
+4.19,Description
+4.20,Destroy Date
+4.21,Digest
+4.22,Digital Signature Algorithm
+4.23,Extractable
+4.24,Fresh
+4.25,Initial Date
+4.26,Key Format Type
+4.27,Key Value Location
+4.28,Key Value Present
+4.29,Last Change Date
+4.30,Lease Time
+4.31,Link
+4.32,Name
+4.33,Never Extractable
+4.34,NIST Key Type
+4.35,Object Group
+4.36,Object Type
+4.37,Opaque Data Type
+4.38,Original Creation Date
+4.39,PKCS#12 Friendly Name
+4.40,Process Start Date
+4.41,Protect Stop Date
+4.42,Protection Level
+4.43,Protection Period
+4.44,Protection Storage Mask
+4.45,Quantum Safe
+4.46,Random Number Generator
+4.47,Revocation Reason
+4.48,Rotate Automatic
+4.49,Rotate Date
+4.50,Rotate Generation
+4.51,Rotate Interval
+4.52,Rotate Latest
+4.53,Rotate Name
+4.54,Rotate Offset
+4.55,Sensitive
+4.56,Short Unique Identifier
+4.57,State
+4.58,Unique Identifier
+4.59,Usage Limits
+4.60,Vendor Attribute
+4.61,X.509 Certificate Identifier
+4.62,X.509 Certificate Issuer
+4.63,X.509 Certificate Subject
+5,Attribute Data Structures
+5.1,Attributes
+5.2,Common Attributes
+5.3,Private Key Attributes
+5.4,Public Key Attributes
+5.5,Attribute Reference
+5.6,Current Attribute
+5.7,New Attribute
+6,Operations
+6.1,Client-to-Server Operations
+6.1.1,Activate
+6.1.1.1,Error Handling – Activate
+6.1.2,Add Attribute
+6.1.2.1,Error Handling - Add Attribute
+6.1.3,Adjust Attribute
+6.1.3.1,Error Handling - Adjust Attribute
+6.1.4,Archive
+6.1.4.1,Error Handling – Archive
+6.1.5,Cancel
+6.1.6,Certify
+6.1.6.1,Error Handling – Certify
+6.1.7,Check
+6.1.7.1,Error Handling – Check
+6.1.8,Create
+6.1.8.1,Error Handling - Create
+6.1.9,Create Key Pair
+6.1.9.1,Error Handling - Create Key Pair
+6.1.10,Create Split Key
+6.1.10.1,Error Handling - Create Split Key
+6.1.11,Decrypt
+6.1.11.1,Error Handling - Decrypt
+6.1.12,Delegated Login
+6.1.12.1,Error Handling – Delegated Login
+6.1.13,Delete Attribute
+6.1.13.1,Error Handling - Delete Attribute
+6.1.14,Derive Key
+6.1.14.1,Error Handling - Derive Key
+6.1.15,Destroy
+6.1.15.1,Error Handling – Destroy
+6.1.16,Discover Versions
+6.1.16.1,Error Handling - Discover Versions
+6.1.17,Encrypt
+6.1.17.1,Error Handling – Encrypt
+6.1.18,Export
+6.1.18.1,Error Handling – Export
+6.1.19,Get
+6.1.19.1,Error Handling – Get
+6.1.20,Get Attributes
+6.1.20.1,Error Handling - Get Attributes
+6.1.21,Get Attribute List
+6.1.21.1,Error Handling - Get Attribute List
+6.1.22,Get Constraints
+6.1.22.1,Error Handling - Get Constraints
+6.1.23,Get Usage Allocation
+6.1.23.1,Error Handling - Get Usage Allocation
+6.1.24,Hash
+6.1.24.1,Error Handling - HASH
+6.1.25,Import
+6.1.25.1,Error Handling – Import
+6.1.26,Interop
+6.1.26.1,Error Handling – Interop
+6.1.27,Join Split Key
+6.1.27.1,Error Handling - Join Split Key
+6.1.28,Locate
+6.1.28.1,Error Handling – Locate
+6.1.29,Log
+6.1.29.1,Error Handling – Log
+6.1.30,Login
+6.1.30.1,Error Handling - Login
+6.1.31,Logout
+6.1.31.1,Error Handling - Logout
+6.1.32,MAC
+6.1.32.1,Error Handling - MAC
+6.1.33,MAC Verify
+6.1.33.1,Error Handling - MAC Verify
+6.1.34,Modify Attribute
+6.1.34.1,Error Handling - Modify Attribute
+6.1.35,Obtain Lease
+6.1.35.1,Error Handling - Obtain Lease
+6.1.36,Ping
+6.1.37,PKCS#11
+6.1.37.1,Error Handling – PKCS#11
+6.1.38,Poll
+6.1.38.1,Error Handling – Poll
+6.1.39,Process
+6.1.39.1,Error Handling – Process
+6.1.40,Query
+6.1.40.1,Error Handling – Query
+6.1.41,Query Asynchronous Requests
+6.1.41.1,Error Handling – Query Asynchronous Requests
+6.1.42,Recover
+6.1.42.1,Error Handling – Recover
+6.1.43,Register
+6.1.43.1,Error Handling – Register
+6.1.44,Revoke
+6.1.44.1,Error Handling – Revoke
+6.1.45,Re-certify
+6.1.45.1,Error Handling - Re-certify
+6.1.46,Re-key
+6.1.46.1,Error Handling - Re-key
+6.1.47,Re-key Key Pair
+6.1.47.1,Error Handling - Re-key Key Pair
+6.1.48,Re-Provision
+6.1.48.1,Error Handling – Re-Provision
+6.1.49,RNG Retrieve
+6.1.49.1,Error Handling - RNG Retrieve
+6.1.50,RNG Seed
+6.1.50.1,Error Handling - RNG Seed
+6.1.51,Set Attribute
+6.1.51.1,Error Handling - Set Attribute
+6.1.52,Set Constraints
+6.1.52.1,Error Handling - Set Constraints
+6.1.53,Set Defaults
+6.1.53.1,Error Handling - Set Defaults
+6.1.54,Set Endpoint Role
+6.1.54.1,Error Handling - Set Endpoint Role
+6.1.55,Sign
+6.1.55.1,Error Handling - Sign
+6.1.56,Signature Verify
+6.1.56.1,Error Handling - Signature Verify
+6.1.57,Validate
+6.1.57.1,Error Handling – Validate
+6.2,Server-to-Client Operations
+6.2.1,Discover Versions
+6.2.1.1,Error Handling – Discover Versions
+6.2.2,Notify
+6.2.2.1,Error Handling – Notify
+6.2.3,Put
+6.2.3.1,Error Handling – Put
+6.2.4,Query
+6.2.4.1,Error Handling – Query
+6.2.5,Set Endpoint Role
+6.2.5.1,Error Handling - Set Endpoint Role
+7,Operations Data Structures
+7.1,Asynchronous Correlation Values
+7.2,Asynchronous Request
+7.3,Authenticated Encryption Additional Data
+7.4,Authenticated Encryption Tag
+7.5,Capability Information
+7.6,Constraint
+7.7,Constraints
+7.8,Correlation Value
+7.9,Data
+7.10,Data Length
+7.11,Defaults Information
+7.12,Derivation Parameters
+7.13,Extension Information
+7.14,Final Indicator
+7.15,Interop Function
+7.16,Interop Identifier
+7.17,Init Indicator
+7.18,Key Wrapping Specification
+7.19,Log Message
+7.20,MAC Data
+7.21,Objects
+7.22,Object Defaults
+7.23,Object Groups
+7.24,Object Types
+7.25,Operations
+7.26,PKCS#11 Function
+7.27,PKCS#11 Input Parameters
+7.28,PKCS#11 Interface
+7.29,PKCS#11 Output Parameters
+7.30,PKCS#11 Return Code
+7.31,Profile Information
+7.32,Profile Version
+7.33,Protection Storage Masks
+7.34,Right
+7.35,Rights
+7.36,RNG Parameters
+7.37,Server Information
+7.38,Signature Data
+7.39,Ticket
+7.40,Usage Limits
+7.41,Validation Information
+8,Messages
+8.1,Request Message
+8.2,Request Header
+8.3,Request Batch Item
+8.4,Response Message
+8.5,Response Header
+8.6,Response Batch Item
+9,Message Data Structures
+9.1,Asynchronous Correlation Value
+9.2,Asynchronous Indicator
+9.3,Attestation Capable Indicator
+9.4,Authentication
+9.5,Batch Count
+9.6,Batch Error Continuation Option
+9.7,Batch Item
+9.8,Batch Order Option
+9.9,Correlation Value (Client)
+9.10,Correlation Value (Server)
+9.11,Credential
+9.12,Maximum Response Size
+9.13,Message Extension
+9.14,Nonce
+9.15,Operation
+9.16,Protocol Version
+9.17,Result Message
+9.18,Result Reason
+9.19,Result Status
+9.20,Time Stamp
+9.21,Unique Batch Item ID
+10,Message Protocols
+10.1,TTLV
+10.1.1,Tag
+10.1.2,Type
+10.1.3,Length
+10.1.4,Value
+10.1.5,Padding
+10.2,Other Message Protocols
+10.2.1,HTTPS
+10.2.2,JSON
+10.2.3,XML
+10.3,Authentication
+10.4,Transport
+11,Enumerations
+11.1,Adjustment Type Enumeration
+11.2,Alternative Name Type Enumeration
+11.3,Asynchronous Indicator Enumeration
+11.4,Attestation Type Enumeration
+11.5,Batch Error Continuation Option Enumeration
+11.6,Block Cipher Mode Enumeration
+11.7,Cancellation Result Enumeration
+11.8,Certificate Request Type Enumeration
+11.9,Certificate Type Enumeration
+11.10,Client Registration Method Enumeration
+11.11,Credential Type Enumeration
+11.12,Cryptographic Algorithm Enumeration
+11.13,Data Enumeration
+11.14,Derivation Method Enumeration
+11.15,Destroy Action Enumeration
+11.16,Digital Signature Algorithm Enumeration
+11.17,DRBG Algorithm Enumeration
+11.18,Encoding Option Enumeration
+11.19,Endpoint Role Enumeration
+11.20,FIPS186 Variation Enumeration
+11.21,Hashing Algorithm Enumeration
+11.22,Interop Function Enumeration
+11.23,Item Type Enumeration
+11.24,Key Compression Type Enumeration
+11.25,Key Format Type Enumeration
+11.26,Key Role Type Enumeration
+11.27,Key Value Location Type Enumeration
+11.28,Link Type Enumeration
+11.29,Key Wrap Type Enumeration
+11.30,Mask Generator Enumeration
+11.31,Name Type Enumeration
+11.32,NIST Key Type Enumeration
+11.33,Object Group Member Enumeration
+11.34,Object Type Enumeration
+11.35,Opaque Data Type Enumeration
+11.36,Operation Enumeration
+11.37,Padding Method Enumeration
+11.38,PKCS#11 Function Enumeration
+11.39,PKCS#11 Return Code Enumeration
+11.40,Processing Stage Enumeration
+11.41,Profile Name Enumeration
+11.42,Protection Level Enumeration
+11.43,Put Function Enumeration
+11.44,Query Function Enumeration
+11.45,Recommended Curve Enumeration
+11.46,Result Reason Enumeration
+11.47,Result Status Enumeration
+11.48,Revocation Reason Code Enumeration
+11.49,RNG Algorithm Enumeration
+11.50,RNG Mode Enumeration
+11.51,Rotate Name Type Enumeration
+11.52,Secret Data Type Enumeration
+11.53,Shredding Algorithm Enumeration
+11.54,Split Key Method Enumeration
+11.55,State Enumeration
+11.56,Tag Enumeration
+11.57,Ticket Type Enumeration
+11.58,Unique Identifier Enumeration
+11.59,Unwrap Mode Enumeration
+11.60,Usage Limits Unit Enumeration
+11.61,Validity Indicator Enumeration
+11.62,Wrapping Method Enumeration
+11.63,Validation Authority Type Enumeration
+11.64,Validation Type Enumeration
+12,Bit Masks
+12.1,Cryptographic Usage Mask
+12.2,Protection Storage Mask
+12.3,Storage Status Mask
+13,Algorithm Implementation
+13.1,Split Key Algorithms
+14,KMIP Client and Server Implementation Conformance
+14.1,KMIP Client Implementation Conformance
+14.2,KMIP Server Implementation Conformance

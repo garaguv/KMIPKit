@@ -1,0 +1,6 @@
+format: 1
+product: Acme KMS
+---
+format: 1
+product: Other KMS
+#! 3:1 : the file holds more than one document

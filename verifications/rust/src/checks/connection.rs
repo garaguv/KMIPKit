@@ -13,6 +13,10 @@ use crate::options::option;
 const AREA: Area = Area::Connection;
 
 pub fn run(s: &mut Session) {
+    // [connection/tls-1-2]
+    // The server answers a Query to a client that offers TLS 1.2 and nothing newer.
+    // No message here: what is tried is the handshake; the request is a Query of the Server
+    // Information.
     s.check(
         AREA,
         "TLS 1.2",
@@ -26,6 +30,10 @@ pub fn run(s: &mut Session) {
             query(s)
         },
     );
+    // [connection/tls-1-3]
+    // The server answers a Query to a client that accepts TLS 1.3 and nothing older.
+    // No message here: what is tried is the handshake; the request is a Query of the Server
+    // Information.
     s.check(
         AREA,
         "TLS 1.3",
@@ -40,6 +48,11 @@ pub fn run(s: &mut Session) {
         },
     );
     if openssl::version::number() >= 0x3050_0000 {
+        // [connection/tls-1-3-with-x25519mlkem768]
+        // The server agrees on X25519MLKEM768, a key exchange with a post-quantum part, when the
+        // client offers TLS 1.3 and no other group.
+        // No message here: what is tried is the handshake; the request is a Query of the Server
+        // Information.
         s.check(
             AREA,
             "TLS 1.3 with X25519MLKEM768",
@@ -68,6 +81,11 @@ pub fn run(s: &mut Session) {
         );
     }
     match ipv6_address() {
+        // [connection/ipv6]
+        // The server answers at the IPv6 address of --ipv6-host. Without that option the check is
+        // not run.
+        // No message here: what is tried is the network; the request is a Query of the Server
+        // Information.
         Some(address) => s.check(
             AREA,
             "IPv6",

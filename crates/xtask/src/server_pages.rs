@@ -95,7 +95,12 @@ fn between<'a>(page: &'a str, begin: &str, end: &str) -> Result<&'a str, String>
 }
 
 /// The page with `text` between two marks.
-fn replace_between(page: &str, begin: &str, end: &str, text: &str) -> Result<String, String> {
+pub(crate) fn replace_between(
+    page: &str,
+    begin: &str,
+    end: &str,
+    text: &str,
+) -> Result<String, String> {
     let start = page
         .find(begin)
         .ok_or_else(|| format!("the page has no line `{begin}`"))?;

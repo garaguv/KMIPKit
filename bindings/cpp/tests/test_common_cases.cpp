@@ -281,10 +281,17 @@ int main() {
             std::ifstream file(path);
             std::string text{std::istreambuf_iterator<char>(file), {}};
             KMIP_CHECK_EQ(load_vendor_text(text), acme);
-            text.replace(text.find("Rack Position"), 13, "Rack Place");
-            const auto refused = error_of<InvalidArgumentError>(
-                [&] { (void)load_vendor_text(text); }, ErrorKind::InvalidArgument);
-            KMIP_CHECK(std::string(refused.what()).find("something else") != std::string::npos);
+            const auto refused = [&] {
+                const auto error = error_of<InvalidArgumentError>(
+                    [&] { (void)load_vendor_text(text); }, ErrorKind::InvalidArgument);
+                return std::string(error.what());
+            };
+            text.replace(text.find("name: Rack Position"), 19, "name: Rack Place");
+            KMIP_CHECK(refused().find("something else") != std::string::npos);
+            text.replace(text.find("\"54A001\""), 8, "\"420001\"");
+            text.replace(text.find("8000A002"), 8, "00000002");
+            KMIP_CHECK(refused().find("420001") != std::string::npos);
+            KMIP_CHECK(refused().find("00000002") != std::string::npos);
         }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;

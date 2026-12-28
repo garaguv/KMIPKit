@@ -1398,6 +1398,7 @@ pub const TABLES: &[Table] = &[
             "key create, list, revoke and destroy",
             "encrypt and decrypt",
             "run, with a secret of the server",
+            "send, an operation written in a file",
         ],
     },
     Table {

@@ -1,6 +1,7 @@
 package kmipkit_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -343,8 +344,7 @@ func TestCommonListenerThatReadsWhatItCannot(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		posting := make(chan string, 1)
-		go func() { posting <- s.ask(t, fmt.Sprint("posts ", listener.Port(), " ", each.what)) }()
+		posting := s.asking(t, fmt.Sprint("posts ", listener.Port(), " ", each.what))
 		connection, err := listener.Accept()
 		if err != nil {
 			t.Fatal(err)
@@ -383,7 +383,7 @@ func TestCommonListenerThatReadsWhatItCannot(t *testing.T) {
 			request, err := connection.Receive()
 			expect(t, request == nil && err == nil, fmt.Sprint("after the last: ", err))
 		}
-		answers := <-posting
+		answers := posting()
 		expect(t, answers == "posts "+each.answers, answers)
 		connection.Close()
 		_, err = connection.Encoding()
@@ -412,8 +412,7 @@ func TestCommonListenerBehindABalancer(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		posting := make(chan string, 1)
-		go func() { posting <- s.ask(t, fmt.Sprint("posts ", listener.Port(), " ", each.what)) }()
+		posting := s.asking(t, fmt.Sprint("posts ", listener.Port(), " ", each.what))
 		incoming, err := listener.Incoming()
 		if err != nil {
 			t.Fatal(err)
@@ -444,8 +443,38 @@ func TestCommonListenerBehindABalancer(t *testing.T) {
 		}
 		_, err = incoming.ReadExactly(1)
 		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("once closed: ", err))
-		answers := <-posting
+		answers := posting()
 		expect(t, answers == "posts "+each.answers, answers)
+		listener.Close()
+	}
+}
+
+// A client that comes back, with a TLS session of another server to offer.
+func TestCommonListenerWhoseClientComesBack(t *testing.T) {
+	s := needServer(t)
+	options := listening(s, 0)
+	options.HTTPS = true
+	for _, session := range []string{"ticket-1.3", "ticket-1.2", "id-1.2"} {
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		coming := s.asking(t, fmt.Sprint("posts ", listener.Port(), " ", session))
+		var certificates [2][]byte
+		for i := range certificates {
+			connection, err := listener.Accept()
+			if err != nil {
+				t.Fatal(session, ": ", err)
+			}
+			certificates[i] = connection.PeerCertificate()
+			how, err := connection.Serve(&kmipkit.Handler{})
+			expect(t, err == nil && how == kmipkit.ServeEndClosed, fmt.Sprint(how, err))
+			connection.Close()
+		}
+		expect(t, len(certificates[0]) > 0 && bytes.Equal(certificates[0], certificates[1]),
+			session+": another certificate")
+		answers := coming()
+		expect(t, answers == "posts 200:application/octet-stream 200:application/octet-stream", answers)
 		listener.Close()
 	}
 }

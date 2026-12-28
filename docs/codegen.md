@@ -56,6 +56,8 @@ two-column `Name | Value` table from:
   title without the word "Enumeration");
 - the *Bit Masks* chapter: every table to `masks.csv`.
 
+The number and the title of every section go to `sections.csv`.
+
 Rows are copied **as written**, including `(Reserved)`, `(Unused)` and
 `Extensions` rows and any typo, so that each CSV can be compared line by line
 with the document. Only cosmetic changes are made to values: the `0x` prefix
@@ -172,7 +174,14 @@ on them; they are recorded for the encoding work:
 
 The same command generates one module per directory of `vendors/`, from its
 `vendor.yaml`: tables of the same kind, with the version of the product each
-row exists since. The format, the checks and how to add a vendor are in [vendors.md](vendors.md).
+row exists since. It also writes, from `crates/xtask/src/vendor_format.rs`, what
+says how that file is written: the JSON Schema
+(`docs/schemas/kmip-vendor.schema.json`), `vendors/example.yaml` with its
+comments, the tables of `vendors/README.md` and those of `docs/vendors.md`. All
+come from one table of keys, that of the reader
+(`crates/kmipkit/src/vendors/format.rs`, `KEYS`), which the library, `kmipkit
+vendor check` and this command share. How to add a vendor is in
+[vendors.md](vendors.md).
 
 ## Server profiles
 
@@ -192,7 +201,7 @@ that module refuses, with the line and the key. The format is
 It also writes, from `crates/xtask/src/editors.rs`, the JSON Schema of a
 policy of crypto-agility, `docs/schemas/kmip-policy.schema.json`, whose
 fields, operations, object types and values of each enumeration and mask
-come from the tables of `spec/`; a copy of the four schemas of
+come from the tables of `spec/`; a copy of the five schemas of
 `docs/schemas/` in each plugin of `ides/`; and the snippets of VS Code and
 the live templates of JetBrains, from one file, `ides/snippets.txt`, each of
 whose words must be in the compiled example it names. A test of
