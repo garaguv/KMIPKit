@@ -457,7 +457,7 @@ int main() {
                 KMIP_CHECK(refused.kind() == ErrorKind::Server);
             }
         }},
-        {"the_data_keys_are_cleared_while_other_threads_seal", [&] {
+        {"common_envelope_cleared_while_calls_run", [&] {
             std::vector<Client> clients;
             for (int t = 0; t < 5; ++t) {
                 clients.push_back(Client::connect(options));
@@ -490,6 +490,15 @@ int main() {
                 done = true;
             });
             late.reading.get_future().wait();
+            // It waits for the calls running.
+            threads.emplace_back([&] {
+                try {
+                    envelope.segment_size(1024);
+                } catch (...) {
+                    ++failures;
+                }
+            });
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
             envelope.clear_data_keys();
             late.cleared.set_value();
             for (auto& thread : threads) {

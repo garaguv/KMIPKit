@@ -157,7 +157,8 @@ public:
     void open_file(Client& client, std::string_view source,
         std::string_view target, std::string_view context) const;
     /// `rewrap` of the file `source` into the file `target`, which may be `source`. An error
-    /// after the rename says that `target` was replaced.
+    /// after the rename says that `target` was replaced. A `target` that is a link to another
+    /// file is an error.
     void rewrap_file(Client& client, std::string_view source,
         std::string_view target, const Id& new_key) const;
     void rewrap_file(Client& client, std::string_view source,

@@ -19,6 +19,47 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: a target of `rewrapFile` that is a link to another file than the source is an error,
+  and the file it leads to is no longer replaced: give that file. In place, the path is followed
+  once: the file that is read is the one that is replaced, whatever the path leads to by then. On
+  Unix, if another file has taken its place when it ends, that file is left as it is and the call
+  fails ([Files](../../docs/envelope.md#files)).
+- Breaking: `Envelope.openFile`, `rewrapFile`, `rewrapFiles` and `Envelope.info(Path)` take
+  regular files. A pipe or a device is an error (`ErrorKind.CONFIGURATION`), and is not waited
+  for: `openStream` opens what one gives.
+- Breaking: the journal of a transfer is not read if somebody else may have written it:
+  `ErrorKind.CONFIGURATION` for a link and, on Unix, for a file of another user or that others can
+  write ([Stopping and going on](../../docs/transfer.md#stopping-and-going-on)).
+- Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
+  `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
+  its use (`checkUse`) shows that it is the same key.
+
+### Fixed
+
+- `SealedInfo.toString` is one line: a control character of the key that the data names is escaped.
+- `Envelope.clearDataKeys` does not wait behind a setting or a close that waits for the calls
+  running: a stream that stopped no longer holds it.
+- What a stream gave before it failed is erased from the buffer of the binding.
+- A transfer does not copy an *Alternative Name* of the source that is the mark of another
+  transfer (`kmipkit-transfer:`): it is told under `lost`.
+- A transfer without its journal looks for what is archived or destroyed in the target too, so
+  that what somebody destroyed there is not made again. If the target refuses to, a note of the
+  report says so.
+- In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
+  after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero
+  character in one of its identifiers has no line, since it would be read as another: it is in the
+  JSON.
+- An object of the report of a transfer with a zero character in one of its identifiers no longer
+  has that identifier with another character in its place: it is not given, and the reason says
+  why.
+- A transfer of an object with thousands of attributes compares them at once, and a server that
+  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- The error of a request that was sent, and could not be sent again after the connection was lost,
+  is that of the attempt that may have reached the server: `KmipException.nothingWasSent` is false
+  of it.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

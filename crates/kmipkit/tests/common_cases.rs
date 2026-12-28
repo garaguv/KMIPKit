@@ -33,7 +33,9 @@ use kmipkit::spec::{
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, ErrorKind, Version};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
 /// The fields of each `data` line of the case `name`.
@@ -695,6 +697,57 @@ fn common_envelope_vectors() {
         valid += 1;
     }
     assert!(valid >= 8 && invalid >= 11, "{valid} {invalid}");
+}
+
+/// A setting takes the envelope by value: none can wait for a call.
+#[test]
+fn common_envelope_cleared_while_calls_run() {
+    struct Late(mpsc::Sender<()>, mpsc::Receiver<()>, Arc<AtomicBool>);
+    impl io::Read for Late {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            self.0.send(()).unwrap();
+            let in_time = self.1.recv_timeout(Duration::from_secs(10)).is_ok();
+            self.2.store(in_time, Ordering::SeqCst);
+            Ok(0)
+        }
+    }
+    let (mut client, shared) = in_memory();
+    shared.0.lock().unwrap().authenticates = true;
+    let created = client
+        .create_aes_key(256)
+        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .send()
+        .unwrap();
+    let key = created.unique_identifier;
+    client.activate(&key).send().unwrap();
+    let envelope = Envelope::new(&key).reuse_data_key(100, Duration::from_secs(3600));
+    let (reading, begun) = mpsc::channel();
+    let (clearing, cleared) = mpsc::channel();
+    let (in_time, done) = (Arc::new(AtomicBool::new(false)), AtomicBool::new(false));
+    let late = Late(reading, cleared, Arc::clone(&in_time));
+    thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| {
+                let mut own = Client::over(shared.clone(), Version::V2_1);
+                while !done.load(Ordering::SeqCst) {
+                    envelope.seal(&mut own, b"value", b"").unwrap();
+                }
+            });
+        }
+        scope.spawn(|| {
+            let sealed = envelope.seal_stream(&mut client, late, io::sink(), b"");
+            done.store(true, Ordering::SeqCst);
+            sealed.unwrap();
+        });
+        begun.recv().unwrap();
+        thread::sleep(Duration::from_millis(200));
+        envelope.clear_data_keys();
+        clearing.send(()).unwrap();
+    });
+    assert!(
+        in_time.load(Ordering::SeqCst),
+        "it waited for the calls running"
+    );
 }
 
 #[test]

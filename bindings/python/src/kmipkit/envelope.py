@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import os
+import sys
 import threading
 import weakref
 from collections.abc import Iterator, Sequence
@@ -144,6 +145,8 @@ def _read_stream(user: int, out: int, capacity: int, read: int) -> int:
     if streams is None:
         return 2
     try:
+        if streams.failure is not None:
+            return 1
         chunk = streams.reader.read(min(capacity, 1 << 20))
         if chunk is None:
             raise BlockingIOError("the reader has no data now: give a blocking one")
@@ -170,6 +173,8 @@ def _write_stream(user: int, data: int, length: int) -> int:
     if streams is None:
         return 2
     try:
+        if streams.failure is not None:
+            return 1
         rest = string_at(data, length)
         while rest:
             took = streams.writer.write(rest)
@@ -188,6 +193,43 @@ def _write_stream(user: int, data: int, length: int) -> int:
 
 _read = _ffi.kmip_read_function(_read_stream)
 _write = _ffi.kmip_write_function(_write_stream)
+
+
+@contextmanager
+def _interrupted(streams: _Streams) -> Iterator[None]:
+    """Keeps what the handler of a signal raises between C and a stream.
+
+    Python runs the handler of a signal that came while C ran as the next
+    function that C calls begins, before its `try`. What the handler raises
+    there (a time limit, Ctrl-C) ctypes only tells to `sys.unraisablehook`, and
+    C may go on as if the bytes had been read or written. So it is taken there,
+    as what a stream raised. Only the main thread runs those handlers.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    main = threading.get_ident()
+    before = sys.unraisablehook
+
+    def hook(unraisable: Any) -> None:
+        trace = unraisable.exc_traceback
+        if (
+            threading.get_ident() == main
+            and trace is not None
+            and trace.tb_frame.f_code in (_read_stream.__code__, _write_stream.__code__)
+        ):
+            if streams.failure is None:
+                streams.failure = unraisable.exc_value or unraisable.exc_type()
+        else:
+            before(unraisable)
+
+    sys.unraisablehook = hook
+    try:
+        yield
+    finally:
+        # Unless a stream put another there.
+        if sys.unraisablehook is hook:
+            sys.unraisablehook = before
 
 
 class Envelope(Uncopied):
@@ -438,12 +480,13 @@ class Envelope(Uncopied):
         try:
             name = "kmip_envelope_seal_stream" if seal else "kmip_envelope_open_stream"
             try:
-                self._call(
-                    client,
-                    lambda h, cl_, e: getattr(_lib(), name)(
-                        h, cl_, _read, user, _write, user, c, cl, byref(e)
-                    ),
-                )
+                with _interrupted(streams):
+                    self._call(
+                        client,
+                        lambda h, cl_, e: getattr(_lib(), name)(
+                            h, cl_, _read, user, _write, user, c, cl, byref(e)
+                        ),
+                    )
             except BaseException:
                 if streams.failure is None:
                     raise
@@ -528,7 +571,8 @@ class Envelope(Uncopied):
     ) -> None:
         """`rewrap` of the file `source` into the file `target`, which may be
         `source`: whole or not at all. An exception after the rename says that
-        `target` was replaced."""
+        `target` was replaced. A `target` that is a link to another file is an
+        error."""
         s = c_text(os.fspath(source), "source")
         t = c_text(os.fspath(target), "target")
         key = id_pointer(new_key, "new_key")
