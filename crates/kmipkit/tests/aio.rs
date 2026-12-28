@@ -81,6 +81,27 @@ async fn the_calls_are_those_of_the_synchronous_client() {
     assert_eq!(server.state.lock().unwrap().stored(), 0);
 }
 
+/// As its equal in `connection.rs`.
+#[tokio::test]
+async fn a_request_sent_once_and_not_again_says_that_it_was_sent() {
+    let certificates = Certificates::new();
+    let port = servers::serve_once(&certificates);
+    let retry = Retry::times(2).delay(Duration::ZERO);
+    let mut client = Client::builder("localhost")
+        .port(port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .retry(retry.also([kmipkit::spec::Operation::Create]))
+        .connect_async()
+        .await
+        .unwrap();
+    let lost = client.create_aes_key(256).send().await.unwrap_err();
+    assert_eq!(lost.kind(), ErrorKind::Connection, "{lost:?}");
+    assert!(!lost.nothing_was_sent(), "{lost:?}");
+    let refused = client.create_aes_key(256).send().await.unwrap_err();
+    assert!(refused.nothing_was_sent(), "{refused:?}");
+}
+
 #[tokio::test]
 async fn a_batch_travels_in_one_message() {
     let certificates = Certificates::new();

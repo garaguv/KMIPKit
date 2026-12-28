@@ -158,6 +158,11 @@ lost, for example, a program that gave the key a name finds out with a
 
 Only a failed connection is ever retried, never an answer of the server.
 
+When every attempt fails, the error is that of the last one that may have
+reached the server, even if a later one could not connect: "nothing was sent"
+(`nothing_was_sent`) is said only of a request that never left. Why the last
+one failed is then in the [logs](diagnostics.md).
+
 The `retry` setting sets the policy; the default is one repetition, at
 once. The
 wait before each repetition doubles each time up to 30 seconds (`backoff`
