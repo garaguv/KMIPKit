@@ -173,6 +173,7 @@ typed! {
     MacVerify => MacVerifyRequest,
     ModifyAttribute => ModifyAttributeRequest,
     Obliterate => ObliterateRequest,
+    Pkcs11 => Pkcs11Request,
     Query => QueryRequest,
     Register => RegisterRequest,
     Revoke => RevokeRequest,
@@ -329,6 +330,11 @@ fn tape_library() {
 #[test]
 fn aes_xts() {
     plays_over_tls("AX-M-", 6);
+}
+
+#[test]
+fn pkcs11() {
+    plays_over_tls("PKCS11-M-", 3);
 }
 
 /// The cases of the three encodings, each in its own: TTLV and JSON and

@@ -14,7 +14,9 @@
 //! Profiles allow, so every tree can be converted and nothing is lost. That
 //! includes the items of vendors, unless [`Naming`] says that a product
 //! names its own; and [`Naming`] can ask for the hexadecimal form of KMIP's
-//! enumeration values too.
+//! enumeration values too. A function and a return code of PKCS#11, which KMIP
+//! does not list, are written in hexadecimal and read by their names too
+//! (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them.
 //!
 //! Decoding a document and decoding the TTLV bytes of the same message give
 //! equal [`Ttlv`](crate::ttlv::Ttlv) trees.
@@ -44,7 +46,7 @@ pub use describe::{describe, describe_naming};
 
 use std::fmt;
 
-use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, tag_values};
+use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, pkcs11_names, tag_values};
 use crate::ttlv::{TagId, Value};
 use crate::vendors::Vendor;
 
@@ -490,7 +492,9 @@ fn value_from_text(
             quoted_value(text)
         )
     };
-    let names = tag.known().and_then(tag_values);
+    let names = tag
+        .known()
+        .and_then(|tag| tag_values(tag).or_else(|| pkcs11_names(tag)));
     let strict = vendors.strict_reading;
     let hex = |text: &str, digits| parse_hex_number(text, digits, strict);
     // A name of KMIP's, one of a vendor's and, unless reading is strict, one

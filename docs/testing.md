@@ -19,7 +19,7 @@ checks that the code agrees with itself is of little value.
 | Batch tests | Several requests in one message against the fake server, in every version: answers matched by identifier or position, stopping or continuing after a failure, credentials, the asynchronous indicator and pending answers. | `crates/kmipkit/tests/batch.rs` |
 | Server-to-client tests | `s2c::respond` as a pure function (unit tests in `src/s2c/tests.rs`), and the two ways requests arrive, over real connections: on the client's connection after exchanging roles, and on a listener over TLS and HTTPS in every encoding. The server's part is played by this library's own client. | `crates/kmipkit/tests/s2c.rs` |
 | Interoperability | A real server. Opt-in, because it needs one: see [interop.md](interop.md). Three [have been tested](interop/README.md). | `crates/kmipkit/tests/interop.rs` |
-| OASIS case player | The player of the OASIS test cases against a server ([oasis-player.md](oasis-player.md)), with no server: a replay double that answers what each case says passes the 592 cases that are read; one that answers anything else fails at that item; every item of every response, changed or left out, is a difference unless the Profiles permit it. | `crates/kmipkit-oasis-player/tests/replay.rs`, `src/compare.rs` there |
+| OASIS case player | The player of the OASIS test cases against a server ([oasis-player.md](oasis-player.md)), with no server: a replay double that answers what each case says passes the 595 cases that are read; one that answers anything else fails at that item; every item of every response, changed or left out, is a difference unless the Profiles permit it. | `crates/kmipkit-oasis-player/tests/replay.rs`, `src/compare.rs` there |
 | Client profiles | The library's client sends, with its typed requests, the mandatory OASIS cases of each client profile of KMIP Profiles, over TLS set as their authentication suites ask, and what it offers in the handshake is only what those list ([client-profiles.md](client-profiles.md)). `cargo xtask check` fails if that page names a test or a case that does not exist. | `crates/kmipkit-oasis-player/tests/client_profiles.rs` |
 | Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say; with `--published`, on the packages of the registries and not on the sources. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
 
@@ -47,7 +47,8 @@ unchanged in `tests/vectors/oasis/` (provenance in its README).
 
 1. the XML decoder reads it;
 2. writing it back as XML gives the same elements, types and values (hex case
-   and the order of mask bits aside);
+   and the order of mask bits aside; a function or a return code of PKCS#11,
+   which the cases have by name, is written as [its number](codegen.md#the-values-of-pkcs11));
 3. it survives TTLV, XML and JSON round trips unchanged.
 
 `oasis_messages.rs` then reads every message into the typed model
@@ -70,9 +71,8 @@ listed error must still occur:
 |---|---|---|
 | `unknown value "NotAuthorized"` | `TC-DLOGIN-*-20/21` | Result Reason `0x39` is spelled *Not Authorised* in 2.0, 2.1 and 3.0. |
 | `unknown mask bit "ContentCommitment"` | `TC-CERTATTR-1-*`, `TC-PKCS12-*` | Cryptographic Usage Mask `0x40` was *Content Commitment* in KMIP 1.x; it is reserved since 2.0. |
-| PKCS#11 names (`C_Initialize`, ...) | `PKCS11-M-1-*` | PKCS#11 function names come from the PKCS#11 standard, not from KMIP tables, so they must be written in hexadecimal. |
 
-Today 7,411 of 7,460 messages pass and 49 are known deviations.
+Today 7,429 of 7,460 messages pass and 31 are known deviations.
 
 The typed model rejects three more messages, listed in `oasis_messages.rs`:
 
@@ -82,7 +82,7 @@ The typed model rejects three more messages, listed in `oasis_messages.rs`:
 | `Batch Item has no Result Status` | `TC-ASYNC-9-21` | A response batch item with only an *Operation*; *Result Status* is required. |
 | `Result Reason Unknown Object Group does not exist in KMIP 3.0` | `TC-MD-6-30` | Value `0x4A` is *Unknown Object Group* in 2.1 and reserved in 3.0. |
 
-The other 7,408 messages round-trip through the typed model.
+The other 7,426 messages round-trip through the typed model.
 
 `oasis_attributes.rs` does the same for every attribute in the vectors (inside
 *Attributes*, *Common Attributes*, *Private/Public Key Attributes*, *New
@@ -99,11 +99,10 @@ EC or Seed transparent keys and only one kind of 3.0 credential object; those
 are covered by unit tests only.
 
 `oasis_operations.rs` reads the payload of every batch item into the request
-or response type of its operation and writes it back: 8,389 payloads of
-56 operations. The other 8 a client sends (*Decapsulate*, *Encapsulate*, *Get
-Usage Allocation*, *Obtain Lease*, *Re-Provision*, *Set Endpoint Role*,
-*Validate*, which no vector has, and *PKCS#11*, whose vectors are
-among the deviations above) and *Notify* and *Put* are tested only by the unit
+or response type of its operation and writes it back: 8,407 payloads of
+57 operations. The other 7 a client sends (*Decapsulate*, *Encapsulate*, *Get
+Usage Allocation*, *Obtain Lease*, *Re-Provision*, *Set Endpoint Role* and
+*Validate*, which no vector has) and *Notify* and *Put* are tested only by the unit
 tests and by `client_calls.rs` and `s2c.rs`. No payload of the vectors
 belongs to an operation the library does not have. It has one known deviation:
 
@@ -332,9 +331,9 @@ and compares its responses with theirs ([oasis-player.md](oasis-player.md)).
 Its own tests need no server:
 
 - `tests/replay.rs` plays every case over TLS against the **replay
-  double**, which answers what the case says. The 592 cases the library
-  reads pass, and the double checks each request too. The 17 that are not
-  read (they have the three names of the [known deviations](#known-deviations))
+  double**, which answers what the case says. The 595 cases the library
+  reads pass, and the double checks each request too. The 14 that are not
+  read (they have the two names of the [known deviations](#known-deviations))
   are listed with the reason. Then a double that answers something else: the case
   fails, at the step and the item the test names. Then the program: its
   report, its status, and `--expect-fail`.

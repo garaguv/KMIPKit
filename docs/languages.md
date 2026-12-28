@@ -122,6 +122,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -339,6 +340,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A Message Extension of a request, and those of its answer: `message_extensions`.
 - An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.
 - The same with no limit given: `item_read_within_limits`.
+- A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.

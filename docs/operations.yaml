@@ -681,6 +681,10 @@ The server and the session:
       bytes, encoded as the *PKCS#11 profile* of KMIP says; the answer, the
       output as bytes and the return code. The library carries them and does
       not read them.
+
+      The number of each function and of each return code is a constant of the
+      library. In JSON and XML both are written as that number, in hexadecimal,
+      and read by their name in PKCS#11 too: `C_Initialize`, `OK`.
     wrong:
       - "**The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`."
       - "**The correlation value has to be sent back**: the one an answer brings goes in the next request."

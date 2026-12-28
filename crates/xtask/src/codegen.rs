@@ -120,11 +120,12 @@ impl MergedEntry {
     }
 }
 
-/// The table of the functions of PKCS#11, written from its header
-/// (spec/README.md).
-const PKCS11_FUNCTIONS: &str = "pkcs11-functions.csv";
-/// The name of the enumeration it makes.
-const PKCS11_FUNCTION: &str = "PKCS#11 Function";
+/// The enumerations whose values are those of PKCS#11, and the table of each,
+/// written from its headers (spec/README.md).
+pub(crate) const PKCS11_TABLES: [(&str, &str); 2] = [
+    ("PKCS#11 Function", "pkcs11-functions.csv"),
+    ("PKCS#11 Return Code", "pkcs11-return-codes.csv"),
+];
 
 pub(crate) struct Spec {
     pub(crate) tags: Table,
@@ -228,18 +229,21 @@ impl Spec {
             }
         }
 
-        // *PKCS#11 Function*: KMIP numbers it by the place of the function in
-        // `CK_FUNCTION_LIST_3_0` of PKCS#11 (KMIP 2.1 §11.38), a table KMIP
-        // does not have. The same in every version (spec/README.md).
-        let path = spec_dir.join(PKCS11_FUNCTIONS);
-        let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let rows =
-            csv::read(&text, &["name", "value"]).map_err(|e| format!("{}: {e}", path.display()))?;
-        for (vi, version) in VERSIONS.iter().enumerate() {
-            for row in &rows {
-                let ctx = Row::new(version, PKCS11_FUNCTION, &row[0], &row[1], &mut corrections)?;
-                let value = parse_hex(&ctx, 8)?;
-                table_for(&mut enumerations, PKCS11_FUNCTION).insert(vi, &ctx, value)?;
+        // KMIP numbers a function by its place in `CK_FUNCTION_LIST_3_0` of
+        // PKCS#11 (KMIP 2.1 §11.38) and a return code by its `CK_RV` (§11.39):
+        // tables KMIP does not have. The same in every version
+        // (spec/README.md).
+        for (table, file) in PKCS11_TABLES {
+            let path = spec_dir.join(file);
+            let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            let rows = csv::read(&text, &["name", "value"])
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+            for (vi, version) in VERSIONS.iter().enumerate() {
+                for row in &rows {
+                    let ctx = Row::new(version, table, &row[0], &row[1], &mut corrections)?;
+                    let value = parse_hex(&ctx, 8)?;
+                    table_for(&mut enumerations, table).insert(vi, &ctx, value)?;
+                }
             }
         }
 
@@ -668,9 +672,9 @@ fn generate_tag_values(spec: &Spec) -> Result<String, String> {
             .find(|(t, _)| *t == entry.name)
             .map_or(entry.name.as_str(), |(_, table)| *table);
         unused_overrides.remove(entry.name.as_str());
-        // KMIP has no names for the functions of PKCS#11: JSON and XML
-        // write them in hexadecimal (docs/codegen.md).
-        if table == PKCS11_FUNCTION {
+        // KMIP has no names for the values of PKCS#11: JSON and XML write
+        // them in hexadecimal, and read their names (docs/codegen.md).
+        if PKCS11_TABLES.iter().any(|(name, _)| *name == table) {
             continue;
         }
         let line = if table == "Tag" {

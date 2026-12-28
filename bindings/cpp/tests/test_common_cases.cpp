@@ -157,6 +157,20 @@ int main() {
                 KMIP_CHECK(std::string(error_of(read).what()).find(words) != std::string::npos);
             }
         }},
+        {"common_item_of_pkcs11_by_its_name", [] {
+            for (const auto& row : rows("item_of_pkcs11_by_its_name")) {
+                const Encoding encoding = row[0] == "xml" ? Encoding::Xml : Encoding::Json;
+                const auto read = [&] { return Item::decode(encoding, unhex_bytes(row[1])); };
+                if (row[3] == "refused") {
+                    (void)error_of([&] { (void)read(); });
+                    continue;
+                }
+                const Item item = read();
+                KMIP_CHECK_EQ(hex(item.encode(Encoding::Ttlv)), row[2]);
+                const auto written = item.encode(encoding);
+                KMIP_CHECK(std::string(written.begin(), written.end()).find(row[3]) != std::string::npos);
+            }
+        }},
         {"common_item_text_that_is_no_text", [] {
             (void)error_of([] { (void)Item::text(Tag::Comment, "a\xff").encode(Encoding::Ttlv); });
             Connected on;

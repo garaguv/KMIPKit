@@ -47,6 +47,21 @@ pub fn camel(table: &str, name: &str) -> Result<String, String> {
     validate(table, name, out)
 }
 
+/// The name of a value of an enumeration in a language that keeps the words in
+/// capitals as they are (`AES`), which `keeping` does. The names of the return
+/// codes of PKCS#11 are macros of C, all capitals and no acronyms:
+/// `HOST_MEMORY` is `HostMemory`.
+pub fn member(
+    table: &str,
+    name: &str,
+    keeping: fn(&str) -> Result<String, String>,
+) -> Result<String, String> {
+    match table {
+        "PKCS#11 Return Code" => camel(table, name),
+        _ => keeping(name),
+    }
+}
+
 /// `SCREAMING_SNAKE_CASE` identifier for a constant.
 pub fn screaming(table: &str, name: &str) -> Result<String, String> {
     let ident = words(name)
@@ -162,6 +177,14 @@ mod tests {
         assert_eq!(c("Polynomial Sharing GF (2^16)"), "PolynomialSharingGf2_16");
         assert_eq!(c("ChaCha20"), "ChaCha20");
         assert_eq!(c("Pre-Active"), "PreActive");
+    }
+
+    #[test]
+    fn a_return_code_of_pkcs11_has_no_acronyms() {
+        let keeping = |name: &str| Ok(name.replace(' ', ""));
+        let member = |table, name| member(table, name, keeping).unwrap();
+        assert_eq!(member("PKCS#11 Return Code", "HOST_MEMORY"), "HostMemory");
+        assert_eq!(member("Cryptographic Algorithm", "AES"), "AES");
     }
 
     #[test]

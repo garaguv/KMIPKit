@@ -1192,6 +1192,7 @@ export const CONSTANT_PREFIXES: Readonly<Record<string, string>> = {
   KMIP_OTP_ALGORITHM_: 'OtpAlgorithm',
   KMIP_PADDING_METHOD_: 'PaddingMethod',
   KMIP_PKCS_11_FUNCTION_: 'Pkcs11Function',
+  KMIP_PKCS_11_RETURN_CODE_: 'Pkcs11ReturnCode',
   KMIP_PROBE_EXIT_: 'ProbeExit',
   KMIP_PROBE_OUTCOME_: 'ProbeOutcome',
   KMIP_PROBE_REMAINS_: 'ProbeRemains',

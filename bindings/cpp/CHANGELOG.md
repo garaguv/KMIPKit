@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `spec::PKCS11ReturnCode`: the return codes of PKCS#11 (`PKCS11ReturnCode::Ok` is 0),
+  for the return code of a *PKCS#11* answer.
+- A function and a return code of PKCS#11 are read by their names too in JSON and XML
+  (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them. They are still
+  written as their number, in hexadecimal.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

@@ -640,7 +640,7 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
         );
         let mut seen = BTreeSet::new();
         for (value, entry) in &table.entries {
-            let member = cpp_pascal(&entry.name)?;
+            let member = ident::member(spec_name, &entry.name, cpp_pascal)?;
             if !seen.insert(member.clone()) {
                 return Err(format!("duplicate C++ enum member {cpp}::{member}"));
             }
@@ -860,7 +860,7 @@ fn generate_constants_cpp(spec: &Spec) -> Result<String, String> {
             "\nstd::string to_string({cpp} value) {{\n    switch (value) {{"
         );
         for entry in table.entries.values() {
-            let member = cpp_pascal(&entry.name)?;
+            let member = ident::member(spec_name, &entry.name, cpp_pascal)?;
             let _ = writeln!(out, "    case {cpp}::{member}: return {:?};", entry.name);
         }
         out.push_str("    default: return hex32(to_raw(value));\n    }\n}\n");
@@ -1834,7 +1834,7 @@ fn generate_c_names_cpp(
             let enum_pascal = cpp_pascal(spec_name)?;
             for entry in table.entries.values() {
                 let val_scream = c_upper(&entry.name);
-                let val_pascal = cpp_pascal(&entry.name)?;
+                let val_pascal = ident::member(spec_name, &entry.name, cpp_pascal)?;
                 spec_const_map.insert(
                     format!("KMIP_{enum_scream}_{val_scream}"),
                     format!("spec::{enum_pascal}::{val_pascal}"),
