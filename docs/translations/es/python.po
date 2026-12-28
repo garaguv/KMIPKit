@@ -2347,11 +2347,11 @@ msgstr "El programa dio algo que la biblioteca nativa no puede usar: falta un ca
 
 #: docs/python/errors.md
 msgid "A defect of the native library: it panicked. To report, with the trace. Or the system gave the library no thread, for an `AsyncPool` or for the probe: the message says so."
-msgstr "Un defecto de la biblioteca nativa: tuvo un *panic*. Hay que informar de él, con la traza. O el sistema no dio a la biblioteca un hilo, para un `AsyncPool` o para la sonda: el mensaje lo dice."
+msgstr "Un defecto de la biblioteca nativa: entró en pánico. Hay que informar de él, con la traza. O el sistema no dio a la biblioteca un hilo, para un `AsyncPool` o para la sonda: el mensaje lo dice."
 
 #: docs/python/errors.md
 msgid "Maybe after a panic; no if there was no thread (`nothing_was_sent`)"
-msgstr "Quizá, después de un *panic*; no, si no había un hilo (`nothing_was_sent`)"
+msgstr "Quizá, después de un pánico; no, si no había un hilo (`nothing_was_sent`)"
 
 #: docs/python/errors.md
 msgid "The request was cancelled. The coroutine gets `asyncio.CancelledError`, whose `__cause__`, from 1.5.0 on, is the `KmipError` with it ([cancelling](1)); `TimeoutFailure` is only for a time that ran out. From 1.4.0 on."
@@ -5291,7 +5291,7 @@ msgstr "Los items, los `Attributes` y las respuestas no tienen ninguna conexión
 
 #: docs/python/safety.md
 msgid "Every call goes through `ctypes` to the C interface of the library (`kmipkit_c`), declared function by function from a table generated with the C header ([internals](1)). The library is Rust: a panic inside it is caught at the C boundary, not a crash. A call that returns a status raises `InternalError`; the few that return a value without a status (the count of idle connections, reading a field) give the empty value (0, `None`, no bytes) instead, and a request the asynchronous pool lost raises `InternalError` from its awaitable. A panic is a defect of the library: report it. What can still end the process is what ends any process with native code: a library that is not the one the package was generated for (refused when it is loaded, if its ABI is another or a function is missing; not detected if a signature changed with the same name: the version numbers of the package and the library are meant to move together), and a defect in the package or the library."
-msgstr "Toda llamada pasa por `ctypes` a la interfaz de C de la biblioteca (`kmipkit_c`), declarada función a función a partir de una tabla que se genera con la cabecera de C ([cómo es por dentro](1)). La biblioteca es Rust: un *panic* dentro de ella se captura en la frontera con C, y no hace caer el proceso. Una llamada que devuelve un estado lanza `InternalError`; las pocas que devuelven un valor sin un estado (el número de conexiones sin usar, leer un campo) dan en su lugar el valor vacío (0, `None`, ningún byte), y una petición que perdió el pool asíncrono lanza `InternalError` al esperarla. Un *panic* es un defecto de la biblioteca: informa de él. Lo que todavía puede terminar el proceso es lo que termina cualquier proceso con código nativo: una biblioteca que no es aquella para la que se generó el paquete (se rechaza al cargarla, si su ABI es otra o falta una función; no se detecta si una firma cambió con el mismo nombre: los números de versión del paquete y de la biblioteca están pensados para moverse juntos), y un defecto en el paquete o en la biblioteca."
+msgstr "Toda llamada pasa por `ctypes` a la interfaz de C de la biblioteca (`kmipkit_c`), declarada función a función a partir de una tabla que se genera con la cabecera de C ([cómo es por dentro](1)). La biblioteca es Rust: un pánico dentro de ella se captura en la frontera con C, y no hace caer el proceso. Una llamada que devuelve un estado lanza `InternalError`; las pocas que devuelven un valor sin un estado (el número de conexiones sin usar, leer un campo) dan en su lugar el valor vacío (0, `None`, ningún byte), y una petición que perdió el pool asíncrono lanza `InternalError` al esperarla. Un pánico es un defecto de la biblioteca: informa de él. Lo que todavía puede terminar el proceso es lo que termina cualquier proceso con código nativo: una biblioteca que no es aquella para la que se generó el paquete (se rechaza al cargarla, si su ABI es otra o falta una función; no se detecta si una firma cambió con el mismo nombre: los números de versión del paquete y de la biblioteca están pensados para moverse juntos), y un defecto en el paquete o en la biblioteca."
 
 #: docs/python/safety.md
 msgid "What holds a native object cannot be pickled, since a copy would be an address that means nothing once the original is gone or in another process: an `Item`, an `Attributes`, a response that holds one, `Client`, `Pool` and the others refuse with `TypeError`. `copy.copy` copies an `Item`, but not a `Client` nor what is closed as one. To move an item between processes, send `item.encode(Encoding.TTLV)` and `Item.decode` it there. Exceptions pickle correctly."
@@ -5375,7 +5375,7 @@ msgstr "Una respuesta de más de 16 MiB o con más de 64 niveles de anidamiento 
 
 #: docs/python/safety.md
 msgid "A response that is not valid KMIP is an `InvalidResponse`, never skipped over in silence; a panic of the library on what it reads would be an `InternalError`, not a crash ([native code](1))."
-msgstr "Una respuesta que no es KMIP válido es un `InvalidResponse`, nunca se pasa por alto en silencio; un *panic* de la biblioteca con lo que lee sería un `InternalError`, no una caída del proceso ([el código nativo](1))."
+msgstr "Una respuesta que no es KMIP válido es un `InvalidResponse`, nunca se pasa por alto en silencio; un pánico de la biblioteca con lo que lee sería un `InternalError`, no una caída del proceso ([el código nativo](1))."
 
 #: docs/python/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off (`insecure_skip_verification`)."
