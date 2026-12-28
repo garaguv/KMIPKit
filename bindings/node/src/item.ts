@@ -15,6 +15,7 @@ import * as ffi from './ffi.ts';
 import { Owned } from './life.ts';
 import type { Arena, Pointer, Struct } from './native.ts';
 import {
+  addon,
   lib,
   library,
   LibraryError,
@@ -190,14 +191,19 @@ export class Item {
   readonly #owned: Owned;
 
   private constructor(handle: Pointer) {
+    let kept = 0;
     this.#owned = new Owned(
       this,
       handle,
       (freed) => {
         lib().kmip_item_free(freed);
+        addon().kept(-kept);
       },
       'item',
     );
+    // An item of many bytes is a small object of JavaScript, which would collect it too late.
+    kept = lib().kmip_item_memory(handle);
+    addon().kept(kept);
   }
 
   /** The item of a handle the caller gives away. @internal */
@@ -530,7 +536,7 @@ export class Item {
 
   /** The items of this structure with tag `tag`. */
   children(tag: number): Item[] {
-    return [...this].filter((item) => item.tag === tag);
+    return copiesOf(tag, this.length, (index) => lib().kmip_item_at(this.handle, index));
   }
 
   /** A copy of the first item with tag `tag` inside this one, at any depth, or null. */
@@ -707,6 +713,21 @@ export class Item {
   }
 }
 
+/** Copies of those of `count` items, which `at` lends, that have the tag `tag`, and of no other: a copy
+ * may have a key. @internal */
+export function copiesOf(
+  tag: number,
+  count: number,
+  at: (index: number) => Pointer | null,
+): Item[] {
+  const found: Item[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const lent = at(index);
+    if (lent !== null && lib().kmip_item_tag(lent) === tag) found.push(Item.copyOf(lent)!);
+  }
+  return found;
+}
+
 /** A `bigint` as the bytes of its two's complement, big endian. */
 function twosComplement(value: bigint): Buffer {
   const magnitude = value < 0n ? -value - 1n : value;
@@ -722,30 +743,48 @@ export function shown(item: Item): string {
   if (item.type === ItemType.STRUCTURE) {
     // A Name of KMIP 2.x is its text.
     const first = item.tag === Tag.NAME ? item.at(0) : undefined;
-    if (first?.tag === Tag.NAME_VALUE && first.getText() !== null) {
-      return `Name=${inspect(first.getText())}`;
-    }
-    return shownField(item, item.describe().split('\n')[Symbol.iterator]());
+    const text = first?.tag === Tag.NAME_VALUE ? first.getText() : null;
+    first?.dispose();
+    return text === null ? inBraces(item.describe()) : `Name=${inspect(text)}`;
   }
-  const [head, value] = line(item.describe().replace(/\n$/, ''));
+  const [head, value] = line(item.describe().split('\n', 1)[0]!);
   const said = value === '(hidden)' ? null : item.getText();
   if (said !== null) return `${head}=${inspect(said)}`;
   const bits = item.getInteger();
   const mask = bits === null ? null : maskDescribe(item.tag, bits >>> 0);
-  return `${head}=${mask ? mask.replaceAll(' | ', '|') : value}`;
+  return `${head}=${mask ? mask.replaceAll(' | ', '|') : (value ?? '')}`;
 }
 
-/** `lines` are those of `describe` from this item on, one for each: what is secret inside a
- * structure depends on the structure, so each is not described alone. */
-function shownField(item: Item, lines: Iterator<string, undefined>): string {
-  const [head, value] = line(lines.next().value ?? '');
-  if (item.type !== ItemType.STRUCTURE) return `${head}=${value}`;
-  return `${head}={${[...item].map((each) => shownField(each, lines)).join(', ')}}`;
+/** What `describe` writes, on one line: `Name=value`, or a structure as `Name={...}`. It has all that
+ * is needed, so nothing of the item is copied: a structure has no value, and what is inside it is
+ * after it, with two spaces more. @internal */
+export function inBraces(described: string): string {
+  const all: string[] = [];
+  let levels = 0; // The structures that are open.
+  let between = '';
+  let end = '';
+  for (const each of described.replace(/\n$/, '').split('\n')) {
+    if (each.startsWith('... (')) {
+      end = ` ${each}`; // It was cut here.
+      break;
+    }
+    const level = each.search(/[^ ]/) / 2;
+    if (level < levels) {
+      all.push('}'.repeat(levels - level));
+      between = ', ';
+    }
+    const [name, value] = line(each);
+    all.push(`${between}${name}=${value ?? '{'}`);
+    levels = value === undefined ? level + 1 : level;
+    between = value === undefined ? '' : ', ';
+  }
+  return `${all.join('')}${'}'.repeat(levels)}${end}`;
 }
 
-function line(of: string): [string, string] {
+/** The name and the value in a line of `describe`; a structure has no value. */
+function line(of: string): [string, string | undefined] {
   const at = of.indexOf(': ');
-  return at < 0 ? [of.trim(), ''] : [of.slice(0, at).trim(), of.slice(at + 2)];
+  return at < 0 ? [of.trimStart(), undefined] : [of.slice(0, at).trimStart(), of.slice(at + 2)];
 }
 
 // ---------------------------------------------------------------------------

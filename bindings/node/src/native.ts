@@ -43,6 +43,7 @@ interface Addon {
   symbol(library: Pointer, name: string): Pointer | null;
   call(index: number, address: Pointer, given: readonly unknown[]): unknown;
   start(index: number, address: Pointer, given: readonly unknown[], call: number): Promise<unknown>;
+  kept(bytes: number): number;
   hold(): void;
   drop(): void;
   slot(free: Pointer): Pointer;

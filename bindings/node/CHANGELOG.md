@@ -7,6 +7,18 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Fixed
+
+- Printing an `Item` or `Attributes` (`String`, `console.log`, `JSON.stringify`) makes no copy of what
+  is inside a structure, and `children` and `getAll` copy only the items they give: `dispose()` of
+  an item with a key leaves no other copy of it. An empty text is written `Comment=''`.
+- Node.js is told how much memory an `Item` keeps in the library, so that it collects in time the
+  large ones that nobody disposes of. It needs `kmipkit_c` 1.6.0
+  ([docs/node/safety.md](../../docs/node/safety.md#closing)).
+- The warning of a trace, or of another function of the program that the library only tells something,
+  that throws has the text of what was thrown on one line: a line break or another control
+  character is escaped.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

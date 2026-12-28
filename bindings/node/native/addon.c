@@ -55,7 +55,8 @@ typedef pthread_cond_t condition;
 /* The functions of Node-API are found in the program that runs, whatever
  * its name (node.exe, electron.exe): no import library to link. */
 #define NODE_API(X)                                                          \
-    X(napi_add_env_cleanup_hook) X(napi_call_function)                       \
+    X(napi_add_env_cleanup_hook) X(napi_adjust_external_memory)              \
+    X(napi_call_function)                                                    \
     X(napi_call_threadsafe_function) X(napi_create_array_with_length)        \
     X(napi_create_bigint_int64) X(napi_create_bigint_uint64)                 \
     X(napi_create_buffer_copy) X(napi_create_double)                         \
@@ -86,6 +87,7 @@ static bool find_node_api(void) {
     return found;
 }
 #define napi_add_env_cleanup_hook p_napi_add_env_cleanup_hook
+#define napi_adjust_external_memory p_napi_adjust_external_memory
 #define napi_call_function p_napi_call_function
 #define napi_call_threadsafe_function p_napi_call_threadsafe_function
 #define napi_create_array_with_length p_napi_create_array_with_length
@@ -882,6 +884,21 @@ static napi_value js_start(napi_env env, napi_callback_info info) {
     return promise;
 }
 
+/* kept(bytes): the library keeps so many more for an object of JavaScript,
+ * or fewer if negative: the collector, which sees only a small object, runs in
+ * time. Gives how many it knows of. */
+static napi_value js_kept(napi_env env, napi_callback_info info) {
+    ARGUMENTS(1);
+    double bytes = 0;
+    int64_t all = 0;
+    if (napi_get_value_double(env, given[0], &bytes) != napi_ok ||
+        napi_adjust_external_memory(env, (int64_t)bytes, &all) != napi_ok)
+        return fail(env, "not a number of bytes");
+    napi_value out = NULL;
+    napi_create_double(env, (double)all, &out);
+    return out;
+}
+
 /* hold(): the event loop goes on until drop(). */
 static napi_value js_hold(napi_env env, napi_callback_info info) {
     ARGUMENTS(0);
@@ -1209,6 +1226,7 @@ NAPI_MODULE_INIT(/* napi_env env, napi_value exports */) {
         {"callbacks", js_callbacks}, {"slot", js_slot},         {"unslot", js_unslot},
         {"release", js_release},     {"answer", js_answer},     {"address", js_address},
         {"memory", js_memory},       {"done", js_done},         {"read", js_read},           {"write", js_write},       {"text", js_text},
+        {"kept", js_kept},
     };
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
         napi_value function = NULL;

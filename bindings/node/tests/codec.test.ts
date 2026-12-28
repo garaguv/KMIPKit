@@ -2,11 +2,13 @@
 // three encodings.
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import { inspect } from 'node:util';
 
 import './server.ts';
 import * as k from '../src/index.ts';
+import { inBraces } from '../src/item.ts';
+import { addon } from '../src/native.ts';
 import { milliseconds } from '../src/values.ts';
 
 const { Attributes, Encoding, Item, ItemType, Tag, Version } = k;
@@ -288,6 +290,78 @@ test('what is printed names the values and hides the secrets', () => {
       assert.ok(!shown.includes('116,111,112'), shown);
     }
   }
+});
+
+test('printing an item and taking its children copy no more than what they give', () => {
+  const secret = Item.bytes(Tag.KEY_MATERIAL, Buffer.from('top secret'));
+  const empty = Item.structure(Tag.ATTRIBUTES);
+  const value = Item.structure(
+    Tag.KEY_VALUE,
+    Item.structure(Tag.KEY_BLOCK, secret, empty),
+    empty,
+    Item.text(Tag.COMMENT, ''),
+    Item.text(Tag.COMMENT, ' a: {b}, c=d '),
+    k.name('k'),
+    Item.text(Tag.COMMENT, ''),
+  );
+  const copyOf = mock.method(Item, 'copyOf');
+  const dispose = mock.method(Item.prototype, 'dispose');
+  const counted = (body: () => unknown) => {
+    copyOf.mock.resetCalls();
+    dispose.mock.resetCalls();
+    const gave = body();
+    return [gave, copyOf.mock.callCount(), dispose.mock.callCount()];
+  };
+  try {
+    const shown =
+      '<Item KeyValue={KeyBlock={KeyMaterial=(10 bytes, hidden), Attributes={}}, Attributes={}, ' +
+      'Comment=, Comment= a: {b}, c=d , Name={NameValue=k, NameType=UninterpretedTextString}, ' +
+      'Comment=}>';
+    assert.deepEqual(
+      counted(() => String(value)),
+      [shown, 0, 0],
+    );
+    assert.deepEqual(
+      counted(() => value.children(Tag.COMMENT).map((each) => each.value)),
+      [['', ' a: {b}, c=d ', ''], 3, 0],
+    );
+    // What is copied to be shown is erased at once.
+    assert.deepEqual(
+      counted(() => String(k.name('k'))),
+      ["<Item Name='k'>", 1, 1],
+    );
+    const attributes = new Attributes(k.name('k'), Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256));
+    assert.deepEqual(
+      counted(() => String(attributes)),
+      ["<Attributes Name='k', CryptographicLength=256>", 3, 3],
+    );
+    assert.deepEqual(
+      counted(() => attributes.getAll(Tag.CRYPTOGRAPHIC_LENGTH).length),
+      [1, 1, 0],
+    );
+  } finally {
+    mock.restoreAll();
+  }
+  assert.equal(String(Item.text(Tag.COMMENT, '')), "<Item Comment=''>");
+});
+
+test('the garbage collector is told how much an item keeps', () => {
+  const size = 4 << 20;
+  const item = Item.structure(Tag.KEY_VALUE, Item.bytes(Tag.KEY_MATERIAL, Buffer.alloc(size)));
+  const before = addon().kept(0);
+  const copies = [item.clone(), item.at(0)!, item.find(Tag.KEY_MATERIAL)!];
+  const during = addon().kept(0);
+  // The two Buffers that made the item may have gone meanwhile.
+  assert.ok(during - before > size / 2, `${during - before}`);
+  for (const each of copies) each.dispose();
+  copies[0]!.dispose();
+  assert.ok(during - addon().kept(0) >= 3 * size, `${during - addon().kept(0)}`);
+});
+
+test('a description that was cut is shown up to there', () => {
+  const cut = '... (cut at 1 MiB, 1234 items not shown whole)';
+  const described = `Credential\n  CredentialValue\n    Username: ana\n${cut}\n`;
+  assert.equal(inBraces(described), `Credential={CredentialValue={Username=ana}} ${cut}`);
 });
 
 test('structures', () => {
