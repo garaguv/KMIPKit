@@ -5,6 +5,7 @@
 
 mod administration;
 mod attribute;
+mod central;
 mod certificate;
 mod crypto;
 mod envelope;
@@ -49,6 +50,7 @@ const GROUPS: &[&[Command]] = &[
     tokens::COMMANDS,
     transfer::COMMANDS,
     policy::COMMANDS,
+    central::COMMANDS,
     run::COMMANDS,
     vendor::COMMANDS,
     send::COMMANDS,

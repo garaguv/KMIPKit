@@ -1408,6 +1408,7 @@ pub const TABLES: &[Table] = &[
             "crypto sign and verify",
             "info, of all that Query says",
             "server ping",
+            "policy fetch, of a policy that the server keeps",
         ],
     },
     Table {

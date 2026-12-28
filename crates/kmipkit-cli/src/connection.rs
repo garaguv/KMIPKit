@@ -10,14 +10,14 @@ use kmipkit::client::{ClientBuilder, Verdict};
 use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
-use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
+use kmipkit_agility::{Guard, Policy, Source, Store};
 use serde_json::{Value, json};
 
 use crate::args::Args;
 use crate::server::{
     self, Problem, SECRETS, SETTINGS, default_config, expand, read_config, variable,
 };
-use crate::{Failure, dry_run, plain};
+use crate::{Failure, dry_run, findings, plain};
 
 impl From<Problem> for Failure {
     fn from(problem: Problem) -> Failure {
@@ -316,7 +316,17 @@ impl Settings {
                 password: self.password(username)?,
             });
         }
-        let guard = args.value("policy").map(guard).transpose()?;
+        let policies = args.value("policy");
+        // The commands of the policies have theirs in their operands.
+        if policies.is_none()
+            && args.value("policy-mode").is_some()
+            && !args.command.path.starts_with("policy ")
+        {
+            return Err(Failure::Usage(
+                "--policy-mode is for the policies of --policy".into(),
+            ));
+        }
+        let guard = policies.map(|path| guard(args, path)).transpose()?;
         let dry = args.on("dry-run");
         if guard.is_some() || dry {
             let policies = guard.as_ref().map(Guard::hook);
@@ -344,18 +354,20 @@ impl Settings {
     }
 }
 
-/// The policies of a file, or of a folder of them, enforced.
-pub fn guard(path: &str) -> Result<Guard, Failure> {
-    if Path::new(path).is_dir() {
+/// The policies of a file, or of a folder of them: enforced, or as
+/// `--policy-mode` says.
+pub fn guard(args: &Args, path: &str) -> Result<Guard, Failure> {
+    let mode = findings::mode(args)?;
+    let guard = if Path::new(path).is_dir() {
         Store::builder(Source::folder(path))
             .build()
-            .guard(Mode::Enforce)
+            .guard(mode)
             .map_err(|error| {
                 other(
                     format!("{path}: {error}"),
                     "kmipkit policy validate says what is wrong",
                 )
-            })
+            })?
     } else {
         let policy = Policy::from_file(path).map_err(|error| {
             other(
@@ -363,8 +375,10 @@ pub fn guard(path: &str) -> Result<Guard, Failure> {
                 "kmipkit policy validate says what is wrong",
             )
         })?;
-        Ok(Guard::new(policy, Mode::Enforce))
-    }
+        Guard::new(policy, mode)
+    };
+    findings::listen(&guard);
+    Ok(guard)
 }
 
 /// Asks for a line on the terminal without echoing it.

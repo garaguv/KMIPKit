@@ -27,6 +27,9 @@ serde_json = "1"
 # the certificates of the fake server of the tests.
 openssl = "0.10"
 
+# The log of `kmipkit policy server`, which the library writes with it.
+log = "0.4"
+
 [target.'cfg(unix)'.dependencies]
 # The password asked for without echo (src/connection.rs).
 nix = { version = "0.32", default-features = false, features = ["term"] }
