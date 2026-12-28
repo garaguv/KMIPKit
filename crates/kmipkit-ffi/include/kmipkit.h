@@ -6224,7 +6224,8 @@ kmip_status kmip_envelope_open_file(
 /**
  * `kmip_envelope_rewrap` of the file `source` into the file `target`
  * (which may be `source`), written whole or not at all. An error after the
- * rename says that `target` was replaced.
+ * rename says that `target` was replaced. A `target` that is a link to another
+ * file is an error, and so is a `source` that is not a regular file.
  */
 kmip_status kmip_envelope_rewrap_file(
     kmip_envelope *envelope_pointer,
@@ -6733,11 +6734,13 @@ typedef struct kmip_transferred_object {
      */
     size_t size;
     /**
-     * Its *Unique Identifier* in the source.
+     * Its *Unique Identifier* in the source; null if it has a zero byte, and
+     * `reason` says so.
      */
     const char *source_id;
     /**
-     * That in the target; null if it is not there.
+     * That in the target; null if it is not there, or if it has a zero byte,
+     * and `reason` says so.
      */
     const char *target_id;
     /**
@@ -6761,7 +6764,8 @@ typedef struct kmip_transferred_object {
      */
     uint32_t material;
     /**
-     * Why it was not moved, or differs; null otherwise.
+     * Why it was not moved, or differs, or why one of its identifiers is null;
+     * null otherwise.
      */
     const char *reason;
     /**
@@ -6867,8 +6871,9 @@ const char *kmip_transfer_report_json(const kmip_transfer_report *report);
 
 /**
  * The table of identifiers as CSV, `source_id,target_id,object_type,name,outcome`,
- * with a line for each object that is in the target. A cell that a
- * spreadsheet would run as a formula begins with `'`.
+ * with a line for each object that is in the target, but for one with a zero
+ * byte in an identifier. What a spreadsheet would run as a formula has a `'`
+ * before it.
  */
 const char *kmip_transfer_report_csv(const kmip_transfer_report *report);
 

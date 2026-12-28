@@ -176,9 +176,16 @@ paths, and stream: memory stays at two segments whatever the size.
   if it has any permission on it, cannot be kept is **left as it was**, and
   the call fails (in `rewrap_files`, that file is among the failed) and says
   as whom to run it. Otherwise whoever used the file could not open it any
-  more. Access lists and extended attributes are not kept. If the target is a
-  link, the file it points to is the one replaced; a link to nothing is an
-  error. A target that did not exist is its owner's alone.
+  more. Access lists and extended attributes are not kept. A target that did
+  not exist is its owner's alone.
+- Rewrapping in place (the target is the source) follows a link once: the file
+  it leads to is read, and replaced in the folder where it is, whatever the path
+  leads to by then. On Unix, if another file has taken its place when it ends,
+  that file **is left as it is** and the call fails. From 1.6.0 on, any other
+  target that is a link is an error: give the file it leads to.
+- What is opened or rewrapped, and what `info_file` reads, is a regular file:
+  from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the
+  streams for one. `seal_file` takes a pipe as its source.
 
 The streams (`seal_stream`, `open_stream`) are for data that is not a
 file: a socket, an upload. **Opening a stream writes data before its end
@@ -252,12 +259,14 @@ rewrap.
 - The report says how many files were rewrapped and how many were already
   done, and lists each failure. Run again until it lists none and rewraps
   none.
-- A link in the list is followed: the file it points to moves. A file with
+- A link in the list is followed: the file it leads to moves, as
+  [Files](#files) says. A pipe is among the failed. A file with
   several hard links stops being shared: give every name of it, and each
   gets a copy of its own under the new key.
 - A path given twice to the call that takes many files is done, and counted, once.
-- Do not rewrap a file while a program seals it again: the one that ends
-  last wins, and that can be the old content.
+- Do not rewrap a file while a program seals it again. On Unix the rewrap
+  sees that another file is there and fails, but for an instant before it ends;
+  on Windows the one that ends last wins, and that can be the old content.
 
 The same in every language: [Rust](rust/envelope.md#many-files-and-a-run-that-can-stop),
 [C](c/envelope.md#many-files-and-a-run-that-can-stop),

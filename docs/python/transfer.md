@@ -42,7 +42,7 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
 
 | `TransferredObject` | |
 |---|---|
-| `source_id`, `target_id` | Its identifier in each server. `target_id` is `None` if it is not in the target |
+| `source_id`, `target_id` | Its identifier in each server. `target_id` is `None` if it is not in the target. One with a zero byte is not given (empty, and `None`), and `reason` says so |
 | `object_type`, `name` | Its *Object Type*, by its name in KMIP, and its first *Name* |
 | `outcome` | A `TransferOutcome`: `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED` |
 | `reason` | Why it was not moved, or differs |

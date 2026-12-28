@@ -586,7 +586,8 @@ pub unsafe extern "C" fn kmip_envelope_open_file(
 
 /// `kmip_envelope_rewrap` of the file `source` into the file `target`
 /// (which may be `source`), written whole or not at all. An error after the
-/// rename says that `target` was replaced.
+/// rename says that `target` was replaced. A `target` that is a link to another
+/// file is an error, and so is a `source` that is not a regular file.
 ///
 /// # Safety
 /// As `kmip_envelope_seal_file`; `new_key` an identifier.

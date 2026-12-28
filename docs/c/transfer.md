@@ -59,7 +59,7 @@ Of each object, a `kmip_transferred_object`:
 
 | Field | |
 |---|---|
-| `source_id`, `target_id` | The old identifier and the new one, `NULL` if it is not in the target |
+| `source_id`, `target_id` | The old identifier and the new one, `NULL` if it is not in the target. Of an identifier with a zero byte, `NULL` too, and `reason` says so |
 | `object_type`, `name` | What it is, `NULL` if it is not known |
 | `outcome` | `KMIP_TRANSFER_OUTCOME_MOVED`, `KMIP_TRANSFER_OUTCOME_ALREADY_THERE`, `KMIP_TRANSFER_OUTCOME_WOULD_MOVE` in a rehearsal, `KMIP_TRANSFER_OUTCOME_DIFFERS` or `KMIP_TRANSFER_OUTCOME_NOT_MOVED` |
 | `reason` | Of the last two, why |

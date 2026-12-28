@@ -5533,7 +5533,8 @@ final class Native {
     /**
      * {@code kmip_envelope_rewrap} of the file {@code source} into the file {@code target}
      * (which may be {@code source}), written whole or not at all. An error after the
-     * rename says that {@code target} was replaced.
+     * rename says that {@code target} was replaced. A {@code target} that is a link to another
+     * file is an error, and so is a {@code source} that is not a regular file.
      */
     static int kmip_envelope_rewrap_file(MemorySegment envelopePointer, MemorySegment client, MemorySegment source, MemorySegment target, MemorySegment newKey, MemorySegment error) {
         try {
@@ -6225,8 +6226,9 @@ final class Native {
 
     /**
      * The table of identifiers as CSV, {@code source_id,target_id,object_type,name,outcome},
-     * with a line for each object that is in the target. A cell that a
-     * spreadsheet would run as a formula begins with {@code '}.
+     * with a line for each object that is in the target, but for one with a zero
+     * byte in an identifier. What a spreadsheet would run as a formula has a {@code '}
+     * before it.
      */
     static MemorySegment kmip_transfer_report_csv(MemorySegment report) {
         try {

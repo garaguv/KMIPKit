@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -238,6 +239,15 @@ func TestEnvelopeStreamsThatLoseDataFail(t *testing.T) {
 	}
 	if err := envelope.SealStream(client, cutReader{}, io.Discard, nil); !errors.Is(err, io.ErrUnexpectedEOF) {
 		t.Errorf("data cut short: %v", err)
+	}
+}
+
+// Whoever wrote the data chose the key it names.
+func TestTheInfoOfSealedDataIsOneLine(t *testing.T) {
+	info := kmipkit.SealedInfo{Key: "k\nkey: \u2028x", SegmentSize: 1, HeaderSize: 2, SealedSize: 3, PlaintextSize: 4}
+	want := `SealedInfo[Key="k\nkey: \u2028x", SegmentSize=1, HeaderSize=2, SealedSize=3, PlaintextSize=4]`
+	for _, format := range []string{"%v", "%+v", "%s"} {
+		expect(t, fmt.Sprintf(format, info) == want, fmt.Sprintf(format, info))
 	}
 }
 
@@ -613,7 +623,7 @@ func (r *lateReader) Read([]byte) (int, error) {
 	return 0, io.EOF
 }
 
-func TestEnvelopeTheDataKeysAreClearedWhileOtherGoroutinesSeal(t *testing.T) {
+func TestCommonEnvelopeClearedWhileCallsRun(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, acmeOptions(s))
 	envelope := newEnvelope(t, kmsKey(t, client))
@@ -650,13 +660,22 @@ func TestEnvelopeTheDataKeysAreClearedWhileOtherGoroutinesSeal(t *testing.T) {
 		}
 	}()
 	<-late.reading
+	// It waits for the calls running.
+	group.Add(1)
+	go func() {
+		defer group.Done()
+		if err := envelope.SetSegmentSize(1024); err != nil {
+			t.Error(err)
+		}
+	}()
+	time.Sleep(200 * time.Millisecond)
 	if err := envelope.ClearDataKeys(); err != nil {
 		t.Error(err)
 	}
 	close(late.cleared)
 	group.Wait()
 	if !late.inTime {
-		t.Error("ClearDataKeys waited for the calls running")
+		t.Error("ClearDataKeys waited for the calls running or for the setting")
 	}
 }
 

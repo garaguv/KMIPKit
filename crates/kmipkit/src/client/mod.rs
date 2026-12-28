@@ -619,7 +619,9 @@ impl Error {
     /// than it may; and of a client made by [`Client::over`] whose
     /// connection an earlier failure closed. A connection that was open and
     /// timed out or was lost may have carried the request, so those are
-    /// false.
+    /// false. Of a request that was sent more than once ([`Retry`]) it is
+    /// true only if no attempt may have reached the server: when one did and
+    /// the server could not be reached again, the error is that attempt's.
     ///
     /// ```
     /// use std::io;
@@ -776,6 +778,32 @@ fn never_connected(error: &io::Error) -> bool {
         io::ErrorKind::ConnectionRefused | io::ErrorKind::NotFound
     ) || transport::is_opening(error)
         || core::is_connection_lost(error)
+}
+
+/// The error of a request none of whose attempts was answered. `last` is that
+/// of the last one, `sent` whether it may have reached the server, and
+/// `reached` the error of the one before it that may have. If only an earlier
+/// one may, the error is that one's: the last alone would say that nothing was
+/// sent ([`Error::nothing_was_sent`]), and it goes to the log.
+fn failure_of(
+    core: &Core,
+    last: transport::Error,
+    sent: bool,
+    reached: Option<transport::Error>,
+) -> transport::Error {
+    match reached {
+        Some(reached) if !sent => {
+            logging::log_line_of!(
+                warn,
+                logging::CLIENT,
+                core.calls.start(),
+                "the request, which was sent before, could not be sent again: {}",
+                last.summary()
+            );
+            reached
+        }
+        _ => last,
+    }
 }
 
 /// The hint of a response that is not KMIP in the connection's JSON or XML.
@@ -2108,6 +2136,9 @@ impl Client {
     /// A request is sent again only if that cannot do twice what was asked
     /// once: it is `repeatable` (it only reads), or the failure was in
     /// opening the connection, before anything was sent.
+    ///
+    /// The error is that of the last attempt that may have reached the
+    /// server, if there was one: [`failure_of`].
     fn carry(
         &mut self,
         request: &[u8],
@@ -2115,7 +2146,7 @@ impl Client {
         naming: Option<&Naming>,
         limit: Option<Option<Duration>>,
     ) -> Result<transport::Received, transport::Error> {
-        let mut failures = 0;
+        let (mut failures, mut reached) = (0, None);
         loop {
             let (error, sent) = match self.carry_once(request, naming, limit) {
                 Ok(received) => {
@@ -2128,8 +2159,13 @@ impl Client {
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
             match self.core.repeat_after(&error, may_repeat, &mut failures) {
-                Some(pause) => std::thread::sleep(pause),
-                None => return Err(error),
+                Some(pause) => {
+                    if sent {
+                        reached = Some(error);
+                    }
+                    std::thread::sleep(pause);
+                }
+                None => return Err(failure_of(&self.core, error, sent, reached)),
             }
         }
     }

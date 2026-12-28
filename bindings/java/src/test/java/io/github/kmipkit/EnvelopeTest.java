@@ -202,6 +202,13 @@ class EnvelopeTest {
         client.close();
     }
 
+    /** Whoever wrote the data chose the key it names. */
+    @Test
+    void theInfoOfSealedDataIsOneLine() {
+        assertEquals("SealedInfo[key=k\\nkey: \\u{2028}x, segmentSize=1, headerSize=2, sealedSize=3, plaintextSize=4]",
+            new SealedInfo("k\nkey: " + (char) 0x2028 + "x", 1, 2, 3, 4).toString());
+    }
+
     @Test
     void theSettingsTheLimitsAndTheKey() {
         try (Envelope envelope = new Envelope("a-key")) {
@@ -376,8 +383,32 @@ class EnvelopeTest {
         }
     }
 
+    /** What it read before it failed does not stay in memory. */
     @Test
-    void theDataKeysAreClearedWhileOtherThreadsSeal() throws Exception {
+    void whatAStreamGaveBeforeItFailedIsErased() {
+        byte[][] given = new byte[1][];
+        InputStream cut = new InputStream() {
+            @Override
+            public int read() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public int read(byte[] into, int from, int length) throws IOException {
+                given[0] = into;
+                Arrays.fill(into, from, from + 10, (byte) 7);
+                throw new IOException("the line was cut");
+            }
+        };
+        try (Client client = Client.connect(options()); Envelope envelope = new Envelope(kmsKey(client))) {
+            assertThrows(IOException.class,
+                () -> envelope.sealStream(client, cut, OutputStream.nullOutputStream(), CONTEXT));
+        }
+        assertArrayEquals(new byte[given[0].length], given[0]);
+    }
+
+    @Test
+    void commonEnvelopeClearedWhileCallsRun() throws Exception {
         String key;
         try (Client client = Client.connect(options())) {
             key = kmsKey(client);
@@ -399,7 +430,7 @@ class EnvelopeTest {
                 return -1;
             }
         };
-        ExecutorService threads = Executors.newFixedThreadPool(5);
+        ExecutorService threads = Executors.newFixedThreadPool(6);
         try (Pool pool = Pool.open(options(), 5);
              Envelope envelope = new Envelope(key).reuseDataKey(100, Duration.ofHours(1))) {
             List<Future<?>> calls = new ArrayList<>();
@@ -422,6 +453,9 @@ class EnvelopeTest {
                 return null;
             }));
             reading.await();
+            // It waits for the calls running.
+            calls.add(threads.submit(() -> envelope.segmentSize(1024)));
+            Thread.sleep(200);
             envelope.clearDataKeys();
             cleared.countDown();
             for (Future<?> call : calls) {
@@ -430,7 +464,7 @@ class EnvelopeTest {
         } finally {
             threads.shutdownNow();
         }
-        assertTrue(inTime.get(), "clearDataKeys waited for the calls running");
+        assertTrue(inTime.get(), "clearDataKeys waited for the calls running or for the setting");
     }
 
     @Test

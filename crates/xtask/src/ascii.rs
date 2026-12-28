@@ -84,6 +84,10 @@ const ALLOWED: [(&str, &str, &str); 13] = [
     ("crates/kmipkit/src/codec/xml.rs", r"\u{FFFE}", "looked for"),
     ("crates/kmipkit/src/codec/xml.rs", r"\u{FFFF}", "looked for"),
     ("crates/kmipkit/src/logging.rs", r"\u{b5}", "replaced"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff1d}", "looked for"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff0b}", "looked for"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff0d}", "looked for"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff20}", "looked for"),
     (
         "bindings/go/memory.go",
         r"\uFFFD",
@@ -93,26 +97,6 @@ const ALLOWED: [(&str, &str, &str); 13] = [
         "bindings/java/src/main/java/io/github/kmipkit/Marshal.java",
         r"\uFFFD",
         "in a text of the program that is not Unicode",
-    ),
-    (
-        "crates/kmipkit-agility/src/inventory.rs",
-        r"\u{ff1d}",
-        "looked for",
-    ),
-    (
-        "crates/kmipkit-agility/src/inventory.rs",
-        r"\u{ff0b}",
-        "looked for",
-    ),
-    (
-        "crates/kmipkit-agility/src/inventory.rs",
-        r"\u{ff0d}",
-        "looked for",
-    ),
-    (
-        "crates/kmipkit-agility/src/inventory.rs",
-        r"\u{ff20}",
-        "looked for",
     ),
     (
         "crates/kmipkit-agility/src/names.rs",

@@ -45,12 +45,41 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
+- Breaking: a target of `Envelope::rewrap_file` that is a link to another file than the source is
+  an error, and the file it leads to is no longer replaced: give that file. In place, the path is
+  followed once: the file that is read is the one that is replaced, whatever the path leads to by
+  then. On Unix, if another file has taken its place when it ends, that file is left as it is and
+  the call fails ([Files](../../docs/envelope.md#files)).
+- Breaking: `Envelope::open_file`, `Envelope::rewrap_file`, `rewrap_files` and
+  `envelope::info_file` take regular files. A pipe or a device is an error (`Error::Envelope`),
+  and is not waited for: `Envelope::open_stream` opens what one gives.
+- Breaking: the journal of a transfer is not read if somebody else may have written it:
+  `Error::Transfer` for a link and, on Unix, for a file of another user or that others can write
+  ([Stopping and going on](../../docs/transfer.md#stopping-and-going-on)).
+- Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
+  `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
+  its use (`check_use`) shows that it is the same key.
+- On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
+  ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 
 ### Fixed
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
   handshake, in which its certificate is looked at.
+- A transfer does not copy an *Alternative Name* of the source that is the mark of another
+  transfer (`kmipkit-transfer:`): it is told under `lost`.
+- A transfer without its journal looks for what is archived or destroyed in the target too, so
+  that what somebody destroyed there is not made again. If the target refuses to, or has too many
+  to read each, a note of the report says so.
+- In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
+  after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero byte in
+  one of its identifiers has no line, since it would be read as another: it is in the JSON.
+- A transfer of an object with thousands of attributes compares them at once, and a server that
+  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- The error of a request that was sent, and could not be sent again after the connection was lost,
+  is that of the attempt that may have reached the server: `Error::nothing_was_sent` is false of
+  it.
 
 ## [1.5.0] - 2026-12-27
 

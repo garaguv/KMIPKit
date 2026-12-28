@@ -140,8 +140,8 @@ be accepted.
   [`docs/configuration.md`](docs/configuration.md) and a test in
   `tests/settings.rs`
   ([decision 0017](docs/decisions/0017-client-decisions-are-settings.md)).
-- **A new dependency is a decision.** The library has eight
-  ([why each](docs/evaluating/supply-chain.md#the-eight-that-were-chosen)),
+- **A new dependency is a decision.** The library has nine
+  ([why each](docs/evaluating/supply-chain.md#the-nine-that-were-chosen)),
   and one more behind the feature `profile-files`, the YAML parser
   ([why](docs/evaluating/supply-chain.md#with-profile-files)); another
   needs a reason that outweighs what every user then has to review, and

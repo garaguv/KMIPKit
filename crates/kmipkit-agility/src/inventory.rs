@@ -13,6 +13,7 @@ use kmipkit::spec::{
     CryptographicAlgorithm, DigitalSignatureAlgorithm, Enumeration, HashingAlgorithm,
     MaskGenerator, ObjectType, Operation, PaddingMethod, State, Tag,
 };
+use kmipkit::transfer::cell;
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
@@ -1016,35 +1017,6 @@ fn quantum_safe(
     }
 }
 
-/// A cell of a CSV row: quoted if it must be, and a text that a spreadsheet
-/// would run as a formula (`=`, `+`, `-`, `@`, or one of them in full width,
-/// after any blanks) begins with `'`.
-fn cell(cell: &str) -> String {
-    const SIGNS: [char; 8] = [
-        '=', '+', '-', '@', '\u{ff1d}', '\u{ff0b}', '\u{ff0d}', '\u{ff20}',
-    ];
-    let mut text = String::with_capacity(cell.len());
-    if cell.starts_with(['\t', '\r', '\n']) {
-        text.push('\'');
-    }
-    // What follows a `;`, a tab or the end of a line may be a cell of its own,
-    // whatever the quotes say: `;` is the separator where the comma is the
-    // decimal point.
-    for part in cell.split_inclusive([';', '\t', '\r', '\n']) {
-        // A quote too: there, those of the cell are an empty text.
-        let blank = |c: char| c.is_whitespace() || c.is_control() || c == '"';
-        if part.trim_start_matches(blank).starts_with(SIGNS) {
-            text.push('\'');
-        }
-        text.push_str(part);
-    }
-    if text.contains([',', ';', '"', '\n', '\r']) {
-        format!("\"{}\"", text.replace('"', "\"\""))
-    } else {
-        text
-    }
-}
-
 fn yes_no(value: &serde_json::Value) -> &'static str {
     value
         .as_bool()
@@ -1615,21 +1587,6 @@ mod tests {
         assert_eq!(rfc3339(253_402_300_800), None);
         assert_eq!(rfc3339(i64::MIN), None);
         assert_eq!(rfc3339(i64::MAX), None);
-    }
-
-    #[test]
-    fn a_csv_cell_is_never_a_formula() {
-        assert_eq!(cell("plain"), "plain");
-        assert_eq!(cell("a,b"), "\"a,b\"");
-        assert_eq!(cell("ok;=1+1; @x;y"), "\"ok;'=1+1;' @x;y\"");
-        assert_eq!(cell("ok;\"=1+1"), "\"ok;'\"\"=1+1\"");
-        assert_eq!(cell(" =1+1"), "' =1+1");
-        assert_eq!(cell("\u{a0}\u{ff1d}1+1"), "'\u{a0}\u{ff1d}1+1");
-        assert_eq!(cell("a=1-1"), "a=1-1");
-        assert_eq!(cell("say \"x\""), "\"say \"\"x\"\"\"");
-        assert_eq!(cell("=1+1"), "'=1+1");
-        assert_eq!(cell("@x\n"), "\"'@x\n\"");
-        assert_eq!(cell("\n=1+1"), "\"'\n'=1+1\"");
     }
 
     #[test]

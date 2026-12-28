@@ -51,7 +51,7 @@ text `text()`, `json()` and `csv()`, the table of identifiers. Of each `Transfer
 
 | `TransferredObject` | |
 |---|---|
-| `sourceId()`, `targetId()` | Its identifier in each server |
+| `sourceId()`, `targetId()` | Its identifier in each server. One with a zero character is not given (empty, and `null`), and `reason()` says so |
 | `objectType()`, `name()` | Its *Object Type*, by its name in KMIP, and its first *Name* |
 | `outcome()` | A `TransferOutcome`: `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED` |
 | `reason()` | Why it was not moved, or differs |

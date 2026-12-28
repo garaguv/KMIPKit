@@ -329,6 +329,8 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at an *Alternative Name* and gives those
     /// that do not have it, as Cosmian KMS 5.30.0 does.
     pub ignores_alternative_names: bool,
+    /// Whether it refuses a *Locate* with a *Storage Status Mask*.
+    pub refuses_storage: bool,
     /// Whether it gives an *Alternative Name* to who asks only for that. True by
     /// default.
     pub gives_names_alone: bool,
@@ -554,6 +556,7 @@ impl FakeServer {
             keeps_alternative_names: true,
             locates_alternative_names: true,
             ignores_alternative_names: false,
+            refuses_storage: false,
             gives_names_alone: true,
             unreadable: Vec::new(),
             unreadable_whole: Vec::new(),
@@ -1367,13 +1370,17 @@ impl FakeServer {
     /// from *Offset Items* and at most *Maximum Items* of them.
     fn locate(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = LocateRequest::decode(fields, version).map_err(invalid)?;
+        if self.refuses_storage && request.storage_status_mask.is_some() {
+            let what = "Storage Status Mask is not supported".into();
+            return Err((ResultReason::FeatureNotSupported, what));
+        }
         let mut found: Vec<(u64, &String)> = self
             .objects
             .iter()
-            .filter(|(_, stored)| !is_destroyed(stored.state))
-            .filter(|(id, _)| {
+            .filter(|(id, stored)| {
                 let archived = self.archived.contains(id);
-                moving::is_asked(request.storage_status_mask, archived)
+                let destroyed = is_destroyed(stored.state);
+                moving::is_asked(request.storage_status_mask, archived, destroyed)
             })
             .filter(|(_, stored)| {
                 let all = stored.all_attributes();

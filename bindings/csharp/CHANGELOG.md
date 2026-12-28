@@ -57,6 +57,20 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
+- Breaking: a target of `RewrapFile` that is a link to another file than the source is an error,
+  and the file it leads to is no longer replaced: give that file. In place, the path is followed
+  once: the file that is read is the one that is replaced, whatever the path leads to by then. On
+  Unix, if another file has taken its place when it ends, that file is left as it is and the call
+  fails ([Files](../../docs/envelope.md#files)).
+- Breaking: `Envelope.OpenFile`, `RewrapFile`, `RewrapFiles` and `Envelope.InfoFile` take regular
+  files. A pipe or a device is an error (`ErrorKind.Configuration`), and is not waited for:
+  `OpenStream` opens what one gives.
+- Breaking: the journal of a transfer is not read if somebody else may have written it:
+  `ErrorKind.Configuration` for a link and, on Unix, for a file of another user or that others can
+  write ([Stopping and going on](../../docs/transfer.md#stopping-and-going-on)).
+- Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
+  `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
+  its use (`CheckUse`) shows that it is the same key.
 
 ### Fixed
 
@@ -65,6 +79,26 @@ interface the binding was generated for (`Abi.AbiVersion`).
   handshake, in which its certificate is looked at.
 - The working directory is not searched for the library, not even for a name without a directory
   in `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary`: write `./libkmipkit_c.so` for one there.
+- `SealedInfo.ToString` is one line: a control character of the key that the data names is escaped.
+- `Envelope.ClearDataKeys` does not wait behind a setting that waits for the calls running: a
+  stream that stopped no longer holds it.
+- A transfer does not copy an *Alternative Name* of the source that is the mark of another
+  transfer (`kmipkit-transfer:`): it is told under `lost`.
+- A transfer without its journal looks for what is archived or destroyed in the target too, so
+  that what somebody destroyed there is not made again. If the target refuses to, or has too many
+  to read each, a note of the report says so.
+- In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
+  after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero
+  character in one of its identifiers has no line, since it would be read as another: it is in the
+  JSON.
+- An object of the report of a transfer with a zero character in one of its identifiers no longer
+  has that identifier with another character in its place: it is not given, and the reason says
+  why.
+- A transfer of an object with thousands of attributes compares them at once, and a server that
+  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- The error of a request that was sent, and could not be sent again after the connection was lost,
+  is that of the attempt that may have reached the server: `KmipException.NothingWasSent` is false
+  of it.
 
 ## [1.5.0] - 2026-12-27
 

@@ -43,7 +43,7 @@ if (report.Stopped is not null)
 
 | `TransferredObject` | |
 |---|---|
-| `SourceId`, `TargetId` | Its identifier in each server |
+| `SourceId`, `TargetId` | Its identifier in each server. One with a zero character is not given (empty, and `null`), and `Reason` says so |
 | `ObjectType`, `Name` | Its *Object Type*, by its name in KMIP, and its first *Name* |
 | `Outcome` | A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved` |
 | `Reason` | Why it was not moved, or differs |

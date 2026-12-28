@@ -473,6 +473,12 @@ verify data-envelope Envelope: data keys forgotten in the middle of a stream
 do Seals to a writer that forgets the data keys of the same envelope (`clear_data_keys`) each time it is called.
 then It works, and what it wrote opens.
 
+case envelope_cleared_while_calls_run
+row Envelope encryption: values
+server test
+do Seals a stream that gives nothing until the data keys are forgotten, for 10 seconds at most, while other threads or calls seal. Where the language has a setting wait for the calls running, asks for one meanwhile. A fifth of a second later, forgets the data keys (`clear_data_keys`).
+then The stream is told in time: it waits for neither the calls running nor the setting. Every call ends well.
+
 case envelope_time_under_a_millisecond
 row Envelope encryption: values
 server test

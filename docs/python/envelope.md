@@ -101,7 +101,9 @@ envelope.reuse_data_key_bytes(64 * 1024 * 1024)
 `seal_stream` and `open_stream` read a binary file object (`read`) to its
 end and write another (`write`), a segment at a time; neither is closed
 (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker).
-What a stream raises, the call raises. A stream cannot use the client of the
+What a stream raises, the call raises, and so does what the handler of a signal
+raises meanwhile (Ctrl-C, a time limit of the program): the call ends, and what it
+wrote is not whole. A stream cannot use the client of the
 call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0,
 a change waited for the call for ever). So it is in a trace or a request hook of
 that client.

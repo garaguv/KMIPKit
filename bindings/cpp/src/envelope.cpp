@@ -113,6 +113,9 @@ struct EnvelopeState {
     Id key{};
     /// Calls share the envelope; a setting has it alone.
     mutable std::shared_mutex mutex;
+    /// Held while a setting changes, once it has the envelope alone, and while the data keys are
+    /// cleared: that waits for neither the calls running nor a setting that waits for them.
+    std::mutex changing;
     ~EnvelopeState() noexcept {
         if (handle != nullptr) {
             kmip_envelope_free(handle);
@@ -167,11 +170,16 @@ private:
 };
 
 /// The envelope for a setting, after the calls running; not from a function that one of them calls.
-std::unique_lock<std::shared_mutex> alone(detail::EnvelopeState& state) {
+struct Alone {
+    std::unique_lock<std::shared_mutex> from_calls;
+    std::unique_lock<std::mutex> from_clearing;
+};
+
+Alone alone(detail::EnvelopeState& state) {
     if (detail::Inside::of(&state)) {
         detail::throw_inside("Envelope");
     }
-    return std::unique_lock(state.mutex);
+    return Alone{std::unique_lock(state.mutex), std::unique_lock(state.changing)};
 }
 } // namespace
 
@@ -230,9 +238,10 @@ Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::millisecon
 }
 
 void Envelope::clear_data_keys() {
-    const Sharing sharing(live(state_));
+    const auto state = live(state_);
+    const std::lock_guard lock(state->changing);
     kmip_error* error = nullptr;
-    check(kmip_envelope_clear_data_keys(open_handle(state_), &error), &error);
+    check(kmip_envelope_clear_data_keys(open_handle(state), &error), &error);
 }
 
 std::vector<std::uint8_t> Envelope::seal(

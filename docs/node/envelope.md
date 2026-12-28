@@ -122,9 +122,11 @@ authenticated before it is written, but data cut short is found only at the
 end: when `openStream` fails, discard everything it wrote. `openFile` does
 that for you.
 
-A stream that fails, fails the call with its own error. The client is taken
-while the stream runs: use one of a pool. A stream of the program that asks
-the same client for something would wait for itself: a `StateError`.
+A stream that fails, fails the call with its own error, also before it is
+first read; and so does a target that is closed while it takes the data. The
+client is taken while the stream runs: use one of a pool. A stream of the
+program that asks the same client for something would wait for itself: a
+`StateError`.
 
 ## Rotating the KMS key: rewrap
 

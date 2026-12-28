@@ -253,6 +253,21 @@ pub fn serve_talkative(certificates: &Certificates) -> Server {
     })
 }
 
+/// A server that reads one request, answers nothing, and is gone: its port is
+/// closed before the connection is.
+pub fn serve_once(certificates: &Certificates) -> u16 {
+    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    thread::spawn(move || {
+        let (connection, _) = listener.accept().unwrap();
+        let mut stream = acceptor.accept(connection).unwrap();
+        read_message(&mut stream).unwrap();
+        drop(listener);
+    });
+    port
+}
+
 /// The name in the certificate of a second client.
 pub const OTHER_CLIENT: &str = "other";
 

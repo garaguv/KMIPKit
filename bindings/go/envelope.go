@@ -11,6 +11,7 @@ package kmipkit
 import "C"
 
 import (
+	"fmt"
 	"io"
 	"runtime"
 	"runtime/cgo"
@@ -33,6 +34,13 @@ type SealedInfo struct {
 	SealedSize uint64
 	// PlaintextSize is the size of the data once opened.
 	PlaintextSize uint64
+}
+
+// String is what it says, on one line: whoever wrote the data chose the key it
+// names, which is quoted. From 1.6.0 on.
+func (i SealedInfo) String() string {
+	return fmt.Sprintf("SealedInfo[Key=%q, SegmentSize=%d, HeaderSize=%d, SealedSize=%d, PlaintextSize=%d]",
+		i.Key, i.SegmentSize, i.HeaderSize, i.SealedSize, i.PlaintextSize)
 }
 
 const (
@@ -69,11 +77,15 @@ const (
 // the calls running. From 1.1.0 on.
 type Envelope struct {
 	// self is the envelope NewEnvelope made: a copy of the struct is the same one.
-	self    *Envelope
-	key     ID
-	mu      sync.RWMutex
-	handle  *C.kmip_envelope
-	cleanup runtime.Cleanup
+	self *Envelope
+	key  ID
+	mu   sync.RWMutex
+	// changing is held while a setting changes or the envelope is freed, once
+	// that has mu alone, and while the data keys are cleared: that waits for
+	// neither the calls running nor what waits for them.
+	changing sync.Mutex
+	handle   *C.kmip_envelope
+	cleanup  runtime.Cleanup
 	// callers are the threads of the calls that have mu shared.
 	callers sync.Map
 }
@@ -146,6 +158,8 @@ func (e *Envelope) Close() error {
 		return err
 	}
 	defer e.mu.Unlock()
+	e.changing.Lock()
+	defer e.changing.Unlock()
 	if e.handle != nil {
 		e.cleanup.Stop()
 		C.kmip_envelope_free(e.handle)
@@ -173,6 +187,8 @@ func (e *Envelope) set(f func(handle *C.kmip_envelope, a *arena, failure **C.kmi
 	}
 	a := newArena()
 	defer a.free()
+	e.changing.Lock()
+	defer e.changing.Unlock()
 	var failure *C.kmip_error
 	status := f(e.handle, a, &failure)
 	if a.err != nil {
@@ -280,7 +296,8 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 // For when the KMS key was revoked or a permission withdrawn.
 func (e *Envelope) ClearDataKeys() error {
 	e = original(e.self, e)
-	defer e.share()()
+	e.changing.Lock()
+	defer e.changing.Unlock()
 	if e.handle == nil {
 		return errClosed("envelope")
 	}
@@ -474,7 +491,7 @@ func (e *Envelope) OpenFile(client *Client, source, target string, context []byt
 
 // RewrapFile is Rewrap of the file source into the file target, which may
 // be source: whole or not at all. An error after the rename says that target
-// was replaced.
+// was replaced. A target that is a link to another file is an error.
 func (e *Envelope) RewrapFile(client *Client, source, target string, newKey ID) error {
 	e = original(e.self, e)
 	return e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {

@@ -46,6 +46,15 @@ public sealed class EnvelopeTest
         Assert.True(envelope.IsClosed);
     }
 
+    /// <summary>Whoever wrote the data chose the key it names.</summary>
+    [Fact]
+    public void TheInfoOfSealedDataIsOneLine()
+    {
+        Assert.Equal(
+            @"SealedInfo { Key = k\nkey: \u{2028}x, SegmentSize = 1, HeaderSize = 2, SealedSize = 3, PlaintextSize = 4 }",
+            new SealedInfo("k\nkey: \u2028x", 1, 2, 3, 4).ToString());
+    }
+
     [Fact]
     public void TheSettingsTheLimitsAndTheKey()
     {
@@ -195,7 +204,7 @@ public sealed class EnvelopeTest
     }
 
     [Fact]
-    public async Task TheDataKeysAreClearedWhileOtherThreadsSeal()
+    public async Task CommonEnvelopeClearedWhileCallsRun()
     {
         using Pool pool = Pool.Open(Options(), 5);
         using Client client = pool.Get();
@@ -213,10 +222,13 @@ public sealed class EnvelopeTest
                 }
             }, TaskCreationOptions.LongRunning)).ToArray();
         Assert.True(late.Reading.Wait(TimeSpan.FromSeconds(30)));
+        // It waits for the calls running.
+        Task setting = Task.Factory.StartNew(() => envelope.WithSegmentSize(1024), TaskCreationOptions.LongRunning);
+        await Task.Delay(200);
         envelope.ClearDataKeys();
         late.Cleared.Set();
-        await Task.WhenAll([stream, .. others]);
-        Assert.True(late.InTime, "ClearDataKeys waited for the calls running");
+        await Task.WhenAll([stream, setting, .. others]);
+        Assert.True(late.InTime, "ClearDataKeys waited for the calls running or for the setting");
     }
 
     private sealed class Broken : MemoryStream

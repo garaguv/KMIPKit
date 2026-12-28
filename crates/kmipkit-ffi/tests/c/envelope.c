@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "kmipkit.h"
@@ -514,6 +515,77 @@ static void test_data_keys_kept(kmip_client *client, const char *key)
     kmip_envelope_free(envelope);
 }
 
+/* A stream that gives nothing until the data keys are cleared, for ten
+ * seconds at most. */
+struct late {
+    pthread_mutex_t lock;
+    pthread_cond_t changed;
+    bool reading, cleared, in_time;
+    kmip_envelope *envelope;
+    kmip_client *client;
+};
+
+static int32_t read_late(void *user, uint8_t *buffer, size_t capacity, size_t *read)
+{
+    (void)buffer;
+    (void)capacity;
+    struct late *late = user;
+    struct timespec until;
+    clock_gettime(CLOCK_REALTIME, &until);
+    until.tv_sec += 10;
+    pthread_mutex_lock(&late->lock);
+    late->reading = true;
+    pthread_cond_broadcast(&late->changed);
+    while (!late->cleared && pthread_cond_timedwait(&late->changed, &late->lock, &until) == 0) {
+    }
+    late->in_time = late->cleared;
+    pthread_mutex_unlock(&late->lock);
+    *read = 0;
+    return 0;
+}
+
+static int32_t write_nowhere(void *user, const uint8_t *bytes, size_t length)
+{
+    (void)user;
+    (void)bytes;
+    (void)length;
+    return 0;
+}
+
+static void *seal_late(void *user)
+{
+    struct late *late = user;
+    OK(kmip_envelope_seal_stream(late->envelope, late->client, read_late, late, write_nowhere,
+                                 NULL, CONTEXT, CONTEXT_LEN, &error));
+    return NULL;
+}
+
+/* In C nothing but the program keeps a setting from a call (docs/c/safety.md),
+ * so none waits here. */
+static void common_envelope_cleared_while_calls_run(kmip_client *client, const char *key)
+{
+    struct late late = {.lock = PTHREAD_MUTEX_INITIALIZER,
+                        .changed = PTHREAD_COND_INITIALIZER,
+                        .client = client};
+    OK(kmip_envelope_new(&(kmip_id){.text = key}, &late.envelope, &error));
+    OK(kmip_envelope_set_reuse_data_key(late.envelope, 100, 3600000, &error));
+    pthread_t thread;
+    CHECK(pthread_create(&thread, NULL, seal_late, &late) == 0);
+    pthread_mutex_lock(&late.lock);
+    while (!late.reading) {
+        pthread_cond_wait(&late.changed, &late.lock);
+    }
+    pthread_mutex_unlock(&late.lock);
+    OK(kmip_envelope_clear_data_keys(late.envelope, &error));
+    pthread_mutex_lock(&late.lock);
+    late.cleared = true;
+    pthread_cond_broadcast(&late.changed);
+    pthread_mutex_unlock(&late.lock);
+    pthread_join(thread, NULL);
+    CHECK(late.in_time);
+    kmip_envelope_free(late.envelope);
+}
+
 /* `-` or hexadecimal digits, as bytes; gives how many. */
 static size_t from_hex(const char *text, uint8_t *bytes)
 {
@@ -727,6 +799,7 @@ int main(void)
     test_vectors_of_suite_2();
     test_pool(key);
     common_blind_index_vectors(client, other);
+    common_envelope_cleared_while_calls_run(client, key);
     test_data_keys_kept(client, key);
     free(key);
     free(other);
