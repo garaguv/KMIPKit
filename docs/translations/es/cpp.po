@@ -447,7 +447,7 @@ msgstr "El pool asíncrono, con `std::future`: peticiones en curso sin un hilo p
 
 #: bindings/cpp/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others"
-msgstr "Varias peticiones en un mensaje: crear una clave y leerla a través de un marcador; qué les hace a las demás una petición que falla"
+msgstr "Varias peticiones en un mensaje: crear una clave y leerla a través de un *placeholder*; qué les hace a las demás una petición que falla"
 
 #: bindings/cpp/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))"
@@ -843,11 +843,11 @@ msgstr "Identificadores (`Id`)"
 
 #: docs/cpp/requests.md
 msgid "KMIP identifies objects by text string, by placeholder (inside a batch), by batch item index, or, in KMIP 3.0, by name/reference:"
-msgstr "KMIP identifica los objetos por un texto, por un marcador (dentro de un lote), por su número en el lote o, en KMIP 3.0, por nombre o referencia:"
+msgstr "KMIP identifica los objetos por un texto, por un *placeholder* (dentro de un lote), por su número en el lote o, en KMIP 3.0, por nombre o referencia:"
 
 #: docs/cpp/requests.md
 msgid "An identifier that is missing cannot be written in a shortcut, and is never taken for the placeholder, which is said with `Id::placeholder()`; an empty text (`Id::of(\"\")`) is sent as it is, and the server says that there is no such object. In a request written with its fields, a field that needs an `Id` and has none (`Id{}`) is refused before it is sent."
-msgstr "Un identificador que falta no se puede escribir en un atajo, y nunca se toma por el marcador, que se dice con `Id::placeholder()`; un texto vacío (`Id::of(\"\")`) se envía tal cual, y el servidor dice que no existe ese objeto. En una petición escrita con sus campos, un campo que necesita un `Id` y no lo tiene (`Id{}`) se rechaza antes de enviarla."
+msgstr "Un identificador que falta no se puede escribir en un atajo, y nunca se toma por el *placeholder*, que se dice con `Id::placeholder()`; un texto vacío (`Id::of(\"\")`) se envía tal cual, y el servidor dice que no existe ese objeto. En una petición escrita con sus campos, un campo que necesita un `Id` y no lo tiene (`Id{}`) se rechaza antes de enviarla."
 
 #: docs/cpp/requests.md
 msgid "`Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the object that has that *Name*, and a reference."
@@ -2155,7 +2155,7 @@ msgstr "Solo se leen las formas de los Profiles."
 
 #: docs/cpp/settings.md
 msgid "The binding reads none. `kmipkit_c` reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](1)). `Probe::command` reads the options of the command from `KMIPKIT_PROBE_...` too ([the probe](2)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the authorities of the system. The examples read `KMIP_HOST` and its like ([examples](3))."
-msgstr "El binding no lee ninguna. `kmipkit_c` lee dos, una sola vez, cuando se usa por primera vez: `KMIPKIT_LOG`, el nivel de sus logs, y `KMIPKIT_LOG_FILE`, el fichero al que van en lugar de a la salida de errores ([los logs de la biblioteca](1)). `Probe::command` lee las opciones del comando también de `KMIPKIT_PROBE_...` ([la sonda](2)). OpenSSL lee las suyas (`SSL_CERT_FILE`, `SSL_CERT_DIR`) para encontrar las autoridades del sistema. Los ejemplos leen `KMIP_HOST` y similares ([ejemplos](3))."
+msgstr "El binding no lee ninguna. `kmipkit_c` lee dos, una sola vez, cuando se usa por primera vez: `KMIPKIT_LOG`, el nivel de sus logs, y `KMIPKIT_LOG_FILE`, el fichero al que van en lugar de a la salida de error estándar ([los logs de la biblioteca](1)). `Probe::command` lee las opciones del comando también de `KMIPKIT_PROBE_...` ([la sonda](2)). OpenSSL lee las suyas (`SSL_CERT_FILE`, `SSL_CERT_DIR`) para encontrar las autoridades del sistema. Los ejemplos leen `KMIP_HOST` y similares ([ejemplos](3))."
 
 #: docs/cpp/batches.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/batch.cpp`](2)."
@@ -2779,15 +2779,15 @@ msgstr "Los logs se reciben con una función para todo el proceso, con `kmipkit:
 
 #: docs/cpp/diagnostics.md
 msgid "The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on, to the standard error or to the file `KMIPKIT_LOG_FILE` names ([what each level adds](1))."
-msgstr "Los niveles son `Error`, `Warn`, `Info`, `Debug` y `Trace`. Sin tocar el programa, la variable de entorno `KMIPKIT_LOG=debug` activa los logs, que van a la salida de errores o al fichero que nombra `KMIPKIT_LOG_FILE` ([qué añade cada nivel](1))."
+msgstr "Los niveles son `Error`, `Warn`, `Info`, `Debug` y `Trace`. Sin tocar el programa, la variable de entorno `KMIPKIT_LOG=debug` activa los logs, que van a la salida de error estándar o al fichero que nombra `KMIPKIT_LOG_FILE` ([qué añade cada nivel](1))."
 
 #: docs/cpp/diagnostics.md
 msgid "Without a function, `set_logger(LogLevel::Debug)` writes to the standard error. `set_logger(LogLevel::Off)` turns the logs off, and `log_level()` says the level in force. A `LogRecord` has `level`, `target` and `message`. The function may be called from several threads at once. `AsyncPool::close` throws `LibraryError` in it: the line may be on the thread of the pool, for which it waits. Assigning a new `ScopedLogger` to another leaves the new one in force."
-msgstr "Sin una función, `set_logger(LogLevel::Debug)` escribe en la salida de errores. `set_logger(LogLevel::Off)` desactiva los logs, y `log_level()` dice el nivel que está puesto. Un `LogRecord` tiene `level`, `target` y `message`. A la función la pueden llamar varios hilos a la vez. `AsyncPool::close` lanza `LibraryError` en ella: la línea puede estar en el hilo del pool, al que espera. Asignar un `ScopedLogger` nuevo a otro deja puesto el nuevo."
+msgstr "Sin una función, `set_logger(LogLevel::Debug)` escribe en la salida de error estándar. `set_logger(LogLevel::Off)` desactiva los logs, y `log_level()` dice el nivel que está puesto. Un `LogRecord` tiene `level`, `target` y `message`. A la función la pueden llamar varios hilos a la vez. `AsyncPool::close` lanza `LibraryError` en ella: la línea puede estar en el hilo del pool, al que espera. Asignar un `ScopedLogger` nuevo a otro deja puesto el nuevo."
 
 #: docs/cpp/diagnostics.md
 msgid "Log messages never include key material, passwords, or plaintext data. One line has the program's own words: the `what()` of an exception that a function of a [`Handler`](1) threw, with the target `kmipkit`. Without a function it goes to the standard error, also when `KMIPKIT_LOG_FILE` names a file for the library's lines. A handler that fails inside the function of the logs writes no line of its own."
-msgstr "Los mensajes de los logs nunca incluyen material de clave, contraseñas ni datos en claro. Hay una línea con palabras del propio programa: el `what()` de una excepción que lanzó una función de un [`Handler`](1), con el target `kmipkit`. Sin una función, va a la salida de errores, también cuando `KMIPKIT_LOG_FILE` nombra un fichero para las líneas de la biblioteca. Un manejador que falla dentro de la función de los logs no escribe ninguna línea propia."
+msgstr "Los mensajes de los logs nunca incluyen material de clave, contraseñas ni datos en claro. Hay una línea con palabras del propio programa: el `what()` de una excepción que lanzó una función de un [`Handler`](1), con el target `kmipkit`. Sin una función, va a la salida de error estándar, también cuando `KMIPKIT_LOG_FILE` nombra un fichero para las líneas de la biblioteca. Un manejador que falla dentro de la función de los logs no escribe ninguna línea propia."
 
 #: docs/cpp/diagnostics.md
 msgid "Tracing exchanges"
