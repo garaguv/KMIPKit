@@ -30,6 +30,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - Breaking: a transfer without its journal says that an object `differs`, and no longer that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`check_use`) shows that it is the same key.
+- On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
+  ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 
 ### Fixed
 
