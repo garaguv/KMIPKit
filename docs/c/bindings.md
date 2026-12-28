@@ -42,7 +42,12 @@ should let its user say where it is. The six do it like this:
 - Java, C#, Python and Node.js look at run time: first a path the user
   gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the
   system property `kmipkit.library.path`), then a copy carried inside the
-  package, then the system's loader.
+  package, then one installed on the system. Two things to do as they do:
+  open it by a whole path, or tell the loader where to look
+  (`LOAD_LIBRARY_SEARCH_DEFAULT_DIRS` on Windows), so that the working
+  directory is not one of the places; and in a program with more
+  rights than who started it (`getauxval(AT_SECURE)` on Linux, `issetugid()`
+  on macOS) do not read the variable.
 - Go links it with pkg-config, and C++ with CMake, at build time.
 
 ## One function behind each family

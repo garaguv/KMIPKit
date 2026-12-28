@@ -183,8 +183,9 @@ for a name without a directory in rows 1 and 2: write `./libkmipkit_c.so`.
 A program with more rights than who started it (setuid, setgid, or a file with
 capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor
 `KMIPKIT_OPENSSL`: who started it wrote its environment. It calls
-`Kmip.LoadLibrary(path)`. Calling
-`Kmip.LoadLibrary(path)` after the library is
+`Kmip.LoadLibrary(path)`.
+
+Calling `Kmip.LoadLibrary(path)` after the library is
 already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()`
 with `null` is a no-op once loaded).
 

@@ -1,6 +1,8 @@
 # 0042. The C library inside the Java and C# packages, and a command for Go and C++
 
-**Status:** Accepted · 2026-12-17. Adds to
+**Status:** Accepted · 2026-12-17. Amended 2026-12-28: the library inside comes
+before one installed on the system ([below](#amended-2026-12-28-the-package-before-the-system)).
+Adds to
 [0008](0008-tls-with-openssl.md) and [0025](0025-publishing-to-registries.md).
 Amends [0021](0021-versions-and-releases.md): a fix of OpenSSL is a PATCH of these
 packages too
@@ -83,3 +85,28 @@ minimal container image). Neither serves everyone.
   can check its rebuild byte for byte.
 - `io.github.kmipkit.NativeLibraries` is public so that the jar of
   crypto-agility can use it; it is not part of the interface.
+
+## Amended 2026-12-28: the package before the system
+
+Point 2 said that a library installed on the system wins over the package's.
+From 1.6.0 on it is the other way round, in Java and C# as it was already in
+Python and Node.js ([0063](0063-the-node-binding.md)):
+
+1. what the program or the environment names, and nothing else then;
+2. in C#, one that the build of the program put beside it;
+3. the package's own;
+4. last, one installed on the system.
+
+- **Why.** A package is tried with its own library, and one that happens to be
+  on the machine is of any release and anybody's. Who installs one to be used
+  names it.
+- **The working directory is never searched**, by any of the four languages: the
+  installed one is opened by a whole path, or asked of the loader with the
+  directories it may look in. Go and C++ are linked with the library, and the
+  system decides.
+- **A program with more rights than who started it** does not take the library,
+  nor its flavour, from the environment.
+- **The copy of the jar on Windows** (point 4) is in a directory with an access
+  list for its user only, made with it. A disk that has none is refused.
+- **What changes for a program:** one that relied on an installed library while
+  the package had its own now has to name it.
