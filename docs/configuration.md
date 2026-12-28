@@ -465,7 +465,10 @@ From 1.3.0 on, a [`KmipConnection`](kubernetes.md#connect) has the settings of a
 connection, with the names of the command line in the form of Kubernetes
 (`serverName`, `kmipVersion`). It decides three itself: a client for each look,
 without a pool; no way to skip the verification of the server; and no authority
-but the one given.
+but the one given. From 1.6.0 on, whoever runs the program also sets
+[what one namespace may take](kubernetes.md#what-one-namespace-may-take) of it, in its
+environment: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576),
+`KMIPKIT_LOOKS` (8) and `KMIPKIT_LOOKS_PER_NAMESPACE` (2).
 
 ## In the PKCS#11 module
 
