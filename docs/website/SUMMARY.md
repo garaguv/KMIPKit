@@ -986,6 +986,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [The keys of the server and the policies](../cli/policy.md)
   - [A program with secrets of the server](../cli/run.md)
   - [Any operation of KMIP, and the messages themselves](../cli/send.md)
+  - [What the library does, and with which command](../cli/coverage.md)
   - [Its README](../../crates/kmipkit-cli/README.md)
 - [Terraform](../terraform.md)
   - [The provider's README](../../bindings/go-terraform/README.md)

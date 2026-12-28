@@ -29,6 +29,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   or in another encoding, without a server.
 - `--vendor` and `--vendor-file` (`KMIP_VENDOR`, `KMIP_VENDOR_FILE`, `vendor`, `vendor-file`): the vendor whose
   tags and values are known by their names.
+- What the library does and with which command, row by row
+  ([docs/cli/coverage.md](../../docs/cli/coverage.md)).
 
 ## [1.5.1] - 2026-12-28
 

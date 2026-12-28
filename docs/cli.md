@@ -192,6 +192,8 @@ Every command takes the options of the connection, `--policy`, `--trace`, `--jso
 | Run a program with secrets of the KMS | `run` | [Running](cli/run.md) |
 | Send any other operation of KMIP, or read a message | `send`, `message show`, `message convert` | [Any operation](cli/send.md) |
 
+What the library does, row by row, and with which command: [the whole table](cli/coverage.md).
+
 ### Identifiers from the standard input
 
 From 1.6.0 on, a command whose operand is `ID|-` is done for each line of the standard input
