@@ -52,7 +52,7 @@ async function moveKeys(oldKms: Client, newKms: Client): Promise<void> {
 
 | Field | What it is |
 |---|---|
-| `sourceId`, `targetId`, `objectType`, `name` | Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name* |
+| `sourceId`, `targetId`, `objectType`, `name` | Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*. An identifier with a zero character is not given (empty, and `null`), and `reason` says so |
 | `outcome` (`TransferOutcome`) | `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED` |
 | `reason` | Why it was not moved, or differs |
 | `way` (`TransferWay`) | `IMPORT` or `REGISTER` |

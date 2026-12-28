@@ -54,7 +54,9 @@ server made its own.
    standard, not a vendor attribute. *Application Specific Information* would do too, and was not chosen
    because two of the three servers measured take one instance of it, and
    `kmipkit-agility` uses it. The name of the source is required, so that two servers with the same
-   identifiers can go to one.
+   identifiers can go to one. Any client can give an object that name, so it only finds it: from 1.6.0 on, without a
+   line of the journal, the object is taken for the one that was moved if its *Digest* or its use shows it, and
+   the marks that the objects of the source have are not copied.
 7. **The journal has a line before each object is made and one after it is as in the source**, each
    written to the disk before going on. It has identifiers and nothing else. A run that finds the first
    without the second looks for the object by its mark, and finishes it. If the target is not known to keep marks,

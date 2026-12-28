@@ -56,7 +56,8 @@ and `CSV`, the table of identifiers. Of each `TransferredObject`:
 | `Way` (`TransferWay`) | `TransferImport`, `TransferRegister` |
 | `Material` (`TransferMaterial`) | `TransferWrapped`, `TransferAsStored`, `TransferPublic`, `TransferClear` |
 
-A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. An object whose *Name* is an
+A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. So is an identifier with a
+zero byte, and `Reason` says so. An object whose *Name* is an
 empty text looks the same as one with none: `JSON` has `null` for what there is not.
 
 | `Kind` of the error | What happened |
