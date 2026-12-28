@@ -10,7 +10,7 @@ use kmipkit::client::Verdict;
 use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
-use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
+use kmipkit_agility::{Guard, Mode, Policy, PolicyError, Source, Store, TrustedKey};
 use serde_json::{Value, json};
 
 use crate::args::Args;
@@ -311,7 +311,15 @@ impl Settings {
         } else if self.get("password-file").is_some() {
             return Err(Failure::Usage("password-file needs username".into()));
         }
-        let guard = args.value("policy").map(guard).transpose()?;
+        let policies = args.value("policy");
+        // It would do nothing, and nobody would know.
+        if policies.is_none()
+            && args.value("trusted").is_some()
+            && !args.command.path.starts_with("policy ")
+        {
+            return Err(Failure::Usage("--trusted needs --policy".into()));
+        }
+        let guard = policies.map(|path| guard(args, path)).transpose()?;
         let dry = args.on("dry-run");
         if guard.is_some() || dry {
             let policies = guard.as_ref().map(Guard::hook);
@@ -350,20 +358,52 @@ fn other_host(args: &Args, server: &BTreeMap<String, String>) -> Option<(String,
     (!given.eq_ignore_ascii_case(own)).then(|| (own.clone(), given))
 }
 
-/// The policies of a file, or of a folder of them, enforced.
-pub fn guard(path: &str) -> Result<Guard, Failure> {
+/// The keys of `--trusted`.
+pub fn trusted(args: &Args) -> Result<Vec<TrustedKey>, Failure> {
+    let key = |path: &str| {
+        let wrong = |error: String| {
+            other(
+                format!("{path}: {error}"),
+                "--trusted names the public key of who signs the policies, in PEM",
+            )
+        };
+        let pem = std::fs::read(path).map_err(|error| wrong(error.to_string()))?;
+        TrustedKey::from_pem(&pem).map_err(|error| wrong(error.to_string()))
+    };
+    args.every("trusted").map(key).collect()
+}
+
+/// The policy of a file, signed by one of `trusted` if there are any.
+pub fn policy(path: &str, trusted: &[TrustedKey]) -> Result<Policy, PolicyError> {
+    use std::io::Read;
+    if trusted.is_empty() {
+        return Policy::from_file(path);
+    }
+    let mut text = String::new();
+    // More than a policy may have, so that a longer one is said to be so.
+    std::fs::File::open(path)
+        .and_then(|file| file.take(1 << 20).read_to_string(&mut text))
+        .map_err(PolicyError::Io)?;
+    Policy::from_signed_yaml(&text, trusted)
+}
+
+/// The policies of a file, or of a folder of them, enforced; only those of a
+/// key of `--trusted`, if it is given.
+pub fn guard(args: &Args, path: &str) -> Result<Guard, Failure> {
+    let trusted = trusted(args)?;
     if Path::new(path).is_dir() {
-        Store::builder(Source::folder(path))
-            .build()
-            .guard(Mode::Enforce)
-            .map_err(|error| {
-                other(
-                    format!("{path}: {error}"),
-                    "kmipkit policy validate says what is wrong",
-                )
-            })
+        let mut store = Store::builder(Source::folder(path));
+        for key in trusted {
+            store = store.signed_by(key);
+        }
+        store.build().guard(Mode::Enforce).map_err(|error| {
+            other(
+                format!("{path}: {error}"),
+                "kmipkit policy validate says what is wrong",
+            )
+        })
     } else {
-        let policy = Policy::from_file(path).map_err(|error| {
+        let policy = policy(path, &trusted).map_err(|error| {
             other(
                 format!("{path}: {error}"),
                 "kmipkit policy validate says what is wrong",

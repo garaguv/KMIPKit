@@ -36,6 +36,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit vendor check FILE`: all that is wrong in the file with what a vendor's product adds to
   KMIP, each with its line and an example of the right thing, without a server
   ([docs/cli/vendor.md](../../docs/cli/vendor.md#kmipkit-vendor-check-file)).
+- `--trusted FILE`, once or more: the public keys, one of which has to have signed each policy, those of
+  `--policy` and those of `kmipkit policy validate`, `check`, `inventory` and `rotate`. One that none signed is
+  refused ([docs/cli.md](../../docs/cli.md#--trusted-file-only-policies-that-a-key-signed)).
 
 ### Changed
 

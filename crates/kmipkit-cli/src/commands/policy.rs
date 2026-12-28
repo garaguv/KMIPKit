@@ -5,14 +5,14 @@ use std::path::Path;
 use kmipkit::Client;
 use kmipkit::spec::Enumeration;
 use kmipkit_agility::{
-    Capability, Guard, Inventory, InventoryOptions, MadeUnder, Policy, RotateOptions, RulesToday,
-    certificates,
+    Capability, Guard, Inventory, InventoryOptions, MadeUnder, RotateOptions, RulesToday,
+    TrustedKey, certificates,
 };
 use serde_json::{Value, json};
 
 use super::{DRY_RUN, YES, line};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
-use crate::connection::guard;
+use crate::connection::{guard, policy, trusted};
 use crate::{Done, FINDINGS, Failure, one_line};
 
 const FORMAT: Flag = flag(
@@ -73,9 +73,10 @@ pub const COMMANDS: &[Command] = &[
 fn validate(args: &Args) -> Result<Done, Failure> {
     let path = args.operand()?;
     let folder = Path::new(path);
+    let trusted = trusted(args)?;
     let problems: Vec<Value> = if folder.join(kmipkit_agility::CLIENTS_FILE).exists() {
         // The folder of a central server: the crate checks it whole.
-        kmipkit_agility::validate(path, None, &[], None)
+        kmipkit_agility::validate(path, None, &trusted, None)
             .into_iter()
             .map(|text| json!({"file": null, "line": null, "column": null, "message": text}))
             .collect()
@@ -91,11 +92,11 @@ fn validate(args: &Args) -> Result<Done, Failure> {
         files.sort();
         let mut problems = Vec::new();
         for file in files {
-            problems.extend(problem_of(&file.display().to_string())?);
+            problems.extend(problem_of(&file.display().to_string(), &trusted)?);
         }
         problems
     } else {
-        problem_of(path)?.into_iter().collect()
+        problem_of(path, &trusted)?.into_iter().collect()
     };
     let mut text = String::new();
     for problem in &problems {
@@ -116,8 +117,8 @@ fn validate(args: &Args) -> Result<Done, Failure> {
 }
 
 /// The problem of one policy file, if it has one.
-fn problem_of(path: &str) -> Result<Option<Value>, Failure> {
-    match Policy::from_file(path) {
+fn problem_of(path: &str, trusted: &[TrustedKey]) -> Result<Option<Value>, Failure> {
+    match policy(path, trusted) {
         Ok(_) => Ok(None),
         Err(kmipkit_agility::PolicyError::Invalid(problem)) => Ok(Some(json!({
             "file": path,
@@ -131,7 +132,7 @@ fn problem_of(path: &str) -> Result<Option<Value>, Failure> {
 
 /// The policies of the operand.
 fn policies(args: &Args) -> Result<Guard, Failure> {
-    guard(args.operand()?)
+    guard(args, args.operand()?)
 }
 
 fn check(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {

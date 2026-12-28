@@ -1164,6 +1164,58 @@ fn a_key_that_is_due_has_one_line() {
 }
 
 #[test]
+fn policies_signed_by_a_trusted_key() {
+    let lab = Lab::new("signed");
+    let new_key = || openssl::pkey::PKey::generate_ed25519().unwrap();
+    let (signing, another) = (new_key(), new_key());
+    for (name, key) in [("key.pem", &signing), ("another.pem", &another)] {
+        std::fs::write(lab.path(name), key.public_key_to_pem().unwrap()).unwrap();
+    }
+    let signing = signing.private_key_to_pem_pkcs8().unwrap();
+    let signing = kmipkit_agility::SigningKey::from_pem(&signing).unwrap();
+    let signed = signing.sign(POLICY).unwrap();
+    // Changed since it was signed, and never signed.
+    let changed = signed.replace("at_least: 256", "at_least: 128");
+    let folder = lab.path("folder");
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = format!("{folder}/test.yaml");
+    let (key, another) = (lab.path("key.pem"), lab.path("another.pem"));
+    let both = ["--trusted", &another, "--trusted", &key];
+    for (text, key, good) in [
+        (signed.as_str(), &key, true),
+        (&signed, &another, false),
+        (&changed, &key, false),
+        (POLICY, &key, false),
+    ] {
+        std::fs::write(&file, text).unwrap();
+        for path in [&file, &folder] {
+            let valid = lab.bare(&["policy", "validate", path, "--trusted", key], &[]);
+            assert_eq!(valid.code, if good { 0 } else { 3 }, "{}", valid.out);
+            for command in [
+                &["policy", "inventory", path][..],
+                &["key", "create", "--policy", path],
+            ] {
+                let ran = lab.run(&[command, &["--trusted", key]].concat());
+                assert_eq!(ran.code, if good { 0 } else { 1 }, "{}", ran.err);
+                assert!(good || ran.err.contains("sign"), "{}", ran.err);
+            }
+            // Of several keys, any will do.
+            let valid = lab.bare(&[&["policy", "validate", path], &both[..]].concat(), &[]);
+            let code = if text == signed { 0 } else { 3 };
+            assert_eq!(valid.code, code, "{}", valid.out);
+            // Without a key nothing is asked of the signature.
+            assert_eq!(lab.bare(&["policy", "validate", path], &[]).code, 0);
+        }
+    }
+    let alone = lab.run(&["key", "list", "--trusted", &key]);
+    assert_eq!(alone.code, 2);
+    assert!(alone.err.contains("needs --policy"), "{}", alone.err);
+    let no_key = lab.bare(&["policy", "validate", &file, "--trusted", &file], &[]);
+    assert_eq!(no_key.code, 1);
+    assert!(no_key.err.contains("not a public key"), "{}", no_key.err);
+}
+
+#[test]
 fn configuration_file_and_precedence() {
     let lab = Lab::new("config");
     let port = lab.server.port.to_string();

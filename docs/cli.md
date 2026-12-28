@@ -196,7 +196,7 @@ those hosts may have its password. Another `--port` is still the same host.
 
 `kmipkit COMMAND --help` shows any command with its options and an example, and
 `kmipkit key --help` those that begin with `key`.
-Every command takes the options of the connection, `--policy`, `--trace`, `--json` and
+Every command takes the options of the connection, `--policy`, `--trusted`, `--trace`, `--json` and
 `--help`.
 
 | To | Commands | Page |
@@ -260,6 +260,21 @@ fill in are added. `key create --recipe` makes the key a recipe says.
 ```text
 $ kmipkit key create --length 128 --policy policies/payments.yaml
 kmipkit: error (REFUSED): ... aes-256 ...
+```
+
+### `--trusted FILE`: only policies that a key signed
+
+A [signed policy](agility/policy-format.md#signed-policies) is read as any other unless you say whose
+signature you want: the signature is not looked at, and nothing says so. From 1.6.0 on, `--trusted FILE`
+gives the public key (PEM) that has to have signed every policy, of `--policy` and of [`policy
+validate`, `check`, `inventory` and `rotate`](cli/policy.md). Given several times, any of the keys will do: for
+when the signing key changes. A policy that none signed, or that was changed since, is
+refused: for `policy validate` it is a problem (exit status 3), for the others an error (1), with no
+key made nor read, also with `--dry-run`.
+
+```bash
+kmipkit policy validate policies/ --trusted signing.pub.pem
+kmipkit key create --name payments --policy policies/ --recipe payments-dek --trusted signing.pub.pem
 ```
 
 ## JSON
