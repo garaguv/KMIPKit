@@ -243,3 +243,12 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | record, setter, getter, bean, classpath, module path, traceback, future, addon | igual, en masculino |
 | start (of a shortcut) | comienzo |
 | frozen dataclass; context manager (Python) | dataclass inmutable; gestor de contexto |
+| handle (of the C ABI) | handle, igual |
+| completion function | función de finalización |
+| lent (memory; a client of a pool) | prestado |
+| to take (an item, that is freed by who takes it) | quedarse con |
+| leak | fuga de memoria |
+| build tag (Go) | tag de compilación |
+| cross-compiling; static linking; race detector | compilación cruzada; enlazado estático; detector de carreras |
+| to rename in place, changed in place | sin moverlo de sitio; se cambia sin sustituir |
+| resource, data source (Terraform); write-only | recurso, fuente de datos; de solo escritura |
