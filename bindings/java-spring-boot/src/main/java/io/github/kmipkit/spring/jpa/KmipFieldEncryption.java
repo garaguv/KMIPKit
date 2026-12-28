@@ -82,11 +82,21 @@ public final class KmipFieldEncryption {
                 + now.indexKeys.size() + "; set kmipkit.envelope.index-keys, "
                 + "or call KmipFieldEncryption.use(envelope, pool, indexKeys)");
         }
-        return now.indexes.computeIfAbsent(new Column(context, key), column -> {
-            try (Client client = now.pool.get()) {
-                return new BlindIndex(now.envelope, client, now.indexKeys.get(key), context.getBytes(StandardCharsets.UTF_8));
-            }
-        });
+        Column column = new Column(context, key);
+        BlindIndex index = now.indexes.get(column);
+        if (index != null) {
+            return index;
+        }
+        // Not inside of the map, where the other threads would wait for this one with no limit.
+        try (Client client = now.pool.get()) {
+            index = new BlindIndex(now.envelope, client, now.indexKeys.get(key), context.getBytes(StandardCharsets.UTF_8));
+        }
+        BlindIndex first = now.indexes.putIfAbsent(column, index);
+        if (first == null) {
+            return index;
+        }
+        index.close();
+        return first;
     }
 
     /**

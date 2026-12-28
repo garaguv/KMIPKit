@@ -11,6 +11,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- `KmipFieldEncryption.index`: a thread that asks for the index of a column for the first time waits for the
+  pool and the KMS as long as their settings say, and not for the other threads before it.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
