@@ -18,6 +18,8 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Changed
 
 - The OpenSSL inside the wheels is 4.0.4. It was 3.6.3, whose line has
@@ -29,7 +31,8 @@ of the package (docs/releases.md).
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
+  handshake, in which its certificate is looked at. The fix is in the native library, which a
+  wheel carries: one of your own has to be `kmipkit_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -1139,7 +1142,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.3.0

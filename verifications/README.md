@@ -58,7 +58,7 @@ functions of its own version of the library: one of another version may not buil
 ([decision 0083](../docs/decisions/0083-the-verification-with-the-published-packages.md)).
 
 ```bash
-V=1.5.0
+V=1.5.1
 curl -L https://github.com/garaguv/KMIPKit/archive/refs/tags/v$V.tar.gz | tar -xz
 cd KMIPKit-$V/verifications
 ```
@@ -380,7 +380,7 @@ packages](#the-eight-with-the-published-packages), against the same server, when
 release ends, and by hand with a version:
 
 ```bash
-gh workflow run interop-published.yml -f version=1.5.0
+gh workflow run interop-published.yml -f version=1.5.1
 ```
 
 It waits up to two hours for the registries. One that is late is an error that names it.

@@ -7,8 +7,8 @@
 #   tests/packages/try.sh csharp <directory with the two .nupkg> <work directory>
 #   tests/packages/try.sh node <directory with the two .tgz> <work directory>
 #
-# On Linux it runs twice: as it comes (the system's OpenSSL, or the one
-# inside if the system has none) and with KMIPKIT_OPENSSL=bundled. The
+# On Linux it runs twice: as it comes, which has to use the system's OpenSSL 3
+# (the machine needs one), and with KMIPKIT_OPENSSL=bundled. The
 # release workflow runs it on each platform (job try-packages).
 set -euo pipefail
 language="$1" packages="$(cd "$2" && pwd)" work="$3"
@@ -79,8 +79,11 @@ esac
 # The OpenSSL inside: the one that Cargo.lock has.
 inside="$(sed -n '/^name = "openssl-src"$/{n;s/^version = ".*+\(.*\)"$/\1/p;}' "$here/../../Cargo.lock")"
 [ -n "$inside" ] || { echo "try.sh: no openssl-src in Cargo.lock" >&2; exit 1; }
-# Whether a program said that it has that OpenSSL, or one that another pattern gives.
-has() { grep -qE "^kmipkit_c [0-9.]+, OpenSSL (${inside//./\\.}${2:+|$2}) " <<< "$1" || { echo "try.sh: not the OpenSSL expected ($inside inside)" >&2; exit 1; }; }
+# Whether a program said that it has the OpenSSL of a pattern; without one, that inside.
+has() {
+  grep -qE "^kmipkit_c [0-9.]+, OpenSSL ${2:-${inside//./\\.}} " <<< "$1" ||
+    { echo "try.sh: not the OpenSSL expected (${2:-$inside})" >&2; exit 1; }
+}
 
 output="$(run)"
 printf '%s\n' "$output"

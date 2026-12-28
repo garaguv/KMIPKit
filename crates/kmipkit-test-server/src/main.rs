@@ -177,8 +177,8 @@
 //! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
 //! `slow`, `servers::post_to`), and is answered, once the listener has answered
 //! or closed the connection, with `posts <status>:<Content-Type>...`. If `<what>` is
-//! `ticket-1.3`, `ticket-1.2` or `id-1.2`, it posts a *Query* and comes back with that,
-//! of the TLS session of its first connection, to post another (`returning::come_back`).
+//! `ticket-1.3`, `ticket-1.2` or `id-1.2`, it posts a *Query* and comes back to post
+//! another, and offers a TLS session of that kind (`returning::come_back`).
 //!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same

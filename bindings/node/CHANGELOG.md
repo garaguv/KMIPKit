@@ -7,6 +7,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Changed
 
 - The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
@@ -18,7 +20,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 - A listener lets in a client that comes back with a TLS ticket of its last connection: it was
   refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
-  handshake, in which its certificate is looked at.
+  handshake, in which its certificate is looked at. The fix is in the native library, which the
+  package carries: one of your own has to be `kmipkit_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -420,7 +423,8 @@ The first release.
   Windows (x86-64). With an older one of yours, what it lacks is a `LibraryError`, and the
   rest works.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-v1.3.0

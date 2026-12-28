@@ -5,11 +5,21 @@ support ([why this one](decisions/0087-the-openssl-inside-has-support.md)). No f
 program has to write. **Update every package of KMIPKit that a program uses.**
 
 It is for who uses a package that [has OpenSSL inside](releases.md#openssl-in-the-prebuilt-libraries): the
-Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module; on macOS and
-Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3. The rest
-uses the OpenSSL of the system, which has its own updates.
+Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives
+`-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the
+system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates.
 `openssl_version()`, in the form of each language, says which one a program runs with
 ([configuration](configuration.md#the-library-inside-the-packages)).
+
+## What it corrects
+
+A [listener](configuration.md#listeners) of the program, and a central server of crypto-agility, let in a client that
+comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every
+connection makes a whole handshake. A program changes nothing.
+
+**The fix is in the native libraries.** Who installs `kmipkit_c` or `kmipkit_agility_c` apart, as in C, C++ and Go, or
+chooses the file by hand in any language ([`KMIPKIT_LIBRARY` and its like](configuration.md#the-library-inside-the-packages)),
+takes 1.5.1 of them too. Those of 1.5.0 have the same ABI: they load, without the fix.
 
 ## What a connection offers
 
@@ -22,9 +32,15 @@ set `groups` nor `signature_algorithms` offers what it did, **and four things mo
 | Signature algorithms | `sm2sig_sm3`, the last |
 
 The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the
-new groups and prefers it can choose it: then the TLS details of the client give another group than before. To
-offer the groups that 1.5.0 did, and the same first keys, set `groups` to
-`*X25519MLKEM768/*x25519:P-256/x448:P-384:P-521/ffdhe2048:ffdhe3072`.
+new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those
+of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`.
+
+To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had
+by default (`?` leaves a group out if the provider in use does not have it):
+
+```text
+?*X25519MLKEM768/?*x25519:?P-256/?x448:?P-384:?P-521/?ffdhe2048:?ffdhe3072
+```
 
 ## What is not there any more
 

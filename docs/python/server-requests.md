@@ -278,9 +278,12 @@ what arrives is key material, to be trusted only from a server the program
 trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are
 left out of the `repr` of `ListenerOptions`.
 
-Every connection makes a whole handshake: the listener keeps no TLS session
-and gives no ticket for one, so the certificate, its dates and its authority
-are looked at each time.
+From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
+TLS session and gives no ticket for one. Unless it accepts anyone
+(`insecure_accept_anyone`), the certificate, its dates and its authority are
+looked at each time. This is in the native library: the one inside a wheel
+does it, and another ([which is used](install.md#how-the-library-is-found))
+has to be `kmipkit_c` 1.5.1 or newer.
 
 ### How the answers are written
 

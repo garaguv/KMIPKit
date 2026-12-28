@@ -333,7 +333,7 @@ public sealed class ServeAndDiagnosticsTest
         Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
-    /// <summary>A client that comes back with the TLS session of its first connection.</summary>
+    /// <summary>A client that comes back, with a TLS session of another server to offer.</summary>
     [Theory]
     [InlineData("ticket-1.3")]
     [InlineData("ticket-1.2")]
