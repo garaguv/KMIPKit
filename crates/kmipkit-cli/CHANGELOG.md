@@ -16,6 +16,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
   ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
 
+### Changed
+
+- What reads every key or certificate of the server (`kmipkit inventory`, `kmipkit policy inventory`,
+  `kmipkit policy rotate` and `kmipkit certificate expiring`) takes an hour at most. If the server has not ended
+  its list by then, it is an error; what was listed and not read yet has its error in its line.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

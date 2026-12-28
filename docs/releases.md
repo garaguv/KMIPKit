@@ -148,8 +148,9 @@ What a MINOR never does:
 - remove or rename something public;
 - change the form of a call or a type: it may only grow, as the stability page of each
   language says;
-- stop reading what an earlier 1.x wrote: envelopes, sealed files and columns, signed
-  policies, and the journals of a transfer that only their owner can write.
+- stop reading what an earlier 1.x wrote: envelopes, sealed files and columns, the sealed
+  keys of blind indexes, signed policies, the file of serials of a store, the journal of a
+  central server, and the journals of a transfer that only their owner can write.
 
 **1.5.0 is the one version that went further**: it makes the eight languages do the same,
 and a program of 1.4.0 may have to change

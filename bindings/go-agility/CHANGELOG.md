@@ -43,10 +43,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
   has. A key whose server does not say it is rotated as before.
 - Breaking: `Guard.Reencrypt` decrypts data only of the key in use, or of one it replaced as the
-  links of the server say, and with a tag that the server checks. Other data is refused,
-  `StatusRefused`, and no *Decrypt* is sent: give its key, with the *Cryptographic Parameters* of
-  its data, in `OldKeys` ([the
-  page](../../docs/agility.md#re-encrypting-what-the-old-key-encrypted)).
+  links of the server say, up to 64 back, and with a tag of 12 bytes at least that the server
+  checks. Other data is refused, `StatusRefused`, and no *Decrypt* is sent: give its key, with the
+  *Cryptographic Parameters* of its data, in `OldKeys`
+  ([the page](../../docs/agility.md#re-encrypting-what-the-old-key-encrypted)).
 - Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
   for *Random IV* in the parameters.
 - Breaking: a rule on a field of bytes, or on a Big Integer, is applied: its value is compared in

@@ -1,7 +1,7 @@
 # Upgrading from 1.5 to 1.6.0
 
 1.6.0 puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot
-trust. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the
+trust or check. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the
 changelog of each package, under *Changed*, first word *Breaking*.
 
 Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program
@@ -46,8 +46,8 @@ The names are those of Rust, C, C++ and Python; each language has them in its ow
 | An empty list of trusted keys, for a store, a central server or `validate` (not Rust, nor C++) | An error | Give none at all to ask for no signature. Where the keys are read from somewhere, look that there is one |
 | A key that the server says is not *Sensitive*, or is *Extractable*, against its recipe | Is not what the recipe says: a rotation refuses it, and a migration makes another | Migrate it ([another algorithm](agility.md#another-algorithm-migration)) |
 | `reencrypt` with OFB or CFB | Needs the IV in the server's answer | Ask for *Random IV* in the parameters |
-| `reencrypt` of data whose key the server does not link to the one in use, or without a tag | Is refused, and the data is not decrypted | Give the old key and the *Cryptographic Parameters* of its data: `old_keys` ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)) |
-| The file of serials of a store, and the journal of a central server | Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys | Nothing. After a signing key was stolen, delete once the file that 1.5 wrote ([signed policies](agility/policy-format.md#signed-policies)) |
+| `reencrypt` of data whose key the server does not link to the one in use, or without a tag of 12 bytes at least | Is refused, and the data is not decrypted | Give the old key and the *Cryptographic Parameters* of its data: `old_keys` ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)) |
+| The file of serials of a store, and the journal of a central server | Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys | Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](agility/policy-format.md#signed-policies)), or move the journal away once ([what the server keeps](agility/central-server.md#what-the-server-keeps)) |
 | A rule on a field of bytes or on a Big Integer | Is applied | Look at the rules that name one ([the format](agility/policy-format.md)) |
 | Very large sources | 1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
 

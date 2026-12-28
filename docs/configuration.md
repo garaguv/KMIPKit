@@ -449,12 +449,17 @@ Not everything fixed is a decision of the client's:
 - **What crypto-agility takes from outside** (from 1.6.0 on): its limits are in
   [its page](agility.md), in those of [the format of a policy](agility/policy-format.md)
   and of [certificates](certificates.md), and in that of
-  [the central server](agility/central-server.md#limits).
+  [the central server](agility/central-server.md#limits). Data that is encrypted again
+  without `old_keys` needs a tag of 12 bytes at least, and its key is looked for among the
+  64 that the one in use replaced last
+  ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)).
 - **How much is taken from a KMS that goes on giving** (from 1.6.0 on), which each page
   says: [a transfer](transfer.md), [the probe](probe.md), [the PKCS#11
   module](pkcs11.md), [the Terraform provider](terraform.md), [the operator and the
   provider of Kubernetes](kubernetes.md#what-one-namespace-may-take), and [the
-  secrets](config-secrets.md#how-a-secret-is-named) of Spring Boot and ASP.NET Core.
+  secrets](config-secrets.md#how-a-secret-is-named) of Spring Boot and ASP.NET Core. The
+  time of [an inventory](agility.md#the-inventory), an hour, and that of [a search of the
+  PKCS#11 module](pkcs11.md#how-long-a-search-may-take), a day, are settings.
 - **`TCP_NODELAY`**, always on: a KMIP request is one small write that must
   leave at once.
 - **How often a listener looks for a connection or a close**: every 10 ms.

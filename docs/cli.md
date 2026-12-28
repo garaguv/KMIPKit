@@ -342,7 +342,9 @@ Every key of the server, for who has no policies and wants to know what is in
 the KMS ([without policies](agility.md#without-policies)); from 1.4.0 on. Of each
 key, what `key list` says and whether it resists a quantum computer. It reads
 every page, and it changes nothing. A key that could not be read says why, in its
-line. It says nothing of policies: to compare the keys with them,
+line. It takes an hour at most, from 1.6.0 on ([what happens then](agility.md#the-inventory)), as
+`kmipkit policy inventory`, `kmipkit policy rotate` and `kmipkit certificate expiring` do.
+It says nothing of policies: to compare the keys with them,
 [`kmipkit policy inventory PATH`](#kmipkit-policy-inventory-path). The exit
 status is 0 whatever keys there are, and 1 if they cannot be listed.
 
