@@ -98,6 +98,7 @@ pub mod jose;
 pub mod moving;
 pub mod post_quantum;
 mod real;
+pub mod using;
 pub mod wrapping;
 
 use std::collections::HashMap;
@@ -350,6 +351,10 @@ pub struct FakeServer {
     /// client sends after them is then seen (`verifications/rust/src/recorded.rs`).
     /// Not by default.
     pub agrees: bool,
+    /// How many units of *Usage Limits* each key has left, if it answers the
+    /// operations of `using.rs`: Check, Obtain Lease, Get Usage Allocation, Get
+    /// Attribute List, Adjust Attribute and Obliterate. Not by default.
+    pub units: Option<i64>,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
@@ -567,6 +572,7 @@ impl FakeServer {
             archived: Vec::new(),
             settings: None,
             agrees: false,
+            units: None,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -817,6 +823,14 @@ impl FakeServer {
                 | Operation::CreateGroup
                 | Operation::Encapsulate),
             ) if self.agrees => Ok(self.agree(operation, fields, version)),
+            Some(
+                operation @ (Operation::Check
+                | Operation::ObtainLease
+                | Operation::GetUsageAllocation
+                | Operation::GetAttributeList
+                | Operation::AdjustAttribute
+                | Operation::Obliterate),
+            ) if self.units.is_some() => self.using(operation, fields, version),
             None if item.operation.value() == VENDOR_OPERATION => Ok(fields.clone()),
             _ => Err((
                 ResultReason::OperationNotSupported,
@@ -1378,6 +1392,11 @@ impl FakeServer {
     /// from *Offset Items* and at most *Maximum Items* of them.
     fn locate(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = LocateRequest::decode(fields, version).map_err(invalid)?;
+        let date = |attribute: &Attribute| match attribute {
+            Attribute::InitialDate(date) => Some(*date),
+            _ => None,
+        };
+        let dates: Vec<i64> = request.attributes.iter().filter_map(date).collect();
         let mut found: Vec<(u64, &String)> = self
             .objects
             .iter()
@@ -1389,6 +1408,10 @@ impl FakeServer {
             .filter(|(_, stored)| {
                 let all = stored.all_attributes();
                 request.attributes.iter().all(|wanted| {
+                    // Two of the same are a range (2.1 §6.1.28).
+                    if let (Some(_), [from, to]) = (date(wanted), dates.as_slice()) {
+                        return (all.iter().filter_map(date)).any(|is| (*from..=*to).contains(&is));
+                    }
                     let by_mark = matches!(wanted, Attribute::AlternativeName(_));
                     let by_type = matches!(wanted, Attribute::ObjectType(_));
                     (by_mark && self.ignores_alternative_names)

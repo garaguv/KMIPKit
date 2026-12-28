@@ -6349,6 +6349,16 @@ tests `kmipkit send` asks for the attributes of a key with a request written by 
 none the messages are those of the program.
 row tools-cli | send, an operation written in a file | Get Attributes, in JSON and in XML | Create, Activate; kmipkit send
 
+check tools-cli/attribute-add-get-and-delete
+tests `kmipkit attribute` gives a key an attribute of a vendor, reads it and removes it.
+none the messages are those of the program.
+row tools-cli | attribute add, get and delete | an attribute of a vendor | Create, Activate; kmipkit attribute add, attribute get, attribute delete
+
+check tools-cli/key-list-of-identifiers-and-retire
+tests `kmipkit key list --ids` gives the identifier of an Active key and nothing else, and `kmipkit key retire` revokes and destroys it.
+none the messages are those of the program.
+row tools-cli | key list of identifiers, and retire | an Active AES-256 key | Create, Activate; kmipkit key list --ids, key retire; Get Attributes (State) after it
+
 check tools-probe/run
 tests `kmipkit-probe` measures the server and writes its profile, with which a key is made and destroyed.
 none the messages are those of the program.

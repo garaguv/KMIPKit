@@ -86,7 +86,6 @@ pub const fn flag(name: &'static str, value: &'static str, help: &'static str) -
 }
 
 /// An option that may be given several times.
-#[allow(dead_code)] // for the commands that come next
 pub const fn many(name: &'static str, value: &'static str, help: &'static str) -> Flag {
     Flag {
         name,

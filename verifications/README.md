@@ -515,7 +515,7 @@ it did with the library. Without the option, that part is *not run*.
 
 | Part | Options | What it does |
 |---|---|---|
-| `cli` | `--cli FILE` | [`kmipkit`](../docs/cli.md) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file |
+| `cli` | `--cli FILE` | [`kmipkit`](../docs/cli.md) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, sends an operation written in a file, changes the attributes of a key, and retires one |
 | `probe` | `--probe FILE` | [`kmipkit-probe`](../docs/probe.md) writes a profile, and a connection with it works |
 | `pkcs11` | `--pkcs11-module FILE` | [The module](../docs/pkcs11.md) signs and encrypts, and OpenSSL checks it here |
 | `terraform` | `--terraform FILE`, `--terraform-provider FOLDER` | Apply, a plan with nothing to do, and destroy ([the provider](../docs/terraform.md)). The first can be `tofu`; the folder has the program of the provider |
