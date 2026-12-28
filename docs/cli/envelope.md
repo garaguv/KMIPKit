@@ -16,13 +16,18 @@ need no option: they read the suite from the file, and `rewrap` keeps it.
 
 ## `kmipkit decrypt FILE`
 
-Opens a sealed file into `--out FILE`, which only its owner can read,
+Opens a sealed file, if the KMS key `--key-id ID` sealed it, into `--out FILE`, which only its owner can read,
 written only once the whole file is verified. It **replaces a file of that name**
 without asking. To the terminal only with
 `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to
 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the
-file, and a line on standard error says so. With `--key-id ID` it opens only
-what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed.
+file, and a line on standard error says so. `--context` as when it was sealed.
+
+From 1.6.0 on `--key-id` is needed, or `--any-key` in its place, which opens the file with
+whatever key it names, as `decrypt` did until 1.5. Who can write the file writes that name too, so
+with `--any-key` a file that opens may be of anyone who can encrypt with some key that you
+may decrypt with ([which keys it opens with](../envelope.md#which-keys-it-opens-with)).
+[`inspect`](#kmipkit-inspect-file) says which key a file names.
 
 ## `kmipkit rewrap FILE`
 

@@ -14,6 +14,11 @@ use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::{Done, Failure};
 
 const KEY_ID: Flag = flag("key-id", "ID", "The KMS key, by its Unique Identifier.");
+const ANY_KEY: Flag = flag(
+    "any-key",
+    "",
+    "Open it with whatever KMS key the file names, in place of --key-id: who can write the file chooses that key.",
+);
 const CONTEXT: Flag = flag(
     "context",
     "TEXT",
@@ -44,9 +49,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "decrypt",
         "FILE",
-        &[KEY_ID, OUT, CONTEXT, SHOW],
-        "Opens a sealed file into a new file only its owner can read; to the terminal only with --show. With --key-id, only what that key sealed.",
-        "kmipkit decrypt report.pdf.sealed --out report.pdf --context report-2026",
+        &[KEY_ID, ANY_KEY, OUT, CONTEXT, SHOW],
+        "Opens a sealed file, if the KMS key --key-id sealed it, into a new file only its owner can read; to the terminal only with --show.",
+        "kmipkit decrypt report.pdf.sealed --key-id 1f0c2a --out report.pdf --context report-2026",
         Run::Client(seal),
     ),
     command(
@@ -104,8 +109,16 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
                         .into(),
                 ));
             }
+            // The file is not asked whether it is to be trusted.
+            let (key, any) = (args.value("key-id"), args.on("any-key"));
+            if key.is_some() == any {
+                return Err(Failure::Usage(
+                    "decrypt needs --key-id ID, the KMS key that sealed the file, or --any-key, to open it with the one it names (kmipkit inspect says which)"
+                        .into(),
+                ));
+            }
             let info = envelope::info_file(source)?;
-            let envelope = match args.value("key-id") {
+            let envelope = match key {
                 Some(key) => Envelope::new(key),
                 None => Envelope::new(info.key.clone()).accept_any_key(),
             };

@@ -42,6 +42,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Breaking: `kmipkit rewrap` needs `--from ID`, the KMS key the file is sealed with, as `rewrap-all`
   does. A file that names another key is refused and left as it was
   ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-rewrap-file)).
+- Breaking: `kmipkit decrypt` needs `--key-id ID`, the KMS key that sealed the file, or `--any-key`,
+  which opens it with the key it names, as before without either
+  ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-decrypt-file)).
 
 ## [1.5.1] - 2026-12-28
 

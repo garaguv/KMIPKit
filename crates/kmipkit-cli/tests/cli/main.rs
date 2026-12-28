@@ -727,10 +727,20 @@ fn envelope_of_files() {
     assert_eq!(std::fs::read(&sealed).unwrap()[5], 1);
     let inspected = lab.bare(&["inspect", &second, "--json"], &[]);
     assert_eq!(inspected.json()["plaintext_size"], 20);
-    let shown = lab.run(&["decrypt", &second, "--show"]);
+    let shown = lab.run(&["decrypt", &second, "--key-id", &key, "--show"]);
     assert_eq!(shown.out, "the secret plaintext", "{}", shown.err);
 
-    let ran = lab.run(&["decrypt", &sealed, "--out", &opened, "--context", "c1"]);
+    // The key that sealed it is said, or that any will do.
+    let decrypt =
+        |more: &[&str]| lab.run(&[&["decrypt", &sealed, "--context", "c1"], more].concat());
+    for wrong in [&[][..], &["--key-id", &key, "--any-key"]] {
+        let ran = decrypt(&[&["--out", &opened], wrong].concat());
+        assert_eq!(ran.code, 2);
+        assert!(ran.err.contains("decrypt needs --key-id"), "{}", ran.err);
+    }
+    let ran = decrypt(&["--any-key", "--show"]);
+    assert_eq!(ran.out, "the secret plaintext", "{}", ran.err);
+    let ran = decrypt(&["--key-id", &key, "--out", &opened]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(!ran.out.contains("secret plaintext"));
     assert_eq!(
@@ -740,25 +750,16 @@ fn envelope_of_files() {
     #[cfg(unix)]
     assert_eq!(mode(&opened), 0o600);
     assert_eq!(
-        lab.run(&["decrypt", &sealed]).code,
+        decrypt(&["--key-id", &key]).code,
         2,
         "plaintext to the terminal without --show"
     );
-    let ran = lab.run(&["decrypt", &sealed, "--show", "--json", "--context", "c1"]);
+    let ran = decrypt(&["--key-id", &key, "--show", "--json"]);
     assert_eq!(ran.code, 2, "the plaintext is not JSON");
     assert_eq!(ran.out, "");
     assert!(ran.err.contains("leave out --json"), "{}", ran.err);
     let both = lab.path("both.txt");
-    let ran = lab.run(&[
-        "decrypt",
-        &sealed,
-        "--show",
-        "--out",
-        &both,
-        "--json",
-        "--context",
-        "c1",
-    ]);
+    let ran = decrypt(&["--key-id", &key, "--show", "--out", &both, "--json"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert_eq!(ran.json()["out"], both.as_str());
     assert!(ran.err.contains("--show does nothing"), "{}", ran.err);
@@ -766,30 +767,15 @@ fn envelope_of_files() {
         std::fs::read_to_string(&both).unwrap(),
         "the secret plaintext"
     );
+    let shown = decrypt(&["--key-id", &key, "--show"]);
+    assert_eq!(shown.out, "the secret plaintext");
     assert_eq!(
-        lab.run(&["decrypt", &sealed, "--show", "--context", "c1"])
-            .out,
-        "the secret plaintext"
-    );
-    assert_eq!(
-        lab.run(&["decrypt", &sealed, "--show", "--context", "c2"])
+        lab.run(&["decrypt", &sealed, "--any-key", "--show", "--context", "c2"])
             .code,
         1,
         "another context"
     );
-    assert_eq!(
-        lab.run(&[
-            "decrypt",
-            &sealed,
-            "--show",
-            "--context",
-            "c1",
-            "--key-id",
-            &other
-        ])
-        .code,
-        1
-    );
+    assert_eq!(decrypt(&["--key-id", &other, "--show"]).code, 1);
 
     // Only what the key of --from sealed moves.
     let before = std::fs::read(&sealed).unwrap();
@@ -808,11 +794,8 @@ fn envelope_of_files() {
         lab.bare(&["inspect", &sealed, "--json"], &[]).json()["key"],
         other.as_str()
     );
-    assert_eq!(
-        lab.run(&["decrypt", &sealed, "--show", "--context", "c1"])
-            .out,
-        "the secret plaintext"
-    );
+    let shown = decrypt(&["--key-id", &other, "--show"]);
+    assert_eq!(shown.out, "the secret plaintext");
     assert_eq!(lab.bare(&["inspect", &plain], &[]).code, 1);
 }
 

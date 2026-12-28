@@ -68,7 +68,7 @@ kmipkit completions powershell >> $PROFILE
    kmipkit key create --name reports --activate
    # 9a1d...  (Active)
    kmipkit encrypt q4.pdf --key-id 9a1d... --out q4.pdf.sealed --context q4
-   kmipkit decrypt q4.pdf.sealed --out q4-again.pdf --context q4
+   kmipkit decrypt q4.pdf.sealed --key-id 9a1d... --out q4-again.pdf --context q4
    ```
 
 3. Find it again and retire it:
