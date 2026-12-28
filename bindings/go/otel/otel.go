@@ -9,6 +9,8 @@ package otel
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -100,10 +102,17 @@ func (t *Telemetry) Record(event kmipkit.Event) {
 		if event.ErrorKind != 0 {
 			attributes = append(attributes, attribute.String("error.type", event.ErrorKind.String()))
 		}
-		if event.ResultReason != "" {
-			attributes = append(attributes, attribute.String("kmip.result_reason", event.ResultReason))
+		measured := attributes
+		if reason := event.ResultReason; reason != "" {
+			attributes = append(slices.Clone(attributes), attribute.String("kmip.result_reason", reason))
+			// A number KMIP does not name (0x80000001) is the server's to choose, and
+			// each value of an attribute is one more series that a backend keeps.
+			if strings.HasPrefix(reason, "0x") {
+				reason = "_OTHER"
+			}
+			measured = append(measured, attribute.String("kmip.result_reason", reason))
 		}
-		t.calls.Record(ctx, event.Duration.Seconds(), metric.WithAttributes(attributes...))
+		t.calls.Record(ctx, event.Duration.Seconds(), metric.WithAttributes(measured...))
 		end := time.Now()
 		_, span := t.tracer.Start(ctx, "KMIP "+event.Operation,
 			trace.WithSpanKind(trace.SpanKindClient),

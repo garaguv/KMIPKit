@@ -57,7 +57,7 @@ every language.
 
 | Metric | Instrument | Unit | Attributes |
 |---|---|---|---|
-| `rpc.client.call.duration` | Histogram, one measure per call | `s` | `rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one |
+| `rpc.client.call.duration` | Histogram, one measure per call | `s` | `rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one, `_OTHER` if KMIP does not name it |
 | `kmip.client.connection.wait_time` | Histogram, one measure per wait | `s` | none |
 | `kmip.client.connection.count` | Gauge (an up-down counter read when exported) | `{connection}` | `kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle` |
 | `kmip.client.connection.max` | The same | `{connection}` | `kmip.pool.name` |
@@ -75,8 +75,16 @@ backend counts its measures (in Prometheus,
 `rpc_client_call_duration_seconds_count`, by `rpc_method` and
 `error_type`).
 
+A backend keeps a series for each set of values the attributes have, so the
+measures only have values from lists that end. A *Result Reason* that KMIP does
+not name is a number the server chooses: it is `_OTHER` in the measure, the word
+OpenTelemetry has for a value that is not one of those known, and only the span
+says which it was (`0x80000001`). From 1.6.0 on; before, the measure had the
+number.
+
 **Spans.** Each call is a span of kind *client* named `KMIP` and the
-operation (`KMIP Create`), with the attributes of the measure, and the
+operation (`KMIP Create`), with the attributes of the measure (the reason as the
+server gave it), and the
 status *error* with the kind of error when it failed. It is made when the
 call ends, with its start time set back. The meter and the tracer are named
 `kmipkit`.

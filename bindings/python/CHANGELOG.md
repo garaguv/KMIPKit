@@ -18,6 +18,12 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Changed
+
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, and
+  no longer as its number, which the server chooses: a backend keeps a series for each value. The span
+  still has the number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
