@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Changed
 
 - It brings `kmipkit` and `kmipkit-agility` 1.5.1, with OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
@@ -121,7 +123,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.3.0

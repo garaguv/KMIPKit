@@ -16,6 +16,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Changed
 
 - The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
@@ -587,7 +589,8 @@ or a newer one of that ABI, which the package does not carry
 - No dependency on another package, and nothing that keeps a program from
   native AOT.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.3.0

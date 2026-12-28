@@ -795,7 +795,7 @@ export function statusName(status: number): string | null {
   return readText(lib().kmip_status_name(number(status, 'uint32_t', 'the status')));
 }
 
-/** The version of the C library (`'1.5.0'`), for information: which release of `kmipkit_c` was
+/** The version of the C library (`'1.5.1'`), for information: which release of `kmipkit_c` was
  * loaded. Whether the package can use it is `abiVersion()`. */
 export function libraryVersion(): string {
   return readText(lib().kmip_library_version())!;

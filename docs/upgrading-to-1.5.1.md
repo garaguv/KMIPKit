@@ -11,6 +11,13 @@ uses the OpenSSL of the system, which has its own updates.
 `openssl_version()`, in the form of each language, says which one a program runs with
 ([configuration](configuration.md#the-library-inside-the-packages)).
 
+## What it corrects
+
+A [listener](configuration.md#listeners) of the program, and a central server of crypto-agility, let in a client that
+comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every
+connection makes a whole handshake. A program changes nothing. The fix is in the native library: in C, C++ and Go,
+take the C libraries 1.5.1 too.
+
 ## What a connection offers
 
 The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not
