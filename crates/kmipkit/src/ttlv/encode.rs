@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use super::{HEADER_LEN, InvalidTag, Limits, TagId, Ttlv, Value, padding};
+use super::{HEADER_LEN, Limits, TagId, Ttlv, Value, padding};
 use crate::spec::Enumeration;
 
 /// Encodes one item (usually a whole message) to bytes.
@@ -19,6 +19,11 @@ pub fn encode(item: &Ttlv) -> Result<Vec<u8>, EncodeError> {
 /// Like [`encode`], for a tree as deep as `limits` allow: the TTLV of a
 /// JSON or XML message read with those limits.
 pub(crate) fn encode_within(item: &Ttlv, limits: &Limits) -> Result<Vec<u8>, EncodeError> {
+    // The only one that is no tag. Not in what calls itself, which would take stack
+    // for it in each level.
+    if item.find(TagId::REFUSED).is_some() {
+        return Err(EncodeError::InvalidTag);
+    }
     let length = encoded_length(item, 1, limits.depth())?;
     let mut out = Vec::with_capacity(length);
     write_item(&mut out, item)?;
@@ -27,14 +32,12 @@ pub(crate) fn encode_within(item: &Ttlv, limits: &Limits) -> Result<Vec<u8>, Enc
 }
 
 /// The number of bytes `item` takes when encoded, padding included. Fails
-/// if it is nested deeper than `max_depth`, if a tag is none, or if a value is
-/// longer than its length field can say: before anything is reserved for it.
+/// if it is nested deeper than `max_depth`, or if a value is longer than
+/// its length field can say: before anything is reserved for it.
 fn encoded_length(item: &Ttlv, depth: usize, max_depth: usize) -> Result<usize, EncodeError> {
     if depth > max_depth {
         return Err(EncodeError::TooDeep { max_depth });
     }
-    // `TagId::REFUSED` is the only one that `new` does not make.
-    TagId::new(item.tag.raw()).map_err(EncodeError::InvalidTag)?;
     let value = match &item.value {
         Value::Structure(children) => {
             let mut total: usize = 0;
@@ -85,7 +88,7 @@ pub enum EncodeError {
     /// An item's value is longer than `u32::MAX` bytes.
     TooLong,
     /// An item has no tag that KMIP allows.
-    InvalidTag(InvalidTag),
+    InvalidTag,
 }
 
 impl fmt::Display for EncodeError {
@@ -95,7 +98,7 @@ impl fmt::Display for EncodeError {
                 write!(f, "structures are nested deeper than {max_depth} levels")
             }
             EncodeError::TooLong => f.write_str("an item is longer than 4 GiB"),
-            EncodeError::InvalidTag(tag) => tag.fmt(f),
+            EncodeError::InvalidTag => f.write_str("an item has no tag that KMIP allows"),
         }
     }
 }
