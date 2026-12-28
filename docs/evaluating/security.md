@@ -76,7 +76,10 @@ off by default), and the file of a vendor too (`vendors::load_file`):
 `saphyr-parser` reads their YAML as events, and
 `profiles/format.rs` refuses anchors, aliases, tags, keys given twice,
 more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and
-every key and value the format does not have, with the line and the key.
+every key and value the format does not have, with the line and the key. What the file of a
+vendor says of itself goes in the comments of generated code, so the reader takes only the
+characters that end no comment and no text in any language
+([what each value may be](../../vendors/README.md#what-each-value-may-be)).
 A profile never sets TLS, credentials or where the server is
 ([format](../profiles/format.md#what-a-profile-never-sets)).
 
@@ -244,7 +247,9 @@ request), and five only a change of what they check. `interop.yml`
 verifies Cosmian KMS every night, never on a change, `release.yml` makes
 the releases, and `interop-published.yml` tries what each one published ([all of them](../testing.md#continuous-integration)). "Every
 change" below is every pull request and every push to `main`, `release/*` and
-`hotfix/*`. The ones that matter here:
+`hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only
+`vendors.yml` and is not merged as it is ([vendors](../vendors.md#what-happens-next)). The
+ones that matter here:
 
 | Workflow | What it checks | When |
 |---|---|---|
@@ -255,7 +260,7 @@ change" below is every pull request and every push to `main`, `release/*` and
 | `zizmor.yml` | [zizmor](https://github.com/zizmorcore/zizmor) audits the workflows themselves: permissions, unpinned actions, injection. | Every change, and weekly. On a pull request from a fork, which has no permission to publish findings, they are in the log and one of low severity or more fails the job. |
 | `ci.yml` | Clippy with warnings as errors; the tests on Linux, macOS and Windows; the C test program under the sanitizers; that generated code and headers are what the sources generate; that no protocol number is typed by hand. | Every change, and weekly. |
 | `java.yml`, `csharp.yml`, `cpp.yml`, `python.yml`, `go.yml`, `node.yml` | Each binding's tests on the three systems; Go also under the race detector. | Every change, and weekly. |
-| `terraform.yml`, `kubernetes.yml`, `pkcs11.yml`, `ides.yml` | The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors. | A change of the files each one names. |
+| `terraform.yml`, `kubernetes.yml`, `pkcs11.yml`, `ides.yml`, `vendors.yml` | The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors; the files of the vendors, and that what is made from them compiles. | A change of the files each one names. |
 
 The rules the workflows themselves keep
 ([testing.md](../testing.md#continuous-integration)):

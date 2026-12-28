@@ -97,11 +97,18 @@ const std::uint32_t tokenize =
 
 The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
-nothing. One that is not in the format, or that says something else than the
-tables the library has of that product, is refused with the reason, and the line of what is not in the format:
+nothing. One that is not in the format is refused with all that is wrong, each thing with its line
+and what it must be, in the text of one error (`kmipkit vendor check` says the same
+[before a program does](../cli.md#kmipkit-vendor-check-file)); one that says something else than the tables the library
+has of that product is refused too:
 an `InvalidArgumentError`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
-1.5.0 on. To have the constants of the product in the library, for everybody:
+1.5.0 on; a file of then, without `format`, is still loaded.
+
+An enumeration of the product's own has the name of its tag, and its values are asked
+for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on.
+
+To have the constants of the product in the library, for everybody:
 [adding a vendor](../vendors.md#adding-a-vendor).
 
 ## Operations of a vendor

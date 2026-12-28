@@ -16,6 +16,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
+  ([the format](../../vendors/README.md)), which `vendors::load_file` and `vendors::load_str` read. Only the
+  name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
+  versions are optional. A file of 1.5.0, without `format`, is still loaded.
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML, and `Vendor::value` and `Vendor::value_named` take the tag of the vendor.
 - `Limits::max_message_items`: the most items a message may have, counting each
   structure and each field, in TTLV, JSON and XML. 0 is the default: 262,144, or one for
   each 64 bytes of `max_message_size` if that is more.
@@ -38,6 +44,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example. `LoadError::others` has those after the first.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
   was raised (one more for each 64 bytes) or the program sets the new limit. An item
   takes 8 bytes of a message and up to some 180 of memory once it is read.

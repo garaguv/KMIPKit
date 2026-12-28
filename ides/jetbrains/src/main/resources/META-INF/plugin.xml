@@ -6,7 +6,8 @@
     <p>Help for <a href="https://github.com/garaguv/KMIPKit">KMIPKit</a>, a KMIP client, in the editor:</p>
     <ul>
       <li>The JSON Schemas of policies of crypto-agility (<code>*.kmip-policy.yaml</code>), server
-        profiles (<code>*.kmip-profile.yaml</code>) and the configuration file of the tool
+        profiles (<code>*.kmip-profile.yaml</code>), what a vendor adds to KMIP
+        (<code>*.kmip-vendor.yaml</code>) and the configuration file of the tool
         <code>kmipkit</code>: completion of every key and every name of KMIP, and a mark on a key
         the format does not have.</li>
       <li>Live templates for Rust, C, C++, Java, Python, Go and YAML (<code>kmip-connect</code>,

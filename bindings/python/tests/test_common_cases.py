@@ -282,7 +282,11 @@ def test_common_vendor_of_the_program() -> None:
     whole = path.read_text("utf-8")
     assert kmipkit.load_vendor_text(whole) == acme
     with pytest.raises(InvalidArgument, match="something else"):
-        kmipkit.load_vendor_text(whole.replace("Rack Position", "Rack Place"))
+        kmipkit.load_vendor_text(whole.replace("name: Rack Position", "name: Rack Place"))
+    wrong = whole.replace('"54A001"', '"420001"').replace("8000A002", "00000002")
+    with pytest.raises(InvalidArgument) as refused:
+        kmipkit.load_vendor_text(wrong)
+    assert "420001" in str(refused.value) and "00000002" in str(refused.value)
 
 
 def test_common_profile_that_is_refused() -> None:

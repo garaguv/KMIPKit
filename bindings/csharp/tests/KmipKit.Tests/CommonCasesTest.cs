@@ -331,9 +331,14 @@ public sealed class CommonCasesTest
         string text = File.ReadAllText(path);
         Assert.Equal(acme, Kmip.LoadVendorText(text));
         KmipException refused = Assert.ThrowsAny<KmipException>(
-            () => Kmip.LoadVendorText(text.Replace("Rack Position", "Rack Place", StringComparison.Ordinal)));
+            () => Kmip.LoadVendorText(text.Replace("name: Rack Position", "name: Rack Place", StringComparison.Ordinal)));
         Assert.Equal(ErrorKind.InvalidArgument, refused.Kind);
         Assert.Contains("something else", refused.Message, StringComparison.Ordinal);
+        string wrong = text.Replace("\"54A001\"", "\"420001\"", StringComparison.Ordinal)
+            .Replace("8000A002", "00000002", StringComparison.Ordinal);
+        string all = Assert.ThrowsAny<KmipException>(() => Kmip.LoadVendorText(wrong)).Message;
+        Assert.Contains("420001", all, StringComparison.Ordinal);
+        Assert.Contains("00000002", all, StringComparison.Ordinal);
     }
 
     [Fact]

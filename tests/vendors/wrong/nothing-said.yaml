@@ -1,0 +1,10 @@
+format:
+product: ""
+tags:
+  rows:
+    - {}
+#! 1:1 format: is required
+#! 1:1 product: is required
+#! 5:7 tags[0].value: is required
+#! 5:7 tags[0].name: is required
+#! 5:7 tags[0].type: is required

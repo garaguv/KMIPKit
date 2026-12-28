@@ -9,6 +9,12 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
+  ([the format](../../vendors/README.md)), which `loadVendor` and `loadVendorText` read. Only the
+  name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
+  versions are optional. A file of 1.5.0, without `format`, is still loaded.
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML, and `vendorValue` takes the tag of the vendor.
 - `maxMessageItems` of `Options`, of `ListenerOptions`, of a `Transport` and of `DecodeLimits`: the most items
   a message may have, counting each structure and each field, in TTLV, JSON and XML. 0
   is the default: 262,144, or one for each 64 bytes of `maxMessageSize` if that is more.
@@ -32,6 +38,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Changed
 
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
 - Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
   capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
   environment. It calls `loadLibrary(path)`

@@ -1,0 +1,20 @@
+format: 1
+product: [Acme, KMS]
+tags:
+  - { value: "54A001", name: A, type: Integer }
+enumerations:
+  - Operation
+masks:
+  Cryptographic Usage Mask: "01000000"
+  Storage Status Mask:
+    rows:
+      value: "00010000"
+      name: A
+attributes:
+  vendor_identification: acme
+#! 2:10 product: a text was expected
+#! 4:3 tags: it must be a mapping, with the list of its rows below `rows:`
+#! 6:3 enumerations: it must be a mapping: the name of each, and below it its `rows:`
+#! 8:29 masks.Cryptographic Usage Mask: it must be a mapping, with the list of its rows below `rows:`
+#! 11:7 masks.Storage Status Mask.rows: it must be a list, each row with its `-`: `- { value: ..., name: ... }`
+#! 14:3 attributes.rows: is required: the list of what is in it, below `rows:`

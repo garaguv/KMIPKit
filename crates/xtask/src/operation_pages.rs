@@ -391,7 +391,7 @@ fn unwritten(text: &str) -> Option<String> {
 
 /// `text` with the part between `<!-- generated: name -->` and the next
 /// `<!-- /generated -->` replaced.
-fn replaced(text: &str, name: &str, with: &str) -> Result<String, String> {
+pub(crate) fn replaced(text: &str, name: &str, with: &str) -> Result<String, String> {
     const END: &str = "<!-- /generated -->";
     let start = format!("<!-- generated: {name} -->\n");
     let at = text

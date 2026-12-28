@@ -21,6 +21,12 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
+  ([the format](../../vendors/README.md)), which `kmip_vendor_load_file` and `kmip_vendor_load_text` read. Only the
+  name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
+  versions are optional. A file of 1.5.0, without `format`, is still loaded.
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML, and `kmip_vendor_value` takes the tag of the vendor.
 - `kmip_request_hook_answered` and `kmip_verdict_send`: a request hook that has to answer. A request it
   says nothing of is refused, and not sent
   ([docs/c/request-hook.md](../../docs/c/request-hook.md#the-rules-in-c)).
@@ -54,6 +60,10 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
   was raised (one more for each 64 bytes) or the program sets the new limit. An item
   takes 8 bytes of a message and up to some 180 of memory once it is read.

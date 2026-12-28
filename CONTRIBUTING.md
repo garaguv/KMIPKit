@@ -31,7 +31,7 @@ The task you have probably come for has its own page:
 |---|---|
 | Add or change a KMIP operation | [`docs/adding-an-operation.md`](docs/adding-an-operation.md) |
 | Add a tag, an enumeration value or a correction to the tables | [`docs/codegen.md`](docs/codegen.md) |
-| Add what your KMS, or another, adds to KMIP | [`docs/vendors.md`](docs/vendors.md#adding-a-vendor), from an empty machine to the pull request |
+| Add what your KMS, or another, adds to KMIP | [`docs/vendors.md`](docs/vendors.md#adding-a-vendor): you write one file, from an example, and send it; the code is made by us. Nothing of the rest of this page is asked for it, but the [sign-off](#signing-off-commits-dco) |
 | Record what a server does differently | [`docs/interop.md`](docs/interop.md) |
 | Contribute the profile of a server | [below](#contributing-a-server-profile), and [`docs/profiles.md`](docs/profiles.md#adding-a-profile) |
 | Add a check to the verification of a server | [`verifications/README.md`](verifications/README.md#adding-a-check) |

@@ -1,0 +1,4 @@
+format: 1
+product: Acme KMS
+short_name: class
+#! 3:13 short_name: "class" is not right

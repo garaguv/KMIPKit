@@ -2923,8 +2923,8 @@ final class Native {
      * the program.
      *
      * The same table loaded again is the one loaded first. The file is refused,
-     * with its line and key in the message of the error
-     * ({@code KMIP_STATUS_INVALID_ARGUMENT}), if it is not in the format, if it uses a
+     * with all that is wrong in the message of the error, each with its line and
+     * key ({@code KMIP_STATUS_INVALID_ARGUMENT}), if it is not in the format, if it uses a
      * number or a name KMIP does not leave to vendors, if it says something else
      * than the table the library has of that product, or if the program has
      * loaded as many as it may (256). Its {@code attributes} are checked and not kept:
@@ -3064,8 +3064,9 @@ final class Native {
         Library.function("kmip_vendor_value", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
 
     /**
-     * The number of a value a vendor adds to the enumeration of the standard
-     * tag {@code tag}, from its name; 0 if it is not known.
+     * The number of a value a vendor adds to the enumeration of the tag {@code tag},
+     * from its name; 0 if it is not known. The tag is one of the standard or, for
+     * an enumeration of the vendor's own, one of the vendor.
      */
     static int kmip_vendor_value(MemorySegment product, int tag, MemorySegment name) {
         try {

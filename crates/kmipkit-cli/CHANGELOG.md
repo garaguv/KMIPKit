@@ -13,6 +13,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmipkit vendor check FILE`: all that is wrong in the file with what a vendor's product adds to
+  KMIP, each with its line and an example of the right thing, without a server
+  ([docs/cli.md](../../docs/cli.md#kmipkit-vendor-check-file)).
 - The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
   ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
 
