@@ -95,6 +95,7 @@ guide says how its language spells it.
 | [jwt.md](jwt.md) | Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs. |
 | [platform-keys.md](platform-keys.md) | A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then. |
 | [byok.md](byok.md) | Taking a key of the KMS to AWS KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS: what each takes, its commands before and after, what a KMS has to support, what does not work. |
+| [tape.md](tape.md) | The keys of tapes, as the *Tape Library Client* profile asks: the barcode and the key identifier (KAD) as attributes of the key, the formats and their limits, and what is left to the program. |
 | [transfer.md](transfer.md) | Moving the keys of a KMIP server to another: a rehearsal, a run that can be stopped, what each way loses, the key that wraps the others, the table of old and new identifiers, what does not work. |
 | [certificates.md](certificates.md) | The certificates of the KMS: which end soon, from a program, a monitor or a metric; having them issued again for the same key or a new one, what to do with each problem, and with a server that cannot. |
 | [agility.md](agility.md) | Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language. |

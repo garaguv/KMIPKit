@@ -57,7 +57,7 @@ reads or writes memory wrongly; nothing can check that.
 The public interface is what `kmipkit`, `kmipkit.constants`,
 `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`,
 `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`,
-`kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.transfer`, `kmipkit.jws`,
+`kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`,
 `kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export
 (their `__all__`), and what this guide describes. `kmipkit.client`,
 `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` and `kmipkit.serve`

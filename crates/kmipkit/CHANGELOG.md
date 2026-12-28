@@ -14,6 +14,16 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Added
+
+- `tape::attributes_to_create`, `tape::attributes_to_locate` and `tape::key_identifier`:
+  the attributes of the key of a tape, as the *Tape Library Client* profile of KMIP
+  asks. The barcode goes in an *Alternative Name*, and the KAD of the tape, as a text,
+  in the *Application Specific Information* by which the key is found
+  ([docs/rust/tape.md](../../docs/rust/tape.md)). With them the library claims that
+  profile, for the program that uses them
+  ([docs/client-profiles.md](../../docs/client-profiles.md#tape-library-client)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

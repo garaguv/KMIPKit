@@ -54,7 +54,7 @@ endif()
 
 if(TARGET example_quickstart)
     add_kmipkit_cpp_test(test_examples test_examples.cpp "$<TARGET_FILE:example_quickstart>")
-    foreach(example quickstart connect key_lifecycle encrypt batch pool async_pool diagnostics profiles probe)
+    foreach(example quickstart connect key_lifecycle encrypt batch pool async_pool tape diagnostics profiles probe)
         add_dependencies(test_examples example_${example})
     endforeach()
 endif()

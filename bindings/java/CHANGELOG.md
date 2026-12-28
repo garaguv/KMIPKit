@@ -19,6 +19,13 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+### Added
+
+- `Tape` and `TapeFormat`: the attributes of the key of a tape, as the
+  *Tape Library Client* profile of KMIP asks. The barcode goes in an *Alternative Name*,
+  and the KAD of the tape, as a text, in the *Application Specific Information* by which
+  the key is found ([docs/java/tape.md](../../docs/java/tape.md)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

@@ -1221,6 +1221,7 @@ export const CONSTANT_PREFIXES: Readonly<Record<string, string>> = {
   KMIP_STRUCTURE_TYPES_: 'StructureTypes',
   KMIP_TAG_: 'Tag',
   KMIP_TAG_NAMES_: 'TagNames',
+  KMIP_TAPE_FORMAT_: 'TapeFormat',
   KMIP_TEXT_READING_: 'TextReading',
   KMIP_TICKET_TYPE_: 'TicketType',
   KMIP_TIME_STAMP_: 'TimeStamp',

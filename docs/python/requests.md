@@ -526,6 +526,7 @@ And the numbers of the library itself:
 | `TlsDetail` | `TlsDetail.VERSION`, `TlsDetail.CIPHER_SUITE`, `TlsDetail.GROUP` | the native library; a program reads `Client.tls_details` ([connecting](connecting.md)) |
 | `VersionFrom` | `VersionFrom.SERVER_VERSION` | `version_from` of a profile's `ProfileIdentity` ([connecting](connecting.md#loading-a-profile-from-a-file)) |
 | `Cloud` | `Cloud.AWS`, `Cloud.AZURE`, `Cloud.GOOGLE` | `byok.wrap` ([to a cloud](byok.md)) |
+| `TapeFormat` | `TapeFormat.LTO`, `TapeFormat.LTO4`, `TapeFormat.LTO5`, `TapeFormat.LTO6`, `TapeFormat.LTO7` | `kmipkit.tape` ([the keys of tapes](tape.md)) |
 | `TransferOutcome`, `TransferWay`, `TransferMaterial` | [Moving the keys of a server](transfer.md) has them | `TransferredObject` |
 | `ProbeTransport`, `ProbeExit`, `ProbeOutcome`, `ProbeRemains`, `ProbeVerdict` | [The probe](probe.md) has them | `kmipkit.probe` |
 

@@ -1508,6 +1508,15 @@ fn generate_c_names_cpp(
         ("kmip_signing_key_decrypt", "KmipKey::decrypt"),
         ("kmip_signing_key_free", "~KmipKey"),
         ("kmip_byok_wrap", "Byok::wrap"),
+        ("kmip_tape_key_identifier", "Tape::key_identifier"),
+        (
+            "kmip_tape_attributes_to_create",
+            "Tape::attributes_to_create",
+        ),
+        (
+            "kmip_tape_attributes_to_locate",
+            "Tape::attributes_to_locate",
+        ),
         ("kmip_transfer", "Transfer::run"),
         ("kmip_transfer_options", "TransferOptions"),
         ("kmip_transfer_report", "TransferReport"),
@@ -1808,6 +1817,11 @@ fn generate_c_names_cpp(
         ("KMIP_CLOUD_AWS", "Cloud::Aws"),
         ("KMIP_CLOUD_AZURE", "Cloud::Azure"),
         ("KMIP_CLOUD_GOOGLE", "Cloud::Google"),
+        ("KMIP_TAPE_FORMAT_LTO", "TapeFormat::Lto"),
+        ("KMIP_TAPE_FORMAT_LTO4", "TapeFormat::Lto4"),
+        ("KMIP_TAPE_FORMAT_LTO5", "TapeFormat::Lto5"),
+        ("KMIP_TAPE_FORMAT_LTO6", "TapeFormat::Lto6"),
+        ("KMIP_TAPE_FORMAT_LTO7", "TapeFormat::Lto7"),
     ];
     for &(c, cpp) in core_entries {
         map.insert(c.into(), cpp.into());

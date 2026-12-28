@@ -938,6 +938,154 @@ static void common_envelope_limits(void)
     kmip_envelope_free(envelope);
 }
 
+/* The attributes of the keys of tapes. */
+
+static uint32_t tape_format(const char *name)
+{
+    static const struct {
+        const char *name;
+        uint32_t number;
+    } formats[] = {{"lto", KMIP_TAPE_FORMAT_LTO},
+                   {"lto4", KMIP_TAPE_FORMAT_LTO4},
+                   {"lto5", KMIP_TAPE_FORMAT_LTO5},
+                   {"lto6", KMIP_TAPE_FORMAT_LTO6},
+                   {"lto7", KMIP_TAPE_FORMAT_LTO7}};
+    for (size_t at = 0; at < sizeof formats / sizeof formats[0]; at++) {
+        if (strcmp(formats[at].name, name) == 0) {
+            return formats[at].number;
+        }
+    }
+    CHECK(!"a format of the list");
+    return 0;
+}
+
+/* That the attribute at `index` is the Application Specific Information of the
+ * line. */
+static void is_key_of(const kmip_attributes *attributes, size_t index, const row *row)
+{
+    kmip_application_specific_information key = KMIP_APPLICATION_SPECIFIC_INFORMATION_INIT;
+    OK(kmip_application_specific_information_from_item(kmip_attributes_at(attributes, index), &key,
+                                                       &error));
+    CHECK(key.namespace_ != NULL && strcmp(key.namespace_, row->field[4]) == 0);
+    CHECK(key.data != NULL && strcmp(key.data, row->field[5]) == 0);
+    kmip_application_specific_information_free(&key);
+}
+
+static void tape_key(const row *row)
+{
+    const uint32_t format = tape_format(row->field[0]);
+    uint8_t u[FIELD], a[FIELD], barcode[FIELD];
+    const size_t u_len = unhex(row->field[1], u), a_len = unhex(row->field[2], a);
+    unhex(row->field[3], barcode);
+
+    char *identifier = NULL;
+    OK(kmip_tape_key_identifier(format, u, u_len, a, a_len, &identifier, &error));
+    CHECK(identifier != NULL && strcmp(identifier, row->field[5]) == 0);
+    kmip_string_free(identifier);
+
+    kmip_attributes *attributes = kmip_attributes_new();
+    OK(kmip_tape_attributes_to_locate(format, u, u_len, a, a_len, attributes, &error));
+    CHECK(kmip_attributes_count(attributes) == 1);
+    is_key_of(attributes, 0, row);
+    kmip_attributes_free(attributes);
+
+    /* After what the list has. */
+    attributes = kmip_attributes_new();
+    CHECK(kmip_attributes_add_integer(attributes, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256));
+    OK(kmip_tape_attributes_to_create(format, u, u_len, a, a_len, (const char *)barcode,
+                                      attributes, &error));
+    CHECK(kmip_attributes_count(attributes) == 3);
+    kmip_alternative_name name = KMIP_ALTERNATIVE_NAME_INIT;
+    OK(kmip_alternative_name_from_item(kmip_attributes_at(attributes, 1), &name, &error));
+    CHECK(name.value != NULL && strcmp(name.value, (const char *)barcode) == 0);
+    CHECK(name.name_type == KMIP_ALTERNATIVE_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    kmip_alternative_name_free(&name);
+    is_key_of(attributes, 2, row);
+    kmip_attributes_free(attributes);
+}
+
+static void common_tape_key_attributes(void)
+{
+    rows("tape_key_attributes", tape_key);
+}
+
+/* That the call of `error` was refused with these words, and frees it. */
+static void refused_with(kmip_status status, kmip_error *error, const char *words)
+{
+    CHECK(status == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(error != NULL && strstr(kmip_error_message(error), words) != NULL);
+    kmip_error_free(error);
+}
+
+static void tape_refused(const row *row)
+{
+    const uint32_t format = tape_format(row->field[0]);
+    uint8_t kad[FIELD];
+    memset(kad, 171, sizeof kad);
+    const size_t u_len = strtoul(row->field[1], NULL, 10), a_len = strtoul(row->field[2], NULL, 10);
+    char *end = NULL;
+    const size_t length = strtoul(row->field[3], &end, 10);
+    char *identifier = NULL;
+    kmip_attributes *attributes = kmip_attributes_new();
+    if (*end == '\0') {
+        OK(kmip_tape_key_identifier(format, kad, u_len, kad, a_len, &identifier, &error));
+        CHECK(identifier != NULL && strlen(identifier) == length);
+        OK(kmip_tape_attributes_to_create(format, kad, u_len, kad, a_len, "XXA012A1", attributes,
+                                          &error));
+        OK(kmip_tape_attributes_to_locate(format, kad, u_len, kad, a_len, attributes, &error));
+        CHECK(kmip_attributes_count(attributes) == 3);
+    } else {
+        char words[FIELD];
+        snprintf(words, sizeof words, "%s", row->field[3]);
+        for (char *at = words; *at != '\0'; at++) {
+            *at = *at == '_' ? ' ' : *at;
+        }
+        kmip_error *error = NULL;
+        kmip_status status =
+            kmip_tape_key_identifier(format, kad, u_len, kad, a_len, &identifier, &error);
+        refused_with(status, error, words);
+        CHECK(identifier == NULL);
+        error = NULL;
+        status = kmip_tape_attributes_to_create(format, kad, u_len, kad, a_len, "XXA012A1",
+                                                attributes, &error);
+        refused_with(status, error, words);
+        error = NULL;
+        status = kmip_tape_attributes_to_locate(format, kad, u_len, kad, a_len, attributes, &error);
+        refused_with(status, error, words);
+        CHECK(kmip_attributes_count(attributes) == 0);
+    }
+    kmip_string_free(identifier);
+    kmip_attributes_free(attributes);
+}
+
+static void common_tape_key_refused(void)
+{
+    rows("tape_key_refused", tape_refused);
+    const uint8_t kad[] = {1};
+    kmip_attributes *attributes = kmip_attributes_new();
+    kmip_error *error = NULL;
+    kmip_status status = kmip_tape_attributes_to_create(KMIP_TAPE_FORMAT_LTO4, kad, 1, kad, 1, "",
+                                                        attributes, &error);
+    refused_with(status, error, "the barcode of the tape is empty");
+    /* What only C can get wrong. */
+    error = NULL;
+    status = kmip_tape_attributes_to_create(KMIP_TAPE_FORMAT_LTO4, kad, 1, kad, 1, NULL, attributes,
+                                            &error);
+    refused_with(status, error, "barcode is required");
+    error = NULL;
+    status = kmip_tape_attributes_to_locate(0, kad, 1, kad, 1, attributes, &error);
+    refused_with(status, error, "format is not one of KMIP_TAPE_FORMAT_*");
+    error = NULL;
+    status = kmip_tape_attributes_to_locate(KMIP_TAPE_FORMAT_LTO, kad, 1, NULL, 1, attributes,
+                                            &error);
+    refused_with(status, error, "authenticated_kad is required");
+    error = NULL;
+    status = kmip_tape_attributes_to_locate(KMIP_TAPE_FORMAT_LTO, kad, 1, kad, 1, NULL, &error);
+    refused_with(status, error, "attributes is required");
+    CHECK(kmip_attributes_count(attributes) == 0);
+    kmip_attributes_free(attributes);
+}
+
 /* Signing tokens. */
 
 static const char *env(const char *name)
@@ -1202,6 +1350,8 @@ int main(void)
     common_pool_checks_without_a_connection();
     common_async_pool_says_its_version();
     common_envelope_limits();
+    common_tape_key_attributes();
+    common_tape_key_refused();
     common_jwt_vectors();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", (int)failures);

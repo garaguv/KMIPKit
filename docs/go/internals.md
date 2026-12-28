@@ -21,7 +21,7 @@ bindings/go/
   detect_async.go, client.go, pool.go, async.go, async_change.go,
   async_over.go, batch.go, serve.go, item.go, attributes.go, structures.go,
   types.go, shortcuts.go, retire.go, retire_async.go, request_hook.go, vendors.go,
-  envelope.go, blind_index.go, jws.go, signing_key.go, byok.go, transfer.go,
+  envelope.go, blind_index.go, jws.go, signing_key.go, byok.go, tape.go, transfer.go,
   probe.go, memory.go, callbacks.go, names.go, hints.go, logs.go
                                 written by hand
   link_pkgconfig.go             #cgo pkg-config: kmipkit (left out by the tag kmipkit_manual)
@@ -149,6 +149,7 @@ cannot be built or does not start (`server_test.go`).
 | `envelope_test.go`, `sqlfield_test.go`, `sqlfield/fingerprint_test.go`, `blind_index_test.go` | Envelope encryption: every size opens and every change is refused, the test vectors, streams and files, a rewrap that is stopped and goes on, data keys kept and cleared, goroutines that share an envelope. The columns of `database/sql`, whose errors do not show the value, and their fingerprints. |
 | `jws_test.go`, `signing_key_test.go` | Tokens of every algorithm, verified by another library, and what is refused; `SigningKey` with messages and digests, decrypting, in TLS and in certificate requests, and used by many goroutines. |
 | `byok_test.go`, `transfer_test.go` | Each cloud opens the key wrapped for it, and what a KMS that does not wrap lacks is said; the objects of a server moved to another, two transfers in opposite directions, one inside a callback of a client. |
+| `tape_test.go` | The example that makes the [key of a tape](tape.md) and finds it. |
 | `post_quantum_test.go`, `telemetry_test.go`, `otel/otel_test.go` | The example of post-quantum keys; that a call is one event, and that the events become metrics and spans. |
 | `cmd/kmipkit-library/main_test.go` | The command that fetches the native library. |
 | `validate_async_test.go` | `ValidateRequest` and `PreviewRequest` of an `AsyncPool` answer at once while its only connection waits for a server that does not answer. |
