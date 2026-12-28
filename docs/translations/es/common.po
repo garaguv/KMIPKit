@@ -771,11 +771,11 @@ msgstr "[La línea de comandos: kmipkit](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The server and the connection](1)"
-msgstr ""
+msgstr "[El servidor y la conexión](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys themselves: made, exported, imported](1)"
-msgstr ""
+msgstr "[Las propias claves: crearlas, exportarlas, importarlas](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The life of a key](1)"
@@ -783,35 +783,35 @@ msgstr "[La vida de una clave](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The certificates of the server](1)"
-msgstr ""
+msgstr "[Los certificados del servidor](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Files sealed with envelope encryption](1)"
-msgstr ""
+msgstr "[Ficheros sellados con el cifrado de sobre](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The objects of a server moved to another](1)"
-msgstr ""
+msgstr "[Los objetos de un servidor trasladados a otro](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of the server and the policies](1)"
-msgstr ""
+msgstr "[Las claves del servidor y las políticas](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A program with secrets of the server](1)"
-msgstr ""
+msgstr "[Un programa con secretos del servidor](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The names of a vendor](1)"
-msgstr ""
+msgstr "[Los nombres de un fabricante](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Any operation of KMIP, and the messages themselves](1)"
-msgstr ""
+msgstr "[Cualquier operación de KMIP, y los propios mensajes](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What the library does, and with which command](1)"
-msgstr ""
+msgstr "[Lo que hace la biblioteca, y con qué comando](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Its README](1)"
@@ -935,7 +935,7 @@ msgstr "[Los servidores, de un vistazo (en inglés)](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What has passed against a real server](1)"
-msgstr ""
+msgstr "[Lo que ha pasado contra un servidor real](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cosmian KMS 5.31.0](1)"
@@ -1059,7 +1059,7 @@ msgstr "[Actualizar de 1.4.0 a 1.5.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.5.0 to 1.5.1](1)"
-msgstr ""
+msgstr "[Actualizar de la 1.5.0 a la 1.5.1](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
@@ -1543,7 +1543,7 @@ msgstr "[0086. Crypto-agility does the same in the eight languages](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
-msgstr ""
+msgstr "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0088. The documentation in several languages](1)"
@@ -1667,17 +1667,15 @@ msgstr "Symmetric Key Lifecycle Client"
 
 #: README.md
 msgid "Basic Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Basic Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Intermediate Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Intermediate Symmetric Key Foundry Client"
 
 #: README.md
-#, fuzzy
-#| msgid "Symmetric Key Foundry Client: Basic, Intermediate, Advanced"
 msgid "Advanced Symmetric Key Foundry Client"
-msgstr "Symmetric Key Foundry Client: Basic, Intermediate, Advanced"
+msgstr "Advanced Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Asymmetric Key Lifecycle Client"
@@ -1685,19 +1683,15 @@ msgstr "Asymmetric Key Lifecycle Client"
 
 #: README.md
 msgid "Basic Cryptographic Client"
-msgstr ""
+msgstr "Basic Cryptographic Client"
 
 #: README.md
-#, fuzzy
-#| msgid "Basic, Advanced and RNG Cryptographic Client"
 msgid "Advanced Cryptographic Client"
-msgstr "Basic, Advanced and RNG Cryptographic Client"
+msgstr "Advanced Cryptographic Client"
 
 #: README.md
-#, fuzzy
-#| msgid "Basic, Advanced and RNG Cryptographic Client"
 msgid "RNG Cryptographic Client"
-msgstr "Basic, Advanced and RNG Cryptographic Client"
+msgstr "RNG Cryptographic Client"
 
 #: README.md
 msgid "Opaque Managed Object Store Client"
@@ -4853,7 +4847,7 @@ msgstr "La respuesta no lo aclara."
 
 #: docs/c/vendors.md
 msgid "To have the constants of the product in the library, for everybody: [adding a vendor](1)."
-msgstr ""
+msgstr "Para tener las constantes del producto en la biblioteca, para todo el mundo: [añadir un fabricante](1)."
 
 #: docs/c/diagnostics.md
 msgid "To find out"
@@ -6977,7 +6971,7 @@ msgstr "El informe"
 
 #: docs/cpp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on."
-msgstr ""
+msgstr "Una enumeración propia del producto tiene el nombre de su tag, y sus valores se piden con ese tag, como los de KMIP con el tag de KMIP. Desde la 1.6.0."
 
 #: docs/cpp/byok.md
 msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
@@ -7752,10 +7746,8 @@ msgid "Sending and reading"
 msgstr "Enviar y leer"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "Los nombres en JSON y XML, el texto para una persona y la comprobación de la versión del producto son entonces como los de cualquier otro producto. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato, o que dice algo distinto de las tablas que tiene la biblioteca de ese producto, se rechaza con el motivo, y con la línea de lo que no cumple el formato: una `KmipException` del tipo `INVALID_ARGUMENT`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](1)). Desde la 1.5.0. Para tener las constantes del producto en la biblioteca, para todo el mundo: [añadir un fabricante](2)."
+msgstr "Los nombres en JSON y XML, el texto para una persona y la comprobación de la versión del producto son entonces como los de cualquier otro producto. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato se rechaza con todo lo que está mal, cada cosa con su línea y lo que tiene que ser, en el texto de un solo error (`kmipkit vendor check` dice lo mismo [antes de que lo haga un programa](1)); uno que dice algo distinto de las tablas que tiene la biblioteca de ese producto se rechaza también: `InvalidArgument`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](2)). Desde la 1.5.0; un fichero de entonces, sin `format`, se sigue cargando."
 
 #: docs/python/diagnostics.md
 msgid "Also in the event"
@@ -7915,7 +7907,7 @@ msgstr "Windows 10 o posterior"
 
 #: docs/node/settings.md
 msgid "[Below](1)"
-msgstr ""
+msgstr "[Abajo](1)"
 
 #: docs/node/settings.md
 msgid "Read by"
