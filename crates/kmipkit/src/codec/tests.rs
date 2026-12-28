@@ -777,8 +777,10 @@ mod shared {
         let tree = Ttlv::structure(Tag::RequestHeader, (0..20).map(version).collect());
         let (json, xml) = (json::encode(&tree).unwrap(), xml::encode(&tree).unwrap());
         let bytes = ttlv::encode(&tree).unwrap();
-        let mut limits = Limits::default();
-        limits.max_message_items = 41;
+        let mut limits = Limits {
+            max_message_items: 41,
+            ..Limits::default()
+        };
         assert_eq!(ttlv::decode_with(&bytes, &limits).unwrap(), tree);
         assert_eq!(json::decode_with(&json, &limits).unwrap(), tree);
         assert_eq!(xml::decode_with(&xml, &limits).unwrap(), tree);

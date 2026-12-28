@@ -556,8 +556,10 @@ fn a_response_is_no_larger_than_the_server_or_the_limits_say() {
     )];
     refused.resize(1000, item(&QueryRequest::default(), version));
     let request = message(version, refused);
-    let mut small = Limits::default();
-    small.max_message_size = request.len();
+    let small = Limits {
+        max_message_size: request.len(),
+        ..Limits::default()
+    };
     let reply = respond_with(&mut Recorder::default(), &request, NOW, &small);
     assert!(request.len() < 40_000 && reply.message.len() < 40_000);
     let answers = items(&reply);
