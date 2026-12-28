@@ -30,7 +30,8 @@
 //!   `node`. After any change of `spec/`, `vendors/`, `profiles/` or the
 //!   operations, it is the only one that has to be run.
 //! - `codegen [--check]`: generates Rust from `spec/`, `vendors/` and
-//!   `profiles/`, and the JSON Schema of the profile files (see
+//!   `profiles/`, and what says how the files of these two are written: the
+//!   JSON Schemas, `vendors/example.yaml` and the tables of its page (see
 //!   `docs/codegen.md`, `docs/vendors.md` and `docs/profiles.md`).
 //! - `python [--check]`: generates the Python binding's ctypes declarations,
 //!   constants and operations from the C ABI (see `docs/python.md`).
@@ -70,6 +71,9 @@
 //!   comment on each row from its analysis (`server_pages.rs`).
 //! - `measured [--check]`: generates the table of the keys each tested
 //!   server makes, for `kmipkit-agility`, from those pages (`measured.rs`).
+//! - `vendor check [FILE...] | take <number>`: checks the files of the vendors,
+//!   and makes the branch with the code of one that came in a pull request
+//!   (`vendor_take.rs`; see `docs/vendors.md`).
 //! - `changelog --since <rev>`: every package whose shipped code changed
 //!   since `<rev>` has a line more in its changelog (`changelog.rs`).
 //! - `openssl`: whether the OpenSSL that the packages carry has support and is the
@@ -118,7 +122,9 @@ mod server_pages;
 mod site;
 mod supply_chain;
 mod unsafe_code;
+mod vendor_format;
 mod vendor_names;
+mod vendor_take;
 mod vendors;
 mod verifications;
 mod verify;
@@ -233,6 +239,7 @@ fn main() -> ExitCode {
         Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
         Some("openssl") => report(supply_chain::openssl(&repo_root())),
+        Some("vendor") => report(vendor_take::run(&repo_root(), &args[1..])),
         Some("changelog") => report(changelog::run(&repo_root(), &args[1..])),
         Some("help" | "--help" | "-h") | None => {
             print_help();
@@ -278,6 +285,8 @@ fn print_help() {
          server-pages [--check] [--report FILE]   the page of each tested server: tables, comments from its analysis, checks\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
          openssl                  whether the OpenSSL inside the packages has support and is the newest of its line, by OpenSSL's page (reads the network)\n  \
+         vendor check [FILE...]   all that is wrong in the files of vendors/, or in those files\n  \
+         vendor take <number>     from the pull request of a vendor, which has its file alone, the branch with the code\n  \
          common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more in its changelog\n  \
          site                     build the website of the documentation in target/site/book, checking every link\n  \

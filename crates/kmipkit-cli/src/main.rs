@@ -6,6 +6,7 @@
 mod commands;
 mod connection;
 mod server;
+mod vendor;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, IsTerminal, Write};
@@ -249,6 +250,13 @@ pub const COMMANDS: &[Command] = &[
         &["dry-run", "yes"],
         "Rotates every key whose recipe says it is due. Says which first, and asks.",
         "kmipkit policy rotate policies/ --dry-run",
+    ),
+    command(
+        "vendor check",
+        "FILE",
+        &[],
+        "Checks the file with what a vendor's product adds to KMIP (vendor.yaml), without the server: all that is wrong, each with its line and an example of the right thing.",
+        "kmipkit vendor check vendor.yaml",
     ),
     command(
         "run",
@@ -1054,6 +1062,7 @@ fn run(arguments: Vec<String>) -> u8 {
         Some(args) if args.command.path == "completions" => {
             completions(args.operand()?).map(|script| Some(Done::ok(Value::Null, script)))
         }
+        Some(args) if args.command.path == "vendor check" => vendor::check(&args).map(Some),
         Some(args) => {
             json |= matches!(args.value("format"), Some("json" | "cbom"));
             commands::run(&args).map(Some)

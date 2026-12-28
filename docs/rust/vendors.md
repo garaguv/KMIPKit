@@ -16,7 +16,7 @@ generated from them: today one, `vendors::cosmian`, for Cosmian KMS
 product's tables as data (`VENDOR`), the product at a version
 (`version(major, minor, patch)`), its tags (`Tag`), one enum per
 enumeration it extends, and the trait `Extensions` that reads its items
-from a response ([the generated module](../vendors.md#the-tables)).
+from a response ([the generated module](../vendors.md#for-the-maintainer)).
 
 ## Sending
 
@@ -226,11 +226,19 @@ let tokenize = acme.value_named(Tag::Operation, "Tokenize").map(|value| value.va
 
 The file is loaded for the rest of the program, and `vendors::find` and
 `vendors::all` have it too. The same file loaded again changes nothing. One that
-is not in the format, or that says something else than the tables the library has
-of that product, is refused with the reason, and the line of what is not in the format: a `vendors::LoadError`.
+is not in the format is refused with all that is wrong, each thing with its line and what it must
+be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first
+(`kmipkit vendor check` says the same [before a program does](../cli.md#kmipkit-vendor-check-file)).
+One that says something else than the tables the library has of that product is refused too.
 Its vendor attributes are checked and not kept: they need no table
-([by vendor and name](#vendor-attributes-by-vendor-and-name)). From 1.5.0 on. To
-have the types of the product in the library, for everybody:
+([by vendor and name](#vendor-attributes-by-vendor-and-name)). From 1.5.0 on; a file of
+then, without `format`, is still loaded.
+
+An enumeration of the product's own has the name of its tag, and its values are asked for
+with that tag: `acme.value_named(tag.id(), "DarkRed")`, `tag` being the one that
+`acme.tag_named("RackColor")` gives. From 1.6.0 on.
+
+To have the types of the product in the library, for everybody:
 [adding a vendor](../vendors.md#adding-a-vendor).
 
 ## Operations of a vendor

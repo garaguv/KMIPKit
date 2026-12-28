@@ -164,7 +164,7 @@ as its default ([profiles.md](profiles.md#adding-a-profile)).
 | What | Where |
 |---|---|
 | The profile | `profiles/<product>/`, and `cargo xtask generate` builds it in ([how](profiles.md#adding-a-profile)) |
-| What the product adds to KMIP (tags, values of enumerations, operations, vendor attributes) | `vendors/<product>/vendor.yaml`: [adding a vendor](vendors.md#adding-a-vendor), step by step |
+| What the product adds to KMIP (tags, values of enumerations, operations, vendor attributes) | `vendors/<product>/vendor.yaml`: [adding a vendor](vendors.md#adding-a-vendor): one file, from an example |
 | The page of the server: the run, what it says about the library, its profile, between two marks the tables of the report, then the analysis, then two marks for the list of every check | `docs/interop/<product>-<version>.md`, like [that of Cosmian KMS](interop/cosmian-kms-5.31.0.md), and its entry in the menu (`docs/website/SUMMARY.md`) |
 | The tables and the checks, from the report of the Rust program | `cargo xtask server-pages --report <product>-<version>-results.md`. Then `cargo xtask server-pages --check` fails on any row with a wrong result, a library error or a transport error that the analysis does not explain |
 | What the product makes and refuses, for the check of a policy ([crypto-agility](agility.md#can-the-kms-do-it)) | `cargo xtask measured`, from sections 8 and 9 of the page. A row it does not know is added to its map, in `crates/xtask/src/measured.rs` |

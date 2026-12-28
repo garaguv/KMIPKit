@@ -11,6 +11,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `kmipkit vendor check FILE`: all that is wrong in the file with what a vendor's product adds to
+  KMIP, each with its line and an example of the right thing, without a server
+  ([docs/cli.md](../../docs/cli.md#kmipkit-vendor-check-file)).
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

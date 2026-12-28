@@ -13,87 +13,87 @@ const Product = "Cosmian KMS"
 
 // The tags Cosmian KMS adds.
 const (
-	// TagCertificateAttributes is the tag *Certificate Attributes*.
+	// TagCertificateAttributes is Certificate Attributes, a tag of a Structure; verified in 5.30.0 (earlier versions not checked).
 	TagCertificateAttributes kmipkit.Tag = 0x540001
 )
 
 // The values Cosmian KMS adds to *Block Cipher Mode*.
 const (
-	// BlockCipherModeGCMSIV is *GCM-SIV*.
+	// BlockCipherModeGCMSIV is GCM-SIV, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).
 	BlockCipherModeGCMSIV kmipkit.BlockCipherMode = 0x80000002
-	// BlockCipherModeLegacyNISTKeyWrap is *Legacy NIST Key Wrap*.
+	// BlockCipherModeLegacyNISTKeyWrap is Legacy NIST Key Wrap, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).
 	BlockCipherModeLegacyNISTKeyWrap kmipkit.BlockCipherMode = 0x8000000D
 )
 
 // The values Cosmian KMS adds to *Certificate Type*.
 const (
-	// CertificateTypePKCS7 is *PKCS#7*.
+	// CertificateTypePKCS7 is PKCS#7, a value of Certificate Type; verified in 5.30.0 (earlier versions not checked).
 	CertificateTypePKCS7 kmipkit.CertificateType = 0x80000001
 )
 
 // The values Cosmian KMS adds to *Cryptographic Algorithm*.
 const (
-	// CryptographicAlgorithmFPEFF1 is *FPE-FF1*.
+	// CryptographicAlgorithmFPEFF1 is FPE-FF1, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 	CryptographicAlgorithmFPEFF1 kmipkit.CryptographicAlgorithm = 0x88800001
-	// CryptographicAlgorithmConfigurableKEM is *Configurable KEM*.
+	// CryptographicAlgorithmConfigurableKEM is Configurable KEM, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 	CryptographicAlgorithmConfigurableKEM kmipkit.CryptographicAlgorithm = 0x88800003
-	// CryptographicAlgorithmCovercrypt is *Covercrypt*.
+	// CryptographicAlgorithmCovercrypt is Covercrypt, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 	CryptographicAlgorithmCovercrypt kmipkit.CryptographicAlgorithm = 0x88800004
-	// CryptographicAlgorithmCovercryptBulk is *Covercrypt Bulk*.
+	// CryptographicAlgorithmCovercryptBulk is Covercrypt Bulk, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 	CryptographicAlgorithmCovercryptBulk kmipkit.CryptographicAlgorithm = 0x88800005
-	// CryptographicAlgorithmX25519MLKEM768 is *X25519 ML-KEM-768*.
+	// CryptographicAlgorithmX25519MLKEM768 is X25519 ML-KEM-768, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 	CryptographicAlgorithmX25519MLKEM768 kmipkit.CryptographicAlgorithm = 0x88800006
-	// CryptographicAlgorithmX448MLKEM1024 is *X448 ML-KEM-1024*.
+	// CryptographicAlgorithmX448MLKEM1024 is X448 ML-KEM-1024, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 	CryptographicAlgorithmX448MLKEM1024 kmipkit.CryptographicAlgorithm = 0x88800007
 )
 
 // The values Cosmian KMS adds to *Key Format Type*.
 const (
-	// KeyFormatTypePKCS12Legacy is *PKCS#12 Legacy*.
+	// KeyFormatTypePKCS12Legacy is PKCS#12 Legacy, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). Non-FIPS builds only.
 	KeyFormatTypePKCS12Legacy kmipkit.KeyFormatType = 0x88800001
-	// KeyFormatTypePKCS7 is *PKCS#7*.
+	// KeyFormatTypePKCS7 is PKCS#7, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypePKCS7 kmipkit.KeyFormatType = 0x88800002
-	// KeyFormatTypeConfigurableKEMSecretKey is *Configurable KEM Secret Key*.
+	// KeyFormatTypeConfigurableKEMSecretKey is Configurable KEM Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeConfigurableKEMSecretKey kmipkit.KeyFormatType = 0x88800003
-	// KeyFormatTypeConfigurableKEMPublicKey is *Configurable KEM Public Key*.
+	// KeyFormatTypeConfigurableKEMPublicKey is Configurable KEM Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeConfigurableKEMPublicKey kmipkit.KeyFormatType = 0x88800004
-	// KeyFormatTypeEnclaveECKeyPair is *Enclave EC Key Pair*.
+	// KeyFormatTypeEnclaveECKeyPair is Enclave EC Key Pair, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeEnclaveECKeyPair kmipkit.KeyFormatType = 0x88800005
-	// KeyFormatTypeEnclaveECSharedKey is *Enclave EC Shared Key*.
+	// KeyFormatTypeEnclaveECSharedKey is Enclave EC Shared Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeEnclaveECSharedKey kmipkit.KeyFormatType = 0x88800006
-	// KeyFormatTypeOpenPGPSecretKey is *OpenPGP Secret Key*.
+	// KeyFormatTypeOpenPGPSecretKey is OpenPGP Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeOpenPGPSecretKey kmipkit.KeyFormatType = 0x88800007
-	// KeyFormatTypeOpenPGPPublicKey is *OpenPGP Public Key*.
+	// KeyFormatTypeOpenPGPPublicKey is OpenPGP Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeOpenPGPPublicKey kmipkit.KeyFormatType = 0x88800008
-	// KeyFormatTypeCovercryptSecretKey is *Covercrypt Secret Key*.
+	// KeyFormatTypeCovercryptSecretKey is Covercrypt Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeCovercryptSecretKey kmipkit.KeyFormatType = 0x8880000C
-	// KeyFormatTypeCovercryptPublicKey is *Covercrypt Public Key*.
+	// KeyFormatTypeCovercryptPublicKey is Covercrypt Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 	KeyFormatTypeCovercryptPublicKey kmipkit.KeyFormatType = 0x8880000D
 )
 
 // The values Cosmian KMS adds to *Opaque Data Type*.
 const (
-	// OpaqueDataTypeUnknown is *Unknown*.
+	// OpaqueDataTypeUnknown is Unknown, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).
 	OpaqueDataTypeUnknown uint32 = 0x80000001
-	// OpaqueDataTypeVendor is *Vendor*.
+	// OpaqueDataTypeVendor is Vendor, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).
 	OpaqueDataTypeVendor uint32 = 0x80123456
 )
 
 // The values Cosmian KMS adds to *Recommended Curve*.
 const (
-	// RecommendedCurveCurveEd25519 is *Curve Ed25519*.
+	// RecommendedCurveCurveEd25519 is Curve Ed25519, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).
 	RecommendedCurveCurveEd25519 kmipkit.RecommendedCurve = 0x80000001
-	// RecommendedCurveCurveEd448 is *Curve Ed448*.
+	// RecommendedCurveCurveEd448 is Curve Ed448, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).
 	RecommendedCurveCurveEd448 kmipkit.RecommendedCurve = 0x80000002
 )
 
 // The values Cosmian KMS adds to *Revocation Reason Code*.
 const (
-	// RevocationReasonCodeCertificateHold is *Certificate Hold*.
+	// RevocationReasonCodeCertificateHold is Certificate Hold, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
 	RevocationReasonCodeCertificateHold kmipkit.RevocationReasonCode = 0x80000001
-	// RevocationReasonCodeRemoveFromCRL is *Remove From CRL*.
+	// RevocationReasonCodeRemoveFromCRL is Remove From CRL, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
 	RevocationReasonCodeRemoveFromCRL kmipkit.RevocationReasonCode = 0x80000002
-	// RevocationReasonCodeAACompromise is *AA Compromise*.
+	// RevocationReasonCodeAACompromise is AA Compromise, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
 	RevocationReasonCodeAACompromise kmipkit.RevocationReasonCode = 0x80000003
 )
 

@@ -1446,32 +1446,59 @@
 
 /* Cosmian KMS (vendors/cosmian in the repository). The values of an
  * enumeration are given where the standard ones are. */
+/* Certificate Attributes, a tag of a Structure; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES 0x540001u
+/* GCM-SIV, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV 0x80000002u
+/* Legacy NIST Key Wrap, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_BLOCK_CIPHER_MODE_LEGACY_NIST_KEY_WRAP 0x8000000Du
+/* PKCS#7, a value of Certificate Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_CERTIFICATE_TYPE_PKCS_7 0x80000001u
+/* FPE-FF1, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_FPE_FF1 0x88800001u
+/* Configurable KEM, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_CONFIGURABLE_KEM 0x88800003u
+/* Covercrypt, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT 0x88800004u
+/* Covercrypt Bulk, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT_BULK 0x88800005u
+/* X25519 ML-KEM-768, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_X25519_ML_KEM_768 0x88800006u
+/* X448 ML-KEM-1024, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_X448_ML_KEM_1024 0x88800007u
+/* PKCS#12 Legacy, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). Non-FIPS builds only. */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_PKCS_12_LEGACY 0x88800001u
+/* PKCS#7, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_PKCS_7 0x88800002u
+/* Configurable KEM Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_CONFIGURABLE_KEM_SECRET_KEY 0x88800003u
+/* Configurable KEM Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_CONFIGURABLE_KEM_PUBLIC_KEY 0x88800004u
+/* Enclave EC Key Pair, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_ENCLAVE_EC_KEY_PAIR 0x88800005u
+/* Enclave EC Shared Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_ENCLAVE_EC_SHARED_KEY 0x88800006u
+/* OpenPGP Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_OPENPGP_SECRET_KEY 0x88800007u
+/* OpenPGP Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_OPENPGP_PUBLIC_KEY 0x88800008u
+/* Covercrypt Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_COVERCRYPT_SECRET_KEY 0x8880000Cu
+/* Covercrypt Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_KEY_FORMAT_TYPE_COVERCRYPT_PUBLIC_KEY 0x8880000Du
+/* Unknown, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_OPAQUE_DATA_TYPE_UNKNOWN 0x80000001u
+/* Vendor, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_OPAQUE_DATA_TYPE_VENDOR 0x80123456u
+/* Curve Ed25519, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_RECOMMENDED_CURVE_CURVE_ED25519 0x80000001u
+/* Curve Ed448, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_RECOMMENDED_CURVE_CURVE_ED448 0x80000002u
+/* Certificate Hold, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_REVOCATION_REASON_CODE_CERTIFICATE_HOLD 0x80000001u
+/* Remove From CRL, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_REVOCATION_REASON_CODE_REMOVE_FROM_CRL 0x80000002u
+/* AA Compromise, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
 #define KMIP_COSMIAN_REVOCATION_REASON_CODE_AA_COMPROMISE 0x80000003u
 
 /* The vendor attributes of Cosmian KMS, by name: the Vendor Identification

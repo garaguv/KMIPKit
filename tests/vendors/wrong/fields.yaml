@@ -1,0 +1,13 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "54A001", name: Rack, type: Structure, fields: [Rack Room, Rak Color, Unique Identifier] }
+    - { value: "54A002", name: Rack Color, type: Text String, fields: [Rack] }
+    - { value: "54A003", name: Room, type: Structure, fields: Rack }
+    - { value: "54A004", name: Hall, type: Structure, fields: [Rack, Rack] }
+#! 5:64 tags[0].fields: "Rack Room" is not the name of a tag of KMIP nor of this file; write it as it is there: `fields: [Rack Position, Unique Identifier]`
+#! 5:75 tags[0].fields: "Rak Color" is not the name of a tag of KMIP nor of this file; is it "Rack Color"?; write it as it is there: `fields: [Rack Position, Unique Identifier]`
+#! 6:63 tags[1].fields: only a `Structure` has fields inside, and this is `type: Text String`
+#! 7:63 tags[2].fields: it must be a list of names of tags: `fields: [Rack Position, Unique Identifier]`
+#! 8:70 tags[3].fields: "Rack" is there twice

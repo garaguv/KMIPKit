@@ -269,8 +269,15 @@ fn common_vendor_of_the_program() {
     }
     let text = std::fs::read_to_string(path).unwrap();
     assert_eq!(vendors::load_str(&text), Ok(acme));
-    let other = vendors::load_str(&text.replace("Rack Position", "Rack Place")).unwrap_err();
-    assert!(other.to_string().contains("something else"), "{other}");
+    let other = vendors::load_str(&text.replace("name: Rack Position", "name: Rack Place"));
+    let other = other.unwrap_err().to_string();
+    assert!(other.contains("something else"), "{other}");
+    let wrong = (text.replace("\"54A001\"", "\"420001\"")).replace("8000A002", "00000002");
+    let wrong = vendors::load_str(&wrong).unwrap_err().to_string();
+    assert!(
+        wrong.contains("420001") && wrong.contains("00000002"),
+        "{wrong}"
+    );
 }
 
 #[test]

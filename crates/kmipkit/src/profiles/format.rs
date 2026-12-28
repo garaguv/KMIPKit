@@ -188,8 +188,8 @@ impl fmt::Display for Problem {
 /// Where something is in the text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) struct Position {
-    line: usize,
-    column: usize,
+    pub(crate) line: usize,
+    pub(crate) column: usize,
 }
 
 impl Position {
@@ -232,6 +232,8 @@ struct Events<'a> {
     parser: Parser<'a, saphyr_parser::StrInput<'a>>,
     /// The deepest nesting of mappings and lists.
     max_depth: usize,
+    /// The keys given twice, which do not stop the reading.
+    repeated: Vec<Problem>,
 }
 
 impl<'a> Events<'a> {
@@ -324,11 +326,13 @@ fn node<'a>(
                     Event::Scalar(key, ..) => key.into_owned(),
                     _ => return Err(problem(key_at, "", "a key is a text")),
                 };
-                if entries.iter().any(|(known, ..)| *known == key) {
-                    return Err(problem(key_at, &key, "the key is given twice"));
-                }
                 let value = events.next()?;
                 let value = node(events, value, depth + 1)?;
+                if let Some((_, first, _)) = entries.iter().find(|(known, ..)| *known == key) {
+                    let why = format!("the key is given twice: line {} has it too", first.line);
+                    events.repeated.push(problem(key_at, &key, why));
+                    continue;
+                }
                 entries.push((key, key_at, value));
             }
         }
@@ -336,9 +340,19 @@ fn node<'a>(
     }
 }
 
-/// The document of `text`: one mapping, nested at most `max_depth` deep. The
-/// tables of the vendors are read with it too (`crates/xtask/src/vendors.rs`).
+/// The document of `text`: one mapping, nested at most `max_depth` deep.
 pub(crate) fn document(text: &str, max_depth: usize) -> Result<Node, Problem> {
+    let (node, repeated) = document_and_repeated(text, max_depth)?;
+    repeated.into_iter().next().map_or(Ok(node), Err)
+}
+
+/// The document of `text`, with the first of each key given twice, and the
+/// problem of each of the others: the tables of a vendor say all that is wrong
+/// at once (`vendors/format.rs`).
+pub(crate) fn document_and_repeated(
+    text: &str,
+    max_depth: usize,
+) -> Result<(Node, Vec<Problem>), Problem> {
     if text.len() > MAX_BYTES {
         return Err(problem(
             Position::default(),
@@ -352,6 +366,7 @@ pub(crate) fn document(text: &str, max_depth: usize) -> Result<Node, Problem> {
     let mut events = Events {
         parser: Parser::new_from_str(text),
         max_depth,
+        repeated: Vec::new(),
     };
     let mut root = None;
     loop {
@@ -372,7 +387,8 @@ pub(crate) fn document(text: &str, max_depth: usize) -> Result<Node, Problem> {
             _ => return Err(problem(at, "", "a value was expected here")),
         }
     }
-    root.ok_or_else(|| problem(Position::default(), "", "the file is empty"))
+    root.map(|root| (root, events.repeated))
+        .ok_or_else(|| problem(Position::default(), "", "the file is empty"))
 }
 
 /// Reads and checks the profile in `text`. `vendors` are the names of the

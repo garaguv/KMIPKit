@@ -602,6 +602,19 @@ $ kmipkit key create --length 128 --policy policies/payments.yaml
 kmipkit: error (REFUSED): ... aes-256 ...
 ```
 
+### `kmipkit vendor check FILE`
+
+Checks the file with what a vendor's product adds to KMIP
+([its format](../vendors/README.md)), without a server: for who makes a KMS and
+[adds it to KMIPKit](vendors.md#adding-a-vendor), or loads it in a program. It says
+all that is wrong at once, each with its line and an example of the right
+thing. Exit status 3 when there is a problem.
+
+```text
+$ kmipkit vendor check vendor.yaml
+vendor.yaml:5:14: tags[0].value: "420001" is not right; it must be six hexadecimal digits, from 540000 to 54FFFF: `value: "54A001"`
+```
+
 ### `kmipkit run`
 
 `kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in
@@ -688,6 +701,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `fips-state` | `{"in_use", "openssl_version", "fips_by_default", "provider_loaded", "provider_name", "provider_version"}`; the last two null when it is not loaded |
 | `transfer` | `{"source", "dry_run", "complete", "stopped": why it did not get to the end, or null, "notes": [...], "objects": [{"source_id", "target_id", "object_type", "name", "outcome": "moved"/"already_there"/"would_move"/"differs"/"not_moved", "reason", "way": "import"/"register", "material": "wrapped"/"as_stored"/"public"/"clear", "lost": [...], "compared": [...], "not_compared": [...]}]}`; exit status 1 if not `complete` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which |
+| `vendor check` | As `policy validate`, of one file |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
 | `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
@@ -704,7 +718,7 @@ later version; none is removed or changed (a MAJOR version would).
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
 | 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
-| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0. |
+| 3 | It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0. |
 
 ## In scripts and CI
 
