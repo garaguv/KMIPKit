@@ -136,8 +136,8 @@ that is not in these pages, is an error.
 | Any object or structure, as items | `kmipkit send` |
 | With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | `kmipkit key create`, `kmipkit key import`, `kmipkit certificate import`, `kmipkit secret import` |
 | The same: *Opaque Object* | `kmipkit opaque import` |
-| The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit split-key create`, `kmipkit send`, `kmipkit credential create`, the credentials |
-| The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit attribute set`, `kmipkit key revoke`, `kmipkit send`, `kmipkit crypto sign` |
+| The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit split-key create`; `kmipkit credential create` for the credentials; `kmipkit send` for the others |
+| The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit attribute set`, `kmipkit key revoke`, `kmipkit crypto sign`, `kmipkit send` |
 | The same: *Attribute Reference* | `kmipkit attribute get`, `kmipkit attribute delete` |
 | The same: *Key Wrapping Specification* | `kmipkit key export`, `kmipkit object backup` with `--wrapped-with` |
 | The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509... | `kmipkit attribute set` with the item in a file |
