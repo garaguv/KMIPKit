@@ -5243,7 +5243,7 @@ msgstr "Lo que afirma la documentación"
 
 #: verifications/README.md
 msgid "A claims file says, row by row, what a server's documentation claims. The format is described at the top of [`claims/cosmian-kms-5.30.0.claims`](1); the tables and rows are those of [`rust/src/catalogue.rs`](2). A row that is not in the file counts as not mentioned, and a row that is not mentioned and works is marked as a difference. A table the file has no section for, and a KMIP version its `versions:` line does not name, are not covered: their Claimed cells are empty and nothing is compared."
-msgstr "Un fichero de afirmaciones (*claims*) dice, fila a fila, lo que afirma la documentación de un servidor. El formato está descrito al principio de [`claims/cosmian-kms-5.30.0.claims`](1); las tablas y las filas son las de [`rust/src/catalogue.rs`](2). Una fila que no está en el fichero cuenta como no mencionada, y una fila que no se menciona y funciona se marca como una diferencia. Una tabla para la que el fichero no tiene sección, y una versión de KMIP que no nombra su línea `versions:`, no están cubiertas: sus celdas *Claimed* están vacías y no se compara nada."
+msgstr "Un fichero de declaraciones (*claims*) dice, fila a fila, lo que afirma la documentación de un servidor. El formato está descrito al principio de [`claims/cosmian-kms-5.30.0.claims`](1); las tablas y las filas son las de [`rust/src/catalogue.rs`](2). Una fila que no está en el fichero cuenta como no mencionada, y una fila que no se menciona y funciona se marca como una diferencia. Una tabla para la que el fichero no tiene sección, y una versión de KMIP que no nombra su línea `versions:`, no están cubiertas: sus celdas *Claimed* están vacías y no se compara nada."
 
 #: verifications/README.md
 msgid "The comment above each check"
@@ -5335,7 +5335,7 @@ msgstr "kmipkit-verify"
 
 #: verifications/rust/README.md
 msgid "The verification of a KMIP server, written with the Rust library: it tries everything KMIP defines against the server, check by check, and writes what it found as a report. What a run does, every option, the report and the claims files are described once for the eight languages, in [`verifications/README.md`](1). This page is what is particular to the Rust program."
-msgstr "La verificación de un servidor KMIP, escrita con la biblioteca de Rust: prueba contra el servidor todo lo que define KMIP, comprobación a comprobación, y escribe lo que encontró como un informe. Qué hace una ejecución, todas las opciones, el informe y los ficheros de afirmaciones están descritos una sola vez para los ocho lenguajes, en [`verifications/README.md`](1). Esta página es lo particular del programa de Rust."
+msgstr "La verificación de un servidor KMIP, escrita con la biblioteca de Rust: prueba contra el servidor todo lo que define KMIP, comprobación a comprobación, y escribe lo que encontró como un informe. Qué hace una ejecución, todas las opciones, el informe y los ficheros de declaraciones están descritos una sola vez para los ocho lenguajes, en [`verifications/README.md`](1). Esta página es lo particular del programa de Rust."
 
 #: verifications/rust/README.md
 msgid "It is the first of the eight and the one the others follow: a check is added here first."
@@ -5463,7 +5463,7 @@ msgstr "La criptografía que se hace en este lado con OpenSSL, para compararla c
 
 #: verifications/rust/README.md
 msgid "Reading a claims file ([`../claims/`](1))."
-msgstr "Leer un fichero de afirmaciones ([`../claims/`](1))."
+msgstr "Leer un fichero de declaraciones ([`../claims/`](1))."
 
 #: verifications/rust/README.md
 msgid "Writing the report."
@@ -5767,7 +5767,7 @@ msgstr "kmipkit-verify-c"
 
 #: verifications/c/README.md
 msgid "The verification battery of KMIPKit, written in C on the C ABI (`crates/kmipkit-ffi`). It is the counterpart of `verifications/rust`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the two reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "La batería de verificación de KMIPKit, escrita en C sobre la ABI de C (`crates/kmipkit-ffi`). Es la equivalente de `verifications/rust`: la misma línea de comandos, los mismos ficheros de afirmaciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los dos informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
+msgstr "La batería de verificación de KMIPKit, escrita en C sobre la ABI de C (`crates/kmipkit-ffi`). Es la equivalente de `verifications/rust`: la misma línea de comandos, los mismos ficheros de declaraciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los dos informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
 
 #: verifications/c/README.md
 msgid "Its second purpose is to prove the C ABI: every check the Rust battery makes with the Rust API is made here with the functions of `kmipkit.h`, and those of the package of crypto-agility with `kmipkit_agility.h` (`crates/kmipkit-agility-ffi`)."
@@ -5815,7 +5815,7 @@ msgstr "La línea de comandos y sus variables de entorno"
 
 #: verifications/c/README.md
 msgid "The claims file of a server"
-msgstr "El fichero de afirmaciones de un servidor"
+msgstr "El fichero de declaraciones de un servidor"
 
 #: verifications/c/README.md
 msgid "The suites, the tables of the report and their rows"
@@ -5943,7 +5943,7 @@ msgstr "kmipkit-verify-java"
 
 #: verifications/java/README.md
 msgid "The verification battery of KMIPKit, written in Java on the Java binding (`bindings/java`) and its package of crypto-agility (`bindings/java-agility`). It is the counterpart of `verifications/rust` and `verifications/c`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "La batería de verificación de KMIPKit, escrita en Java sobre el binding de Java (`bindings/java`) y su paquete de criptoagilidad (`bindings/java-agility`). Es la equivalente de `verifications/rust` y `verifications/c`: la misma línea de comandos, los mismos ficheros de afirmaciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
+msgstr "La batería de verificación de KMIPKit, escrita en Java sobre el binding de Java (`bindings/java`) y su paquete de criptoagilidad (`bindings/java-agility`). Es la equivalente de `verifications/rust` y `verifications/c`: la misma línea de comandos, los mismos ficheros de declaraciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
 
 #: verifications/java/README.md
 msgid "Its second purpose is to prove the Java binding: every check the Rust battery makes with the Rust API is made here with the binding. The binding's guide is [`docs/java.md`](1)."
@@ -6051,7 +6051,7 @@ msgstr "kmipkit-verify-csharp"
 
 #: verifications/csharp/README.md
 msgid "The verification battery of KMIPKit, written in C# on the C# (.NET 8) binding (`bindings/csharp`) and its package of crypto-agility (`bindings/csharp-agility`). It is the counterpart of `verifications/rust`, `verifications/c`, `verifications/cpp`, `verifications/go`, `verifications/java`, `verifications/python` and `verifications/node`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "La batería de verificación de KMIPKit, escrita en C# sobre el binding de C# (.NET 8) (`bindings/csharp`) y su paquete de criptoagilidad (`bindings/csharp-agility`). Es la equivalente de `verifications/rust`, `verifications/c`, `verifications/cpp`, `verifications/go`, `verifications/java`, `verifications/python` y `verifications/node`: la misma línea de comandos, los mismos ficheros de afirmaciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
+msgstr "La batería de verificación de KMIPKit, escrita en C# sobre el binding de C# (.NET 8) (`bindings/csharp`) y su paquete de criptoagilidad (`bindings/csharp-agility`). Es la equivalente de `verifications/rust`, `verifications/c`, `verifications/cpp`, `verifications/go`, `verifications/java`, `verifications/python` y `verifications/node`: la misma línea de comandos, los mismos ficheros de declaraciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
 
 #: verifications/csharp/README.md
 msgid "Its second purpose is to prove the C# binding: every check the Rust battery makes with the Rust API is made here with the binding. The binding's guide is [`docs/csharp.md`](1)."
@@ -6131,7 +6131,7 @@ msgstr "kmipkit-verify-cpp"
 
 #: verifications/cpp/README.md
 msgid "The verification battery of KMIPKit, written in C++20 on the C++ binding (`bindings/cpp`, `kmipkit::cpp`) and its package of crypto-agility (`bindings/cpp-agility`, `kmipkit::agility_cpp`). It is the counterpart of `verifications/rust`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same Markdown report, so that reports from every language can be compared row by row. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "La batería de verificación de KMIPKit, escrita en C++20 sobre el binding de C++ (`bindings/cpp`, `kmipkit::cpp`) y su paquete de criptoagilidad (`bindings/cpp-agility`, `kmipkit::agility_cpp`). Es la equivalente de `verifications/rust`: la misma línea de comandos, los mismos ficheros de afirmaciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe en Markdown, para que los informes de todos los lenguajes se puedan comparar fila a fila. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
+msgstr "La batería de verificación de KMIPKit, escrita en C++20 sobre el binding de C++ (`bindings/cpp`, `kmipkit::cpp`) y su paquete de criptoagilidad (`bindings/cpp-agility`, `kmipkit::agility_cpp`). Es la equivalente de `verifications/rust`: la misma línea de comandos, los mismos ficheros de declaraciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe en Markdown, para que los informes de todos los lenguajes se puedan comparar fila a fila. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
 
 #: verifications/cpp/README.md
 msgid "Its second purpose is to exercise the C++ binding end to end against real KMIP servers: every request a check makes goes through it, never through the C API."
@@ -6171,7 +6171,7 @@ msgstr "Las opciones de la línea de comandos y las variables de entorno `KMIPKI
 
 #: verifications/cpp/README.md
 msgid "Claims file parser (`verifications/claims/*.claims`)"
-msgstr "El lector de los ficheros de afirmaciones (`verifications/claims/*.claims`)"
+msgstr "El lector de los ficheros de declaraciones (`verifications/claims/*.claims`)"
 
 #: verifications/cpp/README.md
 msgid "The suites, the tables of the report and all their rows"
@@ -6219,7 +6219,7 @@ msgstr "kmipkit-verify-python"
 
 #: verifications/python/README.md
 msgid "The verification battery of KMIPKit, written in Python on the package `kmipkit` ([`bindings/python`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/python-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr "La batería de verificación de KMIPKit, escrita en Python sobre el paquete `kmipkit` ([`bindings/python`](1)) y, para la criptoagilidad, `kmipkit-agility` ([`bindings/python-agility`](2)). Es la equivalente de [`verifications/rust`](3) y [`verifications/c`](4): la misma línea de comandos, los mismos ficheros de afirmaciones ([`verifications/claims`](5)), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](6)."
+msgstr "La batería de verificación de KMIPKit, escrita en Python sobre el paquete `kmipkit` ([`bindings/python`](1)) y, para la criptoagilidad, `kmipkit-agility` ([`bindings/python-agility`](2)). Es la equivalente de [`verifications/rust`](3) y [`verifications/c`](4): la misma línea de comandos, los mismos ficheros de declaraciones ([`verifications/claims`](5)), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](6)."
 
 #: verifications/python/README.md
 msgid "Its second purpose is to prove the Python package: every check the Rust battery makes with the Rust API is made here with the Python one. How the package is used is in its guide, [`docs/python.md`](1); how it finds the library named below, in [install](2)."
@@ -6351,7 +6351,7 @@ msgstr "kmipkit-verify-go"
 
 #: verifications/go/README.md
 msgid "The verification battery of KMIPKit, written in Go with the Go package (`bindings/go`). It is the counterpart of `verifications/rust` and of those of the other languages: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "La batería de verificación de KMIPKit, escrita en Go con el paquete de Go (`bindings/go`). Es la equivalente de `verifications/rust` y de las de los demás lenguajes: la misma línea de comandos, los mismos ficheros de afirmaciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
+msgstr "La batería de verificación de KMIPKit, escrita en Go con el paquete de Go (`bindings/go`). Es la equivalente de `verifications/rust` y de las de los demás lenguajes: la misma línea de comandos, los mismos ficheros de declaraciones (`verifications/claims`), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](1)."
 
 #: verifications/go/README.md
 msgid "Its second purpose is to prove the Go package: every check the Rust battery makes with the Rust API is made here with the package's types and methods."
@@ -6435,7 +6435,7 @@ msgstr "kmipkit-verify-node"
 
 #: verifications/node/README.md
 msgid "The verification battery of KMIPKit, written in TypeScript on the package `kmipkit` ([`bindings/node`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/node-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr "La batería de verificación de KMIPKit, escrita en TypeScript sobre el paquete `kmipkit` ([`bindings/node`](1)) y, para la criptoagilidad, `kmipkit-agility` ([`bindings/node-agility`](2)). Es la equivalente de [`verifications/rust`](3) y [`verifications/c`](4): la misma línea de comandos, los mismos ficheros de afirmaciones ([`verifications/claims`](5)), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](6)."
+msgstr "La batería de verificación de KMIPKit, escrita en TypeScript sobre el paquete `kmipkit` ([`bindings/node`](1)) y, para la criptoagilidad, `kmipkit-agility` ([`bindings/node-agility`](2)). Es la equivalente de [`verifications/rust`](3) y [`verifications/c`](4): la misma línea de comandos, los mismos ficheros de declaraciones ([`verifications/claims`](5)), el mismo catálogo de comprobaciones y el mismo informe, para que los informes de un servidor se puedan comparar línea a línea. Qué es la batería y cómo se lee su informe está en [`../README.md`](6)."
 
 #: verifications/node/README.md
 msgid "Its second purpose is to prove the Node.js package: every check the Rust battery makes with the Rust API is made here with the Node.js one. How the package is used is in its guide, [`docs/node.md`](1); how it finds the library named below, in [install](2)."

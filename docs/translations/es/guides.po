@@ -915,7 +915,7 @@ msgstr "[verifying-your-server.md](1)"
 
 #: docs/README.md
 msgid "For the maker of a KMS: which suite to run against it, how to read the result and what to do with a failure."
-msgstr "Para quien fabrica un KMS: qué batería ejecutar contra él, cómo leer el resultado y qué hacer con un fallo."
+msgstr "Para quien fabrica un KMS: qué suite ejecutar contra él, cómo leer el resultado y qué hacer con un fallo."
 
 #: docs/README.md
 msgid "[adding-a-server.md](1)"
@@ -983,7 +983,7 @@ msgstr "El camino entero, si es un servidor que KMIPKit no conoce: prepararlo, l
 
 #: docs/README.md
 msgid "The program that tries everything KMIP defines against a server and writes a report. One command. Other suites try what KMIPKit does with the server, and what a product adds to KMIP; which language has each."
-msgstr "El programa que prueba todo lo que define KMIP contra un servidor y escribe un informe. Un solo comando. Otras baterías prueban lo que hace KMIPKit con el servidor y lo que un producto añade a KMIP; y qué lenguaje tiene cada una."
+msgstr "El programa que prueba todo lo que define KMIP contra un servidor y escribe un informe. Un solo comando. Otras suites prueban lo que hace KMIPKit con el servidor y lo que un producto añade a KMIP; y qué lenguaje tiene cada una."
 
 #: docs/README.md
 msgid "[vendor-cases.md](1)"

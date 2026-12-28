@@ -168,7 +168,8 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | state | estado |
 | store (of policies) | almacén |
 | stream | flujo |
-| suite (of the envelope; of tests) | suite; batería |
+| suite (of the envelope; of a verification: `kmip`, `data`) | suite |
+| battery (a verification program); the whole test suite | batería |
 | supply chain | cadena de suministro |
 | tag (of KMIP; of Git) | tag; etiqueta |
 | tenant | inquilino |
@@ -199,6 +200,10 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | to drop (a value, in Rust) | soltar: «al soltarlo» |
 | arm (of a `match`) | rama |
 | raw tree, raw message; raw send | sin tratar; envío sin leer |
+| sign-off (of a commit) | la firma *Signed-off-by* |
+| to come (a command that is not there yet) | más adelante |
+| dry run | ensayo; `--dry-run`, cuando es la opción |
+| standard input, output, error | la entrada, la salida, la salida de error estándar |
 | to accept (a listener) | aceptar conexiones |
 | ledger (of the probe) | registro de lo creado |
 | run (of the probe; of a transfer) | ejecución; proceso |
