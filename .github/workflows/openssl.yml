@@ -68,6 +68,8 @@ jobs:
         env:
           # The perl OpenSSL's build needs on Windows is Strawberry's, not Git's.
           OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
+          # The tests fail if it has what OpenSSL 4 took out.
+          KMIPKIT_TESTS_OPENSSL_INSIDE: 1
         run: >
           cargo test --locked --no-fail-fast -p kmipkit -p kmipkit-agility
           -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-pkcs11

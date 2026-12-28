@@ -798,9 +798,12 @@ fn key_exchange_groups(builder: &mut SslContextBuilder, groups: &str) -> Result<
     let refused = groups
         .split([':', '/'])
         .map(|name| name.trim().trim_start_matches(['*', '-']))
-        .find(|name| builder.set_groups_list(name).is_err())
-        .unwrap_or(groups);
-    let what = format!("the key exchange group \"{refused}\" is not one this OpenSSL has");
+        .find(|name| builder.set_groups_list(name).is_err());
+    let what = match refused {
+        Some(name) => format!("the key exchange group \"{name}\" is not one this OpenSSL has"),
+        // Each is right alone: more shares of keys than it sends, or how it is written.
+        None => "OpenSSL does not take this list of key exchange groups".to_string(),
+    };
     Err(invalid(setting, &what)(error))
 }
 

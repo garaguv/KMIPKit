@@ -11,10 +11,24 @@ uses the OpenSSL of the system, which has its own updates.
 `openssl_version()`, in the form of each language, says which one a program runs with
 ([configuration](configuration.md#the-library-inside-the-packages)).
 
+## What a connection offers
+
+The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not
+set `groups` nor `signature_algorithms` offers what it did, **and four things more**:
+
+| | More than with 3.6.3 |
+|---|---|
+| Key exchange groups | `SecP256r1MLKEM768` and `curveSM2MLKEM768`, after `X25519MLKEM768`; and `curveSM2`, after P-521 |
+| Signature algorithms | `sm2sig_sm3`, the last |
+
+The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the
+new groups and prefers it can choose it: then the TLS details of the client give another group than before. To
+offer the groups that 1.5.0 did, and the same first keys, set `groups` to
+`*X25519MLKEM768/*x25519:P-256/x448:P-384:P-521/ffdhe2048:ffdhe3072`.
+
 ## What is not there any more
 
-TLS 1.2 and 1.3 have the same suites, the same signature algorithms and the same defaults as before. What
-OpenSSL 4 took out was not in them, and a program meets it only if it asked for it:
+What OpenSSL 4 took out was not offered by default, and a program meets it only if it asked for it:
 
 | What | In 1.5.1, with OpenSSL inside | What to do |
 |---|---|---|
@@ -26,7 +40,10 @@ OpenSSL 4 took out was not in them, and a program meets it only if it asked for 
 > **A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has
 > no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the
 > lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on
-> without them. Take the line out. Then ask with [`fips_state()`](fips.md#asking-the-library), or
-> `kmipkit fips-state`, whether the module is in use.
+> without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](fips.md#asking-the-library) in
+> its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is
+> that of the system, and not of the one inside a Python wheel.
 
-The [FIPS provider](fips.md#what-each-package-can-use) of an OpenSSL 3 works with the OpenSSL 4 inside.
+The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the
+[same limits as before](fips.md#what-each-package-can-use): it serves one OpenSSL in each process, a static program loads
+none, and the PKCS#11 module with OpenSSL inside reads no configuration.

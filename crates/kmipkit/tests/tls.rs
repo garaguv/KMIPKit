@@ -26,7 +26,7 @@ use kmipkit::{Client, Error, Version, ttlv};
 use openssl::bn::{BigNum, BigNumContext};
 use openssl::ec::{Asn1Flag, EcGroup, EcKey, EcKeyRef, EcPoint, PointConversionForm};
 use openssl::pkcs12::Pkcs12;
-use openssl::pkey::Private;
+use openssl::pkey::{PKey, Private};
 use openssl::ssl::{
     SslAcceptor, SslConnector, SslMethod, SslOptions, SslStream, SslVerifyMode, SslVersion,
 };
@@ -494,21 +494,29 @@ fn common_tls_checked_without_connecting() {
         .unwrap();
 }
 
+/// Whether the OpenSSL is that of `openssl-src`, as in the packages: `openssl.yml`
+/// says so. Another may have been built with what OpenSSL 4 leaves out if it is not
+/// asked for (`enable-tls-deprecated-ec`, `enable-ec_explicit_curves`).
+fn openssl_is_the_one_inside() -> bool {
+    std::env::var_os("KMIPKIT_TESTS_OPENSSL_INSIDE").is_some()
+}
+
 /// The curves that RFC 8422 took out of TLS, which an OpenSSL 3 still has and
 /// OpenSSL 4 does not: a program that names one is told which
 /// (docs/upgrading-to-1.5.1.md).
 #[test]
 fn an_old_curve_that_openssl_4_took_out_is_refused_by_its_name() {
-    if openssl::version::number() < 0x4000_0000 {
-        eprintln!("not tried: only OpenSSL 4 took them out");
-        return;
-    }
-    let mut gone = vec!["secp256k1"];
-    // The groups are of the provider, and that of an OpenSSL 3 has these.
-    if !fips::refuses("that P-224, P-192 and sect283k1 are gone") {
-        gone.extend(["P-224", "secp192r1", "sect283k1"]);
-    }
-    for name in gone {
+    for name in ["P-224", "secp192r1", "secp256k1", "sect283k1"] {
+        let mut context = SslConnector::builder(SslMethod::tls_client()).unwrap();
+        if context.set_groups_list(name).is_ok() {
+            // The groups are of the provider, and the FIPS one of an OpenSSL 3 has some.
+            assert!(
+                !openssl_is_the_one_inside() || fips::refuses("that the old curves are gone"),
+                "{name}"
+            );
+            eprintln!("not tried: this OpenSSL has {name}");
+            continue;
+        }
         for groups in [
             name.to_string(),
             format!("P-256:{name}"),
@@ -518,12 +526,30 @@ fn an_old_curve_that_openssl_4_took_out_is_refused_by_its_name() {
             let expected = format!("the key exchange group \"{name}\" is not one this OpenSSL has");
             assert!(error.to_string().contains(&expected), "{groups}: {error}");
         }
-        // OpenSSL's own way to say "if you have it".
-        TlsConfig::new()
-            .groups(format!("?{name}:P-256"))
-            .check()
-            .unwrap();
+        // The way to say "if you have it", from OpenSSL 3.5 on.
+        if openssl::version::number() >= 0x3050_0000 {
+            let config = TlsConfig::new().groups(format!("?{name}:P-256"));
+            config.check().unwrap();
+        }
     }
+}
+
+/// OpenSSL sends the shares of four keys at most. A list with a fifth is refused,
+/// and no group of it is called unknown.
+#[test]
+fn a_list_of_groups_that_is_wrong_as_a_whole_names_none() {
+    let list = "*P-256:*P-384:*P-521:*ffdhe2048:*ffdhe3072";
+    let error = TlsConfig::new().groups(list).check().unwrap_err();
+    assert!(
+        matches!(&error, transport::Error::Setting { setting, .. } if *setting == "groups"),
+        "{error:?}"
+    );
+    let error = error.to_string();
+    assert!(
+        error.contains("OpenSSL does not take this list of key exchange groups"),
+        "{error}"
+    );
+    assert!(!error.contains("is not one this OpenSSL has"), "{error}");
 }
 
 /// A key that has the parameters of its curve written out, as some old programs
@@ -570,11 +596,12 @@ fn a_client_key_can_have_the_parameters_of_a_known_curve() {
     let point = EcPoint::from_bytes(&other, &bytes, &mut context).unwrap();
     other.set_generator(point, order, cofactor).unwrap();
     other.set_asn1_flag(Asn1Flag::EXPLICIT_CURVE);
-    let error = identity(&EcKey::generate(&other).unwrap())
-        .check()
-        .unwrap_err()
-        .to_string();
-    if openssl::version::number() >= 0x4000_0000 {
+    let unknown = EcKey::generate(&other).unwrap();
+    let error = identity(&unknown).check().unwrap_err().to_string();
+    if PKey::private_key_from_pem(&unknown.private_key_to_pem().unwrap()).is_ok() {
+        assert!(!openssl_is_the_one_inside());
+        eprintln!("not tried: this OpenSSL reads a curve that has no name");
+    } else {
         assert!(
             error.contains("the private key cannot be read as PEM"),
             "{error}"
