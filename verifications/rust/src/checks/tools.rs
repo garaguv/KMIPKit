@@ -401,6 +401,64 @@ fn command_line(s: &mut Session) {
             Ok(())
         },
     );
+    // [tools-cli/attribute-add-get-and-delete]
+    // `kmipkit attribute` gives a key an attribute of a vendor, reads it and removes it.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "attribute add, get and delete",
+        "an attribute of a vendor",
+        "Create, Activate; kmipkit attribute add, attribute get, attribute delete",
+        &["--cli", "Add Attribute", "Delete Attribute"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?.to_string();
+            let name = "kmipkit:verification";
+            let get = ["attribute", "get", &id, name];
+            let given = format!("{name}=a value");
+            kmipkit(s, &folder, &["attribute", "add", &id, &given], |_| {})?;
+            let said = kmipkit(s, &folder, &get, |_| {})?;
+            ensure(said.contains("a value"), || {
+                format!("the attribute that was added is not there: {said}")
+            })?;
+            kmipkit(s, &folder, &["attribute", "delete", &id, name], |_| {})?;
+            let said = kmipkit(s, &folder, &get, |_| {})?;
+            ensure(!said.contains("a value"), || {
+                format!("the attribute that was deleted is there: {said}")
+            })
+        },
+    );
+    // [tools-cli/key-list-of-identifiers-and-retire]
+    // `kmipkit key list --ids` gives the identifier of an Active key and nothing else, and
+    // `kmipkit key retire` revokes and destroys it.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "key list of identifiers, and retire",
+        "an Active AES-256 key",
+        "Create, Activate; kmipkit key list --ids, key retire; Get Attributes (State) after it",
+        needs,
+        |s| {
+            let folder = Folder::new(s)?;
+            let name = s.name();
+            let make = ["key", "create", "--name", &name, "--activate"];
+            let made = kmipkit(s, &folder, &make, |_| {});
+            let found = track_named(s, &name)?;
+            made?;
+            let [id] = found.as_slice() else {
+                return Err(Fail::wrong(format!("Locate finds {} keys", found.len())));
+            };
+            let list = ["key", "list", "--ids", "--name", &name];
+            let listed = kmipkit(s, &folder, &list, |_| {})?;
+            let id_text = id.to_string();
+            ensure(listed.trim_end() == id_text, || {
+                format!("key list --ids does not give only the key: {listed}")
+            })?;
+            let retire = ["key", "retire", &id_text, "--reason", "cessation", "--yes"];
+            kmipkit(s, &folder, &retire, |_| {})?;
+            is_gone(s, id)
+        },
+    );
 }
 
 fn kmipkit(

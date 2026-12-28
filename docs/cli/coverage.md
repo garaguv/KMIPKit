@@ -24,20 +24,20 @@ that is not in these pages, is an error.
 | *Certify* | `kmipkit certificate renew`. To come: `kmipkit certificate issue` |
 | *Re-certify* | `kmipkit certificate renew` |
 | *Locate* | `kmipkit key list` |
-| *Check* | `kmipkit send`. To come: `kmipkit key check` |
+| *Check* | `kmipkit key check` |
 | *Get* | `kmipkit key export`. To come: `kmipkit certificate show` |
-| *Get Attributes* | `kmipkit key show`. To come: `kmipkit attribute get` |
-| *Get Attribute List* | `kmipkit send`. To come: `kmipkit attribute list` |
-| *Add Attribute* | `kmipkit send`. To come: `kmipkit attribute add` |
-| *Modify Attribute* | `kmipkit send`. To come: `kmipkit attribute modify` |
-| *Delete Attribute* | `kmipkit send`. To come: `kmipkit attribute delete` |
-| *Obtain Lease* | `kmipkit send`. To come: `kmipkit key lease` |
-| *Get Usage Allocation* | `kmipkit send`. To come: `kmipkit key allocate` |
+| *Get Attributes* | `kmipkit attribute get`, `kmipkit key show` |
+| *Get Attribute List* | `kmipkit attribute list` |
+| *Add Attribute* | `kmipkit attribute add` |
+| *Modify Attribute* | `kmipkit attribute modify` |
+| *Delete Attribute* | `kmipkit attribute delete` |
+| *Obtain Lease* | `kmipkit key lease` |
+| *Get Usage Allocation* | `kmipkit key allocate` |
 | *Activate* | `kmipkit key activate` |
 | *Revoke* | `kmipkit key revoke` |
 | *Destroy* | `kmipkit key destroy` |
-| *Archive* | `kmipkit send`. To come: `kmipkit key archive` |
-| *Recover* | `kmipkit send`. To come: `kmipkit key recover` |
+| *Archive* | `kmipkit key archive` |
+| *Recover* | `kmipkit key recover` |
 | *Validate* | `kmipkit send`. To come: `kmipkit certificate validate` |
 | *Query* | `kmipkit info`, and all of it with `--all` |
 | *Cancel* | `kmipkit send`. To come: `kmipkit async cancel` |
@@ -63,8 +63,8 @@ that is not in these pages, is an error.
 | *Login* | `kmipkit send`. To come: `kmipkit session login` |
 | *Logout* | `kmipkit send`. To come: `kmipkit session logout` |
 | *Delegated Login* | `kmipkit send`. To come: `kmipkit session delegate` |
-| *Adjust Attribute* | `kmipkit send`. To come: `kmipkit attribute adjust` |
-| *Set Attribute* | `kmipkit send`. To come: `kmipkit attribute set` |
+| *Adjust Attribute* | `kmipkit attribute adjust` |
+| *Set Attribute* | `kmipkit attribute set` |
 | *Set Endpoint Role* | `kmipkit send` |
 | *PKCS#11* | `kmipkit send` |
 | *Interop* | `kmipkit send` |
@@ -76,7 +76,7 @@ that is not in these pages, is an error.
 | *Process* | `kmipkit send`. To come: `kmipkit async process` |
 | *Ping* | `kmipkit send`. To come: `kmipkit server ping` |
 | *Create Group* | `kmipkit send`. To come: `kmipkit group create` |
-| *Obliterate* | `kmipkit send`. To come: `kmipkit key obliterate` |
+| *Obliterate* | `kmipkit key obliterate` |
 | *Create User* | `kmipkit send`. To come: `kmipkit user create` |
 | *Create Credential* | `kmipkit send`. To come: `kmipkit credential create` |
 | *Deactivate* | `kmipkit key revoke` over KMIP 3.0, for any reason but a compromise |
@@ -129,20 +129,20 @@ that is not in these pages, is an error.
 | The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | Every command takes them by name; `kmipkit send` takes all of them |
 | A number KMIP does not define, sent and read | `kmipkit send` |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | `kmipkit send` |
-| Any attribute, of KMIP or of a vendor, by its tag | `kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add` |
-| A vendor attribute, by its name (its vendor and its name): set, asked for, read and deleted | `kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME` |
-| A method of its own for each attribute | `kmipkit send`. To come: `kmipkit attribute set` with the name of each |
+| Any attribute, of KMIP or of a vendor, by its tag | `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add` |
+| A vendor attribute, by its name (its vendor and its name): set, asked for, read and deleted | `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME` |
+| A method of its own for each attribute | `kmipkit attribute set` with the name of each |
 | Any object or structure, as items | `kmipkit send` |
 | With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | `kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import` |
 | The same: *Opaque Object* | `kmipkit send`. To come: `kmipkit opaque import` |
 | The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create` |
-| The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign` |
-| The same: *Attribute Reference* | `kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete` |
+| The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit attribute set`, `kmipkit key revoke`, `kmipkit send`. To come: `kmipkit crypto sign` |
+| The same: *Attribute Reference* | `kmipkit attribute get`, `kmipkit attribute delete` |
 | The same: *Key Wrapping Specification* | `kmipkit send`. To come: `kmipkit key export` with `--wrapped-with` |
-| The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509... | `kmipkit send`. To come: `kmipkit attribute set` with the item in a file |
+| The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509... | `kmipkit attribute set` with the item in a file |
 | A *Key Block* whose key is bytes: *Raw*, *Opaque*, PKCS#1, PKCS#8, PKCS#12, X.509, *ECPrivateKey*... | `kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format` |
 | A *Key Block* that is wrapped, or whose key is transparent (RSA, DSA, DH, EC, symmetric) or a seed | `kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one |
-| Reading an attribute the client does not understand: refused, or kept | `kmipkit send`. To come: `kmipkit attribute get` |
+| Reading an attribute the client does not understand: refused, or kept | `kmipkit attribute get` keeps it, and marks it |
 
 ## Credentials
 
@@ -243,7 +243,7 @@ that is not in these pages, is an error.
 | Wrapping a key for AWS, Azure or Google (BYOK) | `kmipkit key byok` |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | Every command: an identifier of the server is a text |
 | Moving keys from a server to another | `kmipkit transfer` |
-| Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | To come: `kmipkit key retire` |
+| Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | `kmipkit key retire` |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | Not for a command line: it is an object of a program. The [PKCS#11 module](../pkcs11.md) gives it to the programs of others |
 | Decrypting with it: RSA, OAEP | Not for a command line: it is an object of a program |
 | The same, with another hash in the mask than for the data | Not for a command line: it is an object of a program |

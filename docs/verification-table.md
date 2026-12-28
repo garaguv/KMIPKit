@@ -77,7 +77,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | `oasis` | 253 | — | — | — | — | — | — | — | — |
 | `security` | 20 | — | — | — | — | — | — | — | — |
 | `load` | 9 | 9 | — | — | — | — | — | — | — |
-| `tools` | 11 | 8 | — | — | — | — | — | — | — |
+| `tools` | 13 | 8 | — | — | — | — | — | — | — |
 
 ## Suite `kmip`
 
@@ -1399,6 +1399,8 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | encrypt and decrypt: a file, with envelope encryption | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | run, with a secret of the server: a Secret Data, in a variable of the program | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | send, an operation written in a file: Get Attributes, in JSON and in XML | ❌ |  |
+| attribute add, get and delete: an attribute of a vendor | ❌ |  |
+| key list of identifiers, and retire: an Active AES-256 key | ❌ |  |
 
 ### The probe, kmipkit-probe
 
