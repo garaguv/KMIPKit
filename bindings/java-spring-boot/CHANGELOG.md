@@ -11,8 +11,21 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: a secret of the KMS that has `#{` in it is given as it is to `@ConfigurationProperties` and to
+  the settings of Spring Boot, and is an error in an `@Value` and in `Environment.getProperty`: bind it with
+  `@ConfigurationProperties`.
+- The objects that the KMS gives for the name of a secret are gone through for as long as
+  `kmipkit.exchange-timeout` at most, and no further than the second that has the name. After that time it is
+  as if the KMS did not answer.
+
 ### Fixed
 
+- While a refresh of Spring Cloud reads the secrets again, nobody who asks for a setting waits for it.
+- Actuator hides the secrets of the KMS also while a refresh is under way, and with
+  `spring.main.lazy-initialization`.
+- An identifier that the KMS gave is on one line in the errors of a secret, and cut at 128 characters.
 - `KmipFieldEncryption.index`: a thread that asks for the index of a column for the first time waits for the
   pool and the KMS as long as their settings say, and not for the other threads before it.
 

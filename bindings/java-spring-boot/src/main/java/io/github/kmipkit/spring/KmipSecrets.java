@@ -18,18 +18,22 @@ import io.github.kmipkit.spec.Tag;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.bind.PropertySourcesPlaceholdersResolver;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
 
@@ -44,15 +48,17 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     static final String NAME = "kmipkit-secrets";
     private static final String REQUIRED = "kmip@";
     private static final String OPTIONAL = "kmip-optional@";
+    private static final Pattern BREAKS_A_LINE = Pattern.compile("[\\p{Cc}\\x{2028}\\x{2029}]");
 
     private final ConfigurableEnvironment environment;
-    /** By property; empty for one the KMS does not have and that may be missing. */
-    private final Map<String, Optional<String>> values = new HashMap<>();
+    /** By property; empty for one the KMS does not have and that may be missing. Replaced whole, never changed. */
+    private volatile Map<String, Optional<String>> values = Map.of();
     /** The optional ones that a setting names with a default. */
-    private final Set<String> withDefault = new HashSet<>();
+    private final Set<String> withDefault = ConcurrentHashMap.newKeySet();
     /** Every value given, also those since replaced: a bean may still have them. */
-    private final Set<String> given = new HashSet<>();
-    private boolean connecting;
+    private final Set<String> given = ConcurrentHashMap.newKeySet();
+    /** Set in the thread that reads the settings of the connection. */
+    private final ThreadLocal<Boolean> connecting = new ThreadLocal<>();
 
     KmipSecrets(ConfigurableEnvironment environment) {
         super(NAME, new Object());
@@ -64,8 +70,9 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         return new String[0];
     }
 
+    /** Spring asks here for every property that no other source has, so nothing in it waits for another thread. */
     @Override
-    public synchronized Object getProperty(String property) {
+    public Object getProperty(String property) {
         boolean optional = property.startsWith(OPTIONAL);
         if (!optional && !property.startsWith(REQUIRED)) {
             return null;
@@ -76,7 +83,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             withDefault.add(property.substring(0, colon));
             return null;
         }
-        if (connecting) {
+        if (connecting.get() != null) {
             throw new IllegalStateException(property
                 + ": the settings kmipkit.* say how to reach the KMS, so none of them can come from it");
         }
@@ -100,8 +107,19 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             throw new IllegalStateException(property + ": it could not be read, and has no default: end it with a colon, ${"
                 + property + ":}, for an empty one");
         }
+        // Nothing escapes a #{ for all who ask: Spring evaluates it in an @Value, and the Binder leaves it as it is.
+        if (value.filter(text -> text.contains("#{")).isPresent() && !isForTheBinder()) {
+            throw new IllegalStateException(property + ": its value has #{, which Spring takes for an expression in an "
+                + "@Value: read it with @ConfigurationProperties");
+        }
         // Spring resolves what it gets again: a ${ of the secret itself is escaped, and comes out as it was.
         return value.map(text -> text.replace("${", "\\${")).orElse(null);
+    }
+
+    /** Whether it is the Binder of Spring Boot that asks: only the stack tells it apart. */
+    private static boolean isForTheBinder() {
+        return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames ->
+            frames.anyMatch(frame -> frame.getDeclaringClass() == PropertySourcesPlaceholdersResolver.class));
     }
 
     /**
@@ -157,22 +175,26 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     }
 
     /** Whether {@code text} has one of the values given. */
-    synchronized boolean isIn(String text) {
+    boolean isIn(String text) {
         return given.stream().anyMatch(text::contains);
     }
 
     private void keep(Map<String, Optional<String>> fresh) {
-        values.putAll(fresh);
-        fresh.values().forEach(value -> value.ifPresent(given::add));
+        synchronized (given) {
+            fresh.values().forEach(value -> value.ifPresent(given::add));
+            Map<String, Optional<String>> all = new HashMap<>(values);
+            all.putAll(fresh);
+            values = all;
+        }
     }
 
     private Client connect() {
-        connecting = true;
+        connecting.set(true);
         try {
             return Client.connect(KmipKitAutoConfiguration.options(
                 Binder.get(environment).bind("kmipkit", KmipKitProperties.class).orElseGet(KmipKitProperties::new)));
         } finally {
-            connecting = false;
+            connecting.remove();
         }
     }
 
@@ -180,7 +202,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         return new IllegalStateException(property + ": " + failure.getMessage(), failure);
     }
 
-    private static Optional<String> read(Client client, String property) {
+    private Optional<String> read(Client client, String property) {
         String reference = property.substring(property.indexOf('@') + 1);
         Optional<Id> id = find(client, reference);
         // Also with a colon: nothing here would have Spring ask for what is before it, which may be another object.
@@ -191,7 +213,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     }
 
     /** The one object {@code reference} leads to, which is neither destroyed nor revoked. */
-    private static Optional<Id> find(Client client, String reference) {
+    private Optional<Id> find(Client client, String reference) {
         Set<Id> found = new LinkedHashSet<>();
         Integer state = null;
         String name = reference.startsWith("name=") ? reference.substring("name=".length()) : null;
@@ -212,7 +234,15 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                 throw new IllegalStateException(located.locatedItems() + " objects of the KMS have that name");
             }
         }
+        // Each is a request more, and the server says how many there are.
+        Duration limit = Binder.get(environment).bind("kmipkit.exchange-timeout", Duration.class)
+            .orElse(Duration.ofSeconds(120));
+        long start = System.nanoTime();
         for (Id id : candidates) {
+            if (!limit.isNegative() && Duration.ofNanos(System.nanoTime() - start).compareTo(limit) > 0) {
+                throw new KmipException(ErrorKind.TIMEOUT, "the KMS gave " + candidates.size()
+                    + " objects for that name, and to look at them took longer than kmipkit.exchange-timeout");
+            }
             GetAttributesResponse answer;
             try {
                 GetAttributesCall<GetAttributesResponse> asked = client.getAttributes(id).attribute(Tag.STATE);
@@ -228,7 +258,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             }
             // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
             if (answer.unreadAttributes().stream().anyMatch(each -> each.tag() == Tag.STATE || each.tag() == Tag.NAME)) {
-                throw new IllegalStateException("the KMS does not write the State or the Name of " + id + " as KMIP says");
+                throw new IllegalStateException("the KMS does not write the State or the Name of " + shown(id) + " as KMIP says");
             }
             Attributes attributes = answer.attributes();
             Item said = attributes.first(Tag.STATE);
@@ -241,12 +271,13 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                 found.add(id);
                 state = its;
             }
-        }
-        if (found.size() > 1) {
-            throw new IllegalStateException(found.size() + " objects of the KMS have that name: " + found);
+            if (found.size() > 1) {
+                throw new IllegalStateException("at least 2 objects of the KMS have that name: "
+                    + found.stream().map(KmipSecrets::shown).collect(Collectors.joining(", ")));
+            }
         }
         if (!found.isEmpty() && state != null && (state == State.DEACTIVATED || state == State.COMPROMISED)) {
-            throw new IllegalStateException(found.iterator().next() + " is " + Kmip.valueName(Tag.STATE, state)
+            throw new IllegalStateException(shown(found.iterator().next()) + " is " + Kmip.valueName(Tag.STATE, state)
                 + ": it is not to be used any more");
         }
         return found.stream().findFirst();
@@ -255,9 +286,16 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     /** {@code id}, as the KMS wrote it, if it is of a kind that says an object. */
     static Id ofObject(Id id) {
         if (id.kind() != IdKind.TEXT && id.kind() != IdKind.REFERENCE) {
-            throw new IllegalStateException("the KMS answered with " + id + ", which is not the identifier of an object");
+            throw new IllegalStateException("the KMS answered with " + shown(id) + ", which is not the identifier of an object");
         }
         return id;
+    }
+
+    /** {@code id} for a message: what a server wrote stays in one line, and a short one (docs/diagnostics.md). */
+    static String shown(Id id) {
+        String text = id.toString();
+        return BREAKS_A_LINE.matcher(text.length() > 128 ? text.substring(0, 128) + "..." : text)
+            .replaceAll(each -> "\\\\u{" + Integer.toHexString(each.group().charAt(0)) + "}");
     }
 
     private static String nameOf(Item name) {
@@ -271,23 +309,23 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             case Tag.SECRET_DATA -> client.keyBytes(object);
             case Tag.OPAQUE_OBJECT -> object.child(Tag.OPAQUE_DATA_VALUE).bytesValue();
             case Tag.CERTIFICATE -> pem(id, object);
-            default -> throw new IllegalStateException(id + " is a " + Kmip.tagName(object.tag())
+            default -> throw new IllegalStateException(shown(id) + " is a " + Kmip.tagName(object.tag())
                 + ": a setting takes a Secret Data, an Opaque Object or a certificate");
         };
         if (bytes.length == 0) {
-            throw new IllegalStateException(id + " is empty");
+            throw new IllegalStateException(shown(id) + " is empty");
         }
         try {
             return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
         } catch (CharacterCodingException failure) {
-            throw new IllegalStateException(id + " is not text in UTF-8", failure);
+            throw new IllegalStateException(shown(id) + " is not text in UTF-8", failure);
         }
     }
 
     private static byte[] pem(Id id, Item certificate) {
         Integer type = certificate.child(Tag.CERTIFICATE_TYPE).enumerationValue();
         if (type == null || type != CertificateType.X_509) {
-            throw new IllegalStateException(id + " is a certificate that is not X.509");
+            throw new IllegalStateException(shown(id) + " is a certificate that is not X.509");
         }
         byte[] der = certificate.child(Tag.CERTIFICATE_VALUE).bytesValue();
         if (der.length == 0) {

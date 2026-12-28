@@ -10,6 +10,13 @@ the start unless asked, stands: naming a secret is asking)
 > stays, for a program one does not want to change. And `verifications/` does check
 > secrets, since [0082](0082-the-verification-in-suites.md): the suite `data:secrets`.
 
+> **Added on 2026-12-28, for 1.6.0.** In Spring, a value with `#{` is given to the Binder
+> alone (`@ConfigurationProperties`, the settings of Spring Boot): it is how an expression of
+> Spring starts, a secret is never one, and no way to escape it suits both the Binder and an
+> `@Value`. As in point 7, only the stack tells who asks; when it does not say that it is the
+> Binder, the value is refused, and there is no setting for it. Going through the objects that a server gives for a name has a
+> limit, that of a request (`exchange-timeout`), and counts then as a KMS that does not answer.
+
 ## Context
 
 A program has passwords and tokens that are not keys, and they end up in its
