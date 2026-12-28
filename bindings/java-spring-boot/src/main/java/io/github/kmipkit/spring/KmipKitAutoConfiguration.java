@@ -41,6 +41,7 @@ import org.springframework.boot.health.autoconfigure.contributor.ConditionalOnEn
 import org.springframework.cloud.context.environment.EnvironmentChangeEvent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -242,16 +243,19 @@ public class KmipKitAutoConfiguration {
     @ConditionalOnClass(name = "org.springframework.boot.actuate.endpoint.SanitizingFunction")
     static class SecretsSanitizingConfiguration {
         @Bean
+        @Lazy(false)
         SanitizingFunction kmipKitSecretsSanitizer(ConfigurableEnvironment environment) {
-            return data -> secrets(environment)
-                .filter(secrets -> data.getValue() != null && secrets.isIn(data.getValue().toString())).isPresent()
-                ? data.withSanitizedValue() : data;
+            // During a refresh another one is in its place, which knows only what it gave itself.
+            Optional<KmipSecrets> original = secrets(environment);
+            return data -> data.getValue() != null && Stream.concat(original.stream(), secrets(environment).stream())
+                .anyMatch(secrets -> secrets.isIn(data.getValue().toString())) ? data.withSanitizedValue() : data;
         }
     }
 
     /** A refresh of Spring Cloud reads the secrets again, before the beans that use them are made again. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.cloud.context.environment.EnvironmentChangeEvent")
+    @Lazy(false)
     static class SecretsRefreshConfiguration {
         private final ConfigurableEnvironment environment;
         private final Optional<KmipSecrets> secrets;

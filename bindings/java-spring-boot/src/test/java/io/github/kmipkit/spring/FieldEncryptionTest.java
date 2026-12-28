@@ -7,6 +7,7 @@ import io.github.kmipkit.BlindIndex;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Envelope;
+import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.spring.jpa.EncryptedBytesConverter;
@@ -28,12 +29,15 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.hibernate.annotations.Immutable;
 import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.Test;
@@ -300,6 +304,46 @@ class FieldEncryptionTest {
         }
         assertThat(sent.stream().filter(sql -> sql.contains("iban=")).toList()).hasSize(3)
             .noneMatch(sql -> sql.contains("ES91"));
+    }
+
+    /** What {@code KmipFieldEncryption.index} gives, or its failure, to so many threads at once. */
+    private static List<Object> indexes(int threads) throws InterruptedException {
+        List<Object> all = Collections.synchronizedList(new ArrayList<>());
+        List<Thread> running = Stream.generate(() -> Thread.ofPlatform().start(() -> {
+            try {
+                all.add(KmipFieldEncryption.index("customers.threads"));
+            } catch (KmipException failure) {
+                all.add(failure.kind());
+            }
+        })).limit(threads).toList();
+        for (Thread each : running) {
+            each.join();
+        }
+        return all;
+    }
+
+    @Test
+    void nobodyWaitsForAnotherToOpenAnIndex() {
+        String[] key = new String[1];
+        runner().run(context -> key[0] = KmipKitAutoConfigurationTest.aesKey(context.getBean(Pool.class)));
+        runner().withPropertyValues("kmipkit.pool.size=1", "kmipkit.pool.wait=1s").run(spring -> {
+            Pool pool = spring.getBean(Pool.class);
+            Envelope envelope = new Envelope(key[0]);
+            try {
+                try (Client client = pool.get()) {
+                    KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKey(envelope, client)));
+                    // Each has the limit of the pool, and not that of all those before it.
+                    long start = System.nanoTime();
+                    assertThat(indexes(5)).hasSize(5).containsOnly(ErrorKind.POOL_TIMEOUT);
+                    assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(3));
+                }
+                List<Object> same = indexes(5);
+                assertThat(same).hasSize(5).containsOnly(same.get(0));
+                assertThat(((BlindIndex) same.get(0)).fingerprint("x")).hasSize(64);
+            } finally {
+                KmipFieldEncryption.forget(envelope, pool);
+            }
+        });
     }
 
     @Test

@@ -37,6 +37,11 @@ Why it is so: [decision 0057](decisions/0057-secrets-in-configuration.md).
 
 If two objects have the name, neither is taken: nothing says which one is right.
 
+A server may give more objects than those with the name, and each is asked about. From
+1.6.0 on, Spring Boot and ASP.NET Core go through them for as long as a request may take
+(`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: 120 seconds by default). After that it
+is as if the KMS did not answer.
+
 ## What it may be
 
 | Object | The setting gets |
@@ -52,6 +57,8 @@ If two objects have the name, neither is taken: nothing says which one is right.
   KMIP limits what a key does in that state, not reading a secret. If the KMS writes
   the *State* in a way that cannot be read, or the *Name* of an object that is looked
   for by name, the object is refused too.
+- **It is text, whatever it says.** Spring Boot has a case of its own, a text with `#{`:
+  [what it does](java/spring-boot.md#secrets-from-the-kms).
 - **Keys are refused.** A key is not text, and has no need to leave the KMS: the
   [library](README.md) uses it there.
 

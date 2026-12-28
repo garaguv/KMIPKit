@@ -181,6 +181,8 @@ pub struct FakeServer {
     /// Whether it refuses *Get Attributes* when the *Name* is asked for.
     /// False by default.
     pub refuses_names: bool,
+    /// How long it takes to answer *Get Attributes*. Nothing by default.
+    pub attributes_take: std::time::Duration,
     /// Whether it answers Create Key Pair (with keys that are not real ones)
     /// and Certify (with a certificate nobody could verify, whose subject is
     /// that of Cosmian's *Certificate Attributes*). False by default.
@@ -494,6 +496,7 @@ impl FakeServer {
             ignores_types: false,
             locates_twice: false,
             refuses_names: false,
+            attributes_take: std::time::Duration::ZERO,
             certifies: false,
             issues: false,
             issued_days: 365,
@@ -777,7 +780,10 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
-            Some(Operation::GetAttributes) => self.get_attributes(fields, version),
+            Some(Operation::GetAttributes) => {
+                std::thread::sleep(self.attributes_take);
+                self.get_attributes(fields, version)
+            }
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),

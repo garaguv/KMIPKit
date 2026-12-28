@@ -3,9 +3,11 @@ package io.github.kmipkit.spring;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.ImportRequest;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.Profile;
@@ -13,6 +15,7 @@ import io.github.kmipkit.Structures;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
@@ -36,6 +39,7 @@ import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint;
@@ -52,6 +56,7 @@ import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
 import org.springframework.cloud.context.refresh.ContextRefresher;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.MutablePropertySources;
 
 /** Secrets of the KMS in the application.yml of a whole application, against the fake server. */
 class KmipSecretsTest {
@@ -79,6 +84,23 @@ class KmipSecretsTest {
     @ImportAutoConfiguration({KmipKitAutoConfiguration.class, RefreshAutoConfiguration.class,
         ConfigurationPropertiesRebinderAutoConfiguration.class})
     static class Refreshed {}
+
+    /** A bean that takes the setting with an @Value. */
+    @SpringBootConfiguration
+    @EnableConfigurationProperties(Mail.class)
+    @ImportAutoConfiguration(KmipKitAutoConfiguration.class)
+    static class WithValue {
+        @Value("${mail.password}")
+        private String password;
+    }
+
+    /** The same, with the secret named in the code. */
+    @SpringBootConfiguration
+    @ImportAutoConfiguration(KmipKitAutoConfiguration.class)
+    static class WithReference {
+        @Value("${kmip@name=${mail.secret}}")
+        private String password;
+    }
 
     @TempDir
     private Path folder;
@@ -190,6 +212,35 @@ class KmipSecretsTest {
         assertThat(password("kmip@name=" + opaque)).isEqualTo("token");
     }
 
+    /** Spring evaluates what an @Value gets; what the Binder gives is as it is in the KMS. */
+    @Test
+    void aSecretIsNeverAnExpression() throws Exception {
+        String name = unique("expression");
+        String value = "#{systemProperties.setProperty('" + name + "', 'evaluated')}";
+        register(name, value);
+        assertThat(password("kmip@name=" + name)).isEqualTo(value);
+        for (Class<?> application : List.of(WithValue.class, WithReference.class)) {
+            StringWriter said = new StringWriter();
+            assertThatThrownBy(() -> start(application, mail("kmip@name=" + name) + "  secret: " + name + "\n").close())
+                .satisfies(failure -> failure.printStackTrace(new PrintWriter(said, true)));
+            assertThat(said.toString()).contains("kmip@name=" + name + ": its value has #{").doesNotContain("setProperty");
+            assertThat(System.getProperty(name)).isNull();
+        }
+        try (ConfigurableApplicationContext context = start(Application.class, mail("kmip@name=" + name))) {
+            assertThatThrownBy(() -> context.getEnvironment().getProperty("mail.password")).hasMessageContaining("its value has #{");
+        }
+        // Any other text goes there as it is.
+        String plain = unique("plain");
+        register(plain, "# { ${mail.secret} } $ {x}");
+        for (Class<?> application : List.of(WithValue.class, WithReference.class)) {
+            try (ConfigurableApplicationContext context = start(application, mail("kmip@name=" + plain) + "  secret: " + plain + "\n")) {
+                Object bean = context.getBean(application);
+                assertThat(bean instanceof WithValue with ? with.password : ((WithReference) bean).password)
+                    .isEqualTo("# { ${mail.secret} } $ {x}");
+            }
+        }
+    }
+
     @Test
     void aCertificateIsPem() throws Exception {
         CertificateFactory factory = CertificateFactory.getInstance("X.509");
@@ -231,6 +282,13 @@ class KmipSecretsTest {
             assertThat(failure("kmip@name=" + twice, "--kmipkit.port=" + repeats))
                 .contains("2 objects of the KMS have that name");
         }
+        // Two are enough to know it: the others are not asked about.
+        String third;
+        try (Client client = client(TestServer.get().repeats)) {
+            third = client.register(secretData(new byte[] {3})).name(twice).send().uniqueIdentifier().text();
+        }
+        assertThat(failure("kmip@name=" + twice, "--kmipkit.port=" + TestServer.get().repeats))
+            .contains("at least 2 objects of the KMS have that name: ").doesNotContain(third);
 
         String key = unique("key");
         register(key, Structures.symmetricKey(Structures.keyBlock(KeyFormatType.RAW, new byte[32],
@@ -281,9 +339,66 @@ class KmipSecretsTest {
     @Test
     void whatIsFoundByNameIsAnIdentifier() {
         assertThat(KmipSecrets.ofObject(Id.of("one"))).isEqualTo(Id.of("one"));
-                for (Id other : List.of(Id.name("one"), Id.index(1), Id.placeholder(1))) {
+        for (Id other : List.of(Id.name("one"), Id.index(1), Id.placeholder(1))) {
             assertThatThrownBy(() -> KmipSecrets.ofObject(other)).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("not the identifier of an object");
+        }
+    }
+
+    /** What a server calls its objects does not break the line of a message, nor fill a log. */
+    @Test
+    void anIdentifierInAMessageIsOnOneLine() throws Exception {
+        String name = unique("lines");
+        int port = TestServer.get().importing();
+        try (Client client = client(port)) {
+            client.import_(new ImportRequest().uniqueIdentifier(Id.of("one\nWARN two\u001b[2K\u2028" + "x".repeat(500)))
+                .objectType(ObjectType.SECRET_DATA).attributes(new Attributes().addName(name))
+                .object(secretData(new byte[] {(byte) 0xff})));
+        }
+        assertThat(failure("kmip@name=" + name, "--kmipkit.port=" + port))
+            .containsPattern("one\\\\u\\{a}WARN two\\\\u\\{1b}\\[2K\\\\u\\{2028}x{50,120}\\.\\.\\. is not text in UTF-8");
+    }
+
+    /** A server may name any number of objects, and answer each in time. */
+    @Test
+    void theObjectsOfANameAreLookedAtForSoLongAtMost() throws Exception {
+        String name = unique("many");
+        int port = TestServer.get().anyName(100);
+        try (Client client = client(port)) {
+            for (int each = 0; each < 30; each++) {
+                client.register(secretData(new byte[] {1})).name(unique("another")).send();
+            }
+        }
+        String[] settings = {"--kmipkit.port=" + port, "--kmipkit.exchange-timeout=1s"};
+        assertThat(failure("kmip@name=" + name, settings)).contains(
+            "the KMS gave 30 objects for that name, and to look at them took longer than kmipkit.exchange-timeout");
+        // It counts as a KMS that does not answer.
+        try (var context = start(Application.class, mail("kmip-optional@name=" + name + ":none"), settings)) {
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("none");
+        }
+        // Without a limit it goes through all of them.
+        assertThat(failure("kmip@name=" + name, settings[0], "--kmipkit.exchange-timeout=-1s"))
+            .contains("the KMS has no such object");
+    }
+
+    /** Spring asks this source for every property that no other has. */
+    @Test
+    void nobodyWaitsForARefresh() throws Exception {
+        String name = unique("slow");
+        int port = TestServer.get().anyName(2000);
+        try (Client client = client(port)) {
+            client.register(secretData("value".getBytes(StandardCharsets.UTF_8))).name(name).send();
+        }
+        try (ConfigurableApplicationContext context = start(Application.class, mail("kmip@name=" + name),
+                "--kmipkit.port=" + port)) {
+            KmipSecrets secrets = (KmipSecrets) context.getEnvironment().getPropertySources().get(KmipSecrets.NAME);
+            Thread refresh = Thread.ofPlatform().start(secrets::refresh);
+            Thread.sleep(500);
+            assertThat(context.getEnvironment().getProperty("no.such.property")).isNull();
+            assertThat(context.getEnvironment().getProperty("mail.password")).isEqualTo("value");
+            assertThat(secrets.isIn("a value")).isTrue();
+            assertThat(refresh.isAlive()).isTrue();
+            refresh.join();
         }
     }
 
@@ -399,6 +514,50 @@ class KmipSecretsTest {
                 assertThat(context.getEnvironment().getProperty("mail.password")).isEqualTo("first");
             }
         }
+    }
+
+    /** Between the new sources of a refresh and its event, the one in the environment is another. */
+    @Test
+    void actuatorHidesThemAlsoDuringARefresh() throws Exception {
+        String name = unique("during");
+        String old = register(name, "needle one");
+        for (String lazy : List.of("false", "true")) {
+            try (ConfigurableApplicationContext context = start(Refreshed.class, mail("kmip@name=" + name),
+                    "--spring.main.lazy-initialization=" + lazy)) {
+                assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("needle one");
+                MutablePropertySources sources = context.getEnvironment().getPropertySources();
+                KmipSecrets original = (KmipSecrets) sources.get(KmipSecrets.NAME);
+                sources.replace(KmipSecrets.NAME, new KmipSecrets(context.getEnvironment()));
+                assertThat(shownBean(context)).containsEntry("password", "******");
+                // What that other one gives is hidden too.
+                try (Client client = client()) {
+                    client.destroy(old).send();
+                }
+                old = register(name, "needle two");
+                var env = new EnvironmentEndpoint(context.getEnvironment(), sanitizers(context), Show.ALWAYS);
+                assertThat(env.environmentEntry("mail.password").getProperty().getValue()).isEqualTo("******");
+                context.getBean(ContextRefresher.class).refresh();
+                assertThat(sources.get(KmipSecrets.NAME)).isSameAs(original);
+                assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("needle two");
+                assertThat(shownBean(context)).containsEntry("password", "******");
+            }
+            try (Client client = client()) {
+                client.destroy(old).send();
+            }
+            old = register(name, "needle one");
+        }
+    }
+
+    private static List<SanitizingFunction> sanitizers(ConfigurableApplicationContext context) {
+        return context.getBeansOfType(SanitizingFunction.class).values().stream().toList();
+    }
+
+    /** What /configprops shows of {@link Mail}, also for an operator who asked Actuator to show the values. */
+    private static Map<String, Object> shownBean(ConfigurableApplicationContext context) {
+        var properties = new ConfigurationPropertiesReportEndpoint(sanitizers(context), Show.ALWAYS);
+        properties.setApplicationContext(context);
+        return properties.configurationProperties().getContexts().values().iterator().next().getBeans().values()
+            .stream().filter(each -> each.getPrefix().equals("mail")).findFirst().orElseThrow().getProperties();
     }
 
     @Test

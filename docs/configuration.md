@@ -489,3 +489,4 @@ setting:
 | `kmipkit.pool.size`, `KmipKit:PoolSize` | 4 | A service uses the server from several threads; the library's own default is no pool. |
 | `kmipkit.pool.connect-at-start`, `KmipKit:ConnectAtStart` | off: connect at the first use | An application starts when its KMS is down, and its health says so. |
 | `kmipkit.health.timeout`, the `timeout` of `AddKmip` | 5 seconds | A health endpoint must answer soon, whatever the request timeout. |
+| `kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`, also for the objects that a server gives for the name of a [secret](config-secrets.md#how-a-secret-is-named) | 120 seconds | Each object is a request more, and the server says how many there are. From 1.6.0 on. |

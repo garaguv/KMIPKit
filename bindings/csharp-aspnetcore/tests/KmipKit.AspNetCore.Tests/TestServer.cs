@@ -68,6 +68,16 @@ internal sealed class TestServer
     /// <summary>The port of a new server whose Locate gives one object at most, and says how many there are.</summary>
     internal string FirstAlone() => Say("first-alone").Split(' ')[1];
 
+    /// <summary>
+    /// The port of a new server whose Locate gives every object for any name, and that takes so long to answer each Get
+    /// Attributes.
+    /// </summary>
+    internal string AnyName(int milliseconds) =>
+        Say("any-name " + milliseconds.ToString(CultureInfo.InvariantCulture)).Split(' ')[1];
+
+    /// <summary>The port of a new server that has Import.</summary>
+    internal string Importing() => Say("transfer import").Split(' ')[2];
+
     /// <summary>Has it write those attributes with a value of another type; none for as they were.</summary>
     internal void Garbles(string tags) => Assert.Equal("garbles", Say("garbles " + tags));
 

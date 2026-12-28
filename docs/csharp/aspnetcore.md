@@ -101,7 +101,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:HttpsPath` | `/kmip` | The path of the requests over HTTPS. From 1.5.0 on. |
 | `KmipKit:Timeout` | the library's, 30 seconds | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`. |
 | `KmipKit:ConnectTimeout` | `KmipKit:Timeout` | How long opening the TCP connection may take, for each address of the host. |
-| `KmipKit:ExchangeTimeout` | the library's, 120 seconds | The longest that a request and its whole answer may take. From 1.5.0 on. |
+| `KmipKit:ExchangeTimeout` | the library's, 120 seconds | The longest that a request and its whole answer may take; and, from 1.6.0 on, going through the objects that the KMS gives for the name of a [secret](#secrets-from-the-kms). From 1.5.0 on. |
 | `KmipKit:Connection` | `persistent` | `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on. |
 | `KmipKit:Username`, `KmipKit:Password` | none | A user name and password sent with every request, together. |
 | `KmipKit:DeviceSerialNumber`, `KmipKit:DevicePassword`, `KmipKit:DeviceIdentifier`, `KmipKit:NetworkIdentifier`, `KmipKit:MachineIdentifier`, `KmipKit:MediaIdentifier` | none | A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on. |

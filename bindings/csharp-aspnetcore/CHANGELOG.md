@@ -13,6 +13,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
 ### Changed
 
 - It brings `KmipKit` and `KmipKit.Agility` 1.5.1, with OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- `AddKmipSecrets` goes through the objects that the KMS gives for the name of a secret for as long as
+  `KmipKit:ExchangeTimeout` at most, and no further than the second that has the name. After that time it is
+  as if the KMS did not answer.
+
+### Fixed
+
+- An identifier that the KMS gave is on one line in the errors of a secret, and cut at 128 characters.
 
 ## [1.5.0] - 2026-12-27
 
