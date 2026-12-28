@@ -16,7 +16,8 @@ use std::path::Path;
 use crate::codegen::{Spec, TAG_VALUE_OVERRIDES, Table, hex};
 use crate::ident;
 
-/// The library's reader of `vendor.yaml`.
+// The library's reader of `vendor.yaml`. Not a doc comment: with one here,
+// rustdoc looks up the links of that file's own documentation in this module.
 #[path = "../../kmipkit/src/vendors/format.rs"]
 pub(crate) mod format;
 
