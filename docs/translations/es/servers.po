@@ -727,7 +727,7 @@ msgstr "`send_raw` y `send_operation` envían las *Message Extensions* de su lla
 
 #: docs/vendors.md
 msgid "A `vendor.yaml` loaded by a program is known to the library that loaded it. The library of [crypto-agility](1) is another, with the tables built into it only. The key `vendor` of a profile file takes only those too: the program names a product it loaded in the vendors of the connection."
-msgstr "Un `vendor.yaml` que carga un programa lo conoce la biblioteca que lo cargó. La biblioteca de [criptoagilidad](1) es otra, solo con las tablas que lleva dentro. La clave `vendor` de un fichero de perfil también admite solo esas: el programa nombra un producto que cargó en los fabricantes de la conexión."
+msgstr "Un `vendor.yaml` que carga un programa lo conoce la biblioteca que lo cargó. La biblioteca de [criptoagilidad](1) es otra, solo con las tablas que lleva dentro. La clave `vendor` de un fichero de perfil también admite solo esas: el programa nombra en los fabricantes de la conexión un producto que ha cargado él."
 
 #: docs/profiles.md
 msgid "Server profiles and settings"
@@ -1351,7 +1351,7 @@ msgstr "en mayúsculas"
 
 #: docs/profiles.md
 msgid "Both cases are KMIP's and every reader must read both."
-msgstr "Las dos formas son de KMIP y cualquier lector tiene que leer las dos."
+msgstr "Las mayúsculas y las minúsculas son de KMIP, y cualquier lector tiene que leer las dos."
 
 #: docs/profiles.md
 msgid "XML: Integer and the other numbers"
@@ -1407,7 +1407,7 @@ msgstr "falla la respuesta: no es KMIP"
 
 #: docs/profiles.md
 msgid "`unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](1))"
-msgstr "`unreadable_attributes`: `UnreadableAttributes::Keep` lee los demás y conserva esos como llegaron, en `unread_attributes`; un envío sin interpretar no se cambia nunca ([abajo](1))"
+msgstr "`unreadable_attributes`: `UnreadableAttributes::Keep` lee los demás y conserva esos como llegaron, en `unread_attributes`; un envío sin leer no se cambia nunca ([abajo](1))"
 
 #: docs/profiles.md
 msgid "`Lenient` is on by default because it only reads more: no server that follows KMIP writes those forms, and reading them harms none ([decision 0022](1))."
@@ -1419,7 +1419,7 @@ msgstr "Esto tampoco es un punto en el que difieran los servidores: lo dice KMIP
 
 #: docs/profiles.md
 msgid "The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did"
-msgstr "La respuesta a una operación sobre un objeto (Get, Activate, Destroy, Encrypt...) nombra otro objeto que su petición"
+msgstr "La respuesta a una operación sobre un objeto (Get, Activate, Destroy, Encrypt...) nombra un objeto distinto del de su petición"
 
 #: docs/profiles.md
 msgid "the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result"
@@ -1459,19 +1459,19 @@ msgstr "`keep_unread_answer(bytes)`: conserva su comienzo, hasta 1 MiB, para `Er
 
 #: docs/profiles.md
 msgid "**No profile sets it, and none can**: the reader of profiles refuses it, with why, both for a built-in profile (`cargo xtask codegen` fails) and for one loaded at run time. What it keeps can hold secrets, so keeping it is a decision of whoever diagnoses a server, never a property of the server ([decision 0024](1)). A raw send keeps it as any other call does, as the settings of the call or the connection say."
-msgstr "**No lo pone ningún perfil, ni puede ponerlo**: el lector de perfiles lo rechaza, y dice por qué, tanto en un perfil que viene con la biblioteca (falla `cargo xtask codegen`) como en uno cargado en ejecución. Lo que conserva puede contener secretos, así que conservarlo lo decide quien diagnostica un servidor, y no es nunca una propiedad del servidor ([decisión 0024](1)). Un envío sin interpretar lo conserva como cualquier otra llamada, según digan los ajustes de la llamada o de la conexión."
+msgstr "**No lo pone ningún perfil, ni puede ponerlo**: el lector de perfiles lo rechaza, y dice por qué, tanto en un perfil que viene con la biblioteca (falla `cargo xtask codegen`) como en uno cargado en ejecución. Lo que conserva puede contener secretos, así que conservarlo lo decide quien diagnostica un servidor, y no es nunca una propiedad del servidor ([decisión 0024](1)). Un envío sin leer lo conserva como cualquier otra llamada, según digan los ajustes de la llamada o de la conexión."
 
 #: docs/profiles.md
 msgid "What a raw send gives"
-msgstr "Lo que da un envío sin interpretar"
+msgstr "Lo que da un envío sin leer"
 
 #: docs/profiles.md
 msgid "A raw send (`Client::send_raw` in Rust, `kmip_send_raw` in C, `Client.sendRaw` in Java and Node.js, `Client.SendRaw` in C# and Go, `Client::send_raw` in C++, `Client.send_raw` in Python, and without waiting `aio::Client::send_raw` in Rust, `kmip_async_send_raw` in C, `AsyncPool.sendRaw` in Java and Node.js, `AsyncPool.SendRawAsync` in C#, `AsyncPool::send_raw` in C++, `AsyncPool.send_raw` in Python, `AsyncPool.SendRaw` and `AsyncPool.GoRaw` in Go) gives the payload of the response as the server sent it, for a server the library will not read. No setting rewrites it, whoever says it (the call, the connection, the pool or its profile):"
-msgstr "Un envío sin interpretar (`Client::send_raw` en Rust, `kmip_send_raw` en C, `Client.sendRaw` en Java y Node.js, `Client.SendRaw` en C# y Go, `Client::send_raw` en C++, `Client.send_raw` en Python, y sin esperar `aio::Client::send_raw` en Rust, `kmip_async_send_raw` en C, `AsyncPool.sendRaw` en Java y Node.js, `AsyncPool.SendRawAsync` en C#, `AsyncPool::send_raw` en C++, `AsyncPool.send_raw` en Python, `AsyncPool.SendRaw` y `AsyncPool.GoRaw` en Go) da el contenido de la respuesta como lo envió el servidor, para un servidor que la biblioteca no quiere leer. No lo reescribe ningún ajuste, lo diga quien lo diga (la llamada, la conexión, el pool o su perfil):"
+msgstr "Un envío sin leer (`Client::send_raw` en Rust, `kmip_send_raw` en C, `Client.sendRaw` en Java y Node.js, `Client.SendRaw` en C# y Go, `Client::send_raw` en C++, `Client.send_raw` en Python, y sin esperar `aio::Client::send_raw` en Rust, `kmip_async_send_raw` en C, `AsyncPool.sendRaw` en Java y Node.js, `AsyncPool.SendRawAsync` en C#, `AsyncPool::send_raw` en C++, `AsyncPool.send_raw` en Python, `AsyncPool.SendRaw` y `AsyncPool.GoRaw` en Go) da el contenido de la respuesta como lo envió el servidor, para un servidor que la biblioteca no quiere leer. No lo reescribe ningún ajuste, lo diga quien lo diga (la llamada, la conexión, el pool o su perfil):"
 
 #: docs/profiles.md
 msgid "In a raw send"
-msgstr "En un envío sin interpretar"
+msgstr "En un envío sin leer"
 
 #: docs/profiles.md
 msgid "does not apply: `Keep` sets nothing apart, and every attribute is where the server put it"
@@ -1495,15 +1495,15 @@ msgstr "no es un ajuste de una llamada: se usa solo cuando se acuerda la versió
 
 #: docs/profiles.md
 msgid "applies: the payload is not changed, but one about another object than the request named fails as in any other call"
-msgstr "se aplica: el contenido no se cambia, pero uno de otro objeto que el que nombró la petición falla como en cualquier otra llamada"
+msgstr "se aplica: el contenido no se cambia, pero uno que trata de un objeto distinto del que nombró la petición falla como en cualquier otra llamada"
 
 #: docs/profiles.md
 msgid "applies: an answer the raw send cannot read either (JSON or XML that is not KMIP, TTLV that is not valid) is kept in the error as the call or the connection says"
-msgstr "se aplica: una respuesta que tampoco puede leer el envío sin interpretar (JSON o XML que no es KMIP, TTLV que no es válido) se conserva en el error como diga la llamada o la conexión"
+msgstr "se aplica: una respuesta que hace fallar también el envío sin leer (JSON o XML que no es KMIP, TTLV que no es válido) se conserva en el error como diga la llamada o la conexión"
 
 #: docs/profiles.md
 msgid "So what a raw send gives differs from the message on the wire only by the decoding of its encoding: in TTLV it is the bytes the server sent, read as items; in JSON or XML, the items the text says. A text that does not say items of KMIP (a name KMIP does not define, a document that is not JSON or XML) fails in a raw send as in any other, with the same error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` keeps that answer in the error, and over TTLV, which has no names, a raw send of the same request shows what the server answered."
-msgstr "Así que lo que da un envío sin interpretar se diferencia del mensaje que llegó solo en que se ha decodificado: en TTLV son los bytes que envió el servidor, leídos como items; en JSON o XML, los items que dice el texto. Un texto que no dice items de KMIP (un nombre que KMIP no define, un documento que no es JSON o XML) falla en un envío sin interpretar como en cualquier otro, con el mismo error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` conserva esa respuesta en el error, y sobre TTLV, que no tiene nombres, un envío sin interpretar de la misma petición enseña qué respondió el servidor."
+msgstr "Así que lo que da un envío sin leer se diferencia del mensaje que llegó solo en que se ha decodificado: en TTLV son los bytes que envió el servidor, leídos como items; en JSON o XML, los items que dice el texto. Un texto que no dice items de KMIP (un nombre que KMIP no define, un documento que no es JSON o XML) falla en un envío sin leer como en cualquier otro, con el mismo error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` conserva esa respuesta en el error, y sobre TTLV, que no tiene nombres, un envío sin leer de la misma petición enseña qué respondió el servidor."
 
 #: docs/profiles.md
 msgid "How the version is agreed"
@@ -2027,7 +2027,7 @@ msgstr "[el jar y la biblioteca nativa](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the jar's)."
-msgstr "`KMIPKIT_LIBRARY`, la ruta de la biblioteca (desde la 1.1.0, solo para usar otra que la del jar)."
+msgstr "`KMIPKIT_LIBRARY`, la ruta de la biblioteca (desde la 1.1.0, solo para usar una distinta de la del jar)."
 
 #: docs/probe.md
 msgid "[the package](1) and the native library"
@@ -2039,7 +2039,7 @@ msgstr "Un programa tuyo que llame a [`Probe.Command(args)`](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the package's)."
-msgstr "`KMIPKIT_LIBRARY`, la ruta de la biblioteca (desde la 1.1.0, solo para usar otra que la del paquete)."
+msgstr "`KMIPKIT_LIBRARY`, la ruta de la biblioteca (desde la 1.1.0, solo para usar una distinta de la del paquete)."
 
 #: docs/probe.md
 msgid "[the binding](1)"
@@ -2087,7 +2087,7 @@ msgstr "`kmipkit-probe` es además un [paquete aparte](1), desde la 0.1.0. Sus [
 
 #: docs/probe.md
 msgid "It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too, path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:"
-msgstr "Prueba KMIP sobre TLS (puerto 5696) y sobre HTTPS (también puerto 5696, ruta `/kmip`) en TTLV, JSON y XML, en KMIP 3.0, 2.1 y 2.0, y deja fuera aquello a lo que no responde el servidor. Contra Cosmian KMS 5.30.0, cuyo HTTPS está en otro puerto (`--https-port 9998`), tarda unos 20 segundos y 250 peticiones:"
+msgstr "Prueba KMIP sobre TLS (puerto 5696) y sobre HTTPS (también puerto 5696, ruta `/kmip`) en TTLV, JSON y XML, en KMIP 3.0, 2.1 y 2.0, y deja fuera aquello a lo que no responde el servidor. Contra Cosmian KMS 5.30.0, cuyo HTTPS está en otro puerto (`--https-port 9998`), necesita unos 20 segundos y 250 peticiones:"
 
 #: docs/probe.md
 msgid "On Windows, a server of the same machine that listens only in IPv4 is measured much faster as `--host 127.0.0.1` (with `--server-name localhost` if that is the name in its certificate): `localhost` is tried in IPv6 first, and Windows takes some two seconds to say that nobody listens there, each time the probe connects."
@@ -2431,7 +2431,7 @@ msgstr "Cómo se mide cada ajuste"
 
 #: docs/probe.md
 msgid "A form of JSON or XML **works** when the server answers a request written that way as it answers the same request in TTLV, where there is only one form. If TTLV is refused too, the request says nothing and is not used."
-msgstr "Una forma de JSON o XML **funciona** cuando el servidor responde a una petición escrita así como responde a la misma petición en TTLV, donde solo hay una forma. Si TTLV también se rechaza, la petición no dice nada y no se usa."
+msgstr "Una forma de JSON o XML **funciona** cuando el servidor responde a una petición escrita de esa manera lo mismo que a la misma petición en TTLV, donde solo hay una forma. Si TTLV también se rechaza, la petición no dice nada y no se usa."
 
 #: docs/probe.md
 msgid "The requests"
@@ -2579,7 +2579,7 @@ msgstr "Envía un atributo de otra manera que la que define KMIP: cuáles"
 
 #: docs/probe.md
 msgid "Each has a verdict: **as KMIP says**, **departs from KMIP**, **not supported** (which KMIP allows) or **not clear** (a permission that is missing, for example). The command prints the second; the report has them all, with what the server said: its operations, its object types, its profiles."
-msgstr "Cada uno tiene un veredicto: **as KMIP says** (como dice KMIP), **departs from KMIP** (se aparta de KMIP), **not supported** (no se admite, que KMIP lo permite) o **not clear** (no está claro: por ejemplo, falta un permiso). El comando imprime el segundo; el informe los tiene todos, con lo que dijo el servidor: sus operaciones, sus tipos de objeto, sus perfiles."
+msgstr "Cada uno tiene un veredicto: **as KMIP says** (como dice KMIP), **departs from KMIP** (se aparta de KMIP), **not supported** (no se admite, cosa que KMIP permite) o **not clear** (no está claro: por ejemplo, falta un permiso). El comando imprime el segundo; el informe los tiene todos, con lo que dijo el servidor: sus operaciones, sus tipos de objeto, sus perfiles."
 
 #: docs/probe.md
 msgid "**None of it changes the exit code or the profile**: there is no setting for it. It is for knowing, before a program meets it, that this server's *Query Extension Map* cannot be read, for instance. What each operation does with real objects is not looked at here, nor the operations that would create or change something: that is what [the complete verification](1) measures."
@@ -3835,7 +3835,7 @@ msgstr "Cada nota tiene una fila en la tabla de su servidor ([Servidores probado
 
 #: docs/interop.md
 msgid "An accommodation must not change what is sent to servers that follow the specification in a way they could reject. If it would, it becomes an option instead of the default."
-msgstr "Una adaptación no debe cambiar lo que se envía a los servidores que siguen la especificación de una forma que puedan rechazar. Si lo hiciera, pasa a ser una opción en vez del valor por defecto."
+msgstr "Una adaptación no debe cambiar, de una forma que puedan rechazar, lo que se envía a los servidores que siguen la especificación. Si lo hiciera, tiene que ser una opción en vez del valor por defecto."
 
 #: docs/interop.md
 msgid "When a server version stops needing a change, the note says so (a second `Date` line; in a profile, the row's `until`); the code is removed when no supported version needs it."
@@ -3859,7 +3859,7 @@ msgstr "Qué se afirma"
 
 #: docs/client-profiles.md
 msgid "With the [TLS settings below](1). **With the default settings the library claims no profile**: it offers cipher suites that the profiles do not list."
-msgstr "Con los [ajustes de TLS de abajo](1). **Con los ajustes por defecto la biblioteca no afirma ningún perfil**: ofrece conjuntos de cifrado que los perfiles no listan."
+msgstr "Con los [ajustes de TLS de abajo](1). **Con los ajustes por defecto la biblioteca no afirma cumplir ningún perfil**: ofrece conjuntos de cifrado que los perfiles no listan."
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases that pass"
@@ -4991,7 +4991,7 @@ msgstr "**Que falle un lenguaje no detiene los demás**: se ejecutan, y el coman
 
 #: verifications/README.md
 msgid "Each report, and `comparison.md`, says that it was with the published packages, and which. The command fails if the program says another version of the library than the one of its package."
-msgstr "Cada informe, y `comparison.md`, dice que fue con los paquetes publicados, y cuáles. El comando falla si el programa dice otra versión de la biblioteca que la de su paquete."
+msgstr "Cada informe, y `comparison.md`, dice que fue con los paquetes publicados, y cuáles. El comando falla si el programa dice una versión de la biblioteca distinta de la de su paquete."
 
 #: verifications/README.md
 msgid "It needs `curl`, `tar`, `git` and [the tools above](1), and for Python `uv` (`UV` says another). Linux and macOS; tried on Linux."
@@ -5055,7 +5055,7 @@ msgstr "La tabla *Connection* trata de cómo se llega al servidor, no de un mens
 
 #: verifications/README.md
 msgid "Three checks of the *Credential* row send *Query* with another credential than the run's: a *Username and Password* of their own, a *Device* credential, and none, even if `--username` gives one."
-msgstr "Tres comprobaciones de la fila *Credential* envían *Query* con otra credencial que la de la ejecución: un *Username and Password* propio, una credencial *Device*, y ninguna, aunque `--username` dé una."
+msgstr "Tres comprobaciones de la fila *Credential* envían *Query* con una credencial distinta de la de la ejecución: un *Username and Password* propio, una credencial *Device*, y ninguna, aunque `--username` dé una."
 
 #: verifications/README.md
 msgid "Tokens"
@@ -5095,7 +5095,7 @@ msgstr "`agility:certificates` usa la lista y la renovación de cada lenguaje ([
 
 #: verifications/README.md
 msgid "*the one that ends soon*: a certificate made here, of 30 days, is registered, and the list of those that end within 60 has it, with its date. It reads every certificate the client sees."
-msgstr "*the one that ends soon*: se registra un certificado hecho aquí, de 30 días, y la lista de los que terminan antes de 60 lo tiene, con su fecha. Lee todos los certificados que ve el cliente."
+msgstr "*the one that ends soon*: se registra un certificado hecho aquí, de 30 días, y la lista de los que terminan en menos de 60 días lo tiene, con su fecha. Lee todos los certificados que ve el cliente."
 
 #: verifications/README.md
 msgid "*one issued again*: the server certifies a key, and the certificate is renewed, with nothing left to look at but its dates: two issued one after the other can end at the same time. If the server refuses to do it without a PKCS#10 request, it is asked again with one, and the report says so."
@@ -5809,7 +5809,7 @@ msgstr "La batería de verificación de KMIPKit, escrita en C sobre la ABI de C 
 
 #: verifications/c/README.md
 msgid "Its second purpose is to prove the C ABI: every check the Rust battery makes with the Rust API is made here with the functions of `kmipkit.h`, and those of the package of crypto-agility with `kmipkit_agility.h` (`crates/kmipkit-agility-ffi`)."
-msgstr "Su segundo propósito es demostrar la ABI de C: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con las funciones de `kmipkit.h`, y las del paquete de criptoagilidad con `kmipkit_agility.h` (`crates/kmipkit-agility-ffi`)."
+msgstr "Su segundo propósito es poner a prueba la ABI de C: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con las funciones de `kmipkit.h`, y las del paquete de criptoagilidad con `kmipkit_agility.h` (`crates/kmipkit-agility-ffi`)."
 
 #: verifications/c/README.md
 msgid "With the published package, and no source of KMIPKit nor Rust: [the page of the eight](1). With the sources of this repository:"
@@ -5985,7 +5985,7 @@ msgstr "La batería de verificación de KMIPKit, escrita en Java sobre el bindin
 
 #: verifications/java/README.md
 msgid "Its second purpose is to prove the Java binding: every check the Rust battery makes with the Rust API is made here with the binding. The binding's guide is [`docs/java.md`](1)."
-msgstr "Su segundo propósito es demostrar el binding de Java: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con el binding. La guía del binding es [`docs/java.md`](1)."
+msgstr "Su segundo propósito es poner a prueba el binding de Java: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con el binding. La guía del binding es [`docs/java.md`](1)."
 
 #: verifications/java/README.md
 msgid "Java 22 or later. The jar has both inside (maven-shade-plugin), so it runs from anywhere with nothing next to it but the C libraries. It is a file of its own, next to `kmipkit-verify-classes.jar` (the battery's classes alone): each build puts in it the binding installed at that moment, so after a change of the binding, install it again and package again. Its manifest has `Enable-Native-Access: ALL-UNNAMED`, which Java reads from the jar given to `java -jar`: no `--enable-native-access` flag is needed to run it that way ([native access](1))."
@@ -6093,7 +6093,7 @@ msgstr "La batería de verificación de KMIPKit, escrita en C# sobre el binding 
 
 #: verifications/csharp/README.md
 msgid "Its second purpose is to prove the C# binding: every check the Rust battery makes with the Rust API is made here with the binding. The binding's guide is [`docs/csharp.md`](1)."
-msgstr "Su segundo propósito es demostrar el binding de C#: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con el binding. La guía del binding es [`docs/csharp.md`](1)."
+msgstr "Su segundo propósito es poner a prueba el binding de C#: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con el binding. La guía del binding es [`docs/csharp.md`](1)."
 
 #: verifications/csharp/README.md
 msgid ".NET 8 or later, with zero external NuGet dependencies: it references only the projects of the two packages, which are built with it."
@@ -6261,7 +6261,7 @@ msgstr "La batería de verificación de KMIPKit, escrita en Python sobre el paqu
 
 #: verifications/python/README.md
 msgid "Its second purpose is to prove the Python package: every check the Rust battery makes with the Rust API is made here with the Python one. How the package is used is in its guide, [`docs/python.md`](1); how it finds the library named below, in [install](2)."
-msgstr "Su segundo propósito es demostrar el paquete de Python: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con la de Python. Cómo se usa el paquete está en su guía, [`docs/python.md`](1); cómo encuentra la biblioteca que se nombra abajo, en [instalación](2)."
+msgstr "Su segundo propósito es poner a prueba el paquete de Python: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con la de Python. Cómo se usa el paquete está en su guía, [`docs/python.md`](1); cómo encuentra la biblioteca que se nombra abajo, en [instalación](2)."
 
 #: verifications/python/README.md
 msgid "It needs Python 3.10 or later, the KMIPKit packages and libraries, and the package `cryptography`, which is what the battery computes with on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here); the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. The KMIP client itself is only `kmipkit`, which needs nothing. An installation made before the battery used `kmipkit-agility` needs the second `uv pip install` again."
@@ -6393,7 +6393,7 @@ msgstr "La batería de verificación de KMIPKit, escrita en Go con el paquete de
 
 #: verifications/go/README.md
 msgid "Its second purpose is to prove the Go package: every check the Rust battery makes with the Rust API is made here with the package's types and methods."
-msgstr "Su segundo propósito es demostrar el paquete de Go: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con los tipos y los métodos del paquete."
+msgstr "Su segundo propósito es poner a prueba el paquete de Go: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con los tipos y los métodos del paquete."
 
 #: verifications/go/README.md
 msgid "It is a module of its own, which uses the package of this repository and the one of crypto-agility (`replace ... => ../../bindings/go` and `../../bindings/go-agility` in `go.mod`), so the C libraries are found as they find them: with the `kmipkit.pc` and the `kmipkit_agility.pc` that `make` in `bindings/go-agility` writes ([installing and building](1))."
@@ -6477,7 +6477,7 @@ msgstr "La batería de verificación de KMIPKit, escrita en TypeScript sobre el 
 
 #: verifications/node/README.md
 msgid "Its second purpose is to prove the Node.js package: every check the Rust battery makes with the Rust API is made here with the Node.js one. How the package is used is in its guide, [`docs/node.md`](1); how it finds the library named below, in [install](2)."
-msgstr "Su segundo propósito es demostrar el paquete de Node.js: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con la de Node.js. Cómo se usa el paquete está en su guía, [`docs/node.md`](1); cómo encuentra la biblioteca que se nombra abajo, en [instalación](2)."
+msgstr "Su segundo propósito es poner a prueba el paquete de Node.js: cada comprobación que la batería de Rust hace con la API de Rust se hace aquí con la de Node.js. Cómo se usa el paquete está en su guía, [`docs/node.md`](1); cómo encuentra la biblioteca que se nombra abajo, en [instalación](2)."
 
 #: verifications/node/README.md
 msgid "It needs Node.js 22.18 or later, which runs TypeScript as it is, and the two packages, taken from their folders. What the battery computes on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here), it does with `node:crypto`, the OpenSSL of Node.js; the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. No other package is needed."
@@ -6517,7 +6517,7 @@ msgstr "La suite `signing`: las claves de los tokens durante un cambio, y una cl
 
 #: verifications/node/README.md
 msgid "A check is a function `body(s: Session, argument)` given to `Session.check()`, which resolves to whether it passed. Every step that can fail gives a false value (`false`, or `null` where it gives something) after recording why in the session; the first failure is the one that counts. Code adapted to one server carries an `INTEROP` block, as in the other batteries."
-msgstr "Una comprobación es una función `body(s: Session, argument)` que se da a `Session.check()`, y que se resuelve con si pasó. Cada paso que puede fallar da un valor falso (`false`, o `null` donde da algo) después de anotar el motivo en la sesión; el que cuenta es el primer fallo. El código adaptado a un servidor lleva un bloque `INTEROP`, como en las demás baterías."
+msgstr "Una comprobación es una función `body(s: Session, argument)` que se da a `Session.check()`, y cuya promesa dice si pasó. Cada paso que puede fallar da un valor falso (`false`, o `null` donde da algo) después de anotar el motivo en la sesión; el que cuenta es el primer fallo. El código adaptado a un servidor lleva un bloque `INTEROP`, como en las demás baterías."
 
 #: verifications/node/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`node.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
