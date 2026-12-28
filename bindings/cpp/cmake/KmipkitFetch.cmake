@@ -82,6 +82,12 @@ function(kmipkit_fetch_c name tag version variable)
         if(NOT _result EQUAL 0)
             message(FATAL_ERROR "${_archive}: cannot be read")
         endif()
+        # Each line has to be one element of the list below, and these characters
+        # change where a list of CMake is divided. No archive of the library
+        # has them, nor a hard link.
+        if(_listing MATCHES "[][;\\]|/\\.\\./| link to ")
+            message(FATAL_ERROR "${_archive}: a hard link, or a name with [, ], ;, \\ or ..: refused")
+        endif()
         string(REPLACE "\n" ";" _entries "${_listing}")
         foreach(_entry IN LISTS _entries)
             if(_entry STREQUAL "")

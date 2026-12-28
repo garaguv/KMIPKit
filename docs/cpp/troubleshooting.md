@@ -76,7 +76,7 @@ With `KMIPKIT_CPP_FETCH_C`, CMake stops when it configures and says why:
 |---|---|
 | `SHA256SUMS...: ... (is there such a release?)` | GitHub cannot be reached, or the release does not exist. Behind a proxy, CMake reads `https_proxy`. |
 | `HASH mismatch` | The archive is not the one that the checksums of the release list: a proxy that rewrites downloads, or a damaged file. Nothing is unpacked. |
-| `outside the archive's directory: refused`, `outside its directory: refused` | The archive is not one of a release. Nothing is unpacked. |
+| `outside the archive's directory: refused`, `outside its directory: refused`, `a hard link, or a name with ...: refused` | The archive is not one of a release. Nothing is unpacked. |
 | `No release of kmipkit_c for ...` | No archive is released for this system: [build the C library](../c/building.md). |
 
 Or download and check the archive yourself

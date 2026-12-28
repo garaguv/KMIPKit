@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `KMIPKIT_CPP_FETCH_C`, and `KMIPKIT_AGILITY_CPP_FETCH_C` with it, refuse an archive with a hard link
+  or with `[`, `]`, `;`, `\` or `..` in a name, before unpacking it. No release has one
+  ([docs/cpp/troubleshooting.md](../../docs/cpp/troubleshooting.md#downloading-the-c-library-fails)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
