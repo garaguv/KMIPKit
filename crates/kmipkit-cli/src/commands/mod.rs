@@ -3,14 +3,17 @@
 //! shapes of `--json` are in docs/cli.md: a key may be added to them, none
 //! changed. What several groups use is here.
 
+mod administration;
 mod attribute;
 mod certificate;
 mod crypto;
 mod envelope;
 mod key;
+mod listen;
 mod material;
 mod objects;
 mod policy;
+mod profile;
 mod run;
 mod send;
 mod server;
@@ -33,6 +36,9 @@ use crate::{Failure, items, plain};
 /// The commands of each group, in the order `--help` lists them.
 const GROUPS: &[&[Command]] = &[
     server::COMMANDS,
+    administration::COMMANDS,
+    listen::COMMANDS,
+    profile::COMMANDS,
     objects::COMMANDS,
     stored::COMMANDS,
     key::COMMANDS,

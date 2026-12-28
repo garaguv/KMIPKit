@@ -1406,6 +1406,8 @@ pub const TABLES: &[Table] = &[
             "object backup and restore",
             "crypto encrypt and decrypt",
             "crypto sign and verify",
+            "info, of all that Query says",
+            "server ping",
         ],
     },
     Table {

@@ -96,14 +96,15 @@
 //! `--other-identifier`) need.
 #![allow(dead_code)] // each test binary uses a different part
 
+pub mod administration;
 pub mod authority;
 pub mod jose;
 pub mod keeping;
 pub mod moving;
 pub mod post_quantum;
 mod real;
-pub mod using;
 mod streaming;
+pub mod using;
 pub mod wrapping;
 
 use std::collections::HashMap;
@@ -369,6 +370,10 @@ pub struct FakeServer {
     /// Whether it splits keys, joins their parts and validates certificates
     /// ([`keeping`]). Not by default.
     pub keeps: bool,
+    /// The requests it answers later, if it answers the operations of
+    /// `administration.rs`: Ping, Log, Delegated Login, Logout, and those of what
+    /// is answered later. Not by default.
+    pub later: Option<Vec<administration::Later>>,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
@@ -593,6 +598,7 @@ impl FakeServer {
             agrees: false,
             units: None,
             keeps: false,
+            later: None,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -757,6 +763,9 @@ impl FakeServer {
         if self.streams
             && let Some(answer) = self.part(item, version)
         {
+            return answer;
+        }
+        if let Some(answer) = self.administration(item) {
             return answer;
         }
         let fields = &item.payload;

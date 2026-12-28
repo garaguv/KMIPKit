@@ -279,6 +279,21 @@ pub const GLOBAL: &[Flag] = &[
         "Its media identifier. Variable KMIP_MEDIA_IDENTIFIER.",
     ),
     flag(
+        "credential-file",
+        "FILE",
+        "A Credential of KMIP of any type, or several (Authentication), in JSON, XML or TTLV, sent with every request: the ticket of kmipkit session login. Readable by its owner only. Variable KMIP_CREDENTIAL_FILE.",
+    ),
+    many(
+        "setting",
+        "NAME=VALUE",
+        "What the server needs that KMIP does not say, one by one (docs/profiles.md): mask_names=number. Before what the profile says. Variable KMIP_SETTING, separated by commas.",
+    ),
+    flag(
+        "retry",
+        "TIMES[,SECONDS]",
+        "How many more times it is tried when the connection cannot be opened or is lost, after 1 second, 2, 4..., or beginning with SECONDS. What changes something is not sent twice. Default: once, of a lost one. Variable KMIP_RETRY.",
+    ),
+    flag(
         "insecure",
         "",
         "Do not verify the server certificate. For tests only.",

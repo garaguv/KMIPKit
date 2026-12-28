@@ -17,6 +17,10 @@ repository.workspace = true
 kmipkit = { path = "../kmipkit", version = "1.5.1", features = ["profile-files"] }
 # The policies: `--policy` and `kmipkit policy`.
 kmipkit-agility = { path = "../kmipkit-agility", version = "1.5.1" }
+# `kmipkit probe`: the command of the probe, without its program.
+kmipkit-probe = { path = "../kmipkit-probe", version = "1.5.1", default-features = false }
+# Ctrl-C and SIGTERM end `kmipkit probe` through its cleanup, as in its program.
+signal-hook = { version = "0.4", default-features = false }
 # `--json`.
 serde_json = "1"
 # The OpenSSL of `kmipkit`, the same crate: for `vendored-openssl`, and for

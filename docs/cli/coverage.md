@@ -40,10 +40,10 @@ that is not in these pages, is an error.
 | *Recover* | `kmipkit key recover` |
 | *Validate* | `kmipkit certificate validate` |
 | *Query* | `kmipkit info`, and all of it with `--all` |
-| *Cancel* | `kmipkit send`. To come: `kmipkit async cancel` |
-| *Poll* | `kmipkit send`. To come: `kmipkit async poll` |
-| *Notify* | `kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it |
-| *Put* | `kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it |
+| *Cancel* | `kmipkit async cancel` |
+| *Poll* | `kmipkit async poll` |
+| *Notify* | `kmipkit listen` receives it; `kmipkit send` sends it |
+| *Put* | `kmipkit listen` receives it; `kmipkit send` sends it |
 | *Re-key Key Pair* | `kmipkit key rotate` |
 | *Discover Versions* | `kmipkit info` |
 | *Encrypt* | `kmipkit crypto encrypt` |
@@ -59,26 +59,26 @@ that is not in these pages, is an error.
 | *Join Split Key* | `kmipkit split-key join` |
 | *Import* | `kmipkit object restore` |
 | *Export* | `kmipkit object backup` |
-| *Log* | `kmipkit send`. To come: `kmipkit server log` |
-| *Login* | `kmipkit send`. To come: `kmipkit session login` |
-| *Logout* | `kmipkit send`. To come: `kmipkit session logout` |
-| *Delegated Login* | `kmipkit send`. To come: `kmipkit session delegate` |
+| *Log* | `kmipkit server log` |
+| *Login* | `kmipkit session login` |
+| *Logout* | `kmipkit session logout` |
+| *Delegated Login* | `kmipkit session delegate` |
 | *Adjust Attribute* | `kmipkit attribute adjust` |
 | *Set Attribute* | `kmipkit attribute set` |
 | *Set Endpoint Role* | `kmipkit send` |
 | *PKCS#11* | `kmipkit send` |
 | *Interop* | `kmipkit send` |
 | *Re-Provision* | `kmipkit send` |
-| *Set Defaults* | `kmipkit send`. To come: `kmipkit defaults set` |
-| *Set Constraints* | `kmipkit send`. To come: `kmipkit constraints set` |
-| *Get Constraints* | `kmipkit send`. To come: `kmipkit constraints get` |
-| *Query Asynchronous Requests* | `kmipkit send`. To come: `kmipkit async list` |
-| *Process* | `kmipkit send`. To come: `kmipkit async process` |
-| *Ping* | `kmipkit send`. To come: `kmipkit server ping` |
-| *Create Group* | `kmipkit send`. To come: `kmipkit group create` |
+| *Set Defaults* | `kmipkit defaults set` |
+| *Set Constraints* | `kmipkit constraints set` |
+| *Get Constraints* | `kmipkit constraints get` |
+| *Query Asynchronous Requests* | `kmipkit async list` |
+| *Process* | `kmipkit async process` |
+| *Ping* | `kmipkit server ping` |
+| *Create Group* | `kmipkit group create` |
 | *Obliterate* | `kmipkit key obliterate` |
-| *Create User* | `kmipkit send`. To come: `kmipkit user create` |
-| *Create Credential* | `kmipkit send`. To come: `kmipkit credential create` |
+| *Create User* | `kmipkit user create` |
+| *Create Credential* | `kmipkit credential create` |
 | *Deactivate* | `kmipkit key revoke` over KMIP 3.0, for any reason but a compromise |
 | *Encapsulate* | `kmipkit crypto encapsulate` |
 | *Decapsulate* | `kmipkit crypto decapsulate` |
@@ -105,10 +105,10 @@ that is not in these pages, is an error.
 | A time limit of zero for one call never sends a request that has no time for its answer | `--timeout`, `--exchange-timeout`: a zero is refused |
 | A payload the program writes itself, for an operation of KMIP | `kmipkit send` with `--operation` |
 | A message already encoded, sent through the library's own connection | `kmipkit send` with a *Request Message* that has its header |
-| *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | `kmipkit send` with `--asynchronous`. To come: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list` |
-| The answer of *Poll* as the response of the operation polled | `kmipkit send`. To come: `kmipkit async poll` |
-| The same, read in the version of the connection, which the program gives | `kmipkit send`. To come: `kmipkit async poll` |
-| The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection | `kmipkit send`. To come: `kmipkit async poll` |
+| *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | `kmipkit send` with `--asynchronous`; `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list` |
+| The answer of *Poll* as the response of the operation polled | `kmipkit async poll` |
+| The same, read in the version of the connection, which the program gives | `kmipkit async poll` |
+| The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection | `kmipkit async poll` with `--out` or `--show` |
 | *Client Correlation Value* | `kmipkit send` |
 | Fields of a vendor in any request, and those of a response | `kmipkit send` |
 | A Message Extension of a request, and those of its answer | `kmipkit send` |
@@ -136,7 +136,7 @@ that is not in these pages, is an error.
 | Any object or structure, as items | `kmipkit send` |
 | With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | `kmipkit key create`, `kmipkit key import`, `kmipkit certificate import`, `kmipkit secret import` |
 | The same: *Opaque Object* | `kmipkit opaque import` |
-| The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit split-key create`, `kmipkit send`. To come: `kmipkit credential create` |
+| The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | `kmipkit split-key create`, `kmipkit send`, `kmipkit credential create`, the credentials |
 | The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | `kmipkit attribute set`, `kmipkit key revoke`, `kmipkit send`, `kmipkit crypto sign` |
 | The same: *Attribute Reference* | `kmipkit attribute get`, `kmipkit attribute delete` |
 | The same: *Key Wrapping Specification* | `kmipkit key export`, `kmipkit object backup` with `--wrapped-with` |
@@ -150,10 +150,10 @@ that is not in these pages, is an error.
 | What | With |
 |---|---|
 | *Username and Password*, in the options of the connection | `--username`, `--password-file` |
-| Any other, in the options of the connection | To come: `--credential-file` |
+| Any other, in the options of the connection | `--credential-file` |
 | Any, added to an open client or asynchronous pool, and taken away | Not for a command line: the credentials are of the connection, and a command has one |
-| A type of its own for *Device*, *Attestation*, *One Time Password*, *Hashed Password* and *Ticket* | `--device-serial-number` and its like. To come: `--credential-file` |
-| The same for *Password* and *Certificate* (KMIP 3.0) | To come: `--credential-file`; `kmipkit credential create` |
+| A type of its own for *Device*, *Attestation*, *One Time Password*, *Hashed Password* and *Ticket* | `--device-serial-number` and its like; `--credential-file` |
+| The same for *Password* and *Certificate* (KMIP 3.0) | `--credential-file`; `kmipkit credential create` |
 
 ## Connection
 
@@ -166,18 +166,18 @@ that is not in these pages, is an error.
 | The authorities to trust in several files, for a client and for a listener | `--ca`, a file with all of them |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | `--minimum-tls-version`, `--maximum-tls-version`, `--cipher-list`, `--cipher-suites`, `--groups`, `--server-name` |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | `--signature-algorithms`, `--crl-file` |
-| Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline` |
+| Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check` with `--offline` |
 | The version, cipher and group of an open connection: client | `kmipkit config check` |
 | The same: asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Time limits: connecting, each read, the whole exchange, waiting for the pool | `--connect-timeout`, `--timeout`, `--exchange-timeout` |
-| Opening the connection again, and retrying what is safe to send again | To come: `--retry` |
+| Opening the connection again, and retrying what is safe to send again | `--retry` |
 | Limits of the size and the depth of a message | Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library |
 | A pool of connections | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | An asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | The version an asynchronous pool speaks | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A pool of size zero is refused | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Closing a pool closes the clients it lent, each after its call | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
-| The attempts of a retry, without a wait between them | To come: `--retry` |
+| The attempts of a retry, without a wait between them | `--retry`, as `5,0` |
 | Cancelling a request that is under way | Ctrl-C ends any command; what the server did is not undone |
 | What was cancelled says whether it had been sent | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | One client of an asynchronous pool kept for several calls | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
@@ -190,31 +190,31 @@ that is not in these pages, is an error.
 
 | What | With |
 |---|---|
-| The settings of server compatibility, for a connection, a batch or one call | `--profile`. To come: `--setting` |
-| The profiles of the servers known, one from a file or a text, and finding which fits | `--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check` |
-| The tags, values, bits of masks and vendor attributes of a product, by name | `--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show` |
+| The settings of server compatibility, for a connection, a batch or one call | `--profile`, `--setting` |
+| The profiles of the servers known, one from a file or a text, and finding which fits | `--profile`, `--profile-file`; `kmipkit info` finds which fits; `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check` |
+| The tags, values, bits of masks and vendor attributes of a product, by name | `--vendor`; `kmipkit vendor list`, `kmipkit vendor show` |
 | A vendor the library does not know, from its file | `--vendor-file` |
 | All that is wrong in the file of a vendor, in one error | `kmipkit vendor check` |
 | The values of an enumeration of a vendor's own, by name | `kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file` |
 | An item as text for a person, with what is of a vendor by its name | `kmipkit message show`, `--trace` |
-| The list of them | To come: `kmipkit vendor list` |
-| Measuring what a server needs (probe) | `kmipkit-probe`, a [program of its own](../probe.md). To come: `kmipkit probe` |
+| The list of them | `kmipkit vendor list` |
+| Measuring what a server needs (probe) | `kmipkit probe`, or `kmipkit-probe`, a [program of its own](../probe.md) |
 
 ## Requests of the server
 
 | What | With |
 |---|---|
 | Receiving *Put*, *Notify* and *Query* on the connection of the client | Not for a command line: it needs a connection that lives, whose roles change |
-| A listener for them, over TLS or HTTPS, and the certificate of who calls | To come: `kmipkit listen` |
-| Reading the *Message Extensions* of one of them, all at once | To come: `kmipkit listen` |
-| The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | To come: `kmipkit listen` |
+| A listener for them, over TLS or HTTPS, and the certificate of who calls | `kmipkit listen` |
+| Reading the *Message Extensions* of one of them, all at once | `kmipkit listen`; their fields with `--trace` |
+| The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | `kmipkit listen` |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | Not for a command line: it is for a program that has many connections and their threads |
 | Reading what comes before the TLS handshake, for the header of a balancer | Not for a command line: it is for a server behind a balancer, which lives |
 | A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | Not for a command line: it is what a listener that lives does by itself |
-| Receiving and answering them one by one; the time and the limits of an answer | To come: `kmipkit listen` |
-| Closing a connection from its own handler, and whether it ended because the program closed it | To come: `kmipkit listen`: Ctrl-C ends it |
+| Receiving and answering them one by one; the time and the limits of an answer | `kmipkit listen` |
+| Closing a connection from its own handler, and whether it ended because the program closed it | `kmipkit listen`: Ctrl-C ends it |
 | Whether a listener was closed | Not for a command line: nobody else can close it |
-| Whether the options of a listener ask whoever connects for a certificate | To come: `kmipkit listen`: it says so when it begins |
+| Whether the options of a listener ask whoever connects for a certificate | `kmipkit listen`: it says so when it begins |
 
 ## Errors, logs and telemetry
 

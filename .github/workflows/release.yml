@@ -1262,8 +1262,9 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
-      # As the probe's: released without `kmipkit` or `kmipkit-agility`, it
-      # is compiled against theirs of crates.io, which its users get.
+      # As the probe's: released without `kmipkit`, `kmipkit-agility` or
+      # `kmipkit-probe`, it is compiled against theirs of crates.io, which its
+      # users get.
       - name: Package the crate
         run: |
           set -euo pipefail
@@ -1271,6 +1272,7 @@ jobs:
           releasing() { printf '%s' "$RELEASE" | grep -q "\"$1\""; }
           if ! releasing cli || releasing rust; then crates+=(-p kmipkit); fi
           if ! releasing cli || releasing rust-agility; then crates+=(-p kmipkit-agility); fi
+          if ! releasing cli || releasing probe; then crates+=(-p kmipkit-probe); fi
           cargo package "${crates[@]}" --locked
       - name: SBOM
         run: |

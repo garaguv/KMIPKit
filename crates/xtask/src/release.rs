@@ -241,7 +241,7 @@ const IMAGE: &str = "image: ghcr.io/garaguv/kmipkit-kubernetes:";
 /// own, and what the packages written against it ask for. With an older
 /// number, what is published would accept a core that lacks what the
 /// package uses. (C# and the C library take it from the core's own file.)
-const ALSO: [(&str, &str, &str); 20] = [
+const ALSO: [(&str, &str, &str); 21] = [
     ("rust", "crates/kmipkit-probe/Cargo.toml", CRATE_NEEDS),
     ("rust", "crates/kmipkit-agility/Cargo.toml", CRATE_NEEDS),
     (
@@ -308,6 +308,11 @@ const ALSO: [(&str, &str, &str); 20] = [
         "set(KMIPKIT_AGILITY_C_RELEASE ",
     ),
     ("rust", "crates/kmipkit-cli/Cargo.toml", CRATE_NEEDS),
+    (
+        "probe",
+        "crates/kmipkit-cli/Cargo.toml",
+        "kmipkit-probe = { path = \"../kmipkit-probe\", version = ",
+    ),
     (
         "rust-agility",
         "crates/kmipkit-cli/Cargo.toml",

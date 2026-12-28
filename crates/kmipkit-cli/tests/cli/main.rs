@@ -14,15 +14,20 @@ mod fake;
 #[path = "../../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
+mod administration;
 mod attribute;
 mod certificate;
 mod crypto;
 mod framework;
 mod key;
+mod listen;
 mod objects;
+mod profile;
 mod send;
+mod server;
 mod stored;
 mod tokens;
+mod vendor;
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
