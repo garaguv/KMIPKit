@@ -1167,59 +1167,59 @@ msgstr "Toda respuesta tiene además `rawTtlv`, `rawJson` y `rawXml` (el mensaje
 
 #: docs/node/requests.md
 msgid "What a request holds is read when it is sent. A response is a copy: it stays valid after the client is closed. A zero byte in a text of the server is U+FFFD there; an `Item` has the text whole."
-msgstr ""
+msgstr "Lo que lleva una petición se lee al enviarla. Una respuesta es una copia: sigue valiendo después de cerrar el cliente. Un byte cero en un texto del servidor es ahí U+FFFD; un `Item` tiene el texto entero."
 
 #: docs/node/requests.md
 msgid "Almost every identifier is the text a server returned. `Id` makes the other forms:"
-msgstr ""
+msgstr "Casi todos los identificadores son el texto que devolvió un servidor. Las otras formas las crea `Id`:"
 
 #: docs/node/requests.md
 msgid "In a batch, the object of the request before ([batches](1)). `Id.placeholder(value)` gives another value of the enumeration `UniqueIdentifier`."
-msgstr ""
+msgstr "En un lote, el objeto de la petición anterior ([lotes](1)). `Id.placeholder(value)` da otro valor de la enumeración `UniqueIdentifier`."
 
 #: docs/node/requests.md
 msgid "In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "En un lote, el identificador número `n` del lote, contando desde 0; un número negativo cuenta hacia atrás"
 
 #: docs/node/requests.md
 msgid "KMIP 3.0: a *Reference*"
-msgstr ""
+msgstr "KMIP 3.0: una *Reference*"
 
 #: docs/node/requests.md
 msgid "KMIP 3.0: the object whose *Name* is the text"
-msgstr ""
+msgstr "KMIP 3.0: el objeto cuyo *Name* es el texto"
 
 #: docs/node/requests.md
 msgid "`null` or `undefined` as the identifier of a [shortcut](1) (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `null` with a `certificateRequestValue`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `null` as the data is a `TypeError` too, and an empty `Uint8Array` is no data. It is right where the call gives a digest (`digestedData`) or says that it is a part of a longer operation (`correlationValue`, `initIndicator`, `finalIndicator`)."
-msgstr ""
+msgstr "`null` o `undefined` como identificador de un [atajo](1) (`client.destroy(null)`, `batch.get(null)`) es un `TypeError`: sin identificador, en un lote, el servidor toma el objeto de la petición anterior. Escribe `Id.placeholder()` cuando sea eso lo que quieres decir. Un texto vacío se envía tal cual, y el servidor dice que no existe ese objeto. `certify` acepta `null` con un `certificateRequestValue`, que lleva la clave dentro. Un objeto de petición se envía como está escrito, y también una operación cuyos campos son todos opcionales (`client.archive()`): sin identificador, el servidor usa el *placeholder*. `null` como datos también es un `TypeError`, y un `Uint8Array` vacío es que no hay datos. Es correcto donde la llamada da un hash (`digestedData`) o dice que es una parte de una operación más larga (`correlationValue`, `initIndicator`, `finalIndicator`)."
 
 #: docs/node/requests.md
 msgid "`id.kind` is a member of `IdKind`. A form the KMIP version of the connection does not have is refused before it is sent. Inside an item built by hand, `Item.uniqueIdentifier(tag, text, client.version)` writes an identifier as that version does."
-msgstr ""
+msgstr "`id.kind` es un miembro de `IdKind`. Una forma que no tiene la versión de KMIP de la conexión se rechaza antes de enviarla. Dentro de un item montado a mano, `Item.uniqueIdentifier(tag, text, client.version)` escribe un identificador como lo hace esa versión."
 
 #: docs/node/requests.md
 msgid "`Attributes` is a list of items, each an attribute. Its `add...` methods check that the attribute can have that type, and return the list, so that they chain. Whether the version of the connection has it is checked when the request is sent."
-msgstr ""
+msgstr "`Attributes` es una lista de items, cada uno un atributo. Sus métodos `add...` comprueban que el atributo puede tener ese tipo, y devuelven la lista, para poder encadenarlos. Si la versión de la conexión lo tiene se comprueba al enviar la petición."
 
 #: docs/node/requests.md
 msgid "*Cryptographic Usage Mask*, what `usage` of a shortcut adds"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*, lo que añade el `usage` de un atajo"
 
 #: docs/node/requests.md
 msgid "an attribute whose value is of that type: `(tag, value)`"
-msgstr ""
+msgstr "un atributo cuyo valor es de ese tipo: `(tag, value)`"
 
 #: docs/node/requests.md
 msgid "a Date Time, an Interval"
-msgstr ""
+msgstr "un Date Time, un Interval"
 
 #: docs/node/requests.md
 msgid "any item, sent as it is and not checked: for what a server accepts that KMIP does not say"
-msgstr ""
+msgstr "cualquier item, que se envía tal cual y no se comprueba: para lo que un servidor acepta y KMIP no dice"
 
 #: docs/node/requests.md
 msgid "`new Attributes(...items)` makes a list with copies of the items. A list is read with `length`, `at(index)`, iteration, `has(tag)`, `get(tag)` (the first with that tag, or `null`), `getAll(tag)` and `name` (the text of the first *Name*). What is read is a copy. `clone()` copies the list, to change it apart."
-msgstr ""
+msgstr "`new Attributes(...items)` crea una lista con copias de los items. Una lista se lee con `length`, `at(index)`, iteración, `has(tag)`, `get(tag)` (el primero con ese tag, o `null`), `getAll(tag)` y `name` (el texto del primer *Name*). Lo que se lee es una copia. `clone()` copia la lista, para cambiarla aparte."
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
@@ -1227,19 +1227,19 @@ msgstr "Se lee el primer atributo con ese nombre, y es `null` si la lista no tie
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."
-msgstr ""
+msgstr "Un `Item` es un tag, un tipo y un valor, o una estructura de items: cualquier cosa que define la especificación."
 
 #: docs/node/requests.md
 msgid "`Item.structure(tag, ...children)`; `item.add(...children)` adds more"
-msgstr ""
+msgstr "`Item.structure(tag, ...children)`; `item.add(...children)` añade más"
 
 #: docs/node/requests.md
 msgid "`Item.integer`, `Item.longInteger`, `Item.bigInteger` (a `bigint`, or the bytes of the two's complement)"
-msgstr ""
+msgstr "`Item.integer`, `Item.longInteger`, `Item.bigInteger` (un `bigint`, o los bytes del complemento a dos)"
 
 #: docs/node/requests.md
 msgid "`Item.text`, `Item.bytes`. The text of an item can have a zero character (`'\\0'`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure refuses one"
-msgstr ""
+msgstr "`Item.text`, `Item.bytes`. El texto de un item puede tener un carácter cero (`'\\0'`), desde la 1.4.0, pero no se puede escribir en XML; un campo de texto de una petición o de una estructura lo rechaza"
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
@@ -1247,71 +1247,71 @@ msgstr "`Item.dateTime` (segundos), `Item.dateTimeExtended` (microsegundos), `It
 
 #: docs/node/requests.md
 msgid "*Link*"
-msgstr ""
+msgstr "*Link*"
 
 #: docs/node/requests.md
 msgid "`Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version"
-msgstr ""
+msgstr "`Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` lee uno, en la forma de cualquier versión"
 
 #: docs/node/requests.md
 msgid "`Item.protocolVersion(version)`; read with `getProtocolVersion()`"
-msgstr ""
+msgstr "`Item.protocolVersion(version)`; se lee con `getProtocolVersion()`"
 
 #: docs/node/requests.md
 msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr ""
+msgstr "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, un `DecodeLimits`: los bytes que se leen como máximo, en las tres codificaciones, y el anidamiento más profundo (128 como mucho); si se pasa cualquiera de los dos, falla con `InvalidArgument`. El que no se pone de los dos, o un 0, es 16 MiB o 64 niveles. Sin el objeto, TTLV de cualquier tamaño, y JSON y XML de hasta 16 MiB, anidados hasta 64 niveles. Desde la 1.4.0"
 
 #: docs/node/requests.md
 msgid "`item.tag`, `item.type` (an `ItemType`)"
-msgstr ""
+msgstr "`item.tag`, `item.type` (un `ItemType`)"
 
 #: docs/node/requests.md
 msgid "`getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: `null` if it is not of that type. Or `value`, whatever the type."
-msgstr ""
+msgstr "`getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: `null` si no es de ese tipo. O `value`, sea cual sea el tipo."
 
 #: docs/node/requests.md
 msgid "`length`, `at(index)`, iteration, `child(tag)` (the first directly inside), `children(tag)`, `find(tag)` (the first at any depth)"
-msgstr ""
+msgstr "`length`, `at(index)`, iteración, `child(tag)` (el primero que hay directamente dentro), `children(tag)`, `find(tag)` (el primero a cualquier profundidad)"
 
 #: docs/node/requests.md
 msgid "`item.keyBytes(version)`: the *Key Material* of a key or a secret, in a format whose material is bytes, not wrapped. Anything else is an `InvalidArgument` whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`)."
-msgstr ""
+msgstr "`item.keyBytes(version)`: el *Key Material* de una clave o de un secreto, en un formato cuyo material son bytes, sin envolver. Cualquier otra cosa es un `InvalidArgument` cuya pista dice qué leer en su lugar (los bytes de un certificado son su `child(Tag.CERTIFICATE_VALUE)`)."
 
 #: docs/node/requests.md
 msgid "`item.describe()`, one item on each line; `String(item)`, all on one line. `item.describe({ vendors: [Cosmian.PRODUCT] })` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr ""
+msgstr "`item.describe()`, un item en cada línea; `String(item)`, todo en una línea. `item.describe({ vendors: [Cosmian.PRODUCT] })` escribe lo que es de esos productos por su nombre en vez de su número (desde la 1.4.0)"
 
 #: docs/node/requests.md
 msgid "`item.encode(encoding?, naming?)`: a `Buffer` of TTLV, or of the UTF-8 text of JSON or XML"
-msgstr ""
+msgstr "`item.encode(encoding?, naming?)`: un `Buffer` de TTLV, o del texto UTF-8 de JSON o XML"
 
 #: docs/node/requests.md
 msgid "What is read from an item is a copy: changing it does not change its parent, and the reverse. `item.clone()` copies the whole."
-msgstr ""
+msgstr "Lo que se lee de un item es una copia: cambiarla no cambia el item que lo contiene, ni al revés. `item.clone()` lo copia entero."
 
 #: docs/node/requests.md
 msgid "`item.equals(other)` compares tag, type and value all the way down. `===` compares the two objects."
-msgstr ""
+msgstr "`item.equals(other)` compara el tag, el tipo y el valor en todos los niveles. `===` compara los dos objetos."
 
 #: docs/node/requests.md
 msgid "`describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)` show the size of a Byte String or a Big Integer, which may be a key, and nothing of a password. `encode`, `value` and `getBytes()` give the value."
-msgstr ""
+msgstr "`describe()`, `String(item)`, `console.log(item)` y `JSON.stringify(item)` enseñan el tamaño de un Byte String o de un Big Integer, que puede ser una clave, y nada de una contraseña. `encode`, `value` y `getBytes()` dan el valor."
 
 #: docs/node/requests.md
 msgid "An item is memory of the library. It is erased and freed when the object is collected, or at once with `item.dispose()`, which `Attributes` has too ([what is erased](1))."
-msgstr ""
+msgstr "Un item es memoria de la biblioteca. Se borra y se libera cuando se recolecta el objeto, o en el momento con `item.dispose()`, que también tiene `Attributes` ([qué se borra](1))."
 
 #: docs/node/requests.md
 msgid "`naming` (`Naming`) says, for JSON and XML, which vendors' names are understood and how enumerations are written ([vendors](1))."
-msgstr ""
+msgstr "`naming` (`Naming`) dice, para JSON y XML, los nombres de qué fabricantes se entienden y cómo se escriben las enumeraciones ([fabricantes](1))."
 
 #: docs/node/requests.md
 msgid "Every structure of KMIP can be written and read [by its fields](1). Those a program builds most also have a function that gives the item:"
-msgstr ""
+msgstr "Todas las estructuras de KMIP se pueden escribir y leer [por sus campos](1). Las que más monta un programa tienen además una función que da el item:"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Parameters*, every field optional (`CryptographicParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Parameters*, con todos los campos opcionales (`CryptographicParametersFields`)"
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
@@ -1319,19 +1319,19 @@ msgstr "`cryptographicParameters` de Encrypt, Sign, MAC...; un atributo"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
 
 #: docs/node/requests.md
 msgid "Adjust Attribute, Delete Attribute"
-msgstr ""
+msgstr "Adjust Attribute, Delete Attribute"
 
 #: docs/node/requests.md
 msgid "*Key Block* in the clear (`KeyBlockFields`)"
-msgstr ""
+msgstr "*Key Block* en claro (`KeyBlockFields`)"
 
 #: docs/node/requests.md
 msgid "the objects, from the same fields"
-msgstr ""
+msgstr "los objetos, a partir de los mismos campos"
 
 #: docs/node/requests.md
 msgid "`register` ([keys](1))"
@@ -1339,15 +1339,15 @@ msgstr "`register` ([claves](1))"
 
 #: docs/node/requests.md
 msgid "An enumeration takes any number, a vendor's too. A value of the wrong type is a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`, `deterministic`...) makes a request of an older version fail before anything leaves."
-msgstr ""
+msgstr "Una enumeración admite cualquier número, también el de un fabricante. Un valor de un tipo equivocado es un `TypeError` que nombra el campo; un campo de KMIP 3.0 (`kemAlgorithm`, `deterministic`...) hace fallar una petición de una versión anterior antes de que salga nada."
 
 #: docs/node/requests.md
 msgid "`types` (also `kmipkit/types`) has each structure the Rust API has as a type, as a plain object with the same fields: `types.usageLimits`, `types.keyWrappingSpecification`, `types.digest`, `types.splitKey`, `types.opaqueObject`, `types.keyBlock` and the rest. `toItem` makes the `Item` that a request, a list of attributes or another item takes, and `fromItem` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "`types` (también `kmipkit/types`) tiene cada estructura que la API de Rust tiene como tipo, como un objeto normal con los mismos campos: `types.usageLimits`, `types.keyWrappingSpecification`, `types.digest`, `types.splitKey`, `types.opaqueObject`, `types.keyBlock` y las demás. `toItem` hace el `Item` que admite una petición, una lista de atributos u otro item, y `fromItem` lee el de una respuesta. Una que va dentro de otra se da tal cual, sin ningún item por medio:"
 
 #: docs/node/requests.md
 msgid "**Two types for each**: `types.UsageLimits` is what `fromItem` gives, every field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>` is what `toItem` takes, where what may be absent can be left out. What was read can be given again."
-msgstr ""
+msgstr "**Dos tipos para cada una**: `types.UsageLimits` es lo que da `fromItem`, con todos los campos y `null` (o ningún elemento) en el que falta; `types.Given<types.UsageLimits>` es lo que admite `toItem`, donde lo que puede faltar se puede no poner. Lo que se leyó se puede volver a dar."
 
 #: docs/node/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgument` that names it, and the item can still be read by tag."
@@ -1355,7 +1355,7 @@ msgstr "**Nada se pierde sin avisar.** Un valor de una enumeración que la bibli
 
 #: docs/node/requests.md
 msgid "**The key of a key block is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `types.transparentRsaPrivateKey` and the other transparent formats make and read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
-msgstr ""
+msgstr "**La clave de un key block es una de tres cosas**: `keyMaterial`, los bytes de la mayoría de los formatos; `keyMaterialStructure`, un item que hacen y leen `types.transparentRsaPrivateKey` y los demás formatos transparentes (y `types.seedPrivateKey`); o `wrappedKeyValue`, con `keyWrappingData`."
 
 #: docs/node/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `types.keyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `types.rngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
@@ -1363,39 +1363,39 @@ msgstr "**Dos de ellas tienen un `tag`**, porque su item puede tener uno de dos.
 
 #: docs/node/requests.md
 msgid "**A credential for a request's header** is `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword` and `credentialCertificate`: its item goes in `credentials` of the options or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `types.passwordCredential`, `deviceCredential`, `otpCredential` and `hashedPasswordCredential`."
-msgstr ""
+msgstr "**Una credencial para la cabecera de una petición** es `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` o, solo en KMIP 3.0, `credentialPassword` y `credentialCertificate`: su item va en el `credentials` de las opciones o en `client.addCredential`. Las credenciales que KMIP 3.0 guarda como objetos son `types.passwordCredential`, `deviceCredential`, `otpCredential` y `hashedPasswordCredential`."
 
 #: docs/node/requests.md
 msgid "**Keys and passwords**: `console.log` and `JSON.stringify` show `<redacted>` for those of what `fromItem` gave (not of a copy made with `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase with `fill(0)`; a password is a string, which JavaScript cannot erase."
-msgstr ""
+msgstr "**Claves y contraseñas**: `console.log` y `JSON.stringify` enseñan `<redacted>` en lugar de las que tiene lo que dio `fromItem` (no en una copia hecha con `{ ...it }`, ni en un objeto del programa). Una clave es un `Buffer`, que se borra con `fill(0)`; una contraseña es un string, que JavaScript no puede borrar."
 
 #: docs/node/requests.md
 msgid "Every number of KMIP 2.0, 2.1 and 3.0, from the tables of the specification (`spec/` in the repository), named as the specification names them. They are plain numbers: `Tag.STATE`, `State.ACTIVE`. Each table is an object and a type, so `State` is also the type of a field."
-msgstr ""
+msgstr "Todos los números de KMIP 2.0, 2.1 y 3.0, de las tablas de la especificación (`spec/` en el repositorio), con los nombres que les da la especificación. Son números normales: `Tag.STATE`, `State.ACTIVE`. Cada tabla es un objeto y un tipo, así que `State` es también el tipo de un campo."
 
 #: docs/node/requests.md
 msgid "`Tag`: every tag."
-msgstr ""
+msgstr "`Tag`: todos los tags."
 
 #: docs/node/requests.md
 msgid "An object for each enumeration: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
-msgstr ""
+msgstr "Un objeto para cada enumeración: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
 
 #: docs/node/requests.md
 msgid "One for each mask, whose bits are joined with `|`: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
-msgstr ""
+msgstr "Uno para cada máscara, cuyos bits se unen con `|`: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
 
 #: docs/node/requests.md
 msgid "`TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST` and `ENUMERATION_EXTENSION_FIRST`: where the numbers KMIP leaves to extensions start and end."
-msgstr ""
+msgstr "`TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST` y `ENUMERATION_EXTENSION_FIRST`: dónde empiezan y terminan los números que KMIP deja para las extensiones."
 
 #: docs/node/requests.md
 msgid "The compiler does not say that a value belongs to another enumeration: a vendor's number, or one of a later version, may go in any. The library checks it when the request is sent."
-msgstr ""
+msgstr "El compilador no dice que un valor es de otra enumeración: el número de un fabricante, o uno de una versión posterior, puede ir en cualquiera. Lo comprueba la biblioteca al enviar la petición."
 
 #: docs/node/requests.md
 msgid "Table"
-msgstr ""
+msgstr "Tabla"
 
 #: docs/node/requests.md
 msgid "`error.kind` ([errors](1))"
@@ -1403,11 +1403,11 @@ msgstr "`error.kind` ([errores](1))"
 
 #: docs/node/requests.md
 msgid "`V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`)"
-msgstr ""
+msgstr "`V2_0`, `V2_1`, `V3_0`: la mayor en el byte alto, la menor en el bajo (`0x0201`)"
 
 #: docs/node/requests.md
 msgid "[settings](1)"
-msgstr ""
+msgstr "[ajustes](1)"
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
@@ -1415,71 +1415,71 @@ msgstr "`event.kind` ([diagnóstico](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
-msgstr ""
+msgstr "lo que da `serve` ([responder al servidor](1))"
 
 #: docs/node/requests.md
 msgid "The name of a tag in the specification (`'Unique Identifier'`), or `null`"
-msgstr ""
+msgstr "El nombre de un tag en la especificación (`'Unique Identifier'`), o `null`"
 
 #: docs/node/requests.md
 msgid "The name of a value of the enumeration that the tag holds, or of one bit of its mask; or `null`"
-msgstr ""
+msgstr "El nombre de un valor de la enumeración que lleva el tag, o de un bit de su máscara; o `null`"
 
 #: docs/node/requests.md
 msgid "The bits of a mask by name, joined with `' \\| '`"
-msgstr ""
+msgstr "Los bits de una máscara por su nombre, unidos con `' \\| '`"
 
 #: docs/node/requests.md
 msgid "Whether that version has the tag"
-msgstr ""
+msgstr "Si esa versión tiene el tag"
 
 #: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
-msgstr ""
+msgstr "`'2.1'` para `Version.V2_1`; también de una versión que la biblioteca no habla"
 
 #: docs/node/requests.md
 msgid "The name of a `Status` (`'TIMEOUT'`)"
-msgstr ""
+msgstr "El nombre de un `Status` (`'TIMEOUT'`)"
 
 #: docs/node/requests.md
 msgid "The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'`"
-msgstr ""
+msgstr "El nombre de un miembro de cualquier tabla de esta página: `enumName(State, 2)` es `'ACTIVE'`"
 
 #: docs/node/requests.md
 msgid "`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()` say which library is loaded ([installation](1)). A vendor's tags and values are in [vendors](2)."
-msgstr ""
+msgstr "`libraryVersion()`, `abiVersion()`, `opensslVersion()` y `libraryPath()` dicen qué biblioteca está cargada ([instalación](1)). Los tags y los valores de un fabricante están en [fabricantes](2)."
 
 #: docs/node/requests.md
 msgid "A method of the client builds the request and sends it. The request can be built first, to keep it, check it, show it, put it in a batch or send it later:"
-msgstr ""
+msgstr "Un método del cliente hace la petición y la envía. La petición se puede hacer antes, para guardarla, comprobarla, enseñarla, ponerla en un lote o enviarla después:"
 
 #: docs/node/requests.md
 msgid "Sends any `Request` and gives its `Response`: the type of one follows from the other"
-msgstr ""
+msgstr "Envía cualquier `Request` y da su `Response`: el tipo de una sale del de la otra"
 
 #: docs/node/requests.md
 msgid "Sends it and gives the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered"
-msgstr ""
+msgstr "La envía y da el contenido de la respuesta como un `Item`, sin leerlo: para ver qué respondió un servidor que no sigue KMIP"
 
 #: docs/node/requests.md
 msgid "Sends an operation with a payload you write ([below](1))"
-msgstr ""
+msgstr "Envía una operación con un contenido que escribes tú ([abajo](1))"
 
 #: docs/node/requests.md
 msgid "Sends a message you encoded ([below](1))"
-msgstr ""
+msgstr "Envía un mensaje que codificaste tú ([abajo](1))"
 
 #: docs/node/requests.md
 msgid "Every check `send` makes before sending ([diagnostics](1))"
-msgstr ""
+msgstr "Todas las comprobaciones que hace `send` antes de enviar ([diagnóstico](1))"
 
 #: docs/node/requests.md
 msgid "The whole message as text, without what may be secret"
-msgstr ""
+msgstr "El mensaje entero como texto, sin lo que puede ser secreto"
 
 #: docs/node/requests.md
 msgid "`AsyncPool` has them all. `REQUESTS` maps the number of each operation (`Operation.GET`) to its request class."
-msgstr ""
+msgstr "`AsyncPool` los tiene todos. `REQUESTS` relaciona el número de cada operación (`Operation.GET`) con su clase de petición."
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
@@ -1487,7 +1487,7 @@ msgstr "Más que los campos: `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
-msgstr ""
+msgstr "`call` dice con qué se envía una petición además de sus propios campos. Todo método de una operación lo admite, entre los campos:"
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
@@ -1495,47 +1495,47 @@ msgstr "Campo de `Call`"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"
-msgstr ""
+msgstr "no se dice nada, y un servidor lo toma como Prohibited"
 
 #: docs/node/requests.md
 msgid "Whether the server may answer later; an answer left pending is a `Pending` error ([batches](1))"
-msgstr ""
+msgstr "Si el servidor puede responder más tarde; una respuesta que queda pendiente es un error `Pending` ([lotes](1))"
 
 #: docs/node/requests.md
 msgid "Items with a vendor's tag, sent after the fields of the request ([vendors](1))"
-msgstr ""
+msgstr "Items con un tag de un fabricante, que se envían después de los campos de la petición ([fabricantes](1))"
 
 #: docs/node/requests.md
 msgid "Send enumeration values as given, without checking that the KMIP version in use defines them"
-msgstr ""
+msgstr "Enviar los valores de las enumeraciones como se dan, sin comprobar que la versión de KMIP en uso los define"
 
 #: docs/node/requests.md
 msgid "the connection's"
-msgstr ""
+msgstr "los de la conexión"
 
 #: docs/node/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds"
-msgstr ""
+msgstr "Cuánto puede durar como máximo el intercambio de esta petición, en milisegundos"
 
 #: docs/node/requests.md
 msgid "An `AbortSignal` that [cancels it](1). Of an `AsyncPool` only"
-msgstr ""
+msgstr "Un `AbortSignal` que [la cancela](1). Solo de un `AsyncPool`"
 
 #: docs/node/requests.md
 msgid "The *Client Correlation Value* of the header: a text a server may write in its logs"
-msgstr ""
+msgstr "El *Client Correlation Value* de la cabecera: un texto que un servidor puede escribir en sus registros"
 
 #: docs/node/requests.md
 msgid "Other fields of the header, such as the *Maximum Response Size* ([settings](1))"
-msgstr ""
+msgstr "Otros campos de la cabecera, como el *Maximum Response Size* ([ajustes](1))"
 
 #: docs/node/requests.md
 msgid "the fields of `Settings`"
-msgstr ""
+msgstr "los campos de `Settings`"
 
 #: docs/node/requests.md
 msgid "How this request is written and read ([settings](1))"
-msgstr ""
+msgstr "Cómo se escribe y se lee esta petición ([ajustes](1))"
 
 #: docs/node/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
@@ -1543,67 +1543,67 @@ msgstr "`client.sendOperation` recibe el número de una operación de KMIP, desd
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "Los campos se envían como se dan: la biblioteca no comprueba ninguno, y es el servidor quien dice qué está mal en ellos. Lo demás es como en la petición propia de la operación: las credenciales, el hook de peticiones, si se envía otra vez, y que la respuesta sea sobre el objeto que nombra el contenido. Una operación que no tiene la versión de KMIP de la conexión, y un número que no es de ninguna operación, son un `InvalidRequest`, y no se envía nada. `AsyncPool.sendOperation` lo hace en un pool, y `Batch.addOperation` en un lote, cuya respuesta da `BatchResults.get`."
 
 #: docs/node/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchangeTimeoutMs` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it in a pool."
-msgstr ""
+msgstr "**Las credenciales del cliente no se añaden**: el mensaje tiene que llevar las suyas, o el servidor tiene que conocer al cliente por su certificado. El mensaje se envía tal cual, y la respuesta no se juzga: un rechazo del servidor es una respuesta como cualquier otra, no una excepción. Lo que es de la conexión se mantiene: sus límites de tamaño, sus tiempos límite (`Call.exchangeTimeoutMs` para este mensaje), su codificación (una conexión en JSON o XML traduce los dos mensajes), abrirla otra vez si se perdió, y la traza. Un mensaje que puede haber llegado al servidor no se envía nunca otra vez. El [hook de peticiones](1) lo ve, y lo deja pasar o lo rechaza. `AsyncPool.exchange` lo hace en un pool."
 
 #: docs/node/requests.md
 msgid "Over a [transport](1) that sends nothing, every request can be checked and shown in any version: for tests, and to see what a request will look like before a server is at hand."
-msgstr ""
+msgstr "Sobre un [transporte](1) que no envía nada se puede comprobar y ver cualquier petición en cualquier versión: para pruebas, y para saber cómo será una petición antes de tener un servidor a mano."
 
 #: docs/node/shortcuts.md
 msgid "The operations used most have a method that takes what they need first, in the order of the Rust library, and everything else by name. What each fills in is the same in every language ([shortcuts.md](1)), so a program in one can be read by who knows another."
-msgstr ""
+msgstr "Las operaciones que más se usan tienen un método que recibe primero lo que necesitan, en el orden de la biblioteca de Rust, y todo lo demás por su nombre. Lo que rellena cada uno es igual en todos los lenguajes ([shortcuts.md](1)), así que un programa en uno lo puede leer quien conoce otro."
 
 #: docs/node/shortcuts.md
 msgid "`Client` and `AsyncPool` have these methods, and so does `Batch`, where each adds its request and gives its receipt. A `Pool` lends clients, which have them."
-msgstr ""
+msgstr "`Client` y `AsyncPool` tienen estos métodos, y también `Batch`, donde cada uno añade su petición y da su recibo. Un `Pool` presta clientes, que los tienen."
 
 #: docs/node/shortcuts.md
 msgid "The methods"
-msgstr ""
+msgstr "Los métodos"
 
 #: docs/node/shortcuts.md
 msgid "the same, AES"
-msgstr ""
+msgstr "lo mismo, con AES"
 
 #: docs/node/shortcuts.md
 msgid "*Locate*. A `name` of `null` or `undefined` is none, and finds every object"
-msgstr ""
+msgstr "*Locate*. Un `name` que es `null` o `undefined` es ninguno, y encuentra todos los objetos"
 
 #: docs/node/shortcuts.md
 msgid "*Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*"
 
 #: docs/node/shortcuts.md
 msgid "*Activate*, *Destroy*"
-msgstr ""
+msgstr "*Activate*, *Destroy*"
 
 #: docs/node/shortcuts.md
 msgid "*Set Attribute*, *Modify Attribute*"
-msgstr ""
+msgstr "*Set Attribute*, *Modify Attribute*"
 
 #: docs/node/shortcuts.md
 msgid "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: a tag, the name of a vendor attribute (`[vendor, name]`), or an *Attribute Reference* item"
-msgstr ""
+msgstr "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: un tag, el nombre de un atributo de fabricante (`[vendor, name]`), o un item *Attribute Reference*"
 
 #: docs/node/shortcuts.md
 msgid "*Re-key*, *Re-key Key Pair*"
-msgstr ""
+msgstr "*Re-key*, *Re-key Key Pair*"
 
 #: docs/node/shortcuts.md
 msgid "*MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*MAC*, *MAC Verify*"
 
 #: docs/node/shortcuts.md
 msgid "The other operations take only the object with their fields: `client.check({ uniqueIdentifier: key })` ([every operation](1))."
-msgstr ""
+msgstr "Las demás operaciones solo admiten el objeto con sus campos: `client.check({ uniqueIdentifier: key })` ([todas las operaciones](1))."
 
 #: docs/node/shortcuts.md
 msgid "What Rust says with a method"
-msgstr ""
+msgstr "Lo que Rust dice con un método"
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
@@ -1611,11 +1611,11 @@ msgstr "`name: ['signing', 'verifying']`; un solo nombre para las dos es un `Typ
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
-msgstr ""
+msgstr "lo mismo que `.name`"
 
 #: docs/node/shortcuts.md
 msgid "`attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair"
-msgstr ""
+msgstr "`attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` para un par"
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1627,239 +1627,239 @@ msgstr "`keyWrappingSpecification` ([claves](1))"
 
 #: docs/node/shortcuts.md
 msgid "the cryptographic ones"
-msgstr ""
+msgstr "los criptográficos"
 
 #: docs/node/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, a setting"
-msgstr ""
+msgstr "`.asynchronous(indicator)`, `.extension_field(item)`, un ajuste"
 
 #: docs/node/shortcuts.md
 msgid "the method itself"
-msgstr ""
+msgstr "el propio método"
 
 #: docs/node/shortcuts.md
 msgid "the function: `createAesKeyRequest(256, { name: 'k' })`"
-msgstr ""
+msgstr "la función: `createAesKeyRequest(256, { name: 'k' })`"
 
 #: docs/node/shortcuts.md
 msgid "The tables are in [shortcuts.md](1). What is particular to Node.js:"
-msgstr ""
+msgstr "Las tablas están en [shortcuts.md](1). Lo particular de Node.js:"
 
 #: docs/node/shortcuts.md
 msgid "**The attributes given are not changed.** When the shortcut adds something (`name`, `usage`, the algorithm), the request gets a new list: its own first, then a copy of those given."
-msgstr ""
+msgstr "**Los atributos que se dan no se cambian.** Cuando el atajo añade algo (`name`, `usage`, el algoritmo), la petición recibe una lista nueva: primero los suyos, y después una copia de los que se dieron."
 
 #: docs/node/shortcuts.md
 msgid "**`createKeyPair`** starts its `commonAttributes` with the algorithm and the length. A pair without them is `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
-msgstr ""
+msgstr "**`createKeyPair`** empieza su `commonAttributes` con el algoritmo y la longitud. Un par sin ellos es `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
 
 #: docs/node/shortcuts.md
 msgid "**`register(object)`** reads the *Object Type* from the object; `objectType` says it for an object the library does not know."
-msgstr ""
+msgstr "**`register(object)`** lee el *Object Type* del objeto; `objectType` lo dice para un objeto que la biblioteca no conoce."
 
 #: docs/node/shortcuts.md
 msgid "The request, without sending it"
-msgstr ""
+msgstr "La petición, sin enviarla"
 
 #: docs/node/shortcuts.md
 msgid "Each method of the table has a function with the same arguments, named with `Request`, that gives the request it would send: `encryptRequest(key, data)`. It can be sent (`client.send`), checked, shown, kept or added to a batch (`batch.add`). In a batch:"
-msgstr ""
+msgstr "Cada método de la tabla tiene una función con los mismos argumentos, con su nombre y `Request`, que da la petición que él enviaría: `encryptRequest(key, data)`. Se puede enviar (`client.send`), comprobar, enseñar, guardar o añadir a un lote (`batch.add`). En un lote:"
 
 #: docs/node/shortcuts.md
 msgid "`client.retire(uniqueIdentifier, reason, state?)` is not one request but three, each in a message of its own: *Get Attributes* of the *State*, *Revoke* only if the object is Active, and *Destroy*. In KMIP 3.0, where *Revoke* always makes the object Compromised, it sends *Deactivate* instead unless the reason is a compromise. A `state` that the program knows saves the first request."
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason, state?)` no es una petición sino tres, cada una en un mensaje propio: *Get Attributes* del *State*, *Revoke* solo si el objeto está Active, y *Destroy*. En KMIP 3.0, donde *Revoke* siempre deja el objeto Compromised, envía *Deactivate* en su lugar, salvo que el motivo sea un compromiso. Un `state` que conoce el programa ahorra la primera petición."
 
 #: docs/node/shortcuts.md
 msgid "`AsyncPool` has it too. `Batch` does not ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool` también lo tiene. `Batch`, no ([dónde está retire](1))."
 
 #: docs/node/keys.md
 msgid "Part of the [Node.js guide](1). What a program does with the objects of a KMIP server. The programs are [`key-lifecycle.ts`](2), [`wrap-export.ts`](3) and [`certificate.ts`](4); the fragments below use a connected `client` ([connecting](5))."
-msgstr ""
+msgstr "Parte de la [guía de Node.js](1). Lo que hace un programa con los objetos de un servidor KMIP. Los programas son [`key-lifecycle.ts`](2), [`wrap-export.ts`](3) y [`certificate.ts`](4); los fragmentos de abajo usan un `client` conectado ([conectar](5))."
 
 #: docs/node/keys.md
 msgid "Make a key pair or derive a key"
-msgstr ""
+msgstr "Crear un par de claves o derivar una clave"
 
 #: docs/node/keys.md
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is Deactivated or Compromised when it is revoked. KMIP destroys an object that is not Active, so an Active key is revoked first. The library does not check the state; the server does."
-msgstr ""
+msgstr "Una clave de un servidor KMIP tiene un *estado*. Se crea Pre-Active (todavía no la puede usar nadie), pasa a Active, y queda Deactivated o Compromised cuando se revoca. KMIP destruye un objeto que no está Active, así que una clave Active se revoca antes. La biblioteca no comprueba el estado; lo hace el servidor."
 
 #: docs/node/keys.md
 msgid "`client.retire` is a convenience of this library over standard operations ([what it sends](1)). `revoke`, `deactivate` and `destroy` are methods too."
-msgstr ""
+msgstr "`client.retire` es una comodidad de esta biblioteca sobre operaciones estándar ([qué envía](1)). `revoke`, `deactivate` y `destroy` también son métodos."
 
 #: docs/node/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised.** To end the use of a key that is not, there is *Deactivate*, which 2.0 and 2.1 do not have. `retire` sends the one that is due."
-msgstr ""
+msgstr "**En KMIP 3.0, *Revoke* siempre deja el objeto Compromised.** Para terminar el uso de una clave que no está comprometida está *Deactivate*, que 2.0 y 2.1 no tienen. `retire` envía la que corresponde."
 
 #: docs/node/keys.md
 msgid "A *Create* whose answer was lost may have made the key, so it is never sent again by itself: look for its name before trying again ([what is sent again](1))."
-msgstr ""
+msgstr "Un *Create* cuya respuesta se perdió puede haber creado la clave, así que nunca se envía otra vez por su cuenta: búscala por su nombre antes de intentarlo otra vez ([qué se envía otra vez](1))."
 
 #: docs/node/keys.md
 msgid "Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
-msgstr ""
+msgstr "Los servidores difieren en los detalles. Cosmian KMS 5.30.0 rechaza revocar una clave Pre-Active si el motivo no es un compromiso, deja Deactivated la clave vieja de un *Re-key* (KMIP la deja en el estado que tenía), y rechaza con *Permission Denied* un *Get* de una clave Deactivated: la da `client.export({ uniqueIdentifier: key })` ([D17](1))."
 
 #: docs/node/keys.md
 msgid "A key pair is two objects, made by one *Create Key Pair*. `usage` is the mask of the private key, then that of the public key. An elliptic curve goes in the common attributes:"
-msgstr ""
+msgstr "Un par de claves son dos objetos, creados por un solo *Create Key Pair*. `usage` es la máscara de la clave privada, y después la de la pública. Una curva elíptica va en los atributos comunes:"
 
 #: docs/node/keys.md
 msgid "`name` and `usage` say what each key gets, the private one first: in KMIP a name is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for any other attribute of one key; `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another is *[Derive Key](1)*, and a split key *[Create Split Key](2)*. A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with *Register*. Which algorithms, lengths and curves there are is the server's to say."
-msgstr ""
+msgstr "`name` y `usage` dicen lo que recibe cada clave, primero la privada: en KMIP un nombre es de un solo objeto. `privateKeyAttributes` y `publicKeyAttributes` son para cualquier otro atributo de una de las claves; `client.reKeyKeyPair(privateKey)` rota un par. Una clave derivada de otra es *[Derive Key](1)*, y una clave dividida, *[Create Split Key](2)*. Un secreto que no es una clave (una contraseña, una semilla) es un objeto *Secret Data*, que se guarda con *Register*. Qué algoritmos, longitudes y curvas hay lo dice el servidor."
 
 #: docs/node/keys.md
 msgid "They are given to *Create* and *Register* as a list ([how lists are built](1)). On an object that exists they are read and changed one by one, each an `Item`:"
-msgstr ""
+msgstr "Se dan a *Create* y a *Register* en una lista ([cómo se montan las listas](1)). En un objeto que ya existe se leen y se cambian de uno en uno, cada uno un `Item`:"
 
 #: docs/node/keys.md
 msgid "A server may refuse to change the attributes it manages itself (*State*, *Unique Identifier*): that is a `ServerError`. `client.getAttributeList` names the attributes an object has. An attribute of a vendor is named by its vendor and its name ([vendors](1))."
-msgstr ""
+msgstr "Un servidor puede negarse a cambiar los atributos que gestiona él mismo (*State*, *Unique Identifier*): eso es un `ServerError`. `client.getAttributeList` nombra los atributos que tiene un objeto. Un atributo de un fabricante se nombra por su fabricante y su nombre ([fabricantes](1))."
 
 #: docs/node/keys.md
 msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and an attribute for each kind of link in 3.0. `Item.linkTag` and `asLink` hide the difference:"
-msgstr ""
+msgstr "Un enlace a otro objeto es en KMIP 2.0 y 2.1 un *Link*, con un *Link Type*, y en la 3.0 un atributo para cada clase de enlace. `Item.linkTag` y `asLink` ocultan la diferencia:"
 
 #: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "`maximumItems` y `offsetItems` recorren por páginas un resultado largo; `locatedItems` dice cuántos hay, si el servidor lo dice. No encontrar nada no es un error: `uniqueIdentifiers` es `null` o está vacío."
 
 #: docs/node/keys.md
 msgid "**Bringing a key in** is *Register*:"
-msgstr ""
+msgstr "**Traer una clave** es *Register*:"
 
 #: docs/node/keys.md
 msgid "Usually in"
-msgstr ""
+msgstr "Suele estar en"
 
 #: docs/node/keys.md
 msgid "**Taking it out in the clear** is *Get*; `keyBytes` reads the key out of the object. A server allows it only if the key is extractable and not sensitive."
-msgstr ""
+msgstr "**Sacarla en claro** es *Get*; `keyBytes` lee la clave del objeto. Un servidor lo permite solo si la clave es extraíble y no es sensible."
 
 #: docs/node/keys.md
 msgid "**Taking it out wrapped** is the same *Get*, with a *Key Wrapping Specification* that names the key to wrap it with. AES Key Wrap without encoding gives what any implementation of RFC 3394 unwraps:"
-msgstr ""
+msgstr "**Sacarla envuelta** es el mismo *Get*, con una *Key Wrapping Specification* que nombra la clave con la que se envuelve. AES Key Wrap sin codificación da lo que desenvuelve cualquier implementación de RFC 3394:"
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
-msgstr ""
+msgstr "*[Export](1)* e *[Import](2)* hacen lo mismo con los atributos del objeto."
 
 #: docs/node/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config-secret.ts`](2), with the imports it needs:"
-msgstr ""
+msgstr "Una contraseña o un token que vive en el KMS, y que se lee cuando arranca el programa: la configuración tiene su nombre (`name=database-password`) o su Unique Identifier. Las reglas que sigue, y cómo se cambia un secreto, están en [secretos en la configuración de un programa](1). Admite un *Secret Data*, y ningún otro objeto de esa página, y acepta uno cuyo *State* no da el KMS. Copia esta función, de [`config-secret.ts`](2), con los imports que necesita:"
 
 #: docs/node/keys.md
 msgid "It gives a `string`, which any library takes: the `password` of a `Pool` of `pg`, or the value of a schema after `dotenv` or `convict` read the rest. In an ES module, read it at the top level, before the server listens:"
-msgstr ""
+msgstr "Da un `string`, que admite cualquier biblioteca: el `password` de un `Pool` de `pg`, o el valor de un esquema después de que `dotenv` o `convict` lean lo demás. En un módulo ES, léelo en el nivel superior, antes de que el servidor escuche:"
 
 #: docs/node/keys.md
 msgid "If the secret cannot be read it throws, and the program does not start: do not replace the error with an empty password. For a new value, restart the program. `console.log(settings)` prints the password: do not log the settings whole."
-msgstr ""
+msgstr "Si el secreto no se puede leer, lanza un error y el programa no arranca: no sustituyas el error por una contraseña vacía. Para un valor nuevo, reinicia el programa. `console.log(settings)` imprime la contraseña: no escribas los ajustes enteros en un log."
 
 #: docs/node/keys.md
 msgid "The server issues a certificate for a public key with *Certify*:"
-msgstr ""
+msgstr "El servidor emite un certificado para una clave pública con *Certify*:"
 
 #: docs/node/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 reads a structure of its own ([vendors](1))."
-msgstr ""
+msgstr "La petición no nombra ninguna autoridad, y KMIP deja entonces al servidor cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso `certificate.ts` crea esa clave con *Certificate Sign*. Una petición hecha en otro sitio se da como `certificateRequestType` y `certificateRequestValue`, sin la clave pública. Los servidores difieren en cómo leen el sujeto: Cosmian KMS 5.30.0 lee una estructura propia ([fabricantes](1))."
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
-msgstr ""
+msgstr "Parte de la [guía de Node.js](1). El servidor cifra, descifra, firma, verifica, calcula MAC y hashes y crea bytes aleatorios con claves que no salen nunca de él. En el programa no se calcula nada: envía los datos y recibe el resultado. Para cifrar en el programa, con una clave que protege una clave del servidor, usa el [sobre](2). Los programas son [`encrypt.ts`](3) y [`sign.ts`](4)."
 
 #: docs/node/cryptography.md
 msgid "How to compute is a *Cryptographic Parameters* structure ([structures from named fields](1)). Saying it in every request, and not relying on the defaults of the key, gives the same result on every server."
-msgstr ""
+msgstr "Cómo se calcula es una estructura *Cryptographic Parameters* ([estructuras a partir de campos con nombre](1)). Decirlo en cada petición, y no confiar en los valores por defecto de la clave, da el mismo resultado en todos los servidores."
 
 #: docs/node/cryptography.md
 msgid "`randomIv: true` asks the server to make the IV, and the answer has it. Without that, and without an IV in the request, Utimaco ESKM 8.54.9 refuses. A program that gives its own (`ivCounterNonce`) must never repeat it with the same key."
-msgstr ""
+msgstr "`randomIv: true` pide al servidor que cree el IV, y la respuesta lo lleva. Sin eso, y sin un IV en la petición, Utimaco ESKM 8.54.9 la rechaza. Un programa que da el suyo (`ivCounterNonce`) no debe repetirlo nunca con la misma clave."
 
 #: docs/node/cryptography.md
 msgid "Other modes are other fields: `BlockCipherMode.CBC` with `paddingMethod: PaddingMethod.PKCS5`; for RSA, `PaddingMethod.OAEP` with a `hashingAlgorithm`."
-msgstr ""
+msgstr "Otros modos son otros campos: `BlockCipherMode.CBC` con `paddingMethod: PaddingMethod.PKCS5`; para RSA, `PaddingMethod.OAEP` con un `hashingAlgorithm`."
 
 #: docs/node/cryptography.md
 msgid "The plaintext is a `Buffer` of the program: `fill(0)` erases it when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "El texto en claro es un `Buffer` del programa: `fill(0)` lo borra cuando ya no hace falta ([secretos](1))."
 
 #: docs/node/cryptography.md
 msgid "RSASSA-PSS with SHA-256, with a pair made by `createKeyPair`:"
-msgstr ""
+msgstr "RSASSA-PSS con SHA-256, con un par creado por `createKeyPair`:"
 
 #: docs/node/cryptography.md
 msgid "**A signature that does not match is not an error**: the promise resolves, and `validityIndicator` says `INVALID`. Always look at it. A digest computed elsewhere goes in `digestedData`, with `null` in place of the data. ML-DSA and SLH-DSA are in [post-quantum keys](1)."
-msgstr ""
+msgstr "**Una firma que no coincide no es un error**: la promesa se resuelve, y `validityIndicator` dice `INVALID`. Míralo siempre. Un hash calculado en otro sitio va en `digestedData`, con `null` en lugar de los datos. ML-DSA y SLH-DSA están en [claves poscuánticas](1)."
 
 #: docs/node/cryptography.md
 msgid "Data too large for one message is sent in parts: the first request says `initIndicator: true`, the server answers with a `correlationValue`, each part after it gives that back, and the last says `finalIndicator: true`."
-msgstr ""
+msgstr "Los datos demasiado grandes para un mensaje se envían por partes: la primera petición dice `initIndicator: true`, el servidor responde con un `correlationValue`, cada parte que va detrás lo devuelve, y la última dice `finalIndicator: true`."
 
 #: docs/node/cryptography.md
 msgid "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the three fields. Not every server offers it: PQCToday KMIP 0.17.0 does not. A part cannot be repeated, so after a lost connection the library does not send one again, and the program starts over. It does if `retry.also` names the operation ([retries](1)): do not name one that you send in parts. For large data, the [envelope](2) needs one small request."
-msgstr ""
+msgstr "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* y *Hash* tienen los tres campos. No todos los servidores lo ofrecen: PQCToday KMIP 0.17.0, no. Una parte no se puede repetir, así que después de perder una conexión la biblioteca no vuelve a enviar ninguna, y el programa empieza de nuevo. Sí la envía si `retry.also` nombra la operación ([reintentos](1)): no nombres una que envías por partes. Para datos grandes, el [sobre](2) necesita una sola petición pequeña."
 
 #: docs/node/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier one produced, and its key the object an earlier one made, so that neither leaves the server ([batches](1))."
-msgstr ""
+msgstr "En un lote, los datos de una petición pueden ser lo que produjo una anterior, y su clave el objeto que creó una anterior, de modo que ninguno de los dos sale del servidor ([lotes](1))."
 
 #: docs/node/errors.md
 msgid "A call that fails rejects with a `KmipError`, of one of two sorts: a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (there is no answer of the server to act on). A mistake of the program is a `TypeError`, a `RangeError` or a `StateError` instead, before anything is sent."
-msgstr ""
+msgstr "Una llamada que falla rechaza la promesa con un `KmipError`, de una de dos clases: un `KmipServerError` (el servidor respondió, y rechazó la petición) o un `KmipLibraryError` (no hay una respuesta del servidor con la que hacer algo). Un error del programa es en cambio un `TypeError`, un `RangeError` o un `StateError`, antes de enviar nada."
 
 #: docs/node/errors.md
 msgid "What each error means"
-msgstr ""
+msgstr "Qué significa cada error"
 
 #: docs/node/errors.md
 msgid "[The errors](1)"
-msgstr ""
+msgstr "[Los errores](1)"
 
 #: docs/node/errors.md
 msgid "What an error carries"
-msgstr ""
+msgstr "Qué lleva un error"
 
 #: docs/node/errors.md
 msgid "What the program's own mistakes give"
-msgstr ""
+msgstr "Qué dan los errores del propio programa"
 
 #: docs/node/errors.md
 msgid "What fails without an error"
-msgstr ""
+msgstr "Qué falla sin un error"
 
 #: docs/node/errors.md
 msgid "[What is not an error](1)"
-msgstr ""
+msgstr "[Lo que no es un error](1)"
 
 #: docs/node/errors.md
 msgid "**`KmipServerError`**: the server answered in KMIP, and its answer is not a success. The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerError`**: el servidor respondió en KMIP, y su respuesta no es un éxito. El mensaje empieza por `KMIP server: ` y nombra la operación, el motivo y las propias palabras del servidor."
 
 #: docs/node/errors.md
 msgid "**`KmipLibraryError`**: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryError`**: un ajuste, la red, TLS, un tiempo agotado, una respuesta que no es KMIP válido, el pool, el rechazo de una petición por la propia biblioteca. El mensaje empieza por `KMIPKit: `."
 
 #: docs/node/errors.md
 msgid "`error.origin` says the same as a value: `Origin.SERVER` or `Origin.LIBRARY`. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`error.origin` dice lo mismo como un valor: `Origin.SERVER` u `Origin.LIBRARY`. Qué tipo viene de dónde es igual en todos los lenguajes ([de dónde viene un error](1))."
 
 #: docs/node/errors.md
 msgid "The errors"
-msgstr ""
+msgstr "Los errores"
 
 #: docs/node/errors.md
 msgid "`ServerError`, `Pending` and `NotPerformed` are the server's; the others are the library's. `kind` is a member of `Status`, the same number in every language, and `code` its name (`'KMIP_TIMEOUT'`)."
-msgstr ""
+msgstr "`ServerError`, `Pending` y `NotPerformed` son del servidor; los demás son de la biblioteca. `kind` es un miembro de `Status`, el mismo número en todos los lenguajes, y `code`, su nombre (`'KMIP_TIMEOUT'`)."
 
 #: docs/node/errors.md
 msgid "A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone"
-msgstr ""
+msgstr "Un ajuste no se puede usar: un fichero que no está, una clave que no se puede leer, un host que no es solo un nombre o una dirección"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
-msgstr ""
+msgstr "No se puede llegar al servidor, o se rompió la conexión"
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
@@ -1867,191 +1867,191 @@ msgstr "lo dice `nothingWasSent`"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
-msgstr ""
+msgstr "El servidor no respondió a tiempo. De `listener.accept()`: no se conectó ningún servidor a tiempo; vuelve a aceptar."
 
 #: docs/node/errors.md
 msgid "Maybe: `nothingWasSent` says"
-msgstr ""
+msgstr "Quizá: lo dice `nothingWasSent`"
 
 #: docs/node/errors.md
 msgid "The TLS handshake failed: the server's certificate is not trusted, or is for another name"
-msgstr ""
+msgstr "Falló la negociación TLS: el certificado del servidor no es de confianza, o es de otro nombre"
 
 #: docs/node/errors.md
 msgid "The request is not valid KMIP in the version in use (`isNotInVersion`), or uses what the declared product does not have"
-msgstr ""
+msgstr "La petición no es KMIP válido en la versión en uso (`isNotInVersion`), o usa lo que no tiene el producto declarado"
 
 #: docs/node/errors.md
 msgid "The answer is not a KMIP response that the library can read, or is about [another object](1)"
-msgstr ""
+msgstr "La respuesta no es una respuesta KMIP que la biblioteca pueda leer, o es sobre [otro objeto](1)"
 
 #: docs/node/errors.md
 msgid "Yes: it may have done it"
-msgstr ""
+msgstr "Sí: puede haberlo hecho"
 
 #: docs/node/errors.md
 msgid "The server refused or failed: `resultReason` says why"
-msgstr ""
+msgstr "El servidor la rechazó o falló: `resultReason` dice por qué"
 
 #: docs/node/errors.md
 msgid "Not a failure: the server will do it later ([batches](1))"
-msgstr ""
+msgstr "No es un fallo: el servidor lo hará más tarde ([lotes](1))"
 
 #: docs/node/errors.md
 msgid "In a batch: not done, because an earlier request failed"
-msgstr ""
+msgstr "En un lote: no se hizo, porque falló una petición anterior"
 
 #: docs/node/errors.md
 msgid "Every connection of the pool was in use for `poolWaitMs`"
-msgstr ""
+msgstr "Todas las conexiones del pool estuvieron en uso durante `poolWaitMs`"
 
 #: docs/node/errors.md
 msgid "The server speaks none of the KMIP versions asked for"
-msgstr ""
+msgstr "El servidor no habla ninguna de las versiones de KMIP que se pidieron"
 
 #: docs/node/errors.md
 msgid "The HTTPS server answered without a KMIP message"
-msgstr ""
+msgstr "El servidor HTTPS respondió sin un mensaje KMIP"
 
 #: docs/node/errors.md
 msgid "`listener.accept()` on a listener that was closed: the end of accepting"
-msgstr ""
+msgstr "`listener.accept()` en un listener que se cerró: el final de aceptar conexiones"
 
 #: docs/node/errors.md
 msgid "The [request hook](1) refused the request; its reason is in the message"
-msgstr ""
+msgstr "El [hook de peticiones](1) rechazó la petición; su motivo está en el mensaje"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
-msgstr ""
+msgstr "Unos datos sellados del [sobre](1) no se abren: se cambiaron, o el contexto o la clave son otros. Un solo mensaje para todo, que no dice cuál de las cosas es."
 
 #: docs/node/errors.md
 msgid "*Decrypt* of the data key, perhaps"
-msgstr ""
+msgstr "El *Decrypt* de la clave de datos, quizá"
 
 #: docs/node/errors.md
 msgid "The program gave something only the library can check: a required field left out, a profile it does not have"
-msgstr ""
+msgstr "El programa dio algo que solo puede comprobar la biblioteca: un campo obligatorio que falta, un perfil que no tiene"
 
 #: docs/node/errors.md
 msgid "A defect of the library, to report"
-msgstr ""
+msgstr "Un defecto de la biblioteca, del que hay que informar"
 
 #: docs/node/errors.md
 msgid "The program cancelled the request with the `signal` of its call, whose `reason` is the `cause` ([cancelling](1))"
-msgstr ""
+msgstr "El programa canceló la petición con el `signal` de su llamada, cuyo `reason` es el `cause` ([cancelar](1))"
 
 #: docs/node/errors.md
 msgid "The `Status`, its name, and whose it is"
-msgstr ""
+msgstr "El `Status`, su nombre, y de quién es"
 
 #: docs/node/errors.md
 msgid "What happened, in English"
-msgstr ""
+msgstr "Qué pasó, en inglés"
 
 #: docs/node/errors.md
 msgid "What may fix it, or `null`. `String(error)` puts it on a second line."
-msgstr ""
+msgstr "Qué puede arreglarlo, o `null`. `String(error)` lo pone en una segunda línea."
 
 #: docs/node/errors.md
 msgid "What OpenSSL or the operating system said, or where in the answer the problem is; or `null`. It is not in the message: write it in a log."
-msgstr ""
+msgstr "Lo que dijo OpenSSL o el sistema operativo, o en qué parte de la respuesta está el problema; o `null`. No está en el mensaje: escríbelo en un log."
 
 #: docs/node/errors.md
 msgid "The server's *Result Status*, *Result Reason* (`ResultReason`) and *Result Message*: `0`, `0` and `null` if the error is not the server's"
-msgstr ""
+msgstr "El *Result Status*, el *Result Reason* (`ResultReason`) y el *Result Message* del servidor: `0`, `0` y `null` si el error no es del servidor"
 
 #: docs/node/errors.md
 msgid "Of a `Pending`, what to give to *Poll*; empty otherwise"
-msgstr ""
+msgstr "De un `Pending`, lo que hay que dar a *Poll*; en los demás, vacío"
 
 #: docs/node/errors.md
 msgid "Whether it is certain that the server received nothing"
-msgstr ""
+msgstr "Si es seguro que el servidor no recibió nada"
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
-msgstr ""
+msgstr "Si lo que falló es la conexión"
 
 #: docs/node/errors.md
 msgid "Whether the request uses what the KMIP version of the connection does not have"
-msgstr ""
+msgstr "Si la petición usa lo que no tiene la versión de KMIP de la conexión"
 
 #: docs/node/errors.md
 msgid "Whether an `AcceptedConnection` ended because this program closed it, and was not lost ([the listener](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Si una `AcceptedConnection` terminó porque la cerró este programa, y no se perdió ([el listener](1)). Desde la 1.5.0."
 
 #: docs/node/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
-msgstr ""
+msgstr "Lo que el error sabe, como valores, un `ErrorValues`, para que un programa no los busque en el texto: `requestedIdentifier` y `answeredIdentifier` (una respuesta sobre otro objeto), `unreadableAttributes` (los tags de los atributos que no se leyeron), `serverVersions` (las que ofreció el servidor cuando no hay ninguna en común, como `\"1.4\"`), `waitedMs` (de un pool cuyas conexiones estaban todas en uso; en milisegundos enteros, sin contar lo que es menos de uno), `itemName` con `kmipVersion`, o con `product` y `productVersion` (lo que le falta a esa versión de KMIP o del producto de un fabricante), `productVersions` (las que conoce un perfil, cuando se le pide otra), `tag`, `parentTag`, `expectedTag`, `expectedType` y `foundType` (el item de un mensaje que no es como lo define KMIP, la estructura en la que está, y lo que se esperaba), `missing` y `unexpected` (si a esa estructura le falta el item, o si lo tiene y no debería, o más veces de las que permite KMIP), `ttlvProblem` (un `TtlvProblem`), `ttlvOffset` y `ttlvValue` (qué está mal en el TTLV, en qué byte, y el número del que se trata, un `bigint` que `JSON.stringify` escribe como un texto), `itemPath` (dónde está mal un documento JSON o XML), `problem` (qué está mal en un valor, un documento o un perfil, sin decir dónde), `step` (qué se estaba haciendo al envolver una clave para una nube), y `profileFile`, `profileLine`, `profileColumn` y `profileKey` (dónde está mal un perfil). `setting` es el ajuste de TLS que no se puede usar, con [una palabra que es la misma en todos los lenguajes](1) (desde la 1.5.0). Lo que no es de ese fallo es `null`, está vacío o es 0. `null` si el fallo no tiene ninguno."
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
-msgstr ""
+msgstr "[Abajo](1); o `null`"
 
 #: docs/node/errors.md
 msgid "The texts are for people and change between versions: decide by the class, `kind` and `resultReason`, not by `resultMessage`, which differs between servers. The names in a hint are those of this package (`Client.locate`, `Options.timeoutMs`). No error holds key material, nor has the data of the call in its `cause`: the library's messages name tags and identifiers, never values, and the *Result Message* is what the server chose to write."
-msgstr ""
+msgstr "Los textos son para personas y cambian de una versión a otra: decide por la clase, `kind` y `resultReason`, no por `resultMessage`, que cambia de un servidor a otro. Los nombres de una pista son los de este paquete (`Client.locate`, `Options.timeoutMs`). Ningún error lleva material de clave, ni tiene los datos de la llamada en su `cause`: los mensajes de la biblioteca nombran tags e identificadores, nunca valores, y el *Result Message* es lo que el servidor quiso escribir."
 
 #: docs/node/errors.md
 msgid "A program can make one, for a test: `new TimeoutFailure('...')`. Its other fields are the second argument (`KmipErrorFields`)."
-msgstr ""
+msgstr "Un programa puede hacer uno, para una prueba: `new TimeoutFailure('...')`. Sus demás campos son el segundo argumento (`KmipErrorFields`)."
 
 #: docs/node/errors.md
 msgid "The question after a failed *Create* or *Destroy* is whether the server may have done it. `nothingWasSent` is true only when it is certain that it did not:"
-msgstr ""
+msgstr "La pregunta después de un *Create* o un *Destroy* que falla es si el servidor puede haberlo hecho. `nothingWasSent` es verdadero solo cuando es seguro que no lo hizo:"
 
 #: docs/node/errors.md
 msgid "The library already sends again what is safe to send again ([connections.md](1)): an error that reaches the program is of a request that it did not, or could not, repeat."
-msgstr ""
+msgstr "La biblioteca ya vuelve a enviar lo que se puede enviar otra vez sin riesgo ([connections.md](1)): un error que llega al programa es de una petición que no repitió, o que no podía repetir."
 
 #: docs/node/errors.md
 msgid "With `keepUnreadAnswer` ([settings](1)), an `InvalidResponse` keeps the start of the answer in `unreadAnswer`, an `UnreadAnswer`:"
-msgstr ""
+msgstr "Con `keepUnreadAnswer` ([ajustes](1)), un `InvalidResponse` conserva el principio de la respuesta en `unreadAnswer`, un `UnreadAnswer`:"
 
 #: docs/node/errors.md
 msgid "The `Encoding` it arrived in"
-msgstr ""
+msgstr "El `Encoding` en el que llegó"
 
 #: docs/node/errors.md
 msgid "The start that was kept, exactly as received"
-msgstr ""
+msgstr "El principio que se conservó, exactamente como se recibió"
 
 #: docs/node/errors.md
 msgid "The length of the whole answer, and whether only its start was kept"
-msgstr ""
+msgstr "La longitud de la respuesta entera, y si solo se conservó su principio"
 
 #: docs/node/errors.md
 msgid "The answer for a person: JSON and XML as they are, TTLV in hexadecimal"
-msgstr ""
+msgstr "La respuesta para una persona: JSON y XML tal cual, TTLV en hexadecimal"
 
 #: docs/node/errors.md
 msgid "It can hold a key or a password. `console.log` of the error, or of the `UnreadAnswer`, shows only the encoding and the sizes: only `data` and `text` give the rest. How to use it: [diagnostics](1)."
-msgstr ""
+msgstr "Puede llevar una clave o una contraseña. El `console.log` del error, o del `UnreadAnswer`, enseña solo la codificación y los tamaños: lo demás lo dan solo `data` y `text`. Cómo se usa: [diagnóstico](1)."
 
 #: docs/node/errors.md
 msgid "A value of the wrong type (a `string` where bytes go), a field that does not exist, a required argument left out"
-msgstr ""
+msgstr "Un valor de un tipo equivocado (un `string` donde van bytes), un campo que no existe, un argumento obligatorio que falta"
 
 #: docs/node/errors.md
 msgid "A value out of range (a port of 70000), a zero byte in a text"
-msgstr ""
+msgstr "Un valor fuera de su rango (un puerto 70000), un byte cero en un texto"
 
 #: docs/node/errors.md
 msgid "A client, a pool or another object used after `close()`"
-msgstr ""
+msgstr "Un cliente, un pool u otro objeto usado después de `close()`"
 
 #: docs/node/errors.md
 msgid "A client used from a function that the same call is waiting for (a request hook, a transport, a handler): it would wait for itself for ever"
-msgstr ""
+msgstr "Un cliente usado desde una función a la que está esperando la misma llamada (un hook de peticiones, un transporte, un manejador): se esperaría a sí mismo para siempre"
 
 #: docs/node/errors.md
 msgid "The native library cannot be loaded, or has another ABI ([troubleshooting](1))"
-msgstr ""
+msgstr "La biblioteca nativa no se puede cargar, o tiene otra ABI ([solución de problemas](1))"
 
 #: docs/node/errors.md
 msgid "The library loaded was built without the asynchronous pool or the probe, and one of them is used"
-msgstr ""
+msgstr "La biblioteca que se cargó está compilada sin el pool asíncrono o sin la sonda, y se usa uno de los dos"
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
@@ -2059,11 +2059,11 @@ msgstr "Estos no son un `KmipError` y no tienen `nothingWasSent`: no se envió n
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
-msgstr ""
+msgstr "Lo que lanza una función de un manejador rechaza la petición del servidor ([responder al servidor](1)). Lo que lanza una función de traza o de log no tiene a nadie que lo espere: es un aviso del proceso (`process.on('warning')`), que se llama `KmipkitWarning`, y la llamada sigue. El de una traza dice `a trace failed; the call goes on`, con lo que lanzó."
 
 #: docs/node/errors.md
 msgid "A signature or a MAC that does not verify: `validityIndicator` is `ValidityIndicator.INVALID` ([cryptography](1))."
-msgstr ""
+msgstr "Una firma o un MAC que no se verifican: `validityIndicator` es `ValidityIndicator.INVALID` ([criptografía](1))."
 
 #: docs/node/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty."
@@ -2071,87 +2071,87 @@ msgstr "Un *Locate* que no encuentra nada: `uniqueIdentifiers` es `null` o está
 
 #: docs/node/errors.md
 msgid "A request of a batch that failed: `sendBatch` resolves, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "Una petición de un lote que falló: la promesa de `sendBatch` se resuelve, y `results.get(receipt)` lanza el error de esa petición ([lotes](1))."
 
 #: docs/node/troubleshooting.md
 msgid "Part of the [Node.js guide](1). The failures met first, by what is seen. Start by printing the whole error: `String(error)` has the hint, and `error.detail` what OpenSSL or the operating system said."
-msgstr ""
+msgstr "Parte de la [guía de Node.js](1). Los primeros fallos con los que uno se encuentra, por lo que se ve. Empieza por imprimir el error entero: `String(error)` tiene la pista, y `error.detail`, lo que dijo OpenSSL o el sistema operativo."
 
 #: docs/node/troubleshooting.md
 msgid "The native library `kmipkit_c` is loaded the first time it is used. When none of the places it is looked for in has it ([how it is found](1)):"
-msgstr ""
+msgstr "La biblioteca nativa `kmipkit_c` se carga la primera vez que se usa. Cuando no la tiene ninguno de los sitios donde se busca ([cómo se encuentra](1)):"
 
 #: docs/node/troubleshooting.md
 msgid "The message says each file that was tried and why it failed."
-msgstr ""
+msgstr "El mensaje dice cada fichero que se intentó y por qué falló."
 
 #: docs/node/troubleshooting.md
 msgid "**After `npm install`**, the package has no library for the system: Alpine (musl), a glibc older than 2.34, another processor ([requirements](1)). Build it [from a clone](2)."
-msgstr ""
+msgstr "**Después de `npm install`**, el paquete no tiene una biblioteca para el sistema: Alpine (musl), una glibc anterior a la 2.34, otro procesador ([requisitos](1)). Compílala [desde un clon](2)."
 
 #: docs/node/troubleshooting.md
 msgid "**With `KMIPKIT_LIBRARY` set**, only that file is tried. Unset it to use the one in the package."
-msgstr ""
+msgstr "**Con `KMIPKIT_LIBRARY` puesta**, solo se intenta ese fichero. Quítala para usar la del paquete."
 
 #: docs/node/troubleshooting.md
 msgid "**In a bundle**, the package cannot find its own folder ([bundlers](1))."
-msgstr ""
+msgstr "**En un bundle**, el paquete no puede encontrar su propia carpeta ([empaquetadores](1))."
 
 #: docs/node/troubleshooting.md
 msgid "**`libssl.so.3: cannot open shared object file`**: the library is linked to the system's OpenSSL 3, which is not installed. The other one of the package has it built in (`KMIPKIT_OPENSSL=bundled`)."
-msgstr ""
+msgstr "**`libssl.so.3: cannot open shared object file`**: la biblioteca está enlazada con el OpenSSL 3 del sistema, que no está instalado. La otra del paquete lo lleva dentro (`KMIPKIT_OPENSSL=bundled`)."
 
 #: docs/node/troubleshooting.md
 msgid "**A library for another processor** may give `No such file or directory` on Linux, although it is there. Compare `file` of the library with `node -p process.arch`."
-msgstr ""
+msgstr "**Una biblioteca para otro procesador** puede dar `No such file or directory` en Linux, aunque esté ahí. Compara el `file` de la biblioteca con `node -p process.arch`."
 
 #: docs/node/troubleshooting.md
 msgid "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or `it is not kmipkit_c`: use the library of the same release as the package ([releases](1))."
-msgstr ""
+msgstr "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, o `it is not kmipkit_c`: usa la biblioteca de la misma versión que el paquete ([versiones](1))."
 
 #: docs/node/troubleshooting.md
 msgid "`ERR_KMIP_LIBRARY_FEATURE` is another thing: the library works, and was built without the asynchronous pool or the probe, which the program uses."
-msgstr ""
+msgstr "`ERR_KMIP_LIBRARY_FEATURE` es otra cosa: la biblioteca funciona, y está compilada sin el pool asíncrono o sin la sonda, que usa el programa."
 
 #: docs/node/troubleshooting.md
 msgid "The build of the library that does not find OpenSSL is the same in every language ([Rust](1))."
-msgstr ""
+msgstr "Que al compilar la biblioteca no se encuentre OpenSSL es igual en todos los lenguajes ([Rust](1))."
 
 #: docs/node/troubleshooting.md
 msgid "Without `caFile` the client trusts the authorities of the system, and the one that signed the server's certificate may be a private one:"
-msgstr ""
+msgstr "Sin `caFile` el cliente confía en las autoridades del sistema, y la que firmó el certificado del servidor puede ser una privada:"
 
 #: docs/node/troubleshooting.md
 msgid "Give the authority that signed it: `caFile`, in PEM. `NODE_EXTRA_CA_CERTS` does nothing here."
-msgstr ""
+msgstr "Da la autoridad que lo firmó: `caFile`, en PEM. `NODE_EXTRA_CA_CERTS` no hace nada aquí."
 
 #: docs/node/troubleshooting.md
 msgid "The certificate is trusted, but is for another name. It is usual when connecting by IP address or through a tunnel:"
-msgstr ""
+msgstr "El certificado es de confianza, pero es de otro nombre. Es lo habitual al conectar por la dirección IP o a través de un túnel:"
 
 #: docs/node/troubleshooting.md
 msgid "Use the name in the certificate as `host`, or give it as `serverName`. To see what a server presents: `openssl s_client -connect host:5696 -showcerts </dev/null`."
-msgstr ""
+msgstr "Usa como `host` el nombre del certificado, o dalo como `serverName`. Para ver qué presenta un servidor: `openssl s_client -connect host:5696 -showcerts </dev/null`."
 
 #: docs/node/troubleshooting.md
 msgid "Under TLS 1.3 the server says so after the handshake, so it is a `ConnectionFailure` and not a `TlsError`:"
-msgstr ""
+msgstr "Con TLS 1.3 el servidor lo dice después de la negociación, así que es un `ConnectionFailure` y no un `TlsError`:"
 
 #: docs/node/troubleshooting.md
 msgid "If the server closed first, it reads `the other end closed the connection`. Give `certificateFile` and `keyFile`. A server that does not know the certificate given ends in the same way."
-msgstr ""
+msgstr "Si el servidor cerró primero, dice `the other end closed the connection`. Da `certificateFile` y `keyFile`. Un servidor que no conoce el certificado que se le da termina de la misma manera."
 
 #: docs/node/troubleshooting.md
 msgid "A key that is not the certificate's:"
-msgstr ""
+msgstr "Una clave que no es la del certificado:"
 
 #: docs/node/troubleshooting.md
 msgid "A certificate in DER where PEM is expected (`openssl x509 -in ca.der -inform DER -out ca.pem` converts it):"
-msgstr ""
+msgstr "Un certificado en DER donde se espera PEM (`openssl x509 -in ca.der -inform DER -out ca.pem` lo convierte):"
 
 #: docs/node/troubleshooting.md
 msgid "A private key encrypted with a passphrase needs `keyPassphrase`. Without it the message says `the private key is encrypted and no passphrase was given for it`."
-msgstr ""
+msgstr "Una clave privada cifrada con una frase de contraseña necesita `keyPassphrase`. Sin ella el mensaje dice `the private key is encrypted and no passphrase was given for it`."
 
 #: docs/node/troubleshooting.md
 msgid "The host is a name or an address alone. `kms.example.com:5696`, or an IPv6 address in brackets, is a `ConfigurationError`:"
