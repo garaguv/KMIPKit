@@ -12,6 +12,35 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- What one namespace may take of the operator and of the provider, which serve all of them, has limits, in the
+  environment of each program
+  ([docs/kubernetes.md](../../docs/kubernetes.md#what-one-namespace-may-take)): `KMIPKIT_LOOK_SECONDS` (120),
+  the longest a look at a KMS takes; `KMIPKIT_LOOK_BYTES` (1 MiB), the most bytes it brings; `KMIPKIT_LOOKS` (8), how
+  many there are at once; and `KMIPKIT_LOOKS_PER_NAMESPACE` (2), how many of them of one namespace. The resources and the
+  volumes of a namespace whose KMS is slow wait for one another, and those of the others do not.
+- A `KmipSyncedSecret` with an object that was revoked and is named by its `uniqueIdentifier` is Ready with
+  the reason `Revoked`, and the message says which. The provider writes it in its log. The object is given, as before.
+
+### Changed
+
+- *Breaking*: the objects of a volume have 1 MiB at most, all together. For more, set `KMIPKIT_LOOK_BYTES` in
+  the provider.
+- *Breaking*: a `secretData` that is in the KMS already when it is first seen must have the type and the value of its
+  Secret, or the reason is `Mismatch`. If that Secret is not there, the object is taken, and the message says that nobody
+  compared them.
+- *Breaking*: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
+  reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`. Before, the
+  resource went and the object stayed.
+- The operator looks at 2 resources of a kind of one namespace at once, and at 8 in all. It was 4 in all.
+- A volume that the driver gave up asks nothing more of the KMS, and more than 16 volumes of a namespace that wait for the
+  KMS are told `Busy`: the kubelet asks again.
+- `parameters.objects` of a `SecretProviderClass` has 256 KiB at most, also once its aliases are put in their
+  place, and a path has no control characters.
+- A message of a status, of an event or of the log has at most 1024 characters of what a KMS says, and is one line
+  of the log. An identifier that a KMS gives has 1024 characters at most: a longer one is refused.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
