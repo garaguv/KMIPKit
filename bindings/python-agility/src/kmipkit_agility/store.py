@@ -22,22 +22,10 @@ from . import _ffi
 from ._ffi import lib
 from ._owned import Called, Listening, Owned, called, encoded, expect, known, made, tell, whole
 from ._owned import c_text as _c
+from ._owned import ms as _ms
 from .errors import INVALID_ARGUMENT, AgilityError, check
 from .guard import Guard, Mode, _text
 from .policy import Policy, TrustedKey, keys_array, signers
-
-
-def _ms(duration: timedelta | None, *, for_ever: bool = False) -> int:
-    """Milliseconds for the library; None and zero are 0, its default. A
-    negative duration is a `ValueError` or, if it says `for_ever`, -1."""
-    if not duration:
-        return 0
-    if duration < timedelta(0):
-        if for_ever:
-            return -1
-        raise ValueError(f"a duration is negative: {duration}")
-    # In whole numbers: seconds as a float are one less now and then.
-    return max(1, duration // timedelta(milliseconds=1))
 
 
 @dataclass(frozen=True)

@@ -5,14 +5,15 @@
 mod keys;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 use keys::{At, active, connected, fake, over, sent};
-use kmipkit::Version;
 use kmipkit::protocol::Identifier;
 use kmipkit::spec::Operation;
+use kmipkit::{ErrorKind, Version};
 use kmipkit_agility::{
     Guard, InventoryOptions, KeyError, KeySignature, Mode, Policy, PolicyError, SignWith, Status,
-    VerifyOptions,
+    VerifyOptions, certificates, inventory,
 };
 
 /// The fields of each `data` line of the case `name`.
@@ -48,6 +49,29 @@ fn common_agility_inventory_as_it_is_now() {
         let lines: Vec<&str> = csv.lines().collect();
         assert_eq!(lines.len(), 2, "{csv}");
         assert!(lines[1].contains(&text(row[1])), "{csv}");
+    }
+}
+
+#[test]
+fn common_agility_inventory_ends_in_time() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    shared.0.lock().unwrap().never_ends = true;
+    let limit = Duration::from_millis(100);
+    let options = InventoryOptions::default().time_limit(limit);
+    let started = Instant::now();
+    let failures = [
+        inventory(&mut client, options).map(drop),
+        guard.inventory(&mut client, options).map(drop),
+        certificates(&mut client, Duration::ZERO, options).map(drop),
+    ];
+    assert!(started.elapsed() >= 3 * limit);
+    for failure in failures {
+        let error = failure.unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidResponse);
+        assert!(
+            error.to_string().contains("the time limit of 100ms"),
+            "{error}"
+        );
     }
 }
 

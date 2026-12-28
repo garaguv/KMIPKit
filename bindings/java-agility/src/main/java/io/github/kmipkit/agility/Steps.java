@@ -45,6 +45,7 @@ import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.StructLayout;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -218,6 +219,20 @@ final class Steps {
             Native.check(arena, error -> (int) Native.GUARD_START.invokeExact(
                 guard.pointer(), task, sender.version(), out, error));
         });
+    }
+
+    /** The inventory of {@code guard} or, if it is null, one without policies. */
+    static CompletableFuture<Inventory> inventory(Guard guard, Sender sender, int pageSize, Duration timeLimit) {
+        int size = (int) Native.count(pageSize, "pageSize");
+        if (guard != null) {
+            guard.hold();
+        }
+        return start(sender, false, guard == null ? () -> { } : guard::release, (arena, out) -> {
+            MemorySegment its = guard == null ? MemorySegment.NULL : guard.pointer();
+            MemorySegment options = Native.listing(arena, size, timeLimit);
+            Native.check(arena, error -> (int) Native.INVENTORY_START.invokeExact(
+                its, options, sender.version(), out, error));
+        }).then(done -> Inventory.of(done.jsonText()));
     }
 
     /**

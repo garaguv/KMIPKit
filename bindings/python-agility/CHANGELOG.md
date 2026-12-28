@@ -16,6 +16,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   open at once with one Common Name, 256 by default.
 - `CentralStatus.written`: when a central server wrote its status. It writes it every 10 seconds,
   also with nothing new to say.
+- `time_limit` of `inventory`, of `Guard.inventory` and of `certificates`, and of those over a pool:
+  how long it may take in all. An hour with None, and with zero; negative, for as long as it takes.
+  It needs `kmipkit_agility_c` 1.6.0.
 
 ### Changed
 
@@ -61,6 +64,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   problem in its status at 4,096 characters. A store keeps 4,096 bytes of why a version was refused.
 - With `signed_by`, a central server warns if its state folder is in the folder of the policies, or
   if its journal has nothing in it.
+- An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
+  another time limit. If the server has not ended its list by then, it is an error; if it has, the
+  objects that were not read yet are listed with their error.
 
 ### Fixed
 

@@ -64,6 +64,29 @@ int main() {
             KMIP_CHECK(std::any_of(inventory.keys.begin(), inventory.keys.end(),
                 [&](const auto& key) { return key.unique_identifier == made; }));
         }},
+        {"common_agility_inventory_ends_in_time", [] {
+            const auto limit = std::chrono::milliseconds(100);
+            Connected endless(another_port("endless"), orders("90"));
+            const auto over = [](const auto& read) {
+                try {
+                    (void)read();
+                    KMIP_CHECK(false);
+                } catch (const AgilityError& error) {
+                    KMIP_CHECK_EQ(
+                        static_cast<std::uint32_t>(error.status()),
+                        static_cast<std::uint32_t>(ErrorKind::InvalidResponse));
+                    KMIP_CHECK(std::string(error.what()).find("the time limit of 100ms") != std::string::npos);
+                }
+            };
+            over([&] { return inventory(endless.client, 0, limit); });
+            over([&] { return endless.guard.inventory(endless.client, 0, limit); });
+            over([&] { return certificates(endless.client, std::chrono::seconds(0), 0, limit); });
+            Connected on(server().port, orders("90"));
+            for (const auto each : {std::chrono::milliseconds(0), std::chrono::milliseconds(-1)}) {
+                KMIP_CHECK(inventory(on.client, 0, each).complete);
+                KMIP_CHECK(on.guard.inventory(on.client, 0, each).complete);
+            }
+        }},
         {"common_agility_listener_that_throws", [] {
             Guard guard(
                 Policy::from_yaml("format: 1\nname: orders\nrules:\n"

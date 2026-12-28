@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof, string_at
 from dataclasses import dataclass
+from datetime import timedelta
 from enum import IntEnum
 from typing import Any
 
@@ -48,7 +49,6 @@ from .migration import (
 )
 from .policy import Policy, read_key_request
 from .rotation import (
-    INVENTORY,
     KEY,
     MIGRATE,
     REENCRYPT,
@@ -63,8 +63,8 @@ from .rotation import (
     Rotated,
     Sender,
     answered,
-    inventory_of,
     now,
+    read_inventory,
     rotated_of,
     run,
     stopping,
@@ -645,19 +645,25 @@ class Guard(Owned):
         finally:
             wipe(held)
 
-    def inventory(self, client: Client, page_size: int = 500) -> Inventory:
+    def inventory(
+        self, client: Client, page_size: int = 500, *, time_limit: timedelta | None = None
+    ) -> Inventory:
         """The keys `client` sees, and of each, which policies it was made
         under, whether the rules would allow it today and whether it is due
         to rotate. It only reads: `page_size` keys in each *Locate*, then a
-        request for each key. It fails only if the keys cannot be listed."""
-        return now(self._inventory(Now(client), page_size))
+        request for each key. It fails only if the keys cannot be listed.
 
-    async def inventory_async(self, pool: AsyncPool, page_size: int = 500) -> Inventory:
+        `time_limit`: how long it may take in all (None or
+        zero: an hour; negative: for as long as it takes). If the server has not
+        ended its list by then, it fails; if it has, those left have their `error`
+        (from 1.6.0 on)."""
+        return now(read_inventory(Now(client), page_size, time_limit, self))
+
+    async def inventory_async(
+        self, pool: AsyncPool, page_size: int = 500, *, time_limit: timedelta | None = None
+    ) -> Inventory:
         """`inventory` over the connections of `pool`, without blocking the event loop."""
-        return await self._inventory(pool, page_size)
-
-    async def _inventory(self, client: Sender, page_size: int = 500) -> Inventory:
-        return inventory_of((await run(self, client, INVENTORY, page_size=page_size)).answer)
+        return await read_inventory(pool, page_size, time_limit, self)
 
     def close(self) -> None:
         """Frees it, once the calls in progress on it end; its listener is

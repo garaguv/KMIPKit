@@ -17,10 +17,10 @@ from . import _ffi
 from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
+from ._owned import ms as _ms
 from .checks import CheckAnswer, answers_of, asked, wait_ms
 from .errors import check
 from .policy import SigningKey, TrustedKey, keys_array, signers
-from .store import _ms
 
 
 class DeliveryAnswer(Enum):

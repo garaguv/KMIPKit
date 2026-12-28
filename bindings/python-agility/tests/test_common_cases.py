@@ -6,13 +6,14 @@ files."""
 from __future__ import annotations
 
 import runpy
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from kmipkit import Client
-from kmipkit.constants import CryptographicAlgorithm
+from kmipkit.constants import CryptographicAlgorithm, Status
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -86,6 +87,24 @@ def test_common_agility_page_of_size_zero(server: Server) -> None:
         made = make(guard, client, "dek", "python-common-page")
         found = guard.inventory(client, page_size=0).keys
     assert made in [key.unique_identifier for key in found]
+
+
+def test_common_agility_inventory_ends_in_time(server: Server) -> None:
+    limit = timedelta(milliseconds=100)
+    with connected(server, server.another("endless")) as (guard, client):
+        reads: list[Callable[[], object]] = [
+            lambda: agility.inventory(client, time_limit=limit),
+            lambda: guard.inventory(client, time_limit=limit),
+            lambda: agility.certificates(client, timedelta(), time_limit=limit),
+        ]
+        for read in reads:
+            with pytest.raises(AgilityError, match="the time limit of 100ms") as over:
+                read()
+            assert over.value.status == Status.INVALID_RESPONSE
+    with connected(server) as (guard, client):
+        for each in (None, timedelta(), timedelta(seconds=-1)):
+            assert agility.inventory(client, time_limit=each).complete
+            assert guard.inventory(client, time_limit=each).complete
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")

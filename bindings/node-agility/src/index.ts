@@ -73,6 +73,7 @@ export { Policy, SigningKey, TrustedKey } from './policy.ts';
 export type {
   Created,
   InventoryKey,
+  InventoryOptions,
   MadeUnder,
   MarkedPolicy,
   Rotated,

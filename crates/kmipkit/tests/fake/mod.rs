@@ -294,6 +294,9 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
     /// there are. False by default.
     pub ignores_offset_items: bool,
+    /// Whether each page of *Locate* has one object that it had not given, and
+    /// there is always another. False by default.
+    pub never_ends: bool,
     /// Whether *Locate* says how many there are in all. True by default.
     pub says_located_items: bool,
     /// The most objects *Locate* lets a client reach, whatever *Offset
@@ -553,6 +556,7 @@ impl FakeServer {
             sends_names: false,
             longest_page: usize::MAX,
             ignores_offset_items: false,
+            never_ends: false,
             says_located_items: true,
             furthest: usize::MAX,
             gives_sensitive: false,
@@ -1402,6 +1406,14 @@ impl FakeServer {
             std::thread::sleep(takes(self.listed));
             let response = LocateResponse {
                 unique_identifiers: vec![format!("listed-{}", self.listed).into()],
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
+        if self.never_ends {
+            let next = format!("endless-{}", request.offset_items.unwrap_or(0));
+            let response = LocateResponse {
+                unique_identifiers: vec![next.into()],
                 ..Default::default()
             };
             return response.encode(version).map_err(invalid);

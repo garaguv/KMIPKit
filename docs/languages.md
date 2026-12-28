@@ -289,6 +289,7 @@ language have a type as objects.
 | Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its status, field by field, and whether something in it needs a person [(23)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| How long an inventory, or the list of the certificates, may take in all | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -398,6 +399,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The key to verify, decrypt or renew with: `agility_reference_stays_one`.
 - Its status, field by field: `agility_status_that_needs_a_person`.
 - A time, a number or a size of zero is the default: `agility_page_of_size_zero`.
+- How long an inventory: `agility_inventory_ends_in_time`.
 - What is inside a recipe: `agility_interval_of_a_recipe`.
 
 ## Notes

@@ -663,6 +663,12 @@ server test
 do Makes a key by recipe, and reads the inventory in pages of zero keys.
 then The key is in it.
 
+case agility_inventory_ends_in_time
+row How long an inventory
+server test
+do Reads the keys without policies, those of a guard and the certificates of a server whose list has always another page, each with a time limit of 100 milliseconds.
+then Each fails in the kind InvalidResponse, and says `the time limit of 100ms`.
+
 case agility_listener_that_throws
 row Refusing or reporting what the policy does not allow
 server test

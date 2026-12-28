@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
@@ -91,6 +92,26 @@ func TestCommonAgilityIntervalOfARecipe(t *testing.T) {
 		defer policy.Close()
 		if recipe := must(policy.Recipe("dek")); fmt.Sprint(int64(recipe.RotateEvery.Seconds())) != row[1] {
 			t.Errorf("%v: %v", row, recipe.RotateEvery)
+		}
+	}
+}
+
+func TestCommonAgilityInventoryEndsInTime(t *testing.T) {
+	s := needServer(t)
+	on := connect(t, s.another(t, "endless"))
+	options := &agility.InventoryOptions{TimeLimit: 100 * time.Millisecond}
+	_, without := agility.ReadInventory(on.ctx, on.client, options)
+	_, ofGuard := on.guard.Inventory(on.ctx, on.client, options)
+	_, ofCertificates := agility.Certificates(on.ctx, on.client, 0, options)
+	for what, err := range map[string]error{"without policies": without, "of a guard": ofGuard, "certificates": ofCertificates} {
+		if kindOf(err) != agility.Status(kmipkit.StatusInvalidResponse) || !strings.Contains(err.Error(), "the time limit of 100ms") {
+			t.Errorf("%s: %v", what, err)
+		}
+	}
+	on = connect(t, s.port)
+	for _, limit := range []time.Duration{0, -1} {
+		if inventory := must(on.guard.Inventory(on.ctx, on.client, &agility.InventoryOptions{TimeLimit: limit})); !inventory.Complete {
+			t.Errorf("a limit of %d: not complete", limit)
 		}
 	}
 }

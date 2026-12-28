@@ -2,8 +2,9 @@
  * The common tests of the agility functions: one for each case of
  * tests/common/cases.txt, under the same name in every language
  * (docs/testing.md#the-common-tests). tests/c.rs says the environment:
- * KMIP_TEST_CASES is the list, KMIP_TEST_PORT a server, and
- * KMIP_TEST_REFERENCES_PORT one of KMIP 3.0 that names by reference.
+ * KMIP_TEST_CASES is the list, KMIP_TEST_PORT a server,
+ * KMIP_TEST_REFERENCES_PORT one of KMIP 3.0 that names by reference, and
+ * KMIP_TEST_ENDLESS_PORT one whose Locate has always another page.
  */
 
 #include <stdio.h>
@@ -284,6 +285,51 @@ static void common_agility_page_of_size_zero(struct connected on)
     kmip_agility_created_free(&key);
 }
 
+/* That `status` is of a list that did not end in 100 ms. */
+static void ends_in_time(kmip_status status, char *json, kmip_agility_error *error)
+{
+    CHECK(status == KMIP_STATUS_INVALID_RESPONSE && json == NULL);
+    const char *message = error != NULL ? kmip_agility_error_message(error) : NULL;
+    CHECK(message != NULL && strstr(message, "the time limit of 100ms") != NULL);
+    kmip_agility_error_free(error);
+}
+
+/* The server of KMIP_TEST_ENDLESS_PORT has another page, always. */
+static void common_agility_inventory_ends_in_time(void)
+{
+    struct connected on = connected("KMIP_TEST_ENDLESS_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    kmip_agility_inventory_options options = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;
+    options.time_limit_ms = 100;
+    const kmip_agility_guard *guards[] = {NULL, on.guard};
+    for (size_t index = 0; index < 2; index++) {
+        char *json = NULL;
+        kmip_agility_error *error = NULL;
+        kmip_status status =
+            kmip_agility_inventory_with(on.client, guards[index], &options, &json, &error, NULL);
+        ends_in_time(status, json, error);
+    }
+    char *json = NULL;
+    kmip_agility_error *error = NULL;
+    kmip_status status = kmip_agility_certificates_with(on.client, 0, &options, &json, &error, NULL);
+    ends_in_time(status, json, error);
+    disconnect(on);
+
+    /* The defaults, and as long as it takes: the server of the others ends. */
+    on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    options.time_limit_ms = -1;
+    const kmip_agility_inventory_options *given[] = {NULL, &options};
+    for (size_t index = 0; index < 2; index++) {
+        CHECK(kmip_agility_inventory_with(on.client, NULL, given[index], &json, NULL, NULL)
+              == KMIP_STATUS_OK);
+        CHECK(json != NULL && strstr(json, "\"complete\":true") != NULL);
+        kmip_agility_string_free(json);
+        json = NULL;
+    }
+    CHECK(kmip_agility_inventory_with(on.client, NULL, NULL, NULL, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    disconnect(on);
+}
+
 /* In C the program sends the steps itself, over its pool or a client: one
  * that cancels gives no answer to those that are left, and says so. */
 static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected on)
@@ -498,6 +544,7 @@ int main(void)
     tasks_over_the_asynchronous_pool(on);
     disconnect(on);
     common_agility_cancelled_check_ends_its_request();
+    common_agility_inventory_ends_in_time();
     common_agility_status_that_needs_a_person();
     common_agility_name_with_a_zero();
     common_agility_interval_of_a_recipe();

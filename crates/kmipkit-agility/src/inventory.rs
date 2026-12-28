@@ -4,6 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::message::RequestBatchItem;
@@ -31,14 +32,26 @@ pub struct InventoryOptions {
     /// How many objects each *Locate* asks for (*Maximum Items*): 500 by
     /// default, and with zero. The server may give fewer.
     pub page_size: u32,
+    /// How long it may take in all: an hour by default, and with zero;
+    /// `Duration::MAX` is as long as it takes. It is looked at before each
+    /// request, and the one under way has the time limits of the client. If the
+    /// server has not ended its list by then, it is an error; if it has, the
+    /// objects that were not read yet are given with their `error`, and are not
+    /// asked for. From 1.6.0 on.
+    pub time_limit: Duration,
 }
 
 const PAGE_SIZE: u32 = 500;
+
+/// An hour. A server on the same machine gives a million keys in it (Cosmian KMS
+/// 5.31.0, some 300 each second); one that takes 50 ms to answer, 72,000.
+const TIME_LIMIT: Duration = Duration::from_secs(3600);
 
 impl Default for InventoryOptions {
     fn default() -> InventoryOptions {
         InventoryOptions {
             page_size: PAGE_SIZE,
+            time_limit: TIME_LIMIT,
         }
     }
 }
@@ -47,6 +60,12 @@ impl InventoryOptions {
     /// Sets [`page_size`](InventoryOptions::page_size).
     pub fn page_size(mut self, keys: u32) -> InventoryOptions {
         self.page_size = keys;
+        self
+    }
+
+    /// Sets [`time_limit`](InventoryOptions::time_limit).
+    pub fn time_limit(mut self, limit: Duration) -> InventoryOptions {
+        self.time_limit = limit;
         self
     }
 }
@@ -249,13 +268,35 @@ pub(crate) fn keep<'a>(
     Err(Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into())
 }
 
+/// The time limit of a list, which begins when this is made.
+pub(crate) struct Within {
+    limit: Duration,
+    /// `None`: later than can be said.
+    until: Option<Instant>,
+}
+
+impl Within {
+    pub(crate) fn of(options: InventoryOptions) -> Within {
+        let limit = or_default(options.time_limit, TIME_LIMIT);
+        let until = Instant::now().checked_add(limit);
+        Within { limit, until }
+    }
+
+    /// Why nothing more is asked for, once the time is over.
+    pub(crate) fn over(&self) -> Option<String> {
+        let over = self.until.is_some_and(|until| Instant::now() >= until);
+        over.then(|| format!("the time limit of {:?} is over", self.limit))
+    }
+}
+
 /// Every object of `kinds` the client can see, by type, and whether that is
-/// all. An error if there are more than [`MOST`] of a type, or more text than
-/// [`keep`] takes.
+/// all. An error if there are more than [`MOST`] of a type, more text than
+/// [`keep`] takes, or more pages than there is time for.
 pub(crate) async fn locate(
     client: &mut AnyClient<'_>,
     kinds: &[ObjectType],
     options: InventoryOptions,
+    within: &Within,
 ) -> Result<(Vec<(ObjectType, Identifier)>, bool), Failed> {
     let page_size = i32::try_from(or_default(options.page_size, PAGE_SIZE)).unwrap_or(i32::MAX);
     let mut found = Vec::new();
@@ -268,6 +309,13 @@ pub(crate) async fn locate(
         // The most the server has said there are.
         let mut total = None;
         loop {
+            if let Some(why) = within.over() {
+                let reason = format!("the server does not end its list: {why}");
+                let tag = Tag::UniqueIdentifier.into();
+                return Err(
+                    Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into(),
+                );
+            }
             let page = client
                 .send(&LocateRequest {
                     maximum_items: Some(page_size),
@@ -1417,9 +1465,11 @@ impl Guard {
     /// *Locate*, in pages, and one *Get Attributes* for each key, so on a
     /// server with many keys it takes a while.
     ///
-    /// It fails only if a *Locate* does. A key whose attributes cannot be
-    /// read is listed with the [error](InventoryKey::error), and if the
-    /// connection is lost, so are the keys left to read. What the server
+    /// It fails only if the keys cannot be listed: a *Locate* fails, or they do
+    /// not end in the [time limit](InventoryOptions::time_limit). A key whose
+    /// attributes cannot be read is listed with the
+    /// [error](InventoryKey::error), and if the connection is lost or the time
+    /// is over, so are the keys left to read. What the server
     /// does not say is said to be unknown. A key made or destroyed while it
     /// runs may be missing, or make another one be.
     ///
@@ -1466,9 +1516,11 @@ impl Guard {
 /// [`Inventory::csv`], [`Inventory::cbom`] and [`Inventory::cbom_with`] write
 /// it out.
 ///
-/// It changes nothing, and it fails only if a *Locate* does: a key that cannot
-/// be read is listed with the [error](InventoryKey::error), which also says
-/// if the server gave one of those attributes and it cannot be read.
+/// It changes nothing, and it fails only if the keys cannot be listed: a
+/// *Locate* fails, or they do not end in the
+/// [time limit](InventoryOptions::time_limit). A key that cannot be read is
+/// listed with the [error](InventoryKey::error), which also says if the server
+/// gave one of those attributes and it cannot be read.
 ///
 /// If the client has the hook of a [`Guard`], its requests pass it as any
 /// other.
@@ -1497,13 +1549,16 @@ pub(crate) async fn keys_of(
         || WITHOUT_POLICIES.into_iter().map(Into::into).collect(),
         Against::wanted,
     );
-    let (found, complete) = locate(client, &KINDS, options).await?;
+    let within = Within::of(options);
+    let (found, complete) = locate(client, &KINDS, options, &within).await?;
     let mut keys = Vec::new();
     let mut kept = 0;
-    // The client has tried again by itself: asking for each key left
-    // would wait for the same failure each time.
+    // Why nothing more is asked for. Of a lost connection, the client has
+    // tried again by itself: asking for each key left would wait for the same
+    // failure each time.
     let mut lost: Option<String> = None;
     for (kind, id) in found {
+        lost = lost.or_else(|| within.over());
         let read = match &lost {
             Some(error) => Err(error.clone()),
             None => client

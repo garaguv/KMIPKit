@@ -12,6 +12,7 @@ from collections.abc import Callable, Coroutine, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from ctypes import byref, c_uint32, c_void_p, pointer, sizeof, string_at
 from dataclasses import dataclass, field
+from datetime import timedelta
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 
@@ -51,7 +52,7 @@ from kmipkit.operations import (
 
 from . import _ffi
 from ._ffi import identifier, identifier_of, lib
-from ._owned import Owned, bare, c_text, known, made, owned_text, read_item, whole
+from ._owned import Owned, bare, c_text, known, made, ms, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
 
@@ -330,30 +331,55 @@ class Inventory:
         )
 
 
-def inventory(client: Client, page_size: int = 500) -> Inventory:
+def inventory(
+    client: Client, page_size: int = 500, *, time_limit: timedelta | None = None
+) -> Inventory:
     """The keys `client` sees, compared with nothing: for a program without
     policies that wants to know what is in the server. No `Guard` is needed.
 
     It only reads: a *Locate* for each page of `page_size` keys, then a *Get
     Attributes* for each key. It fails only if they cannot be listed: a key
-    that cannot be read has its `error`. From 1.4.0 on."""
-    return now(_inventory(Now(client), page_size))
+    that cannot be read has its `error`. From 1.4.0 on.
+
+    `time_limit`: how long it may take in all (None or
+    zero: an hour; negative: for as long as it takes). If the server has not
+    ended its list by then, it fails; if it has, those left have their `error`
+    (from 1.6.0 on)."""
+    return now(read_inventory(Now(client), page_size, time_limit))
 
 
-async def inventory_async(pool: AsyncPool, page_size: int = 500) -> Inventory:
+async def inventory_async(
+    pool: AsyncPool, page_size: int = 500, *, time_limit: timedelta | None = None
+) -> Inventory:
     """`inventory` over the connections of `pool`, without blocking the event loop."""
-    return await _inventory(pool, page_size)
+    return await read_inventory(pool, page_size, time_limit)
 
 
-async def _inventory(client: Sender, page_size: int) -> Inventory:
-    size = whole(page_size, "page_size")
+def inventory_options(page_size: int, time_limit: timedelta | None) -> _ffi.InventoryOptions:
+    """How an inventory, or the certificates, are read, for the library."""
+    return _ffi.InventoryOptions(
+        size=sizeof(_ffi.InventoryOptions),
+        page_size=whole(page_size, "page_size"),
+        time_limit_ms=ms(time_limit, for_ever=True),
+    )
+
+
+async def read_inventory(
+    client: Sender, page_size: int, time_limit: timedelta | None, guard: Owned | None = None
+) -> Inventory:
+    """The inventory of `guard`, or one without policies."""
+    options = inventory_options(page_size, time_limit)
+    start = lib().kmip_agility_inventory_start_with
     done = await run_steps(
-        client, lambda _, version: made(lib().kmip_agility_inventory_start, size, version), None
+        client,
+        lambda handle, version: made(start, handle or None, byref(options), version),
+        None,
+        guard,
     )
     return inventory_of(done.answer)
 
 
-KEY, ROTATE, ROTATE_IF_DUE, INVENTORY = 1, 2, 3, 4
+KEY, ROTATE, ROTATE_IF_DUE = 1, 2, 3
 MIGRATE, REENCRYPT, SIGN_DUAL, VERIFY_DUAL = 5, 6, 7, 8
 #: The tasks that make a key, whose identifier no failure may lose.
 _MAKE = (ROTATE, ROTATE_IF_DUE, MIGRATE)
@@ -378,7 +404,6 @@ async def run(
     recipe: str | None = None,
     name: str | None = None,
     offset: int | None = None,
-    page_size: int = 0,
     **fields: Any,
 ) -> Done:
     """Does a task of the library with `client`; `fields` are those of the C
@@ -389,7 +414,6 @@ async def run(
     task = _ffi.Task(
         size=sizeof(_ffi.Task),
         kind=kind,
-        page_size=whole(page_size, "page_size"),
         recipe=c_text(recipe),
         name=c_text(name),
         offset=after,

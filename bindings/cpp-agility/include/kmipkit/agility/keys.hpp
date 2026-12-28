@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <future>
 #include <optional>
@@ -221,11 +222,17 @@ struct Inventory {
 /// what is in the server. It needs no `Guard`. It only reads: a *Locate* for each page of
 /// `page_size` keys (0 for 500), then a request for each key. It fails only if the keys cannot be
 /// listed: one that cannot be read has its `error`. From 1.4.0 on.
-[[nodiscard]] Inventory inventory(Client& client, std::uint32_t page_size = 0);
+///
+/// `time_limit` is how long it may take in all; zero: an hour; negative: for as long as it takes. If
+/// the server has not ended its list by then, it fails; if it has, those left have their `error`
+/// (from 1.6.0 on).
+[[nodiscard]] Inventory inventory(
+    Client& client, std::uint32_t page_size = 0, std::chrono::milliseconds time_limit = {});
 
 /// `inventory` over the connections of `pool`, without blocking a thread. From 1.4.0 on.
 [[nodiscard]] std::future<Inventory> inventory_async(
-    AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {});
+    AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {},
+    std::chrono::milliseconds time_limit = {});
 
 /// Data a key encrypted, and all that *Decrypt* needs: what a program keeps, whole.
 struct Encrypted {

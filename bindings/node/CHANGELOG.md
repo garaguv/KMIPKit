@@ -27,6 +27,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   of 1.5, is still read by `BlindIndex.open`, which says so in the logs; `BlindIndex.bindKey`
   seals it again for its column, with the same fingerprints, and `BlindIndex.openBound` takes no
   other ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
+- The addon has what `kmipkit-agility` 1.6.0 calls in `kmipkit_agility_c` 1.6.0 to give an inventory
+  a time limit.
 
 ### Changed
 

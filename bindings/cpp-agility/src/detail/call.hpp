@@ -72,6 +72,15 @@ inline std::int64_t c_limit(std::chrono::milliseconds value) noexcept {
     return value.count() < 0 ? -1 : value.count();
 }
 
+/// How an inventory, or the certificates of a server, are read.
+inline kmip_agility_inventory_options c_listing(
+    std::uint32_t page_size, std::chrono::milliseconds time_limit) noexcept {
+    kmip_agility_inventory_options options = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;
+    options.page_size = page_size;
+    options.time_limit_ms = c_limit(time_limit);
+    return options;
+}
+
 /// The pointer of an optional text; null for none.
 inline const char* c_str(const std::optional<std::string>& text) noexcept {
     return text ? text->c_str() : nullptr;

@@ -140,7 +140,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
 | `guard.rotate(client, recipe, name, offset?)` | Gives it new material. `offset` is the seconds until the new key is *Active*. Gives a `Rotated`. |
 | `guard.rotateIfDue(client, recipe, name, offset?)` | The same if the key is older than the `rotate_every` of its recipe; if not, `null`. |
-| `guard.inventory(client, pageSize?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). |
+| `guard.inventory(client, pageSize?, options?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). `InventoryOptions` has the `timeLimitMs`, from 1.6.0 on: how long it may take in all ([how long it may take](../agility.md#the-inventory)), an hour without it, and with 0; negative, for as long as it takes; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `publicState`, `replacedState` and `replacedPublicState`, read afterwards (`null` if one could not be); and `problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`, `'not as recipe'` ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory)): the `keys` there are, so `new Inventory(some, complete)` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `uniqueIdentifier`, `objectType`, `names`, `state`, `algorithm`, `length`, `quantumSafe`, `madeUnder`, `policies` and `recipe` (those its mark names), `today`, `due` and `error`, why it could not be read. What is not known is `null`. |
@@ -281,7 +281,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
+| `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), the `timeLimitMs` of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory), and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
 | `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `certificate` and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; the `attributes` of the request, an array of `Item`; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`; from 1.4.0 on, `signatureAlgorithm` (its name in OpenSSL), `keyAlgorithm` (that of its public key, its name in KMIP) and `keyLength` (of an RSA, a DSA or an EC key). What is not known is `null`. |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal. |
@@ -343,7 +343,7 @@ policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
-| `inventory(client, pageSize?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
+| `inventory(client, pageSize?, options?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. It writes the keys and the certificates there are now, also those of a copy that your program changed. |
 
 The texts of the inventory come from the server: escape them before they go to a

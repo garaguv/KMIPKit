@@ -18,25 +18,29 @@ namespace kmipkit::agility {
 namespace {
 
 template <typename By>
-auto inventory_by(const By& by, std::uint32_t page_size) {
+auto inventory_by(
+    const By& by, std::uint32_t page_size, std::chrono::milliseconds time_limit) {
+    const auto options = detail::c_listing(page_size, time_limit);
     return by(
         false,
         [&](std::uint32_t version, auto** out, auto** error) {
-            return kmip_agility_inventory_start(page_size, version, out, error);
+            return kmip_agility_inventory_start_with(nullptr, &options, version, out, error);
         },
         detail::inventory_in);
 }
 
 } // namespace
 
-Inventory inventory(Client& client, std::uint32_t page_size) {
-    return inventory_by(detail::Now{client}, page_size);
+Inventory inventory(
+    Client& client, std::uint32_t page_size, std::chrono::milliseconds time_limit) {
+    return inventory_by(detail::Now{client}, page_size, time_limit);
 }
 
 std::future<Inventory> inventory_async(
-    AsyncPool& pool, std::uint32_t page_size, std::stop_token stop) {
+    AsyncPool& pool, std::uint32_t page_size, std::stop_token stop,
+    std::chrono::milliseconds time_limit) {
     return detail::later([&] {
-        return inventory_by(detail::Later{pool, std::move(stop)}, page_size);
+        return inventory_by(detail::Later{pool, std::move(stop)}, page_size, time_limit);
     });
 }
 
