@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
@@ -21,7 +21,9 @@ use kmipkit::{Client, Error};
 use openssl::hash::{MessageDigest, hash};
 
 use crate::check::Checks;
-use crate::policy::{Policy, PolicyError, combine};
+use crate::folder::{MAX_POLICIES, add};
+use crate::names::one_line;
+use crate::policy::{MAX_NAME, Policy, PolicyError, combine};
 use crate::signature::TrustedKey;
 use crate::yaml::MAX_BYTES;
 use crate::{Guard, LOG_TARGET, Mode};
@@ -197,15 +199,21 @@ impl Source {
                 if names.is_empty() && !*listen {
                     return Err("Source::kmip names no policy: it reads the policies it is given the names of".into());
                 }
+                let until = Instant::now() + READ_WITHIN;
                 let once = |client: &mut Client| -> Result<Listing, Failed> {
                     let names = if names.is_empty() {
-                        given(client)?
+                        given(client, until)?
                     } else {
                         names.clone()
                     };
                     let mut listing = Listing::default();
+                    let mut total = 0;
                     for name in names {
+                        in_time(until)?;
                         let fetched = from_kmip(client, &name, held_of(&name))?;
+                        if let Fetched::New(_, text) = &fetched {
+                            add(&mut total, text.len()).map_err(Failed::Answer)?;
+                        }
                         listing.policies.push((name, Ok(fetched)));
                     }
                     Ok(listing)
@@ -305,17 +313,39 @@ fn located(found: LocateResponse) -> Result<Vec<Identifier>, Failed> {
     }
 }
 
+/// The longest a read of a server's policies takes: each answer has a time
+/// limit of its own, and there may be thousands.
+const READ_WITHIN: Duration = Duration::from_secs(600);
+
+/// Fails once it is `until`.
+fn in_time(until: Instant) -> Result<(), Failed> {
+    if Instant::now() < until {
+        return Ok(());
+    }
+    Err(Failed::Answer(format!(
+        "the server did not give all the policies in {} seconds",
+        READ_WITHIN.as_secs()
+    )))
+}
+
 /// The names of the policies a central server gives this program: the
-/// *Name* of each *Opaque Object* its *Locate* finds.
-fn given(client: &mut Client) -> Result<Vec<String>, Failed> {
+/// *Name* of each *Opaque Object* its *Locate* finds. Stops at `until`.
+fn given(client: &mut Client, until: Instant) -> Result<Vec<String>, Failed> {
     let found = client
         .locate()
         .attribute(Attribute::ObjectType(ObjectType::OpaqueObject.into()))
         .send()
         .map_err(|error| Failed::of("Locate", error))
         .and_then(located)?;
+    if found.len() > MAX_POLICIES {
+        return Err(Failed::Answer(format!(
+            "Locate: the server gave {} objects, and a program takes at most {MAX_POLICIES} policies",
+            found.len()
+        )));
+    }
     let mut names = Vec::new();
     for id in found {
+        in_time(until)?;
         let attributes = client
             .get_attributes(&id)
             .attribute(Tag::Name)
@@ -327,6 +357,12 @@ fn given(client: &mut Client) -> Result<Vec<String>, Failed> {
             _ => None,
         });
         match name {
+            Some(name) if name.len() > MAX_NAME => {
+                return Err(Failed::Answer(format!(
+                    "the object {id} has a Name of {} bytes, and that of a policy has at most {MAX_NAME}",
+                    name.len()
+                )));
+            }
             Some(name) if !names.contains(&name) => names.push(name),
             Some(_) => {}
             None => return Err(Failed::Answer(format!("the object {id} has no Name"))),
@@ -409,13 +445,22 @@ pub(crate) fn kept_fingerprint(id: &str, attributes: &[Attribute]) -> Option<Str
         Attribute::LastChangeDate(changed) => Some(format!("{id} changed {changed}")),
         _ => None,
     });
-    digest.or(changed)
+    digest.or(changed).and_then(|text| short(text).ok())
+}
+
+/// The fingerprint `text`, or its SHA-256 if it is long: it is kept, and the
+/// server chooses the identifier in it.
+fn short(text: String) -> Result<String, String> {
+    if text.len() <= 1024 {
+        return Ok(text);
+    }
+    Ok(format!("sha256 {}", hex(&sha256(text.as_bytes())?)))
 }
 
 /// The fingerprint of the object `id` from its value, when its attributes
 /// give none.
 pub(crate) fn value_fingerprint(id: &str, bytes: &[u8]) -> Result<String, String> {
-    Ok(format!("{id} {}", hex(&sha256(bytes)?)))
+    short(format!("{id} {}", hex(&sha256(bytes)?)))
 }
 
 /// What tells one text from another. Not `openssl::sha::sha256`, which does
@@ -517,7 +562,9 @@ pub enum StoreError {
 impl std::fmt::Display for StoreError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            StoreError::Unavailable(why) => write!(f, "the policies cannot be had: {why}"),
+            StoreError::Unavailable(why) => {
+                write!(f, "the policies cannot be had: {}", one_line(why))
+            }
             StoreError::Invalid(error) => write!(f, "{error}"),
         }
     }
@@ -564,9 +611,9 @@ struct Set {
     /// version's fingerprint, or why it cannot be had), and the report, so
     /// that it is reported once.
     reported: HashMap<String, (String, String)>,
-    /// The fingerprint and the text of the last version refused of each
-    /// policy, to try it again when the set changes. Only those that
-    /// `reported` still names count.
+    /// The fingerprint and the text of the last version of each policy
+    /// refused for what the others say, to try it again when the set changes.
+    /// Only those that `reported` still names count.
     refused: HashMap<String, (String, String)>,
     /// Why the source cannot be read, while it cannot.
     unavailable: Option<String>,
@@ -674,6 +721,9 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// The most bytes kept of why a version was refused.
+const LONGEST_REASON: usize = 4096;
+
 /// The most bytes read of a file of serials.
 const MAX_SERIALS: usize = 16 * 1024 * 1024;
 
@@ -702,8 +752,23 @@ fn load_serials(path: &Path) -> Result<HashMap<String, Remembered>, String> {
     Ok(serials)
 }
 
-/// Writes `serials` to `path` whole: to a file beside it, then renamed.
-fn save_serials(path: &Path, serials: &HashMap<String, Remembered>) -> std::io::Result<()> {
+/// Writes `serials` to `path` whole: to a file beside it, then renamed. A
+/// serial there that is higher than the one here stays: another process of the
+/// program may keep its own in the same file. They take turns, with the file
+/// `<path>.lock`.
+fn save_serials(path: &Path, serials: &HashMap<String, Remembered>) -> Result<(), String> {
+    let wrong = |error: std::io::Error| error.to_string();
+    let mut turn = path.as_os_str().to_owned();
+    turn.push(".lock");
+    let turn = std::fs::File::create(turn).map_err(wrong)?;
+    // A file system without locks: two that write at once may lose one.
+    let _ = turn.lock();
+    let mut serials = serials.clone();
+    for (name, there) in load_serials(path)? {
+        if serials.get(&name).is_none_or(|own| own.0 < there.0) {
+            serials.insert(name, there);
+        }
+    }
     let mut names: Vec<&String> = serials.keys().collect();
     names.sort();
     let entries: serde_json::Map<String, serde_json::Value> = names
@@ -716,8 +781,8 @@ fn save_serials(path: &Path, serials: &HashMap<String, Remembered>) -> std::io::
             )
         })
         .collect();
-    let text = serde_json::to_string_pretty(&serde_json::Value::Object(entries))?;
-    crate::admin::write_whole(path, (text + "\n").as_bytes())
+    let text = format!("{:#}\n", serde_json::Value::Object(entries));
+    crate::admin::write_whole(path, text.as_bytes()).map_err(wrong)
 }
 
 fn invalid(message: String) -> PolicyError {
@@ -1005,15 +1070,34 @@ impl Shared {
                     set.reported.remove(name);
                     return None;
                 }
-                let policy = self.version(set, name, &text, &content).and_then(|policy| {
-                    self.fits(set, &[&policy])?;
-                    Ok(policy)
-                });
-                match policy {
+                // Whether another policy may change it: what is wrong with a
+                // version alone is wrong for good, and its text is not kept.
+                let policy = match self.version(set, name, &text, &content) {
                     Err(error) => {
-                        let message = format!("{error}; {kept}");
-                        set.refused
-                            .insert(name.to_string(), (fingerprint.clone(), text));
+                        let again = matches!(error, PolicyError::Io(_));
+                        Err((error, again))
+                    }
+                    Ok(policy) => match self.fits(set, &[&policy]) {
+                        Err(error) => Err((error, true)),
+                        Ok(()) => Ok(policy),
+                    },
+                };
+                match policy {
+                    Err((error, again)) => {
+                        // It is kept, and may have a key of the text, or a
+                        // name, as long as the policy.
+                        let mut why = error.to_string();
+                        if why.len() > LONGEST_REASON {
+                            why.truncate(why.floor_char_boundary(LONGEST_REASON));
+                            why.push_str("...");
+                        }
+                        let message = format!("{why}; {kept}");
+                        if again {
+                            set.refused
+                                .insert(name.to_string(), (fingerprint.clone(), text));
+                        } else {
+                            set.refused.remove(name);
+                        }
                         set.reported
                             .insert(name.to_string(), (fingerprint, message.clone()));
                         invalid(message)
@@ -1395,6 +1479,11 @@ impl Shared {
         fingerprint: String,
         text: String,
     ) -> Result<(), Pushed> {
+        if name.len() > MAX_NAME {
+            return Err(Pushed::Invalid(format!(
+                "the name of a policy has at most {MAX_NAME} bytes"
+            )));
+        }
         let mut reading = lock(&self.reading);
         let mut set = lock(&self.set);
         // Not given at the last read: new, or taken away while this push
@@ -1451,24 +1540,33 @@ impl Shared {
         {
             return Err(Pushed::Invalid(why.clone()));
         }
+        // Of a policy the server does not give, nothing is kept of a version that
+        // cannot go in later.
+        if not_given(&set) && !set.refused.contains_key(name) {
+            set.reported.remove(name);
+        }
         let mut changes: Vec<Change> = change.into_iter().collect();
         if !changes.is_empty() {
             self.retry(&mut set, &mut changes);
         }
-        if let Err(why) = self.commit(&mut set, before) {
-            changes = vec![Change {
-                policy: name.to_string(),
-                kind: ChangeKind::Invalid,
-                message: why,
-            }];
+        let kept = self.commit(&mut set, before);
+        if let Err(why) = &kept {
+            changes = self.unavailable(&mut set, why.clone());
         }
         drop(set);
         drop(reading);
-        let refused = changes
-            .iter()
-            .find(|change| change.policy == name && change.kind == ChangeKind::Invalid)
-            .map(|change| change.message.clone());
-        self.tell(&changes);
+        let refused = match kept {
+            // Why is the program's alone: it names a file of it.
+            Err(_) => Some(
+                "the program cannot keep the serials of its policies: it takes no new version until it can"
+                    .to_string(),
+            ),
+            Ok(()) => changes
+                .iter()
+                .find(|change| change.policy == name && change.kind == ChangeKind::Invalid)
+                .map(|change| change.message.clone()),
+        };
+        self.tell(&mut changes);
         refused.map_or(Ok(()), |why| Err(Pushed::Invalid(why)))
     }
 
@@ -1482,7 +1580,7 @@ impl Shared {
             set.held()
         };
         let listing = self.source.fetch(&held);
-        let changes = {
+        let mut changes = {
             let mut set = lock(&self.set);
             // Closed while it was read: the guards keep what they have.
             if self.closed.load(Ordering::SeqCst) {
@@ -1492,15 +1590,17 @@ impl Shared {
             self.update(&mut set, listing, false).unwrap_or_default()
         };
         drop(reading);
-        self.tell(&changes);
+        self.tell(&mut changes);
         changes
     }
 
     /// Logs `changes` and gives them to the listener, with no lock held. A
-    /// listener that panics is logged, and the store goes on.
-    fn tell(&self, changes: &[Change]) {
+    /// listener that panics is logged, and the store goes on. Each message is
+    /// put on one line: it may have a text of the server, or of a file.
+    fn tell(&self, changes: &mut [Change]) {
         let listener = lock(&self.listener).clone();
         for change in changes {
+            change.message = one_line(&change.message);
             let line = format!(
                 "policy {:?}: {:?}: {}",
                 change.policy, change.kind, change.message
@@ -1614,6 +1714,11 @@ impl StoreBuilder {
     /// start, and one that cannot be read, or written the first time, makes
     /// the first guard fail. Off by default: the library writes no file it
     /// was not asked for.
+    ///
+    /// The processes of one program may give the same `path`: each keeps the
+    /// serials of the others that are higher than its own, and they take turns
+    /// with the file `<path>.lock`. Two programs give two paths: each asks for
+    /// every policy of its file.
     pub fn remember_serials(mut self, path: impl Into<PathBuf>) -> StoreBuilder {
         self.serials = Some(path.into());
         self
@@ -1815,7 +1920,7 @@ impl Store {
             guard
         };
         drop(reading);
-        self.shared.tell(&changes);
+        self.shared.tell(&mut changes);
         if first && let Some((connect, reconnect)) = &self.listened {
             *lock(&self.running.channel) = Some(crate::channel::start(
                 Arc::downgrade(&self.shared),
@@ -1990,6 +2095,158 @@ mod tests {
         assert!(push().is_ok());
         assert_eq!(guard.policies().len(), 2);
         std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// The keys that sign and that are trusted, and a folder with the policy
+    /// `base` signed, in its version 1.
+    fn signed(test: &str) -> (crate::SigningKey, TrustedKey, PathBuf) {
+        let key = openssl::pkey::PKey::generate_ed25519().unwrap();
+        let pem = key.private_key_to_pem_pkcs8().unwrap();
+        let signing = crate::SigningKey::from_pem(&pem).unwrap();
+        let trusted = TrustedKey::from_pem(&key.public_key_to_pem().unwrap()).unwrap();
+        let folder = std::env::temp_dir().join(format!("kmipkit-{test}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        let base = signing.sign("format: 1\nname: base\nserial: 1\n").unwrap();
+        std::fs::write(folder.join("base.yaml"), base).unwrap();
+        (signing, trusted, folder)
+    }
+
+    /// What is not signed, or is another policy, leaves nothing here. What waits
+    /// for another policy is tried again.
+    #[test]
+    fn a_version_pushed_that_can_never_go_in_is_not_kept() {
+        let (signing, trusted, folder) = signed("never");
+        let store = Store::builder(Source::folder(&folder))
+            .signed_by(trusted)
+            .build();
+        let guard = store.guard(Mode::Enforce).unwrap();
+        let push = |name: &str, text: &str| {
+            let pushed = store.shared.pushed(name, "1".into(), text.into());
+            pushed.map_err(|refused| match refused {
+                Pushed::Invalid(why) => why,
+                Pushed::Unread => panic!("{name}"),
+            })
+        };
+        let other = signing.sign("format: 1\nname: other\nserial: 1\n").unwrap();
+        let long = "n".repeat(1025);
+        for (name, text, says) in [
+            ("a", "format: 1\nname: a\n", "not signed"),
+            ("b", other.as_str(), "named \"other\" inside"),
+            (long.as_str(), other.as_str(), "at most 1024 bytes"),
+        ] {
+            for _ in 0..2 {
+                let why = push(name, text).unwrap_err();
+                assert!(why.contains(says), "{why}");
+            }
+        }
+        {
+            let set = lock(&store.shared.set);
+            assert!(set.refused.is_empty() && set.reported.is_empty());
+        }
+        // Of a policy that is given, it is reported once, and its text is not
+        // kept either, nor a reason as long as it.
+        let long = "a".repeat(100_000);
+        let text = format!("format: 1\n# kmipkit-signature: {long}:YQ==\n");
+        let why = push("base", &text).unwrap_err();
+        assert!(why.contains("...; the previous one"), "{}", why.len());
+        assert!(why.len() < 5000, "{}", why.len());
+        assert!(lock(&store.shared.set).refused.is_empty());
+        assert_eq!(lock(&store.shared.set).reported.len(), 1);
+
+        let recipe = |algorithm: &str| {
+            format!(
+                "{{object_type: Symmetric Key, attributes: {{Cryptographic Algorithm: {algorithm}}}}}"
+            )
+        };
+        let needs = format!(
+            "format: 1\nname: needs\nserial: 1\nrecipes: {{k: {}}}\n",
+            recipe("AES")
+        );
+        let first = format!(
+            "format: 1\nname: first\nserial: 1\nrecipes: {{k: {}}}\n",
+            recipe("AES")
+        );
+        push("first", &signing.sign(&first).unwrap()).unwrap();
+        let why = push("needs", &signing.sign(&needs).unwrap()).unwrap_err();
+        assert!(why.contains("both have a recipe"), "{why}");
+        let gone = "format: 1\nname: first\nserial: 2\n";
+        let gone = store
+            .shared
+            .pushed("first", "2".into(), signing.sign(gone).unwrap());
+        assert!(gone.is_ok());
+        assert_eq!(guard.policies().len(), 3);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// As in a refresh: with no place to keep the serial, the policies are
+    /// unavailable.
+    #[test]
+    fn a_version_pushed_whose_serial_cannot_be_kept_makes_the_policies_unavailable() {
+        use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+        use kmipkit::spec::Operation;
+        let (signing, trusted, folder) = signed("no-serial");
+        let kept = folder.join("kept");
+        std::fs::create_dir(&kept).unwrap();
+        let store = Store::builder(Source::folder(&folder))
+            .signed_by(trusted)
+            .remember_serials(kept.join("serials.json"))
+            .when_unavailable(WhenUnavailable::Refuse)
+            .build();
+        let guard = store.guard(Mode::Enforce).unwrap();
+        let told = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&told);
+        store.on_change(move |change| lock(&sink).push(change.kind));
+        let query = RequestBatchItem::new(Operation::Query, Vec::new());
+        let message = RequestMessage::new(kmipkit::Version::V2_1, vec![query]);
+        let refuses = || matches!(guard.decide(&message), kmipkit::client::Verdict::Refuse(_));
+        assert!(!refuses());
+
+        let away = folder.join("away");
+        std::fs::rename(&kept, &away).unwrap();
+        let next = signing.sign("format: 1\nname: base\nserial: 2\n").unwrap();
+        let pushed = store.shared.pushed("base", "2".into(), next.clone());
+        let Err(Pushed::Invalid(why)) = pushed else {
+            panic!("taken");
+        };
+        // Where, only the program knows.
+        assert!(
+            why.contains("cannot keep") && !why.contains("serials.json"),
+            "{why}"
+        );
+        assert!(refuses());
+        assert!(
+            store.shared.lost(),
+            "the next message reads the source again"
+        );
+        assert_eq!(*lock(&told), [ChangeKind::Unavailable]);
+        assert_eq!(guard.policies()[0].serial(), 1);
+
+        std::fs::rename(&away, &kept).unwrap();
+        store.refresh();
+        assert!(!refuses());
+        assert!(store.shared.pushed("base", "2".into(), next).is_ok());
+        assert_eq!(guard.policies()[0].serial(), 2);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_server_has_so_long_to_give_its_policies() {
+        assert!(in_time(Instant::now() + READ_WITHIN).is_ok());
+        let Err(Failed::Answer(why)) = in_time(Instant::now()) else {
+            panic!("still in time");
+        };
+        assert!(why.contains("in 600 seconds"), "{why}");
+    }
+
+    #[test]
+    fn a_long_fingerprint_is_its_digest() {
+        let long = "i".repeat(2000);
+        let one = value_fingerprint(&long, b"a").unwrap();
+        assert!(one.starts_with("sha256 ") && one.len() < 100, "{one}");
+        assert_ne!(one, value_fingerprint(&long, b"b").unwrap());
+        let changed = kept_fingerprint(&long, &[Attribute::LastChangeDate(7)]).unwrap();
+        assert!(changed.len() < 100 && changed != one, "{changed}");
     }
 
     #[test]

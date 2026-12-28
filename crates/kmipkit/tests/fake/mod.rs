@@ -1163,6 +1163,8 @@ impl FakeServer {
     fn get(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = GetRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
+        let is_public = matches!(self.object(&id)?.object, ManagedObject::PublicKey(_));
+        let certified = (self.issues && is_public).then(|| self.certified(&id));
         let stored = self.object(&id)?;
         if is_destroyed(stored.state) {
             return Err(destroyed(&id));
@@ -1170,7 +1172,7 @@ impl FakeServer {
         if self.moves() {
             self.may_leave(&id, request.key_wrapping_specification.is_some())?;
         }
-        let mut object = stored.object.clone();
+        let mut object = certified.unwrap_or_else(|| stored.object.clone());
         let wrapped = |block: &KeyBlock| block.key_wrapping_data.is_some();
         if request.key_wrap_type == Some(KeyWrapType::NotWrapped.into())
             && object.key_block().is_some_and(wrapped)

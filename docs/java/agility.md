@@ -449,7 +449,7 @@ Without options each is as safe as it can be:
 | Option | What it is |
 |---|---|
 | `new ReencryptOptions().throughTheClient(true)` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries is wiped, but **not every `byte[]` it was in**: the core's package makes some, and the garbage collector may have copied any. They stay in the heap until it is used again. |
-| `.cryptographicParameters(item)` | Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own. |
+| `.cryptographicParameters(item)` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own. |
 | `new VerifyOptions().oneIsEnough(true)` | Accepts one valid signature. |
 | `.acceptDenied(true)` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `.withoutPrivateKey(true)` | Accepts one whose private key the server does not say. |

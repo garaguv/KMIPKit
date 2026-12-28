@@ -480,7 +480,7 @@ Without options each is as safe as it can be:
 | Option | What it is |
 |---|---|
 | `ReencryptOptions::through_the_client` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and of this package is wiped, but **not every copy the core's binding makes** of a message on its way. |
-| `ReencryptOptions::cryptographic_parameters` | Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own. |
+| `ReencryptOptions::cryptographic_parameters` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own. |
 | `VerifyOptions::one_is_enough` | Accepts one valid signature. |
 | `VerifyOptions::accept_denied` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `VerifyOptions::without_private_key` | Accepts one whose private key the server does not say. |

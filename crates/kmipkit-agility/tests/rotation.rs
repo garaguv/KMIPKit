@@ -942,3 +942,69 @@ fn a_hook_that_panics_after_the_re_key_does_not_lose_the_new_key() {
     assert_ne!(rotated.created.unique_identifier, old.unique_identifier);
     assert!(!rotated.problems.is_empty());
 }
+
+/// A recipe that says that its keys stay in the server.
+fn kept_in(serial: u64) -> Policy {
+    Policy::from_yaml(&format!(
+        "format: 1
+name: payments
+serial: {serial}
+recipes:
+  dek:
+    object_type: Symmetric Key
+    attributes: {{Cryptographic Algorithm: AES, Cryptographic Length: 256, Sensitive: true, Extractable: false}}
+"
+    ))
+    .unwrap()
+}
+
+/// *Re-key* gives the new key what the old one has: one that may leave the
+/// server is not what such a recipe says, and is replaced.
+#[test]
+fn a_key_that_may_leave_the_server_is_not_what_a_recipe_that_keeps_it_says() {
+    for version in Version::ALL {
+        for leaves in [Attribute::Sensitive(false), Attribute::Extractable(true)] {
+            let (mut client, shared, guard) = connected(version);
+            let old = active(&mut client, &shared, &guard, "dek", "k").unique_identifier;
+            guard.set_policy(kept_in(2));
+            // It is not known: nothing is said of it.
+            let new = rotate(&guard, &mut client, "dek").unwrap();
+            assert_eq!(new.problems, []);
+            let new = new.created.unique_identifier;
+            assert_ne!(new, old);
+
+            set(&mut client, &new, leaves.clone());
+            shared.0.lock().unwrap().received.clear();
+            let why = rotate(&guard, &mut client, "dek").unwrap_err();
+            assert!(matches!(why, KeyError::NotAsRecipe(_)), "{why:?}");
+            assert!(!sent(&shared).contains(&Operation::ReKey));
+
+            let migrated = guard.migrate(&mut client, "dek", "k").unwrap().unwrap();
+            assert_eq!(migrated.problems, []);
+            let new = migrated.created.unique_identifier;
+            let says = |client: &mut Client, tag| read(client, &new, tag);
+            assert_eq!(
+                says(&mut client, Tag::Sensitive),
+                [Attribute::Sensitive(true)]
+            );
+            let kept = [Attribute::Extractable(false)];
+            assert_eq!(says(&mut client, Tag::Extractable), kept);
+            // One that is kept is rotated.
+            rotate(&guard, &mut client, "dek").unwrap();
+        }
+    }
+}
+
+/// What the server calls a key is no line of its own: not in an error, nor in
+/// a problem, nor in the log.
+#[test]
+fn what_a_server_calls_a_key_is_on_one_line() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    let old = active(&mut client, &shared, &guard, "dek", "k").unique_identifier;
+    let to = "9\nanother line";
+    shared.0.lock().unwrap().renumber(&old.to_string(), to);
+    let why = guard.rotate(&mut client, "short", "k", Default::default());
+    let why = why.unwrap_err().to_string();
+    assert!(why.contains("9\\nanother line"), "{why}");
+    assert!(!why.contains('\n'), "{why:?}");
+}

@@ -403,6 +403,7 @@ name = "kmipkit-agility"
 version = "1.5.0"
 dependencies = [
  "kmipkit",
+ "libc",
  "log",
  "openssl",
  "saphyr-parser",

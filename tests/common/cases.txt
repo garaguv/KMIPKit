@@ -518,6 +518,12 @@ server none
 do Takes an inventory of one key, which the program made or read, gives that key the name of the line and no other, and writes its CSV.
 then It has two lines, and the second one has the text of the line.
 data 616e20226f746865722220c3a9 2c22616e2022226f74686572222220c3a9222c
+data 3d312b31 2c273d312b312c
+data 203d312b31 2c27203d312b312c
+data efbc9d312b31 2c27efbc9d312b312c
+data 783b3d312b31 2c22783b273d312b31222c
+data 6f6b3b223d312b31 2c226f6b3b2722223d312b31222c
+data 613d312d31 2c613d312d312c
 
 case agility_status_that_needs_a_person
 row Its status, field by field

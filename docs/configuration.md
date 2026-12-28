@@ -380,7 +380,7 @@ installs it; without it, nothing here exists. The Rust names, as in
 | `StoreBuilder::every(interval)` | none: no thread; the program calls `refresh` | How often the store reads its source again. | Policies should come into force by themselves. |
 | `StoreBuilder::floor(policy)` | none | Rules no policy from outside can lower. | Something must never be allowed, whatever a server says. |
 | `StoreBuilder::signed_by(key)` | none: no signature asked for | Which keys a policy must be signed with. | The source of the policies is not fully trusted. |
-| `StoreBuilder::remember_serials(path)` | none: no file is written | Where the highest serial of each signed policy is kept, so that a restart takes no older version. | With signatures, on a program that restarts. |
+| `StoreBuilder::remember_serials(path)` | none: no file is written | Where the highest serial of each signed policy is kept, so that a restart takes no older version. The processes of one program may share it. | With signatures, on a program that restarts. |
 | `StoreBuilder::when_unavailable(when)` | `KeepLast` | What the guards do when the source cannot be read: keep the last valid policies, or refuse every request of the guards that enforce. | A program must not run on policies it cannot check. |
 | `StoreBuilder::reconnect_between(shortest, longest)` | 1 second to 5 minutes | The waits before a lost connection to a central server is opened again. | Many programs share one central server. |
 

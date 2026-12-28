@@ -364,6 +364,8 @@ fn an_iv_that_is_not_said_is_an_error() {
         (Some(BlockCipherMode::Gcm), true),
         (Some(BlockCipherMode::Ccm), true),
         (Some(BlockCipherMode::Ctr), false),
+        (Some(BlockCipherMode::Ofb), false),
+        (Some(BlockCipherMode::Cfb), false),
         (None, true),
     ] {
         for options in [ReencryptOptions::default(), through()] {

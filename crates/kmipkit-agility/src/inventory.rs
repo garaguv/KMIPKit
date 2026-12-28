@@ -2,7 +2,7 @@
 //! with none, and what is written of them, also with the certificates: read
 //! only. What could not be read is said, never taken for right.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
@@ -230,8 +230,27 @@ pub enum RulesToday {
 /// with each page would never end.
 const MOST: usize = 1 << 20;
 
+/// The most text kept of the objects of a server, in bytes: their identifiers,
+/// or what is told of them.
+const MOST_TEXT: usize = 256 << 20;
+
+/// Adds `texts` to the bytes `kept`; an error above [`MOST_TEXT`].
+pub(crate) fn keep<'a>(
+    kept: &mut usize,
+    texts: impl IntoIterator<Item = &'a String>,
+) -> Result<(), Failed> {
+    *kept += texts.into_iter().map(String::len).sum::<usize>();
+    if *kept <= MOST_TEXT {
+        return Ok(());
+    }
+    let reason = format!("the server gives more than {MOST_TEXT} bytes of names and identifiers");
+    let tag = Tag::Attributes.into();
+    Err(Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into())
+}
+
 /// Every object of `kinds` the client can see, by type, and whether that is
-/// all. An error if there are more than [`MOST`] of a type.
+/// all. An error if there are more than [`MOST`] of a type, or more text than
+/// [`keep`] takes.
 pub(crate) async fn locate(
     client: &mut AnyClient<'_>,
     kinds: &[ObjectType],
@@ -240,6 +259,7 @@ pub(crate) async fn locate(
     let page_size = i32::try_from(or_default(options.page_size, PAGE_SIZE)).unwrap_or(i32::MAX);
     let mut found = Vec::new();
     let mut known = HashSet::new();
+    let mut kept = 0;
     let mut complete = true;
     for &kind in kinds {
         let mut of_kind = HashSet::new();
@@ -272,6 +292,7 @@ pub(crate) async fn locate(
             let count = i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
             for id in page.unique_identifiers {
                 let text = id.to_string();
+                keep(&mut kept, [&text])?;
                 if known.insert(text.clone()) {
                     found.push((kind, id));
                 }
@@ -996,14 +1017,27 @@ fn quantum_safe(
 }
 
 /// A cell of a CSV row: quoted if it must be, and a text that a spreadsheet
-/// would run as a formula (`=`, `+`, `-`, `@`) begins with `'`.
-fn cell(text: &str) -> String {
-    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r', '\n']) {
-        format!("'{text}")
-    } else {
-        text.to_string()
-    };
-    // `;` too: it is the separator where the comma is the decimal point.
+/// would run as a formula (`=`, `+`, `-`, `@`, or one of them in full width,
+/// after any blanks) begins with `'`.
+fn cell(cell: &str) -> String {
+    const SIGNS: [char; 8] = [
+        '=', '+', '-', '@', '\u{ff1d}', '\u{ff0b}', '\u{ff0d}', '\u{ff20}',
+    ];
+    let mut text = String::with_capacity(cell.len());
+    if cell.starts_with(['\t', '\r', '\n']) {
+        text.push('\'');
+    }
+    // What follows a `;`, a tab or the end of a line may be a cell of its own,
+    // whatever the quotes say: `;` is the separator where the comma is the
+    // decimal point.
+    for part in cell.split_inclusive([';', '\t', '\r', '\n']) {
+        // A quote too: there, those of the cell are an empty text.
+        let blank = |c: char| c.is_whitespace() || c.is_control() || c == '"';
+        if part.trim_start_matches(blank).starts_with(SIGNS) {
+            text.push('\'');
+        }
+        text.push_str(part);
+    }
     if text.contains([',', ';', '"', '\n', '\r']) {
         format!("\"{}\"", text.replace('"', "\"\""))
     } else {
@@ -1100,10 +1134,13 @@ fn property(name: &str, value: &str) -> serde_json::Value {
     serde_json::json!({ "name": format!("kmipkit:{name}"), "value": value })
 }
 
+/// The algorithms seen, each with its place.
+type Algorithms = HashMap<String, usize>;
+
 /// The `bom-ref` of the algorithm `name`, whose component is written later.
-fn algorithm_ref(algorithms: &mut Vec<String>, name: &str) -> String {
-    if !algorithms.iter().any(|known| known == name) {
-        algorithms.push(name.to_string());
+fn algorithm_ref(algorithms: &mut Algorithms, name: &str) -> String {
+    if !algorithms.contains_key(name) {
+        algorithms.insert(name.to_string(), algorithms.len());
     }
     format!("algorithm:{name}")
 }
@@ -1114,7 +1151,7 @@ fn algorithm_ref(algorithms: &mut Vec<String>, name: &str) -> String {
 fn certificate_components(
     one: &serde_json::Value,
     keys: &HashSet<&str>,
-    algorithms: &mut Vec<String>,
+    algorithms: &mut Algorithms,
 ) -> Vec<serde_json::Value> {
     use serde_json::json;
     let text = |field: &str| one[field].as_str().filter(|text| !text.is_empty());
@@ -1216,7 +1253,7 @@ fn certificate_components(
 fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Value>) -> String {
     use serde_json::{Value as Json, json};
     let mut components = Vec::new();
-    let mut algorithms = Vec::new();
+    let mut algorithms = Algorithms::new();
     for key in inventory["keys"].as_array().into_iter().flatten() {
         let id = key["unique_identifier"].as_str().unwrap_or_default();
         let kind = match name_of::<ObjectType>(&key["object_type"]).as_str() {
@@ -1295,7 +1332,9 @@ fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Valu
             components.extend(certificate_components(one, &keys, &mut algorithms));
         }
     }
-    components.extend(algorithms.iter().map(|algorithm| {
+    let mut algorithms: Vec<(String, usize)> = algorithms.into_iter().collect();
+    algorithms.sort_by_key(|(_, place)| *place);
+    components.extend(algorithms.iter().map(|(algorithm, _)| {
         json!({
             "type": "cryptographic-asset",
             "bom-ref": format!("algorithm:{algorithm}"),
@@ -1326,7 +1365,8 @@ fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Valu
 impl Inventory {
     /// The inventory as CSV (RFC 4180, from 1.1.0 on): a header and one
     /// row for each key; names are joined by `;`, and a cell that a
-    /// spreadsheet would take for a formula begins with `'`. The columns
+    /// spreadsheet would take for a formula begins with `'`, as does a name
+    /// after a `;`. The columns
     /// are always the same: those of the policies are empty if there were
     /// none.
     pub fn csv(&self) -> String {
@@ -1487,6 +1527,7 @@ pub(crate) async fn keys_of(
     );
     let (found, complete) = locate(client, &KINDS, options).await?;
     let mut keys = Vec::new();
+    let mut kept = 0;
     // The client has tried again by itself: asking for each key left
     // would wait for the same failure each time.
     let mut lost: Option<String> = None;
@@ -1512,6 +1553,17 @@ pub(crate) async fn keys_of(
             (None, Ok(read)) => key.error = cannot_be_read(read),
             (None, Err(_)) => {}
         }
+        let made_under = key
+            .policies
+            .iter()
+            .flat_map(|one| [&one.name, &one.version]);
+        let today = match &key.today {
+            RulesToday::Refused { message, .. } | RulesToday::Unknown(message) => Some(message),
+            _ => None,
+        };
+        let said = [&key.recipe, &key.error].into_iter().flatten();
+        let texts = key.names.iter().chain(made_under).chain(today).chain(said);
+        keep(&mut kept, texts)?;
         keys.push(key);
     }
     Ok(Inventory { keys, complete })
@@ -1569,11 +1621,46 @@ mod tests {
     fn a_csv_cell_is_never_a_formula() {
         assert_eq!(cell("plain"), "plain");
         assert_eq!(cell("a,b"), "\"a,b\"");
-        assert_eq!(cell("ok;=1+1"), "\"ok;=1+1\"");
+        assert_eq!(cell("ok;=1+1; @x;y"), "\"ok;'=1+1;' @x;y\"");
+        assert_eq!(cell("ok;\"=1+1"), "\"ok;'\"\"=1+1\"");
+        assert_eq!(cell(" =1+1"), "' =1+1");
+        assert_eq!(cell("\u{a0}\u{ff1d}1+1"), "'\u{a0}\u{ff1d}1+1");
+        assert_eq!(cell("a=1-1"), "a=1-1");
         assert_eq!(cell("say \"x\""), "\"say \"\"x\"\"\"");
         assert_eq!(cell("=1+1"), "'=1+1");
         assert_eq!(cell("@x\n"), "\"'@x\n\"");
-        assert_eq!(cell("\n=1+1"), "\"'\n=1+1\"");
+        assert_eq!(cell("\n=1+1"), "\"'\n'=1+1\"");
+    }
+
+    #[test]
+    fn so_much_text_is_kept_and_no_more() {
+        let mut kept = MOST_TEXT - 4;
+        let text = "1234".to_string();
+        assert!(keep(&mut kept, [&text]).is_ok());
+        let Err(Failed::Here(Error::InvalidResponse(why))) = keep(&mut kept, [&text]) else {
+            panic!("kept");
+        };
+        assert!(why.to_string().contains("268435456 bytes"), "{why}");
+    }
+
+    #[test]
+    fn each_algorithm_is_in_the_cbom_once_in_the_order_of_the_keys() {
+        let keys = [8, 3, 8, 4, 3].map(
+            |algorithm| serde_json::json!({ "unique_identifier": "k", "algorithm": algorithm }),
+        );
+        let inventory = serde_json::json!({ "complete": true, "keys": keys });
+        let written = Inventory::export_json(&inventory.to_string(), true).unwrap();
+        let bom: serde_json::Value = serde_json::from_str(&written).unwrap();
+        let of = |component: &serde_json::Value| component["bom-ref"].as_str().unwrap().to_string();
+        let components: Vec<String> = bom["components"].as_array().unwrap()[5..]
+            .iter()
+            .map(of)
+            .collect();
+        let names = [8, 3, 4].map(|number| {
+            let name = Enumerated::<CryptographicAlgorithm>::from_value(number);
+            format!("algorithm:{name}")
+        });
+        assert_eq!(components, names);
     }
 
     #[test]

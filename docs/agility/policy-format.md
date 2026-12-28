@@ -204,7 +204,12 @@ Wrapping Data* (its *Block Cipher Mode*, its *Padding Method*) is looked at by e
 rule, as any field.
 
 A value that may be a secret (a *Password*, any bytes) is compared all the
-same, and what a rule says of it has `(hidden)` in its place.
+same, and what a rule says of it has `(hidden)` in its place. Bytes are written
+in hexadecimal, whole, with `0x` before them or not (`IV/Counter/Nonce`,
+`deny: 0x000000000000000000000000`); a Big Integer, as the *Public Exponent* of an
+RSA key registered in its parts, as a whole number (`deny: 3`) or in hexadecimal
+after `0x` (both from 1.6.0 on). A field that is a structure (*Cryptographic
+Parameters*) has no value to compare: write the rule on the field inside it.
 
 A *Name* (and a *Rotate Name*) is compared by its text in every version:
 it is a structure up to KMIP 2.1, whose text is its *Name Value* (*Rotate
@@ -421,6 +426,8 @@ line 6, column 17: rules[0].deny: "ECD" is not a value of Block Cipher Mode (its
 - every name is one of the specification, and every value is of its field's
   type;
 - every rule has exactly one effect, and no two rules share a name;
+- its recipes times its rules are at most 65,536 (from 1.6.0 on), since each recipe is
+  put through each rule. So are those of all the policies in force at once;
 - **every recipe passes the policy's own rules**: the request that makes it
   (the *Create* or *Create Key Pair*, with a name) is put through the policy
   as any request is, fills included, in each version of KMIP that has all
@@ -469,6 +476,12 @@ later one, and a policy it applied is not dropped because its file or its
 object is gone: the source counts as unavailable until it is given again,
 unless its last version taken was a deprecation. Off by default, since the library writes no file it was not
 asked for: a store that asks for signatures says at `warn` that it has none.
+The processes of one program may share the file (from 1.6.0 on): each keeps the
+higher serials that the others wrote, and they take turns with a file beside it,
+of the same name and `.lock`. Two programs need two files, since each asks its
+source for every policy of its file. **If a signing key was stolen**, stop trusting it,
+sign the policies with another, and then delete the file of serials of each program,
+which has those taken under the old key.
 Without it the [local floor](../agility.md#where-policies-are-kept-the-store)
 stays the defence of what must never be allowed. A deprecation is a
 version like any other: with the file, an older version cannot undo it
