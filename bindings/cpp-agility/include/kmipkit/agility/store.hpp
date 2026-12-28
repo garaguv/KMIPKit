@@ -68,7 +68,8 @@ struct StoreOptions {
     std::chrono::milliseconds every{0};
     /// A local policy every policy of the store is put under (docs/agility/policy-format.md).
     std::optional<Policy> floor{};
-    /// Accept only policies signed by one of these; empty: no signature is asked for.
+    /// Accept only policies signed by one of these; empty: no signature is asked for. A program
+    /// that reads its keys from somewhere has to look at whether it has any.
     std::vector<TrustedKey> signed_by{};
     /// For a central server: the first wait before connecting again; zero for 1 second.
     std::chrono::milliseconds reconnect_shortest{0};

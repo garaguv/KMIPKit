@@ -10,6 +10,24 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an empty list of trusted keys is a `ValueError` in `Store(signed_by=...)`,
+  `CentralServer(signed_by=...)` and `validate(keys=...)`. To ask for no signature, give
+  None, which is now their default in place of `()`.
+- The documentation says that `identity` and `why`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
+
+### Fixed
+
+- The copy of the credentials that a connection of a store makes, that of the *Cryptographic
+  Parameters* of `reencrypt`, `sign_dual` and `verify_dual`, and that of the message that a
+  guard judges are wiped when the call ends.
+- A `key_passphrase` or a `pkcs12_password` that is not valid Unicode is a `ValueError` that
+  names the option, without the text. So is any other text for the library.
+- The error of a `rotate_every` too long for a `timedelta` writes the name of the recipe
+  between quotes, with its control characters escaped.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

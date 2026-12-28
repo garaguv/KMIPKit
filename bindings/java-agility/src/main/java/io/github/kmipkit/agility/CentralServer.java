@@ -235,13 +235,15 @@ public final class CentralServer extends Owned {
         }
 
         /**
-         * Publish only policies signed by one of {@code keys}.
+         * Publish only policies signed by one of {@code keys}. If it is not
+         * called, no signature is asked for.
          *
-         * @param keys the keys
+         * @param keys the keys (copied)
          * @return this builder
+         * @throws IllegalArgumentException if there is none
          */
         public Builder signedBy(List<TrustedKey> keys) {
-            this.signedBy = List.copyOf(keys);
+            this.signedBy = TrustedKey.signers(keys);
             return this;
         }
 

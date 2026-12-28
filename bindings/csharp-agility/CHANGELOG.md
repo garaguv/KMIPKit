@@ -10,6 +10,19 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an empty list of trusted keys is an `ArgumentException` in
+  `StoreOptions.SignedBy`, `CentralOptions.SignedBy` and `Admin.Validate`. To ask for no
+  signature, leave it null, which is the default.
+- The documentation says that `Identity` and `Why`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
+
+### Fixed
+
+- The error of a `rotate_every` too long for a `TimeSpan` writes the name of the recipe with
+  its control characters escaped.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

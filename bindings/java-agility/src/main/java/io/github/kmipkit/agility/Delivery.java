@@ -10,7 +10,9 @@ import java.util.Map;
  * @param object the <i>Unique Identifier</i> of the version sent, the
  *     {@code version} of that policy in {@link CentralServer#status}
  * @param answer what the program answered
- * @param why why, unless it is {@link Answer#APPLIED}: then null
+ * @param why why, unless it is {@link Answer#APPLIED}: then null. The program
+ *     may have written it: escape its control characters before a terminal or
+ *     a log sees it
  */
 public record Delivery(String policy, String object, Answer answer, String why) {
     /** What a program answered when it was sent a version of a policy. */

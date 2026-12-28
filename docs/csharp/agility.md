@@ -1014,8 +1014,10 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`SignedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+With null, the default, no signature is asked for; an empty list is an
+`ArgumentException`, as in a central server and in `Admin.Validate`.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`PolicySignedExample.cs`](../../bindings/csharp-agility/examples/PolicySignedExample.cs)):
@@ -1122,7 +1124,9 @@ certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
 *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`.
-From 1.4.0 on.
+From 1.4.0 on. `Identity` and `Why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 `new CentralOptions(folder)` is given what the other constructor takes as files:
 the certificate of the server in one of three ways, and the authorities of the

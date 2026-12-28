@@ -7,7 +7,7 @@ import dataclasses
 import os
 import threading
 from collections.abc import Callable, Iterator, Sequence
-from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof
+from ctypes import addressof, byref, c_char_p, c_void_p, sizeof
 from dataclasses import KW_ONLY, dataclass
 from datetime import timedelta
 from enum import IntEnum
@@ -20,11 +20,11 @@ from kmipkit.constants import Tag, Version
 
 from . import _ffi
 from ._ffi import lib
-from ._owned import Called, Listening, Owned, called, expect, known, made, tell, whole
+from ._owned import Called, Listening, Owned, called, encoded, expect, known, made, tell, whole
 from ._owned import c_text as _c
 from .errors import INVALID_ARGUMENT, AgilityError, check
 from .guard import Guard, Mode, _text
-from .policy import Policy, TrustedKey, keys_array
+from .policy import Policy, TrustedKey, keys_array, signers
 
 
 def _ms(duration: timedelta | None, *, for_ever: bool = False) -> int:
@@ -161,9 +161,9 @@ def _described(connection: Connection | Options) -> Iterator[Any]:
         given = _ffi.Connection(size=sizeof(_ffi.Connection))
         if connection.credentials:
             # Items of the other library: this one takes them in TTLV.
-            encoded = Item.structure(Tag.AUTHENTICATION, *connection.credentials).encode()
-            lent = keep.data(encoded, True)
-            given.credentials = _ffi.Bytes(cast(lent.data, c_void_p), lent.len)
+            array = encoded(Item.structure(Tag.AUTHENTICATION, *connection.credentials))
+            keep.secrets.append(array)
+            given.credentials = _ffi.Bytes(addressof(array), len(array))
             connection = dataclasses.replace(connection, credentials=())
         options, _ = options_to_c(connection, keep)
         given.options = addressof(options)
@@ -314,7 +314,7 @@ class Store(Owned):
         *,
         every: timedelta | None = None,
         floor: Policy | None = None,
-        signed_by: Sequence[TrustedKey] = (),
+        signed_by: Sequence[TrustedKey] | None = None,
         reconnect: tuple[timedelta, timedelta] | None = None,
         remember_serials: str | os.PathLike[str] | None = None,
         when_unavailable: Unavailable = Unavailable.KEEP_LAST,
@@ -324,7 +324,8 @@ class Store(Owned):
         `every`: how often it reads, on a thread of its own (at least 10 ms;
         None or zero: never, the program calls `refresh`; a central source
         is pushed to). `floor`: what no version may be weaker than.
-        `signed_by`: the keys every policy must be signed by. `reconnect`:
+        `signed_by`: the keys every policy must be signed by (None: no signature
+        is asked for; an empty list is a `ValueError`). `reconnect`:
         the shortest and longest wait before connecting again to a central
         server (1 second and 5 minutes). `remember_serials`: with
         `signed_by`, a file (JSON) where the highest serial of each policy
@@ -365,10 +366,10 @@ class Store(Owned):
         source: Source,
         options: _ffi.StoreOptions,
         floor: Policy | None,
-        signed_by: Sequence[TrustedKey],
+        signed_by: Sequence[TrustedKey] | None,
     ) -> int | None:
         with (
-            keys_array(signed_by) as (options.signed_by, options.signed_by_count),
+            keys_array(signers(signed_by)) as (options.signed_by, options.signed_by_count),
             contextlib.nullcontext() if floor is None else floor._use() as options.floor,
         ):
             handle = source._give_away()

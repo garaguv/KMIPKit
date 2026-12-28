@@ -1350,7 +1350,7 @@ public sealed class AgilityTest
                 central.Refresh();
                 var told = new ConcurrentQueue<Change>();
                 using var store = new Store(
-                    Source.Central(server.Connection(central.Port)), new StoreOptions { SignedBy = signed ? [trusted] : [] });
+                    Source.Central(server.Connection(central.Port)), new StoreOptions { SignedBy = signed ? [trusted] : null });
                 using Guard guard = store.Guard(Mode.Enforce);
                 store.OnChange(told.Enqueue);
                 Give("payments");

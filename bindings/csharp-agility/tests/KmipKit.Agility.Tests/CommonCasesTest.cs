@@ -63,6 +63,22 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityEmptyListOfSigners()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("orders.yaml"), "format: 1\nname: orders\n");
+        Assert.Throws<ArgumentException>(() => new Store(Source.Folder(folder.Path), new StoreOptions { SignedBy = [] }));
+        Assert.Throws<ArgumentException>(() => CentralServer.Start(
+            new CentralOptions(folder.Path, "server.pem", "server.key", "ca.pem") { SignedBy = [] }));
+        Assert.Throws<ArgumentException>(() => Admin.Validate(folder.Path, keys: []));
+
+        using var store = new Store(Source.Folder(folder.Path));
+        using Guard guard = store.Guard(Mode.Enforce);
+        using Policy policy = Assert.Single(guard.Policies());
+        Assert.Equal("orders", policy.Name);
+    }
+
+    [Fact]
     public void CommonAgilityIntervalOfARecipe()
     {
         foreach (string[] row in Rows("agility_interval_of_a_recipe"))

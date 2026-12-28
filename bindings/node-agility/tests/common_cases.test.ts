@@ -3,13 +3,36 @@
 // other files.
 
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
 import { AsyncPool, Client, Tag } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
-import { AgilityStatus, CentralStatus, Guard, Inventory, Mode, Policy } from '../src/index.ts';
-import { aes, closing, connected, failed, make, Operation, options, Server } from './helpers.ts';
+import {
+  AgilityStatus,
+  CentralServer,
+  CentralStatus,
+  Guard,
+  Inventory,
+  Mode,
+  Policy,
+  Source,
+  Store,
+  validate,
+} from '../src/index.ts';
+import {
+  aes,
+  closing,
+  connected,
+  failed,
+  folder,
+  make,
+  Operation,
+  options,
+  Server,
+} from './helpers.ts';
 
 const policy = (days = '90') => `\
 format: 1
@@ -48,6 +71,23 @@ test('common_agility_status_that_needs_a_person', async () => {
       assert.equal(String(CentralStatus.of(status).hasTrouble), said, status);
     }
   }
+});
+
+test('common_agility_empty_list_of_signers', async () => {
+  const policies = folder();
+  writeFileSync(join(policies, 'orders.yaml'), 'format: 1\nname: orders\n');
+  const empty = { name: 'RangeError', message: /is empty/ };
+  assert.throws(() => new Store(Source.folder(policies), { signedBy: [] }), empty);
+  const files = { certificateFile: 'server.pem', keyFile: 'server.key', caFile: 'ca.pem' };
+  await assert.rejects(CentralServer.start({ folder: policies, ...files, signedBy: [] }), empty);
+  await assert.rejects(validate(policies, { keys: [] }), empty);
+
+  const store = closing(new Store(Source.folder(policies)));
+  const guard = await store.guard(Mode.ENFORCE);
+  assert.deepEqual(
+    guard.policies().map(({ name }) => name),
+    ['orders'],
+  );
 });
 
 test('common_agility_interval_of_a_recipe', () => {

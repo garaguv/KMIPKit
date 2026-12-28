@@ -981,8 +981,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+If it is not called no signature is asked for; an empty list is an
+`IllegalArgumentException`, as in a central server and in `Admin.validate`,
+which takes null for none.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`PolicySignedExample.java`](../../bindings/java-agility/examples/PolicySignedExample.java)):
@@ -1076,7 +1079,7 @@ names (its `line()` is null), or a policy that a program refused (from 1.4.0
 on). A server that was closed still says its `address()` and its `port()`. `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands, and need no server:
 `Admin.validate(folder, clients, keys, state)` gives a line for each mistake
-of the folder, none if it can be published (`clients` and `state` may be
+of the folder, none if it can be published (`clients`, `keys` and `state` may be
 null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the
 file they wrote, signed again with `signing` if the policy is signed (null
 if it is not).
@@ -1087,7 +1090,9 @@ certificate), `address()` (from where it connected), `connected()`, `listening()
 `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A
 `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its
 *Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`.
-From 1.4.0 on.
+From 1.4.0 on. `identity()` and `why()`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 `CentralServer.builder(folder)` is given what the other `builder` takes as files:
 the certificate of the server in one of three ways, and the authorities of the

@@ -1053,8 +1053,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signed_by`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+An empty list asks for no signature, in a store, in a central server and in
+`validate`: a program that reads its keys from somewhere has to look at whether
+it has any.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`policy_signed.cpp`](../../bindings/cpp-agility/examples/policy_signed.cpp)):
@@ -1163,7 +1166,9 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`.
-From 1.4.0 on.
+From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:

@@ -10,6 +10,22 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: a list of trusted keys that is empty and not nil is an error of
+  `StatusInvalidArgument` in `StoreOptions.SignedBy`, `CentralOptions.SignedBy` and
+  `Validate`. To ask for no signature, leave it nil. A list that nothing was appended to is
+  nil too: look at its length if it is read from somewhere.
+- The documentation says that `Identity` and `Why`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
+
+### Fixed
+
+- A `Connection` with `Options` prints them with their secrets as `<redacted>` for every verb
+  of `fmt`.
+- The error for an identifier that is neither a text nor a *Reference* writes it quoted, with
+  its control characters escaped.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

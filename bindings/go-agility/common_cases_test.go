@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -57,6 +58,30 @@ func TestCommonAgilityStatusThatNeedsAPerson(t *testing.T) {
 		} else if err != nil || fmt.Sprint(status.HasTrouble) != row[0] {
 			t.Errorf("%v: %+v %v", row, status, err)
 		}
+	}
+}
+
+func TestCommonAgilityEmptyListOfSigners(t *testing.T) {
+	folder, none := t.TempDir(), []*agility.TrustedKey{}
+	check(t, os.WriteFile(filepath.Join(folder, "orders.yaml"), []byte("format: 1\nname: orders\n"), 0o600))
+	_, ofStore := agility.NewStore(must(agility.SourceFolder(folder)), &agility.StoreOptions{SignedBy: none})
+	_, ofCentral := agility.StartCentral(&agility.CentralOptions{
+		Folder: folder, CertificateFile: "server.pem", KeyFile: "server.key", CAFile: "ca.pem", SignedBy: none,
+	})
+	_, ofValidate := agility.Validate(folder, "", none, "")
+	for what, err := range map[string]error{"the store": ofStore, "the server": ofCentral, "validate": ofValidate} {
+		if kindOf(err) != agility.StatusInvalidArgument || !strings.Contains(err.Error(), "is empty") {
+			t.Errorf("%s: %v", what, err)
+		}
+	}
+
+	store := must(agility.NewStore(must(agility.SourceFolder(folder)), nil))
+	defer store.Close()
+	guard := must(store.Guard(agility.ModeEnforce))
+	defer guard.Close()
+	policies := must(guard.Policies())
+	if len(policies) != 1 || policies[0].Name() != "orders" {
+		t.Errorf("policies %v", policies)
 	}
 }
 

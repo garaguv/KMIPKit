@@ -22,7 +22,7 @@ import { expect, madeOff, optional, ownedText, ownedTexts, several } from './hel
 import { lib, library, off } from './library.ts';
 import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
-import { lend, SigningKey } from './policy.ts';
+import { lendSigners, SigningKey } from './policy.ts';
 import { duration, limit } from './store.ts';
 
 /** What a central server is started with. Required: `folder`; a certificate, in one of three ways
@@ -53,7 +53,8 @@ export interface CentralOptions {
   everyMs?: number | null | undefined;
   /** How often it asks each client something, in milliseconds (every 10 seconds). */
   pingEveryMs?: number | null | undefined;
-  /** The keys every policy must be signed by. */
+  /** The keys every policy must be signed by; no signature is asked for if it is not given. An empty
+   * array is a `RangeError`. */
   signedBy?: readonly TrustedKey[] | null | undefined;
   /** The assignments: `clients.yaml` in the folder if it is not given. */
   clients?: string | null | undefined;
@@ -194,7 +195,8 @@ export interface PolicyStanding {
   /** The name of the policy. */
   readonly policy: string;
   readonly state: StandingState;
-  /** Why; null unless it is `refused` or `kept`. */
+  /** Why; null unless it is `refused` or `kept`. The program may have written it: escape it before a
+   * terminal or a log sees it. */
   readonly why: string | null;
 }
 
@@ -297,7 +299,8 @@ export interface Delivery {
    * `CentralStatus`. */
   readonly object: string;
   readonly answer: DeliveryAnswer;
-  /** Why; null if it is `applied`. */
+  /** Why; null if it is `applied`. The program may have written it: escape it before a terminal or a
+   * log sees it. */
   readonly why: string | null;
 }
 
@@ -380,7 +383,7 @@ export class CentralServer {
     try {
       await withArenaOff(async (arena) => {
         const c = optionsToC(options, arena);
-        const keys = lend(options.signedBy, arena);
+        const keys = lendSigners(options.signedBy, 'signedBy', arena);
         try {
           c.set('signed_by', keys.array).set('signed_by_count', keys.count);
           await attemptOff(arena, (error) =>
@@ -488,7 +491,8 @@ export class CentralServer {
 export interface ValidateOptions {
   /** The assignments: `clients.yaml` in the folder if it is not given. */
   clients?: string | null | undefined;
-  /** The keys each policy must be signed by. */
+  /** The keys each policy must be signed by; no signature is asked for if it is not given. An empty
+   * array is a `RangeError`. */
   keys?: readonly TrustedKey[] | null | undefined;
   /** The server's state folder: no serial may go down. */
   state?: string | null | undefined;
@@ -504,7 +508,7 @@ export async function validate(folder: string, options: ValidateOptions = {}): P
   const { clients, keys, state } = fields(options, VALIDATE, 'the options of validate');
   return ownedTexts(
     await madeOff(async (arena, out, error) => {
-      const lent = lend(keys, arena);
+      const lent = lendSigners(keys, 'keys', arena);
       try {
         return await off().kmip_agility_validate(
           arena.text(where),

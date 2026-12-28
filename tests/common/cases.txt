@@ -537,6 +537,13 @@ server none
 do Reads the policy `format: 1`, `name: "a\0b"`, where `\0` is the escape of YAML.
 then It is an error of the kind InvalidPolicy that says `zero character`: it is not the policy `a`.
 
+case agility_empty_list_of_signers
+row Policies in YAML
+server none
+except rust,c,cpp 24
+do Makes a store of a folder, starts a central server and validates a folder, each with a list of the keys that sign policies that has none; then makes a store of the folder without giving that list.
+then Each of the three is refused as a mistake of the program, before the folder is read. The last store asks for no signature.
+
 case agility_interval_of_a_recipe
 row What is inside a recipe
 server none

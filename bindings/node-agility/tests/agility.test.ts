@@ -28,6 +28,7 @@ import {
   ObjectType,
   Operation,
   Refused,
+  StateError,
   TlsError,
   TlsVersion,
   Tag,
@@ -573,6 +574,23 @@ test('a policy kept in a KMS', async () => {
   assert.throws(() => Source.central({ options: wrong }), /connection\.credentials/);
 });
 
+test('the item made of the credentials is erased when the call ends', (t) => {
+  const credential = Item.structure(Tag.CREDENTIAL, Item.text(Tag.PASSWORD, 'a password'));
+  const { structure } = Item;
+  const made: Item[] = [];
+  t.mock.method(Item, 'structure', (tag: number, ...items: Item[]) => {
+    const item = structure.call(Item, tag, ...items);
+    made.push(item);
+    return item;
+  });
+  const reached = { options: { host: 'localhost', credentials: [credential] } };
+  // It is not a whole credential: the copy goes, however the call ends.
+  assert.throws(() => Source.central(reached), /connection\.credentials/);
+  assert.equal(made.length, 1);
+  assert.throws(() => made[0]!.tag, StateError);
+  assert.equal(credential.tag, Tag.CREDENTIAL);
+});
+
 test('a function gives each connection', async () => {
   const name = 'asked-each-time';
   const client = await Client.connect(options(server));
@@ -761,7 +779,7 @@ test('signed policies of a central server', async () => {
   const central = await started(policies, { signedBy: [trusted], clients, state });
   assert.match(String(agility.CentralStatus.of(await central.status()).problems), /unsigned\.yaml/);
   for (const [signedBy, expected, left] of [
-    [[], ChangeKind.WITHDRAWN, 1],
+    [null, ChangeKind.WITHDRAWN, 1],
     [[trusted], ChangeKind.KEPT, 2],
   ] as const) {
     give('other', 'payments');
@@ -1082,7 +1100,7 @@ test('what the program disposes of while it is asked for a value is not used', a
     floor,
     get signedBy() {
       floor.dispose();
-      return [];
+      return null;
     },
   };
   assert.throws(() => new Store(Source.folder(folder()), given), /the policy is closed/);

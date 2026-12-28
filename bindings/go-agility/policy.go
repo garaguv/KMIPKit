@@ -260,6 +260,15 @@ func trusted(keys []*TrustedKey) ([]*C.kmip_agility_trusted_key, func(), error) 
 	return held, release, nil
 }
 
+// signers is trusted, of the keys of the option name: none if they are nil,
+// and an error if they are an empty list, which would ask for no signature.
+func signers(keys []*TrustedKey, name string) ([]*C.kmip_agility_trusted_key, func(), error) {
+	if keys != nil && len(keys) == 0 {
+		return nil, nil, argument("%s is empty: nil asks for no signature", name)
+	}
+	return trusted(keys)
+}
+
 // SigningKey is a private key that signs policies, of any algorithm.
 type SigningKey struct {
 	owned[*C.kmip_agility_signing_key]

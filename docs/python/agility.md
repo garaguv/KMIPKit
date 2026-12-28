@@ -956,8 +956,10 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signed_by`) takes only policies signed with
 one of their private keys, and a new version only if its `serial` is
 higher than the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+With None, the default, no signature is asked for; an empty list is a
+`ValueError`, as in a central server and in `validate`.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`policy_signed.py`](../../bindings/python-agility/examples/policy_signed.py)):
@@ -1049,7 +1051,7 @@ and its `StandingState` for each policy), the `problems`, and `has_trouble`, whe
 person: a problem, a program that no line of `clients.yaml` names (its `line` is
 `None`), or a policy that a program refused (from 1.5.0 on). `validate`, `deprecate` and
 `restore` are its commands, and need no server: `validate(folder,
-clients=None, keys=(), state=None)` gives a line for each mistake of the
+clients=None, keys=None, state=None)` gives a line for each mistake of the
 folder, none if it can be published; `deprecate(folder, name, signing=None)`
 and `restore` give the file they wrote, signed again with `signing` if the
 policy is signed.
@@ -1060,7 +1062,9 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`.
-From 1.4.0 on.
+From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape it (`!r`) before a terminal or a log
+sees it.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:

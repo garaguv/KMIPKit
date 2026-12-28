@@ -1157,8 +1157,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`SignedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+With nil no signature is asked for; an empty list that is not nil is an error,
+as in a central server and in `Validate`. A list that nothing was appended to is
+nil: a program that reads its keys from somewhere has to look at its length.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`examples/policy_signed`](../../bindings/go-agility/examples/policy_signed/main.go)):
@@ -1295,7 +1298,9 @@ certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (nil if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
 *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `DeliveryApplied`, `DeliveryRefused`, `DeliveryFailed` or `DeliveryKept`) and `Why`.
-From 1.3.0 on.
+From 1.3.0 on. `Identity` and `Why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape it (`%q`) before a terminal or a log
+sees it.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:

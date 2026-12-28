@@ -10,6 +10,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- The documentation says that `identity` and `why`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
+  It says too that an empty `signed_by` asks for no signature.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

@@ -19,7 +19,7 @@ from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wi
 from ._owned import c_text as _c
 from .checks import CheckAnswer, answers_of, asked, wait_ms
 from .errors import check
-from .policy import SigningKey, TrustedKey, keys_array
+from .policy import SigningKey, TrustedKey, keys_array, signers
 from .store import _ms
 
 
@@ -72,7 +72,8 @@ class StandingState(Enum):
 @dataclass(frozen=True)
 class PolicyStanding:
     """Where a program stands with the policy `policy`, and `why`, None unless
-    it is `REFUSED` or `KEPT`."""
+    it is `REFUSED` or `KEPT`. The program may have written `why`: escape it before
+    a terminal or a log sees it."""
 
     policy: str
     state: StandingState
@@ -170,7 +171,8 @@ class Delivery:
     """The last version of the policy `policy` that a central server sent to
     a program: its *Unique Identifier* (`object`, the `version` of that
     policy in `CentralStatus`), the `answer`, and `why`, None if it
-    is `APPLIED`."""
+    is `APPLIED`. The program may have written `why`: escape it before a terminal
+    or a log sees it."""
 
     policy: str
     object: str
@@ -223,7 +225,7 @@ class CentralServer(Owned):
         address: str | None = None,
         every: timedelta | None = None,
         ping_every: timedelta | None = None,
-        signed_by: Sequence[TrustedKey] = (),
+        signed_by: Sequence[TrustedKey] | None = None,
         clients: str | os.PathLike[str] | None = None,
         state: str | os.PathLike[str] | None = None,
         handshakes: tuple[int, int] | None = None,
@@ -249,7 +251,8 @@ class CentralServer(Owned):
         listens (None: `0.0.0.0:5696`; port 0: any free port); `every`: how
         often it reads the folder (None: every second); `ping_every`: how
         often it asks each client something (None: every 10 seconds); `signed_by`: the keys every
-        policy must be signed by; `clients`: the assignments (None:
+        policy must be signed by (None: no signature is asked for; an empty list
+        is a `ValueError`); `clients`: the assignments (None:
         `clients.yaml` in the folder); `state`: the folder where it keeps the
         serials it published (None: `.state` in the folder); `handshakes`:
         TLS handshakes at once, in all and from one address (None: 64 and
@@ -316,8 +319,8 @@ class CentralServer(Owned):
             max_message_size=whole(max_message_size, "max_message_size", size_t),
             max_depth=whole(max_depth, "max_depth", size_t),
         )
-        options.pkcs12_password = _c(pkcs12_password)
-        options.key_passphrase = _c(key_passphrase)
+        options.pkcs12_password = _c(pkcs12_password, "pkcs12_password")
+        options.key_passphrase = _c(key_passphrase, "key_passphrase")
         copies = []
         try:
             for name, given in (
@@ -330,7 +333,7 @@ class CentralServer(Owned):
                     array, length = c_bytes(given)
                     copies.append(array)
                     setattr(options, name, _ffi.Bytes(addressof(array), length))
-            with keys_array(signed_by) as (options.signed_by, options.signed_by_count):
+            with keys_array(signers(signed_by)) as (options.signed_by, options.signed_by_count):
                 super().__init__(
                     made(lib().kmip_agility_central_start, byref(options)),
                     "kmip_agility_central_free",
@@ -425,18 +428,19 @@ class CentralServer(Owned):
 def validate(
     folder: str | os.PathLike[str],
     clients: str | os.PathLike[str] | None = None,
-    keys: Sequence[TrustedKey] = (),
+    keys: Sequence[TrustedKey] | None = None,
     state: str | os.PathLike[str] | None = None,
 ) -> list[str]:
     """Checks a folder as a central server would publish it, without
-    starting anything: each file (with `keys`, its signature), that no two
-    say the same name, the assignments (`clients`, or `clients.yaml` in the
-    folder), and with the server's `state` folder, that no serial goes down.
+    starting anything: each file (with `keys`, its signature; an empty list of
+    them is a `ValueError`), that no two say the same name, the assignments
+    (`clients`, or `clients.yaml` in the folder), and with the server's `state`
+    folder, that no serial goes down.
     One line per mistake, as a compiler writes them; none if it can be
     published."""
     paths = _c(folder), _c(clients)
     where = _c(state)
-    with keys_array(keys) as array:
+    with keys_array(signers(keys)) as array:
         return strings(c_void_p(made(lib().kmip_agility_validate, *paths, *array, where)))
 
 

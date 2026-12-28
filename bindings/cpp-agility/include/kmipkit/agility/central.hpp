@@ -38,7 +38,8 @@ struct CentralOptions {
     std::chrono::milliseconds every{0};
     /// How often it asks each client something; every 10 seconds by default.
     std::chrono::milliseconds ping_every{0};
-    /// Publish only policies signed by one of these; empty: no signature is asked for.
+    /// Publish only policies signed by one of these; empty: no signature is asked for. A program
+    /// that reads its keys from somewhere has to look at whether it has any.
     std::vector<TrustedKey> signed_by{};
     /// The assignments; `clients.yaml` in the folder by default.
     std::optional<std::string> clients_file{};
@@ -120,7 +121,8 @@ struct Delivery {
     /// `CentralServer::status`.
     std::string object{};
     Answer answer{Answer::Other};
-    /// Why; none if it is `Answer::Applied`.
+    /// Why; none if it is `Answer::Applied`. The program may have written it: escape its control
+    /// characters before a terminal or a log sees it.
     std::optional<std::string> why{};
 
     bool operator==(const Delivery&) const = default;
@@ -187,7 +189,8 @@ struct PolicyStanding {
     /// The name of the policy.
     std::string policy{};
     State state{State::Other};
-    /// Why, if it is `State::Refused` or `State::Kept`.
+    /// Why, if it is `State::Refused` or `State::Kept`. The program may have written it: escape its
+    /// control characters before a terminal or a log sees it.
     std::optional<std::string> why{};
 
     bool operator==(const PolicyStanding&) const = default;
@@ -269,7 +272,8 @@ public:
     [[nodiscard]] std::vector<PublishedPolicy> policies() const;
 
     /// What it knows now, in the JSON of its `status.json`: the policies and their state, each
-    /// program and the state of each of its policies there.
+    /// program and the state of each of its policies there. The `identity` and the `why` of a
+    /// program are text that it chose: escape them before a terminal or a log sees them.
     [[nodiscard]] std::string status() const;
 
     /// What it knows of each connection, those open and the last 256 that ended, in the order they

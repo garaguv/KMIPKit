@@ -14,7 +14,7 @@ from kmipkit.constants import IdKind
 from kmipkit.operations import EncryptResponse
 
 from . import _ffi
-from ._owned import bare, c_bytes, c_text, flag, named, read_item, wipe
+from ._owned import bare, c_bytes, c_text, encoded, flag, named, read_item, wipe
 
 THROUGH_THE_CLIENT, ONE_IS_ENOUGH, ACCEPT_DENIED, WITHOUT_PRIVATE_KEY = 1, 2, 4, 8
 
@@ -112,7 +112,11 @@ def lent(value: bytes | None, keep: list[Any]) -> _ffi.Bytes:
 
 def parameters(value: Item | None, keep: list[Any]) -> _ffi.Bytes:
     """*Cryptographic Parameters* for a call."""
-    return lent(None if value is None else value.encode(), keep)
+    if value is None:
+        return _ffi.Bytes()
+    array = encoded(value)
+    keep.append(array)
+    return _ffi.Bytes(addressof(array), len(array))
 
 
 def _key(text: str, reference: bool, what: str) -> _ffi.Identifier:

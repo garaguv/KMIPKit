@@ -11,6 +11,16 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an empty list of trusted keys is an `IllegalArgumentException` in
+  `Store.Builder.signedBy`, `CentralServer.Builder.signedBy` and `Admin.validate`. To
+  ask for no signature, do not call `signedBy`, and give null to `Admin.validate`, which
+  takes it from this version on: write `Admin.validate(folder, clients, null, state)` where
+  there was a `List.of()`.
+- The documentation says that `identity()` and `why()`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

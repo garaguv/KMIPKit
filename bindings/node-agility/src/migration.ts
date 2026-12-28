@@ -195,9 +195,14 @@ export function lendParameters(value: Item | null | undefined, to: Bytes, arena:
   if (!(value instanceof Item)) {
     throw new TypeError(`cryptographicParameters is an Item, not ${kindOf(value)}`);
   }
+  lendItem(value, to, arena, 'cryptographicParameters');
+}
+
+/** `value` in TTLV for a call, whose copy here is erased. */
+export function lendItem(value: Item, to: Bytes, arena: Arena, what: string): void {
   const encoded = value.encode();
   try {
-    lendBytes(encoded, to, arena, 'cryptographicParameters');
+    lendBytes(encoded, to, arena, what);
   } finally {
     encoded.fill(0);
   }

@@ -8,6 +8,18 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an empty array of trusted keys is a `RangeError` in `signedBy` of a `Store` and of
+  `CentralServer.start`, and in `keys` of `validate`. To ask for no signature, leave it out,
+  or give `null`.
+- The documentation says that `identity` and `why`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
+
+### Fixed
+
+- The copy of the credentials that a connection of a store makes is wiped when the call ends.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
