@@ -7,6 +7,13 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
+  environment. It calls `loadLibrary(path)`
+  ([docs/node/install.md](../../docs/node/install.md#how-the-library-is-found)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

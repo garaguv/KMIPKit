@@ -129,6 +129,22 @@ test('a library in the working folder or in PATH is not loaded', () => {
   if (!said.includes('prebuilt')) assert.equal(said, 'ERR_KMIP_LIBRARY');
 });
 
+test('the environment does not choose the library of a program with more rights', () => {
+  const native = pathToFileURL(join(import.meta.dirname, '../src/native.ts')).href;
+  const [has, chosen, none] = alone(`
+    const { addon, variable } = await import('${native}');
+    console.log(addon().privileged());
+    console.log(variable('KMIPKIT_LIBRARY'));
+    addon().privileged = () => true;
+    try { console.log(kmipkit.libraryPath()); } catch (error) { console.log(error.code); }`).split(
+    '\n',
+  );
+  assert.equal(has, 'false');
+  assert.equal(chosen, process.env['KMIPKIT_LIBRARY']);
+  // One inside the package, if it was put there, is another matter.
+  if (!none!.includes('prebuilt')) assert.equal(none, 'ERR_KMIP_LIBRARY');
+});
+
 test('loadLibrary takes a path, once', () => {
   const said = alone(
     `kmipkit.loadLibrary(${JSON.stringify(process.env['KMIPKIT_LIBRARY'])});

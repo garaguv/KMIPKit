@@ -87,3 +87,5 @@ with the address and undefined-behaviour sanitizers only as far as
   trusted: an envelope opens only with its own key and those it accepts.
 - **A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the
   process: who can set the variable, or write the file, runs what they want.
+  A program with more rights than who started it does not read the variable
+  ([how the library is found](install.md#how-the-library-is-found)).
