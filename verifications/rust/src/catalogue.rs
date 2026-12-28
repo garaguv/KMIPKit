@@ -1399,6 +1399,9 @@ pub const TABLES: &[Table] = &[
             "encrypt and decrypt",
             "run, with a secret of the server",
             "send, an operation written in a file",
+            "key import and export, in PEM",
+            "certificate import and show",
+            "object backup and restore",
         ],
     },
     Table {

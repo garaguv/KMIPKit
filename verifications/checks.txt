@@ -6349,6 +6349,21 @@ tests `kmipkit send` asks for the attributes of a key with a request written by 
 none the messages are those of the program.
 row tools-cli | send, an operation written in a file | Get Attributes, in JSON and in XML | Create, Activate; kmipkit send
 
+check tools-cli/key-import-and-export-in-pem
+tests `kmipkit key import` registers the private key of a PEM file, and `kmipkit key export` gives the same key in PEM.
+none the messages are those of the program.
+row tools-cli | key import and export, in PEM | an RSA private key | kmipkit key import, key export; Locate between them
+
+check tools-cli/certificate-import-and-show
+tests `kmipkit certificate import` registers a certificate, and `kmipkit certificate show` says whose it is.
+none the messages are those of the program.
+row tools-cli | certificate import and show | an X.509 certificate, in DER | kmipkit certificate import, certificate show; Locate between them
+
+check tools-cli/object-backup-and-restore
+tests `kmipkit object backup` writes a key with its attributes to a file, and `kmipkit object restore` puts it back in the place of itself: the server has the same key.
+none the messages are those of the program.
+row tools-cli | object backup and restore | an Active AES-256 key, in the place of itself | Create, Activate; kmipkit object backup, object restore; Get before and after them
+
 check tools-probe/run
 tests `kmipkit-probe` measures the server and writes its profile, with which a key is made and destroyed.
 none the messages are those of the program.

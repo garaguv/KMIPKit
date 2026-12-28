@@ -2,33 +2,78 @@
 
 use kmipkit::Client;
 use kmipkit::byok::{self, Cloud};
-use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
-use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
-use kmipkit::spec::{CryptographicAlgorithm, Enumeration, RecommendedCurve};
-use kmipkit_agility::{Guard, PUBLIC_SUFFIX};
-use serde_json::json;
-
-use super::{
-    ALGORITHM, DRY_RUN, GROUP, NAME, OUT, OWNER_ONLY, SHOW, fill, hex, named, owner_file, usage,
+use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::{
+    Attribute, CryptographicDomainParameters, CryptographicParameters, Name,
 };
-use crate::args::{Args, Command, Flag, Run, command, flag};
-use crate::{Done, Failure};
+use kmipkit::protocol::objects::ManagedObject;
+use kmipkit::protocol::operations::{CreateKeyPairRequest, DerivationParameters, DeriveKeyRequest};
+use kmipkit::spec::{
+    CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration,
+    HashingAlgorithm, KeyFormatType, ObjectType, RecommendedCurve,
+};
+use kmipkit_agility::{Guard, PUBLIC_SUFFIX};
+use serde_json::{Value, json};
+
+use super::material::{
+    Format, KEY_FORMAT, PASSPHRASE_FILE, WRAP_MODE, WRAPPED_WITH, clear_bytes, fixed_length,
+    format, pem, read_key, specification, wrapped_bytes, wrapping, wrapping_data,
+};
+use super::{
+    ALGORITHM, DRY_RUN, GROUP, NAME, OUT, OWNER_ONLY, SHOW, describe, fill, hex, named, number,
+    owner_file, usage,
+};
+use crate::args::{Args, Command, Flag, Run, command, flag, many};
+use crate::connection::Settings;
+use crate::{Done, Failure, items};
 
 const LENGTH: Flag = flag(
     "length",
     "BITS",
-    "The key's length. Default: 256 for AES and EC, 3072 for RSA.",
+    "The key's length. Default: 256 for AES and EC, 3072 for RSA; that of the file for one that is imported. DSA, DH and GOST need it, and ML-DSA and its like have none.",
 );
 const USAGE: Flag = flag(
     "usage",
     "LIST",
-    "What the key may do, separated by commas: encrypt, decrypt, sign, verify, wrap, unwrap. Default: encrypt,decrypt; sign for a pair, whose public key gets the other half.",
+    "What the key may do, separated by commas: encrypt, decrypt, sign, verify, wrap, unwrap. Default: encrypt,decrypt; sign for a pair, whose public key gets the other half; key agreement for X25519, ML-KEM and their like. The rest, with --attribute.",
 );
 const ACTIVATE: Flag = flag("activate", "", "Activate the key once made.");
 const RECIPE: Flag = flag(
     "recipe",
     "NAME",
     "The recipe of --policy to make the key by.",
+);
+/// `--attribute`.
+pub const ATTRIBUTE: Flag = many(
+    "attribute",
+    "NAME=VALUE",
+    "An attribute of what is made, of both keys if it is a pair: NAME=VALUE, VENDOR:NAME=VALUE, or @FILE with the item in JSON, XML or TTLV.",
+);
+const METHOD: Flag = flag(
+    "method",
+    "NAME",
+    "The Derivation Method: hkdf, pbkdf2, hmac, hash, nist800-108-c... Required.",
+);
+const DATA: Flag = flag(
+    "data",
+    "FILE|-",
+    "The Derivation Data: what tells this key from others of the same origin (the info of HKDF, the label and context of NIST 800-108).",
+);
+const SALT: Flag = flag("salt", "FILE|-", "The salt, as bytes. pbkdf2 needs it.");
+const ITERATIONS: Flag = flag(
+    "iterations",
+    "N",
+    "How many rounds, for pbkdf2, which needs it.",
+);
+const HASH: Flag = flag(
+    "hash",
+    "NAME",
+    "The Hashing Algorithm: sha-256, sha-384... Default: what the server does if it is not told, SHA-256 for hkdf.",
+);
+const DERIVED_TYPE: Flag = flag(
+    "type",
+    "NAME",
+    "What is made: symmetric-key (default) or secret-data.",
 );
 const CLOUD: Flag = flag("cloud", "NAME", "aws, azure or google. Required.");
 const WRAPPING_KEY: Flag = flag(
@@ -48,17 +93,17 @@ pub const COMMANDS: &[Command] = &[
         "key create",
         "",
         &[
-            NAME, ALGORITHM, LENGTH, USAGE, GROUP, ACTIVATE, RECIPE, DRY_RUN,
+            NAME, ALGORITHM, LENGTH, USAGE, GROUP, ATTRIBUTE, ACTIVATE, RECIPE, DRY_RUN,
         ],
-        "Makes a key on the server: AES 256 by default; RSA, EC, ECDSA, ECDH or DSA make a key pair. With --policy and --recipe, the key the policy's recipe says.",
+        "Makes a key on the server: AES 256 by default; RSA, EC, Ed25519, X25519, ML-DSA-65, ML-KEM-768 and any other algorithm of pairs make a key pair. With --policy and --recipe, the key the policy's recipe says.",
         "kmipkit key create --name payments --activate",
         Run::Client(create),
     ),
     command(
         "key export",
         "ID",
-        &[OUT, SHOW],
-        "Writes the key's material to a new file only its owner can read; to the terminal, in hex, only with --show.",
+        &[OUT, SHOW, KEY_FORMAT, WRAPPED_WITH, WRAP_MODE],
+        "Writes the key, or any other object, to a new file only its owner can read; to the terminal only with --show. As bytes, or in PEM, or wrapped by another key of the server.",
         "kmipkit key export 1f0c2a --out payments.key",
         Run::Client(export),
     ),
@@ -72,58 +117,205 @@ pub const COMMANDS: &[Command] = &[
     ),
     command(
         "key import",
-        "FILE",
-        &[ALGORITHM, NAME, USAGE, ACTIVATE, DRY_RUN],
-        "Registers a symmetric key from a file of its raw bytes (AES by default).",
-        "kmipkit key import payments.key --name payments-restored",
+        "FILE|-",
+        &[
+            KEY_FORMAT,
+            ALGORITHM,
+            LENGTH,
+            NAME,
+            USAGE,
+            ATTRIBUTE,
+            ACTIVATE,
+            PASSPHRASE_FILE,
+            WRAPPED_WITH,
+            WRAP_MODE,
+            DRY_RUN,
+        ],
+        "Registers the key of a file: a symmetric one from its raw bytes (AES by default); a private or a public one with --key-format pem or der; or one that another key of the server has wrapped.",
+        "kmipkit key import signer.pem --key-format pem --name signer",
         Run::Client(import),
+    ),
+    command(
+        "key derive",
+        "ID...",
+        &[
+            METHOD,
+            DATA,
+            SALT,
+            ITERATIONS,
+            HASH,
+            DERIVED_TYPE,
+            ALGORITHM,
+            LENGTH,
+            NAME,
+            USAGE,
+            ATTRIBUTE,
+            ACTIVATE,
+            DRY_RUN,
+        ],
+        "The server derives a new key, AES 256 by default, from one it has whose usage has Derive Key (or from several, if the method takes them). The same origin, method and data always give the same key.",
+        "kmipkit key derive 1f0c2a --method hkdf --data info.txt --name payments-2027",
+        Run::Client(derive),
     ),
 ];
 
-/// The algorithms that make a key pair.
-fn is_pair(algorithm: CryptographicAlgorithm) -> bool {
+/// The algorithms that agree on a secret, or carry one, and do not sign.
+fn agrees(algorithm: CryptographicAlgorithm) -> bool {
     use CryptographicAlgorithm as A;
-    matches!(algorithm, A::Rsa | A::Ec | A::Ecdsa | A::Ecdh | A::Dsa)
-}
-
-/// Refuses the other algorithms of key pairs: neither a symmetric key is made
-/// of them, nor a pair, whose length or curve this command does not know.
-fn not_other_pair(algorithm: CryptographicAlgorithm) -> Result<(), Failure> {
-    use CryptographicAlgorithm as A;
-    let name = algorithm.name();
-    if matches!(
+    matches!(
         algorithm,
         A::Dh
             | A::Ecmqv
-            | A::Ed25519
-            | A::Ed448
             | A::X25519
             | A::X448
-            | A::Sm2
-            | A::GostR34_10_2012
-            | A::Xmss
-            | A::Sphincs256
             | A::McEliece
             | A::McEliece6960119
             | A::McEliece8192128
             | A::X25519mlkem768
             | A::Secp256r1mlkem768
-    ) || name.contains("-DSA-")
-        || name.starts_with("ML-KEM-")
-    {
-        return Err(Failure::Usage(format!(
-            "--algorithm {name}: it is of key pairs, and those made here are RSA, EC, ECDSA, ECDH and DSA; a recipe of a policy (--recipe) says the others"
-        )));
+    ) || algorithm.name().starts_with("ML-KEM-")
+}
+
+/// The algorithms that make a key pair.
+pub fn is_pair(algorithm: CryptographicAlgorithm) -> bool {
+    use CryptographicAlgorithm as A;
+    matches!(
+        algorithm,
+        A::Rsa
+            | A::Ec
+            | A::Ecdsa
+            | A::Ecdh
+            | A::Dsa
+            | A::Ed25519
+            | A::Ed448
+            | A::Sm2
+            | A::GostR34_10_2012
+            | A::Xmss
+            | A::Sphincs256
+    ) || agrees(algorithm)
+        || algorithm.name().contains("-DSA-")
+}
+
+/// The length to ask for when none is said: `None` if the algorithm has only
+/// one, which its name says (KMIP 3.0 6.1.11).
+fn default_length(algorithm: CryptographicAlgorithm) -> Result<Option<i32>, Failure> {
+    use CryptographicAlgorithm as A;
+    match algorithm {
+        A::Rsa => Ok(Some(3072)),
+        A::Dsa | A::Dh | A::GostR34_10_2012 => Err(Failure::Usage(format!(
+            "--algorithm {} needs --length",
+            algorithm.name()
+        ))),
+        A::Ec | A::Ecdsa | A::Ecdh | A::Ecmqv | A::Sm2 => Ok(Some(256)),
+        algorithm if is_pair(algorithm) => Ok(fixed_length(algorithm)),
+        _ => Ok(Some(256)),
     }
+}
+
+/// `--length`, or that of the algorithm.
+fn length(args: &Args, algorithm: CryptographicAlgorithm) -> Result<Option<i32>, Failure> {
+    match args.value("length") {
+        Some(text) => text
+            .parse()
+            .ok()
+            .filter(|bits| *bits > 0)
+            .map(Some)
+            .ok_or_else(|| Failure::Usage(format!("--length {text}: a number of bits"))),
+        None => default_length(algorithm),
+    }
+}
+
+/// `--algorithm`, or AES.
+fn algorithm(args: &Args) -> Result<CryptographicAlgorithm, Failure> {
+    named("algorithm", args.value("algorithm").unwrap_or("AES"))
+}
+
+/// The masks of `--usage` for a key of this algorithm; of a pair, that of the
+/// private key and that of the public one.
+fn masks(
+    args: &Args,
+    algorithm: CryptographicAlgorithm,
+) -> Result<(CryptographicUsageMask, CryptographicUsageMask), Failure> {
+    if agrees(algorithm) && args.value("usage").is_none() {
+        let both = CryptographicUsageMask::KEY_AGREEMENT;
+        return Ok((both, both));
+    }
+    let default = match is_pair(algorithm) {
+        true => "sign",
+        false => "encrypt,decrypt",
+    };
+    usage(args, default)
+}
+
+/// The attributes of `--attribute`, with `--name`, if the command has it.
+pub fn given(args: &Args, client: &Client) -> Result<Vec<Attribute>, Failure> {
+    let names = Settings::read(args)?.names()?;
+    let mut all = items::attributes(args, "attribute", client.version(), &names)?;
+    if let Some(name) = args.value("name") {
+        all.insert(0, Attribute::Name(Name::new(name)));
+    }
+    Ok(all)
+}
+
+/// Adds an attribute that a command gives by itself, unless `--attribute` says
+/// another.
+pub fn unless_given(all: &mut Vec<Attribute>, attribute: Attribute) {
+    if !all.iter().any(|own| own.tag() == attribute.tag()) {
+        all.push(attribute);
+    }
+}
+
+/// The mask of a new object, unless `--attribute` says another; both ways at
+/// once is not known which.
+fn add_usage(
+    args: &Args,
+    all: &mut Vec<Attribute>,
+    mask: CryptographicUsageMask,
+) -> Result<(), Failure> {
+    let mask = Attribute::CryptographicUsageMask(mask);
+    if args.value("usage").is_some() && all.iter().any(|own| own.tag() == mask.tag()) {
+        return Err(Failure::Usage(
+            "the usage is said twice: with --usage, or with --attribute".into(),
+        ));
+    }
+    unless_given(all, mask);
     Ok(())
+}
+
+/// With `--activate`, makes what was just made *Active*; whether it did.
+pub fn activated(args: &Args, client: &mut Client, ids: &[Identifier]) -> Result<bool, Failure> {
+    if !args.on("activate") {
+        return Ok(false);
+    }
+    for id in ids {
+        client.activate(id).send().map_err(|error| {
+            Failure::Other(
+                format!("{id} was created and is not active: {error}"),
+                Some(format!(
+                    "kmipkit key activate {id}, or kmipkit key destroy {id}"
+                )),
+            )
+        })?;
+    }
+    Ok(true)
+}
+
+/// What a command that made one object says: `more` is of its `--json`.
+pub fn made(id: &Identifier, activated: bool, more: Value) -> Done {
+    let state = if activated { "  (Active)" } else { "" };
+    let mut json = json!({"id": id.to_string(), "activated": activated});
+    if let (Value::Object(json), Value::Object(more)) = (&mut json, more) {
+        json.extend(more);
+    }
+    Done::ok(json, format!("{id}{state}\n"))
 }
 
 /// The curve of NIST a length is of. A server that is given only the length
 /// chooses: Cosmian KMS 5.30.0 makes 256 bits a Curve25519 pair, which does not
 /// sign.
-fn curve(algorithm: CryptographicAlgorithm, length: i32) -> Option<RecommendedCurve> {
+fn curve(algorithm: CryptographicAlgorithm, length: Option<i32>) -> Option<RecommendedCurve> {
     use CryptographicAlgorithm as A;
-    match (algorithm, length) {
+    match (algorithm, length?) {
         (A::Ec | A::Ecdsa | A::Ecdh, 256) => Some(RecommendedCurve::P256),
         (A::Ec | A::Ecdsa | A::Ecdh, 384) => Some(RecommendedCurve::P384),
         (A::Ec | A::Ecdsa | A::Ecdh, 521) => Some(RecommendedCurve::P521),
@@ -133,6 +325,11 @@ fn curve(algorithm: CryptographicAlgorithm, length: i32) -> Option<RecommendedCu
 
 fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
     let (ids, pair) = if let Some(recipe) = args.value("recipe") {
+        if args.value("attribute").is_some() {
+            return Err(Failure::Usage(
+                "--recipe says the attributes of the key: --attribute is not for it".into(),
+            ));
+        }
         let guard = guard
             .ok_or_else(|| Failure::Usage("--recipe is of the policies of --policy".into()))?;
         let name = args
@@ -148,42 +345,49 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
             pair,
         )
     } else {
-        let algorithm: CryptographicAlgorithm =
-            named("algorithm", args.value("algorithm").unwrap_or("AES"))?;
-        let length = match args.value("length") {
-            Some(text) => text
-                .parse()
-                .ok()
-                .filter(|bits| *bits > 0)
-                .ok_or_else(|| Failure::Usage(format!("--length {text}: a number of bits")))?,
-            None if algorithm == CryptographicAlgorithm::Rsa => 3072,
-            None => 256,
-        };
+        let algorithm = algorithm(args)?;
+        let length = length(args, algorithm)?;
         let pair = is_pair(algorithm);
-        not_other_pair(algorithm)?;
-        let (own, public) = usage(args, if pair { "sign" } else { "encrypt,decrypt" })?;
-        let mut common = Vec::new();
-        let name = |name: String| Attribute::Name(kmipkit::protocol::attributes::Name::new(name));
+        let (own, public) = masks(args, algorithm)?;
+        // Without the name: of a pair, each key has its own.
+        let mut common = given(args, client)?;
+        let name = args.value("name").map(|_| common.remove(0));
         if let Some(group) = args.value("group") {
             common.push(Attribute::ObjectGroup(group.into()));
         }
         if let Some(curve) = curve(algorithm, length) {
             let domain = CryptographicDomainParameters::curve(curve);
-            common.push(Attribute::CryptographicDomainParameters(domain));
+            let domain = Attribute::CryptographicDomainParameters(domain);
+            unless_given(&mut common, domain);
+        }
+        common.insert(0, Attribute::CryptographicAlgorithm(algorithm.into()));
+        if let Some(length) = length {
+            common.insert(1, Attribute::CryptographicLength(length));
         }
         if pair {
-            let mut call = client.create_key_pair(algorithm, length).usage(own, public);
-            for attribute in common {
-                call = call.attribute(attribute);
+            let (mut private_key, mut public_key) = (Vec::new(), Vec::new());
+            let says = |own: &Attribute| matches!(own, Attribute::CryptographicUsageMask(_));
+            // One that --attribute says is of both.
+            let said = common.iter().any(says);
+            if said {
+                add_usage(args, &mut common, own)?;
+            } else {
+                private_key.push(Attribute::CryptographicUsageMask(own));
+                public_key.push(Attribute::CryptographicUsageMask(public));
             }
             // Names are unique in a server (KMIP 2.1 §4.32), so each key has its
             // own: those that a recipe gives.
-            if let Some(own) = args.value("name") {
-                call = call
-                    .private_key_attribute(name(own.into()))
-                    .public_key_attribute(name(format!("{own}{PUBLIC_SUFFIX}")));
+            if let (Some(name), Some(own)) = (name, args.value("name")) {
+                private_key.push(name);
+                public_key.push(Attribute::Name(Name::new(format!("{own}{PUBLIC_SUFFIX}"))));
             }
-            let made = call.send()?;
+            let some = |all: Vec<Attribute>| (!all.is_empty()).then_some(all);
+            let made = client.send(&CreateKeyPairRequest {
+                common_attributes: some(common),
+                private_key_attributes: some(private_key),
+                public_key_attributes: some(public_key),
+                ..Default::default()
+            })?;
             (
                 vec![
                     made.private_key_unique_identifier,
@@ -192,29 +396,14 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
                 true,
             )
         } else {
-            let mut call = client.create_symmetric_key(algorithm, length).usage(own);
-            if let Some(own) = args.value("name") {
-                call = call.attribute(name(own.into()));
-            }
-            for attribute in common {
-                call = call.attribute(attribute);
-            }
-            (vec![call.send()?.unique_identifier], false)
+            add_usage(args, &mut common, own)?;
+            common.extend(name);
+            let call = client.create(ObjectType::SymmetricKey);
+            let made = call.with(|request| request.attributes = common).send()?;
+            (vec![made.unique_identifier], false)
         }
     };
-    if args.on("activate") {
-        for id in &ids {
-            client.activate(id).send().map_err(|error| {
-                Failure::Other(
-                    format!("{id} was created and is not active: {error}"),
-                    Some(format!(
-                        "kmipkit key activate {id}, or kmipkit key destroy {id}"
-                    )),
-                )
-            })?;
-        }
-    }
-    let activated = args.on("activate");
+    let activated = activated(args, client, &ids)?;
     let state = if activated { "Active" } else { "Pre-Active" };
     Ok(if pair {
         Done::ok(
@@ -240,27 +429,76 @@ fn export(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
             "key export writes to --out FILE; to the terminal only with --show".into(),
         ));
     }
-    let got = client.get(id).send()?;
-    let bytes = got.object.key_bytes().ok_or_else(|| {
-        Failure::Other(
-            format!("{id}: the server gave no key material in the clear"),
-            None,
-        )
-    })?;
+    let asked = format(args)?;
+    if args.value("wrapped-with").is_some() && asked == Format::Pem {
+        return Err(Failure::Usage(
+            "a wrapped key has no PEM: --key-format says the Key Format Type it has inside, or nothing".into(),
+        ));
+    }
+    let with = wrapping(client, args)?;
+    let wanted = match asked {
+        Format::Unsaid => None,
+        Format::Kmip(format) => Some(format),
+        // The one that every program reads, whatever the server keeps.
+        Format::Pem | Format::Der => match describe(client, &id.into())?["type"].as_str() {
+            Some("Private Key") => Some(KeyFormatType::Pkcs8),
+            Some("Public Key") => Some(KeyFormatType::X509),
+            _ => None,
+        },
+    };
+    let mut call = client.get(id);
+    if let Some(format) = wanted {
+        call = call.key_format(format);
+    }
+    if let Some(with) = with {
+        call = call.wrapped_with(specification(with));
+    }
+    let object = call.send()?.object;
+    let (bytes, its_format) = match args.value("wrapped-with") {
+        Some(with) => {
+            let format = object.key_block().map(|b| b.key_format_type.to_string());
+            (wrapped_bytes(&object, with)?, format)
+        }
+        None => clear_bytes(&object).ok_or_else(|| {
+            Failure::Other(
+                format!("{id}: the server gave no key material in the clear"),
+                Some("it may be kept wrapped, or as several numbers: --key-format pkcs8, or kmipkit object backup".into()),
+            )
+        })?,
+    };
+    let text_of = match asked {
+        Format::Pem => Some(pem(&object, bytes).ok_or_else(|| {
+            Failure::Other(
+                format!(
+                    "{id}: a {} in the format {} has no PEM",
+                    object.object_type().name(),
+                    its_format.as_deref().unwrap_or("-")
+                ),
+                Some("without --key-format its bytes are written".into()),
+            )
+        })?),
+        _ => None,
+    };
+    let content = text_of.as_ref().map_or(bytes, |pem| pem.as_bytes());
     // After the server answered: a refusal leaves no empty file behind.
     let file = out.map(owner_file).transpose()?;
-    let mut json = json!({"id": id, "file": out, "bytes": bytes.len()});
+    let mut json = json!({"id": id, "type": object.object_type().name(), "format": its_format,
+        "wrapped_with": args.value("wrapped-with"), "file": out, "bytes": content.len()});
     let mut text = String::new();
     if let (Some(file), Some(path)) = (file, out) {
-        fill(file, path, bytes)?;
+        fill(file, path, content)?;
         text.push_str(&format!(
             "{id}: {} bytes written to {path}{OWNER_ONLY}\n",
-            bytes.len()
+            content.len()
         ));
     }
     if show {
         json["key_hex"] = json!(hex(bytes));
-        text.push_str(&format!("{}\n", hex(bytes)));
+        json["pem"] = json!(text_of.as_ref().map(|pem| pem.as_str()));
+        match &text_of {
+            Some(pem) => text.push_str(pem),
+            None => text.push_str(&format!("{}\n", hex(bytes))),
+        }
     }
     Ok(Done::ok(json, text))
 }
@@ -303,33 +541,130 @@ fn byok(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
 
 fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let path = args.operand()?;
-    let algorithm: CryptographicAlgorithm =
-        named("algorithm", args.value("algorithm").unwrap_or("AES"))?;
-    if is_pair(algorithm) {
+    let mut object = read_key(args, path)?;
+    let mut attributes = given(args, client)?;
+    let its = object.key_block().and_then(|b| b.cryptographic_algorithm);
+    let length = object.key_block().and_then(|b| b.cryptographic_length);
+    let known = its.and_then(|algorithm| algorithm.known());
+    let (own, public) = match (known, &object) {
+        (Some(algorithm), _) => masks(args, algorithm)?,
+        (None, ManagedObject::SymmetricKey(_)) => usage(args, "encrypt,decrypt")?,
+        (None, _) => usage(args, "sign")?,
+    };
+    // What --usage says is of the key of the file, whichever it is.
+    let mask = match &object {
+        ManagedObject::PublicKey(_) if args.value("usage").is_none() => public,
+        _ => own,
+    };
+    add_usage(args, &mut attributes, mask)?;
+    if let Some(with) = wrapping(client, args)?
+        && let ManagedObject::SymmetricKey(block)
+        | ManagedObject::PrivateKey(block)
+        | ManagedObject::PublicKey(block) = &mut object
+    {
+        block.key_wrapping_data = Some(wrapping_data(with));
+    }
+    let kind = object.object_type().name();
+    let call = client.register(object);
+    let id = call
+        .with(|request| request.attributes = attributes)
+        .send()?
+        .unique_identifier;
+    let activated = activated(args, client, std::slice::from_ref(&id))?;
+    Ok(Done::ok(
+        json!({"id": id.to_string(), "type": kind, "algorithm": its.map(|its| its.to_string()),
+            "length": length, "activated": activated}),
+        format!("{id}: registered from {path}\n"),
+    ))
+}
+
+fn derive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
+    if args.operands.is_empty() {
         return Err(Failure::Usage(
-            "key import takes symmetric keys, as raw bytes".into(),
+            "key derive takes ID... (kmipkit key derive --help)".into(),
         ));
     }
-    not_other_pair(algorithm)?;
-    let bytes =
-        std::fs::read(path).map_err(|error| Failure::Other(format!("{path}: {error}"), None))?;
-    let length =
-        i32::try_from(bytes.len() * 8).map_err(|_| Failure::Usage(format!("{path}: too long")))?;
-    let (mask, _) = usage(args, "encrypt,decrypt")?;
-    let mut call = client
-        .register(ManagedObject::SymmetricKey(KeyBlock::raw(
-            bytes, algorithm, length,
-        )))
-        .attribute(Attribute::CryptographicUsageMask(mask));
-    if let Some(name) = args.value("name") {
-        call = call.name(name);
+    let method: DerivationMethod = named("method", args.needed("method")?)?;
+    let kind = named::<ObjectType>("type", args.value("type").unwrap_or("symmetric-key"))?;
+    let hash = args.value("hash");
+    let hash = hash
+        .map(|text| named::<HashingAlgorithm>("hash", text))
+        .transpose()?;
+    let iterations = number(args, "iterations", "a number of rounds")?
+        .map(i32::try_from)
+        .transpose()
+        .map_err(|_| Failure::Usage("--iterations: too many".into()))?;
+    if method == DerivationMethod::Pbkdf2 && (args.value("salt").is_none() || iterations.is_none())
+    {
+        return Err(Failure::Usage(
+            "--method pbkdf2 needs --salt and --iterations".into(),
+        ));
     }
-    let id = call.send()?.unique_identifier;
-    if args.on("activate") {
-        client.activate(&id).send()?;
+    if args.value("data") == Some("-") && args.value("salt") == Some("-") {
+        return Err(Failure::Usage(
+            "only one file can be -, the standard input".into(),
+        ));
     }
-    Ok(Done::ok(
-        json!({"id": id.to_string(), "activated": args.on("activate")}),
-        format!("{id}: registered from {path}\n"),
+    let mut attributes = given(args, client)?;
+    match kind {
+        ObjectType::SymmetricKey => {
+            let algorithm = algorithm(args)?;
+            if is_pair(algorithm) {
+                return Err(Failure::Usage(format!(
+                    "--algorithm {}: it is of key pairs, and what is derived is a symmetric key",
+                    algorithm.name()
+                )));
+            }
+            let length = length(args, algorithm)?.unwrap_or(256);
+            attributes.push(Attribute::CryptographicAlgorithm(algorithm.into()));
+            attributes.push(Attribute::CryptographicLength(length));
+            add_usage(args, &mut attributes, usage(args, "encrypt,decrypt")?.0)?;
+        }
+        ObjectType::SecretData => {
+            if args.value("algorithm").is_some() {
+                return Err(Failure::Usage(
+                    "--algorithm is of a key, and --type secret-data has none".into(),
+                ));
+            }
+            let length = length(args, CryptographicAlgorithm::Aes)?.unwrap_or(256);
+            attributes.push(Attribute::CryptographicLength(length));
+            let mask = match args.value("usage") {
+                Some(_) => usage(args, "")?.0,
+                None => CryptographicUsageMask::DERIVE_KEY,
+            };
+            add_usage(args, &mut attributes, mask)?;
+        }
+        _ => {
+            return Err(Failure::Usage(
+                "--type is symmetric-key or secret-data".into(),
+            ));
+        }
+    }
+    let read = |flag| args.value(flag).map(items::bytes).transpose();
+    let parameters = DerivationParameters {
+        cryptographic_parameters: hash.map(|hash| CryptographicParameters {
+            hashing_algorithm: Some(hash.into()),
+            ..Default::default()
+        }),
+        initialization_vector: None,
+        derivation_data: read("data")?.into_iter().collect(),
+        salt: read("salt")?.map(|salt| salt.to_vec()),
+        iteration_count: iterations,
+    };
+    let from = args.operands.iter().map(|id| id.as_str().into()).collect();
+    let id = client
+        .send(&DeriveKeyRequest {
+            object_type: kind.into(),
+            unique_identifiers: from,
+            derivation_method: method.into(),
+            derivation_parameters: parameters,
+            attributes,
+        })?
+        .unique_identifier;
+    let activated = activated(args, client, std::slice::from_ref(&id))?;
+    Ok(made(
+        &id,
+        activated,
+        json!({"derived_from": args.operands, "type": kind.name()}),
     ))
 }

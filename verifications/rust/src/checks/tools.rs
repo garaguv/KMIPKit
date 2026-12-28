@@ -207,6 +207,18 @@ fn is_gone(s: &mut Session, id: &Identifier) -> Checked {
     }
 }
 
+/// Runs a command of `kmipkit` that makes one object with this name: its
+/// identifier, tracked also if the program fails after it.
+fn imported(s: &mut Session, folder: &Folder, command: &[&str], name: &str) -> Checked<String> {
+    let made = kmipkit(s, folder, command, |_| {});
+    let found = track_named(s, name)?;
+    made?;
+    match found.as_slice() {
+        [id] => Ok(id.to_string()),
+        _ => Err(Fail::wrong(format!("Locate finds {} objects", found.len()))),
+    }
+}
+
 /// What has this name is of this check, whatever happened to the program.
 fn track_named(s: &mut Session, name: &str) -> Checked<Vec<Identifier>> {
     let found = s
@@ -399,6 +411,97 @@ fn command_line(s: &mut Session) {
                 })?;
             }
             Ok(())
+        },
+    );
+    // [tools-cli/key-import-and-export-in-pem]
+    // `kmipkit key import` registers the private key of a PEM file, and `kmipkit key export` gives
+    // the same key in PEM.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "key import and export, in PEM",
+        "an RSA private key",
+        "kmipkit key import, key export; Locate between them",
+        &["--cli", "Register", "Get"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let path = |name| folder.file(name).to_string_lossy().into_owned();
+            let [file, again] = ["key.pem", "again.pem"].map(path);
+            let pem = local::ok(local::rsa().private_key_to_pem_pkcs8())?;
+            local::io(fs::write(&file, &pem))?;
+            let name = s.name();
+            let import = [
+                "key",
+                "import",
+                &file,
+                "--key-format",
+                "pem",
+                "--name",
+                &name,
+            ];
+            let id = imported(s, &folder, &import, &name)?;
+            let export = ["key", "export", &id, "--key-format", "pem", "--out", &again];
+            kmipkit(s, &folder, &export, |_| {})?;
+            let read = local::io(fs::read(&again))?;
+            let key = PKey::private_key_from_pem(&read);
+            ensure(key.is_ok_and(|key| key.public_eq(local::rsa())), || {
+                "the key exported is not the one that was imported".into()
+            })
+        },
+    );
+    // [tools-cli/certificate-import-and-show]
+    // `kmipkit certificate import` registers a certificate, and `kmipkit certificate show` says
+    // whose it is.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "certificate import and show",
+        "an X.509 certificate, in DER",
+        "kmipkit certificate import, certificate show; Locate between them",
+        &["--cli", "Register", "Get"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let file = folder.file("web.der");
+            let subject = "kmipkit-verification.example.com";
+            let der = local::ok(local::certificate(local::rsa(), subject))?;
+            local::io(fs::write(&file, der))?;
+            let file = file.to_string_lossy();
+            let name = s.name();
+            let import = ["certificate", "import", &file, "--name", &name];
+            let id = imported(s, &folder, &import, &name)?;
+            let said = kmipkit(s, &folder, &["certificate", "show", &id], |_| {})?;
+            ensure(said.contains(&format!("CN={subject}")), || {
+                format!("it does not say whose the certificate is: {said}")
+            })
+        },
+    );
+    // [tools-cli/object-backup-and-restore]
+    // `kmipkit object backup` writes a key with its attributes to a file, and `kmipkit object
+    // restore` puts it back in the place of itself: the server has the same key.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "object backup and restore",
+        "an Active AES-256 key, in the place of itself",
+        "Create, Activate; kmipkit object backup, object restore; Get before and after them",
+        &["--cli", "Export", "Import"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?;
+            let before = kit::get_bytes(s, &id)?;
+            let file = folder.file("key.backup").to_string_lossy().into_owned();
+            let id_text = id.to_string();
+            let backup = ["object", "backup", &id_text, "--out", &file];
+            kmipkit(s, &folder, &backup, |_| {})?;
+            let restore = ["object", "restore", &file, "--replace", "--yes"];
+            let said = kmipkit(s, &folder, &restore, |_| {})?;
+            let back = said.split_once(": ").map_or("", |(id, _)| id);
+            let back = Identifier::from(back);
+            // A server may give it another one.
+            s.track(&back);
+            ensure(kit::get_bytes(s, &back)? == before, || {
+                "the key restored is not the one of the backup".into()
+            })
         },
     );
 }
