@@ -523,3 +523,191 @@ fn two_keys_sign_and_both_signatures_are_verified() {
     assert_eq!(not_one.code, 1);
     assert!(not_one.err.contains("not the file of"), "{}", not_one.err);
 }
+
+/// The same request, refused, and sent and told.
+#[test]
+fn what_a_policy_does_not_allow_is_refused_or_sent_and_told() {
+    let lab = Lab::new("policy-mode");
+    let policy = write(&lab, "test.yaml", POLICY);
+    let create = |length: &str, more: &[&str]| {
+        let args = [
+            "key", "create", "--length", length, "--name", length, "--policy", &policy,
+        ];
+        lab.run(&[&args[..], more].concat())
+    };
+    let there = |name: &str| {
+        let listed = lab.ok(&["key", "list", "--name", name, "--json"]);
+        !listed["keys"].as_array().unwrap().is_empty()
+    };
+    for more in [&[][..], &["--policy-mode", "enforce"]] {
+        let refused = create("128", more);
+        assert_eq!(refused.code, 1, "{}{}", refused.out, refused.err);
+        assert!(refused.err.contains("REFUSED"), "{}", refused.err);
+    }
+    assert!(!there("128"));
+
+    let sent = create("128", &["--policy-mode", "warn", "--json"]);
+    assert_eq!(sent.code, 3, "{}{}", sent.out, sent.err);
+    assert!(there("128") && sent.json()["id"].is_string());
+    let told: Vec<&str> = sent.err.lines().collect();
+    assert_eq!(told.len(), 1, "{}", sent.err);
+    let line =
+        "kmipkit: warning: against the policies: policy \"test\", rule \"aes-256\": Create: ";
+    assert!(told[0].starts_with(line), "{}", sent.err);
+    let found = &sent.json()["findings"];
+    assert_eq!(found.as_array().unwrap().len(), 1);
+    assert_eq!(
+        names(&found[0]),
+        ["kind", "message", "operation", "policy", "rule"]
+    );
+    assert_eq!(
+        (&found[0]["kind"], &found[0]["rule"]),
+        (&"not-allowed".into(), &"aes-256".into())
+    );
+    assert!(told[0].ends_with(found[0]["message"].as_str().unwrap()));
+
+    // What it allows is sent in both, and the list is there, with nothing.
+    for mode in ["enforce", "warn"] {
+        let name = format!("allowed-{mode}");
+        let args = [
+            "key", "create", "--length", "256", "--name", &name, "--policy", &policy,
+        ];
+        let ran = lab.run(&[&args[..], &["--policy-mode", mode, "--json"]].concat());
+        assert_eq!((ran.code, &*ran.err), (0, ""), "{}", ran.out);
+        assert_eq!(ran.json()["findings"], serde_json::json!([]));
+        assert!(there(&name));
+    }
+    // One that fails has them in its error, and is a failure.
+    lab.server.state.lock().unwrap().refuses = vec![Operation::Create];
+    let failed = create("128", &["--policy-mode", "warn", "--json"]);
+    lab.server.state.lock().unwrap().refuses.clear();
+    assert_eq!(failed.code, 1, "{}", failed.err);
+    let (_, error) = failed.err.split_once('\n').unwrap();
+    let error: Value = serde_json::from_str(error).unwrap();
+    assert_eq!(error["findings"][0]["rule"], "aes-256");
+
+    // In a dry run it is told, and not sent.
+    let args = [
+        "key", "create", "--length", "128", "--name", "dry", "--policy", &policy,
+    ];
+    let dry = lab.run(&[&args[..], &["--policy-mode", "warn", "--dry-run"]].concat());
+    assert_eq!(dry.code, 3, "{}{}", dry.out, dry.err);
+    assert!(dry.err.contains("aes-256") && !there("dry"));
+
+    // The command line.
+    assert_eq!(create("256", &["--policy-mode", "off"]).code, 2);
+    let none = lab.run(&["key", "list", "--policy-mode", "warn"]);
+    assert_eq!(none.code, 2, "{}", none.err);
+}
+
+/// A field that a policy fills in is not, and that is told too.
+#[test]
+fn a_field_that_is_not_filled_in_is_told() {
+    let lab = Lab::new("policy-mode-fill");
+    let fill = "format: 1
+name: fills
+rules:
+  - rule: contact
+    operations: [Create]
+    field: Contact Information
+    fill: security@example.com
+";
+    let policy = write(&lab, "fills.yaml", fill);
+    let create = |mode| {
+        let args = [
+            "key",
+            "create",
+            "--policy",
+            &policy,
+            "--json",
+            "--policy-mode",
+            mode,
+        ];
+        lab.run(&args)
+    };
+    let filled = create("enforce");
+    assert_eq!(filled.code, 0, "{}{}", filled.out, filled.err);
+    let left = create("warn");
+    assert_eq!(left.code, 3, "{}{}", left.out, left.err);
+    assert_eq!(left.json()["findings"][0]["kind"], "not-filled");
+    let live = lab.server.state.lock().unwrap().live();
+    let with = live
+        .iter()
+        .filter(|object| object.contains("security@example.com"));
+    assert_eq!(with.count(), 1, "{live:#?}");
+}
+
+/// Both keys sign what the policies would not take, and it says so of each.
+/// What verifies does not count them, whatever the mode.
+#[test]
+fn two_signatures_that_the_policies_refuse_are_made_and_told() {
+    let lab = Lab::new("policy-mode-dual");
+    let policy = write(&lab, "pairs.yaml", PAIRS);
+    for (recipe, name) in [("rsa", "one"), ("ed", "other")] {
+        lab.ok(&[
+            "key",
+            "create",
+            "--policy",
+            &policy,
+            "--recipe",
+            recipe,
+            "--name",
+            name,
+            "--activate",
+            "--json",
+        ]);
+    }
+    let strict = format!(
+        "{PAIRS}rules:\n  - rule: no-sign\n    operations: [Sign]\n    field: Cryptographic Algorithm\n    deny: [RSA, Ed25519]\n"
+    );
+    let strict = write(&lab, "strict.yaml", &strict);
+    let data = write(&lab, "contract", "a contract");
+    let out = lab.path("contract.sig");
+    let sign = |mode| {
+        lab.run(&[
+            "policy",
+            "sign-dual",
+            &strict,
+            &data,
+            "--with",
+            "rsa=one",
+            "--with",
+            "ed=other",
+            "--out",
+            &out,
+            "--policy-mode",
+            mode,
+            "--json",
+        ])
+    };
+    let refused = sign("enforce");
+    assert_eq!(refused.code, 1, "{}{}", refused.out, refused.err);
+    assert!(!std::path::Path::new(&out).exists());
+    let signed = sign("warn");
+    assert_eq!(signed.code, 3, "{}{}", signed.out, signed.err);
+    let found = signed.json()["findings"].as_array().unwrap().clone();
+    assert_eq!(
+        (found.len(), signed.err.lines().count()),
+        (2, 2),
+        "{}",
+        signed.err
+    );
+    assert_eq!(signed.json()["signatures"].as_array().unwrap().len(), 2);
+
+    for mode in ["enforce", "warn"] {
+        let args = [
+            "policy",
+            "verify-dual",
+            &strict,
+            &data,
+            &out,
+            "--policy-mode",
+            mode,
+            "--json",
+        ];
+        let ran = lab.run(&args);
+        assert_eq!(ran.code, 3, "{}{}", ran.out, ran.err);
+        assert_eq!(ran.json()["verified"], false);
+        assert_eq!(ran.json()["signatures"][0]["check"], "denied");
+    }
+}

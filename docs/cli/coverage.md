@@ -258,7 +258,7 @@ that is not in these pages, is an error.
 | Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`; `kmipkit policy validate`, `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
 | Reading them from a KMS over any connection | `kmipkit policy fetch` |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | Not for a command line: it is code of the program; a command connects once |
-| Refusing or reporting what the policy does not allow; tagging what is made | `--policy` refuses and tags: one that is given is always applied. `kmipkit policy inventory` reports what it would refuse |
+| Refusing or reporting what the policy does not allow; tagging what is made | `--policy`, with `--policy-mode` |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`, `kmipkit policy migrate`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`. To come: `kmipkit crypto reencrypt` |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | `kmipkit inventory`, `kmipkit policy inventory` |
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |

@@ -290,6 +290,11 @@ pub const GLOBAL: &[Flag] = &[
         "Crypto-agility policies every request follows (enforced): what the tool makes is what they allow.",
     ),
     flag(
+        "policy-mode",
+        "enforce|warn",
+        "enforce (default) refuses what the policies do not allow. warn SENDS it: it only says so on standard error, and the exit status is 3.",
+    ),
+    flag(
         "trace",
         "",
         "Write each message sent and received on standard error, as text without its secrets.",

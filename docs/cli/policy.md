@@ -5,8 +5,30 @@ gives them to others is in [The central server of policies](central.md).
 
 From 1.6.0 on: `policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` and `verify-dual`.
 
-The policies you give are always applied, whole: no option leaves one out. What they would refuse of the
-keys there are is told by [`policy inventory`](#kmipkit-policy-inventory-path), which changes nothing.
+## Trying a policy: `--policy-mode`
+
+What the policies of `--policy` do not allow is refused, and so is it in the commands of this page that take
+the policies in `PATH`. From 1.6.0 on, `--policy-mode warn` tries them on what you already do: each request is
+sent as it is, and what the policies would have refused, or filled in, is said on standard error, a line for
+each, with the rule and why. `--policy-mode enforce` is the default.
+
+```text
+$ kmipkit key create --length 128 --policy payments.yaml --policy-mode warn
+kmipkit: warning: against the policies: policy "payments", rule "aes-256": Create: Cryptographic Length 128 is not allowed (allowed: at least 256)
+3f6c... (Pre-Active)
+```
+
+> [!WARNING]
+> **With `warn`, a request that the policies do not allow IS sent**: the key above was made. To see what they
+> would say and change nothing, add `--dry-run`, or look at the keys there are with
+> [`policy inventory`](#kmipkit-policy-inventory-path).
+
+- The exit status is 3 if there was anything to say, so that a script notices. A command that fails still ends
+  with 1, and `kmipkit run` with the status of its program.
+- With `--policy-mode`, whichever it is, the document of `--json` has `"findings"`: a list, empty if there are none.
+  In an error it is beside `"error"`. A CBOM does not have it.
+- What a `warn` rule finds is allowed: it is not one of these.
+- It changes nothing of `policy verify-dual`: a signature that the policies refuse does not count, in any mode.
 
 ## `kmipkit inventory`
 
@@ -230,7 +252,10 @@ verified
 
 ## JSON
 
-The document of each with `--json` ([what is promised of it](../cli.md#json)).
+The document of each with `--json` ([what is promised of it](../cli.md#json)). With
+[`--policy-mode`](#trying-a-policy---policy-mode), that of any command has also `"findings": [{"kind":
+"not-allowed"/"not-filled", "policy", "rule", "operation", "message"}]`; `policy` and `rule` are null for a signature
+of `policy sign-dual`, whose `message` says them.
 
 | Command | Shape |
 |---|---|

@@ -10,11 +10,11 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::LocateRequest;
 use kmipkit::spec::{Enumeration, LinkType, ObjectType, State, Tag};
-use kmipkit::{Client, Version};
+use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
     Capability, Guard, Inventory, InventoryKey, InventoryOptions, KeyError, KeySignature,
-    MIGRATING_SUFFIX, MadeUnder, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError, Recipe,
-    RotateOptions, RotationProblemKind, RulesToday, SignWith, SignatureCheck, SigningKey,
+    MIGRATING_SUFFIX, MadeUnder, Mode, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError,
+    Recipe, RotateOptions, RotationProblemKind, RulesToday, SignWith, SignatureCheck, SigningKey,
     TrustedKey, VerifyOptions, certificates,
 };
 use serde_json::{Value, json};
@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 use super::{DRY_RUN, YES, fill, hex, line};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::guard;
-use crate::{Done, FAILED, FINDINGS, Failure, OK, items};
+use crate::{Done, FAILED, FINDINGS, Failure, OK, findings, items};
 
 const FORMAT: Flag = flag(
     "format",
@@ -254,7 +254,7 @@ fn problem_of(path: &str) -> Result<Option<Value>, Failure> {
 
 /// The policies of the operand.
 fn policies(args: &Args) -> Result<Guard, Failure> {
-    guard(args.operand()?)
+    guard(args, args.operand()?)
 }
 
 fn check(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
@@ -977,14 +977,13 @@ fn sign_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done
             "two keys sign: give --with RECIPE=NAME twice".into(),
         ));
     };
-    let guard = guard(path)?;
+    let guard = guard(args, path)?;
     let data = items::bytes(file)?;
     let new = new_file(out)?;
     let keys = [SignWith::new(one.0, one.1), SignWith::new(other.0, other.1)];
-    let signed = guard.sign_dual(client, &keys, &data).inspect_err(|_| {
+    let signed = sign_as_told(&guard, client, keys.clone(), &data).inspect_err(|_| {
         let _ = std::fs::remove_file(out);
-    });
-    let signed = signed.map_err(|error| Failure::Kmip(error.into()))?;
+    })?;
     let signatures: Vec<Value> = signed
         .iter()
         .zip(&keys)
@@ -1008,6 +1007,52 @@ fn sign_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done
         .collect();
     text.push_str(&format!("{out}: both signatures\n"));
     Ok(Done::ok(json, text))
+}
+
+/// Signs with both keys. The library says why a signature would not count only
+/// when it refuses to make it: where it is to be made all the same
+/// (`--policy-mode warn`) it is asked first with the policies enforced, and
+/// nothing is signed then unless both are allowed.
+fn sign_as_told(
+    guard: &Guard,
+    client: &mut Client,
+    keys: [SignWith; 2],
+    data: &[u8],
+) -> Result<[KeySignature; 2], Failure> {
+    let failed = |error: KeyError| Failure::Kmip(error.into());
+    let mode = guard.mode();
+    if mode == Mode::Enforce {
+        return guard.sign_dual(client, &keys, data).map_err(failed);
+    }
+    guard.set_mode(Mode::Enforce);
+    let mut refusals = Vec::new();
+    // It stops at the first key it refuses: the other way round, at the other.
+    let [one, other] = keys.clone();
+    for (turn, order) in [keys.clone(), [other, one]].iter().enumerate() {
+        match guard.sign_dual(client, order, data) {
+            Err(KeyError::Client(Error::Refused(why))) => {
+                if !refusals.contains(&why) {
+                    refusals.push(why);
+                }
+            }
+            // Allowed, also if the key was refused a moment ago.
+            Ok(mut signed) => {
+                if turn == 1 {
+                    signed.reverse();
+                }
+                return Ok(signed);
+            }
+            Err(error) => return Err(failed(error)),
+        }
+    }
+    guard.set_mode(mode);
+    let signed = guard.sign_dual(client, &keys, data).map_err(failed)?;
+    for why in refusals {
+        let finding = json!({"kind": "not-allowed", "policy": null, "rule": null,
+            "operation": "Sign", "message": why});
+        findings::tell(format!("Sign: {why}"), finding);
+    }
+    Ok(signed)
 }
 
 /// The two signatures of a file of `policy sign-dual`.
@@ -1042,7 +1087,7 @@ fn verify_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Do
             "the data and the signatures cannot both be the standard input".into(),
         ));
     }
-    let guard = guard(path)?;
+    let guard = guard(args, path)?;
     let signatures = signatures(signed)?;
     let options = VerifyOptions::default()
         .one_is_enough(args.on(ONE_IS_ENOUGH.name))
