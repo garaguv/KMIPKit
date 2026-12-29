@@ -33,6 +33,7 @@ let gcm = CryptographicParameters::new()
     .cryptographic_algorithm(CryptographicAlgorithm::Aes)
     .block_cipher_mode(BlockCipherMode::Gcm)
     .random_iv(true)
+    .iv_length(96)
     .tag_length(16);
 let encrypted = client.encrypt(&key, b"the invoice of March").parameters(gcm).send()?;
 
@@ -59,6 +60,7 @@ let gcm = CryptographicParameters::new()
     .cryptographic_algorithm(CryptographicAlgorithm::Aes)
     .block_cipher_mode(BlockCipherMode::Gcm)
     .random_iv(true)
+    .iv_length(96)
     .tag_length(16);
 let mut input = File::open("backup.tar")?;
 let mut output = File::create("backup.tar.encrypted")?;

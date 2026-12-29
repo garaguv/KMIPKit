@@ -103,7 +103,8 @@ impl UnreadAnswer {
     }
 
     /// The answer as text for a person: JSON and XML as they are (a byte
-    /// that is not UTF-8 becomes U+FFFD), TTLV in hexadecimal (`42007B01...`).
+    /// that is not UTF-8, and a zero, which a text of C ends at, become
+    /// U+FFFD), TTLV in hexadecimal (`42007B01...`).
     /// If only its start was kept, a line at the end says so:
     /// `[truncated: 64 of 1500 bytes kept]`.
     ///
@@ -127,7 +128,7 @@ impl UnreadAnswer {
         let marker = marker.unwrap_or_default();
         let room = match self.encoding {
             Encoding::Ttlv => 2 * self.bytes.len(),
-            // A byte that is not UTF-8 becomes three.
+            // A byte that is not UTF-8, or a zero, becomes three.
             Encoding::Json | Encoding::Xml => 3 * self.bytes.len(),
         };
         let mut secret = Secret::new(String::with_capacity(room + marker.len()));
@@ -141,7 +142,14 @@ impl UnreadAnswer {
             }
             Encoding::Json | Encoding::Xml => {
                 for chunk in self.bytes.utf8_chunks() {
-                    text.push_str(chunk.valid());
+                    let without = |c| {
+                        if c == '\0' {
+                            char::REPLACEMENT_CHARACTER
+                        } else {
+                            c
+                        }
+                    };
+                    text.extend(chunk.valid().chars().map(without));
                     if !chunk.invalid().is_empty() {
                         text.push(char::REPLACEMENT_CHARACTER);
                     }
@@ -196,6 +204,8 @@ mod tests {
         assert_eq!(ttlv.text().as_str(), "42007B01");
         let broken = UnreadAnswer::keep(Encoding::Xml, b"<A>\xFF</A>", 8).unwrap();
         assert_eq!(broken.text().as_str(), "<A>\u{FFFD}</A>");
+        let zeros = UnreadAnswer::keep(Encoding::Json, b"\0{\0}\0", 8).unwrap();
+        assert_eq!(zeros.text().as_str(), "\u{FFFD}{\u{FFFD}}\u{FFFD}");
 
         let fewer = start.within(2).unwrap();
         assert_eq!((fewer.bytes(), fewer.length()), (&b"{\""[..], 14));

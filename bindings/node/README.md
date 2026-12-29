@@ -43,7 +43,8 @@ try {
   await client.activate(uniqueIdentifier);
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     randomIv: true, // the server makes the IV
   });
   const encrypted = await client.encrypt(uniqueIdentifier, Buffer.from('the data'), {

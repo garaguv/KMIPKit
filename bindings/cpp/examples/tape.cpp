@@ -41,7 +41,7 @@ void example(Client& client) {
                              .cryptographic_algorithm(spec::CryptographicAlgorithm::AES)
                              .cryptographic_length(256)
                              .usage(Mask::Encrypt | Mask::Decrypt);
-    const examples::Made key(client, client.create(request).unique_identifier.text);
+    const examples::Made key(client, client.create(request).unique_identifier);
     find(client, kad);
 }
 

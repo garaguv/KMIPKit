@@ -22,7 +22,7 @@ void example(Client& client) {
         spec::SecretDataType::Password,
         Structures::key_block(spec::KeyFormatType::Opaque, examples::bytes("correct horse")));
     const examples::Made kept(
-        client, client.register_object(std::move(password)).name(name).send().unique_identifier.text);
+        client, client.register_object(std::move(password)).name(name).send().unique_identifier);
 
     std::cout << "a password of " << config_secret(client, "name=" + name).size() << " characters\n";
     try {

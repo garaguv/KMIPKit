@@ -126,9 +126,13 @@ export function reason(message?: string): Item {
 /** Creates an AES key of 256 bits called `name` that may do what `usage` says
  * (`CryptographicUsageMask`), and gives its identifier: the shortcut `client.createAesKey`, as
  * key-lifecycle.ts explains. */
-export async function createAesKey(client: Client, name: string, usage: number): Promise<string> {
+export async function createAesKey(
+  client: Client,
+  name: string,
+  usage: number,
+): Promise<Identifier> {
   const { uniqueIdentifier } = await client.createAesKey(256, { name, usage });
-  return String(uniqueIdentifier);
+  return uniqueIdentifier;
 }
 
 /** Removes an object from the server whatever state it is in, so that an example leaves nothing
@@ -137,7 +141,7 @@ export async function createAesKey(client: Client, name: string, usage: number):
 export async function retire(client: Client, identifier: Identifier | undefined): Promise<void> {
   if (identifier === undefined) return;
   try {
-    await client.retire(String(identifier), reason());
+    await client.retire(identifier, reason());
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
     console.error(`could not destroy ${String(identifier)}: ${error.message}`);

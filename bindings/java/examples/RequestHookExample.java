@@ -3,6 +3,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Verdict;
@@ -90,13 +91,13 @@ public final class RequestHookExample {
         if (client.previewRequest(request).contains(GROUP)) {
             System.out.println("the request carries the group " + GROUP + ", which the program did not write");
         }
-        String key = client.create(request).uniqueIdentifier().text();
+        Id key = client.create(request).uniqueIdentifier();
         System.out.println("created " + key);
         try {
             // 2. A key the rule refuses: nothing reaches the server.
             try {
-                String refused = client.createSymmetricKey(CryptographicAlgorithm._3DES, 192)
-                    .send().uniqueIdentifier().text();
+                Id refused = client.createSymmetricKey(CryptographicAlgorithm._3DES, 192)
+                    .send().uniqueIdentifier();
                 System.err.println("the rule let a Triple DES key through");
                 Common.retire(client, refused);
             } catch (KmipException error) {

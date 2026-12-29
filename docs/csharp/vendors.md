@@ -112,9 +112,9 @@ Item subject = new Cosmian.CertificateAttributes()
     .WithSubjectC("ES")
     .ToItem();
 
-string issued = client.Certify(publicKey)
+Id issued = client.Certify(publicKey)
     .WithAttribute(subject)
-    .Send().UniqueIdentifier!.Text!;
+    .Send().UniqueIdentifier!;
 ```
 
 Against a standard KMIP server, send standard `Tag.CertificateSubject*`

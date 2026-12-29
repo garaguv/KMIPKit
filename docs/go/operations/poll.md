@@ -54,13 +54,13 @@ often, and when the time is over it cancels the request, so that the server
 does not go on with work nobody waits for.
 
 ```go
-func createWithin(ctx context.Context, client *kmipkit.Client, request *kmipkit.CreateRequest) (string, error) {
+func createWithin(ctx context.Context, client *kmipkit.Client, request *kmipkit.CreateRequest) (kmipkit.ID, error) {
 	var created kmipkit.CreateResponse
 	err := client.SendWith(ctx, request, &created,
 		&kmipkit.CallOptions{Asynchronous: kmipkit.AsynchronousIndicatorOptional})
 	var pending *kmipkit.Error
 	if !errors.As(err, &pending) || pending.Kind != kmipkit.StatusPending {
-		return created.UniqueIdentifier.Text, err // done at once, or refused
+		return created.UniqueIdentifier, err // done at once, or refused
 	}
 	correlation := pending.CorrelationValue
 
@@ -72,17 +72,17 @@ func createWithin(ctx context.Context, client *kmipkit.Client, request *kmipkit.
 			continue
 		}
 		if err != nil {
-			return "", err
+			return kmipkit.ID{}, err
 		}
 		err = answer.Into(&created, client.Version())
-		return created.UniqueIdentifier.Text, err
+		return created.UniqueIdentifier, err
 	}
 
 	canceled, err := client.Cancel(ctx, &kmipkit.CancelRequest{AsynchronousCorrelationValue: correlation})
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
-	return "", fmt.Errorf("not done in two minutes; its cancellation: %v", canceled.CancellationResult)
+	return kmipkit.ID{}, fmt.Errorf("not done in two minutes; its cancellation: %v", canceled.CancellationResult)
 }
 ```
 

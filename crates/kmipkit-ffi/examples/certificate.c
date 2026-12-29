@@ -73,8 +73,8 @@ static void print_pem(kmip_bytes der)
 }
 
 /* `certificate` receives the identifier of what was issued, to free with free(). */
-static kmip_status example(kmip_client *client, const char *private_key, const char *public_key,
-                           char **certificate, kmip_error **error)
+static kmip_status example(kmip_client *client, kmip_id private_key, kmip_id public_key,
+                           kmip_id *certificate, kmip_error **error)
 {
     kmip_status status = common_activate(client, private_key, error);
     if (status == KMIP_STATUS_OK) {
@@ -111,7 +111,7 @@ static kmip_status example(kmip_client *client, const char *private_key, const c
         exit(EXIT_FAILURE);
     }
     kmip_certify_request certify = KMIP_CERTIFY_REQUEST_INIT;
-    certify.unique_identifier.text = public_key;
+    certify.unique_identifier = public_key;
     certify.attributes = attributes;
     kmip_certify_response certified = KMIP_CERTIFY_RESPONSE_INIT;
     status = kmip_certify(client, &certify, &certified, error);
@@ -119,20 +119,20 @@ static kmip_status example(kmip_client *client, const char *private_key, const c
     if (status != KMIP_STATUS_OK) {
         return status;
     }
-    *certificate = common_copy(certified.unique_identifier.text);
+    *certificate = common_copy_id(certified.unique_identifier);
     kmip_response_free(&certified);
-    printf("issued certificate %s\n", *certificate);
+    printf("issued certificate %s\n", certificate->text);
 
     /* A certificate is a managed object like a key: Get returns it, in DER. */
     kmip_get_request get = KMIP_GET_REQUEST_INIT;
-    get.unique_identifier.text = *certificate;
+    get.unique_identifier = *certificate;
     kmip_get_response got = KMIP_GET_RESPONSE_INIT;
     status = kmip_get(client, &get, &got, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
     if (got.object_type != KMIP_OBJECT_TYPE_CERTIFICATE) {
-        fprintf(stderr, "%s is not a certificate\n", *certificate);
+        fprintf(stderr, "%s is not a certificate\n", certificate->text);
         status = KMIP_STATUS_INVALID_RESPONSE;
     } else {
         print_pem(kmip_item_get_bytes(kmip_item_child(got.object, KMIP_TAG_CERTIFICATE_VALUE)));
@@ -172,15 +172,15 @@ static kmip_status with_key_pair(kmip_client *client, kmip_error **error)
         return status;
     }
     /* The identifiers live in the response: it is freed after their last use. */
-    const char *private_key = pair.private_key_unique_identifier.text;
-    const char *public_key = pair.public_key_unique_identifier.text;
+    kmip_id private_key = pair.private_key_unique_identifier;
+    kmip_id public_key = pair.public_key_unique_identifier;
 
-    char *certificate = NULL;
+    kmip_id certificate = {0};
     status = example(client, private_key, public_key, &certificate, error);
     common_retire(client, certificate);
     common_retire(client, private_key);
     common_retire(client, public_key);
-    free(certificate);
+    common_free_id(certificate);
     kmip_response_free(&pair);
     return status;
 }

@@ -265,7 +265,8 @@ impl Token {
             }
         };
         // The server says whether it is right, to the least that can be asked.
-        let pool = builder.credential(config::user(&user, pin)).pool(self.pool);
+        let builder = builder.credential_first(config::user(&user, pin));
+        let pool = builder.pool(self.pool);
         let pool = pool.map_err(|why| failed("Login", &self.name, &why))?;
         let tried = pool
             .get()

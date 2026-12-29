@@ -392,6 +392,19 @@ pub unsafe extern "C" fn kmip_item_clone(item: *const kmip_item) -> *mut kmip_it
     guard_pointer(|| Some(Box::into_raw(Box::new(to_look_at(item).ok()??.clone()))))
 }
 
+/// Whether two items are the same: the tag, the type and the value of each, and
+/// of all that is inside, in the same order. A *Big Integer* is its bytes: `01`
+/// is not `00 01`, though TTLV may write both alike. Two null are equal, and a
+/// null is equal to no item; nor is one nested deeper than 128 levels. From
+/// 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_equal(item: *const kmip_item, other: *const kmip_item) -> bool {
+    guard_value(false, || match (to_look_at(item), to_look_at(other)) {
+        (Ok(item), Ok(other)) => item == other,
+        _ => false,
+    })
+}
+
 /// About how many bytes `item` takes, with what is inside it.
 fn taken(item: &kmip_item) -> usize {
     size_of::<kmip_item>()

@@ -19,14 +19,16 @@ A change to the module adds a line under **Unreleased** in the same commit.
   [docs/pkcs11.md](../../docs/pkcs11.md#a-program-that-looks-its-key-up-each-time).
 - The configuration file may have `vendor` and `vendor-file`, the vendor whose tags and values are known by
   their names, as for the command line ([docs/cli.md](../../docs/cli.md#the-connection)).
+- `credential-file`, `setting` and `retry` of a server of the configuration file, as the command line `kmipkit` reads
+  them. Without `retry`, a lost connection is opened again once, as before.
 - `find-timeout`, in the configuration of a server: the seconds that a whole search may take, with every page of the
   list and every object that is read. Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR`, nothing of the list is given, and the
   log says so ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
-- `credential-file`, `setting` and `retry` of a server of the configuration file, as the command line `kmipkit` reads
-  them. Without `retry`, a lost connection is opened again once, as before.
 
 ### Changed
 
+- With a user name (or a PIN) and a device, the user name goes first in each request, as in every
+  language. KMIP gives the order no meaning.
 - A search has 86,400 seconds, a day, if `find-timeout` does not say. It had no limit, and the largest token that
   the module holds takes less.
 - Breaking: as a provider of OpenSSL, the module uses only the keys that `keys` names, in the section of `openssl.cnf`

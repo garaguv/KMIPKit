@@ -3,6 +3,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.GetResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.UnreadableAttributes;
@@ -89,7 +90,7 @@ public final class Profiles {
     /** The same work, whatever the server: create a key, read it back, destroy it. */
     static void use(Client client) {
         int usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-        String key = Common.createAesKey(client, Common.uniqueName("profiles"), usage);
+        Id key = Common.createAesKey(client, Common.uniqueName("profiles"), usage);
         try {
             // One request may say more than its connection: this one keeps
             // apart the attributes of the answer it cannot read, instead of

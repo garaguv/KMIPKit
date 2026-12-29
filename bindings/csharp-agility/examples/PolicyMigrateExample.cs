@@ -60,13 +60,15 @@ internal static class PolicyMigrateExample
         byte[] shelf = "shelf 7"u8.ToArray();
         Item gcm = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
-            .WithTagLength(16) // in bytes: GCM needs it
+            .WithIvLength(96) // in bits
+            .WithTagLength(16) // in bytes: GCM needs both
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
             .ToItem();
         // To encrypt, the server makes the IV, and returns it.
         Item gcmRandomIv = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
-            .WithTagLength(16) // in bytes: GCM needs it
+            .WithIvLength(96) // in bits
+            .WithTagLength(16) // in bytes: GCM needs both
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
             .WithRandomIv(true)
             .ToItem();
@@ -120,7 +122,7 @@ internal static class PolicyMigrateExample
             // Here a program stores all of `moved`, and only then drops `kept`.
             byte[]? read = client.Send(new DecryptRequest
             {
-                UniqueIdentifier = moved.UniqueIdentifier,
+                UniqueIdentifier = moved.Id,
                 Data = moved.Data,
                 CryptographicParameters = gcm,
                 IvCounterNonce = moved.IvCounterNonce,
@@ -138,7 +140,16 @@ internal static class PolicyMigrateExample
     {
         // [sign]
         byte[] contract = "contract 1"u8.ToArray();
-        SignWith[] keys = [new("archive-rsa", rsa), new("archive-ed25519", ed25519)];
+        // An RSA key has to be told how it signs; Ed25519 has one way.
+        Item pss = new CryptographicParameters()
+            .WithCryptographicAlgorithm(CryptographicAlgorithm.Rsa)
+            .WithPaddingMethod(PaddingMethod.Pss)
+            .WithHashingAlgorithm(HashingAlgorithm.Sha256)
+            .WithSaltLength(32) // that of the digest
+            .WithMaskGenerator(MaskGenerator.Mgf1)
+            .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
+            .ToItem();
+        SignWith[] keys = [new("archive-rsa", rsa, pss), new("archive-ed25519", ed25519)];
         IReadOnlyList<KeySignature> signed = guard.SignDual(client, keys, contract);
         // It returns only if both are good.
         IReadOnlyList<SignatureCheck> checks = guard.VerifyDual(client, contract, signed);

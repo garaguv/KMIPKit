@@ -92,6 +92,8 @@ pub struct Requests {
     pub any_order: bool,
     /// [`Batch::values_as_given`].
     pub values_as_given: bool,
+    /// [`CallOptions::texts_as_given`](super::CallOptions::texts_as_given).
+    pub texts_as_given: bool,
 }
 
 // How the message of the batch is written and read where servers differ,
@@ -308,6 +310,15 @@ impl<'c, C> Batch<'c, C> {
         self
     }
 
+    /// Takes back what was said of how the batch is sent, as if nothing had
+    /// been. Its requests stay, and so does
+    /// [`values_as_given`](Batch::values_as_given), which is of them. For a
+    /// batch that is sent again, and in another way, after an attempt that
+    /// sent nothing. From 1.6.0 on.
+    pub fn clear_settings(&mut self) {
+        self.requests.clear_settings();
+    }
+
     /// Sends the values of enumerations as the numbers given, without
     /// checking that the version of KMIP in use defines them: a value of KMIP
     /// 3.0 in a message of 2.1, wherever it is in a request. Everything else
@@ -338,6 +349,7 @@ impl Requests {
             header_fields: HeaderFields::new(),
             any_order: false,
             values_as_given: false,
+            texts_as_given: false,
         }
     }
 
@@ -366,10 +378,27 @@ impl Requests {
         Ok(())
     }
 
+    /// Takes back what was said of how they are sent, and not what is of each
+    /// request.
+    pub fn clear_settings(&mut self) {
+        self.on_error = None;
+        self.asynchronous = None;
+        self.settings = Settings::new();
+        self.timeout = None;
+        self.client_correlation_value = None;
+        self.header_fields = HeaderFields::new();
+        self.any_order = false;
+    }
+
     /// [`Batch::add`].
     pub fn add<O: Operation>(&mut self, request: &O) -> Result<Receipt<O>, Error> {
         self.not_sent()?;
-        let payload = written(request, self.version, self.values_as_given)?;
+        let payload = written(
+            request,
+            self.version,
+            self.values_as_given,
+            self.texts_as_given,
+        )?;
         self.push(O::OPERATION.into(), payload)
     }
 

@@ -1782,6 +1782,7 @@ kmip_batch_add_set_endpoint_role	Batch.add
 kmip_batch_add_sign	Batch.add
 kmip_batch_add_signature_verify	Batch.add
 kmip_batch_add_validate	Batch.add
+kmip_batch_clear_settings	Batch.clearSettings()
 kmip_batch_get_activate	BatchResults.get
 kmip_batch_get_add_attribute	BatchResults.get
 kmip_batch_get_adjust_attribute	BatchResults.get
@@ -1886,6 +1887,7 @@ kmip_check_response	CheckResponse
 kmip_client_add_credential	Client.addCredential
 kmip_client_add_vendor	Client.addVendor
 kmip_client_copy_tls_detail	Client.tlsDetails()
+kmip_client_copy_tls_details	Client.tlsDetails()
 kmip_client_exchange	Client.exchange
 kmip_client_over	Client.over
 kmip_client_remove_credential	Client.removeCredential

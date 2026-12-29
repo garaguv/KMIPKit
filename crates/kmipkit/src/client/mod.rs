@@ -284,7 +284,10 @@ pub enum Error {
     Envelope(String),
     /// A key of the KMS is not one that signs tokens ([`crate::jws`]) or for
     /// other libraries ([`crate::signing`]), and why: it is not a public key,
-    /// it is too short, or it does not sign in the way asked for. Its kind is
+    /// it is too short, it does not sign in the way asked for, or what it
+    /// signed cannot be checked here, all of it after the KMS was asked; or
+    /// what a call was given does not go with the key, and nothing was sent
+    /// ([`Error::nothing_was_sent`] tells them apart). Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Key(String),
     /// Wrapping a key for a cloud ([`crate::byok`]) stopped at one of its
@@ -473,6 +476,11 @@ impl fmt::Display for Message<'_> {
     }
 }
 
+/// How the text of an [`Error::Key`], an [`Error::Envelope`] or an
+/// [`Error::Transfer`] ends if nothing was sent ([`Error::before_sending`]).
+// shortcut: these variants hold a text and nothing else, a field of their own in a major version
+const BEFORE_SENDING: &str = "; nothing was sent";
+
 impl Error {
     /// What may fix the error, when the library can tell: a setting to
     /// check, an option to turn on, a question to ask the server. `None`
@@ -634,7 +642,10 @@ impl Error {
     /// cannot have done anything, and asking again is safe whatever the
     /// operation.
     ///
-    /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, and
+    /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, but for
+    /// four. It is false for an [`Error::Byok`], and for an [`Error::Key`], an
+    /// [`Error::Envelope`] or an [`Error::Transfer`] that comes after the KMS
+    /// was asked, or may (from 1.6.0 on; before, it was true). It is
     /// also true of a connection that could not be opened at all: nothing
     /// listened at the address (*connection refused*), the name of the
     /// host has no address, or connecting or the TLS handshake took longer
@@ -655,15 +666,35 @@ impl Error {
     /// assert!(refused.nothing_was_sent());
     /// ```
     pub fn nothing_was_sent(&self) -> bool {
-        // The requests before the one that failed were.
-        if matches!(self, Error::Byok { .. }) {
-            return false;
+        match self {
+            // The requests before the one that failed were.
+            Error::Byok { .. } => return false,
+            Error::Key(what) | Error::Envelope(what) | Error::Transfer(what) => {
+                return what.ends_with(BEFORE_SENDING);
+            }
+            _ => {}
         }
         self.kind().nothing_was_sent()
             || matches!(
                 self,
                 Error::Transport(transport::Error::Io(error)) if never_connected(error)
             )
+    }
+
+    /// The same error, of what was refused before anything was sent: of one
+    /// that may come after a request too, only so marked does
+    /// [`Error::nothing_was_sent`] say that nothing was.
+    pub(crate) fn before_sending(self) -> Error {
+        let marked = |what: String| match what.ends_with(BEFORE_SENDING) {
+            true => what,
+            false => what + BEFORE_SENDING,
+        };
+        match self {
+            Error::Key(what) => Error::Key(marked(what)),
+            Error::Envelope(what) => Error::Envelope(marked(what)),
+            Error::Transfer(what) => Error::Transfer(marked(what)),
+            other => other,
+        }
     }
 
     /// The start of an answer that arrived whole and could not be read
@@ -697,6 +728,32 @@ impl Error {
             Error::Decode { answer, .. }
             | Error::DecodeText { answer, .. }
             | Error::Transport(transport::Error::DecodeText { answer, .. }) => answer.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// The encoding that an answer that could not be read arrived in
+    /// ([`Error::Decode`], [`Error::DecodeText`]), kept
+    /// ([`Error::unread_answer`]) or not; `None` for any other error. From
+    /// 1.6.0 on.
+    ///
+    /// ```
+    /// use kmipkit::transport::Encoding;
+    /// use kmipkit::{Error, codec};
+    ///
+    /// let error = Error::DecodeText {
+    ///     encoding: Encoding::Json,
+    ///     error: codec::Error::new("ResponseMessage", "unknown"),
+    ///     answer: None,
+    /// };
+    /// assert_eq!(error.unread_encoding(), Some(Encoding::Json));
+    /// assert!(error.unread_answer().is_none());
+    /// ```
+    pub fn unread_encoding(&self) -> Option<Encoding> {
+        match self.cause() {
+            Error::Decode { .. } => Some(Encoding::Ttlv),
+            Error::DecodeText { encoding, .. }
+            | Error::Transport(transport::Error::DecodeText { encoding, .. }) => Some(*encoding),
             _ => None,
         }
     }
@@ -2545,6 +2602,15 @@ impl ClientBuilder {
     /// [`Client::add_credential`]).
     pub fn credential(mut self, credential: Credential) -> ClientBuilder {
         self.credentials.push(credential);
+        self
+    }
+
+    /// [`credential`](ClientBuilder::credential), before those it has: for a
+    /// program that knows its user after its device. A user name goes first
+    /// in every language.
+    #[doc(hidden)]
+    pub fn credential_first(mut self, credential: Credential) -> ClientBuilder {
+        self.credentials.insert(0, credential);
         self
     }
 

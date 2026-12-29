@@ -221,7 +221,7 @@ jobs:
         run: verifications/cosmian/start.sh "$RUNNER_TEMP/certs"
       - name: Build the packages
         run: |
-          cargo build -p kmipkit-ffi -p kmipkit-agility-ffi --locked
+          cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
           mvn -B -ntp -q -f bindings/java/pom.xml install -DskipTests
           mvn -B -ntp -q -f bindings/java-agility/pom.xml install -DskipTests
           dotnet build bindings/csharp-agility/examples
@@ -245,6 +245,9 @@ jobs:
       - name: Run the examples of the core
         if: success() || failure()
         run: verifications/cosmian/examples.sh "$RUNNER_TEMP/certs"
+      - name: Run them against a server that names its objects by References
+        if: success() || failure()
+        run: verifications/check-examples.sh target/debug/kmipkit-test-server
       - name: The server's log
         if: failure()
         run: docker logs cosmian-kms 2>&1 | tail -200

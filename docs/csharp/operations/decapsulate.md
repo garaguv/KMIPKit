@@ -67,7 +67,7 @@ static byte[] OpenMessage(Client client, string privateKey, byte[] encapsulated,
         .WithParameters(new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
-            .WithTagLength(16).ToItem())
+            .WithIvLength(96).WithTagLength(16).ToItem())
         .WithIv(iv).WithTag(tag)
         .Send().Data!;
 }

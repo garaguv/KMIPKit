@@ -226,6 +226,26 @@ static void common_item_written_and_read(void)
     rows("item_written_and_read", written_and_read);
 }
 
+static void equal_to_another(const row *row)
+{
+    kmip_item *one = item_of(row->field[0], row->field[1]);
+    kmip_item *other = item_of(row->field[2], row->field[3]);
+    const bool equal = strcmp(row->field[4], "equal") == 0;
+    CHECK(kmip_item_equal(one, other) == equal && !kmip_item_equal(one, NULL));
+    kmip_item *within = kmip_item_structure(KMIP_TAG_ATTRIBUTES);
+    kmip_item *beside = kmip_item_structure(KMIP_TAG_ATTRIBUTES);
+    CHECK(kmip_item_add(within, one) && kmip_item_add(beside, other));
+    CHECK(kmip_item_equal(within, beside) == equal);
+    kmip_item_free(within);
+    kmip_item_free(beside);
+}
+
+static void common_item_equal_to_another(void)
+{
+    rows("item_equal_to_another", equal_to_another);
+    CHECK(kmip_item_equal(NULL, NULL));
+}
+
 static void read_within_limits(const row *row)
 {
     uint8_t bytes[FIELD];
@@ -946,6 +966,71 @@ static void common_nobody_listens(void)
     kmip_error_free(error);
 }
 
+static void answer_no_kmip(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    (void)user, (void)request, (void)len;
+    kmip_reply_set(reply, (const uint8_t *)"{}", 2);
+}
+
+static void common_unread_answer_says_its_encoding(void)
+{
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.exchange = answer_no_kmip;
+    transport.encoding = KMIP_ENCODING_JSON;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    const kmip_discover_versions_request request = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    for (int kept = 0; kept < 2; kept++) {
+        kmip_call call = KMIP_CALL_INIT;
+        call.keep_unread_answer = kept;
+        kmip_discover_versions_response response = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+        kmip_error *error = NULL;
+        CHECK(kmip_send_with(client, KMIP_OPERATION_DISCOVER_VERSIONS, &request, &call, &response,
+                             &error) == KMIP_STATUS_INVALID_RESPONSE);
+        CHECK(kmip_error_has_unread_answer(error));
+        CHECK(kmip_error_unread_answer_encoding(error) == KMIP_ENCODING_JSON);
+        CHECK((kmip_error_unread_answer(error).data != NULL) == (kept == 1));
+        kmip_error_free(error);
+        kmip_response_free(&response);
+    }
+    kmip_client_free(client);
+    const kmip_options options = nobody();
+    kmip_error *error = NULL;
+    CHECK(kmip_connect(&options, &client, &error) == KMIP_STATUS_CONNECTION);
+    CHECK(!kmip_error_has_unread_answer(error));
+    kmip_error_free(error);
+}
+
+/* Another connection each time it is asked. */
+static void renewed(void *user, kmip_tls_details *details)
+{
+    int *times = user;
+    const bool first = ++*times == 1;
+    kmip_tls_details_set(details, first ? "TLSv1.2" : "TLSv1.3", first ? "one" : "two",
+                         first ? "one" : "two");
+}
+
+static void common_tls_details_of_one_connection(void)
+{
+    int times = 0;
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.user = &times;
+    transport.exchange = gone;
+    transport.tls_details = renewed;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    for (int first = 1; first >= 0; first--) {
+        char *version = NULL, *suite = NULL, *group = NULL;
+        CHECK(kmip_client_copy_tls_details(client, &version, &suite, &group));
+        CHECK(strcmp(version, first ? "TLSv1.2" : "TLSv1.3") == 0);
+        CHECK(strcmp(suite, first ? "one" : "two") == 0 && strcmp(group, suite) == 0);
+        kmip_string_free(version);
+        kmip_string_free(suite);
+        kmip_string_free(group);
+    }
+    kmip_client_free(client);
+}
+
 static void answer_about_another(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
 {
     const struct canned *with = user;
@@ -986,6 +1071,41 @@ static void common_error_with_a_long_identifier(void)
 }
 
 /* Batches. */
+
+static void refuse(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
+{
+    (void)user, (void)message, (void)len;
+    kmip_verdict_refuse(verdict, "not now", NULL);
+}
+
+static void common_batch_setting_taken_back(void)
+{
+    struct in_memory on = {0};
+    open_in_memory(&on);
+    kmip_destroy_request request = KMIP_DESTROY_REQUEST_INIT;
+    request.unique_identifier.text = "a-key";
+    kmip_batch *batch = kmip_batch_new(on.client);
+    add(batch, KMIP_OPERATION_DESTROY, &request);
+    kmip_call call = KMIP_CALL_INIT;
+    call.client_correlation_value = "first";
+    OK(kmip_batch_set_call(batch, &call, &error));
+    OK(kmip_batch_set_error_continuation(batch, KMIP_BATCH_ERROR_CONTINUATION_OPTION_CONTINUE, &error));
+    OK(kmip_batch_set_any_order(batch, true, &error));
+    OK(kmip_client_set_request_hook(on.client, refuse, NULL, &error));
+    kmip_batch_results *results = NULL;
+    FAILS(KMIP_STATUS_REFUSED, kmip_batch_send(batch, &results, &error));
+    CHECK(on.sent == 0);
+    OK(kmip_client_set_request_hook(on.client, NULL, NULL, &error));
+    OK(kmip_batch_clear_settings(batch, &error));
+    OK(kmip_batch_send(batch, &results, &error));
+    CHECK(on.sent == 1 && header_field(&on, KMIP_TAG_CLIENT_CORRELATION_VALUE) == NULL);
+    CHECK(header_field(&on, KMIP_TAG_BATCH_ERROR_CONTINUATION_OPTION) == NULL);
+    CHECK(header_field(&on, KMIP_TAG_BATCH_ORDER_OPTION) == NULL);
+    FAILS(KMIP_STATUS_INVALID_REQUEST, kmip_batch_clear_settings(batch, &error));
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    close_in_memory(&on);
+}
 
 static void common_batch_answer_that_cannot_be_read(void)
 {
@@ -1092,6 +1212,31 @@ static void common_pool_of_size_zero(void)
     FAILS(KMIP_STATUS_INVALID_ARGUMENT, kmip_pool_new(&options, 0, &pool, &error));
     kmip_async_pool *async_pool = NULL;
     FAILS(KMIP_STATUS_INVALID_ARGUMENT, kmip_async_pool_new(&options, 0, &async_pool, &error));
+}
+
+/* To close an asynchronous pool is to free it here: there is nothing to ask
+ * then. */
+static void common_credentials_in_their_order(void)
+{
+    kmip_credential_device device = KMIP_CREDENTIAL_DEVICE_INIT;
+    device.device_serial_number = "serial-1";
+    kmip_item *credential = NULL;
+    OK(kmip_credential_device_to_item(&device, &credential, &error));
+    const kmip_item *credentials[] = {credential};
+    kmip_options options = nobody();
+    options.username = "ana";
+    options.credentials = (kmip_item_list){credentials, 1};
+    kmip_pool *pool = NULL;
+    OK(kmip_pool_new(&options, 1, &pool, &error));
+    kmip_get_request request = KMIP_GET_REQUEST_INIT;
+    request.unique_identifier.text = "a-key";
+    char *text = NULL;
+    OK(kmip_pool_request_preview(pool, KMIP_OPERATION_GET, &request, NULL, &text, &error));
+    const char *user = text == NULL ? NULL : strstr(text, "UsernameAndPassword");
+    CHECK(user != NULL && strstr(user, "Device") != NULL && strstr(text, "Device") > user);
+    kmip_string_free(text);
+    kmip_pool_free(pool);
+    kmip_item_free(credential);
 }
 
 static void common_pool_checks_without_a_connection(void)
@@ -1383,7 +1528,8 @@ static bool is_base64url(const char *text, const uint8_t *bytes, size_t len)
     return at == len;
 }
 
-static void common_jwt_vectors(void)
+/* A client of the server whose signatures are real. */
+static kmip_client *connected(void)
 {
     kmip_options options = KMIP_OPTIONS_INIT;
     options.host = "localhost";
@@ -1393,6 +1539,68 @@ static void common_jwt_vectors(void)
     options.key_file = env("KMIP_TEST_KEY");
     kmip_client *client = NULL;
     OK(kmip_connect(&options, &client, &error));
+    return client;
+}
+
+static void common_key_error_after_the_server_was_asked(void)
+{
+    kmip_client *client = connected();
+    kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
+    kmip_attributes *attributes = kmip_attributes_new();
+    CHECK(kmip_attributes_add_item(attributes, kmip_item_enumeration(KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                                                     KMIP_CRYPTOGRAPHIC_ALGORITHM_AES)));
+    CHECK(kmip_attributes_add_item(attributes, kmip_item_integer(KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256)));
+    CHECK(kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
+                                                    KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT));
+    request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
+    request.attributes = attributes;
+    kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
+    OK(kmip_create(client, &request, &made, &error));
+    kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
+    activate.unique_identifier = made.unique_identifier;
+    kmip_activate_response active = KMIP_ACTIVATE_RESPONSE_INIT;
+    OK(kmip_activate(client, &activate, &active, &error));
+    kmip_response_free(&active);
+    const uint8_t *data = (const uint8_t *)"data";
+    kmip_envelope *envelope = NULL, *none = NULL;
+    OK(kmip_envelope_new(&made.unique_identifier, &envelope, &error));
+    kmip_buffer sealed = KMIP_BUFFER_INIT;
+    OK(kmip_envelope_seal(envelope, client, data, 4, NULL, 0, &sealed, &error));
+    char letters[1026];
+    memset(letters, 'a', 1025);
+    letters[1025] = '\0';
+    const kmip_id too_long = {.text = letters};
+    OK(kmip_envelope_new(&too_long, &none, &error));
+    kmip_jws_key *key = NULL;
+    kmip_error *why = NULL;
+    CHECK(kmip_jws_key_read(client, &made.unique_identifier, NULL, &key, &why) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(why != NULL && !kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
+    kmip_buffer out = KMIP_BUFFER_INIT;
+    CHECK(kmip_envelope_rewrap(envelope, client, sealed.data, sealed.len, &too_long, &out, &why) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(!kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
+    CHECK(kmip_byok_wrap(client, &made.unique_identifier, KMIP_CLOUD_AWS, (const uint8_t *)"none", 4,
+                         NULL, &out, &why) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
+    CHECK(kmip_envelope_seal(none, client, data, 4, NULL, 0, &out, &why) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
+    kmip_buffer_free(&sealed);
+    kmip_envelope_free(none);
+    kmip_envelope_free(envelope);
+    kmip_response_free(&made);
+    kmip_attributes_free(attributes);
+    kmip_client_free(client);
+}
+
+static void common_jwt_vectors(void)
+{
+    kmip_client *client = connected();
     char path[512], line[2 * FIELD];
     snprintf(path, sizeof path, "%s/vectors.txt", env("KMIP_TEST_JWT"));
     FILE *list = fopen(path, "r");
@@ -1550,6 +1758,7 @@ int main(void)
     common_request_of_re_provision();
     common_helpers_take_a_reference();
     common_item_written_and_read();
+    common_item_equal_to_another();
     common_item_read_within_limits();
     common_item_shown_to_a_person();
     common_message_of_too_many_items();
@@ -1569,6 +1778,9 @@ int main(void)
     common_secrets_are_not_shown();
     common_transport_that_throws();
     common_nobody_listens();
+    common_unread_answer_says_its_encoding();
+    common_tls_details_of_one_connection();
+    common_batch_setting_taken_back();
     common_error_with_a_long_identifier();
     common_batch_answer_that_cannot_be_read();
     common_batch_with_the_request_as_it_was_added();
@@ -1576,9 +1788,11 @@ int main(void)
     common_batch_is_sent_once();
     common_batch_that_is_empty();
     common_pool_of_size_zero();
+    common_credentials_in_their_order();
     common_pool_checks_without_a_connection();
     common_async_pool_says_its_version();
     common_envelope_limits();
+    common_key_error_after_the_server_was_asked();
     common_tape_key_attributes();
     common_tape_key_refused();
     common_jwt_vectors();

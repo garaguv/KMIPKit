@@ -102,7 +102,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   try {
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     const made = await client.send(symmetricKey(CryptographicAlgorithm.DES, 64));
-    await retire(client, String(made.uniqueIdentifier));
+    await retire(client, made.uniqueIdentifier);
     throw new Error('the policy did not refuse a DES key');
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
@@ -178,7 +178,8 @@ const key = await guard.key(client, name);
 const order = Buffer.from('order 1: 3 pens');
 const gcm = {
   blockCipherMode: BlockCipherMode.GCM,
-  tagLength: 16, // in bytes: GCM needs it
+  ivLength: 96, // in bits
+  tagLength: 16, // in bytes: GCM needs both
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
 };
 // To encrypt, the server makes the IV, and returns it.
@@ -321,7 +322,7 @@ async function expiring(client: Client): Promise<void> {
 
 <!-- node-example: bindings/node-agility/examples/certificate-expiry.ts#renew -->
 ```ts
-async function renew(client: Client, identifier: string): Promise<void> {
+async function renew(client: Client, identifier: Identifier): Promise<void> {
   // Of a new key: with its publicKey, or a certificateRequest.
   const { created, problems } = await renewCertificate(client, identifier);
   console.log(`renewed: ${inspect(created.uniqueIdentifier)} replaces ${inspect(identifier)}`);
@@ -450,7 +451,9 @@ const moved = await guard
   });
 if (moved !== null) {
   // Here a program stores all of `moved`, and only then drops `kept`.
-  const read = await client.decrypt(moved.uniqueIdentifier, moved.data, {
+  const { uniqueIdentifier } = moved;
+  const key = moved.reference ? Id.reference(uniqueIdentifier) : uniqueIdentifier;
+  const read = await client.decrypt(key, moved.data, {
     cryptographicParameters: gcm,
     ivCounterNonce: moved.ivCounterNonce,
     authenticatedEncryptionTag: moved.authenticatedEncryptionTag,
@@ -465,10 +468,19 @@ Two signatures, and whether both are good:
 <!-- node-example: bindings/node-agility/examples/policy-migrate.ts#sign -->
 ```ts
 const contract = Buffer.from('contract 1');
+// An RSA key has to be told how it signs; Ed25519 has one way.
+const pss = cryptographicParameters({
+  cryptographicAlgorithm: CryptographicAlgorithm.RSA,
+  paddingMethod: PaddingMethod.PSS,
+  hashingAlgorithm: HashingAlgorithm.SHA_256,
+  saltLength: 32, // that of the digest
+  maskGenerator: MaskGenerator.MGF1,
+  maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
+});
 const signed = await guard.signDual(
   client,
   [
-    { recipe: 'archive-rsa', name: rsa },
+    { recipe: 'archive-rsa', name: rsa, cryptographicParameters: pss },
     { recipe: 'archive-ed25519', name: ed25519 },
   ],
   contract,
@@ -509,7 +521,7 @@ while the program runs (`setPolicy`), as a store does at each new version
 // 1. Warn mode: the key is made, and the finding says what would be refused.
 guard.onFinding(report);
 const first = await shortKey(client);
-console.log(`warn mode: made ${first}`);
+console.log(`warn mode: made ${String(first)}`);
 await retire(client, first);
 
 // 2. Enforced: the same request is refused, and nothing is sent.
@@ -526,7 +538,7 @@ try {
 //    from now on follow it.
 guard.setPolicy(Policy.fromYaml(RELAXED));
 const last = await shortKey(client);
-console.log(`policy relaxed: made ${last}`);
+console.log(`policy relaxed: made ${String(last)}`);
 await retire(client, last);
 ```
 
@@ -652,7 +664,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     if (!(error instanceof Refused)) throw error;
     console.log(`refused: ${error.message}`);
   } finally {
-    await pool.retire(String(key), reason());
+    await pool.retire(key, reason());
   }
 }
 ```
@@ -824,21 +836,21 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- node-example: bindings/node-agility/examples/policy-from-kmip.ts#publish -->
 ```ts
 /** Keeps `text` on the server as an Opaque Object named `name`. */
-async function publish(admin: Client, name: string, text: string): Promise<string> {
+async function publish(admin: Client, name: string, text: string): Promise<Identifier> {
   const policy = Item.structure(
     Tag.OPAQUE_OBJECT,
     Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
     Item.bytes(Tag.OPAQUE_DATA_VALUE, Buffer.from(text)),
   );
-  return String((await admin.register(policy, { name })).uniqueIdentifier);
+  return (await admin.register(policy, { name })).uniqueIdentifier;
 }
 
 /** Removes the object, once its Get Attributes says it is named `name`: never an object of someone
  * else's. */
-async function retirePolicy(admin: Client, identifier: string, name: string): Promise<void> {
+async function retirePolicy(admin: Client, identifier: Identifier, name: string): Promise<void> {
   const answer = await admin.getAttributes(identifier, { attributeReferences: [Tag.NAME] });
   if (answer.attributes?.name === name) await retire(admin, identifier);
-  else console.error(`${identifier} is not named ${name}: left as it is`);
+  else console.error(`${String(identifier)} is not named ${name}: left as it is`);
 }
 ```
 
@@ -859,7 +871,7 @@ for (const { kind } of await store.refresh()) {
 }
 try {
   const made = await client.send(symmetricKey(CryptographicAlgorithm.CHACHA20, 256));
-  await retire(client, String(made.uniqueIdentifier));
+  await retire(client, made.uniqueIdentifier);
   throw new Error('the new version did not refuse ChaCha20');
 } catch (error) {
   if (!(error instanceof Refused)) throw error;
@@ -914,7 +926,7 @@ try {
   console.log(`the store says: ${change.message}`);
   try {
     const made = await client.send(symmetricKey(CryptographicAlgorithm.AES, 128));
-    await retire(client, String(made.uniqueIdentifier));
+    await retire(client, made.uniqueIdentifier);
     throw new Error('an unsigned change is in force');
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
@@ -965,8 +977,8 @@ The [central server](../agility/central-server.md) serves the policies of its
 folder to the programs `clients.yaml` names, and pushes each new version.
 `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be
 published. It **keeps the process running** until `close()`; one started in a
-worker (`node:worker_threads`) ends with it, once no call of that worker is in progress: a
-`Listener.accept` without a limit keeps it. It has `address`,
+worker (`node:worker_threads`) ends with it, once no call of that server is in progress;
+other calls of the worker, as a `Listener.accept` without a limit, do not keep it. It has `address`,
 `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()`
 (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
 its version; from 1.4.0 on), `status()`
@@ -1172,7 +1184,7 @@ process.stdout.write(await central.status());
 // Restored: the next version, as it was.
 await restore(folder, 'payments');
 told(await expect(changes, ChangeKind.APPLIED));
-console.log(`made ${await make(client, guard)} again`);
+console.log(`made ${String(await make(client, guard))} again`);
 ```
 
 ## Whether a KMS can make the keys

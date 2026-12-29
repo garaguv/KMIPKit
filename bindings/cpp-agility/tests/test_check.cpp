@@ -232,6 +232,24 @@ void common_agility_name_with_a_zero() {
     KMIP_CHECK(contains(refused.what(), "zero character"));
 }
 
+/// The links of a server of KMIP 3.0 may say the name of the object they lead to.
+void common_agility_link_by_name() {
+    ClientOptions links = options(another_port("links-by-name"), {});
+    links.version = Version::V3_0;
+    auto client = Client::connect(links);
+    const auto found = certificates(client, std::chrono::seconds(0)).certificates;
+    const auto web = std::find_if(found.begin(), found.end(), [](const auto& one) {
+        return one.names == std::vector<std::string>{"web"};
+    });
+    KMIP_CHECK(web != found.end());
+    const Id made = renew_certificate(client, web->unique_identifier).created.unique_identifier;
+    const Renewed again = renew_certificate(client, web->unique_identifier);
+    KMIP_CHECK(again.problems.empty());
+    KMIP_CHECK(again.created.unique_identifier == made);
+    KMIP_CHECK(again.replaced.replaced_by == made);
+    KMIP_CHECK(again.created.public_key == again.replaced.public_key);
+}
+
 /// A server of KMIP 3.0 that names what it finds by reference wants it back so.
 void common_agility_reference_stays_one() {
     ClientOptions references = options(another_port("references"), {});
@@ -383,5 +401,6 @@ int main() {
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_moved_policy_asks_nothing", a_moved_policy_asks_nothing},
          {"common_agility_name_with_a_zero", common_agility_name_with_a_zero},
-         {"common_agility_reference_stays_one", common_agility_reference_stays_one}});
+         {"common_agility_reference_stays_one", common_agility_reference_stays_one},
+         {"common_agility_link_by_name", common_agility_link_by_name}});
 }

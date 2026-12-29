@@ -653,6 +653,27 @@ static void limits_of_a_server(kmip_agility_central_options options,
     kmip_agility_central_free(central);
 }
 
+static void common_agility_listener_with_times_of_zero(kmip_agility_central_options options,
+                                                       kmip_agility_connection connection)
+{
+    options.timeout_ms = options.accept_timeout_ms = 0;
+    options.message_timeout_ms = 0;
+    kmip_agility_central *central = NULL;
+    CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+    connection.port = kmip_agility_central_port(central);
+    kmip_agility_source *source = NULL;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_store *store = NULL;
+    CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+    kmip_agility_guard *guard = NULL;
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_guard_policy_count(guard) == 1);
+    kmip_agility_guard_free(guard);
+    kmip_agility_store_free(store);
+    pause_ms(300);
+    kmip_agility_central_free(central);
+}
+
 /* What needs a person, in a status: a problem, a program that no line names, or
  * a policy refused; and not one that is only waited for. */
 static void trouble_of_a_status(void)
@@ -965,6 +986,7 @@ int main(void)
     identity_of_a_server(&options, connection);
     message_timeout_of_a_server(options, connection);
     limits_of_a_server(options, connection);
+    common_agility_listener_with_times_of_zero(options, connection);
     trouble_of_a_status();
     options_of_a_server(options, connection);
     pause_ms(300);

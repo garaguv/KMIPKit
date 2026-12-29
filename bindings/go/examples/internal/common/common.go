@@ -144,29 +144,29 @@ func RevocationReason(message string) *kmipkit.Item {
 // usage says, and gives its identifier. key_lifecycle/main.go does the same
 // step by step.
 func CreateAESKey(ctx context.Context, client *kmipkit.Client, name string,
-	usage kmipkit.CryptographicUsageMask) (string, error) {
+	usage kmipkit.CryptographicUsageMask) (kmipkit.ID, error) {
 	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName(name), kmipkit.WithUsage(usage))
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
-	return created.UniqueIdentifier.Text, nil
+	return created.UniqueIdentifier, nil
 }
 
 // Activate activates an object: from then on it can be used.
-func Activate(ctx context.Context, client *kmipkit.Client, id string) error {
-	_, err := client.Activate(ctx, kmipkit.NewActivateRequest(kmipkit.TextID(id)))
+func Activate(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
+	_, err := client.Activate(ctx, kmipkit.NewActivateRequest(id))
 	return err
 }
 
 // Retire removes an object from the server whatever state it is in, so that
 // an example leaves nothing behind: client.Retire revokes it if it is
-// Active, then destroys it. key_lifecycle/main.go shows it too. "" is
+// Active, then destroys it. key_lifecycle/main.go shows it too. The zero ID is
 // accepted: an object that was never created.
-func Retire(ctx context.Context, client *kmipkit.Client, id string) {
-	if id == "" {
+func Retire(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) {
+	if id.IsZero() {
 		return
 	}
-	if _, err := client.Retire(ctx, kmipkit.TextID(id), RevocationReason("")); err != nil {
+	if _, err := client.Retire(ctx, id, RevocationReason("")); err != nil {
 		fmt.Fprintf(os.Stderr, "could not destroy %s: %v\n", id, err)
 	}
 }

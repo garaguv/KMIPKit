@@ -10,6 +10,8 @@ mod servers;
 
 use fake::Shared;
 use josekit::jwk::JwkSet;
+use kmipkit::byok;
+use kmipkit::envelope::Envelope;
 use kmipkit::jws::{self, JwsKey};
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
@@ -26,7 +28,9 @@ use openssl::rsa::Rsa;
 
 fn connected() -> (Client, Shared) {
     let shared = Shared::new(&[Version::V3_0]);
-    shared.0.lock().unwrap().signs_tokens = true;
+    let mut state = shared.0.lock().unwrap();
+    (state.signs_tokens, state.authenticates) = (true, true);
+    drop(state);
     (Client::over(shared.clone(), Version::V3_0), shared)
 }
 
@@ -221,6 +225,39 @@ fn common_jwt_vectors() {
     assert_eq!(signed, 4);
 }
 
+#[test]
+fn common_key_error_after_the_server_was_asked() {
+    let (mut client, _) = connected();
+    let secret = client
+        .create_aes_key(256)
+        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .send()
+        .unwrap()
+        .unique_identifier;
+    client.activate(&secret).send().unwrap();
+    let envelope = Envelope::new(&secret);
+    let data = envelope.seal(&mut client, b"data", b"").unwrap();
+    let long = "a".repeat(1025);
+    let read = JwsKey::read(&mut client, &secret, None).unwrap_err();
+    let rewrapped = envelope
+        .rewrap(&mut client, &data, long.as_str())
+        .unwrap_err();
+    let cloud = byok::Cloud::Aws;
+    let wrapped = byok::wrap(&mut client, &secret, cloud, b"none").unwrap_err();
+    let sealed = Envelope::new(long.as_str())
+        .seal(&mut client, b"data", b"")
+        .unwrap_err();
+    for (error, nothing_was_sent) in [
+        (read, false),
+        (rewrapped, false),
+        (wrapped, true),
+        (sealed, true),
+    ] {
+        assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
+}
+
 /// The JWK is the same in every format a server may answer with.
 #[test]
 fn every_format_of_a_public_key() {
@@ -298,6 +335,8 @@ fn refused(client: &mut Client, id: &str, algorithm: Option<&str>, why: &str) {
     assert!(matches!(error, Error::Key(_)), "{error:?}");
     assert!(error.to_string().contains(why), "{error}");
     assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
+    // The key was asked for.
+    assert!(!error.nothing_was_sent());
 }
 
 #[test]

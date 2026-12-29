@@ -33,7 +33,7 @@ from kmipkit_agility import (
 )
 
 from .conftest import Server
-from .test_agility import keys, options
+from .test_agility import connection, keys, options, serial, version, write
 from .test_migration import gcm, old_key
 from .test_rotation import connected, make
 
@@ -94,6 +94,28 @@ def test_common_agility_page_of_size_zero(server: Server) -> None:
     assert made in [key.unique_identifier for key in found]
 
 
+def test_common_agility_listener_with_times_of_zero(tmp_path: Path, server: Server) -> None:
+    write(tmp_path, version(1, "DES"))
+    clients = "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+    (tmp_path / "clients.yaml").write_text(clients)
+    zero = timedelta()
+    with (
+        CentralServer(
+            tmp_path,
+            server.file("server.pem"),
+            server.file("server.key"),
+            server.file("ca.pem"),
+            address="127.0.0.1:0",
+            timeout=zero,
+            message_timeout=zero,
+            accept_timeout=zero,
+        ) as central,
+        Store(Source.central(connection(server, central.port))) as store,
+        store.guard(Mode.ENFORCE) as guard,
+    ):
+        assert serial(guard) == 1
+
+
 def test_common_agility_inventory_ends_in_time(server: Server) -> None:
     limit = timedelta(milliseconds=100)
     with connected(server, server.another("endless")) as (guard, client):
@@ -151,8 +173,8 @@ def test_common_agility_serials_of_each_key(tmp_path: Path) -> None:
         return True
 
     assert taken("both", "two", "2") and taken("both", "one", "9")
-    for trusted, signer, serial, said in rows("agility_serials_of_each_key"):
-        assert taken(trusted, signer, serial) == (said == "taken"), (trusted, signer, serial)
+    for trusted, signer, number, said in rows("agility_serials_of_each_key"):
+        assert taken(trusted, signer, number) == (said == "taken"), (trusted, signer, number)
 
 
 def test_common_agility_old_keys_of_a_reencryption(server: Server) -> None:

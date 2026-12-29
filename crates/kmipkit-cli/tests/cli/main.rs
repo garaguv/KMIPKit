@@ -1491,7 +1491,8 @@ fn the_client_shows_an_encrypted_key_or_an_archive() {
     }
 }
 
-/// What the server receives over HTTPS: the path, and the *Device* credential.
+/// What the server receives over HTTPS: the path, and the credentials, the user
+/// name before the *Device*, as every language sends them.
 #[test]
 fn the_path_and_the_device_reach_the_server() {
     let lab = Lab::new("device");
@@ -1508,7 +1509,9 @@ fn the_path_and_the_device_reach_the_server() {
         send.send(request.unwrap()).unwrap();
     });
     let password = lab.secret("device", "hunter2\n");
+    let of_ana = lab.secret("ana", "hunter3\n");
     let mut flags = vec!["config", "check"];
+    flags.extend(["--username", "ana", "--password-file", &of_ana]);
     flags.extend(["--transport", "json-https", "--https-path", "/kms?token=x"]);
     flags.extend(["--device-serial-number", "serial-1"]);
     flags.extend(["--device-password-file", &password]);
@@ -1531,6 +1534,8 @@ fn the_path_and_the_device_reach_the_server() {
     ] {
         assert!(body.contains(sent), "{sent}: {body}");
     }
+    let place = |sent| body.find(sent).unwrap_or_else(|| panic!("{sent}: {body}"));
+    assert!(place("ana") < place("serial-1"), "{body}");
     assert!(ran.out.contains("https-path: /kms?(hidden)"), "{}", ran.out);
     assert!(!ran.out.contains("hunter2") && !ran.err.contains("hunter2"));
 }

@@ -306,6 +306,9 @@ type Error struct {
 	// unread is what UnreadAnswer gives: unexported, so that no verb of
 	// fmt and no encoding/json shows it.
 	unread *UnreadAnswer
+	// isUnread and unreadEncoding are what UnreadEncoding gives.
+	isUnread       bool
+	unreadEncoding Encoding
 	// detail is what Detail gives.
 	detail string
 	// closed is whether the object had been closed: ErrClosed.
@@ -501,6 +504,11 @@ func (e *Error) Detail() string { return e.detail }
 // not Error(), Message, Hint, a trace event nor any verb of fmt.
 func (e *Error) UnreadAnswer() *UnreadAnswer { return e.unread }
 
+// UnreadEncoding is the encoding that an answer that could not be read arrived
+// in, kept (UnreadAnswer) or not; false for every other failure. From 1.6.0
+// on.
+func (e *Error) UnreadEncoding() (Encoding, bool) { return e.unreadEncoding, e.isUnread }
+
 // UnreadAnswerMax is the most bytes of an answer that cannot be read an
 // error keeps (1 MiB): a larger KeepUnreadAnswer keeps this many.
 const UnreadAnswerMax = C.KMIP_UNREAD_ANSWER_MAX
@@ -665,6 +673,8 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		ClosedHere:        bool(C.kmip_error_closed_here(failure)),
 		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
+		isUnread:          bool(C.kmip_error_has_unread_answer(failure)),
+		unreadEncoding:    Encoding(C.kmip_error_unread_answer_encoding(failure)),
 		detail:            goText(C.kmip_error_detail(failure)),
 	}
 }

@@ -22,11 +22,11 @@ import sys
 
 from _common import name_of, retire, revocation_reason, run, unique_name
 
-from kmipkit import Client
+from kmipkit import Client, Id
 from kmipkit.constants import CryptographicUsageMask, Tag
 
 
-def print_state(client: Client, key: str) -> None:
+def print_state(client: Client, key: str | Id) -> None:
     # Ask for the attributes wanted, by tag (Rust's `.attribute(Tag::State)`);
     # without any, the server returns all of them.
     read = client.get_attributes(key, attribute_references=[Tag.STATE])
@@ -38,8 +38,8 @@ def print_state(client: Client, key: str) -> None:
 def example(client: Client) -> None:
     name = unique_name("lifecycle")
     # The two keys of this example; None until the server has made them.
-    key: str | None = None
-    rotated: str | None = None
+    key: str | Id | None = None
+    rotated: str | Id | None = None
     try:
         # 1. Create. The server makes the key; it never has to leave it. The
         #    usage mask says what the key may do, and the server refuses the
@@ -50,7 +50,7 @@ def example(client: Client) -> None:
             name=name,
             usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
         )
-        key = str(created.unique_identifier)
+        key = created.unique_identifier
         print(f"created {key}")
 
         # 2. Find it again. A program usually keeps the name, not the
@@ -66,7 +66,7 @@ def example(client: Client) -> None:
 
         # 4. Rotate: a new key with the same attributes replaces this one.
         #    The server links the two, so the old one can still decrypt old data.
-        rotated = str(client.re_key(key).unique_identifier)
+        rotated = client.re_key(key).unique_identifier
         print(f"rotated: {key} is replaced by {rotated}")
 
         # 5. Retire both. KMIP does not let an Active key be destroyed: it is

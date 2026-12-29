@@ -11,15 +11,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.AlternativeNameType;
+import io.github.kmipkit.spec.BatchErrorContinuationOption;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.LinkType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.types.CredentialDevice;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
 import io.github.kmipkit.types.CryptographicDomainParameters;
 import io.github.kmipkit.types.KeyBlock;
@@ -39,9 +42,11 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -140,6 +145,18 @@ class CommonCasesTest {
             Item read = Item.decode(Encoding.TTLV, written);
             assertEquals(row[1], value(row[0], read), row[2]);
             assertArrayEquals(written, read.encode(Encoding.TTLV), row[2]);
+        }
+    }
+
+    @Test
+    void commonItemEqualToAnother() {
+        for (String[] row : rows("item_equal_to_another")) {
+            Item one = item(row[0], row[1]);
+            Item other = item(row[2], row[3]);
+            boolean equal = row[4].equals("equal");
+            assertEquals(equal, one.equals(other), String.join(" ", row));
+            assertEquals(equal, Item.structure(Tag.ATTRIBUTES, one).equals(Item.structure(Tag.ATTRIBUTES, other)),
+                String.join(" ", row));
         }
     }
 
@@ -461,7 +478,12 @@ class CommonCasesTest {
     @Test
     void commonRequestWithAZeroInAText() {
         try (InMemory on = new InMemory()) {
-            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.destroy("a\0b").send());
+            String text = "a\0b";
+            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.destroy(text).send());
+            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.send(
+                new DestroyRequest().uniqueIdentifier("a-key"), new Call().clientCorrelationValue(text)));
+            fails(ErrorKind.INVALID_ARGUMENT,
+                () -> Item.link(LinkType.REPLACEMENT_OBJECT_LINK, text, KmipVersion.V2_1));
             assertEquals(List.of(), on.sent);
         }
     }
@@ -557,6 +579,52 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonUnreadAnswerSaysItsEncoding() {
+        Transport json = new Transport() {
+            @Override
+            public byte[] exchange(byte[] request) {
+                return "{}".getBytes(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public Encoding encoding() {
+                return Encoding.JSON;
+            }
+        };
+        try (Client client = Client.over(json, KmipVersion.V2_1)) {
+            for (int kept : new int[] {0, 1}) {
+                KmipException unread = fails(ErrorKind.INVALID_RESPONSE,
+                    () -> client.send(new DiscoverVersionsRequest(), new Call().keepUnreadAnswer(kept)));
+                assertEquals(Encoding.JSON, unread.unreadEncoding().orElseThrow());
+                assertEquals(kept > 0, unread.unreadAnswer().isPresent());
+            }
+        }
+        assertTrue(fails(ErrorKind.CONNECTION,
+            () -> Client.connect(new ClientOptions().host("127.0.0.1").port(1))).unreadEncoding().isEmpty());
+    }
+
+    @Test
+    void commonTlsDetailsOfOneConnection() {
+        List<TlsDetails> of = List.of(new TlsDetails("TLSv1.2", Optional.of("one"), Optional.of("one")),
+            new TlsDetails("TLSv1.3", Optional.of("two"), Optional.of("two")));
+        Iterator<TlsDetails> asked = of.iterator();
+        Transport renewed = new Transport() {
+            @Override
+            public byte[] exchange(byte[] request) {
+                throw new IllegalStateException("nothing is sent");
+            }
+
+            @Override
+            public Optional<TlsDetails> tlsDetails() {
+                return Optional.of(asked.next());
+            }
+        };
+        try (Client client = Client.over(renewed, KmipVersion.V2_1)) {
+            of.forEach(expected -> assertEquals(expected, client.tlsDetails().orElseThrow()));
+        }
+    }
+
+    @Test
     void commonErrorWithALongIdentifier() {
         for (String[] row : rows("error_with_a_long_identifier")) {
             String whole = "k".repeat(Integer.parseInt(row[0]));
@@ -631,6 +699,23 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonBatchSettingTakenBack() {
+        try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
+            batch.onError(BatchErrorContinuationOption.CONTINUE).clientCorrelationValue("first").anyOrder();
+            batch.add(new DestroyRequest().uniqueIdentifier("a-key"));
+            on.client.setRequestHook(message -> Verdict.refuse("not now"));
+            assertTrue(fails(ErrorKind.REFUSED, batch::send).nothingWasSent());
+            assertEquals(List.of(), on.sent);
+            on.client.setRequestHook(null);
+            batch.clearSettings().send();
+            Item header = on.sent.get(0).child(Tag.REQUEST_HEADER);
+            assertNull(header.child(Tag.CLIENT_CORRELATION_VALUE));
+            assertNull(header.child(Tag.BATCH_ERROR_CONTINUATION_OPTION));
+            assertNull(header.child(Tag.BATCH_ORDER_OPTION));
+        }
+    }
+
+    @Test
     void commonBatchThatIsEmpty() {
         try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
             assertThrows(RuntimeException.class, batch::send);
@@ -648,6 +733,16 @@ class CommonCasesTest {
     void commonPoolOfSizeZero() {
         assertThrows(RuntimeException.class, () -> Pool.open(nobody(), 0));
         assertThrows(RuntimeException.class, () -> AsyncPool.open(nobody(), 0));
+    }
+
+    @Test
+    void commonCredentialsInTheirOrder() {
+        Item device = new CredentialDevice().deviceSerialNumber("serial-1").item();
+        try (Pool pool = Pool.open(nobody().credential("ana", null).credential(device), 1)) {
+            String shown = pool.previewRequest(new GetRequest().uniqueIdentifier("a-key"));
+            int user = shown.indexOf("UsernameAndPassword");
+            assertTrue(user >= 0 && user < shown.indexOf("Device"), shown);
+        }
     }
 
     @Test

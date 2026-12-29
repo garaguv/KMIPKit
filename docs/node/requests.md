@@ -60,6 +60,11 @@ forms:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the identifier as the response has it, a `string`
+or an `Id` (the type `Identifier`), and not its `String(...)`; if you store the text,
+store its `kind` with it.
+
 `null` or `undefined` as the identifier of a [shortcut](shortcuts.md)
 (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a
 batch, the server takes the object of the request before. Write `Id.placeholder()` when it
@@ -198,7 +203,7 @@ true
 
 - What is read from an item is a copy: changing it does not change its
   parent, and the reverse. `item.clone()` copies the whole.
-- `item.equals(other)` compares tag, type and value all the way down. `===`
+- `item.equals(other)` compares tag, type and value all the way down; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on; before, they were compared as TTLV writes them, which is what `encode()` gives). `===`
   compares the two objects.
 - `describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)`
   show the size of a Byte String or a Big Integer, which may be a key, and
@@ -541,7 +546,8 @@ const client = await Client.over(nowhere, Version.V2_1);
 const request = encryptRequest('key-1', Buffer.from('the data'), {
   cryptographicParameters: cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     randomIv: true, // the server makes the IV
   }),
 });
@@ -565,6 +571,7 @@ RequestMessage
       CryptographicParameters
         BlockCipherMode: GCM
         RandomIV: true
+        IVLength: 96
         TagLength: 16
       Data: (8 bytes, hidden)
 ```

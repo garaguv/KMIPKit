@@ -20,6 +20,8 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `KmipError.unread_encoding`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
 - `constants.Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode.OK` is
   0), for the return code of a *PKCS#11* answer.
 - A function and a return code of PKCS#11 are read by their names too in JSON and XML
@@ -63,6 +65,12 @@ of the package (docs/releases.md).
 
 ### Changed
 
+- Breaking: `==` compares the tag, the type and the value of each item, as the other languages do, and
+  not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal to the one read,
+  `00 00 00 00 00 00 00 01`. To compare as before, compare `encode()`; to compare the numbers,
+  `int.from_bytes(item.get_bytes(), "big", signed=True)`.
+  Only a MAJOR version changes such an answer; this is an exception, decided by the owner of the project
+  because nobody uses the library in production yet.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -115,6 +123,15 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- `Client.tls_details` gives the version, the cipher suite and the group of one connection, also over
+  a transport that connects again meanwhile.
+- An error of the kind Configuration that comes after the server was asked, or may, does not say that
+  nothing was sent: an object that is not a public key, a signature that cannot be checked here, an
+  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
+  asking the servers. The message of one that comes before ends with `; nothing was sent`.
+- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+- A setting of a batch that is taken back after an attempt that sent nothing is not sent in the
+  next one.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
 - The documentation of `Attributes.vendor_attribute` says what it does: it gives the value of the first

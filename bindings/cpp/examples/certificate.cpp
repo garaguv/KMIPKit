@@ -63,7 +63,7 @@ void print_pem(std::span<const std::uint8_t> der) {
 }
 
 /// Gives the identifier of what was issued.
-std::string certify(Client& client, const std::string& public_key) {
+Id certify(Client& client, const Id& public_key) {
     const std::string common_name = examples::unique_name("certificate");
 
     // Certify the public key. Without an issuer, the certificate is signed with the private key of
@@ -79,10 +79,10 @@ std::string certify(Client& client, const std::string& public_key) {
             .attribute(Item::text(Tag::CertificateSubjectO, "Example"))
             .attribute(Item::text(Tag::CertificateSubjectC, "ES"));
     }
-    return call.send().unique_identifier.text;
+    return call.send().unique_identifier;
 }
 
-void show(Client& client, const std::string& certificate) {
+void show(Client& client, const Id& certificate) {
     // A certificate is a managed object like a key: Get returns it, in DER.
     const auto got = client.get(certificate).send();
     if (got.object_type != spec::ObjectType::Certificate) {
@@ -101,13 +101,13 @@ void example(Client& client) {
     const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
                           .usage(Mask::Sign | Mask::CertificateSign, Mask::Verify)
                           .send();
-    const Made public_key(client, pair.public_key_unique_identifier.text);
-    const Made private_key(client, pair.private_key_unique_identifier.text);
+    const Made public_key(client, pair.public_key_unique_identifier);
+    const Made private_key(client, pair.private_key_unique_identifier);
     client.activate(private_key.id()).send();
     client.activate(public_key.id()).send();
 
     const Made certificate(client, certify(client, public_key.id()));
-    std::cout << "issued certificate " << examples::escaped(certificate.id()) << '\n';
+    std::cout << "issued certificate " << examples::escaped(certificate.id().text) << '\n';
     show(client, certificate.id());
 }
 

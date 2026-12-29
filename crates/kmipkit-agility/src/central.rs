@@ -1222,6 +1222,7 @@ impl CentralBuilder {
             .collect::<Vec<_>>();
         let listener = self
             .listener
+            .zero_is_the_default()
             .handshake_timeout(Some(self.handshake_timeout))
             .max_handshakes(self.handshakes)
             .max_handshakes_per_address(self.handshakes_per_address);

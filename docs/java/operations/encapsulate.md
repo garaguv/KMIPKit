@@ -31,9 +31,9 @@ EncapsulateResponse made = client.encapsulate(new EncapsulateRequest()
     .uniqueIdentifier(publicKey)
     .cryptographicParameters(new CryptographicParameters().kemAlgorithm(KemAlgorithm.MLKEM).item()));
 
-String secret = made.uniqueIdentifier().text();   // keep: the secret of this side
+Id secret = made.uniqueIdentifier();              // keep: the secret of this side
 byte[] encapsulated = made.data();                // send: only the private key opens it
-System.out.println("secret " + secret + ", " + encapsulated.length + " bytes to send");
+System.out.println("secret " + secret.text() + ", " + encapsulated.length + " bytes to send");
 ```
 
 ## Advanced example

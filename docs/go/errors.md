@@ -109,6 +109,7 @@ and what is asked with a method:
 | `Origin()` | `OriginServer` or `OriginLibrary` ([above](#the-servers-or-the-librarys)). |
 | `Detail()` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `""` if there is nothing to add. Never a secret. |
 | `UnreadAnswer()` | The start of an answer that could not be read, when `KeepUnreadAnswer` asked for it; `nil` otherwise ([below](#an-answer-that-cannot-be-read)). |
+| `UnreadEncoding()` | The encoding that answer arrived in, kept or not; `false` for any other error. From 1.6.0 on. |
 
 `err.Error()` is the message, the same text Rust's `Display`, Java's
 `getMessage()`, C#'s `Message` and the `message` of Python and Node.js give
@@ -233,7 +234,7 @@ is the program's to keep out of logs
 | `Status` | Number | `String()` | It means | Sent? |
 |---|---|---|---|---|
 | `StatusOK` | 0 | `OK` | Not a failure: no `*Error` has it. | |
-| `StatusConfiguration` | 1 | `CONFIGURATION` | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). A key that cannot be used as asked: sealed data under a KMS key the [envelope](envelope.md) does not accept, a key that [tokens](jwt.md#errors), [`crypto/tls`](platform-keys.md), [a cloud](byok.md) or [a transfer](transfer.md) cannot use. | No, or only requests that read. |
+| `StatusConfiguration` | 1 | `CONFIGURATION` | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). A key that cannot be used as asked: sealed data under a KMS key the [envelope](envelope.md) does not accept, a key that [tokens](jwt.md#errors), [`crypto/tls`](platform-keys.md), [a cloud](byok.md) or [a transfer](transfer.md) cannot use. | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request: `NothingWasSent` says (from 1.6.0 on). |
 | `StatusConnection` | 2 | `CONNECTION` | The connection could not be opened, or was lost while in use; for a client or an asynchronous pool over a transport of the program's own (`ClientOver`, `AsyncPoolOver`), every call after an exchange that failed. | Perhaps. |
 | `StatusTimeout` | 3 | `TIMEOUT` | The server did not answer in the time allowed (`Options.Timeout` for each read and write, `Options.ExchangeTimeout` for a whole exchange). From `listener.Accept()`: no server connected in the `AcceptTimeout` (5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `Accept`, or if it was the connection or its TLS handshake that took too long: `NothingWasSent`). |
 | `StatusTLS` | 4 | `TLS` | The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `listener.Accept()`: of one server that connected; the listener is still usable, accept again. | No. |

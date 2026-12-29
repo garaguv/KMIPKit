@@ -60,6 +60,22 @@ class SameEverywhereTest {
         }
     }
 
+    /** The links of a server of KMIP 3.0 may say the name of the object they lead to. */
+    @Test
+    void commonAgilityLinkByName() throws Exception {
+        int port = TestServer.get().another("links-by-name");
+        try (Client client = Client.connect(TestServer.get().options().port(port).version(KmipVersion.V3_0))) {
+            Id web = Certificates.list(client, Duration.ZERO).certificates().stream()
+                .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
+            Id made = Certificates.renew(client, web, new RenewOptions()).created().uniqueIdentifier();
+            Renewed again = Certificates.renew(client, web, new RenewOptions());
+            assertEquals(List.of(), again.problems());
+            assertEquals(made, again.created().uniqueIdentifier());
+            assertEquals(made, again.replaced().replacedBy());
+            assertEquals(again.replaced().publicKey(), again.created().publicKey());
+        }
+    }
+
     /** A server of KMIP 3.0 that names what it finds by reference wants it back so. */
     @Test
     void commonAgilityReferenceStaysOne() throws Exception {

@@ -209,6 +209,12 @@ public:
     /// nothing is sent. From 1.4.0 on.
     Batch& any_order();
 
+    /// Takes back what was said of how the batch is sent, as if nothing had been. Its requests stay,
+    /// and so do `CallOptions::values_as_given`, which is of them, and `keep_payloads`, which is of
+    /// the answer. For a batch that is sent again, and in another way, after an attempt that sent
+    /// nothing. From 1.6.0 on.
+    Batch& clear_settings();
+
     /// Asks the server not to return the *Data* output of the request `receipt` was given for
     /// (*Ephemeral*): what it makes stays on the server, for a later request of the batch to name
     /// (`OperationData::output_of`). So a key can be changed under encrypted data without the

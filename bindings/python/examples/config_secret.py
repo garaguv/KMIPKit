@@ -64,11 +64,9 @@ class Settings:
 def example(client: Client) -> None:
     name = unique_name("database-password")
     key_block = KeyBlock(KeyFormatType.OPAQUE, b"correct horse")
-    identifier = str(
-        client.register(
-            SecretData(SecretDataType.PASSWORD, key_block).to_item(), name=name
-        ).unique_identifier
-    )
+    identifier = client.register(
+        SecretData(SecretDataType.PASSWORD, key_block).to_item(), name=name
+    ).unique_identifier
     try:
         settings = Settings("app", secret(client, f"name={name}"))
         print(f"{settings}, and a password of {len(settings.database_password)} characters")

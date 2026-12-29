@@ -57,7 +57,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	key := created.UniqueIdentifier.Text
+	key := created.UniqueIdentifier
 	defer common.Retire(ctx, client, key)
 
 	// Something this version of KMIP does not have is found without the
@@ -94,7 +94,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	// 4. A response keeps the message it was read from, exactly as it
 	//    arrived, for when even the trace is not enough. It holds the key:
 	//    erase it once it is not needed.
-	got, err := client.Get(ctx, kmipkit.NewGetRequest(kmipkit.TextID(key)))
+	got, err := client.Get(ctx, kmipkit.NewGetRequest(key))
 	if err != nil {
 		return err
 	}

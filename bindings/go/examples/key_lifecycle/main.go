@@ -18,10 +18,10 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
-func printState(ctx context.Context, client *kmipkit.Client, key string) error {
+func printState(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) error {
 	// Ask for the attributes wanted, by tag; without any, the server returns
 	// all of them.
-	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(key),
+	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(key,
 		kmipkit.WithAttributeReference(kmipkit.TagState)))
 	if err != nil {
 		return err
@@ -35,7 +35,7 @@ func printState(ctx context.Context, client *kmipkit.Client, key string) error {
 func example(ctx context.Context, client *kmipkit.Client) (err error) {
 	name := common.UniqueName("lifecycle")
 	// The two keys of this example; "" until the server has made them.
-	var key, rotated string
+	var key, rotated kmipkit.ID
 	defer func() {
 		if err != nil {
 			// Something failed on the way: leave nothing behind all the same.
@@ -55,7 +55,7 @@ func example(ctx context.Context, client *kmipkit.Client) (err error) {
 		return err
 	}
 	// A response is a Go value: it stays after the call, like any other.
-	key = created.UniqueIdentifier.Text
+	key = created.UniqueIdentifier
 	fmt.Printf("created %s\n", key)
 
 	// 2. Find it again. A program usually keeps the name, not the identifier
@@ -79,11 +79,11 @@ func example(ctx context.Context, client *kmipkit.Client) (err error) {
 
 	// 4. Rotate: a new key with the same attributes replaces this one. The
 	//    server links the two, so the old one can still decrypt old data.
-	replaced, err := client.ReKey(ctx, kmipkit.NewReKeyRequest(kmipkit.TextID(key)))
+	replaced, err := client.ReKey(ctx, kmipkit.NewReKeyRequest(key))
 	if err != nil {
 		return err
 	}
-	rotated = replaced.UniqueIdentifier.Text
+	rotated = replaced.UniqueIdentifier
 	fmt.Printf("rotated: %s is replaced by %s\n", key, rotated)
 
 	// 5. Retire both. KMIP does not let an Active key be destroyed: it is
@@ -92,8 +92,8 @@ func example(ctx context.Context, client *kmipkit.Client) (err error) {
 	//    be Active yet, so Retire reads the state (Get Attributes), revokes
 	//    the key (in KMIP 3.0, deactivates it) only if it is Active, and
 	//    then destroys it.
-	for _, id := range []string{key, rotated} {
-		if _, err = client.Retire(ctx, kmipkit.TextID(id), common.RevocationReason("the example is over")); err != nil {
+	for _, id := range []kmipkit.ID{key, rotated} {
+		if _, err = client.Retire(ctx, id, common.RevocationReason("the example is over")); err != nil {
 			return err
 		}
 		fmt.Printf("destroyed %s\n", id)

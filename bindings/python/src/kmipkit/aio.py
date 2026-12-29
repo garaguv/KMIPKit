@@ -42,10 +42,10 @@ from ._values import buffer, number, spoken, wipe
 from .client import (
     Refuse,
     TlsDetails,
+    _agreed,
     _Changeable,
     _request_hook_function,
     _that_answers,
-    _tls_details,
     _trace_function,
     fail_reply,
     options_to_c,
@@ -829,10 +829,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         used last, known from the moment the pool is made. None when the
         transport is not TLS. From 1.4.0 on."""
         with self._life.call() as handle:
-            lib = _lib()
-            texts = c_void_p(), c_void_p(), c_void_p()
-            lib.kmip_async_pool_copy_tls_details(handle, *map(byref, texts))
-            return _tls_details(text.value for text in texts)
+            return _agreed(_lib().kmip_async_pool_copy_tls_details, handle)
 
     @property
     def in_flight(self) -> int:

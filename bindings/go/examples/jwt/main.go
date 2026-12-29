@@ -28,7 +28,7 @@ import (
 // jose.OpaqueSigner): one Sign for each.
 type kmsSigner struct {
 	client  *kmipkit.Client
-	private string
+	private kmipkit.ID
 	key     *kmipkit.JWSKey
 }
 
@@ -45,7 +45,7 @@ func (s *kmsSigner) Algs() []jose.SignatureAlgorithm {
 }
 
 func (s *kmsSigner) SignPayload(payload []byte, _ jose.SignatureAlgorithm) ([]byte, error) {
-	return s.key.Sign(s.client, kmipkit.TextID(s.private), payload)
+	return s.key.Sign(s.client, s.private, payload)
 }
 
 func (s *kmsSigner) token(claims jwt.Claims) (string, error) {
@@ -61,20 +61,20 @@ func (s *kmsSigner) token(claims jwt.Claims) (string, error) {
 
 // newSigner makes a P-256 pair. A real program has the identifiers of its keys
 // in its settings.
-func newSigner(ctx context.Context, client *kmipkit.Client, made *[]string) (*kmsSigner, error) {
+func newSigner(ctx context.Context, client *kmipkit.Client, made *[]kmipkit.ID) (*kmsSigner, error) {
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmEC, 256,
 		kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		return nil, err
 	}
-	private, public := pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier.Text
-	*made = append(*made, private.Text, public)
+	private, public := pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier
+	*made = append(*made, private, public)
 	if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: private}); err != nil {
 		return nil, err
 	}
-	key, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(public), "")
-	return &kmsSigner{client, private.Text, key}, err
+	key, err := kmipkit.ReadJWSKey(client, public, "")
+	return &kmsSigner{client, private, key}, err
 }
 
 // receive is a receiver of tokens: it has read jwks from the program that signs
@@ -95,7 +95,7 @@ func receive(jwks, token string) string {
 	return claims.Subject
 }
 
-func example(ctx context.Context, client *kmipkit.Client, made *[]string) error {
+func example(ctx context.Context, client *kmipkit.Client, made *[]kmipkit.ID) error {
 	current, err := newSigner(ctx, client, made)
 	if err != nil {
 		return err
@@ -141,7 +141,7 @@ func example(ctx context.Context, client *kmipkit.Client, made *[]string) error 
 
 func main() {
 	common.Run(func(ctx context.Context, client *kmipkit.Client) error {
-		var made []string
+		var made []kmipkit.ID
 		defer func() {
 			for _, id := range made {
 				common.Retire(ctx, client, id)

@@ -27,11 +27,11 @@ Stores an AES key that the program already has. `material` is the key: 16,
 24 or 32 bytes.
 
 ```python
-from kmipkit import KeyBlock, SymmetricKey
+from kmipkit import Id, KeyBlock, SymmetricKey
 from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType
 
 
-def store_key(material: bytes, name: str) -> str:
+def store_key(material: bytes, name: str) -> str | Id:
     bits = len(material) * 8
     block = KeyBlock(KeyFormatType.RAW, material, CryptographicAlgorithm.AES, bits)
     registered = client.register(
@@ -39,7 +39,7 @@ def store_key(material: bytes, name: str) -> str:
         name=name,
         usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     )
-    return str(registered.unique_identifier)
+    return registered.unique_identifier
 ```
 
 `register` reads the *Object Type* from the object. Like a key made by

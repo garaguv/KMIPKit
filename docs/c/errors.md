@@ -38,7 +38,7 @@ says what to do about each). 100, 101 and 102 are the header's own.
 | Number | Status | What happened | Was anything sent? |
 |---|---|---|---|
 | 0 | `KMIP_STATUS_OK` | The call worked. | |
-| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too. |
+| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | `kmip_error_nothing_was_sent` says. No for a setting, and for an argument that a key, an envelope or a cloud does not take. Yes, or perhaps, when a signature cannot be checked here, the server gave something that is not a public key, or an [envelope](envelope.md) or a [transfer](transfer.md) fails after its first request: it says false (true before 1.6.0). |
 | 2 | `KMIP_STATUS_CONNECTION` | The connection could not be opened, or was lost. | Perhaps. |
 | 3 | `KMIP_STATUS_TIMEOUT` | The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`). |
 | 4 | `KMIP_STATUS_TLS` | The TLS handshake failed. From `kmip_listener_accept`: of one server that connected; the listener is still usable, accept again. | No. |
@@ -75,7 +75,7 @@ treat it as a failure about which nothing is known.
 | `kmip_error_origin` | Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`. | 0 |
 | `kmip_error_hint` | What may fix it. | Null. |
 | `kmip_error_detail` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is. | Null. |
-| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](#every-status)). | |
+| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. | |
 | `kmip_error_is_connection_failure` | Whether the connection is what failed, and connecting again may help. | |
 | `kmip_error_is_not_in_version` | Whether the request was refused because it uses something the KMIP version of the connection does not have. | |
 | `kmip_error_closed_here` | Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on. | |
@@ -85,7 +85,8 @@ treat it as a failure about which nothing is known.
 | `kmip_error_correlation_value` | The *Asynchronous Correlation Value* of a `KMIP_STATUS_PENDING`: what to give to Poll. | Empty. |
 | `kmip_error_unread_answer` | The start of an answer that arrived whole and could not be read (a `KMIP_STATUS_INVALID_RESPONSE` for TTLV that is not valid, or JSON or XML that is not KMIP), exactly as the server sent it: only if the call was told to keep it (`keep_unread_answer`, [below](#an-answer-that-cannot-be-read)). It can hold secrets. | Empty, `data` null. |
 | `kmip_error_unread_answer_length` | The length of that whole answer: more than the `len` of the bytes if only their start was kept. | 0 |
-| `kmip_error_unread_answer_encoding` | The encoding it arrived in: `KMIP_ENCODING_*`. | 0 (`KMIP_ENCODING_TTLV`) |
+| `kmip_error_has_unread_answer` | Whether an answer arrived whole and could not be read, kept or not. From 1.6.0 on. | `false` |
+| `kmip_error_unread_answer_encoding` | The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`. | 0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one |
 | `kmip_error_unread_answer_text` | The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets. | Null. |
 | `kmip_error_get_values` | What the error knows as values, a `kmip_error_values` ([below](#the-details-that-are-values)). From 1.4.0 on. | Null. |
 | `kmip_error_clone` | A copy, to keep an error that is only lent. | |

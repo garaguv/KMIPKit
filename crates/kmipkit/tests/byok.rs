@@ -145,6 +145,7 @@ fn each_cloud_opens_each_key_it_takes() {
                 } else {
                     let error = wrapped.expect_err(&case);
                     assert!(matches!(error, Error::Key(_)), "{case}: {error}");
+                    assert!(!error.nothing_was_sent());
                     assert!(error.to_string().contains("does not import"), "{error}");
                 }
                 // Nothing is left, and the key is as it was.

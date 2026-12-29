@@ -203,7 +203,7 @@ fn is_in_place(client: &mut Client, renewed: &Renewed, old: &Identifier, name: &
 fn the_same_key_gets_another_certificate() {
     for (version, refers) in keys::servers() {
         let (mut client, shared) = connected(version);
-        shared.0.lock().unwrap().refers = refers;
+        keys::set_refers(&shared, refers);
         let old = id_of(&mut client, "web");
         shared.0.lock().unwrap().received.clear();
         let options = RenewOptions::default();
@@ -238,7 +238,7 @@ fn the_same_key_gets_another_certificate() {
 fn a_new_key_gets_the_certificate_of_the_old_one() {
     for (version, refers) in keys::servers() {
         let (mut client, shared) = connected(version);
-        shared.0.lock().unwrap().refers = refers;
+        keys::set_refers(&shared, refers);
         let old = id_of(&mut client, "web");
         let public = new_pair(&mut client);
         let options = RenewOptions::default().public_key(public.clone());
@@ -1471,7 +1471,7 @@ fn the_cbom_has_the_certificates() {
 fn a_certificate_of_another_key_does_not_take_the_name() {
     for (version, refers) in keys::servers() {
         let (mut client, shared) = connected(version);
-        shared.0.lock().unwrap().refers = refers;
+        keys::set_refers(&shared, refers);
         let old = id_of(&mut client, "web");
         let public = new_pair(&mut client);
         let ends = today() + 300 * DAY as i64;

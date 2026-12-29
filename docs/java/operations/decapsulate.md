@@ -66,7 +66,7 @@ static byte[] openMessage(Client client, String privateKey, byte[] encapsulated,
         .parameters(new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
-            .tagLength(16).item())
+            .ivLength(96).tagLength(16).item())
         .iv(iv).tag(tag)
         .send().data();
 }

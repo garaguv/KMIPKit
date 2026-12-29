@@ -41,7 +41,7 @@ def example(client: Client) -> None:
     results = client.send_batch(batch)
 
     # A receipt remembers the operation, so each answer has its own type.
-    key = str(results.get(created).unique_identifier)
+    key = results.get(created).unique_identifier
     try:
         material = results.get(fetched).object.key_bytes(client.version)
         print(f"one message created {key} and returned its {len(material)} bytes")
@@ -52,7 +52,7 @@ def example(client: Client) -> None:
         raise
 
 
-def destroy(client: Client, key: str) -> None:
+def destroy(client: Client, key: str | Id) -> None:
     # 2. Each request has its own outcome. `send_batch` fails only if the
     #    message could not be exchanged; a request the server refuses is an
     #    error of that request alone. By default the server stops at the

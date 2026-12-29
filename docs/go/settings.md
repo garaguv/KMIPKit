@@ -460,9 +460,9 @@ field. From 1.4.0 on.
 
 ```go
 // A server that would answer with more than 64 KiB refuses instead.
-func getSmall(ctx context.Context, client *kmipkit.Client, id string) (*kmipkit.GetResponse, error) {
+func getSmall(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (*kmipkit.GetResponse, error) {
 	got := &kmipkit.GetResponse{}
-	err := client.SendWith(ctx, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, got,
+	err := client.SendWith(ctx, &kmipkit.GetRequest{UniqueIdentifier: id}, got,
 		&kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 65_536}})
 	return got, err
 }

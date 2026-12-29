@@ -139,6 +139,20 @@ def test_common_agility_reference_stays_one(server: Server) -> None:
             renew_certificate(client, Id.name(made))
 
 
+def test_common_agility_link_by_name(server: Server) -> None:
+    """The links of a server of KMIP 3.0 may say the name of the object they lead to."""
+    links = options(server, port=server.another("links-by-name"), version=Version.V3_0)
+    with Client(links) as client:
+        found = certificates(client, timedelta(0)).certificates
+        web = next(one for one in found if one.names == ["web"])
+        first, again = (renew_certificate(client, web.unique_identifier) for _ in range(2))
+        for renewed in (first, again):
+            assert renewed.problems == []
+            assert renewed.created.public_key == renewed.replaced.public_key
+            assert renewed.replaced.replaced_by == first.created.unique_identifier
+        assert again.created.unique_identifier == first.created.unique_identifier
+
+
 @pytest.mark.parametrize("reference", [False, True])
 def test_what_a_step_gives_says_if_its_key_is_a_reference(reference: bool) -> None:
     """The identifier is a text always, and goes back as it came."""

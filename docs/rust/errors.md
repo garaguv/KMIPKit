@@ -97,7 +97,11 @@ the kind `Connection` or `Timeout`, like a connection lost half way, which may
 have carried the request. It is true too of every call of a client made with
 `Client::over` after an earlier failure closed its connection. It is never true
 of `Error::Byok`, whatever its kind: the requests before the one that failed
-may have been sent.
+may have been sent. Of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer`,
+of the kind `Configuration`, it is true only if they come before the KMS was asked, as
+for a hash that the key does not take, and their text then ends with `; nothing was
+sent`. For a signature that cannot be checked here, or a file that cannot be written once
+its data key was wrapped, it is false (from 1.6.0 on; it was true).
 
 The library already repeats what is safe to repeat
 ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)):
@@ -156,7 +160,7 @@ can be added without breaking programs.
 | `Refused(String)` | `Refused` | The request hook ([`ClientBuilder::request_hook`](request-hook.md)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent. |
 | `Integrity(String)` | `Integrity` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on. |
 | `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
-| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. From 1.3.0 on. |
+| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` says whether the KMS was asked. From 1.3.0 on. |
 | `Byok { step, hint, error }` | That of `error` | Wrapping a key [for a cloud](byok.md) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on. |
 | `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |
@@ -213,7 +217,8 @@ send fails the same way in the same encoding. A connection or a call told
 to keep it (`keep_unread_answer(bytes)`, off by default,
 [configuration](../configuration.md#tracing-and-diagnostics)) puts its start in the
 error, and `error.unread_answer()` gives it (what is kept and why it is
-off by default: [diagnostics](diagnostics.md#an-answer-that-cannot-be-read)):
+off by default: [diagnostics](diagnostics.md#an-answer-that-cannot-be-read)).
+`error.unread_encoding()` says the encoding it arrived in, kept or not (from 1.6.0 on):
 
 ```rust
 match client.get(&id).keep_unread_answer(4096).send() {

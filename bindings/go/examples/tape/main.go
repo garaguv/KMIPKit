@@ -67,7 +67,7 @@ func main() {
 		if err != nil {
 			return err
 		}
-		defer common.Retire(ctx, client, created.UniqueIdentifier.Text)
+		defer common.Retire(ctx, client, created.UniqueIdentifier)
 		return find(ctx, client, kad)
 	})
 }

@@ -188,6 +188,7 @@ export interface KmipErrorFields {
   isNotInVersion?: boolean;
   closedHere?: boolean;
   unreadAnswer?: UnreadAnswer | null;
+  unreadEncoding?: Encoding | null;
   values?: ErrorValues | null;
   cause?: unknown;
 }
@@ -246,6 +247,8 @@ export class KmipError extends Error {
   /** The start of an answer that arrived whole and could not be read (`InvalidResponse`), if the
    * client was told to keep it (`keepUnreadAnswer`); null otherwise. It can hold secrets. */
   declare readonly unreadAnswer: UnreadAnswer | null;
+  /** The encoding that answer arrived in, kept or not; null for any other error. From 1.6.0 on. */
+  readonly unreadEncoding: Encoding | null;
 
   constructor(message: string, fields: KmipErrorFields = {}) {
     super(message, 'cause' in fields ? { cause: fields.cause } : undefined);
@@ -272,6 +275,7 @@ export class KmipError extends Error {
     this.isNotInVersion = fields.isNotInVersion ?? false;
     this.closedHere = fields.closedHere ?? false;
     this.values = fields.values ?? null;
+    this.unreadEncoding = fields.unreadEncoding ?? null;
     // Not among what `console.log` shows of an error.
     Object.defineProperty(this, 'unreadAnswer', { value: fields.unreadAnswer ?? null });
   }
@@ -463,6 +467,7 @@ const ERROR_FIELDS: ReadonlySet<string> = new Set([
   'closedHere',
   'values',
   'unreadAnswer',
+  'unreadEncoding',
 ]);
 
 function nodeName(name: string): string {
@@ -657,6 +662,9 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
     isNotInVersion: c.kmip_error_is_not_in_version(handle),
     closedHere: c.kmip_error_closed_here(handle),
     values: readValues(handle),
+    unreadEncoding: c.kmip_error_has_unread_answer(handle)
+      ? c.kmip_error_unread_answer_encoding(handle)
+      : null,
     unreadAnswer:
       answer === null
         ? null

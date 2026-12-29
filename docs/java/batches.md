@@ -40,7 +40,8 @@ get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1
   once: after that `add`, `send` and its settings throw, and another batch has to
   be made. If the exception says that nothing was sent (`nothingWasSent()`: a
   batch with no request, a request hook that refused, a server that cannot be
-  reached), the batch stays as it was, and can be sent again.
+  reached), the batch stays as it was, and can be sent again. `clearSettings()`
+  (from 1.6.0 on) first takes back how it was to be sent; the requests stay.
 - **`batch.add(request)`** returns a `Receipt<R>`, typed by the response of
   the operation. The request is one of the request form
   (`new CreateRequest()...`) or the one a [shortcut](shortcuts.md#in-a-batch)
@@ -206,7 +207,7 @@ static EncryptResponse reencrypt(
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is kept with its own:
 without them neither opens. `gcm` is the *Cryptographic
-Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random
 IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added and returns

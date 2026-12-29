@@ -375,6 +375,7 @@ function kmip_attributes_new() -> kmip_attributes *
 opaque kmip_batch
 function kmip_batch_add(kmip_batch *, uint32_t, const void *, size_t *, kmip_error **) -> kmip_status
 function kmip_batch_add_operation(kmip_batch *, uint32_t, const kmip_item *, size_t *, kmip_error **) -> kmip_status
+function kmip_batch_clear_settings(kmip_batch *, kmip_error **) -> kmip_status
 function-type kmip_batch_completion(void *, kmip_status, const kmip_batch_results *, const kmip_error *) -> void
 function kmip_batch_free(kmip_batch *) -> void
 function kmip_batch_get(const kmip_batch_results *, size_t, uint32_t, void *, kmip_error **) -> kmip_status
@@ -511,6 +512,7 @@ opaque kmip_client
 function kmip_client_add_credential(kmip_client *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_client_add_vendor(kmip_client *, const kmip_vendor *, kmip_error **) -> kmip_status
 function kmip_client_copy_tls_detail(kmip_client *, uint32_t) -> char *
+function kmip_client_copy_tls_details(kmip_client *, char **, char **, char **) -> bool
 function kmip_client_exchange(kmip_client *, const uint8_t *, size_t, const kmip_call *, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_client_free(kmip_client *) -> void
 function kmip_client_over(const kmip_transport *, uint32_t, kmip_client **, kmip_error **) -> kmip_status
@@ -1007,6 +1009,7 @@ function kmip_error_correlation_value(const kmip_error *) -> kmip_bytes
 function kmip_error_detail(const kmip_error *) -> const char *
 function kmip_error_free(kmip_error *) -> void
 function kmip_error_get_values(const kmip_error *) -> const kmip_error_values *
+function kmip_error_has_unread_answer(const kmip_error *) -> bool
 function kmip_error_hint(const kmip_error *) -> const char *
 function kmip_error_is_connection_failure(const kmip_error *) -> bool
 function kmip_error_is_not_in_version(const kmip_error *) -> bool
@@ -1285,6 +1288,7 @@ function kmip_item_describe_naming(const kmip_item *, const kmip_naming *) -> ch
 function kmip_item_encode(const kmip_item *, uint32_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_item_encode_naming(const kmip_item *, uint32_t, const kmip_naming *, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_item_enumeration(uint32_t, uint32_t) -> kmip_item *
+function kmip_item_equal(const kmip_item *, const kmip_item *) -> bool
 function kmip_item_find(const kmip_item *, uint32_t) -> const kmip_item *
 function kmip_item_find_mut(kmip_item *, uint32_t) -> kmip_item *
 function kmip_item_free(kmip_item *) -> void

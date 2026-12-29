@@ -76,7 +76,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	key := created.UniqueIdentifier.Text
+	key := created.UniqueIdentifier
 	fmt.Printf("created %s\n", key)
 	defer func() {
 		common.Retire(ctx, client, key)
@@ -89,7 +89,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	switch {
 	case err == nil:
 		fmt.Fprintln(os.Stderr, "the rule let a Triple DES key through")
-		common.Retire(ctx, client, refused.UniqueIdentifier.Text)
+		common.Retire(ctx, client, refused.UniqueIdentifier)
 	case errors.As(err, &failure) && failure.Kind == kmipkit.StatusRefused:
 		fmt.Printf("refused: %s\n", failure.Message)
 	default:

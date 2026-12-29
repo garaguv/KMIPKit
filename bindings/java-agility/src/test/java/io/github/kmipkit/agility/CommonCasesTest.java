@@ -197,6 +197,22 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonAgilityListenerWithTimesOfZero(@TempDir Path folder) throws IOException {
+        Files.writeString(folder.resolve("orders.yaml"), "format: 1\nname: orders\nrules:\n"
+            + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [orders]\n");
+        TestServer server = TestServer.get();
+        try (CentralServer central = CentralServer.builder(folder, server.file("server.pem"),
+                server.file("server.key"), server.file("ca.pem")).address("127.0.0.1:0")
+                .timeout(Duration.ZERO).messageTimeout(Duration.ZERO).acceptTimeout(Duration.ZERO).start();
+            Store store = Store.of(Source.central(server.connection(central.port())));
+            Guard guard = store.guard(Mode.ENFORCE)) {
+            assertEquals(1, guard.policies().size());
+        }
+    }
+
+    @Test
     void commonAgilityListenerThatThrows() {
         AtomicInteger told = new AtomicInteger();
         try (Policy policy = Policy.fromYaml("format: 1\nname: orders\nrules:\n"

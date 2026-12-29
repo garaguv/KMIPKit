@@ -36,11 +36,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit vendor check FILE`: all that is wrong in the file with what a vendor's product adds to
   KMIP, each with its line and an example of the right thing, without a server
   ([docs/cli/vendor.md](../../docs/cli/vendor.md#kmipkit-vendor-check-file)).
-- `--trusted FILE`, once or more: the public keys, one of which has to have signed each policy, those of
-  `--policy` and those of the commands that begin with `kmipkit policy`. One that none signed is
-  refused ([docs/cli.md](../../docs/cli.md#--trusted-file-only-policies-that-a-key-signed)).
-- The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
-  ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
 - `kmipkit attribute list`, `get`, `add`, `set`, `modify`, `delete` and `adjust`: the attributes of an object, one
   by one, of KMIP or of a vendor by its name, or from a file in JSON, XML or TTLV; `delete` asks first
   ([page](../../docs/cli/attribute.md)).
@@ -68,14 +63,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   What is secret goes to a new file that only its owner can read, or to the terminal only with `--show`; a
   signature or a code that is not good ends with exit status 3.
 - `kmipkit crypto encapsulate` and `decapsulate`: a shared secret that stays in the server (ML-KEM, KMIP 3.0).
-- `kmipkit crypto reencrypt`: data that an old key encrypted, under the key in use of a recipe, checked before
-  they are written. Data without a tag, or of a key that no link of the server leads to, only with `--old-key`.
 - `kmipkit jwt sign`, a JSON Web Token signed by a key of the server, and `kmipkit jwt jwks`, the public keys as
   a JWK Set.
-- `kmipkit blind-index create-key` and `kmipkit blind-index fingerprint`: the key of the fingerprints that find a
-  row by an encrypted value, and those of the lines of a file.
-  The key is of one column, `--context`, or of `--any-column`, and is opened with the KMS key `--key-id`, or with
-  `--any-key`.
 - `kmipkit constraints get` and `set`, `kmipkit defaults get` and `set`: what the server requires of the attributes
   of its objects, and what it gives to a new one, read, kept in a file and replaced
   ([page](../../docs/cli/administration.md)). What replaces them shows those there are, and asks first.
@@ -102,15 +91,32 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   folder for `--policy`.
 - `kmipkit policy migrate`: a new key for every key that is not what its recipe says now, or for one with
   `--name` and `--recipe`. It says which and why, and asks first.
-- `kmipkit policy sign-dual` and `policy verify-dual`: two signatures of the same data, with the keys of two recipes.
-  To verify them it asks for the public keys, `--signed-by`, or for `--any-key`.
 - `kmipkit policy server`: the central server of policies, with `validate`, `deprecate`, `restore`, `status` and
   `check` after it, as in `kmipkit-agility-server` ([page](../../docs/cli/central.md)).
 - `--policy-mode warn`, beside `--policy`: what the policies do not allow is sent and said, with its rule, on standard
   error and in the `findings` of `--json`, and the exit status is 3. The default, `enforce`, refuses it, as before.
+- `--trusted FILE`, once or more: the public keys, one of which has to have signed each policy, those of
+  `--policy` and those of the commands that begin with `kmipkit policy`. One that none signed is
+  refused ([docs/cli.md](../../docs/cli.md#--trusted-file-only-policies-that-a-key-signed)).
+- The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
+  ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
+- `kmipkit crypto reencrypt`: data that an old key encrypted, under the key in use of a recipe, checked before
+  they are written. Data without a tag, or of a key that no link of the server leads to, only with `--old-key`.
+- `kmipkit blind-index create-key` and `kmipkit blind-index fingerprint`: the key of the fingerprints that find a
+  row by an encrypted value, and those of the lines of a file.
+  The key is of one column, `--context`, or of `--any-column`, and is opened with the KMS key `--key-id`, or with
+  `--any-key`.
+- `kmipkit policy sign-dual` and `policy verify-dual`: two signatures of the same data, with the keys of two recipes.
+  To verify them it asks for the public keys, `--signed-by`, or for `--any-key`.
 
 ### Changed
 
+- `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
+- The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
+  `kmipkit crypto decrypt`.
+- `kmipkit key export --json` always has `key_hex`, null without `--show`.
+- With a user name and a device, the user name goes first in each request, as in every language.
+  KMIP gives the order no meaning.
 - Breaking: `kmipkit rewrap` needs `--from ID`, the KMS key the file is sealed with, as `rewrap-all`
   does. A file that names another key is refused and left as it was
   ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-rewrap-file)).
@@ -132,10 +138,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   `kmipkit policy rotate`, `kmipkit policy migrate` and `kmipkit certificate expiring`) takes an hour at most, or what
   `--time-limit SECONDS` says ([docs/cli/policy.md](../../docs/cli/policy.md#kmipkit-inventory)). If the server has not ended
   its list by then, it is an error; what was listed and not read yet has its error in its line.
-- `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
-- The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
-  `kmipkit crypto decrypt`.
-- `kmipkit key export --json` always has `key_hex`, null without `--show`.
 
 ### Fixed
 

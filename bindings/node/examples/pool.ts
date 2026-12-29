@@ -8,6 +8,7 @@
 //
 //     node pool.ts
 
+import type { Identifier } from 'kmipkit';
 import {
   BlockCipherMode,
   CryptographicAlgorithm,
@@ -23,10 +24,11 @@ const WORKERS = 8;
 const CONNECTIONS = 3;
 const MESSAGES = 10;
 
-async function work(pool: Pool, key: string, number: number): Promise<void> {
+async function work(pool: Pool, key: Identifier, number: number): Promise<void> {
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     randomIv: true, // the server makes the IV
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
   });
@@ -54,7 +56,7 @@ await main(async () => {
   // and how long to wait: here three, after 100, 200 and 400 ms.
   const settings = { ...options(), retry: { attempts: 3, delayMs: 100 } };
   const pool = await Pool.connect(settings, CONNECTIONS);
-  let key: string | undefined;
+  let key: Identifier | undefined;
   try {
     key = await pool.use(async (client) => {
       const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;

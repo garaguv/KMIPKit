@@ -18,6 +18,10 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `Batch.ClearSettings()` takes back how a batch is to be sent, for one that is sent again after an
+  attempt that sent nothing. Its requests stay.
+- `KmipException.UnreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
 - `Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode.Ok` is 0), for the
   return code of a *PKCS#11* answer.
 - A function and a return code of PKCS#11 are read by their names too in JSON and XML
@@ -119,6 +123,13 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- `Client.TlsDetails()` gives the version, the cipher suite and the group of one connection, also over
+  a transport that connects again meanwhile.
+- An error of the kind Configuration that comes after the server was asked, or may, does not say that
+  nothing was sent: an object that is not a public key, a signature that cannot be checked here, an
+  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
+  asking the servers. The message of one that comes before ends with `; nothing was sent`.
+- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
 - The documentation of `Attributes.VendorAttribute` says what it does: it gives the value of the first

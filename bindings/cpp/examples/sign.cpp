@@ -34,7 +34,7 @@ CryptographicParameters pss() {
 /// Whether `signature` is the signature of `data`, as the server says.
 bool verify(
     Client& client,
-    const std::string& public_key,
+    const Id& public_key,
     std::string_view data,
     std::span<const std::uint8_t> signature) {
     const auto verified = client.signature_verify(public_key, bytes(data), signature)
@@ -49,8 +49,8 @@ void example(Client& client) {
     const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
                           .usage(Mask::Sign, Mask::Verify)
                           .send();
-    const Made public_key(client, pair.public_key_unique_identifier.text);
-    const Made private_key(client, pair.private_key_unique_identifier.text);
+    const Made public_key(client, pair.public_key_unique_identifier);
+    const Made private_key(client, pair.private_key_unique_identifier);
     client.activate(private_key.id()).send();
     client.activate(public_key.id()).send();
 

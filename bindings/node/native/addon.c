@@ -237,15 +237,38 @@ struct environment {
 struct slot {
     void *handle;
     void (*free)(void *);
+    int running; /* The calls on other threads that use it. */
     struct slot *next;
 };
 
-/* Those to free now, with the lock: none until JavaScript has gone and no call
- * uses them. */
+/* The one that a call uses, with the lock: it is given its handle, or the slot
+ * for the library to fill. */
+static struct slot *slot_of(struct environment *owner, const struct function *function,
+                            const value *arguments) {
+    for (struct slot *slot = owner->slots; slot != NULL; slot = slot->next)
+        for (size_t i = 0; function->parameters[i] != 0; i++)
+            if (function->parameters[i] == 'p' && arguments[i].p != NULL &&
+                (arguments[i].p == slot->handle || arguments[i].p == (void *)&slot->handle))
+                return slot;
+    return NULL;
+}
+
+/* Those to free now, with the lock: none until JavaScript has gone, and then
+ * each that no call uses. */
 static struct slot *orphans(struct environment *owner) {
-    if (!owner->closed || owner->running > 0) return NULL;
-    struct slot *first = owner->slots;
-    owner->slots = NULL;
+    struct slot *first = NULL;
+    if (!owner->closed) return NULL;
+    struct slot **at = &owner->slots;
+    while (*at != NULL) {
+        struct slot *slot = *at;
+        if (slot->running > 0) {
+            at = &slot->next;
+        } else {
+            *at = slot->next;
+            slot->next = first;
+            first = slot;
+        }
+    }
     return first;
 }
 
@@ -308,6 +331,7 @@ struct job {
     napi_ref kept; /* The arguments, whose memory the call uses. */
     double number; /* What JavaScript calls it: given to what it calls back. */
     struct message *message; /* What says that it ended. */
+    struct slot *slot; /* The one it uses, or null. */
     struct job *next;
 };
 
@@ -357,6 +381,7 @@ static void run_job(struct job *job) {
     job->message = NULL;
     struct block *left = NULL;
     lock(&owner->lock);
+    if (job->slot != NULL) job->slot->running--;
     if (--owner->running == 0) {
         left = owner->left;
         owner->left = NULL;
@@ -873,9 +898,12 @@ static napi_value js_start(napi_env env, napi_callback_info info) {
     lock(&owner->lock);
     owner->references++;
     owner->running++;
+    job->slot = slot_of(owner, job->function, job->arguments);
+    if (job->slot != NULL) job->slot->running++;
     unlock(&owner->lock);
     if (!start_job(job)) {
         lock(&owner->lock);
+        if (job->slot != NULL) job->slot->running--;
         owner->running--;
         unlock(&owner->lock);
         napi_delete_reference(env, job->kept);

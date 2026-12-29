@@ -21,6 +21,14 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_item_equal`: whether two items are the same, their tags, types and values and those of all
+  that is inside. A *Big Integer* is its bytes.
+- `kmip_batch_clear_settings` takes back how a batch is to be sent, for one that is sent again
+  after an attempt that sent nothing: `kmip_batch_set_call` only adds.
+- `kmip_client_copy_tls_details`: the version, the cipher suite and the group that TLS agreed on,
+  the three of one connection, as `kmip_async_pool_copy_tls_details` gives those of a pool.
+- `kmip_error_has_unread_answer`: whether an answer arrived whole and could not be read, kept or
+  not.
 - `KMIP_PKCS_11_RETURN_CODE_*`: the return codes of PKCS#11
   (`KMIP_PKCS_11_RETURN_CODE_OK` is 0), for the return code of a *PKCS#11* answer.
 - A function and a return code of PKCS#11 are read by their names too in JSON and XML
@@ -75,6 +83,8 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
+- `kmip_error_unread_answer_encoding` says the encoding also when the answer was not kept; it said
+  `KMIP_ENCODING_TTLV`.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -130,6 +140,11 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` that comes after the server
+  was asked, or may: an object that is not a public key, a signature that cannot be checked here, an
+  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
+  asking the servers. It was true. The message of one that comes before ends with `; nothing was sent`.
+- `kmip_error_unread_answer_text` does not end at a zero of the answer: it is U+FFFD.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
 - The documentation of `kmip_attributes_get_vendor_attribute` says what it does: it gives the value of the first

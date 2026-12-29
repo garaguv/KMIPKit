@@ -189,7 +189,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
         printf("refused, as the policy says: %s\n", kmip_error_message(error));
     } else if (status == KMIP_STATUS_OK) {
         fprintf(stderr, "the policy did not refuse a DES key\n");
-        common_retire(client, created.unique_identifier.text);
+        common_retire(client, created.unique_identifier);
         outcome = EXIT_FAILURE;
     } else {
         common_print_error(status, error);
@@ -199,7 +199,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     kmip_response_free(&created);
     kmip_attributes_free(attributes);
 
-    common_retire(client, key.unique_identifier.text);
+    common_retire(client, key.unique_identifier);
     kmip_agility_created_free(&key);
     return outcome;
 }
@@ -625,13 +625,30 @@ Two signatures, and whether both are good:
 kmip_agility_sign_with one = KMIP_AGILITY_SIGN_WITH_INIT;
 one.recipe = "archive-rsa";
 one.name = rsa;
+/* An RSA key has to be told how it signs; Ed25519 has one way. */
+const int32_t salt = 32; /* that of the digest */
+kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA;
+fields.padding_method = KMIP_PADDING_METHOD_PSS;
+fields.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
+fields.salt_length = &salt;
+fields.mask_generator = KMIP_MASK_GENERATOR_MGF1;
+fields.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
+kmip_item *pss = kmip_item_cryptographic_parameters(&fields);
+kmip_buffer parameters = KMIP_BUFFER_INIT;
+kmip_status status = kmip_item_encode(pss, KMIP_ENCODING_TTLV, &parameters, error);
+kmip_item_free(pss);
+one.cryptographic_parameters = (kmip_bytes){parameters.data, parameters.len};
 kmip_agility_sign_with other = KMIP_AGILITY_SIGN_WITH_INIT;
 other.recipe = "archive-ed25519";
 other.name = ed25519;
 const kmip_bytes contract = bytes_of("contract 1");
 kmip_agility_step dual = KMIP_AGILITY_STEP_INIT;
-kmip_status status =
-    kmip_agility_sign_dual(client, guard, &one, &other, contract, &dual, refused, error);
+if (status == KMIP_STATUS_OK) {
+    status = kmip_agility_sign_dual(client, guard, &one, &other, contract, &dual, refused,
+                                    error);
+}
+kmip_buffer_free(&parameters);
 if (status != KMIP_STATUS_OK) {
     return status;
 }
@@ -777,12 +794,12 @@ Reading the mark:
 ```c
 /* The mark of the key `id`, as the server keeps it, for the caller to free
  * with kmip_string_free; null if it has none. */
-static kmip_status read_mark(kmip_client *client, const char *id, char **mark, kmip_error **error)
+static kmip_status read_mark(kmip_client *client, kmip_id id, char **mark, kmip_error **error)
 {
     kmip_item *wanted = kmip_item_attribute_reference(KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
     const kmip_item *const references[] = {wanted};
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
-    request.unique_identifier.text = id;
+    request.unique_identifier = id;
     request.attribute_references.items = references;
     request.attribute_references.count = 1;
     kmip_get_attributes_response read = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
@@ -811,7 +828,7 @@ Looking for it:
 ```c
 /* Every key made under the same versions, by recipe: those with the same
  * mark. */
-static kmip_status find(kmip_client *client, const char *mark, const char *id, kmip_error **error)
+static kmip_status find(kmip_client *client, const char *mark, kmip_id id, kmip_error **error)
 {
     kmip_item *information = kmip_item_structure(KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
     bool built = kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_NAMESPACE,
@@ -829,10 +846,10 @@ static kmip_status find(kmip_client *client, const char *mark, const char *id, k
         bool among = false;
         for (size_t index = 0; index < found.unique_identifiers.count; index++) {
             const char *one = found.unique_identifiers.items[index].text;
-            among = among || (one != NULL && strcmp(one, id) == 0);
+            among = among || (one != NULL && strcmp(one, id.text) == 0);
         }
         printf("a Locate by it finds %zu key(s), %s among them: %s\n", found.unique_identifiers.count,
-               id, among ? "true" : "false");
+               id.text, among ? "true" : "false");
     }
     kmip_response_free(&found);
     kmip_attributes_free(attributes);
@@ -1078,8 +1095,8 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- c-example: crates/kmipkit-agility-ffi/examples/policy_from_kmip.c#publish -->
 ```c
 /* Keeps `text` on the server as an Opaque Object named `name`; `id`
- * receives its identifier, for the caller to free with free(). */
-static kmip_status publish(kmip_client *admin, const char *name, const char *text, char **id,
+ * receives its identifier, for the caller to free with common_free_id(). */
+static kmip_status publish(kmip_client *admin, const char *name, const char *text, kmip_id *id,
                            kmip_error **error)
 {
     kmip_item *object = kmip_item_structure(KMIP_TAG_OPAQUE_OBJECT);
@@ -1098,7 +1115,7 @@ static kmip_status publish(kmip_client *admin, const char *name, const char *tex
         status = kmip_register(admin, &request, &registered, error);
     }
     if (status == KMIP_STATUS_OK) {
-        *id = common_copy(registered.unique_identifier.text);
+        *id = common_copy_id(registered.unique_identifier);
     }
     kmip_response_free(&registered);
     kmip_attributes_free(attributes);
@@ -1107,37 +1124,37 @@ static kmip_status publish(kmip_client *admin, const char *name, const char *tex
 }
 
 /* Removes the object `*id`, once its Get Attributes says it is named
- * `name`: never an object of someone else's. Null for `*id` is accepted,
+ * `name`: never an object of someone else's. One without text is accepted,
  * and left there. */
-static void retire_policy(kmip_client *admin, char **id, const char *name)
+static void retire_policy(kmip_client *admin, kmip_id *id, const char *name)
 {
-    if (*id == NULL) {
+    if (id->text == NULL) {
         return;
     }
     kmip_item *wanted = kmip_item_attribute_reference(KMIP_TAG_NAME);
     const kmip_item *const references[] = {wanted};
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
-    request.unique_identifier.text = *id;
+    request.unique_identifier = *id;
     request.attribute_references.items = references;
     request.attribute_references.count = 1;
     kmip_get_attributes_response read = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
     kmip_error *error = NULL;
     if (kmip_get_attributes(admin, &request, &read, &error) != KMIP_STATUS_OK) {
-        fprintf(stderr, "could not read the name of %s: %s\n", *id, kmip_error_message(error));
+        fprintf(stderr, "could not read the name of %s: %s\n", id->text, kmip_error_message(error));
     } else {
         char *named = kmip_attributes_copy_name(read.attributes);
         if (named != NULL && strcmp(named, name) == 0) {
             common_retire(admin, *id);
         } else {
-            fprintf(stderr, "%s is not named \"%s\": left as it is\n", *id, name);
+            fprintf(stderr, "%s is not named \"%s\": left as it is\n", id->text, name);
         }
         kmip_string_free(named);
     }
     kmip_error_free(error);
     kmip_response_free(&read);
     kmip_item_free(wanted);
-    free(*id);
-    *id = NULL;
+    common_free_id(*id);
+    *id = (kmip_id){0};
 }
 ```
 
@@ -1232,7 +1249,7 @@ if (status == KMIP_STATUS_OK) {
     status = kmip_agility_create_key(client, guard, "payments-dek", name, &key, &problem, &error);
     if (status == KMIP_STATUS_OK) {
         printf("made %s as the signed recipe says\n", key.unique_identifier.text);
-        common_retire(client, key.unique_identifier.text);
+        common_retire(client, key.unique_identifier);
     }
     kmip_agility_created_free(&key);
 }
@@ -1803,13 +1820,13 @@ static kmip_status create_by_recipe(const kmip_async_pool *pool, const kmip_agil
 ```c
 char name[96];
 common_unique_name(name, sizeof name, "async-dek");
-char *key = NULL;
+kmip_id key = {0};
 kmip_status status = create_by_recipe(pool, guard, "payments-dek", name, answer, error);
 status = wait_for(answer, status, &key, error);
 if (status != KMIP_STATUS_OK) {
     return status;
 }
-printf("made %s as the recipe payments-dek says\n", key);
+printf("made %s as the recipe payments-dek says\n", key.text);
 
 /* Another request, on any connection of the pool: the same policy
  * refuses a DES key, and nothing is sent. */
@@ -1820,7 +1837,7 @@ status = kmip_create_request_set_symmetric_key(&legacy, attributes,
 if (status == KMIP_STATUS_OK) {
     status = kmip_async_create(pool, &legacy, on_created, answer, error);
 }
-char *made = NULL;
+kmip_id made = {0};
 status = wait_for(answer, status, &made, error);
 if (status == KMIP_STATUS_REFUSED) {
     printf("refused: %s\n", kmip_error_message(*error));
@@ -1828,7 +1845,7 @@ if (status == KMIP_STATUS_REFUSED) {
     *error = NULL;
     status = KMIP_STATUS_OK;
 } else if (status == KMIP_STATUS_OK) {
-    fprintf(stderr, "the policy did not refuse %s\n", made);
+    fprintf(stderr, "the policy did not refuse %s\n", made.text);
     status = KMIP_STATUS_INTERNAL;
 }
 ```

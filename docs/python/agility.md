@@ -130,7 +130,7 @@ def example(client: Client, guard: Guard) -> int:
         # 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
         made = client.send(symmetric_key(CryptographicAlgorithm.DES, 64)).unique_identifier
         print("the policy did not refuse a DES key", file=sys.stderr)
-        retire(client, str(made))
+        retire(client, made)
         return 1
     except Refused as refused:
         print(f"refused, as the policy says: {refused.message}")
@@ -209,13 +209,15 @@ key = guard.key(client, name)
 order = b"order 1: 3 pens"
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     cryptographic_algorithm=CryptographicAlgorithm.AES,
 ).to_item()
 # To encrypt, the server makes the IV, and returns it.
 gcm_random_iv = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,
 ).to_item()
@@ -373,7 +375,7 @@ def expiring(client: Client) -> None:
 
 <!-- python-example: bindings/python-agility/examples/certificate_expiry.py#renew -->
 ```python
-def renew(client: Client, identifier: str) -> None:
+def renew(client: Client, identifier: str | Id) -> None:
     # Of a new key: with its public_key, or a certificate_request.
     renewed = renew_certificate(client, identifier)
     print(f"renewed: {renewed.created.unique_identifier!r} replaces {identifier!r}")
@@ -503,7 +505,7 @@ except AgilityError as why:
 if moved is not None:
     # Here a program stores all of `moved`, and only then drops `kept`.
     read = client.decrypt(
-        moved.unique_identifier,
+        Id.reference(moved.unique_identifier) if moved.reference else moved.unique_identifier,
         moved.data,
         cryptographic_parameters=gcm,
         iv_counter_nonce=moved.iv_counter_nonce,
@@ -518,7 +520,16 @@ Two signatures, and whether both are good:
 <!-- python-example: bindings/python-agility/examples/policy_migrate.py#sign -->
 ```python
 contract = b"contract 1"
-keys = (SignWith("archive-rsa", rsa), SignWith("archive-ed25519", ed25519))
+# An RSA key has to be told how it signs; Ed25519 has one way.
+pss = CryptographicParameters(
+    cryptographic_algorithm=CryptographicAlgorithm.RSA,
+    padding_method=PaddingMethod.PSS,
+    hashing_algorithm=HashingAlgorithm.SHA_256,
+    salt_length=32,  # that of the digest
+    mask_generator=MaskGenerator.MGF1,
+    mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
+).to_item()
+keys = (SignWith("archive-rsa", rsa, pss), SignWith("archive-ed25519", ed25519))
 signed = guard.sign_dual(client, keys, contract)
 # It returns only if both are good.
 checks = guard.verify_dual(client, contract, signed)
@@ -654,7 +665,7 @@ Reading the mark:
 
 <!-- python-example: bindings/python-agility/examples/policy_tag.py#read -->
 ```python
-def mark(client: Client, key: str) -> str | None:
+def mark(client: Client, key: str | Id) -> str | None:
     """The mark of a key, as the server keeps it; None if it has none. A key
     may have several Application Specific Information, each of a namespace:
     the guard's is one."""
@@ -679,7 +690,7 @@ information = Item.structure(
     Item.text(Tag.APPLICATION_DATA, found_mark),
 )
 located = client.locate(attributes=Attributes().add_item(information))
-found = [str(identifier) for identifier in located.unique_identifiers or []]
+found = list(located.unique_identifiers or ())
 print(f"a Locate by it finds {len(found)} key(s), {key} among them: {key in found}")
 ```
 
@@ -712,14 +723,14 @@ with Policy.from_file(SAMPLE) as policy, Guard(policy, Mode.ENFORCE) as guard:
 
 <!-- python-example: bindings/python-agility/examples/policy_async.py#create -->
 ```python
-async def create_key(pool: AsyncPool, guard: Guard, recipe: str, name: str) -> str:
+async def create_key(pool: AsyncPool, guard: Guard, recipe: str, name: str) -> str | Id:
     """Makes the key the recipe says, with the request the guard writes: what
     `guard.create_key` does on a client, without blocking."""
     request = guard.key_request(recipe, name, pool.version)
     if not isinstance(request, CreateRequest):
         raise ValueError(f"{recipe} is the recipe of a pair")
     created = await pool.send(request)
-    return str(created.unique_identifier)
+    return created.unique_identifier
 ```
 
 <!-- python-example: bindings/python-agility/examples/policy_async.py#async -->
@@ -898,17 +909,17 @@ its *Name* is read back, so that nothing of someone else's is removed:
 
 <!-- python-example: bindings/python-agility/examples/policy_from_kmip.py#publish -->
 ```python
-def publish(admin: Client, name: str, text: str) -> str:
+def publish(admin: Client, name: str, text: str) -> str | Id:
     """Keeps `text` on the server as an Opaque Object named `name`."""
     policy = Item.structure(
         Tag.OPAQUE_OBJECT,
         Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
         Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
     )
-    return str(admin.register(policy, name=name).unique_identifier)
+    return admin.register(policy, name=name).unique_identifier
 
 
-def retire_policy(admin: Client, identifier: str, name: str) -> None:
+def retire_policy(admin: Client, identifier: str | Id, name: str) -> None:
     """Removes the object, once its Get Attributes says it is named `name`:
     never an object of someone else's."""
     answer = admin.get_attributes(identifier, attribute_references=[Tag.NAME])
@@ -935,7 +946,7 @@ for change in store.refresh():
 try:
     made = client.send(symmetric_key(CryptographicAlgorithm.CHACHA20, 256))
     print("the new version did not refuse ChaCha20", file=sys.stderr)
-    retire(client, str(made.unique_identifier))
+    retire(client, made.unique_identifier)
     return 1
 except Refused as refused:
     print(f"refused, as the new version says: {refused.message}")
@@ -992,7 +1003,7 @@ with (
     try:
         made = client.send(symmetric_key(CryptographicAlgorithm.AES, 128))
         print("an unsigned change was put in force", file=sys.stderr)
-        retire(client, str(made.unique_identifier))
+        retire(client, made.unique_identifier)
         return 1
     except Refused:
         print("AES-128 is still refused")

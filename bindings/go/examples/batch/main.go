@@ -48,13 +48,13 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	}
 	key := created.UniqueIdentifier
 	if err := results.Err(get); err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	defer fetched.Wipe()
 	bytes, err := kmipkit.ObjectKeyBytes(fetched.Object, client.Version())
 	if err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	defer bytes.Wipe()
@@ -76,14 +76,14 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	}
 	results, err = client.SendBatch(ctx, batch)
 	if err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	fmt.Println("destroy:", outcome(results.Err(destroy)))
 	fmt.Println("get after destroy:", outcome(results.Err(getAgain)))
 	// The key must be gone whatever the second request said.
 	if err := results.Err(destroy); err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	return nil

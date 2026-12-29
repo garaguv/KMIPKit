@@ -54,13 +54,13 @@ def example(source: Client) -> None:
                 "old-kms",
                 journal,
                 wrapping_key=wrapping_key,
-                only=[key],
+                only=[str(key)],
                 dry_run=True,
             )
             print(rehearsal.text)
 
             report = transfer.run(
-                source, target, "old-kms", journal, wrapping_key=wrapping_key, only=[key]
+                source, target, "old-kms", journal, wrapping_key=wrapping_key, only=[str(key)]
             )
             print(report.text)  # report.json has all of it, for a program.
             print(report.csv)

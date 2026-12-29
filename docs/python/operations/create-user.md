@@ -23,17 +23,17 @@ Creates a user with a name, who enters with a credential the server already
 has ([Create Credential](create-credential.md)).
 
 ```python
-from kmipkit import Attributes, Item
+from kmipkit import Attributes, Id, Item
 from kmipkit.constants import Tag
 
 
-def create_user(name: str, credential_id: str) -> str:
+def create_user(name: str, credential_id: str) -> str | Id:
     created = client.create_user(
         attributes=Attributes()
         .add_name(name)
         .add_item(Item.reference(Tag.CREDENTIAL_LINK, credential_id))
     )
-    return str(created.unique_identifier)
+    return created.unique_identifier
 ```
 
 ## Advanced example
@@ -43,22 +43,22 @@ in which each one needs the one before. If a step fails, what was made is
 removed, so that no credential is left without an owner.
 
 ```python
-from kmipkit import Attributes, Item, KmipError, RevocationReason
+from kmipkit import Attributes, Id, Item, KmipError, RevocationReason
 from kmipkit.constants import CredentialType, RevocationReasonCode, Tag
 
 
-def add_service(name: str, password: str) -> tuple[str, str]:
+def add_service(name: str, password: str) -> tuple[str | Id, str | Id]:
     """The user and the group. `password` comes from your store of secrets."""
-    made: list[str] = []
+    made: list[str | Id] = []
     try:
         credential = client.create_credential(
             credential_type=CredentialType.PASSWORD,
             credential=Item.structure(Tag.PASSWORD_CREDENTIAL, Item.text(Tag.PASSWORD, password)),
         ).unique_identifier
-        made.append(str(credential))
+        made.append(credential)
 
         group = client.create_group(attributes=Attributes().add_name(f"{name}-group"))
-        made.append(str(group.unique_identifier))
+        made.append(group.unique_identifier)
 
         user = client.create_user(
             attributes=Attributes()
@@ -66,7 +66,7 @@ def add_service(name: str, password: str) -> tuple[str, str]:
             .add_item(Item.reference(Tag.CREDENTIAL_LINK, str(credential)))
             .add_item(Item.reference(Tag.GROUP_LINK, str(group.unique_identifier)))
         )
-        return str(user.unique_identifier), str(group.unique_identifier)
+        return user.unique_identifier, group.unique_identifier
     except KmipError:
         reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION, "not finished")
         for identifier in reversed(made):

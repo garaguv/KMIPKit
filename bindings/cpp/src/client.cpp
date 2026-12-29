@@ -5,6 +5,7 @@
 #include "detail/convert.hpp"
 #include "detail/state.hpp"
 
+#include <array>
 #include <cstring>
 #include <utility>
 
@@ -264,10 +265,9 @@ void Client::set_request_hook(RequestHook hook) {
 std::optional<TlsDetails> Client::tls_details() const {
     const detail::Use use(state_);
     auto* c = use.handle();
-    return detail::tls_details(
-        {kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_VERSION),
-         kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_CIPHER_SUITE),
-         kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_GROUP)});
+    std::array<char*, 3> texts{};
+    (void)kmip_client_copy_tls_details(c, &texts[0], &texts[1], &texts[2]);
+    return detail::tls_details(texts);
 }
 
 void Client::add_credential(const Item& credential) {

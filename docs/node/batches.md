@@ -61,7 +61,7 @@ A batch is sent once: after that, adding to it and sending it again are an
 `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that
 nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook
 that refused, a server that cannot be reached), the batch stays as it was, and can be
-sent again.
+sent again, with the `options` it has then: one that was taken back is not sent.
 
 A request is read when it is added. One that the KMIP version of the connection does
 not have, or that cannot be written, is refused there, and the batch keeps the
@@ -122,7 +122,8 @@ import { BlockCipherMode, cryptographicParameters, Data, DataSource } from 'kmip
 const newKey = wrappingKey;
 const gcm = cryptographicParameters({
   blockCipherMode: BlockCipherMode.GCM,
-  tagLength: 16, // in bytes: GCM needs it
+  ivLength: 96, // in bits
+  tagLength: 16, // in bytes: GCM needs both
   randomIv: true, // the server makes the IV
 });
 const stored = await client.encrypt(key, data, { cryptographicParameters: gcm });

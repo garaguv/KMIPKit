@@ -16,8 +16,8 @@
 /* What signs the tokens of this program: a private key of the KMS, and its
  * public key, read once. */
 struct signer {
-    char *private_key;
-    char *public_key;
+    kmip_id private_key;
+    kmip_id public_key;
     kmip_jws_key *key;
 };
 
@@ -68,13 +68,13 @@ static kmip_status new_signer(kmip_client *client, struct signer *signer, kmip_e
     kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
     status = kmip_create_key_pair(client, &request, &pair, error);
     if (status == KMIP_STATUS_OK) {
-        signer->private_key = common_copy(pair.private_key_unique_identifier.text);
-        signer->public_key = common_copy(pair.public_key_unique_identifier.text);
+        signer->private_key = common_copy_id(pair.private_key_unique_identifier);
+        signer->public_key = common_copy_id(pair.public_key_unique_identifier);
         status = common_activate(client, signer->private_key, error);
     }
     kmip_response_free(&pair);
     if (status == KMIP_STATUS_OK) {
-        status = kmip_jws_key_read(client, &(kmip_id){.text = signer->public_key}, NULL,
+        status = kmip_jws_key_read(client, &signer->public_key, NULL,
                                    &signer->key, error);
     }
 done:
@@ -102,7 +102,7 @@ static kmip_status print_token(kmip_client *client, const struct signer *signer,
 
     kmip_buffer signature = KMIP_BUFFER_INIT;
     const kmip_status status =
-        kmip_jws_key_sign(signer->key, client, &(kmip_id){.text = signer->private_key},
+        kmip_jws_key_sign(signer->key, client, &signer->private_key,
                           (const uint8_t *)input, (size_t)(end - input), &signature, error);
     if (status == KMIP_STATUS_OK) {
         /* Of 64 bytes with ES256. The longest there is, of ML-DSA-87, has 4627. */
@@ -158,8 +158,8 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         kmip_jws_key_free(signers[index]->key);
         common_retire(client, signers[index]->private_key);
         common_retire(client, signers[index]->public_key);
-        free(signers[index]->private_key);
-        free(signers[index]->public_key);
+        common_free_id(signers[index]->private_key);
+        common_free_id(signers[index]->public_key);
     }
     return status;
 }

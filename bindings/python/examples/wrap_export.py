@@ -13,7 +13,7 @@ import sys
 
 from _common import create_aes_key, name_of, retire, run, unique_name
 
-from kmipkit import Client, CryptographicParameters, SymmetricKey
+from kmipkit import Attributes, Client, CryptographicParameters, Id, SymmetricKey
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -24,18 +24,22 @@ from kmipkit.constants import (
 )
 from kmipkit.structures import KeyInformation, KeyWrappingSpecification
 
+#: AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. A server wraps
+#: only as the *Cryptographic Parameters* of the wrapping key say (KMIP 2.1, *Key
+#: Wrapping Specification*), so the key is made with them.
+KEY_WRAP = CryptographicParameters(
+    block_cipher_mode=BlockCipherMode.NISTKEYWRAP,
+    cryptographic_algorithm=CryptographicAlgorithm.AES,
+)
 
-def specification(wrapping_key: str) -> KeyWrappingSpecification:
-    """How to wrap: encrypt the key bytes with the wrapping key, using AES
-    Key Wrap (RFC 3394), the algorithm made for this."""
+
+def specification(wrapping_key: str | Id) -> KeyWrappingSpecification:
+    """How to wrap: encrypt the key bytes with the wrapping key."""
     return KeyWrappingSpecification(
         wrapping_method=WrappingMethod.ENCRYPT,
         encryption_key_information=KeyInformation(
             unique_identifier=wrapping_key,
-            cryptographic_parameters=CryptographicParameters(
-                block_cipher_mode=BlockCipherMode.NISTKEYWRAP,
-                cryptographic_algorithm=CryptographicAlgorithm.AES,
-            ),
+            cryptographic_parameters=KEY_WRAP,
         ),
         # Wrap the key bytes alone, not a TTLV structure around them: what
         # any other implementation of RFC 3394 unwraps.
@@ -43,7 +47,7 @@ def specification(wrapping_key: str) -> KeyWrappingSpecification:
     )
 
 
-def example(client: Client, wrapping_key: str, data_key: str) -> None:
+def example(client: Client, wrapping_key: str | Id, data_key: str | Id) -> None:
     client.activate(wrapping_key)
     client.activate(data_key)
 
@@ -69,15 +73,16 @@ def example(client: Client, wrapping_key: str, data_key: str) -> None:
 
 
 def with_keys(client: Client) -> None:
-    wrapping_key: str | None = None
-    data_key: str | None = None
+    wrapping_key: str | Id | None = None
+    data_key: str | Id | None = None
     try:
         # The wrapping key: it may wrap and unwrap other keys, nothing else.
-        wrapping_key = create_aes_key(
-            client,
-            unique_name("wrapping"),
-            CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
-        )
+        wrapping_key = client.create_aes_key(
+            256,
+            name=unique_name("wrapping"),
+            usage=CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
+            attributes=Attributes(KEY_WRAP.to_item()),
+        ).unique_identifier
         # The key to take out.
         data_key = create_aes_key(
             client,

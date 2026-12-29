@@ -138,7 +138,7 @@ fn both() -> [SignWith; 2] {
 fn both_signatures_are_made_and_verified() {
     for (version, refers) in keys::servers() {
         let (mut client, shared, guard, _) = signed(version);
-        shared.0.lock().unwrap().refers = refers;
+        keys::set_refers(&shared, refers);
         let signatures = guard.sign_dual(&mut client, &both(), DATA).unwrap();
         assert_eq!(
             names(&mut client, &signatures[0].public_key),
@@ -1045,6 +1045,30 @@ fn a_signature_is_not_verified_by_a_name() {
     let error = guard.verify_dual(&mut client, DATA, &[named, other], options);
     assert!(matches!(error, Err(KeyError::Client(_))), "{error:?}");
     assert!(sent(&shared).is_empty());
+}
+
+/// A link may say a name that no object has, or that several have.
+#[test]
+fn a_public_key_by_a_name_that_is_not_of_one_object_signs_nothing() {
+    let (mut client, shared, guard, _) = signed(Version::V3_0);
+    let private = guard.key(&mut client, "one").unwrap();
+    let other = guard.key(&mut client, "other").unwrap();
+    shared.0.lock().unwrap().repeats_names = true;
+    for name in ["other-public", "nobody"] {
+        let link = Attribute::PublicKeyLink(kmipkit::protocol::Identifier::Name(name.into()));
+        set(&mut client, &private, link);
+        if name == "other-public" {
+            let twice = Attribute::Name(Name::new(name));
+            set(&mut client, &other, twice);
+        }
+        shared.0.lock().unwrap().received.clear();
+        let error = guard.sign_dual(&mut client, &both(), DATA).unwrap_err();
+        let KeyError::NotKnown(why) = &error else {
+            panic!("{error:?}")
+        };
+        assert!(why.contains("does not say the public key"), "{why}");
+        assert!(!sent(&shared).contains(&Operation::Sign));
+    }
 }
 
 #[test]

@@ -55,7 +55,7 @@ def run(folder: Path, signing: SigningKey, trusted: TrustedKey) -> int:
         try:
             made = client.send(symmetric_key(CryptographicAlgorithm.AES, 128))
             print("an unsigned change was put in force", file=sys.stderr)
-            retire(client, str(made.unique_identifier))
+            retire(client, made.unique_identifier)
             return 1
         except Refused:
             print("AES-128 is still refused")

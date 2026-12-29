@@ -14,12 +14,12 @@
 //
 //     node key-lifecycle.ts
 
-import type { Client } from 'kmipkit';
+import type { Client, Identifier } from 'kmipkit';
 import { CryptographicUsageMask, Tag } from 'kmipkit';
 
 import { nameOf, reason, retire, run, uniqueName } from './_common.ts';
 
-async function printState(client: Client, key: string): Promise<void> {
+async function printState(client: Client, key: Identifier): Promise<void> {
   // Ask for the attributes wanted, by tag; without any, the server returns all
   // of them.
   const { attributes } = await client.getAttributes(key, { attributeReferences: [Tag.STATE] });
@@ -30,8 +30,8 @@ async function printState(client: Client, key: string): Promise<void> {
 await run(async (client) => {
   const name = uniqueName('lifecycle');
   // The two keys of this example; undefined until the server has made them.
-  let key: string | undefined;
-  let rotated: string | undefined;
+  let key: Identifier | undefined;
+  let rotated: Identifier | undefined;
   try {
     // 1. Create. The server makes the key; it never has to leave it. The usage
     //    mask says what the key may do, and the server refuses the rest.
@@ -41,8 +41,8 @@ await run(async (client) => {
       name,
       usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     });
-    key = String(created.uniqueIdentifier);
-    console.log(`created ${key}`);
+    key = created.uniqueIdentifier;
+    console.log(`created ${String(key)}`);
 
     // 2. Find it again. A program usually keeps the name, not the identifier
     //    the server chose. Locate takes the attributes the objects wanted have:
@@ -56,8 +56,8 @@ await run(async (client) => {
 
     // 4. Rotate: a new key with the same attributes replaces this one. The
     //    server links the two, so the old one can still decrypt old data.
-    rotated = String((await client.reKey(key)).uniqueIdentifier);
-    console.log(`rotated: ${key} is replaced by ${rotated}`);
+    rotated = (await client.reKey(key)).uniqueIdentifier;
+    console.log(`rotated: ${String(key)} is replaced by ${String(rotated)}`);
 
     // 5. Retire both. KMIP does not let an Active key be destroyed: it is taken
     //    out of use first. Some servers leave the old key Deactivated after the
@@ -66,7 +66,7 @@ await run(async (client) => {
     //    3.0, deactivates it) only if it is Active, and then destroys it.
     for (const each of [key, rotated]) {
       await client.retire(each, reason('the example is over'));
-      console.log(`destroyed ${each}`);
+      console.log(`destroyed ${String(each)}`);
     }
     key = rotated = undefined;
   } finally {

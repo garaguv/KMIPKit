@@ -101,6 +101,27 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityListenerWithTimesOfZero()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("orders.yaml"), "format: 1\nname: orders\nrules:\n"
+            + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+        File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [orders]\n");
+        TestServer server = TestServer.Get();
+        using CentralServer central = CentralServer.Start(new CentralOptions(
+            folder.Path, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
+        {
+            Address = "127.0.0.1:0",
+            Timeout = TimeSpan.Zero,
+            MessageTimeout = TimeSpan.Zero,
+            AcceptTimeout = TimeSpan.Zero,
+        });
+        using var store = new Store(Source.Central(server.Connection(central.Port)));
+        using Guard guard = store.Guard(Mode.Enforce);
+        Assert.Single(guard.Policies());
+    }
+
+    [Fact]
     public void CommonAgilityInventoryEndsInTime()
     {
         TimeSpan limit = TimeSpan.FromMilliseconds(100);

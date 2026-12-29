@@ -290,6 +290,18 @@ func (i *Item) Clone() *Item {
 	return &out
 }
 
+// Equal is whether both are the same: the tag, the type and the value of each,
+// and of all that is inside, in the same order. A Big Integer is its bytes: 01
+// is not 00 01, though TTLV may write both alike. Two nil are equal; one that
+// cannot be made (a number out of the range of its type) is equal to none. From
+// 1.6.0 on.
+func (i *Item) Equal(other *Item) bool {
+	a := newArena()
+	defer a.free()
+	first, second := a.item(i), a.item(other)
+	return a.err == nil && bool(C.kmip_item_equal(first, second))
+}
+
 // Wipe overwrites with zeros the bytes of the item and of every item inside
 // it, and forgets their texts (a Go string cannot be overwritten). Go's
 // memory is not erased when it is collected: a key read into an item stays

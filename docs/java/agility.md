@@ -214,13 +214,15 @@ Id key = guard.key(client, name);
 byte[] order = "order 1: 3 pens".getBytes(StandardCharsets.UTF_8);
 Item gcm = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
-    .tagLength(16) // in bytes: GCM needs it
+    .ivLength(96) // in bits
+    .tagLength(16) // in bytes: GCM needs both
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
 // To encrypt, the server makes the IV, and returns it.
 Item gcmRandomIv = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
-    .tagLength(16) // in bytes: GCM needs it
+    .ivLength(96) // in bits
+    .tagLength(16) // in bytes: GCM needs both
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .randomIv(true)
     .item();
@@ -513,7 +515,7 @@ try {
 if (moved != null) {
     // Here a program stores all of `moved`, and only then drops `kept`.
     byte[] read = client.send(new DecryptRequest()
-        .uniqueIdentifier(moved.uniqueIdentifier())
+        .uniqueIdentifier(moved.id())
         .data(moved.data())
         .cryptographicParameters(gcm)
         .ivCounterNonce(moved.ivCounterNonce())
@@ -528,7 +530,17 @@ Two signatures, and whether both are good:
 <!-- java-example: bindings/java-agility/examples/PolicyMigrateExample.java#sign -->
 ```java
 byte[] contract = bytes("contract 1");
-List<SignWith> keys = List.of(new SignWith("archive-rsa", rsa), new SignWith("archive-ed25519", ed25519));
+// An RSA key has to be told how it signs; Ed25519 has one way.
+Item pss = new CryptographicParameters()
+    .cryptographicAlgorithm(CryptographicAlgorithm.RSA)
+    .paddingMethod(PaddingMethod.PSS)
+    .hashingAlgorithm(HashingAlgorithm.SHA_256)
+    .saltLength(32) // that of the digest
+    .maskGenerator(MaskGenerator.MGF1)
+    .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
+    .item();
+List<SignWith> keys = List.of(
+    new SignWith("archive-rsa", rsa, pss), new SignWith("archive-ed25519", ed25519));
 List<KeySignature> signed = guard.signDual(client, keys, contract);
 // It returns only if both are good.
 List<SignatureCheck> checks = guard.verifyDual(client, contract, signed);
@@ -544,7 +556,7 @@ KeySignature first = signed.get(0);
 byte[] wrong = first.signature().clone();
 wrong[0] ^= 1;
 List<KeySignature> altered = List.of(
-    new KeySignature(first.publicKey(), wrong, first.cryptographicParameters()), signed.get(1));
+    new KeySignature(first.id(), wrong, first.cryptographicParameters()), signed.get(1));
 try {
     guard.verifyDual(client, contract, altered);
 } catch (AgilityException why) {
@@ -732,9 +744,9 @@ try (Policy policy = Policy.fromFile(Path.of("docs/agility/samples/payments.yaml
  * request createKey sends on a client, here without waiting. The future
  * is of the identifier of the key.
  */
-static CompletableFuture<String> createKey(AsyncPool pool, Guard guard, String recipe, String name) {
+static CompletableFuture<Id> createKey(AsyncPool pool, Guard guard, String recipe, String name) {
     if (guard.keyRequest(recipe, name, pool.version()) instanceof KeyRequest.Key key) {
-        return pool.send(key.create()).thenApply(created -> created.uniqueIdentifier().text());
+        return pool.send(key.create()).thenApply(CreateResponse::uniqueIdentifier);
     }
     throw new IllegalArgumentException(recipe + " is the recipe of a pair");
 }
@@ -743,13 +755,13 @@ static CompletableFuture<String> createKey(AsyncPool pool, Guard guard, String r
 <!-- java-example: bindings/java-agility/examples/PolicyAsyncExample.java#async -->
 ```java
 // join() waits for an answer: this program has nothing else to do.
-String key = createKey(pool, guard, "payments-dek", Common.uniqueName("async-dek")).join();
+Id key = createKey(pool, guard, "payments-dek", Common.uniqueName("async-dek")).join();
 System.out.println("made " + key + " as the recipe payments-dek says");
 try {
     // Another request, on any connection of the pool: the same
     // policy refuses a DES key, and nothing is sent.
-    String made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64).send()
-        .join().uniqueIdentifier().text();
+    Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64).send()
+        .join().uniqueIdentifier();
     throw new IllegalStateException("the policy did not refuse " + made);
 } catch (CompletionException failed) {
     // A future that failed gives its error wrapped.

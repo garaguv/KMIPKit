@@ -28,12 +28,12 @@ An AES-256 key with a name, for encrypting and decrypting. The server makes
 it and answers with its identifier.
 
 ```csharp
-string created = client.CreateAesKey(256)
+Id created = client.CreateAesKey(256)
     .WithName("backups-2026")
     .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
     .Send()
-    .UniqueIdentifier!.Text!;
-Console.WriteLine($"created {created}");
+    .UniqueIdentifier!;
+Console.WriteLine($"created {created.Text}");
 ```
 
 The key is *Pre-Active*: it cannot be used until the program

@@ -28,7 +28,8 @@
     "body": [
       "Item parameters = new CryptographicParameters()",
       "    .blockCipherMode(BlockCipherMode.GCM)",
-      "    .tagLength(16) // in bytes: GCM needs it",
+      "    .ivLength(96) // in bits",
+      "    .tagLength(16) // in bytes: GCM needs both",
       "    .cryptographicAlgorithm(CryptographicAlgorithm.AES)",
       "    .randomIv(true)",
       "    .item();",

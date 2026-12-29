@@ -99,6 +99,9 @@ public class KmipException : Exception
         ClosedHere = Native.kmip_error_closed_here(error);
         IsNotInVersion = Native.kmip_error_is_not_in_version(error);
         UnreadAnswer = ReadUnreadAnswer(error);
+        UnreadEncoding = Native.kmip_error_has_unread_answer(error)
+            ? (Encoding)Native.kmip_error_unread_answer_encoding(error)
+            : null;
         Values = ErrorValues.Of(error);
     }
 
@@ -151,6 +154,12 @@ public class KmipException : Exception
 
     /// <summary>The unread server response if kept via <c>KeepUnreadAnswer</c>, or null.</summary>
     public UnreadAnswer? UnreadAnswer { get; }
+
+    /// <summary>
+    /// The encoding that an answer that could not be read arrived in, kept (<see cref="UnreadAnswer"/>) or not; null
+    /// for any other failure. From 1.6.0 on.
+    /// </summary>
+    public Encoding? UnreadEncoding { get; }
 
     /// <summary>Unwraps a <see cref="KmipException"/> from an <see cref="AggregateException"/> if present.</summary>
     public static KmipException? From(Exception? failure)

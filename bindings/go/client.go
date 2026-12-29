@@ -470,11 +470,9 @@ type TLSDetails struct {
 func (c *Client) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := c.with(func(client *C.kmip_client) error {
-		details = takeTLSDetails(
-			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_VERSION),
-			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_CIPHER_SUITE),
-			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_GROUP),
-		)
+		var version, suite, group *C.char
+		C.kmip_client_copy_tls_details(client, &version, &suite, &group)
+		details = takeTLSDetails(version, suite, group)
 		return nil
 	})
 	return details, err == nil && details.Version != ""

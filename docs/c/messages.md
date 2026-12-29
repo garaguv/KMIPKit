@@ -115,6 +115,11 @@ kinds:
 | `KMIP_ID_REFERENCE` | A *Reference*. | `.text` | 3.0 |
 | `KMIP_ID_NAME` | A *Name Reference*: the *Name* of the object. | `.text` | 3.0 |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the whole `kmip_id` of the response, and
+keep its `.kind` with its text, as `common_copy_id` of
+[`common.h`](../../crates/kmipkit-ffi/examples/common.h) does.
+
 ```c
 kmip_get_request request = KMIP_GET_REQUEST_INIT;
 request.unique_identifier.kind = KMIP_ID_PLACEHOLDER;
@@ -344,6 +349,7 @@ kmip_item *parameters = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
 bool built = true;
 built &= kmip_item_add(parameters, kmip_item_enumeration(KMIP_TAG_BLOCK_CIPHER_MODE,
                                                          KMIP_BLOCK_CIPHER_MODE_GCM));
+built &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_IV_LENGTH, 96));
 built &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16));
 
 kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
@@ -393,10 +399,12 @@ value that is 0).
 
 ```c
 /* AES-GCM with a tag of 16 bytes, by name. */
+int32_t iv_length = 96;
 int32_t tag_length = 16;
 kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 gcm.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
 gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+gcm.iv_length = &iv_length;
 gcm.tag_length = &tag_length;
 kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 
@@ -500,6 +508,7 @@ read with:
 | `kmip_item_tag`, `kmip_item_type` | Its tag, and its type (`KMIP_ITEM_TYPE_*`); 0 for a null item |
 | `kmip_item_child(item, tag)` | The first item with that tag directly inside a structure |
 | `kmip_item_find(item, tag)` | The first item with that tag at any depth |
+| `kmip_item_equal(item, other)` | Whether the two are the same: their tags, types and values, and those of all that is inside. A *Big Integer* is its bytes: `01` is not `00 01`. Two null are equal. From 1.6.0 on |
 | `kmip_item_count`, `kmip_item_at` | The items of a structure, by position |
 | `kmip_item_get_integer`, `kmip_item_get_long_integer`, `kmip_item_get_enumeration`, `kmip_item_get_boolean`, `kmip_item_get_date_time`, `kmip_item_get_interval` | The value, through a pointer; `false`, and the pointer untouched, if the item is null or of another type |
 | `kmip_item_get_text`, `kmip_item_get_bytes` | The text or the bytes inside the item, as a `kmip_bytes` (no zero byte at the end of a text); `.data` null if the item has none |

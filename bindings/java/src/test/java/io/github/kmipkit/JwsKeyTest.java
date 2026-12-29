@@ -86,6 +86,35 @@ class JwsKeyTest {
     }
 
     @Test
+    void commonKeyErrorAfterTheServerWasAsked() {
+        byte[] data = "data".getBytes(StandardCharsets.UTF_8);
+        String tooLong = "a".repeat(1025);
+        try (Client client = client()) {
+            Id key = client.createAesKey(256)
+                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            client.activate(key).send();
+            KmipException read = assertThrows(KmipException.class, () -> JwsKey.read(client, key));
+            KmipException wrapped = assertThrows(KmipException.class,
+                () -> Byok.wrap(client, key, Cloud.AWS, "none".getBytes(StandardCharsets.UTF_8), null));
+            assertEquals(ErrorKind.CONFIGURATION, read.kind());
+            assertEquals(ErrorKind.CONFIGURATION, wrapped.kind());
+            assertFalse(read.nothingWasSent(), read.toString());
+            assertTrue(wrapped.nothingWasSent(), wrapped.toString());
+            try (Envelope envelope = new Envelope(key); Envelope none = new Envelope(tooLong)) {
+                byte[] sealed = envelope.seal(client, data, new byte[0]);
+                KmipException rewrapped = assertThrows(KmipException.class,
+                    () -> envelope.rewrap(client, sealed, tooLong));
+                KmipException unsealed = assertThrows(KmipException.class,
+                    () -> none.seal(client, data, new byte[0]));
+                assertEquals(ErrorKind.CONFIGURATION, rewrapped.kind());
+                assertEquals(ErrorKind.CONFIGURATION, unsealed.kind());
+                assertFalse(rewrapped.nothingWasSent(), rewrapped.toString());
+                assertTrue(unsealed.nothingWasSent(), unsealed.toString());
+            }
+        }
+    }
+
+    @Test
     void commonJwtVectors() throws IOException {
         int signed = 0;
         try (Client client = client()) {

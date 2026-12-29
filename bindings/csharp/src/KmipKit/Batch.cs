@@ -241,6 +241,22 @@ public sealed class Batch : IDisposable
     }
 
     /// <summary>
+    /// Takes back what was said of how the batch is sent, as if nothing had been. Its requests stay, and so do
+    /// <see cref="WithValuesAsGiven"/>, which is of them, and <see cref="WithKeepPayloads"/>, which is of the answer. For a
+    /// batch that is sent again, and in another way, after an attempt that sent nothing. From 1.6.0 on.
+    /// </summary>
+    public Batch ClearSettings()
+    {
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(Native.kmip_batch_clear_settings(h, errPtr), errPtr);
+        });
+        return this;
+    }
+
+    /// <summary>
     /// Sends the values of enumerations as the numbers given, without checking that the version of KMIP in use defines
     /// them, in the requests added after (<see cref="Call.ValuesAsGiven"/>). From 1.5.0 on.
     /// </summary>

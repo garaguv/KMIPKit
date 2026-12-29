@@ -2,6 +2,7 @@ import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.EncryptResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Retry;
@@ -33,7 +34,7 @@ public final class AsyncPoolExample {
     private AsyncPoolExample() {}
 
     /** A task: MESSAGES messages to encrypt, one after the other. */
-    static CompletableFuture<EncryptResponse> task(AsyncPool pool, String key, Item parameters, int number) {
+    static CompletableFuture<EncryptResponse> task(AsyncPool pool, Id key, Item parameters, int number) {
         CompletableFuture<EncryptResponse> previous = CompletableFuture.completedFuture(null);
         for (int message = 0; message < MESSAGES; message++) {
             byte[] data = ("message " + message + " of task " + number).getBytes(StandardCharsets.UTF_8);
@@ -52,16 +53,17 @@ public final class AsyncPoolExample {
         try (AsyncPool pool = AsyncPool.open(options, CONNECTIONS)) {
             Item parameters = new CryptographicParameters()
                 .blockCipherMode(BlockCipherMode.GCM)
-                .tagLength(16) // in bytes: GCM needs it
+                .ivLength(96) // in bits
+                .tagLength(16) // in bytes: GCM needs both
                 .randomIv(true) // the server makes the IV
                 .cryptographicAlgorithm(CryptographicAlgorithm.AES)
                 .item();
             // join() waits for one answer: here, the key, before anything else.
-            String key = pool.createAesKey(256)
+            Id key = pool.createAesKey(256)
                 .name(Common.uniqueName("async"))
                 .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
                 .send()
-                .join().uniqueIdentifier().text();
+                .join().uniqueIdentifier();
             try {
                 pool.activate(key).send().join();
 

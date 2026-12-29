@@ -20,13 +20,13 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
-func example(client *kmipkit.Client, key, file string) error {
+func example(client *kmipkit.Client, key kmipkit.ID, file string) error {
 	wrappingKey, err := os.ReadFile(file)
 	if err != nil {
 		return err
 	}
 
-	wrapped, err := kmipkit.BYOKWrap(client, kmipkit.TextID(key), kmipkit.CloudAWS, wrappingKey, "")
+	wrapped, err := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, wrappingKey, "")
 	if err != nil {
 		return err
 	}

@@ -8,6 +8,7 @@
 
 import { readFileSync } from 'node:fs';
 
+import type { Identifier } from 'kmipkit';
 import { Client, CryptographicAlgorithm, Item, Refused, Tag, UnreadableAttributes } from 'kmipkit';
 import { Mode, Source, Store } from 'kmipkit-agility';
 
@@ -28,21 +29,21 @@ const POLICY_DATA_TYPE = 0x80000001;
 
 // [publish]
 /** Keeps `text` on the server as an Opaque Object named `name`. */
-async function publish(admin: Client, name: string, text: string): Promise<string> {
+async function publish(admin: Client, name: string, text: string): Promise<Identifier> {
   const policy = Item.structure(
     Tag.OPAQUE_OBJECT,
     Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
     Item.bytes(Tag.OPAQUE_DATA_VALUE, Buffer.from(text)),
   );
-  return String((await admin.register(policy, { name })).uniqueIdentifier);
+  return (await admin.register(policy, { name })).uniqueIdentifier;
 }
 
 /** Removes the object, once its Get Attributes says it is named `name`: never an object of someone
  * else's. */
-async function retirePolicy(admin: Client, identifier: string, name: string): Promise<void> {
+async function retirePolicy(admin: Client, identifier: Identifier, name: string): Promise<void> {
   const answer = await admin.getAttributes(identifier, { attributeReferences: [Tag.NAME] });
   if (answer.attributes?.name === name) await retire(admin, identifier);
-  else console.error(`${identifier} is not named ${name}: left as it is`);
+  else console.error(`${String(identifier)} is not named ${name}: left as it is`);
 }
 // [/publish]
 
@@ -62,14 +63,19 @@ function openStore(name: string): Store {
 // [/store]
 
 /** `kept` has the object of the policy on the server, which the caller removes. */
-async function example(admin: Client, name: string, first: string, kept: string[]): Promise<void> {
+async function example(
+  admin: Client,
+  name: string,
+  first: string,
+  kept: Identifier[],
+): Promise<void> {
   kept.push(await publish(admin, name, first));
   const store = openStore(name);
   let client: Client | undefined;
   try {
     const guard = await store.guard(Mode.ENFORCE);
     client = await Client.connect(options(guard.hook));
-    console.log(`the store read the policy from the object ${kept[0]!}`);
+    console.log(`the store read the policy from the object ${String(kept[0])}`);
     const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
     console.log(`made ${String(key.uniqueIdentifier)} as the recipe payments-dek says`);
     await retire(client, key.uniqueIdentifier);
@@ -87,7 +93,7 @@ async function example(admin: Client, name: string, first: string, kept: string[
     }
     try {
       const made = await client.send(symmetricKey(CryptographicAlgorithm.CHACHA20, 256));
-      await retire(client, String(made.uniqueIdentifier));
+      await retire(client, made.uniqueIdentifier);
       throw new Error('the new version did not refuse ChaCha20');
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
@@ -110,7 +116,7 @@ const admin = await Client.connect({
   ...options(),
   unreadableAttributes: UnreadableAttributes.KEEP,
 });
-const kept: string[] = [];
+const kept: Identifier[] = [];
 try {
   await example(admin, name, first, kept);
 } finally {

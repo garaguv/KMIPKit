@@ -2,6 +2,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.Envelope;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.EventKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.RewrapReport;
 import io.github.kmipkit.SealedInfo;
@@ -30,7 +31,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class EnvelopeExample {
     private EnvelopeExample() {}
 
-    static void example(Client client, String key) {
+    static void example(Client client, Id key) {
         byte[] iban = "ES91 2100 0418 4502 0005 1332".getBytes(StandardCharsets.UTF_8);
         byte[] context = "table=users;column=iban".getBytes(StandardCharsets.UTF_8);
         try (Envelope envelope = new Envelope(key)) {
@@ -38,7 +39,7 @@ public final class EnvelopeExample {
             byte[] sealed = envelope.seal(client, iban, context);
             // What the sealed data says of itself, without the KMS.
             SealedInfo info = Envelope.info(sealed);
-            String named = info.key().equals(key) ? "created here" : info.key();
+            String named = info.key().equals(key.text()) ? "created here" : info.key();
             System.out.println(iban.length + " bytes sealed to " + sealed.length + ", under the KMS key " + named);
 
             // One Decrypt of the KMS. The array is the program's to erase.
@@ -72,7 +73,7 @@ public final class EnvelopeExample {
      * values, 16 MiB or 5 minutes, and the keys it opened are kept as long.
      * What that costs in safety is in docs/envelope.md.
      */
-    static void manyValues(Client client, String key) {
+    static void manyValues(Client client, Id key) {
         try (Envelope envelope = new Envelope(key)
                 .reuseDataKey(1000, Duration.ofMinutes(5))
                 .reuseDataKeyBytes(16 * 1024 * 1024)
@@ -100,7 +101,7 @@ public final class EnvelopeExample {
      * key to the {@code newKey}, in place. Only the data keys are encrypted
      * again.
      */
-    static void rotateFiles(Client client, String old, String newKey) throws IOException {
+    static void rotateFiles(Client client, Id old, Id newKey) throws IOException {
         Path folder = Files.createTempDirectory("kmipkit-envelope-files");
         List<Path> files = List.of(folder.resolve("a.sealed"), folder.resolve("b.sealed"));
         try {
@@ -129,8 +130,8 @@ public final class EnvelopeExample {
     }
 
     /** An Active AES key that may Encrypt and Decrypt: a KMS key. */
-    static String kmsKey(Client client, String what) {
-        String key = Common.createAesKey(client, Common.uniqueName(what),
+    static Id kmsKey(Client client, String what) {
+        Id key = Common.createAesKey(client, Common.uniqueName(what),
             CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);
         try {
             client.activate(key).send();
@@ -142,11 +143,11 @@ public final class EnvelopeExample {
     }
 
     static void withKey(Client client) {
-        String key = kmsKey(client, "envelope");
+        Id key = kmsKey(client, "envelope");
         try {
             example(client, key);
             manyValues(client, key);
-            String newKey = kmsKey(client, "envelope-new");
+            Id newKey = kmsKey(client, "envelope-new");
             try {
                 rotateFiles(client, key, newKey);
             } catch (IOException e) {

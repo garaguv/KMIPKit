@@ -12,7 +12,7 @@ import asyncio
 import sys
 
 from _common import SAMPLE, options, symmetric_key, unique_name
-from kmipkit import AsyncPool, Refused, RevocationReason
+from kmipkit import AsyncPool, Id, Refused, RevocationReason
 from kmipkit.constants import CryptographicAlgorithm, RevocationReasonCode
 from kmipkit.operations import CreateRequest
 
@@ -20,14 +20,14 @@ from kmipkit_agility import Guard, Mode, Policy
 
 
 # [create]
-async def create_key(pool: AsyncPool, guard: Guard, recipe: str, name: str) -> str:
+async def create_key(pool: AsyncPool, guard: Guard, recipe: str, name: str) -> str | Id:
     """Makes the key the recipe says, with the request the guard writes: what
     `guard.create_key` does on a client, without blocking."""
     request = guard.key_request(recipe, name, pool.version)
     if not isinstance(request, CreateRequest):
         raise ValueError(f"{recipe} is the recipe of a pair")
     created = await pool.send(request)
-    return str(created.unique_identifier)
+    return created.unique_identifier
 
 
 # [/create]

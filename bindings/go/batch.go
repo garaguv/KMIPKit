@@ -397,6 +397,10 @@ type sentBatch struct {
 // toSend writes the fields of the batch, about to be sent.
 func (b *Batch) toSend(a *arena, batch *C.kmip_batch) error {
 	var failure *C.kmip_error
+	// What an attempt that sent nothing said, and the batch no longer does.
+	if status := C.kmip_batch_clear_settings(batch, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
 	if b.ErrorContinuation != 0 {
 		if status := C.kmip_batch_set_error_continuation(batch, C.uint32_t(b.ErrorContinuation), &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
@@ -407,9 +411,10 @@ func (b *Batch) toSend(a *arena, batch *C.kmip_batch) error {
 			return newError(status, failure)
 		}
 	}
-	// Also false: it may have been true when it could not be sent.
-	if status := C.kmip_batch_set_any_order(batch, C.bool(b.AnyOrder), &failure); status != C.KMIP_STATUS_OK {
-		return newError(status, failure)
+	if b.AnyOrder {
+		if status := C.kmip_batch_set_any_order(batch, true, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
 	}
 	settings := callSettings{b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames,
 		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,

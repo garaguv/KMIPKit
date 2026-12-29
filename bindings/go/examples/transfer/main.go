@@ -42,7 +42,7 @@ func targetOptions() (*kmipkit.Options, error) {
 	return options, nil
 }
 
-func example(ctx context.Context, source, target *kmipkit.Client, key string) error {
+func example(ctx context.Context, source, target *kmipkit.Client, key kmipkit.ID) error {
 	folder, err := os.MkdirTemp("", "kmipkit-transfer-")
 	if err != nil {
 		return err
@@ -52,7 +52,7 @@ func example(ctx context.Context, source, target *kmipkit.Client, key string) er
 	options := &kmipkit.TransferOptions{
 		WrappingKeyInSource: kmipkit.TextID(common.Variable("KMIP_WRAPPING_KEY")),
 		WrappingKeyInTarget: kmipkit.TextID(common.Variable("KMIP_TARGET_WRAPPING_KEY")),
-		Only:                []string{key}, // `Everything: true` in its place moves all the client can see.
+		Only:                []string{key.Text}, // `Everything: true` in its place moves all the client can see.
 		DryRun:              true,
 	}
 	rehearsal, err := kmipkit.Transfer(source, target, "old-kms", journal, options)
@@ -69,7 +69,9 @@ func example(ctx context.Context, source, target *kmipkit.Client, key string) er
 	fmt.Println(report.Text) // report.JSON has all of it, for a program.
 	fmt.Print(report.CSV)
 	for _, moved := range report.Objects {
-		common.Retire(ctx, target, moved.TargetID)
+		if moved.TargetID != "" {
+			common.Retire(ctx, target, kmipkit.TextID(moved.TargetID))
+		}
 	}
 	return nil
 }

@@ -27,6 +27,7 @@ Stores an AES key that the program already has. `material` is the key: 16,
 24 or 32 bytes.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import {
   CryptographicAlgorithm,
   CryptographicUsageMask,
@@ -34,7 +35,7 @@ import {
   symmetricKey,
 } from 'kmipkit';
 
-async function storeKey(material: Buffer, name: string): Promise<string> {
+async function storeKey(material: Buffer, name: string): Promise<Identifier> {
   const bits = material.length * 8;
   const block = {
     keyFormatType: KeyFormatType.RAW,
@@ -46,7 +47,7 @@ async function storeKey(material: Buffer, name: string): Promise<string> {
     name,
     usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
   });
-  return String(registered.uniqueIdentifier);
+  return registered.uniqueIdentifier;
 }
 ```
 

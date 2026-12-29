@@ -83,8 +83,8 @@ public final class ConfigSecret {
     private static void example(Client client) {
         String name = Common.uniqueName("database-password");
         byte[] password = "correct horse".getBytes(StandardCharsets.UTF_8);
-        String registered = client.register(Structures.secretData(SecretDataType.PASSWORD,
-            Structures.keyBlock(KeyFormatType.OPAQUE, password))).name(name).send().uniqueIdentifier().text();
+        Id registered = client.register(Structures.secretData(SecretDataType.PASSWORD,
+            Structures.keyBlock(KeyFormatType.OPAQUE, password))).name(name).send().uniqueIdentifier();
         try {
             System.out.println("a password of " + secret(client, "name=" + name).length() + " characters");
             String missing = "name=" + name + "-of-another-program";

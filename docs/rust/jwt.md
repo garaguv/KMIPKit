@@ -63,7 +63,8 @@ let jwks: String = jws::jwk_set([&current, &previous]);
 ## When it fails
 
 `Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with
-the algorithm asked for, or OpenSSL could not check the signature here.
+the algorithm asked for, or OpenSSL could not check the signature here. The KMS was
+asked, and `nothing_was_sent()` is false.
 `Error::UnexpectedResponse`: the signature of the server is not right for the
 public key; each one is checked before it is given. Any other error is of the
 *Get* or the *Sign*.

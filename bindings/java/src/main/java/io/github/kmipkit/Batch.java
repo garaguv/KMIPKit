@@ -311,6 +311,23 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * Takes back what was said of how the batch is sent, as if nothing had
+     * been. Its requests stay, and so do {@link #valuesAsGiven}, which is of
+     * them, and {@link #keepPayloads}, which is of the answer. For a batch that is sent again, and in
+     * another way, after an attempt that sent nothing. From 1.6.0 on.
+     *
+     * @return this batch
+     */
+    public synchronized Batch clearSettings() {
+        refuseReentry();
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_clear_settings(pointer(), error), error);
+        }
+        return this;
+    }
+
+    /**
      * Sends the values of enumerations as the numbers given, without
      * checking that the version of KMIP in use defines them, in the requests
      * added after ({@link Call#valuesAsGiven}). From 1.5.0 on.

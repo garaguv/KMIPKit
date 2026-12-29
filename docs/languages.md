@@ -104,6 +104,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A receipt of another batch is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A batch has its requests as they were when they were added | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A batch is sent once, and stays as it was if nothing was sent | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The settings of a batch taken back after an attempt that sent nothing [(25)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* [(5)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An optional text that is given and empty is sent empty [(6)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -126,6 +127,8 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same text as an identifier, in a link or in an option is refused, and nothing is sent [(26)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Whether two items are equal: the tag, the type and the value of each and of all that is inside [(27)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with a pool for threads, without a connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -162,6 +165,7 @@ language have a type as objects.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | *Username and Password*, in the options of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any other, in the options of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A user name goes before the other credentials of the options, also in the command line and in the PKCS#11 module | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any, added to an open client or asynchronous pool, and taken away | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A type of its own for *Device*, *Attestation*, *One Time Password*, *Hashed Password* and *Ticket* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same for *Password* and *Certificate* (KMIP 3.0) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -179,6 +183,7 @@ language have a type as objects.
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking the settings of TLS without connecting, and which one is wrong ([the words](tls-recipes.md#which-setting-is-wrong)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, cipher and group of an open connection: client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Time limits: connecting, each read, the whole exchange, waiting for the pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Opening the connection again, and retrying what is safe to send again | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -235,6 +240,8 @@ language have a type as objects.
 | Errors and what is seen | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The encoding of an answer that cannot be read, kept or not | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a field of a structure is missing or not expected, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A cancelled call told from one that ran out of time [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -288,13 +295,14 @@ language have a type as objects.
 | A store that the program lets go goes on while one of its guards is in use; closing it ends it, from its own listener too | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The keys that a server of KMIP 3.0 names with a *Reference*: they say so in every result | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The key to verify, decrypt or renew with, as a *Reference* of KMIP 3.0, and the pairs of a server that names them so | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*, when it is renewed, migrated or signs with another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | How many connections one client may have with a central server, and when the server wrote its status | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its status, field by field, and whether something in it needs a person [(23)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server (those of its listener too) and of an inventory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | How long an inventory, or the list of the certificates, may take in all | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -321,12 +329,8 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 |---|---|---|
 | A mistake of the program: a value that cannot be, or an object that is closed | Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile. | Do not count on one class to catch them: the page of errors of each language has the list |
 | Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
-| A text with a zero byte, as an identifier, in a link or in an option | Rust takes it, but for the key of an envelope and the settings of TLS. In C the text ends there. The rest refuse it, and the *text* of an answer that cannot be read ends there. | Make the item, and read the bytes of that answer |
-| Whether two items are equal | Python and Node.js compare them as TTLV writes them: a *Big Integer* `01` is equal to `00 01`, and an item that cannot be written is equal to no other. Rust, Java, C# and C++ compare the values as they are. C and Go have no function for it. | For a *Big Integer*, compare the numbers |
 | How many connections a pool has, after closing it | Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
-| The encoding of an answer that cannot be read | Rust always says it. The rest, only if the answer is kept. | Set `keep_unread_answer` |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
-| A time of zero in the listener of a central server | Rust, whose times are those of `ListenerConfig`: `timeout` and `message_timeout` are refused, and `accept_timeout` does not wait, which keeps a thread busy. The rest: the default. | Leave them out for the default |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
 | Where the native library is looked for, if the program names none | Java, C#, Python and Node.js: the package's own, then one installed on the system, and never one of the working directory. C, C++ and Go are linked with it: the loader of the system finds it when the program starts. Rust has none. | Name it, or link with its directory: the page of installation of each language |
 
@@ -346,6 +350,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A receipt of another batch is refused: `batch_with_the_receipt_of_another`.
 - A batch has its requests as they were when they were added: `batch_with_the_request_as_it_was_added`.
 - A batch is sent once: `batch_is_sent_once`.
+- The settings of a batch taken back: `batch_setting_taken_back`.
 - An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
 - An optional text that is given and empty is sent empty: `request_with_an_empty_text`.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
@@ -356,15 +361,19 @@ These hold these rows; what the others say, each language tests in its own way.
 - A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
+- The same text as an identifier: `request_with_a_zero_in_a_text`.
+- Whether two items are equal: `item_equal_to_another`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
 - A number KMIP does not define: `item_written_and_read`.
 - A vendor attribute, by its name: `vendor_attribute_by_its_name`.
 - Any object or structure, as items: `item_text_that_is_no_text`.
 - The same: *Attribute Reference*: `attribute_reference_of_a_tag`.
+- A user name goes before: `credentials_in_their_order`.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
+- The version, the cipher and the group, the three of one connection: `tls_details_of_one_connection`.
 - Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.
@@ -387,6 +396,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - The revocation lists of a listener: `listener_that_looks_for_what_was_revoked`.
 - A server that connects to a listener and says nothing: `listener_that_nobody_holds`.
 - The kind of error, whose it is: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`.
+- The encoding of an answer that cannot be read: `unread_answer_says_its_encoding`.
+- An error of what the server gave: `key_error_after_the_server_was_asked`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
@@ -409,8 +420,9 @@ These hold these rows; what the others say, each language tests in its own way.
 - A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`.
 - A task over the asynchronous pool that makes nothing: `agility_cancelled_check_ends_its_request`.
 - The key to verify, decrypt or renew with: `agility_reference_stays_one`.
+- The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*: `agility_link_by_name`.
 - Its status, field by field: `agility_status_that_needs_a_person`.
-- A time, a number or a size of zero is the default: `agility_page_of_size_zero`.
+- A time, a number or a size of zero is the default: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`.
 - How long an inventory: `agility_inventory_ends_in_time`.
 - What is inside a recipe: `agility_interval_of_a_recipe`.
 
@@ -440,6 +452,9 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](rust/agility.md#with-a-pool-and-with-the-asynchronous-client), and the key is looked for by its name.
 - **(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 - **(24)** A list of the keys that sign policies with no key in it is refused: it would ask for no signature. In C it is a pointer that is not null with a count of 0. Rust and C++ cannot tell it from one that is not given: in Rust each key is given with a call of its own, and in C++ the number of keys says it. There the program has to look at whether it has any.
+- **(25)** In Python, Go and Node.js the settings of a batch are fields, and those of now are the ones that are sent. In Rust, C, Java, C# and C++ each is told by a call that adds to those before, and one call takes them all back: `clear_settings`, `kmip_batch_clear_settings`, `clearSettings`, `ClearSettings`.
+- **(26)** In C a text ends at its zero, and the library cannot see what comes after. An item can have a zero in its text, in every language, and is sent whole: the payload of `send_operation`, or the *Attribute Value* of a vendor attribute. An answer whose identifier has one is given by Rust, and in the others it cannot be read (`InvalidResponse`): the payload as an item has it.
+- **(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV may write both alike.
 
 ## How it is known
 

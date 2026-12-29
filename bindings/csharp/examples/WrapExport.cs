@@ -23,8 +23,11 @@ internal static class WrapExport
         try
         {
             // The wrapping key: it may wrap and unwrap other keys, nothing else.
-            wrappingKey = Common.CreateAesKey(client, Common.UniqueName("wrapping"),
-                CryptographicUsageMask.WrapKey | CryptographicUsageMask.UnwrapKey);
+            wrappingKey = client.CreateAesKey(256)
+                .WithName(Common.UniqueName("wrapping"))
+                .WithUsage(CryptographicUsageMask.WrapKey | CryptographicUsageMask.UnwrapKey)
+                .WithAttribute(KeyWrap().ToItem())
+                .Send().UniqueIdentifier!;
             // The key to take out.
             dataKey = Common.CreateAesKey(client, Common.UniqueName("data"),
                 CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt);
@@ -37,17 +40,21 @@ internal static class WrapExport
         }
     });
 
-    /// <summary>How to wrap: encrypt the key bytes with the wrapping key, using AES Key Wrap (RFC 3394), the algorithm made
-    /// for this.</summary>
+    /// <summary>AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. A server wraps only as the <em>Cryptographic
+    /// Parameters</em> of the wrapping key say (KMIP 2.1, <em>Key Wrapping Specification</em>), so the key is made with
+    /// them.</summary>
+    private static CryptographicParameters KeyWrap() => new CryptographicParameters()
+        .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap)
+        .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes);
+
+    /// <summary>How to wrap: encrypt the key bytes with the wrapping key.</summary>
     private static Item Specification(Id wrappingKey) => new KeyWrappingSpecification
     {
         WrappingMethod = WrappingMethod.Encrypt,
         EncryptionKeyInformation = new KeyInformation
         {
             UniqueIdentifier = wrappingKey,
-            CryptographicParameters = new CryptographicParameters()
-                .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap)
-                .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes),
+            CryptographicParameters = KeyWrap(),
         },
         // Wrap the key bytes alone, not a TTLV structure around them: what any other implementation of RFC 3394 unwraps.
         EncodingOption = EncodingOption.NoEncoding,

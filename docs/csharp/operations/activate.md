@@ -38,7 +38,7 @@ the server, and *Undo* asks it not to leave a key nobody can use if the
 second step fails.
 
 ```csharp
-static string CreateActiveKey(Client client, string name)
+static Id CreateActiveKey(Client client, string name)
 {
     using Batch batch = client.Batch();
     batch.WithOnError(BatchErrorContinuationOption.Undo);
@@ -52,7 +52,7 @@ static string CreateActiveKey(Client client, string name)
 
     BatchResults results = batch.Send();
     results.Get(activated);                   // throws if it was refused
-    return results.Get(created).UniqueIdentifier!.Text!;
+    return results.Get(created).UniqueIdentifier!;
 }
 ```
 

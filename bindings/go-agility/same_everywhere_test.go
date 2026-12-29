@@ -183,6 +183,30 @@ func TestAConnectionPrintsNoSecret(t *testing.T) {
 	}
 }
 
+// The links of a server of KMIP 3.0 may say the name of the object they lead to.
+func TestCommonAgilityLinkByName(t *testing.T) {
+	s := needServer(t)
+	options := s.options(nil)
+	options.Port, options.Version = s.another(t, "links-by-name"), kmipkit.Version30
+	client := must(kmipkit.Connect(options))
+	defer client.Close()
+	found := must(agility.Certificates(t.Context(), client, 0, nil)).Certificates
+	at := slices.IndexFunc(found, func(one agility.InventoryCertificate) bool {
+		return slices.Equal(one.Names, []string{"web"})
+	})
+	var made kmipkit.ID
+	for range 2 {
+		renewed := must(agility.RenewCertificate(t.Context(), client, found[at].UniqueIdentifier, nil))
+		if made.Text == "" {
+			made = renewed.Created.UniqueIdentifier
+		}
+		if len(renewed.Problems) != 0 || renewed.Created.UniqueIdentifier != made ||
+			renewed.Replaced.ReplacedBy != made || renewed.Created.PublicKey != renewed.Replaced.PublicKey {
+			t.Errorf("renewed: %+v", renewed)
+		}
+	}
+}
+
 // Two recipes whose names C would cut into one.
 func TestCommonAgilityNameWithAZero(t *testing.T) {
 	_, err := agility.PolicyFromYAML("format: 1\nname: \"a\\0b\"\n")

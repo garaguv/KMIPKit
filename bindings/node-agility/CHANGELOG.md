@@ -83,6 +83,8 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- A central server started in a worker (`node:worker_threads`) ends with it, whatever other calls of
+  the worker are in progress: a `Listener.accept` without a limit kept it.
 - The copy of the credentials that a connection of a store makes is wiped when the call ends.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that
   public key as the server gives it. If the server does not give the public key, its own
@@ -128,6 +130,11 @@ follow [Semantic Versioning](https://semver.org/) as
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+- On a server of KMIP 3.0 whose links say the *Name* of the object they lead to (a *Name
+  Reference*), a certificate can be renewed, a key or a pair migrated or rotated, and what two
+  keys signed verified. The name was taken for an identifier, and no object was found, or the
+  signature was given and then refused. The object that has that *Name* is looked for now, with
+  a *Locate*.
 
 ## [1.5.1] - 2026-12-28
 

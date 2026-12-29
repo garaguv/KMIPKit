@@ -11,14 +11,14 @@ from __future__ import annotations
 import sys
 
 from _common import SAMPLE, options, retire, unique_name
-from kmipkit import Attributes, Client, Item
+from kmipkit import Attributes, Client, Id, Item
 from kmipkit.constants import Tag, UnreadableAttributes
 
 from kmipkit_agility import TAG_NAMESPACE, Guard, Mode, Policy
 
 
 # [read]
-def mark(client: Client, key: str) -> str | None:
+def mark(client: Client, key: str | Id) -> str | None:
     """The mark of a key, as the server keeps it; None if it has none. A key
     may have several Application Specific Information, each of a namespace:
     the guard's is one."""
@@ -35,7 +35,7 @@ def mark(client: Client, key: str) -> str | None:
 # [/read]
 
 
-def example(client: Client, key: str) -> int:
+def example(client: Client, key: str | Id) -> int:
     found_mark = mark(client, key)
     if found_mark is None:
         print("the key has no mark", file=sys.stderr)
@@ -49,7 +49,7 @@ def example(client: Client, key: str) -> int:
         Item.text(Tag.APPLICATION_DATA, found_mark),
     )
     located = client.locate(attributes=Attributes().add_item(information))
-    found = [str(identifier) for identifier in located.unique_identifiers or []]
+    found = list(located.unique_identifiers or ())
     print(f"a Locate by it finds {len(found)} key(s), {key} among them: {key in found}")
     # [/locate]
     return 0

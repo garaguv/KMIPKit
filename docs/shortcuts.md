@@ -48,8 +48,9 @@ meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of
 *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*).
 
 No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request
-needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too
-(§4.16). Some servers assume both, and others refuse the request.
+needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs an *IV Length*, in
+bits (96), and a *Tag Length*, in bytes (16), too (§4.16). Some servers assume them, and others
+refuse the request. The [envelope](envelope.md) says them all for the program.
 
 ## Shortcuts in each language
 
@@ -124,9 +125,9 @@ they could name.
 | C# | `client.Retire(id, reason).Send()` | `.WithState(State.Active)` |
 | C++ | `client.retire(id, reason)` | `spec::State::Active` as the third argument |
 | Python | `client.retire(id, reason.to_item())` | `state=State.ACTIVE` |
-| Go | `client.Retire(ctx, kmipkit.TextID(id), reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
+| Go | `client.Retire(ctx, id, reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
 | Node.js | `await client.retire(id, revocationReason(code))` | `State.ACTIVE` as the third argument |
-| C | `kmip_retire(client, &(kmip_id){.text = id}, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
+| C | `kmip_retire(client, &id, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
 
 The reason is a *Revocation Reason*: `RevocationReason::new(code)` in
 Rust; in the bindings an item of that structure, as each makes one: Java

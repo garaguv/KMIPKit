@@ -57,7 +57,8 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
     let plaintext = b"the payroll of December";
     let gcm = CryptographicParameters::new()
         .block_cipher_mode(BlockCipherMode::Gcm)
-        .tag_length(16) // in bytes: GCM needs it
+        .iv_length(96) // in bits
+        .tag_length(16) // in bytes: GCM needs both
         .random_iv(true); // the server makes the IV
     let stored = client
         .encrypt(old, &plaintext[..])

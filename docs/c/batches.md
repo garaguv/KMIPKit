@@ -71,7 +71,9 @@ kmip_attributes_free(attributes);
   (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says
   that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request,
   a request hook that refused, a server that cannot be reached), the batch stays
-  as it was, and can be sent again.
+  as it was, and can be sent again. `kmip_batch_clear_settings` (from 1.6.0 on)
+  first takes back how it was to be sent: what `kmip_batch_set_call` said, the
+  error continuation, the asynchronous indicator and the order. The requests stay.
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
   another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.
@@ -182,14 +184,14 @@ program:
 <!-- c-example: crates/kmipkit-ffi/examples/reencrypt.c#batch -->
 ```c
 kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
-decrypt.unique_identifier.text = old_key;
+decrypt.unique_identifier = old_key;
 decrypt.cryptographic_parameters = gcm;
 decrypt.data.data = stored.data.data;
 decrypt.data.len = stored.data.len;
 decrypt.iv_counter_nonce = stored.iv_counter_nonce;
 decrypt.authenticated_encryption_tag = stored.authenticated_encryption_tag;
 kmip_encrypt_request again = KMIP_ENCRYPT_REQUEST_INIT;
-again.unique_identifier.text = new_key;
+again.unique_identifier = new_key;
 again.cryptographic_parameters = gcm;
 again.data.kind = KMIP_DATA_OUTPUT_OF;
 again.data.number = (int32_t)KMIP_DATA_DECRYPT;
@@ -214,7 +216,7 @@ kmip_batch_free(batch);
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is
 kept with its own: without them neither opens. `gcm` is the *Cryptographic
-Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random
 IV*, for the server to make the IV.
 
 - **`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request

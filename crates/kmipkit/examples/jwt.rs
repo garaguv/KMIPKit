@@ -38,7 +38,7 @@ fn main() -> ExitCode {
 /// What signs the tokens of this program: a private key of the KMS, and its
 /// public key, read once.
 struct Signer {
-    private: String,
+    private: Identifier,
     key: JwsKey,
 }
 
@@ -54,12 +54,12 @@ impl Signer {
             .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
             .send()?;
         let private = pair.private_key_unique_identifier;
-        let public = pair.public_key_unique_identifier.to_string();
-        made.extend([private.clone(), public.as_str().into()]);
+        let public = pair.public_key_unique_identifier;
+        made.extend([private.clone(), public.clone()]);
         client.activate(&private).send()?;
         Ok(Signer {
-            private: private.to_string(),
-            key: JwsKey::read(client, &public, None)?,
+            key: JwsKey::read(client, public, None)?,
+            private,
         })
     }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -233,6 +234,26 @@ func TestAReferenceTheServerGaveIsTakenBack(t *testing.T) {
 	defer pool.Close()
 	signing, err := kmipkit.ReadSigningKey(pool, private, public)
 	expect(t, err == nil && signing.PrivateKeyID() == private, fmt.Sprint("the signing key: ", err))
+}
+
+func TestCommonKeyErrorAfterTheServerWasAsked(t *testing.T) {
+	_, client := signingClient(t)
+	key := kmipkit.TextID(kmsKey(t, client))
+	tooLong := strings.Repeat("a", 1025)
+	envelope := newEnvelope(t, key.Text)
+	sealed := must(envelope.Seal(client, []byte("data"), nil))
+	_, read := kmipkit.ReadJWSKey(client, key, "")
+	_, rewrapped := envelope.Rewrap(client, sealed, kmipkit.TextID(tooLong))
+	_, unsealed := newEnvelope(t, tooLong).Seal(client, []byte("data"), nil)
+	_, wrapped := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, []byte("none"), "")
+	for _, each := range []struct {
+		err            error
+		nothingWasSent bool
+	}{{read, false}, {rewrapped, false}, {wrapped, true}, {unsealed, true}} {
+		var failed *kmipkit.Error
+		expect(t, errors.As(each.err, &failed) && failed.Kind == kmipkit.StatusConfiguration &&
+			failed.NothingWasSent == each.nothingWasSent, fmt.Sprint(each.err))
+	}
 }
 
 func TestCommonJwtVectors(t *testing.T) {

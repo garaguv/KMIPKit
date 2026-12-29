@@ -57,6 +57,8 @@ pub struct kmip_error {
     connection_failure: bool,
     closed_here: bool,
     not_in_version: bool,
+    /// `KMIP_ENCODING_*` of an answer that could not be read, kept or not.
+    unread_encoding: Option<u32>,
     /// The start of an answer that could not be read, if the call kept it.
     unread_answer: Option<Unread>,
     /// The details that are values, if the failure has any. Shared by the
@@ -474,7 +476,6 @@ struct Unread {
     /// The text of `UnreadAnswer::text`, with a zero byte at its end.
     text: Secret<Vec<u8>>,
     length: usize,
-    encoding: u32,
 }
 
 /// Why a call of the ABI failed, before it is given to C.
@@ -630,6 +631,7 @@ impl kmip_error {
             connection_failure: false,
             closed_here: false,
             not_in_version: false,
+            unread_encoding: None,
             unread_answer: None,
             fields: None,
         }
@@ -668,11 +670,11 @@ impl kmip_error {
             _ => {}
         }
         details.fields = Fields::of(error);
+        details.unread_encoding = error.unread_encoding().map(crate::item::encoding_number);
         details.unread_answer = error.unread_answer().map(|answer| {
             let text = answer.text();
             // Written once at its final size: a buffer that grows leaves
-            // copies behind. A zero byte in the text ends it early, which
-            // is all a C string can do.
+            // copies behind. The text has no zero byte of its own.
             // The buffer moves into the Secret as it is, without a copy.
             let mut bytes = Vec::with_capacity(text.len() + 1);
             bytes.extend_from_slice(text.as_bytes());
@@ -682,7 +684,6 @@ impl kmip_error {
                 bytes: Secret::from(answer.bytes()),
                 text: terminated,
                 length: answer.length(),
-                encoding: crate::item::encoding_number(answer.encoding()),
             }
         });
         details
@@ -1082,11 +1083,24 @@ pub unsafe extern "C" fn kmip_error_unread_answer_length(error: *const kmip_erro
 }
 
 /// The encoding the answer that could not be read arrived in
-/// (`KMIP_ENCODING_*`); 0, `KMIP_ENCODING_TTLV`, also if nothing was kept.
+/// (`KMIP_ENCODING_*`), kept or not: before 1.6.0, `KMIP_ENCODING_TTLV` if it
+/// was not kept. 0, `KMIP_ENCODING_TTLV`, also for an error of anything else:
+/// `kmip_error_has_unread_answer` tells it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_error_unread_answer_encoding(error: *const kmip_error) -> u32 {
     guard_value(0, || {
-        unread(error).map_or(crate::item::KMIP_ENCODING_TTLV, |unread| unread.encoding)
+        let encoding = details(error).and_then(|error| error.unread_encoding);
+        encoding.unwrap_or(crate::item::KMIP_ENCODING_TTLV)
+    })
+}
+
+/// Whether the error is that an answer arrived whole and could not be read,
+/// also if the call was not told to keep it: `kmip_error_unread_answer_encoding`
+/// says the encoding it arrived in. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_has_unread_answer(error: *const kmip_error) -> bool {
+    guard_value(false, || {
+        details(error).is_some_and(|error| error.unread_encoding.is_some())
     })
 }
 
@@ -1563,6 +1577,15 @@ mod tests {
             assert!(kmip_error_unread_answer(&nothing).data.is_null());
             assert_eq!(kmip_error_unread_answer_length(&nothing), 0);
             assert!(kmip_error_unread_answer_text(&nothing).is_null());
+            // Its encoding is said without keeping it.
+            assert!(kmip_error_has_unread_answer(&nothing));
+            assert_eq!(
+                kmip_error_unread_answer_encoding(&nothing),
+                crate::item::KMIP_ENCODING_JSON
+            );
+            let other = kmip_error::of(&Error::NotPerformed);
+            assert!(!kmip_error_has_unread_answer(&other));
+            assert!(!kmip_error_has_unread_answer(ptr::null()));
         }
         let answer = b"{\"secret\":\"hunter2\"}";
         let kept = Error::DecodeText {

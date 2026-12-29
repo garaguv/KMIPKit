@@ -17,13 +17,13 @@
 namespace {
 
 /// An Active AES key that may Encrypt and Decrypt: a KMS key.
-std::string kms_key(kmipkit::Client& client, const std::string& name) {
-    const std::string key = client.create_aes_key(256)
+kmipkit::Id kms_key(kmipkit::Client& client, const std::string& name) {
+    const kmipkit::Id key = client.create_aes_key(256)
         .name(name)
         .usage(kmipkit::spec::CryptographicUsageMask::Encrypt |
                kmipkit::spec::CryptographicUsageMask::Decrypt)
         .send()
-        .unique_identifier.text;
+        .unique_identifier;
     client.activate(key).send();
     return key;
 }
@@ -31,7 +31,7 @@ std::string kms_key(kmipkit::Client& client, const std::string& name) {
 /// A program that seals many values: they share a data key for up to 1000 values, 16 MiB or 5
 /// minutes, and the keys it opened are kept as long. What that costs in safety is in
 /// docs/envelope.md.
-void many_values(kmipkit::Client& client, const std::string& key) {
+void many_values(kmipkit::Client& client, const kmipkit::Id& key) {
     kmipkit::Envelope envelope{key};
     envelope.reuse_data_key(1000, std::chrono::minutes(5))
         .reuse_data_key_bytes(16 * 1024 * 1024)
@@ -55,7 +55,7 @@ void many_values(kmipkit::Client& client, const std::string& key) {
 
 /// After a rotation of the KMS key: sealed files move from the `old` key to the `new_key`, in
 /// place. Only the data keys are encrypted again.
-void rotate_files(kmipkit::Client& client, const std::string& old, const std::string& new_key) {
+void rotate_files(kmipkit::Client& client, const kmipkit::Id& old, const kmipkit::Id& new_key) {
     namespace fs = std::filesystem;
     const fs::path folder = fs::temp_directory_path() / "kmipkit-envelope-files";
     fs::create_directories(folder);
@@ -85,11 +85,11 @@ void rotate_files(kmipkit::Client& client, const std::string& old, const std::st
 }
 
 /// Revokes and destroys the key; a refusal is told, and does not end the example.
-void retire(kmipkit::Client& client, const std::string& key) {
+void retire(kmipkit::Client& client, const kmipkit::Id& key) {
     try {
         client.retire(key, examples::revocation_reason());
     } catch (const kmipkit::Error& error) {
-        std::cerr << "could not destroy " << key << ": " << error.what() << "\n";
+        std::cerr << "could not destroy " << key.text << ": " << error.what() << "\n";
     }
 }
 
@@ -99,7 +99,7 @@ int main() {
     using namespace kmipkit;
     auto client = Client::connect(examples::options_from_env());
 
-    const std::string key = kms_key(client, "envelope-demo");
+    const kmipkit::Id key = kms_key(client, "envelope-demo");
 
     int status = 0;
     try {
@@ -111,7 +111,7 @@ int main() {
         // What the sealed data says of itself, without the KMS.
         const SealedInfo info = Envelope::info(sealed);
         std::cout << iban.size() << " bytes sealed to " << sealed.size() << ", under the KMS key "
-                  << (info.key == key ? std::string("created here") : info.key) << "\n";
+                  << (info.key == key.text ? std::string("created here") : info.key) << "\n";
 
         // One Decrypt of the KMS. A Secret erases itself.
         const Secret opened = envelope.open(client, sealed, "table=users;column=iban");
@@ -137,7 +137,7 @@ int main() {
             std::cout << "with another context: " << to_string(moved.kind()) << "\n";
         }
 
-        const std::string new_key = kms_key(client, "envelope-demo-new");
+        const kmipkit::Id new_key = kms_key(client, "envelope-demo-new");
         try {
             many_values(client, key);
             rotate_files(client, key, new_key);

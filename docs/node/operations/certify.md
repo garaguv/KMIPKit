@@ -45,6 +45,7 @@ private key is `authority`, and it starts tomorrow and lasts 90 days.
 
 ```ts
 import { readFile } from 'node:fs/promises';
+import type { Identifier } from 'kmipkit';
 import { Attributes, CertificateRequestType, Item, LinkType, Tag } from 'kmipkit';
 
 const DAY = 24 * 60 * 60;
@@ -53,7 +54,7 @@ async function issue(
   requestFile: string,
   authority: string,
   days = 90,
-): Promise<string> {
+): Promise<Identifier> {
   const issuer = Item.link(LinkType.PRIVATE_KEY_LINK, authority, client.version);
   const start = Math.floor(Date.now() / 1000) + DAY;
   // null: no public key of the server, it is in the request.
@@ -64,7 +65,7 @@ async function issue(
       .addDateTime(Tag.ACTIVATION_DATE, start)
       .addDateTime(Tag.DEACTIVATION_DATE, start + days * DAY),
   });
-  return String(certified.uniqueIdentifier);
+  return certified.uniqueIdentifier;
 }
 
 console.log('issued:', await issue('partner.csr', privateKey));

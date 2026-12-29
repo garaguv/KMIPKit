@@ -30,6 +30,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
+  central server is the default, as every other setting of it at zero and as in the other
+  languages. The first two were refused, and with the third a thread was always busy.
 - Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
   says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
@@ -84,6 +87,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- On a server of KMIP 3.0 whose links say the *Name* of the object they lead to (a *Name
+  Reference*), a certificate can be renewed, a key or a pair migrated or rotated, and what two
+  keys signed verified. The name was taken for an identifier, and no object was found, or the
+  signature was given and then refused. The object that has that *Name* is looked for now, with
+  a *Locate*.
 - A listener of changes (`Store::on_change`) that closes the store, or takes itself away, is told nothing more: it
   was told the rest of the changes of that refresh.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that

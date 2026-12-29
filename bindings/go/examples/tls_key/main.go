@@ -53,8 +53,8 @@ func serve(listener net.Listener) {
 	}
 }
 
-func example(pool *kmipkit.Pool, privateKey, publicKey string) error {
-	key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(privateKey), kmipkit.TextID(publicKey))
+func example(pool *kmipkit.Pool, privateKey, publicKey kmipkit.ID) error {
+	key, err := kmipkit.ReadSigningKey(pool, privateKey, publicKey)
 	if err != nil {
 		return err
 	}
@@ -97,9 +97,9 @@ func main() {
 		if err != nil {
 			return err
 		}
-		private, public := pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier.Text
+		private, public := pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier
 		defer common.Retire(ctx, client, public)
-		defer common.Retire(ctx, client, private.Text)
+		defer common.Retire(ctx, client, private)
 		if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: private}); err != nil {
 			return err
 		}
@@ -108,6 +108,6 @@ func main() {
 			return err
 		}
 		defer pool.Close()
-		return example(pool, private.Text, public)
+		return example(pool, private, public)
 	})
 }

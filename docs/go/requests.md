@@ -151,6 +151,10 @@ The other forms:
 | `kmipkit.ReferenceID(text)` | An object by a *Reference*. | 3.0 |
 | `kmipkit.NameID(text)` | An object by its *Name*. | 3.0 |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `ID` of the response, and not its `Text`; if
+you store the text, store its `Kind` with it.
+
 A form the connection's version does not have is refused before anything
 is sent. `ID.Kind` says which form
 an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`,
@@ -295,6 +299,7 @@ func gcmParameters() *kmipkit.Item {
 	return kmipkit.Structure(kmipkit.TagCryptographicParameters,
 		kmipkit.Enumeration(kmipkit.TagBlockCipherMode, kmipkit.BlockCipherModeGCM),
 		kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES),
+		kmipkit.Integer(kmipkit.TagIVLength, 96),
 		kmipkit.Integer(kmipkit.TagTagLength, 16))
 }
 ```
@@ -327,10 +332,12 @@ Version*:
 
 ```go
 func typedStructures(ctx context.Context, client *kmipkit.Client) error {
+	ivLength := int32(96)
 	tagLength := int32(16)
 	parameters := kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 	}.Item()
 	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()
@@ -396,7 +403,8 @@ func replacement(ctx context.Context, client *kmipkit.Client, id string) (string
 Reading one: `Child(tag)` is the first item with the tag directly inside,
 `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is
 `nil` (or empty) when there is none, and a method of a `nil` item returns
-nothing, so a path reads in one line:
+nothing. `Equal(other)` is whether two items are the same, with all that is inside; a
+*Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:
 
 ```go
 func wrappingMethod(object *kmipkit.Item) (kmipkit.WrappingMethod, bool) {
@@ -420,6 +428,7 @@ and never the bytes of a byte string, a big integer or a password:
 CryptographicParameters
   BlockCipherMode: GCM
   CryptographicAlgorithm: AES
+  IVLength: 96
   TagLength: 16
 ```
 
@@ -448,7 +457,7 @@ structure and each field; 0 is 262,144, or one for each 64 bytes of
 `MaxMessageSize` if that is more. In JSON the structure above is:
 
 ```text
-{"tag":"CryptographicParameters","value":[{"tag":"BlockCipherMode","type":"Enumeration","value":"GCM"},{"tag":"CryptographicAlgorithm","type":"Enumeration","value":"AES"},{"tag":"TagLength","type":"Integer","value":16}]}
+{"tag":"CryptographicParameters","value":[{"tag":"BlockCipherMode","type":"Enumeration","value":"GCM"},{"tag":"CryptographicAlgorithm","type":"Enumeration","value":"AES"},{"tag":"IVLength","type":"Integer","value":96},{"tag":"TagLength","type":"Integer","value":16}]}
 ```
 
 `ObjectKeyBytes(object, version)` takes the key material out of a managed
@@ -662,8 +671,8 @@ in the call or the connection, the attributes a typed response would put in
 ([profiles](../profiles.md#what-a-raw-send-gives)):
 
 ```go
-func whatTheServerSaid(ctx context.Context, client *kmipkit.Client, id string) error {
-	payload, err := client.SendRaw(ctx, &kmipkit.GetAttributesRequest{UniqueIdentifier: kmipkit.TextID(id)}, nil)
+func whatTheServerSaid(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
+	payload, err := client.SendRaw(ctx, &kmipkit.GetAttributesRequest{UniqueIdentifier: id}, nil)
 	if err != nil {
 		return err
 	}

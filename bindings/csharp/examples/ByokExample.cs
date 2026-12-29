@@ -30,7 +30,7 @@ internal static class ByokExample
                 .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier;
             try
             {
-                Example(client, key!.Text!, file);
+                Example(client, key!, file);
             }
             finally
             {
@@ -39,7 +39,7 @@ internal static class ByokExample
         });
     }
 
-    private static void Example(Client client, string key, string file)
+    private static void Example(Client client, Id key, string file)
     {
         byte[] wrappingKey = File.ReadAllBytes(file);
 

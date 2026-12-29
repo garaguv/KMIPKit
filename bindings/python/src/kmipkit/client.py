@@ -20,7 +20,7 @@ import logging
 import os
 import threading
 import weakref
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Sequence
 from ctypes import (
     addressof,
     byref,
@@ -60,7 +60,6 @@ from .constants import (
     Negotiation,
     ServeEnd,
     Status,
-    TlsDetail,
     Version,
     VersionFrom,
 )
@@ -198,10 +197,12 @@ class TlsDetails:
     group: str | None
 
 
-def _tls_details(texts: Iterable[Any]) -> TlsDetails | None:
-    """The version, cipher suite and group the library gave as texts, which
-    are freed; None without a version."""
-    version, suite, group = [_take_string(text) for text in texts]
+def _agreed(copy: Callable[..., bool], handle: int) -> TlsDetails | None:
+    """What `copy`, a function of the library, writes of the connection of
+    `handle`: the texts, which are freed; None if nothing is known."""
+    texts = c_void_p(), c_void_p(), c_void_p()
+    copy(handle, *map(byref, texts))
+    version, suite, group = [_take_string(text.value) for text in texts]
     return None if version is None else TlsDetails(version, suite, group)
 
 
@@ -1621,10 +1622,7 @@ class Client(_Changeable, Operations):
         no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
-            return _tls_details(
-                _lib().kmip_client_copy_tls_detail(handle, detail)
-                for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
-            )
+            return _agreed(_library.lib().kmip_client_copy_tls_details, handle)
 
     # ---- Sending ---------------------------------------------------------
 

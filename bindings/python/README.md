@@ -39,7 +39,8 @@ with Client(options) as client:
     client.activate(created.unique_identifier)
     gcm = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         random_iv=True,  # the server makes the IV
     ).to_item()
     encrypted = client.encrypt(created.unique_identifier, b"the data", cryptographic_parameters=gcm)

@@ -24,10 +24,10 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
-func example(client *kmipkit.Client, key string) error {
+func example(client *kmipkit.Client, key kmipkit.ID) error {
 	iban := []byte("ES91 2100 0418 4502 0005 1332")
 	context := []byte("table=users;column=iban")
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+	envelope, err := kmipkit.NewEnvelope(key)
 	if err != nil {
 		return err
 	}
@@ -44,7 +44,7 @@ func example(client *kmipkit.Client, key string) error {
 		return err
 	}
 	named := info.Key
-	if named == key {
+	if named == key.Text {
 		named = "created here"
 	}
 	fmt.Printf("%d bytes sealed to %d, under the KMS key %s\n", len(iban), len(sealed), named)
@@ -87,8 +87,8 @@ func example(client *kmipkit.Client, key string) error {
 // manyValues is a program that seals many values: they share a data key for
 // up to 1000 values, 16 MiB or 5 minutes, and the keys it opened are kept as
 // long. What that costs in safety is in docs/envelope.md.
-func manyValues(client *kmipkit.Client, key string) error {
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+func manyValues(client *kmipkit.Client, key kmipkit.ID) error {
+	envelope, err := kmipkit.NewEnvelope(key)
 	if err != nil {
 		return err
 	}
@@ -126,13 +126,13 @@ func manyValues(client *kmipkit.Client, key string) error {
 
 // rotateFiles moves sealed files from the old KMS key to the new one, in
 // place, after a rotation. Only the data keys are encrypted again.
-func rotateFiles(client *kmipkit.Client, old, newKey string) error {
+func rotateFiles(client *kmipkit.Client, old, newKey kmipkit.ID) error {
 	folder, err := os.MkdirTemp("", "kmipkit-envelope-files-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(folder)
-	sealing, err := kmipkit.NewEnvelope(kmipkit.TextID(old))
+	sealing, err := kmipkit.NewEnvelope(old)
 	if err != nil {
 		return err
 	}
@@ -149,12 +149,12 @@ func rotateFiles(client *kmipkit.Client, old, newKey string) error {
 	}
 
 	// The new key seals; the old one is still accepted, to open what it sealed.
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(newKey))
+	envelope, err := kmipkit.NewEnvelope(newKey)
 	if err != nil {
 		return err
 	}
 	defer envelope.Close()
-	if err := envelope.Accept(kmipkit.TextID(old)); err != nil {
+	if err := envelope.Accept(old); err != nil {
 		return err
 	}
 	report, err := envelope.RewrapFiles(client, files)
@@ -173,15 +173,15 @@ func rotateFiles(client *kmipkit.Client, old, newKey string) error {
 
 // kmsKey is an Active AES key that may Encrypt and Decrypt: a KMS key. The
 // caller retires it.
-func kmsKey(ctx context.Context, client *kmipkit.Client, what string) (string, error) {
+func kmsKey(ctx context.Context, client *kmipkit.Client, what string) (kmipkit.ID, error) {
 	key, err := common.CreateAESKey(ctx, client, common.UniqueName(what),
 		kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	if err := common.Activate(ctx, client, key); err != nil {
 		common.Retire(ctx, client, key)
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	return key, nil
 }

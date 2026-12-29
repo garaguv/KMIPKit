@@ -251,6 +251,15 @@ wraps them on the way. With `import` both have *Export* and *Import*, and with `
 they have neither. To `holds <port>` it answers `holds <n>`, how many objects one of the two
 has. They are for the tests of [moving keys to another server](transfer.md) of every language.
 
+To the line `references` it answers `references <port>`: a new server, of KMIP 3.0, that names
+every object by a *Reference* and wants it back so. That of `links-by-name` is the same, and
+its links say the *Name* of the object they lead to. They are for the tests of
+[crypto-agility](agility.md) of every language. To `refers <port>` it answers `refers <n>`: the
+server at that port, one of those it started, does as that of `references` from then on, and
+holds `n` objects. It also asks AES-GCM for its *IV Length*. It is what
+`verifications/check-examples.sh` runs the examples of every
+language against: each has to end well, and to leave nothing.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`
@@ -289,6 +298,7 @@ of the eight languages, before a user finds it:
 | What it refuses | KMIP 2.1 |
 |---|---|
 | AES-GCM without a *Tag Length*, in the request or in the key's own *Cryptographic Parameters* | §4.16 |
+| The same without an *IV Length*, once told so by `refers <port>`: the cases of OASIS leave it out | §4.16 |
 | *Encrypt* in a mode that needs an IV, without one and without *Random IV* | §6.1.17 |
 | CBC without a *Padding Method*: some servers pad then and some do not | §4.16, which gives no default |
 | A signature with PSS whose mask is not of SHA-1, if the request does not say its hash | §4.16 |
@@ -609,7 +619,7 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `dependencies.yml` | `cargo-deny` with the policy in [`deny.toml`](../deny.toml): no known vulnerability, only the licences listed, only crates.io; for the workspace, for the fuzzers and for what runs in Kubernetes ([supply chain](evaluating/supply-chain.md#the-policy-and-who-enforces-it)). | Daily |
 | `openssl.yml` | **The OpenSSL inside the packages**: that it is of a line with support and the newest of it, by OpenSSL's page (`cargo xtask openssl`: [what to do when it fails](releases.md#openssl-in-the-prebuilt-libraries)); and the tests of the Rust and C libraries, of crypto-agility, of the PKCS#11 module, the command line and the probe with it, since the other workflows use the OpenSSL of each system. | Daily; by hand; a pull request that changes a lock file |
 | `fuzz.yml` | The fuzzers of `fuzz/`: twenty seconds each on every change, ten minutes every night, from the corpus the nightly run keeps ([fuzzing](#fuzzing)). | Nightly; by hand |
-| `interop.yml` | **The eight verification programs against Cosmian KMS 5.31.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check that they run (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.31.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. A third job runs the Rust program against the PQCToday KMIP server 0.17.0, which speaks KMIP 3.0 alone, built from its sources at a fixed commit ([`verifications/pqctoday`](../verifications/pqctoday/README.md)): the job fails if the library cannot read more of its answers than when the job was written, or if many fewer checks pass. | Nightly; by hand (`gh workflow run interop.yml`) |
+| `interop.yml` | **The eight verification programs against Cosmian KMS 5.31.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check that they run (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.31.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. The same job runs them against the test server, which names its objects by References (`verifications/check-examples.sh`). A third job runs the Rust program against the PQCToday KMIP server 0.17.0, which speaks KMIP 3.0 alone, built from its sources at a fixed commit ([`verifications/pqctoday`](../verifications/pqctoday/README.md)): the job fails if the library cannot read more of its answers than when the job was written, or if many fewer checks pass. | Nightly; by hand (`gh workflow run interop.yml`) |
 | `interop-published.yml` | **What the registries serve**: the eight verification programs of the tags, built on the published packages out of the repository, against the same server (`cargo xtask verify --published`: [how](../verifications/README.md#the-eight-with-the-published-packages)). Every one must install, build and run, and they must say the same of every check that they run. It waits two hours for a registry that is late, and names it. | When the workflow of a release ends; by hand (`gh workflow run interop-published.yml -f version=1.5.0`) |
 | `zizmor.yml` | The workflows themselves: permissions, actions pinned to a commit, injection. | Weekly |
 | `codeql.yml` | CodeQL on the Rust code and on the workflows. | Weekly |

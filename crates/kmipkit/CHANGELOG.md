@@ -16,6 +16,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `Batch::clear_settings` takes back how a batch is to be sent, for one that is sent again after an
+  attempt that sent nothing. Its requests stay.
+- `Error::unread_encoding`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
 - `spec::Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode::Ok` is 0),
   for the return code of a *PKCS#11* answer.
 - A function and a return code of PKCS#11 are read by their names too in JSON and XML
@@ -56,6 +60,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
+- The text of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer` that come before anything
+  is sent ends with `; nothing was sent`.
+- Breaking: a text of a request with a zero byte is refused with `Error::InvalidRequest`, and nothing is
+  sent: an identifier, a link, a name, a credential, a *Client Correlation Value*. A text of C ends at
+  that byte, so another program would name another object; the other languages refused it already, and so
+  did an envelope. Use a text without it. To send one all the same, make the item: the payload of
+  `send_operation`, a field of a vendor, the *Attribute Value* of a vendor attribute or a
+  `Credential::Other`.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example. `LoadError::others` has those after the first.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -114,6 +126,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- `Error::nothing_was_sent` is false for an `Error::Key`, an `Error::Envelope` and an
+  `Error::Transfer` that come after the KMS was asked, or may: a signature that cannot be checked here,
+  a file that cannot be written once its data key was wrapped. It was true for all of them.
+- `UnreadAnswer::text` writes a zero as U+FFFD: in the other languages, whose texts are of C, the
+  text ended there.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
 - The documentation of `VendorAttribute::find` says what it does: it gives the value of the first

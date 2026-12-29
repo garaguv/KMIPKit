@@ -77,6 +77,7 @@ NOT_WRAPPED = {
     "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
+    "kmip_client_copy_tls_detail": "Client.tls_details asks for the three at once",
     "kmip_item_memory": "Python frees an Item as soon as nothing refers to it",
 }
 

@@ -2372,6 +2372,65 @@ pub(crate) fn tls_detail(details: &TlsDetails, detail: u32) -> Option<*mut c_cha
     Some(memory::owned_text(text))
 }
 
+/// What TLS agreed on for the connection the client has open, all of it at
+/// once: its version, cipher suite and key exchange group, as
+/// `kmip_client_copy_tls_detail` says each. The three are of one connection:
+/// asked for one by one, a transport of the caller that connects again between
+/// two of them may answer of two. Each text is for the caller to free with
+/// `kmip_string_free`, and null when it is not known (a key exchange may use no
+/// group); a place that is null is not written. False, with the three null,
+/// when no connection is open, when the transport is not TLS or if `client` is
+/// null. From 1.6.0 on.
+///
+/// # Safety
+/// `client` is null or a live client; each place is null or can hold a pointer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_copy_tls_details(
+    client: *mut kmip_client,
+    version: *mut *mut c_char,
+    cipher_suite: *mut *mut c_char,
+    group: *mut *mut c_char,
+) -> bool {
+    guard_value(false, || {
+        // SAFETY: the caller's promises.
+        unsafe {
+            tls_details([version, cipher_suite, group], || {
+                kmip_client::of(client).ok()?.tls_details()
+            })
+        }
+    })
+}
+
+/// Writes the version, the cipher suite and the group of what `agreed` gives in
+/// `places`, which are null first; false if it gives nothing.
+///
+/// # Safety
+/// Each of `places` is null or can hold a pointer.
+pub(crate) unsafe fn tls_details(
+    places: [*mut *mut c_char; 3],
+    agreed: impl FnOnce() -> Option<TlsDetails>,
+) -> bool {
+    for place in places.into_iter().filter(|place| !place.is_null()) {
+        // SAFETY: the caller's promise.
+        unsafe { place.write(ptr::null_mut()) };
+    }
+    let Some(details) = agreed() else {
+        return false;
+    };
+    let which = [
+        KMIP_TLS_DETAIL_VERSION,
+        KMIP_TLS_DETAIL_CIPHER_SUITE,
+        KMIP_TLS_DETAIL_GROUP,
+    ];
+    for (place, detail) in places.into_iter().zip(which) {
+        if !place.is_null() {
+            // SAFETY: the caller's promise.
+            unsafe { place.write(tls_detail(&details, detail).unwrap_or(ptr::null_mut())) };
+        }
+    }
+    true
+}
+
 /// Adds a credential sent with every request from now on: a *Credential*
 /// structure built with `kmip_item_*`. For one the program has from the
 /// start, `credentials` of `kmip_options`; this is for one it gets later,

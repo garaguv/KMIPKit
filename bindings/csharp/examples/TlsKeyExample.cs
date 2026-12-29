@@ -38,8 +38,8 @@ internal static class TlsKeyExample
         {
             client.Activate(pair.PrivateKeyUniqueIdentifier!).Send();
             using var pool = Pool.Open(Common.Options(), 4);
-            using KmipECDsa key = KmipECDsa.Read(pool, pair.PrivateKeyUniqueIdentifier!.Text!,
-                pair.PublicKeyUniqueIdentifier!.Text!);
+            using KmipECDsa key = KmipECDsa.Read(pool, pair.PrivateKeyUniqueIdentifier!,
+                pair.PublicKeyUniqueIdentifier!);
             Example(key);
         }
         finally

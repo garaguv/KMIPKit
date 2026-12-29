@@ -19,15 +19,21 @@ using namespace kmipkit;
 using examples::Made;
 using Mask = spec::CryptographicUsageMask;
 
-/// How to wrap: encrypt the key bytes with the wrapping key, using AES Key Wrap (RFC 3394), the
-/// algorithm made for this.
-Item specification(const std::string& wrapping_key) {
+/// AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. A server wraps only as the
+/// *Cryptographic Parameters* of the wrapping key say (KMIP 2.1, *Key Wrapping Specification*), so
+/// the key is made with them.
+CryptographicParameters key_wrap() {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::NISTKeyWrap;
     parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
+    return parameters;
+}
+
+/// How to wrap: encrypt the key bytes with the wrapping key.
+Item specification(const Id& wrapping_key) {
     types::KeyInformation with;
-    with.unique_identifier.text = wrapping_key;
-    with.cryptographic_parameters = parameters;
+    with.unique_identifier = wrapping_key;
+    with.cryptographic_parameters = key_wrap();
     types::KeyWrappingSpecification how;
     how.wrapping_method = spec::WrappingMethod::Encrypt;
     how.encryption_key_information = with;
@@ -41,8 +47,12 @@ void example(Client& client) {
     // The wrapping key: it may wrap and unwrap other keys, nothing else.
     const Made wrapping_key(
         client,
-        examples::create_aes_key(
-            client, examples::unique_name("wrapping"), Mask::WrapKey | Mask::UnwrapKey));
+        client.create_aes_key(256)
+            .name(examples::unique_name("wrapping"))
+            .usage(Mask::WrapKey | Mask::UnwrapKey)
+            .attribute(key_wrap().to_item())
+            .send()
+            .unique_identifier);
     // The key to take out.
     const Made data_key(
         client,

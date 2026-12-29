@@ -18,14 +18,14 @@ internal static class PolicyAsyncExample
     /// Asks the pool for the key the recipe says, which the guard writes: the request CreateKey sends on a client, here
     /// without blocking. Returns the identifier of the key.
     /// </summary>
-    private static async Task<string> CreateKeyAsync(AsyncPool pool, Guard guard, string recipe, string name)
+    private static async Task<Id> CreateKeyAsync(AsyncPool pool, Guard guard, string recipe, string name)
     {
         if (guard.KeyRequest(recipe, name, pool.Version) is not KeyRequest.Key key)
         {
             throw new ArgumentException($"{recipe} is the recipe of a pair", nameof(recipe));
         }
         CreateResponse created = await pool.SendAsync(key.Create);
-        return created.UniqueIdentifier!.Text!;
+        return created.UniqueIdentifier!;
     }
     // [/create]
 
@@ -43,14 +43,14 @@ internal static class PolicyAsyncExample
     private static async Task<int> Example(AsyncPool pool, Guard guard)
     {
         // [async]
-        string key = await CreateKeyAsync(pool, guard, "payments-dek", Common.UniqueName("async-dek"));
+        Id key = await CreateKeyAsync(pool, guard, "payments-dek", Common.UniqueName("async-dek"));
         Console.WriteLine($"made {key} as the recipe payments-dek says");
         try
         {
             // Another request, on any connection of the pool: the same policy
             // refuses a DES key, and nothing is sent.
             CreateResponse made = await pool.CreateSymmetricKey(CryptographicAlgorithm.Des, 64).Send();
-            Console.Error.WriteLine($"the policy did not refuse {made.UniqueIdentifier!.Text}");
+            Console.Error.WriteLine($"the policy did not refuse {made.UniqueIdentifier}");
             return 1;
         }
         catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)

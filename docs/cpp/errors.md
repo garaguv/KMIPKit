@@ -65,7 +65,7 @@ try {
 - `detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add.
 - `result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them.
 - `correlation_value()`: asynchronous correlation token on `PendingError`.
-- `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates.
+- `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request (from 1.6.0 on).
 - `closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on.
 - `values()`: what the error knows as values, an `ErrorValues`, so that a
   program does not look for them in the text: `requested_identifier` and
@@ -93,6 +93,7 @@ try {
   not of the failure is empty or 0. `std::nullopt` if the failure has none of
   them.
 - `unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](diagnostics.md#keeping-unreadable-responses)).
+- `unread_encoding()`: the encoding that answer arrived in, kept or not; `std::nullopt` for any other error. From 1.6.0 on.
 
 ## Was anything sent?
 
@@ -100,16 +101,16 @@ After a failed *Create* or *Destroy*, what matters is whether the server may hav
 done it:
 
 ```cpp
-std::string create_once(
+kmipkit::Id create_once(
     kmipkit::Client& client, const kmipkit::CreateRequest& request, const std::string& name) {
     try {
-        return client.create(request).unique_identifier.text;
+        return client.create(request).unique_identifier;
     } catch (const kmipkit::Error& error) {
         if (!error.nothing_was_sent() && error.is_connection_failure()) {
             // The connection failed or timed out half way. Was it made? The name tells.
             const auto found = client.locate().name(name).send().unique_identifiers;
             if (!found.empty()) {
-                return found.front().text;
+                return found.front();
             }
         }
         throw;

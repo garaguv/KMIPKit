@@ -601,28 +601,12 @@ pub unsafe extern "C" fn kmip_async_pool_copy_tls_details(
     group: *mut *mut c_char,
 ) -> bool {
     guard_value(false, || {
-        let places = [
-            (version, client::KMIP_TLS_DETAIL_VERSION),
-            (cipher_suite, client::KMIP_TLS_DETAIL_CIPHER_SUITE),
-            (group, client::KMIP_TLS_DETAIL_GROUP),
-        ];
-        let places = places.into_iter().filter(|(place, _)| !place.is_null());
-        for (place, _) in places.clone() {
-            // SAFETY: the caller gave a place for a pointer.
-            unsafe { place.write(std::ptr::null_mut()) };
+        // SAFETY: the caller's promise.
+        unsafe {
+            client::tls_details([version, cipher_suite, group], || {
+                pool(pool_pointer).ok()?.pool.tls_details()
+            })
         }
-        let Ok(pool) = pool(pool_pointer) else {
-            return false;
-        };
-        let Some(details) = pool.pool.tls_details() else {
-            return false;
-        };
-        for (place, detail) in places {
-            let text = client::tls_detail(&details, detail);
-            // SAFETY: as before.
-            unsafe { place.write(text.unwrap_or(std::ptr::null_mut())) };
-        }
-        true
     })
 }
 

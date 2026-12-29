@@ -73,6 +73,29 @@ data reference 610062 4200fd0d000000036100620000000000
 data name-reference 612d6b6579 4200fd0e00000005612d6b6579000000
 data name-reference 610062 4200fd0e000000036100620000000000
 
+case item_equal_to_another
+row Whether two items are equal
+server none
+do Makes the two items of each line, of the tag Comment and each of its type and its value, as in `item_written_and_read`; and two structures, each with one of them inside.
+then The two items are equal where the line says `equal`, and so are the two structures; where it says `other`, neither is.
+data integer 1 integer 1 equal
+data integer 1 integer 2 other
+data integer 1 long 1 other
+data enumeration 1 integer 1 other
+data boolean true boolean true equal
+data big 01 big 01 equal
+data big 01 big 0001 other
+data big ff big ffff other
+data text 61 text 61 equal
+data text 610062 text 6100 other
+data text - bytes - other
+data identifier 61 text 61 other
+data identifier 61 identifier 61 equal
+data bytes 0001 bytes 0001 equal
+data bytes 0001 bytes 01 other
+data date 0 date-micros 0 other
+data date 1767225600 date 1767225600 equal
+
 case item_read_within_limits
 row An item read from TTLV, JSON or XML within limits
 row The same with no limit given
@@ -238,9 +261,10 @@ then With a 0 the item has it and it is read as a 0; without it the item has no 
 
 case request_with_a_zero_in_a_text
 row An item whose text has a zero character
+row The same text as an identifier
 server none
-do Sends, over a transport of the program, a Destroy whose identifier is `a`, a zero character and `b`.
-then Nothing is sent, and it is an error of the program; or, where a text holds a zero, the whole text is sent. The object `a` is never named.
+do Sends, over a transport of the program, a Destroy whose identifier is `a`, a zero character and `b`; then one of `a-key` whose Client Correlation Value is that text, and an Add Attribute of a Link to an object with that identifier. In C, whose texts end at a zero, the identifier is given as an item, in the payload of a Destroy.
+then Nothing is sent, and each is an error of the program. In C the whole text is sent. The object `a` is never named.
 
 case secrets_are_not_shown
 row Checking and showing a request without sending it
@@ -282,6 +306,12 @@ row The kind of error, whose it is
 server none
 do Connects to port 1 of 127.0.0.1, where nobody listens.
 then It is an error of the kind Connection that says that nothing was sent.
+
+case unread_answer_says_its_encoding
+row The encoding of an answer that cannot be read
+server none
+do Sends a Discover Versions over a transport of the program that carries JSON and answers `{}`; and another that is told to keep 1 byte of an answer that cannot be read. Then connects to port 1 of 127.0.0.1, where nobody listens.
+then The first two are an error of the kind InvalidResponse that says JSON, and only the second one has an answer. The last one says no encoding.
 
 case error_with_a_long_identifier
 row The kind of error, whose it is
@@ -332,6 +362,12 @@ server none
 do Sends a batch over a transport of the program that counts, and sends the same batch again.
 then The second time is an error, or cannot be written in the language, and nothing more was sent.
 
+case batch_setting_taken_back
+row The settings of a batch taken back
+server none
+do Sends a batch of a Destroy, over a transport of the program, with the Client Correlation Value `first`, told to continue on an error and in any order, and with a request hook that refuses. Then lets the hook pass, takes back the three settings and sends the same batch.
+then The first time it is an error of the kind Refused, and nothing was sent. The message that is sent has no Client Correlation Value, no Batch Error Continuation Option and no Batch Order Option.
+
 case batch_that_is_empty
 row Several requests in one message
 server none
@@ -358,6 +394,12 @@ row Signature algorithms of TLS; the lists of revoked certificates
 server test
 do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
 then The first two connect. The last is a TLS error that says `certificate revoked`.
+
+case tls_details_of_one_connection
+row The version, the cipher and the group, the three of one connection
+server none
+do Asks a client what TLS agreed on, over a transport of the program that says another connection each time it is asked: first `TLSv1.2`, `one` and `one`, and then `TLSv1.3`, `two` and `two`.
+then It says `TLSv1.2`, `one` and `one`; asked again, `TLSv1.3`, `two` and `two`.
 
 # Listeners.
 
@@ -410,6 +452,12 @@ row A pool of size zero is refused
 server none
 do Makes a pool of size zero, and an asynchronous one.
 then Each is an error when it is made.
+
+case credentials_in_their_order
+row A user name goes before
+server none
+do Makes a pool for port 1 of 127.0.0.1, with KMIP 2.1, the user name `ana` and a credential of the type Device with the serial number `serial-1`; and shows a Get of `a-key` with it (`preview`).
+then The text has the credential of the type Username and Password before the one of the type Device.
 
 case pool_checks_without_a_connection
 row The same with a pool for threads, without a connection
@@ -600,6 +648,12 @@ file docs/jwt/vectors.txt
 do Registers the two keys of each line that has a private one, reads the public key as one of JWS, and signs the input of the line.
 then The algorithm and the `kid` are those of the line. The signature is that of the line in base64url, without padding; those of ECDSA are others each time.
 
+case key_error_after_the_server_was_asked
+row An error of what the server gave
+server test
+do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then reads the key as the public key of a signer of tokens; rewraps what was sealed for a key whose identifier is 1025 letters `a`; wraps the key for AWS (BYOK) with the text `none` in place of the public key of the cloud; and seals `data` with an envelope of that identifier of 1025 letters.
+then The four are an error of the kind Configuration. The first two do not say that nothing was sent, and the last two do.
+
 case tape_key_attributes
 row The attributes of the key of a tape
 server none
@@ -730,6 +784,12 @@ server test
 do On a server of KMIP 3.0 that names by reference what it finds, makes two active keys by recipe, and verifies a double signature that names them with texts, and then with references.
 then The first is an error that says `given as a reference`; with references the keys are found, and the error says `of one kind`.
 
+case agility_link_by_name
+row The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*
+server test
+do On a server of KMIP 3.0 whose links say the Name of the object they lead to, renews the certificate named `web`, and then asks for it again.
+then Both renewals have no problem and give the same new certificate, which the old one says replaces it, of the same public key.
+
 case agility_cancelled_check_ends_its_request
 row A task over the asynchronous pool that makes nothing
 server test
@@ -741,6 +801,12 @@ row A time, a number or a size of zero is the default
 server test
 do Makes a key by recipe, and reads the inventory in pages of zero keys.
 then The key is in it.
+
+case agility_listener_with_times_of_zero
+row A time, a number or a size of zero is the default
+server test
+do Starts a central server with a time of zero for each read and write, for a whole message and to wait for a connection, and reads with a store the policy it gives.
+then The policy is in force: none of the three is refused, nor over before it begins.
 
 case agility_inventory_ends_in_time
 row How long an inventory

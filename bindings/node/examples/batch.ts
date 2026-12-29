@@ -8,7 +8,7 @@
 //
 //     node batch.ts
 
-import type { BatchResults, Client, Receipt, Response } from 'kmipkit';
+import type { BatchResults, Client, Identifier, Receipt, Response } from 'kmipkit';
 import { BatchErrorContinuationOption, CryptographicUsageMask, Id } from 'kmipkit';
 
 import { retire, run, uniqueName } from './_common.ts';
@@ -19,7 +19,7 @@ function outcome(results: BatchResults, receipt: Receipt<Response>): string {
   return error === null ? 'done' : `refused (${error.message})`;
 }
 
-async function destroy(client: Client, key: string): Promise<void> {
+async function destroy(client: Client, key: Identifier): Promise<void> {
   // 2. Each request has its own outcome. `sendBatch` fails only if the message
   //    could not be exchanged; a request the server refuses is an error of that
   //    request alone. By default the server stops at the first failure;
@@ -50,10 +50,12 @@ await run(async (client) => {
   const results = await client.sendBatch(batch);
 
   // A receipt remembers the operation, so each answer has its own type.
-  const key = String(results.get(created).uniqueIdentifier);
+  const key = results.get(created).uniqueIdentifier;
   try {
     const material = results.get(fetched).object.keyBytes(client.version);
-    console.log(`one message created ${key} and returned its ${String(material.length)} bytes`);
+    console.log(
+      `one message created ${String(key)} and returned its ${String(material.length)} bytes`,
+    );
     material.fill(0);
     await destroy(client, key);
   } catch (error) {

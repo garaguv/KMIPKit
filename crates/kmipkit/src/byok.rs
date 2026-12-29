@@ -180,6 +180,7 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
                  the command line of AWS prints is in base64, and is decoded first"
                     .into(),
             )
+            .before_sending()
         })?;
     let lengths: &[u32] = match cloud {
         Cloud::Google => &[3072, 4096],
@@ -193,7 +194,8 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
                 Cloud::Google => "3072 or 4096",
                 _ => "2048, 3072 or 4096",
             }
-        )));
+        ))
+        .before_sending());
     }
     Ok(key)
 }
@@ -218,7 +220,8 @@ fn check_kek_id(kek_id: &str) -> Result<(), Error> {
             "the identifier of the key exchange key is not one of Azure: it is the `kid` that \
              `az keyvault key create` prints, https://VAULT.vault.azure.net/keys/NAME/VERSION"
                 .into(),
-        )),
+        )
+        .before_sending()),
     }
 }
 

@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Transfer;
 import io.github.kmipkit.TransferOptions;
 import io.github.kmipkit.TransferReport;
@@ -43,12 +44,12 @@ public final class TransferExample {
         return options;
     }
 
-    private static void example(Client source, Client target, String key) {
+    private static void example(Client source, Client target, Id key) {
         Path journal = Path.of(Common.uniqueName("journal"));
         // Without only(), every object the client can see.
         TransferOptions options = new TransferOptions()
             .wrappingKey(Common.variable("KMIP_WRAPPING_KEY"), Common.variable("KMIP_TARGET_WRAPPING_KEY"))
-            .only(List.of(key));
+            .only(List.of(key.text()));
 
         TransferReport rehearsal = Transfer.run(source, target, "old-kms", journal, options.dryRun(true));
         System.out.println(rehearsal.text());
@@ -60,7 +61,7 @@ public final class TransferExample {
 
         for (TransferredObject object : report.objects()) {
             if (object.targetId() != null) {
-                Common.retire(target, object.targetId());
+                Common.retire(target, Id.of(object.targetId()));
             }
         }
         try {
@@ -79,7 +80,7 @@ public final class TransferExample {
         System.exit(Common.run(source -> {
             try (Client target = Client.connect(target())) {
                 // A key to move; yours are there already.
-                String key = Common.createAesKey(source, Common.uniqueName("transfer"),
+                Id key = Common.createAesKey(source, Common.uniqueName("transfer"),
                     CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);
                 try {
                     example(source, target, key);

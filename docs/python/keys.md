@@ -322,6 +322,11 @@ block = SymmetricKey.from_item(got.object).key_block
 wrapped_bytes = block.wrapped_key_value   # 40 bytes for a 256-bit key; None if it is not wrapped
 ```
 
+The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own
+*Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP
+2.1, *Key Wrapping Specification*): make it with them, as
+[`wrap_export.py`](../../bindings/python/examples/wrap_export.py) does.
+
 *Export* and *Import* do the same with the object's
 attributes along: `client.export(...)` returns `object` and `attributes`,
 and `client.import_(...)` (with a `_`: `import` is a keyword of Python)
