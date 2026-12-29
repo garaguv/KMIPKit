@@ -195,7 +195,7 @@ msgstr "Rien n'en est interprété tant que le programme ne le demande pas, avec
 
 #: docs/vendors.md
 msgid "In a trace, a preview and the text of an item, a product that is declared gives the names of its tags and of the values of its enumerations. A text or a number under a tag of a vendor is `(hidden)` there, declared or not ([what a trace never shows](1)): read it from the item."
-msgstr ""
+msgstr "Dans une trace, un aperçu et le texte d'un item, un produit qui est déclaré donne les noms de ses tags et des valeurs de ses énumérations. Un texte ou un nombre sous un tag d'un fournisseur y est `(hidden)`, déclaré ou non ([ce qu'une trace ne montre jamais](1)) : lisez-le dans l'item."
 
 #: docs/vendors.md
 msgid "The version of the product"
@@ -1823,7 +1823,7 @@ msgstr "une clé donnée deux fois dans un même mapping, et une clé que cette 
 
 #: docs/profiles/format.md
 msgid "a file larger than 64 KiB (65 536 bytes), mappings and lists nested more than four deep, a list of more than 256 items;"
-msgstr "un fichier de plus de 64 KiB (65 536 octets), des mappings et des listes imbriqués sur plus de quatre niveaux, une liste de plus de 256 éléments ;"
+msgstr "un fichier de plus de 64 KiB (65 536 octets), des mappings et des listes imbriqués sur plus de quatre niveaux, une liste de plus de 256 éléments ;"
 
 #: docs/profiles/format.md
 msgid "text that is not UTF-8, and a control character in a value (a tab or a line break only where a value may span lines);"
@@ -2039,15 +2039,15 @@ msgstr "[la bibliothèque C](1), et l'exemple [`kmipkit_probe.c`](2), compilé"
 
 #: docs/probe.md
 msgid "[`kmipkit`](1), from 1.6.0 on"
-msgstr ""
+msgstr "[`kmipkit`](1), à partir de la 1.6.0"
 
 #: docs/probe.md
 msgid "[`kmipkit probe`](1), with the connection of its other commands, and the options of this page after `--`"
-msgstr ""
+msgstr "[`kmipkit probe`](1), avec la connexion de ses autres commandes, et les options de cette page après `--`"
 
 #: docs/probe.md
 msgid "Nothing else."
-msgstr ""
+msgstr "Rien d'autre."
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
@@ -2323,11 +2323,11 @@ msgstr "Le nettoyage continue : aucun Ctrl-C ne l'interrompt. L'exécution fini
 
 #: docs/probe.md
 msgid "With `--cleanup`, while no server has answered it"
-msgstr ""
+msgstr "Avec `--cleanup`, tant qu'aucun serveur n'y a répondu"
 
 #: docs/probe.md
 msgid "It ends, from 1.6.0 on: nothing was changed yet. Once one has answered, the cleanup goes on to its end."
-msgstr ""
+msgstr "Elle se termine, à partir de la 1.6.0 : rien n'a encore été changé. Une fois qu'un serveur a répondu, le nettoyage va jusqu'au bout."
 
 #: docs/probe.md
 msgid "When the program ends"
@@ -2358,10 +2358,8 @@ msgid "**A ledger is not believed.** Time has passed and the file may have chang
 msgstr "**Un registre n'est pas cru sur parole.** Du temps a passé et le fichier a pu changer : il faut donc prouver que chaque objet est celui de la sonde. Le serveur doit dire qu'il a exactement le nom du registre et aucun autre, et le type. S'il en dit un autre, aucun, un qui ne peut pas être lu, ou ne répond pas, la sonde ne touche pas à l'objet, et le rapport l'a sous *Objects that may be left*. Il y a une exception : un certificat sans nom, si le registre dit que c'en est un, si le serveur le dit aussi, et si son sujet est celui que donne la sonde (`O=KMIPKit probe`, et le nom comme `CN`). Cosmian KMS 5.30.0 ne garde aucun nom d'un certificat : c'est donc ainsi que ceux d'une exécution y sont prouvés ; celui qui a été créé alors que ce serveur ne lisait pas le sujet ne peut pas l'être, et doit être détruit à la main."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. Of a query in the HTTPS path, which may be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. A server that opens connections and answers nothing is asked at most 13 times, each waited for as [above](1). Of a query in the HTTPS path, which may be a credential, the ledger has only a digest, which no message nor report has. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
-msgstr "Le registre a le serveur de son exécution (l'hôte, les deux ports, le chemin HTTPS et le nom avec lequel son certificat est vérifié), et `--cleanup` ne fait rien avec le registre d'un autre : donnez-les tels qu'ils étaient alors. Il a aussi le transport, la version et les paramètres dont l'exécution avait constaté qu'ils fonctionnent, qui sont essayés d'abord : un serveur qui ne lit pas les formes standard est donc nettoyé aussi. Si le port sur lequel un objet a été créé ne répond pas, l'autre est interrogé, et là, seul compte un objet dont il est prouvé qu'il est celui de la sonde : qu'il n'en ait aucun ne dit pas que l'objet a disparu. D'une query string dans le chemin HTTPS, qui peut être une information d'identification, le registre n'a qu'un hash. Sous Unix, un registre qui est un lien symbolique, qui appartient à un autre utilisateur, ou que d'autres peuvent écrire, est refusé."
+msgstr "Le registre a le serveur de son exécution (l'hôte, les deux ports, le chemin HTTPS et le nom avec lequel son certificat est vérifié), et `--cleanup` ne fait rien avec le registre d'un autre : donnez-les tels qu'ils étaient alors. Il a aussi le transport, la version et les paramètres dont l'exécution avait constaté qu'ils fonctionnent, qui sont essayés d'abord : un serveur qui ne lit pas les formes standard est donc nettoyé aussi. Si le port sur lequel un objet a été créé ne répond pas, l'autre est interrogé, et là, seul compte un objet dont il est prouvé qu'il est celui de la sonde : qu'il n'en ait aucun ne dit pas que l'objet a disparu. Un serveur qui ouvre des connexions et ne répond rien est interrogé 13 fois au plus, chacune attendue comme [plus haut](1). D'une query string dans le chemin HTTPS, qui peut être une information d'identification, le registre n'a qu'un hash, que n'a aucun message ni aucun rapport. Sous Unix, un registre qui est un lien symbolique, qui appartient à un autre utilisateur, ou que d'autres peuvent écrire, est refusé."
 
 #: docs/probe.md
 msgid "Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that run, from `kmipkit-probe-3f09c2b7-1` to `-32`. KMIP has no search by the start of a name, so the identifier of the run is needed; it is the first line the program prints. Here every object comes from *Locate*, so each one must be proved to be the probe's as above. The search is 33 requests, and a *Locate* can be slow on a server with hundreds of thousands of objects: each object is destroyed as soon as it is found, and the command can be given again if it was cut."
@@ -2404,10 +2402,8 @@ msgid "Also *Create Key Pair*, *Activate*, *Certify*"
 msgstr "Aussi *Create Key Pair*, *Activate*, *Certify*"
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured."
 msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured. So it is, from 1.6.0 on, if *Locate* gives more identifiers than the probe remembers, 64 MiB of them: it could not tell an object of its own from the others."
-msgstr "Un compte à part, sans accès à d'autres clés, est le plus sûr. Si le serveur refuse *Create*, les paramètres qui ont besoin d'un objet ne sont pas sondés et le rapport dit pourquoi ; le reste est mesuré."
+msgstr "Un compte à part, sans accès à d'autres clés, est le plus sûr. Si le serveur refuse *Create*, les paramètres qui ont besoin d'un objet ne sont pas sondés et le rapport dit pourquoi ; le reste est mesuré. De même, à partir de la 1.6.0, si *Locate* donne plus d'identifiants que n'en retient la sonde, 64 MiB : elle ne pourrait pas distinguer un objet à elle des autres."
 
 #: docs/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No password is in any file the probe writes."
@@ -2690,10 +2686,8 @@ msgid "If the library already has a profile of that product and version, it does
 msgstr "Si la bibliothèque a déjà un profil de ce produit et de cette version, elle n'en charge pas un autre qui dit autre chose. Le rapport dit où les deux diffèrent. Pour essayer quand même le vôtre, donnez-lui un autre nom avec `--product`."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`."
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
-msgstr "Celles de la connexion ont les noms de `kmipkit-verify`, et il y en a quelques autres. Chacune peut aussi se donner dans l'environnement : `--tls-port` est `KMIPKIT_PROBE_TLS_PORT`. C'est l'option de la ligne de commande qui l'emporte. La variable d'une option sans valeur vaut `1`, `true`, `yes` ou `on`, ou `0`, `false`, `no` ou `off`, en majuscules ou en minuscules ; avec toute autre chose, ou vide, la commande le dit et ne fait rien. Elle fait de même avec une variable `KMIPKIT_PROBE_...` qui n'est celle d'aucune option, ou qui n'est pas en UTF-8, et avec une option à laquelle il manque sa valeur (une valeur qui commence par `--` se donne sous la forme `--product=--x`) : ce qui a été perdu pourrait être `--read-only`."
+msgstr "Celles de la connexion ont les noms de `kmipkit-verify`, et il y en a quelques autres. Chacune peut aussi se donner dans l'environnement : `--tls-port` est `KMIPKIT_PROBE_TLS_PORT`. C'est l'option de la ligne de commande qui l'emporte. La variable d'une option sans valeur vaut `1`, `true`, `yes` ou `on`, ou `0`, `false`, `no` ou `off`, en majuscules ou en minuscules ; avec toute autre chose, ou vide, la commande le dit et ne fait rien. Elle fait de même avec une variable `KMIPKIT_PROBE_...` qui n'est celle d'aucune option, ou qui n'est pas en UTF-8, et avec une option à laquelle il manque sa valeur (une valeur qui commence par `--` se donne sous la forme `--product=--x`) : ce qui a été perdu pourrait être `--read-only`. Un programme qui a plus de droits que celui qui l'a lancé (setuid) ne lit aucune des variables, à partir de la 1.6.0."
 
 #: docs/probe.md
 msgid "The server. The only one required."
@@ -5261,7 +5255,7 @@ msgstr "`tools` lance chaque programme là où le dit son option, avec la connex
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes, retires and destroys a key, changes its attributes, takes keys and certificates from files and back, restores the backup of a key, encrypts, signs and makes tokens with keys of the server, seals and opens a file, gives a secret to a program, sends an operation written in a file, fetches a policy that the server keeps, and says what the server says of itself"
-msgstr ""
+msgstr "[`kmipkit`](1) crée, trouve, révoque, met hors service et détruit une clé, change ses attributs, prend des clés et des certificats de fichiers et les y remet, restaure la sauvegarde d'une clé, chiffre, signe et crée des jetons avec des clés du serveur, scelle et ouvre un fichier, donne un secret à un programme, envoie une opération écrite dans un fichier, récupère une politique que garde le serveur, et dit ce que le serveur dit de lui-même"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
@@ -6640,10 +6634,8 @@ msgid "The examples of crypto-agility of every language (a policy, a store of a 
 msgstr "Les exemples de crypto-agilité de chaque langage (une politique, un magasin dans un dossier, un serveur central, une vérification de ce que le KMS peut faire, une rotation, une migration, les certificats qui expirent), et ceux de [chiffrement d'enveloppe](1), avec le serveur démarré, avec les certificats de `DIR` ; le certificat du serveur central est celui du KMS. Compilés d'abord comme le dit son en-tête."
 
 #: verifications/cosmian/README.md
-#, fuzzy
-#| msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. `../check-examples.sh` runs the same two against the test server of the repository. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
-msgstr "Le workflow `interop.yml` lance cela toutes les nuits, puis les suites qui essaient ce que KMIPKit fait avec le serveur et, dans une autre tâche, `examples.sh` et `agility-examples.sh` : chaque exemple doit bien finir. Les huit programmes doivent dire la même chose de chaque contrôle, et le résumé du rapport de Rust doit être celui qui est publié. Quand un changement est fait pour le modifier (un contrôle ajouté, une correction de la bibliothèque), le rapport est refait dans le même commit, et `cargo xtask server-pages --report` copie ses tableaux et ses contrôles dans [la page du serveur](1) :"
+msgstr "Le workflow `interop.yml` lance cela toutes les nuits, puis les suites qui essaient ce que KMIPKit fait avec le serveur et, dans une autre tâche, `examples.sh` et `agility-examples.sh` : chaque exemple doit bien finir. `../check-examples.sh` lance les deux mêmes avec le serveur de test du dépôt. Les huit programmes doivent dire la même chose de chaque contrôle, et le résumé du rapport de Rust doit être celui qui est publié. Quand un changement est fait pour le modifier (un contrôle ajouté, une correction de la bibliothèque), le rapport est refait dans le même commit, et `cargo xtask server-pages --report` copie ses tableaux et ses contrôles dans [la page du serveur](1) :"
 
 #: verifications/cosmian/README.md
 msgid "The server is reached by `127.0.0.1`, the only address the container listens on: by `localhost`, a system where that name also has `::1` would try the IPv6 check, and the summary would not be the published one."

@@ -42,7 +42,7 @@ mot, il s'ajoute ici dans le même changement.
 | Les titres des changelogs et des décisions d'architecture, dans le menu | Ces pages n'existent qu'en anglais. |
 | KMS, HSM, TTLV, TLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, nonce, hash | C'est ainsi qu'on les dit en français. |
 | binding, pool, thread, thread-safe, hook, handler, listener, callback, proxy, padding, span, tag, log, item, token (PKCS#11), provider, plugin, driver, wheel, crate, feature (de Cargo), workflow, pull request, changelog, big-endian | C'est ce que dit un développeur français. Tous sont masculins, sauf la crate, la feature, la wheel et la pull request. |
-| Les unités : KiB, MiB, GiB, MB/s, ms | Les chiffres et leurs unités restent tels quels, dans les tableaux comme dans le texte. |
+| Les unités : KiB, MiB, GiB, MB/s, ms | Les chiffres et leurs unités restent tels quels, dans les tableaux comme dans le texte. Seul le séparateur des milliers change, hors du code : « 262 144 », avec une espace insécable, parce que `262,144` se lirait comme un nombre décimal. |
 | Rust, Java, Spring Boot, Terraform… et les noms de produits | Ce sont des noms propres. |
 
 Trois de ces mots restent en anglais parce que le mot français dit déjà autre
@@ -226,3 +226,20 @@ chose dans ces pages :
 | warning (the block) | avertissement |
 | wrap, unwrap, wrapped key | envelopper, désenvelopper, clé enveloppée ; jamais « encapsuler », qui est celui d'un KEM |
 | wrapping key | clé d'enveloppement |
+
+## Les termes du règlement (UE) 2024/2847
+
+Dans ce qui parle du Cyber Resilience Act, les mots sont ceux du texte officiel
+en français.
+
+| Anglais | Français |
+|---|---|
+| actively exploited vulnerability | vulnérabilité activement exploitée |
+| due diligence | diligence raisonnable ; « faire preuve de » |
+| free and open-source software | logiciel libre et ouvert |
+| made available on the market | mis à disposition sur le marché |
+| manufacturer | fabricant |
+| open-source software steward | intendant de logiciels ouverts |
+| product with digital elements | produit comportant des éléments numériques |
+| severe incident | incident grave |
+| support period | période d'assistance |
