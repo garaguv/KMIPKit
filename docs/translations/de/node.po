@@ -1107,7 +1107,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "[More than the fields: `call`](1)"
-msgstr ""
+msgstr "[Mehr als die Felder: `call`](1)"
 
 #: docs/node/requests.md
 msgid "Every operation has a request class and a response class (`CreateRequest`, `CreateResponse`), generated from the same tables as those of the other languages. The fields have the names of the specification in camel case. A method of the client takes them in an object."
@@ -1119,7 +1119,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`string` (an `Id` only for the forms that are not text)"
-msgstr ""
+msgstr "`string` (eine `Id` nur bei den Formen, die kein Text sind)"
 
 #: docs/node/requests.md
 msgid "`number`. `0` is \"not given\" where KMIP has no such value."
@@ -1243,7 +1243,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.dateTime` (Sekunden), `Item.dateTimeExtended` (Mikrosekunden), `Item.interval` (Sekunden)"
 
 #: docs/node/requests.md
 msgid "*Link*"
@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
-msgstr ""
+msgstr "`cryptographicParameters` von Encrypt, Sign, MAC …; ein Attribut"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
@@ -1411,7 +1411,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`event.kind` ([Diagnose](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
