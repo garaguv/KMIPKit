@@ -6247,184 +6247,184 @@ msgstr "`usage`（テキストの集合） 鍵が行えること、つまり *Cr
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`activate` (true or false) Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."
-msgstr ""
+msgstr "`activate`（true または false） オブジェクトを *Active* にして、使えるようにします。`false` では、Terraform はその状態に触れません。サーバーが別の指定をしない限り、新しいオブジェクトは *Pre-Active* です。Active のオブジェクトは、これを `false` に変えても Active のままです。KMIP に戻す方法はありません。デフォルト: `true`。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`custom_attributes` (map of texts) Attributes of your own, text by name. The key `name` is the attribute of the client's vendor `x`, as KMIP keeps for custom attributes; `vendor:name` is that of another vendor. Those the object has and this does not name are left alone."
-msgstr ""
+msgstr "`custom_attributes`（テキストのマップ） 自分の属性。名前ごとのテキストです。キー `name` は、KMIP がカスタム属性のために確保している、クライアントのベンダー `x` の属性で、`vendor:name` は別のベンダーのものです。オブジェクトにあって、ここで指定していないものには触れません。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`skip_destroy` (true or false) Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."
-msgstr ""
+msgstr "`skip_destroy`（true または false） Terraform がリソースを破棄または置き換えるときに、オブジェクトをサーバーに残し、管理対象から外すだけにします。破棄の前に適用してください。有効なのは、state にある値です。デフォルト: `false`。オブジェクトは失効され、破棄されます。**これは元に戻せません**。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Read-only"
-msgstr ""
+msgstr "読み取り専用"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`id` (text) The *Unique Identifier* of the key."
-msgstr ""
+msgstr "`id`（テキスト） 鍵の *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
-msgstr ""
+msgstr "`state`（テキスト） KMIP での名前で示す、オブジェクトの *State*: `Active`、`Pre-Active`、`Deactivated`、`Compromised`。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "The custom attributes the key has are not brought by the import: the plan after it shows those of the configuration as new, and applying it writes them."
-msgstr ""
+msgstr "鍵が持つカスタム属性は、インポートでは取り込まれません。その後の計画は、構成にあるものを新しいものとして示し、適用するとそれらが書き込まれます。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "page_title: \"kmip_key_pair Resource - KMIP\" description: |- A private key and its public key, made by the server."
-msgstr ""
+msgstr "page_title: \"kmip_key_pair リソース - KMIP\" description: |- サーバーが作る、秘密鍵とその公開鍵。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "kmip_key_pair (Resource)"
-msgstr ""
+msgstr "kmip_key_pair（リソース）"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "A private key and its public key, made by the server. The private key never leaves it, and neither key is in the state."
-msgstr ""
+msgstr "サーバーが作る、秘密鍵とその公開鍵。秘密鍵がサーバーの外に出ることは決してなく、どちらの鍵も state にはありません。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` and `state` are those of the private key; `activate`, `custom_attributes` and `skip_destroy` are for both keys."
-msgstr ""
+msgstr "`id` と `state` は秘密鍵のものです。`activate`、`custom_attributes`、`skip_destroy` は両方の鍵に適用されます。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "~> Destroying this resource, or changing its algorithm, length, curve or usages, destroys both keys on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> このリソースを破棄するか、アルゴリズム、長さ、曲線、用途を変えると、サーバーの両方の鍵が **永久に** 破棄されます。[破棄](1)を参照してください。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`algorithm` (text) The *Cryptographic Algorithm* as KMIP names it, such as `RSA`, `EC`, `ML-DSA-65`. Changing it replaces the pair."
-msgstr ""
+msgstr "`algorithm`（テキスト） KMIP での名前で書く *Cryptographic Algorithm*。`RSA`、`EC`、`ML-DSA-65` など。変えるとペアが置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_name` (text) The *Name* of the private key. Changed in place."
-msgstr ""
+msgstr "`private_key_name`（テキスト） 秘密鍵の *Name*。その場で変わります。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_usage` (set of texts) What the private key may do, its *Cryptographic Usage Mask*, such as `Sign`. Changing it replaces the pair."
-msgstr ""
+msgstr "`private_key_usage`（テキストの集合） 秘密鍵が行えること、つまり *Cryptographic Usage Mask*。`Sign` など。変えるとペアが置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_name` (text) The *Name* of the public key: another one, since KMIP wants names to be unique. Changed in place."
-msgstr ""
+msgstr "`public_key_name`（テキスト） 公開鍵の *Name*。KMIP では名前は一意でなければならないので、別の名前にします。その場で変わります。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_usage` (set of texts) What the public key may do, such as `Verify`. Changing it replaces the pair."
-msgstr ""
+msgstr "`public_key_usage`（テキストの集合） 公開鍵が行えること。`Verify` など。変えるとペアが置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`length` (number) The length in bits, such as `3072`. Leave it out where the algorithm or the curve already says it. Changing it replaces the pair."
-msgstr ""
+msgstr "`length`（数値） ビット単位の長さ。`3072` など。アルゴリズムまたは曲線がすでに示している場合は省いてください。変えるとペアが置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`recommended_curve` (text) The *Recommended Curve* of an elliptic curve pair as KMIP names it, such as `P-256`. Changing it replaces the pair."
-msgstr ""
+msgstr "`recommended_curve`（テキスト） KMIP での名前で書く、楕円曲線のペアの *Recommended Curve*。`P-256` など。変えるとペアが置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` (text) The *Unique Identifier* of the private key."
-msgstr ""
+msgstr "`id`（テキスト） 秘密鍵の *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_id` (text) The *Unique Identifier* of the public key."
-msgstr ""
+msgstr "`public_key_id`（テキスト） 公開鍵の *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_state` (text) The *State* of the public key."
-msgstr ""
+msgstr "`public_key_state`（テキスト） 公開鍵の *State*。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "When one of the two is gone"
-msgstr ""
+msgstr "2 つのうち 1 つがなくなった場合"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "If the private key is destroyed outside Terraform, the pair leaves the state, with a warning that names the public key left on the server. If only the public key is, the pair stays, with `public_key_state` as `Destroyed`: the private key still works, and Terraform does not replace it by itself."
-msgstr ""
+msgstr "秘密鍵が Terraform の外で破棄されると、ペアは state から外れ、サーバーに残った公開鍵を示す警告が出ます。公開鍵だけが破棄された場合、ペアは残り、`public_key_state` は `Destroyed` になります。秘密鍵はまだ機能し、Terraform が自動的に置き換えることはありません。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "page_title: \"kmip_secret_data Resource - KMIP\" description: |- A secret of yours kept on the server, such as a password."
-msgstr ""
+msgstr "page_title: \"kmip_secret_data リソース - KMIP\" description: |- パスワードなど、サーバーに保管する自分のシークレット。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "kmip_secret_data (Resource)"
-msgstr ""
+msgstr "kmip_secret_data（リソース）"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A secret of yours kept on the server, such as a password: *Secret Data* in KMIP. The value goes to the server and nowhere else: `value_wo` is a write-only argument, which Terraform writes neither in the plan nor in the state."
-msgstr ""
+msgstr "パスワードなど、サーバーに保管する自分のシークレット。KMIP の *Secret Data* です。値はサーバーに送られ、ほかのどこにも送られません。`value_wo` は書き込み専用の引数で、Terraform は計画にも state にも書きません。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "Terraform therefore cannot see that the value changed. Change `value_wo_version` with it: the secret is then replaced by one with the new value and **another identifier**. Programs that find it by its name see the new one."
-msgstr ""
+msgstr "そのため、Terraform には値が変わったことが分かりません。値と一緒に `value_wo_version` を変えてください。シークレットは、新しい値と **別の識別子** を持つものに置き換えられます。名前で見つけるプログラムには、新しいものが見えます。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "~> Destroying this resource, or changing its version, type or usage, destroys the secret on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> このリソースを破棄するか、バージョン、型、用途を変えると、サーバーのシークレットが **永久に** 破棄されます。[破棄](1)を参照してください。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A value written in the `.tf` file itself is in the repository of the configuration for ever: use an ephemeral variable, as here, or an ephemeral resource of another provider."
-msgstr ""
+msgstr "`.tf` ファイル自体に書いた値は、構成のリポジトリに永久に残ります。ここのように一時的な（ephemeral）変数、または別のプロバイダーの一時的なリソースを使ってください。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo` (text, sensitive, write-only) The secret, as text. Write-only: Terraform keeps it nowhere, and so cannot see that it changed: say it with `value_wo_version`."
-msgstr ""
+msgstr "`value_wo`（テキスト、機密、書き込み専用） テキストとしてのシークレット。書き込み専用: Terraform はどこにも保持しないので、変わったことが分かりません。`value_wo_version` で示してください。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo_version` (number) A number of yours for the value: change it when `value_wo` changes, and the object is replaced by one with the new value."
-msgstr ""
+msgstr "`value_wo_version`（数値） 値に付ける自分の番号。`value_wo` が変わるときに変えると、オブジェクトが新しい値のものに置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`type` (text) Its *Secret Data Type*: `Password` or `Seed`. Default: `Password`. The server does not say it when it is asked for the attributes, so a change outside Terraform is not seen. Changing it replaces the object."
-msgstr ""
+msgstr "`type`（テキスト） その *Secret Data Type*: `Password` または `Seed`。デフォルト: `Password`。サーバーは、属性を求められたときにこれを示さないので、Terraform の外での変更は分かりません。変えるとオブジェクトが置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`usage` (set of texts) What the secret may do, its *Cryptographic Usage Mask*, such as `Derive Key`. Default: what the server gives it. Changing it replaces the object."
-msgstr ""
+msgstr "`usage`（テキストの集合） シークレットが行えること、つまり *Cryptographic Usage Mask*。`Derive Key` など。デフォルト: サーバーが与えるもの。変えるとオブジェクトが置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`id` (text) The *Unique Identifier* of the object."
-msgstr ""
+msgstr "`id`（テキスト） オブジェクトの *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "After it, the first `value_wo_version` of the configuration is taken as that of the value the server has: the secret is not replaced."
-msgstr ""
+msgstr "その後、構成の最初の `value_wo_version` は、サーバーにある値のものとみなされ、シークレットは置き換えられません。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "page_title: \"kmip_object Data Source - KMIP\" description: |- An object the server already has, found by its identifier or by its name."
-msgstr ""
+msgstr "page_title: \"kmip_object データソース - KMIP\" description: |- 識別子または名前で見つける、サーバーにすでにあるオブジェクト。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "kmip_object (Data Source)"
-msgstr ""
+msgstr "kmip_object（データソース）"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "An object the server already has, found by its identifier or by its name: its attributes, never the key. It is for what another team or another configuration manages; to manage it from here, import it."
-msgstr ""
+msgstr "識別子または名前で見つける、サーバーにすでにあるオブジェクト。その属性を示し、鍵は決して示しません。別のチームまたは別の構成が管理するもののためです。ここから管理するには、インポートしてください。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`id` (text) Its *Unique Identifier*. Give this or `name`."
-msgstr ""
+msgstr "`id`（テキスト） その *Unique Identifier*。これか `name` を指定してください。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`name` (text) Its *Name*. Exactly one object must have it: none, or more than one, is an error."
-msgstr ""
+msgstr "`name`（テキスト） その *Name*。これを持つオブジェクトは、ちょうど 1 つでなければなりません。1 つもないか、2 つ以上あるとエラーになります。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`object_type` (text) Its *Object Type* as KMIP names it, such as `Symmetric Key` or `Public Key`. Given, only an object of that type is found."
-msgstr ""
+msgstr "`object_type`（テキスト） KMIP での名前で書く *Object Type*。`Symmetric Key` または `Public Key` など。指定すると、その種類のオブジェクトだけが見つかります。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm*, if it has one."
-msgstr ""
+msgstr "`algorithm`（テキスト） あれば、その *Cryptographic Algorithm*。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`length` (number) Its length in bits, if it has one."
-msgstr ""
+msgstr "`length`（数値） あれば、ビット単位の長さ。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`state` (text) Its *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. A destroyed object is not found."
-msgstr ""
+msgstr "`state`（テキスト） その *State*: `Active`、`Pre-Active`、`Deactivated`、`Compromised`。破棄されたオブジェクトは見つかりません。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`usage` (set of texts) What it may do, its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "`usage`（テキストの集合） それが行えること、つまり *Cryptographic Usage Mask*。"
