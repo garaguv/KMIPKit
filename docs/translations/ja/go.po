@@ -2251,7 +2251,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrServer`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`StatusServer`), it is doing it later (`StatusPending`), or it skipped it in a batch (`StatusNotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`kmipkit.ErrServer`**: サーバーが KMIP で応答し、そのレスポンスが成功ではありません。拒否したか失敗したか（`StatusServer`）、後で行うか（`StatusPending`）、バッチの中で飛ばしました（`StatusNotPerformed`）。メッセージは `KMIP server: ` で始まり、操作、理由、サーバー自身の言葉を示します。"
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrLibrary`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request, a mistake of the program. The message starts with `KMIPKit: `."
@@ -2411,7 +2411,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Every connection of the pool was in use for as long as `Options.PoolWait` allows."
-msgstr ""
+msgstr "`Options.PoolWait` が許す時間の間、プールのすべての接続が使われていました。"
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
@@ -2515,11 +2515,11 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."
-msgstr ""
+msgstr "何も見つからない *Locate*: 空の `UniqueIdentifiers`。"
 
 #: docs/go/errors.md
 msgid "A request of a batch that failed: `SendBatch` succeeds, and `results.Err(receipt)` returns that request's error."
-msgstr ""
+msgstr "失敗した、バッチのリクエスト: `SendBatch` は成功し、`results.Err(receipt)` が、そのリクエストのエラーを返します。"
 
 #: docs/go/errors.md
 msgid "A panic in a trace function: it is recovered and logged, and the request goes on ([safety](1))."
@@ -2607,7 +2607,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.Accept()`"
-msgstr ""
+msgstr "`listener.Accept()` からの `no server connected to the listener in time`"
 
 #: docs/go/troubleshooting.md
 msgid "Goroutines that do not wake up, a cancelled context that changes nothing, many threads"
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "ポートは別に指定し（`Options.Port`）、IPv6 アドレスは `::1` または `fe80::1%eth0` のように書いてください。"
 
 #: docs/go/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. In both, nothing left the program (`NothingWasSent` is true). The second is a host name that does not resolve; names are resolved by the system's resolver in C, not by Go's (`GODEBUG=netdns` does not apply). A firewall that drops packets without refusing gives neither: `Connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `ConnectTimeout: 2 * time.Second` makes that shorter. `HTTPS_PROXY` and `HTTP_PROXY` do not apply: the connection is made by the native library."
@@ -2811,11 +2811,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Sends HTTPS (`HTTPS: true`)"
-msgstr ""
+msgstr "HTTPS で送信する（`HTTPS: true`）"
 
 #: docs/go/troubleshooting.md
 msgid "Sends JSON or XML (`Encoding`)"
-msgstr ""
+msgstr "JSON または XML で送信する（`Encoding`）"
 
 #: docs/go/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1))."

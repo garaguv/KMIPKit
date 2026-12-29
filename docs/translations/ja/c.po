@@ -4249,7 +4249,7 @@ msgstr ""
 
 #: docs/c/troubleshooting.md
 msgid "Give the port apart (`kmip_options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "ポートは別に指定し（`kmip_options.port`）、IPv6 アドレスは `::1` または `fe80::1%eth0` のように書いてください。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"
@@ -5381,7 +5381,7 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "Program: [`reencrypt.c`](1)."
-msgstr ""
+msgstr "プログラム: [`reencrypt.c`](1)。"
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"

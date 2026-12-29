@@ -27,7 +27,7 @@ msgstr "Linux、macOS、Windows: 変更のたびに、3 つすべてでテスト
 
 #: docs/rust.md
 msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
-msgstr ""
+msgstr "8 つのクレートと、それらに必要なもの: `openssl`、`openssl-sys` と `foreign-types`（`openssl` の土台）、`zeroize`、`serde_json` と `serde_core`（JSON）、`roxmltree`（XML）、[ログ](1)を書き出すファサードの `log`。機能 `tokio` では `tokio` と `tokio-openssl`、`profile-files` では YAML パーサーの `saphyr-parser`（[サプライチェーン](2)）、`opentelemetry` では同じ名前のクレート（[サプライチェーン](3)）が加わります。"
 
 #: docs/rust.md
 msgid "A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](1), the check of a signature) is OpenSSL's."
@@ -671,7 +671,7 @@ msgstr "OpenTelemetry による各呼び出しのメトリクスとスパン（`
 
 #: crates/kmipkit/README.md
 msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
-msgstr ""
+msgstr "デフォルトでは 8 つのクレートに依存します: `openssl`、`openssl-sys` と `foreign-types`（`openssl` の土台）、`zeroize`、`serde_json`、`serde_core`、`roxmltree`、ログを書き出すファサードの `log`。"
 
 #: crates/kmipkit/README.md
 msgid "[The guide](1)"
@@ -1055,7 +1055,7 @@ msgstr "`Client::send_operation` は、1.5.0 以降、KMIP の操作の番号と
 
 #: docs/rust/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own call: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `Error::InvalidRequest`, and nothing is sent. In a batch it is `Batch::add_operation`; the asynchronous client has the same method."
-msgstr ""
+msgstr "フィールドは、渡されたとおりに送信されます。ライブラリはどれも検査せず、何が誤っているかはサーバーが示します。残りは、その操作自身の呼び出しと同じです: 認証情報、リクエストフック、再送するかどうか、レスポンスがペイロードの示すオブジェクトについてのものであること。接続の KMIP バージョンにない操作と、どの操作のものでもない番号は、`Error::InvalidRequest` になり、何も送信されません。バッチでは `Batch::add_operation` です。非同期クライアントにも同じメソッドがあります。"
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -1063,219 +1063,219 @@ msgstr "`Client::exchange_message` は、プログラムが TTLV でエンコー
 
 #: docs/rust/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions::timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `aio::Client` has the same method; without a client, `Transport::exchange` does it over a connection the program opened."
-msgstr ""
+msgstr "**クライアントの認証情報は追加されません**。メッセージが独自のものを持つか、サーバーが証明書でクライアントを識別しなければなりません。メッセージはそのまま送信され、レスポンスは判定されません。サーバーの拒否も、ほかと同じレスポンスで、エラーではありません。接続に属するものは有効です: サイズの上限、時間制限（このメッセージには `CallOptions::timeout`）、エンコーディング（JSON または XML の接続は両方を変換します）、失われたときに開き直すこと、トレース。サーバーに届いた可能性のあるメッセージは、決して再送されません。[リクエストフック](1)にはこれが示され、フックは通すか拒否します。`aio::Client` にも同じメソッドがあります。クライアントなしでは、プログラムが開いた接続で `Transport::exchange` が行います。"
 
 #: docs/rust/shortcuts.md
 msgid "Part of the [Rust guide](1). The Rust client starts each request with a *call*: a method that takes what the operation needs, refined by more methods, and sent with `send`:"
-msgstr ""
+msgstr "[Rust のガイド](1)の一部です。Rust のクライアントは、それぞれのリクエストを *呼び出し* で始めます。操作に必要なものを受け取るメソッドで、ほかのメソッドで指定を加え、`send` で送信します。"
 
 #: docs/rust/shortcuts.md
 msgid "A shortcut builds the same request the request form builds ([requests](1)). What each fills besides its arguments, the same in every language, is in [shortcuts.md](2); how each is written in C, Java, C#, C++, Python, Go and Node.js, in [shortcuts.md](3)."
-msgstr ""
+msgstr "ショートカットは、リクエスト形式（[リクエスト](1)）と同じリクエストを組み立てます。引数のほかに何を補うかは、すべての言語で同じで、[shortcuts.md](2) にあります。C、Java、C#、C++、Python、Go、Node.js での書き方は、[shortcuts.md](3) にあります。"
 
 #: docs/rust/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
-msgstr ""
+msgstr "Rust のクライアントには、クライアントが送る 64 の操作のそれぞれに呼び出しがあります。バインディングには、下の 24 の始め方があります。プログラムが最もよく書くものです（「すべて」と記載）。ほかの操作と、ショートカットにないフィールドには、すべてを持つリクエスト形式を使います。すべての呼び出しと、常に必要な引数は、[操作](1)と、`kmipkit::Client` の rustdoc にあります。"
 
 #: docs/rust/shortcuts.md
 msgid "Builds"
-msgstr ""
+msgstr "組み立てるもの"
 
 #: docs/rust/shortcuts.md
 msgid "Bindings"
-msgstr ""
+msgstr "バインディング"
 
 #: docs/rust/shortcuts.md
 msgid "*Create* of that object type"
-msgstr ""
+msgstr "そのオブジェクトの種類の *Create*"
 
 #: docs/rust/shortcuts.md
 msgid "*Create*: see [what it fills](1)"
-msgstr ""
+msgstr "*Create*: [何を補うか](1)を参照"
 
 #: docs/rust/shortcuts.md
 msgid "*Create Key Pair*: see [what it fills](1)"
-msgstr ""
+msgstr "*Create Key Pair*: [何を補うか](1)を参照"
 
 #: docs/rust/shortcuts.md
 msgid "*Register* of the object, its type read from it"
-msgstr ""
+msgstr "オブジェクトの *Register*。種類はオブジェクトから読み取る"
 
 #: docs/rust/shortcuts.md
 msgid "*Locate*, with no condition yet"
-msgstr ""
+msgstr "*Locate*。まだ条件なし"
 
 #: docs/rust/shortcuts.md
 msgid "*Get Attributes*: all of them, or those asked with `.attribute(tag)` (a tag, the name of a vendor attribute, or an *Attribute Reference*)"
-msgstr ""
+msgstr "*Get Attributes*: すべて、または `.attribute(tag)` で求めたもの（タグ、ベンダー属性の名前、または *Attribute Reference*）"
 
 #: docs/rust/shortcuts.md
 msgid "*Revoke*, with a *Revocation Reason*"
-msgstr ""
+msgstr "*Revocation Reason* を付けた *Revoke*"
 
 #: docs/rust/shortcuts.md
 msgid "*Delete Attribute* of an attribute, by its tag, by the name of a vendor attribute, or by its *Attribute Reference*"
-msgstr ""
+msgstr "属性の *Delete Attribute*。タグ、ベンダー属性の名前、または *Attribute Reference* で指定"
 
 #: docs/rust/shortcuts.md
 msgid "*Certify* of a public key"
-msgstr ""
+msgstr "公開鍵の *Certify*"
 
 #: docs/rust/shortcuts.md
 msgid "the operation of the same name"
-msgstr ""
+msgstr "同じ名前の操作"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only: the request form"
-msgstr ""
+msgstr "Rust だけ: リクエスト形式"
 
 #: docs/rust/shortcuts.md
 msgid "a *Name* for each key: in KMIP a name is of one object only"
-msgstr ""
+msgstr "それぞれの鍵の *Name*: KMIP では、名前は 1 つのオブジェクトだけのもの"
 
 #: docs/rust/shortcuts.md
 msgid "the same, and `create_key_pair` (for both keys)"
-msgstr ""
+msgstr "同じものと、`create_key_pair`（両方の鍵に）"
 
 #: docs/rust/shortcuts.md
 msgid "one more attribute"
-msgstr ""
+msgstr "属性をもう 1 つ"
 
 #: docs/rust/shortcuts.md
 msgid "a [vendor attribute](1), by its name"
-msgstr ""
+msgstr "名前で指定する[ベンダー属性](1)"
 
 #: docs/rust/shortcuts.md
 msgid "*Cryptographic Usage Mask*"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*"
 
 #: docs/rust/shortcuts.md
 msgid "a usage mask for each key"
-msgstr ""
+msgstr "それぞれの鍵の用途マスク"
 
 #: docs/rust/shortcuts.md
 msgid "an attribute for one key"
-msgstr ""
+msgstr "一方の鍵の属性"
 
 #: docs/rust/shortcuts.md
 msgid "*Maximum Items*, *Offset Items*"
-msgstr ""
+msgstr "*Maximum Items*, *Offset Items*"
 
 #: docs/rust/shortcuts.md
 msgid "*Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification*"
-msgstr ""
+msgstr "*Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification*"
 
 #: docs/rust/shortcuts.md
 msgid "one more *Attribute Reference*"
-msgstr ""
+msgstr "*Attribute Reference* をもう 1 つ"
 
 #: docs/rust/shortcuts.md
 msgid "*Compromise Occurrence Date*"
-msgstr ""
+msgstr "*Compromise Occurrence Date*"
 
 #: docs/rust/shortcuts.md
 msgid "*Current Attribute*"
-msgstr ""
+msgstr "*Current Attribute*"
 
 #: docs/rust/shortcuts.md
 msgid "*IV/Counter/Nonce*"
-msgstr ""
+msgstr "*IV/Counter/Nonce*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Additional Data*"
-msgstr ""
+msgstr "*Authenticated Encryption Additional Data*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Tag*"
-msgstr ""
+msgstr "*Authenticated Encryption Tag*"
 
 #: docs/rust/shortcuts.md
 msgid "the same six"
-msgstr ""
+msgstr "同じ 6 つ"
 
 #: docs/rust/shortcuts.md
 msgid "*Init Indicator*, *Correlation Value*, *Final Indicator*"
-msgstr ""
+msgstr "*Init Indicator*, *Correlation Value*, *Final Indicator*"
 
 #: docs/rust/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, `.message_extension(extension)`, `.client_correlation_value(text)`, a setting of the call (`.mask_names(...)`...)"
-msgstr ""
+msgstr "`.asynchronous(indicator)`、`.extension_field(item)`、`.message_extension(extension)`、`.client_correlation_value(text)`、呼び出しの設定（`.mask_names(...)` など）"
 
 #: docs/rust/shortcuts.md
 msgid "what the message says besides the request ([profiles.md](1))"
-msgstr ""
+msgstr "リクエストのほかにメッセージが示すもの（[profiles.md](1)）"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding gives what a request is sent with"
-msgstr ""
+msgstr "すべて。リクエストに何を付けて送るかの、各バインディングの指定方法で"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: how long this exchange may take ([connecting](1))"
-msgstr ""
+msgstr "なし: このやり取りにかけてよい時間（[接続](1)）"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: they check, show, give or send the request"
-msgstr ""
+msgstr "なし: リクエストを検査、表示、取得、送信する"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding validates, previews and sends a request"
-msgstr ""
+msgstr "すべて。各バインディングでの、リクエストの検査、プレビュー、送信の方法で"
 
 #: docs/rust/shortcuts.md
 msgid "one method per attribute (`.extractable(false)`, `.contact_information(...)`; the trait `WithAttributes`)"
-msgstr ""
+msgstr "属性ごとに 1 つのメソッド（`.extractable(false)`、`.contact_information(...)`。トレイト `WithAttributes`）"
 
 #: docs/rust/shortcuts.md
 msgid "that attribute"
-msgstr ""
+msgstr "その属性"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only: the bindings add attributes with `Attributes` by tag, or `.attribute(item)`"
-msgstr ""
+msgstr "Rust だけ: バインディングは、`Attributes` でタグを使って、または `.attribute(item)` で属性を追加する"
 
 #: docs/rust/shortcuts.md
 msgid "`.name(text)` and `.attribute(attribute)` on `import`, `derive_key`, `create_split_key`, `join_split_key`, `re_certify`, `create_user`, `create_group` and `create_credential`, `.parameters(...)` on `encapsulate` and `decapsulate`, `.first_part()`, `.next_part(value)` and `.last_part()` on `hash`, `.key_format`... on `export`, `.replace_existing()` on `import`, `.usage(mask)` on `check` and `derive_key`, `.of(id)` on `create_split_key`, `.by(amount)` on `adjust_attribute`, `.lease_time(...)` and `.request_count(n)` on the logins, `.input(...)` and `.correlation_value(...)` on `pkcs11`"
-msgstr ""
+msgstr "`import`、`derive_key`、`create_split_key`、`join_split_key`、`re_certify`、`create_user`、`create_group`、`create_credential` の `.name(text)` と `.attribute(attribute)`、`encapsulate` と `decapsulate` の `.parameters(...)`、`hash` の `.first_part()`、`.next_part(value)`、`.last_part()`、`export` の `.key_format` など、`import` の `.replace_existing()`、`check` と `derive_key` の `.usage(mask)`、`create_split_key` の `.of(id)`、`adjust_attribute` の `.by(amount)`、ログインの `.lease_time(...)` と `.request_count(n)`、`pkcs11` の `.input(...)` と `.correlation_value(...)`"
 
 #: docs/rust/shortcuts.md
 msgid "the calls that are Rust only"
-msgstr ""
+msgstr "Rust だけの呼び出し"
 
 #: docs/rust/shortcuts.md
 msgid "their field"
-msgstr ""
+msgstr "そのフィールド"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only"
-msgstr ""
+msgstr "Rust だけ"
 
 #: docs/rust/shortcuts.md
 msgid "A batch takes requests: in Rust `call.into_request()`, in each binding the request its shortcut builds (each guide shows how)."
-msgstr ""
+msgstr "バッチはリクエストを受け取ります。Rust では `call.into_request()`、各バインディングでは、ショートカットが組み立てるリクエストです（方法はそれぞれのガイドにあります）。"
 
 #: docs/rust/shortcuts.md
 msgid "`client.retire(id, reason)` is not the shortcut of one request: it sends up to three, each in a message of its own (*Get Attributes* of the *State*; *Revoke* only if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise; *Destroy*), and returns the *Destroy* response. `.state(state)` gives the state the program knows and saves the first. `kmipkit::aio::Client` has it too, with each request awaited. It has no request to put in a batch. The equivalents are `kmip_retire` in C, `client.retire` in Java, C++, Python and Node.js, and `client.Retire` in C# and Go. The example and what each state does are in [the life of a key](1); why it exists, in [shortcuts.md](2)."
-msgstr ""
+msgstr "`client.retire(id, reason)` は、1 つのリクエストのショートカットではありません。最大 3 つを、それぞれ別のメッセージで送信し（*State* の *Get Attributes*。オブジェクトが Active の場合だけ *Revoke*、KMIP 3.0 では理由が危殆化の場合を除き *Deactivate*。*Destroy*）、*Destroy* のレスポンスを返します。`.state(state)` でプログラムが知っている状態を渡すと、最初のものを省けます。`kmipkit::aio::Client` にもあり、それぞれのリクエストを await します。バッチに入れられるリクエストはありません。対応するものは、C では `kmip_retire`、Java、C++、Python、Node.js では `client.retire`、C# と Go では `client.Retire` です。サンプルと、それぞれの状態で何をするかは[鍵のライフサイクル](1)に、なぜあるかは [shortcuts.md](2) にあります。"
 
 #: docs/rust/keys.md
 msgid "Part of the [Rust guide](1). The fragments below use a `client` that is already connected ([Connecting](2)); each section names the complete program it comes from."
-msgstr ""
+msgstr "[Rust のガイド](1)の一部です。下のコードの断片は、すでに接続している `client` を使います（[接続](2)）。それぞれの節に、元になった完全なプログラムの名前があります。"
 
 #: docs/rust/keys.md
 msgid "[Finding objects: Locate](1)"
-msgstr ""
+msgstr "[オブジェクトの検索: Locate](1)"
 
 #: docs/rust/keys.md
 msgid "Program: [`key_lifecycle.rs`](1)."
-msgstr ""
+msgstr "プログラム: [`key_lifecycle.rs`](1)。"
 
 #: docs/rust/keys.md
 msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "KMIP サーバーのオブジェクトには *状態* があり、KMIP は、サーバーに順序を強制させます。鍵は Pre-Active で作られ、使う前にアクティブ化しなければならず、破棄する前に使えなくしなければなりません。KMIP がオブジェクトを破棄するのは、Pre-Active または Deactivated の状態だけで（KMIP 2.1 §6.1.15）、Compromised のものは Destroyed Compromised になります（状態モデル、§4.57）。そのため、Active の鍵は、先に使えなくします: *Revoke*、または KMIP 3.0 では *Deactivate*。ライブラリは状態を検査しません。検査するのはサーバーで、サーバーがこの規則を強制しないこともあります。Cosmian KMS 5.30.0:"
 
 #: docs/rust/keys.md
 msgid "`client.retire(&key, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "`client.retire(&key, reason)` は、どの状態でも正しいことを行います（下記）。"
 
 #: docs/rust/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(id)`), which 2.0 and 2.1 do not have. `client.retire(id, reason)` sends the one that is due in the version of the connection."
@@ -1283,175 +1283,175 @@ msgstr "**KMIP 3.0 では、理由が何であっても、*Revoke* は常にオ�
 
 #: docs/rust/keys.md
 msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 は、Deactivated の鍵、つまりすべての Re-key の後の古い鍵の *Get* も拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーで、エラーのヒントが両方を示します。`client.export(&key)` なら鍵を取得できます（[D17](1)）。"
 
 #: docs/rust/keys.md
 msgid "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (compromise)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (compromise)\n    Compromised --> DestroyedCompromised: destroy\n"
-msgstr ""
+msgstr "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke（危殆化）\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke（危殆化）\n    Compromised --> DestroyedCompromised: destroy\n"
 
 #: docs/rust/keys.md
 msgid "**Retire, whatever the state.** `client.retire(id, reason)` is a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate*, unless the reason is a compromise); and *Destroy*, whose response it returns. `.state(..)` gives the state the program knows and saves the *Get Attributes*. The first request that fails ends the call with its error, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "**状態にかかわらず廃止する。** `client.retire(id, reason)` は、KMIP の操作ではなく、標準の操作の上に作った、このライブラリの便利な機能です。それぞれ別のメッセージで、次のものを送信します。オブジェクトの *State* の *Get Attributes*（読み取るのは状態だけです。ライブラリが読み取れないレスポンスの属性は、オプションにかかわらず別にします）。状態が *Active* の場合だけ、理由を付けた *Revoke*（KMIP 3.0 では、理由が危殆化の場合を除き *Deactivate*）。そして *Destroy* で、そのレスポンスを返します。`.state(..)` でプログラムが知っている状態を渡すと、*Get Attributes* を省けます。最初に失敗したリクエストのエラーで呼び出しは終わり、それまでに行われたことはそのまま残ります（[オブジェクトの廃止](1)）。"
 
 #: docs/rust/keys.md
 msgid "The identifier (`unique_identifier`) is the server's choice. It is an `Identifier`; it prints as its text, and every call takes `&key`, a `String` or a `&str`."
-msgstr ""
+msgstr "識別子（`unique_identifier`）は、サーバーが決めます。`Identifier` で、そのテキストとして表示され、すべての呼び出しが `&key`、`String`、`&str` を受け取ります。"
 
 #: docs/rust/keys.md
 msgid "A *Revocation Reason Code* of `KeyCompromise` or `CaCompromise` takes the object to Compromised instead of Deactivated; `.compromised_at(seconds_since_the_epoch)` on the call says when."
-msgstr ""
+msgstr "*Revocation Reason Code* が `KeyCompromise` または `CaCompromise` の場合、オブジェクトは Deactivated ではなく Compromised になります。呼び出しの `.compromised_at(seconds_since_the_epoch)` で、いつかを示します。"
 
 #: docs/rust/keys.md
 msgid "KMIP 3.0 adds *Deactivate* (`client.deactivate(&key)`) and *Obliterate* (`client.obliterate(&key)`). On a 2.x connection they are refused before anything is sent."
-msgstr ""
+msgstr "KMIP 3.0 では、*Deactivate*（`client.deactivate(&key)`）と *Obliterate*（`client.obliterate(&key)`）が加わります。2.x の接続では、何かを送信する前に拒否されます。"
 
 #: docs/rust/keys.md
 msgid "`client.archive(&key)` and `client.recover(&key)` move an object to offline storage and back, where the server has such a thing."
-msgstr ""
+msgstr "`client.archive(&key)` と `client.recover(&key)` は、サーバーにそれがあれば、オブジェクトをオフラインの保管場所に移し、戻します。"
 
 #: docs/rust/keys.md
 msgid "If the connection is lost during a `create`, the library does **not** send it again: the server may have made the key. What to do then is in [connections.md](1)."
-msgstr ""
+msgstr "`create` の途中で接続が失われた場合、ライブラリは **再送しません**。サーバーが鍵を作った可能性があるためです。その場合にするべきことは、[connections.md](1) にあります。"
 
 #: docs/rust/keys.md
 msgid "`create_aes_key(bits)` is a shortcut. The general forms:"
-msgstr ""
+msgstr "`create_aes_key(bits)` はショートカットです。一般的な形:"
 
 #: docs/rust/keys.md
 msgid "Related calls, all of the same shape: `re_key_key_pair`, `derive_key`, `create_split_key` and `join_split_key`. They are listed with their arguments in [operations.md](1)."
-msgstr ""
+msgstr "関連する呼び出しは、どれも同じ形です: `re_key_key_pair`、`derive_key`、`create_split_key`、`join_split_key`。引数とともに [operations.md](1) に一覧があります。"
 
 #: docs/rust/keys.md
 msgid "Everything a server knows about an object besides its bytes is an attribute: its name, state, algorithm, length, usage mask, dates, links to other objects. `Attribute` has one variant per attribute of KMIP, with a Rust value inside."
-msgstr ""
+msgstr "バイト列のほかにサーバーがオブジェクトについて知っているすべては、属性です: 名前、状態、アルゴリズム、長さ、用途マスク、日付、ほかのオブジェクトへのリンク。`Attribute` には、KMIP の属性ごとに 1 つのバリアントがあり、中に Rust の値を持ちます。"
 
 #: docs/rust/keys.md
 msgid "**Giving attributes to a new object.** The calls that create, register or look for objects take attributes in two ways, which can be mixed:"
-msgstr ""
+msgstr "**新しいオブジェクトに属性を与える。** オブジェクトを作る、登録する、または検索する呼び出しは、2 つの方法で属性を受け取り、両方を混ぜて使えます。"
 
 #: docs/rust/keys.md
 msgid "**Links.** A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and in 3.0 an attribute of its own for each kind of link (*Replacement Object Link*...). `Link` writes and reads both:"
-msgstr ""
+msgstr "**リンク。** 別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では *Link Type* を持つ *Link*、3.0 ではリンクの種類ごとの属性（*Replacement Object Link* など）です。`Link` は、両方を書き、読み取ります。"
 
 #: docs/rust/keys.md
 msgid "`Link::tag` is `None` for a type KMIP 3.0 does not have; `as_link` reads either form, and is `None` for the links only 3.0 has (*Group Link*...)."
-msgstr ""
+msgstr "KMIP 3.0 にない種類では、`Link::tag` は `None` です。`as_link` はどちらの形も読み取り、3.0 だけにあるリンク（*Group Link* など）では `None` です。"
 
 #: docs/rust/keys.md
 msgid "What may be changed, and when, is the server's to decide: most attributes that describe the key itself (algorithm, length) are read-only, and a server answers *Attribute Read Only* or *Permission Denied*."
-msgstr ""
+msgstr "何をいつ変更できるかは、サーバーが決めます。鍵自体を記述するほとんどの属性（アルゴリズム、長さ）は読み取り専用で、サーバーは *Attribute Read Only* または *Permission Denied* で応答します。"
 
 #: docs/rust/keys.md
 msgid "**An attribute the library cannot read.** An attribute with a tag the library does not know is kept whole, as `Attribute::Other`; a vendor's *Attribute* structure is `Attribute::Vendor`, read with its trait ([vendors](1)). One that KMIP does not have in the version of the response, or that is not encoded as KMIP says, makes the response fail, unless the client was built with `.unreadable_attributes(UnreadableAttributes::Keep)` ([interop.md](2))."
-msgstr ""
+msgstr "**ライブラリが読み取れない属性。** ライブラリの知らないタグを持つ属性は、`Attribute::Other` として全体を保持します。ベンダーの *Attribute* 構造体は `Attribute::Vendor` で、そのトレイトで読み取ります（[ベンダー](1)）。レスポンスのバージョンで KMIP にない属性や、KMIP の定めるとおりにエンコードされていない属性があると、`.unreadable_attributes(UnreadableAttributes::Keep)` を指定してクライアントを作っていない限り、レスポンスは失敗します（[interop.md](2)）。"
 
 #: docs/rust/keys.md
 msgid "Without attributes, *Locate* returns every object the client may see. `located_items`, when the server sends it, is how many objects match in all. The fields of the request that have no method of their own are reached with `with`: `.with(|request| request.storage_status_mask = ...)`."
-msgstr ""
+msgstr "属性を指定しなければ、*Locate* は、クライアントが見てよいすべてのオブジェクトを返します。`located_items` は、サーバーが送る場合、一致するオブジェクトの総数です。専用のメソッドがないリクエストのフィールドは、`with` で設定します: `.with(|request| request.storage_status_mask = ...)`。"
 
 #: docs/rust/keys.md
 msgid "Program: [`wrap_export.rs`](1)."
-msgstr ""
+msgstr "プログラム: [`wrap_export.rs`](1)。"
 
 #: docs/rust/keys.md
 msgid "`key_bytes()` is the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...). `key_format(..)` on the call asks for a format; `got.object.key_block()` has the format, the algorithm, the length and, for the *Transparent* formats, each number of the key as a field."
-msgstr ""
+msgstr "`key_bytes()` は、鍵がバイト列で届いた場合の鍵です（Raw、PKCS#1、PKCS#8、X.509 などの形式）。呼び出しの `key_format(..)` で形式を求めます。`got.object.key_block()` には、形式、アルゴリズム、長さと、*Transparent* の形式では、鍵のそれぞれの数値がフィールドとしてあります。"
 
 #: docs/rust/keys.md
 msgid "**Out, wrapped.** The server encrypts the key with another key before returning it, so it never travels or rests in the clear:"
-msgstr ""
+msgstr "**取り出す（ラップして）。** サーバーは、返す前に鍵を別の鍵で暗号化するので、平文で運ばれることも、保存されることも決してありません。"
 
 #: docs/rust/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask::WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "ラッピング鍵には `CryptographicUsageMask::WRAP_KEY` が必要で、アクティブでなければなりません。"
 
 #: docs/rust/keys.md
 msgid "**In.** *Register* stores an object the program has:"
-msgstr ""
+msgstr "**入れる。** *Register* は、プログラムが持っているオブジェクトを保管します。"
 
 #: docs/rust/keys.md
 msgid "`KeyBlock::raw` takes the bytes over and erases them when the request is dropped. `ManagedObject` has a variant for each kind of object: keys, certificates, secret data, opaque objects, split keys, PGP keys. Each structure has a constructor for what it requires and a method for each optional field, so that no field is spelled out that the program does not set. A password, as *Secret Data*:"
-msgstr ""
+msgstr "`KeyBlock::raw` はバイト列を引き取り、リクエストがドロップされるときに消去します。`ManagedObject` には、オブジェクトの種類ごとに 1 つのバリアントがあります: 鍵、証明書、シークレットデータ、不透明なオブジェクト、分割鍵、PGP 鍵。それぞれの構造体に、必須のもののためのコンストラクターと、任意のフィールドごとのメソッドがあるので、プログラムが設定しないフィールドを書く必要はありません。*Secret Data* としてのパスワード:"
 
 #: docs/rust/keys.md
 msgid "`KeyBlock::opaque` is the *Opaque* format, without algorithm or length (`.cryptographic_algorithm(..)` and `.cryptographic_length(..)` add them); `KeyBlock::new(format, material)` takes any format. A certificate is `Certificate::new(CertificateType::X509, der)`."
-msgstr ""
+msgstr "`KeyBlock::opaque` は、アルゴリズムも長さもない *Opaque* 形式です（`.cryptographic_algorithm(..)` と `.cryptographic_length(..)` で追加できます）。`KeyBlock::new(format, material)` は、任意の形式を受け取ります。証明書は `Certificate::new(CertificateType::X509, der)` です。"
 
 #: docs/rust/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes, and *Import* stores it elsewhere under the identifier it had:"
-msgstr ""
+msgstr "**サーバーから別のサーバーへ。** *Export* はオブジェクトをすべての属性とともに返し、*Import* は、元の識別子のまま、それを別の場所に保管します。"
 
 #: docs/rust/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.rs`](2):"
-msgstr ""
+msgstr "KMS に置き、プログラムの起動時に読み取るパスワードまたはトークンです。設定には、その名前（`name=database-password`）または Unique Identifier を書きます。従う規則と、シークレットの替え方は、[プログラムの設定に含まれるシークレット](1)にあります。受け取るのは *Secret Data* で、そのページのほかのオブジェクトは受け取りません。また、KMS が *State* を示さないものも受け入れます。[`config_secret.rs`](2) のこの関数をコピーしてください。"
 
 #: docs/rust/keys.md
 msgid "It gives a `String`, which any library of settings takes: `set_override` of `config`, a `Serialized` provider of `figment`, or a field of your own structure. Do not derive `Debug` for a structure that has it: it would print the value. If the secret cannot be read it is an error, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "返されるのは `String` で、どの設定ライブラリでも受け取れます: `config` の `set_override`、`figment` の `Serialized` プロバイダー、または独自の構造体のフィールドです。それを持つ構造体に `Debug` を derive しないでください。値が表示されてしまいます。シークレットを読み取れなければエラーになり、プログラムはそこで終わるべきです。空のパスワードで続けないでください。新しい値を使うには、プログラムを再起動してください。"
 
 #: docs/rust/keys.md
 msgid "To do it without code, [`kmipkit run`](1) gives the secret to the program in an environment variable."
-msgstr ""
+msgstr "コードを書かずに行うには、[`kmipkit run`](1) が、環境変数でプログラムにシークレットを渡します。"
 
 #: docs/rust/keys.md
 msgid "Program: [`certificate.rs`](1)."
-msgstr ""
+msgstr "プログラム: [`certificate.rs`](1)。"
 
 #: docs/rust/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request object); *Get* returns it in DER."
-msgstr ""
+msgstr "証明書は、鍵と同じ管理対象オブジェクトです。*Certify* は、サーバーが保管する公開鍵（または証明書の要求オブジェクト）の証明書を、サーバーに発行させます。*Get* は、それを DER で返します。"
 
 #: docs/rust/keys.md
 msgid "`client.re_certify(&certificate)` renews one. `client.validate()` asks the server to validate a chain, given with `with` as certificates or as identifiers."
-msgstr ""
+msgstr "`client.re_certify(&certificate)` は証明書を更新します。`client.validate()` は、`with` で証明書または識別子として渡したチェーンの検証を、サーバーに求めます。"
 
 #: docs/rust/keys.md
 msgid "A certificate you already have is stored with `register`, as `ManagedObject::Certificate`."
-msgstr ""
+msgstr "すでに持っている証明書は、`ManagedObject::Certificate` として `register` で保管します。"
 
 #: docs/rust/keys.md
 msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
-msgstr ""
+msgstr "サーバーが主体者をどう読み取るかは、さまざまです。Cosmian KMS 5.30.0 は、独自の構造体からだけ読み取ります。プログラムはその形も示していて（`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`）、説明は[ベンダー](1)にあります。"
 
 #: docs/rust/cryptography.md
 msgid "Part of the [Rust guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr ""
+msgstr "[Rust のガイド](1)の一部です。プログラムはデータを送り、結果を受け取ります。鍵がサーバーの外に出ることは決してありません。鍵管理サーバーは、そのためのものです。プログラムを実行するものから鍵が漏れることはなく、誰が使ってよいかはサーバーが決めます。"
 
 #: docs/rust/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(..)`, in [Connecting](2))."
-msgstr ""
+msgstr "このページのすべての操作は、サーバーへのリクエストです。ライブラリは、それを送信し、レスポンスを読み取るだけです。サーバーが保護する鍵を使ってプログラムの中で暗号化するには、[エンベロープ暗号化](1)を参照してください。どのアルゴリズムとモードがあるかは、サーバーが示します（[接続](2)の `client.query(..)`）。"
 
 #: docs/rust/cryptography.md
 msgid "The fragments use a connected `client` and a `key` that is active ([the life of a key](1))."
-msgstr ""
+msgstr "断片は、接続済みの `client` と、アクティブな `key` を使います（[鍵のライフサイクル](1)）。"
 
 #: docs/rust/cryptography.md
 msgid "Program: [`encrypt.rs`](1): AES-GCM with additional authenticated data."
-msgstr ""
+msgstr "プログラム: [`encrypt.rs`](1): 追加認証データを使う AES-GCM。"
 
 #: docs/rust/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(..)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**パラメーターを指定してください。** `.parameters(..)` がなければ、サーバーは、鍵とともに保存されたもの、または自身のデフォルトを使います。デフォルトはサーバーによって異なります。リクエストごとに指定すれば、どのサーバーでも同じ結果になります。"
 
 #: docs/rust/cryptography.md
 msgid "**The data is a `Secret`**, in both directions: erased from memory when dropped and never printed by `{:?}`. It reads like a `Vec<u8>` (`plaintext.len()`, `&plaintext[..]`); `to_vec()` makes a copy that is yours to erase ([secrets.md](1))."
-msgstr ""
+msgstr "両方向で、**データは `Secret` です**。ドロップされるときにメモリから消去され、`{:?}` で表示されることは決してありません。`Vec<u8>` のように読み取れます（`plaintext.len()`、`&plaintext[..]`）。`to_vec()` が作るコピーは、自分で消去する必要があります（[secrets.md](1)）。"
 
 #: docs/rust/cryptography.md
 msgid "**The IV.** `random_iv(true)` in the parameters asks the server to make it, and the answer has it. Without that, and without an IV in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does). `.iv(..)` on `encrypt` gives one instead."
-msgstr ""
+msgstr "**IV。** パラメーターの `random_iv(true)` は、サーバーに IV を作らせ、レスポンスに IV が入ります。それがなく、リクエストに IV もなければ、サーバーによって、自分で選ぶものも、拒否するものもあります（Utimaco ESKM 8.54.9 は拒否します）。代わりに、`encrypt` の `.iv(..)` で指定できます。"
 
 #: docs/rust/cryptography.md
 msgid "**A wrong tag or other additional data** makes the server refuse the decryption: an error of the kind `Server`."
-msgstr ""
+msgstr "**誤ったタグ、または別の追加認証データ** の場合、サーバーは復号を拒否します。種類が `Server` のエラーです。"
 
 #: docs/rust/cryptography.md
 msgid "**Not sent again.** If the connection is lost during an *Encrypt*, the library does not repeat it by itself: each use may count against the key's usage limits. A program for which repeating is harmless says so with `Retry::also` ([connections.md](1))."
-msgstr ""
+msgstr "**再送されません。** *Encrypt* の途中で接続が失われても、ライブラリは自動的に繰り返しません。使うたびに、鍵の使用制限に数えられることがあるためです。繰り返しても害がないプログラムは、`Retry::also` でそれを指定します（[connections.md](1)）。"
 
 #: docs/rust/cryptography.md
 msgid "Program: [`sign.rs`](1): an RSA key pair, RSASSA-PSS with SHA-256."
-msgstr ""
+msgstr "プログラム: [`sign.rs`](1): RSA の鍵ペア、SHA-256 を使う RSASSA-PSS。"
 
 #: docs/rust/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `SigningKey` says them by itself ([keys of the platform](1))."
@@ -1459,539 +1459,539 @@ msgstr "パディングだけでなく、マスク、そのハッシュ、ソル
 
 #: docs/rust/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `Invalid`. Check it. The private key needs `CryptographicUsageMask::SIGN` and the public key `VERIFY` ([other key types](1)); the public key can also be fetched with `get` and used locally."
-msgstr ""
+msgstr "一致しない署名は **エラーではありません**。呼び出しは成功し、`validity_indicator` が `Invalid` になります。確認してください。秘密鍵には `CryptographicUsageMask::SIGN` が、公開鍵には `VERIFY` が必要です（[ほかの種類の鍵](1)）。公開鍵は、`get` で取得して手元で使うこともできます。"
 
 #: docs/rust/cryptography.md
 msgid "KMIP 3.0 adds key encapsulation: `client.encapsulate(&public_key)` and `client.decapsulate(&private_key, encapsulated)`."
-msgstr ""
+msgstr "KMIP 3.0 では、鍵カプセル化が加わります: `client.encapsulate(&public_key)` と `client.decapsulate(&private_key, encapsulated)`。"
 
 #: docs/rust/cryptography.md
 msgid "Each response has the ciphertext of what the server could process so far. `decrypt`, `sign`, `signature_verify`, `mac`, `mac_verify` and `hash` have the same three methods. Not every server streams: a *Query* with `QueryFunction::QueryCapabilities` answers `streaming_capability`, where the server says it. The largest message the library reads is a setting, 16 MiB by default ([configuration.md](1))."
-msgstr ""
+msgstr "それぞれのレスポンスには、サーバーがそれまでに処理できた分の暗号文があります。`decrypt`、`sign`、`signature_verify`、`mac`、`mac_verify`、`hash` にも、同じ 3 つのメソッドがあります。すべてのサーバーがストリームに対応しているわけではありません。`QueryFunction::QueryCapabilities` を指定した *Query* は、サーバーが示す場合、`streaming_capability` を返します。ライブラリが読み取る最大のメッセージは設定で、デフォルトは 16 MiB です（[configuration.md](1)）。"
 
 #: docs/rust/errors.md
 msgid "Errors in Rust"
-msgstr ""
+msgstr "Rust でのエラー"
 
 #: docs/rust/errors.md
 msgid "Part of the [Rust guide](1). Every call returns `Result<_, kmipkit::Error>`. This page is how a Rust program reads that error. The fifteen kinds, what causes each and what to do about it are the same in every language and live in [diagnostics.md](2); hints, previews and traces in Rust are in [diagnostics](3)."
-msgstr ""
+msgstr "[Rust のガイド](1)の一部です。すべての呼び出しが `Result<_, kmipkit::Error>` を返します。このページは、Rust のプログラムがそのエラーをどう読み取るかを説明します。15 の種類、それぞれの原因とするべきことは、すべての言語で同じで、[diagnostics.md](2) にあります。Rust でのヒント、プレビュー、トレースは、[診断](3)にあります。"
 
 #: docs/rust/errors.md
 msgid "**`Origin::Server`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`ErrorKind::Server`), it is doing it later (`Pending`), or it skipped it in a batch (`NotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`Origin::Server`**: サーバーが KMIP で応答し、そのレスポンスが成功ではありません。拒否したか失敗したか（`ErrorKind::Server`）、後で行うか（`Pending`）、バッチの中で飛ばしました（`NotPerformed`）。メッセージは `KMIP server: ` で始まり、操作、理由、サーバー自身の言葉を示します。"
 
 #: docs/rust/errors.md
 msgid "**`Origin::Library`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`Origin::Library`**: もとになる KMIP のレスポンスがありません。ほかのすべての種類です: 設定、ネットワーク、TLS、タイムアウト、有効な KMIP ではないレスポンス、プール、ライブラリ自身によるリクエストの拒否。メッセージは `KMIPKit: ` で始まります。"
 
 #: docs/rust/errors.md
 msgid "`error.is_server()` and `error.is_library()` ask one of the two, and `ErrorKind::origin()` says it of a kind. `Origin` is `#[non_exhaustive]`, so a `match` needs a `_` arm. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`error.is_server()` と `error.is_library()` が、2 つのうちどちらかを調べ、`ErrorKind::origin()` が、種類について示します。`Origin` は `#[non_exhaustive]` なので、`match` には `_` の分岐が必要です。どの種類がどちらから来るかは、すべての言語で同じです（[エラーがどこから来るか](1)）。"
 
 #: docs/rust/errors.md
 msgid "`error.detail()` has what is technical, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is. It is `None` when there is nothing to add, and never has a secret. `{:?}` of the error is for the programmer of the library; a log for whoever diagnoses has the message, the hint and the detail."
-msgstr ""
+msgstr "`error.detail()` には、メッセージとは別に、技術的な内容があります: OpenSSL またはオペレーティングシステムが述べたこと、サーバーのレスポンスのどこに問題があるか。加えることがなければ `None` で、シークレットを含むことは決してありません。エラーの `{:?}` は、ライブラリの開発者のためのものです。診断する人のためのログには、メッセージ、ヒント、詳細を入れてください。"
 
 #: docs/rust/errors.md
 msgid "`ErrorKind` is the stable part: fifteen kinds, each with a number that never changes (`kind.code()`), the same in every language. Decide by the kind first; look inside the error only for what the kind does not say."
-msgstr ""
+msgstr "安定しているのは `ErrorKind` です。15 の種類で、それぞれに、すべての言語で同じで決して変わらない番号があります（`kind.code()`）。まず種類で判断し、エラーの中は、種類が示さないものだけのために調べてください。"
 
 #: docs/rust/errors.md
 msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent."
-msgstr ""
+msgstr "`error.nothing_was_sent()` は、種類が示すものです（`error.kind().nothing_was_sent()`: `Configuration`、`Tls`、`InvalidRequest`、`PoolTimeout`、`ListenerClosed`、`Refused`）。開かなかった接続でも true です。アドレスで待ち受けるものがなかった、ホスト名にアドレスがない、接続または TLS ハンドシェイクに時間がかかりすぎた場合です。それらは、リクエストを運んだかもしれない、途中で失われた接続と同じように、種類が `Connection` または `Timeout` です。`Client::over` で作ったクライアントで、以前の失敗によって接続が閉じられた後のすべての呼び出しでも true です。`Error::Byok` では、種類にかかわらず、決して true になりません。失敗したものより前のリクエストが送信された可能性があるためです。"
 
 #: docs/rust/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an error that reaches the program is one it did not, or could not, retry."
-msgstr ""
+msgstr "ライブラリは、繰り返しても安全なものを、すでに繰り返しています（[connections.md](1)）。プログラムに届くエラーは、ライブラリが再試行しなかったか、できなかったものです。"
 
 #: docs/rust/errors.md
 msgid "When the server understood the request and refused it, the error is `Error::Server` with the three things KMIP returns, and a fourth of the library's: `sent`, how the request was written (the encoding, the settings of the call and the connection, the server's profile), which `error.hint()` reads to say whether a setting of JSON and XML or the profile may be what is missing ([hints](1)):"
-msgstr ""
+msgstr "サーバーがリクエストを理解して拒否した場合、エラーは `Error::Server` で、KMIP が返す 3 つのものと、ライブラリの 4 つ目のものがあります。4 つ目の `sent` は、リクエストがどう書かれたか（エンコーディング、呼び出しと接続の設定、サーバーのプロファイル）です。`error.hint()` はこれを読み取り、JSON と XML の設定またはプロファイルが足りない可能性があるかどうかを示します（[ヒント](1)）。"
 
 #: docs/rust/errors.md
 msgid "A *Result Reason* is `Enumerated<ResultReason>`: `Known(..)` for the ones KMIP defines, `Unknown(number)` for a vendor's. KMIP has more than one reason for some failures (an object that is not there can be *Item Not Found* or *Object Not Found*), so match the reasons the server you use really sends; a [trace](1) shows them."
-msgstr ""
+msgstr "*Result Reason* は `Enumerated<ResultReason>` です。KMIP が定めるものは `Known(..)`、ベンダーのものは `Unknown(number)` です。KMIP には、いくつかの失敗に 2 つ以上の理由があるので（存在しないオブジェクトは *Item Not Found* のことも *Object Not Found* のこともあります）、使っているサーバーが実際に送る理由と照合してください。[トレース](1)で分かります。"
 
 #: docs/rust/errors.md
 msgid "Error variants"
-msgstr ""
+msgstr "エラーのバリアント"
 
 #: docs/rust/errors.md
 msgid "`Error` is `#[non_exhaustive]`: a `match` needs a `_` arm, and a variant can be added without breaking programs."
-msgstr ""
+msgstr "`Error` は `#[non_exhaustive]` です。`match` には `_` の分岐が必要で、プログラムを壊さずにバリアントを追加できます。"
 
 #: docs/rust/errors.md
 msgid "A setting of TLS cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses. `setting` says which, by [a word that is the same in every language](1). From 1.5.0 on."
-msgstr ""
+msgstr "TLS の設定を使えません: 読み取れないファイル、PEM ではない証明書または鍵、OpenSSL が拒否する暗号のリスト。`setting` が、[すべての言語で同じ語](1)でどれかを示します。1.5.0 以降。"
 
 #: docs/rust/errors.md
 msgid "Another setting cannot be used: a host that is not a name or an address alone (`kms.example.com:5696`)."
-msgstr ""
+msgstr "ほかの設定を使えません: 名前またはアドレスだけではないホスト（`kms.example.com:5696`）。"
 
 #: docs/rust/errors.md
 msgid "`Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock`"
-msgstr ""
+msgstr "`Connection`。`io::Error` が `TimedOut` または `WouldBlock` の場合は `Timeout`"
 
 #: docs/rust/errors.md
 msgid "The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, also inside `Byok`, and for no other."
-msgstr ""
+msgstr "接続を開けなかったか、失われたか、サーバーが時間内に応答しませんでした。`is_connection_failure()` は、`Byok` の中のものも含めてこれらで true になり、ほかでは true になりません。"
 
 #: docs/rust/errors.md
 msgid "What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit."
-msgstr ""
+msgstr "届いたものが、このポートの KMIP メッセージのように始まっていないか（HTTPS のポートに TTLV で通信した）、上限より大きくなっています。"
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's JSON or XML: XML cannot hold control characters but tab, line feed and carriage return. Nothing was sent; TTLV holds every request."
-msgstr ""
+msgstr "リクエストを、接続の JSON または XML で書けません。XML には、タブ、改行、復帰を除く制御文字を入れられません。何も送信されていません。TTLV なら、どのリクエストも書けます。"
 
 #: docs/rust/errors.md
 msgid "A listener was closed (`Listener::close`), perhaps while `accept` waited in another thread. Nothing was sent: stop accepting ([answering the server](1))."
-msgstr ""
+msgstr "別のスレッドで `accept` が待っている間などに、リスナーが閉じられました（`Listener::close`）。何も送信されていません。受け入れをやめてください（[サーバーへの応答](1)）。"
 
 #: docs/rust/errors.md
 msgid "The request hook ([`ClientBuilder::request_hook`](1)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent."
-msgstr ""
+msgstr "リクエストフック（[`ClientBuilder::request_hook`](1)）が、この理由でリクエストを拒否したか、プログラムが書いたものを変えるリクエストを返しました。何も送信されていません。"
 
 #: docs/rust/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on."
-msgstr ""
+msgstr "[エンベロープ暗号化](1)でシールしたデータを開けない: データが変更された、コンテキストまたは KMS の鍵が別のものである、またはシールしたデータではない。1.1.0 以降。"
 
 #: docs/rust/errors.md
 msgid "An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on."
-msgstr ""
+msgstr "エンベロープが、求められたことを行えません: 範囲外の設定、受け入れない KMS の鍵、読み書きできないファイルまたはストリーム。1.1.0 以降。"
 
 #: docs/rust/errors.md
 msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. From 1.3.0 on."
-msgstr ""
+msgstr "[トークンに署名する](1)ために読み取った鍵では、それを行えません。公開鍵ではないか、JOSE にそのアルゴリズムがないか、短すぎます。[`SigningKey`](2) と、持っていないハッシュまたはパディングを求められた場合、[クラウド](3)がインポートしない鍵でも同じです。1.3.0 以降。"
 
 #: docs/rust/errors.md
 msgid "That of `error`"
-msgstr ""
+msgstr "`error` のもの"
 
 #: docs/rust/errors.md
 msgid "Wrapping a key [for a cloud](1) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on."
-msgstr ""
+msgstr "[クラウド用](1)の鍵のラップが、リクエストの 1 つで止まりました。`step` がどれかと、KMS に残っているものがあればそれを示します。`error` は失敗したもので、`cause()` で得られます。1.3.0 以降。"
 
 #: docs/rust/errors.md
 msgid "[Moving the objects of a server to another](1) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on."
-msgstr ""
+msgstr "[別のサーバーへのオブジェクトの移送](1)を始められません: 移送元の名前、ジャーナル、またはラッピング鍵を使えないか、移送先がオブジェクトを作りません。1.3.0 以降。"
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks."
-msgstr ""
+msgstr "リクエストを、接続の KMIP バージョンで書けません。`protocol::Error::NotInVersion` が、バージョンに何がないかを示します。"
 
 #: docs/rust/errors.md
 msgid "The request is too large or too deeply nested to encode."
-msgstr ""
+msgstr "リクエストが、エンコードするには大きすぎるか、ネストが深すぎます。"
 
 #: docs/rust/errors.md
 msgid "The request uses something of a vendor that the declared version of its product does not have ([vendors.md](1))."
-msgstr ""
+msgstr "リクエストが、宣言した製品のバージョンにないベンダーのものを使っています（[vendors.md](1)）。"
 
 #: docs/rust/errors.md
 msgid "The response is not valid KMIP in the connection's version."
-msgstr ""
+msgstr "レスポンスが、接続のバージョンの有効な KMIP ではありません。"
 
 #: docs/rust/errors.md
 msgid "The response would be valid without these attributes, which are not as KMIP defines them. `UnreadableAttributes::Keep` reads it without them."
-msgstr ""
+msgstr "KMIP の定義と異なるこれらの属性がなければ、レスポンスは有効です。`UnreadableAttributes::Keep` は、それらを除いて読み取ります。"
 
 #: docs/rust/errors.md
 msgid "The response is not valid TTLV. `answer` is its start as it arrived, if the call was told to keep it ([below](1))."
-msgstr ""
+msgstr "レスポンスが有効な TTLV ではありません。`answer` は、保持するよう呼び出しに指定した場合の、届いたままの先頭部分です（[下記](1)）。"
 
 #: docs/rust/errors.md
 msgid "The response arrived whole, in JSON or XML, and is not KMIP in that encoding: a value by a name KMIP does not define, a document that is not JSON or XML. `error.path` says where (`ResponseMessage/BatchItem/...`); `answer` as for `Decode`."
-msgstr ""
+msgstr "JSON または XML のレスポンス全体が届きましたが、そのエンコーディングの KMIP ではありません: KMIP が定めない名前の値、JSON や XML ではない文書。`error.path` が場所を示します（`ResponseMessage/BatchItem/...`）。`answer` は `Decode` と同じです。"
 
 #: docs/rust/errors.md
 msgid "Valid KMIP, but not an answer to the request."
-msgstr ""
+msgstr "有効な KMIP ですが、リクエストへのレスポンスではありません。"
 
 #: docs/rust/errors.md
 msgid "The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](1))."
-msgstr ""
+msgstr "レスポンスが、リクエストが示したものとは別のオブジェクトについてのものです。KMIP は、リクエストのものを示すよう定めています。サーバーは、どちらのオブジェクトにもリクエストを行った可能性があります。そのオブジェクトを確認してください。`.identifier_check(IdentifierCheck::Off)` で比較をやめられます（[決定 0029](1)）。"
 
 #: docs/rust/errors.md
 msgid "The server refused or failed. `sent` (`Option<Box<client::Sent>>`) is how a client of this library wrote the request: `None` for an error made otherwise."
-msgstr ""
+msgstr "サーバーが拒否したか、失敗しました。`sent`（`Option<Box<client::Sent>>`）は、このライブラリのクライアントがリクエストをどう書いたかです。ほかの方法で作られたエラーでは `None` です。"
 
 #: docs/rust/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait` allows."
-msgstr ""
+msgstr "`pool_wait` が許す時間の間、プールのすべての接続が使われていました。"
 
 #: docs/rust/errors.md
 msgid "The pool, or the one that lent the client, was closed with `Pool::close`. From 1.5.0 on."
-msgstr ""
+msgstr "プール、またはクライアントを貸し出したプールが、`Pool::close` で閉じられました。1.5.0 以降。"
 
 #: docs/rust/errors.md
 msgid "The server offers none of the KMIP versions the client may speak. `server` is what it offers."
-msgstr ""
+msgstr "サーバーは、クライアントが使える KMIP バージョンのどれも提供していません。`server` は、サーバーが提供しているものです。"
 
 #: docs/rust/errors.md
 msgid "The text in `Configuration`, `Setting`, `Handshake` and `Encoding` is one line with everything there is to say: what failed and, after `: error:`, its technical detail, which for a handshake is what OpenSSL said (`...: error:0A000086:SSL routines:...`). A client's error gives the two apart, the first in its message and the second in `detail()`. The words are for a person and can change."
-msgstr ""
+msgstr "`Configuration`、`Setting`、`Handshake`、`Encoding` のテキストは、示せるすべてを含む 1 行です。何が失敗したかと、`: error:` の後にその技術的な詳細で、ハンドシェイクでは OpenSSL が述べたことです（`...: error:0A000086:SSL routines:...`）。クライアントのエラーでは 2 つが分かれていて、前者はメッセージに、後者は `detail()` にあります。文面は人のためのもので、変わることがあります。"
 
 #: docs/rust/errors.md
 msgid "`transport::Error` is `#[non_exhaustive]` too: a `match` on it needs a `_` arm. A listener's accept timeout is `transport::Error::Io` (kind `Timeout`), told apart from a read that timed out by `listener::is_accept_timeout`: it is not a failure, and a loop that serves accepts again."
-msgstr ""
+msgstr "`transport::Error` も `#[non_exhaustive]` です。`match` には `_` の分岐が必要です。リスナーの受け入れのタイムアウトは `transport::Error::Io`（種類 `Timeout`）で、時間切れになった読み取りとは `listener::is_accept_timeout` で区別します。これは失敗ではなく、応答を続けるループは、もう一度受け入れます。"
 
 #: docs/rust/errors.md
 msgid "A transport used on its own (`Transport::exchange`) reports a JSON or XML message it cannot read as `transport::Error::DecodeText` (with the start of the answer, up to `UnreadAnswer::MAX`, in its `answer`); a client turns that into `Error::DecodeText`, keeping of the answer only what its setting says, so a response that cannot be read is never a `Transport` error. A request the server sends to `Client::serve` that cannot be read keeps the transport's error, `Transport(transport::Error::DecodeText { .. })`, of kind `InvalidResponse`."
-msgstr ""
+msgstr "単独で使うトランスポート（`Transport::exchange`）は、読み取れない JSON または XML のメッセージを `transport::Error::DecodeText` として報告します（`answer` に、`UnreadAnswer::MAX` までのレスポンスの先頭があります）。クライアントは、それを `Error::DecodeText` に変え、レスポンスのうち設定が示す分だけを保持します。そのため、読み取れないレスポンスが `Transport` のエラーになることは決してありません。サーバーが `Client::serve` に送った、読み取れないリクエストでは、トランスポートのエラー `Transport(transport::Error::DecodeText { .. })` のままで、種類は `InvalidResponse` です。"
 
 #: docs/rust/errors.md
 msgid "Finding or loading a profile has an error of its own, `profiles::Error` (`#[non_exhaustive]`), not a `client::Error`: nothing is sent."
-msgstr ""
+msgstr "プロファイルの検索または読み込みには、`client::Error` ではなく、専用のエラー `profiles::Error`（`#[non_exhaustive]`）があります。何も送信されません。"
 
 #: docs/rust/errors.md
 msgid "`profiles::find` knows no profile of that product, built in or loaded."
-msgstr ""
+msgstr "`profiles::find` が、組み込みのものにも読み込んだものにも、その製品のプロファイルを見つけられません。"
 
 #: docs/rust/errors.md
 msgid "The version is not `major.minor.patch`."
-msgstr ""
+msgstr "バージョンが `major.minor.patch` ではありません。"
 
 #: docs/rust/errors.md
 msgid "The profile was not prepared for that version; `known` are the versions it was. A newer server may have fixed what the profile works around, or broken something else: the message suggests the nearest older version, to ask for explicitly."
-msgstr ""
+msgstr "プロファイルは、そのバージョンのためには用意されていません。`known` が、用意されたバージョンです。新しいサーバーでは、プロファイルが回避していることが修正されているかもしれず、ほかの何かが壊れているかもしれません。メッセージは、明示的に指定するための、最も近い古いバージョンを提案します。"
 
 #: docs/rust/errors.md
 msgid "A profile file or text was refused, or could not be read (`load_file`, `load_str`, `Profile::from_file`; feature `profile-files`). `LoadError` has the file, and, for what is wrong in its text, the line, the column and the key ([loading a profile](1))."
-msgstr ""
+msgstr "プロファイルのファイルまたはテキストが拒否されたか、読み取れませんでした（`load_file`、`load_str`、`Profile::from_file`。機能 `profile-files`）。`LoadError` には、ファイルと、テキストの誤りについては行、列、キーがあります（[プロファイルの読み込み](1)）。"
 
 #: docs/rust/errors.md
 msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)):"
-msgstr ""
+msgstr "`Decode` と `DecodeText` は、何がどこで誤っているかを示しますが、レスポンスを示すものはほかにありません。トレースは、読み取れたメッセージから作られ、生の送信は、同じエンコーディングでは同じように失敗します。保持するよう指定した接続または呼び出し（`keep_unread_answer(bytes)`、デフォルトでは無効、[設定](1)）は、その先頭をエラーに入れ、`error.unread_answer()` で得られます（何を保持し、なぜデフォルトで無効なのか: [診断](2)）。"
 
 #: docs/rust/errors.md
 msgid "The start of the answer, exactly as it arrived."
-msgstr ""
+msgstr "届いたままの、レスポンスの先頭部分。"
 
 #: docs/rust/errors.md
 msgid "Whether only its start was kept (the answer was longer than the limit)."
-msgstr ""
+msgstr "先頭だけが保持されたかどうか（レスポンスが上限より長かった）。"
 
 #: docs/rust/errors.md
 msgid "The encoding it arrived in."
-msgstr ""
+msgstr "届いたときのエンコーディング。"
 
 #: docs/rust/errors.md
 msgid "A `Secret<String>` for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only the start was kept."
-msgstr ""
+msgstr "人のための `Secret<String>`: JSON と XML はそのまま、TTLV は 16 進数で、先頭だけが保持された場合は最後の行 `[truncated: 12 of 93 bytes kept]` が付きます。"
 
 #: docs/rust/errors.md
 msgid "**It can hold secrets** (keys, passwords, plaintext), as the server sent them: neither `{}` nor `{:?}` of the error shows it (`{:?}` gives its sizes and `bytes: <redacted>`), nor the hint or the trace. It is erased from memory when the error is dropped ([secrets](1)). `UnreadAnswer::MAX`, 1 MiB, is the most kept whatever the limit. `tests/https.rs` and `tests/client.rs` check it, for JSON, XML and TTLV."
-msgstr ""
+msgstr "サーバーが送ったままなので、**シークレット（鍵、パスワード、平文）を含むことがあります**。エラーの `{}` も `{:?}` もそれを示さず（`{:?}` は、サイズと `bytes: <redacted>` を示します）、ヒントもトレースも示しません。エラーがドロップされるときに、メモリから消去されます（[シークレット](1)）。上限が何であっても、保持するのは最大で `UnreadAnswer::MAX`、1 MiB です。JSON、XML、TTLV について、`tests/https.rs` と `tests/client.rs` が検査しています。"
 
 #: docs/rust/errors.md
 msgid "`Error` implements `std::error::Error`; `source()` is the error below it (the `transport::Error`, and under that the `std::io::Error`). It is `Send`, `Sync` and `'static`, so it goes into `Box<dyn Error + Send + Sync>` and into the error types built on that."
-msgstr ""
+msgstr "`Error` は `std::error::Error` を実装しています。`source()` は、その下のエラーです（`transport::Error` と、その下の `std::io::Error`）。`Send`、`Sync`、`'static` なので、`Box<dyn Error + Send + Sync>` と、その上に作られたエラー型に入れられます。"
 
 #: docs/rust/errors.md
 msgid "`error.hint()` is advice for the person who writes or runs the program: a setting to check, an option to turn on. It is not part of `Display`, so that the message of an error stays what happened; print it next to the error, as the examples do (`report` in [`examples/common/mod.rs`](1)). It is `None` when there is nothing to add. Its text is for people and may change between versions: do not match on it."
-msgstr ""
+msgstr "`error.hint()` は、プログラムを書く人または実行する人への助言です。確認するべき設定や、有効にするべきオプションなどです。エラーのメッセージが、起こったことだけを示すように、`Display` には含まれません。サンプル（[`examples/common/mod.rs`](1) の `report`）と同じように、エラーの隣に表示してください。加えることがなければ `None` です。テキストは人のためのもので、バージョンによって変わることがあります。照合に使わないでください。"
 
 #: docs/rust/errors.md
 msgid "A hint of a refusal fits the connection it came on: the error carries how the request was written (`sent`). When the server could not read a value, the hint names a setting of JSON and XML only on a connection in JSON or XML whose request was written that way (`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), and the server's profile only on a connection that has none. Over TTLV, a value of an enumeration the server does not know (*Unknown Enumeration*) is just that: the hint says to check the values given. When the server sends something KMIP does not define (`UnreadableAttributes`, `InvalidResponse`, an answer in JSON or XML that cannot be read), the hint names the setting that reads past it and the profiles: a profile sets everything a known server needs ([profiles](1))."
-msgstr ""
+msgstr "拒否のヒントは、それが届いた接続に合ったものになります。エラーは、リクエストがどう書かれたか（`sent`）を持っているためです。サーバーが値を読み取れなかった場合、ヒントが JSON と XML の設定の名前を示すのは、リクエストをその方法で書いた JSON または XML の接続だけです（`.mask_names(MaskNames::Number)`、`.enumeration_names(EnumerationNames::Hexadecimal)`）。サーバーのプロファイルを示すのは、それがない接続だけです。TTLV では、サーバーが知らない列挙型の値（*Unknown Enumeration*）は、そのとおりの意味で、ヒントは、指定した値を確認するように示します。サーバーが KMIP の定めないものを送った場合（`UnreadableAttributes`、`InvalidResponse`、JSON または XML の読み取れないレスポンス）、ヒントは、それを越えて読み取る設定と、プロファイルを示します。プロファイルは、既知のサーバーに必要なすべてを設定します（[プロファイル](1)）。"
 
 #: docs/rust/errors.md
 msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, and gives it with `client.export()`); Cosmian KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
-msgstr ""
+msgstr "いくつかの拒否には、エンコーディングにかかわらず、専用のヒントがあります。*Wrong Key Lifecycle State* では、それぞれの状態で何が許されるかを述べ、`client.revoke()` と `client.retire()` を示します。*Permission Denied* では、クライアントの身元とオブジェクトの状態という 2 つの原因を示します（Cosmian KMS 5.30.0 は、Deactivated の鍵の *Get* を拒否し、`client.export()` では返します）。Cosmian KMS による *Certify* の主体者の拒否では、`cosmian::CertificateAttributes` と、接続にプロファイルがなければそれを示します（[トラブルシューティング](1)）。名前で拒否されたマスクは、1 ビット（`Encrypt`）でも複数ビット（`Encrypt|Decrypt`）でも認識されます。"
 
 #: docs/rust/errors.md
 msgid "A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read and to ask the server which profile it needs: `client.detect_profile()`, which names the product and its profile ([profiles](1)). Every hint that names the profiles says the same, and names the profiles loaded at run time with those built in (`profiles::find(\"Acme KMS\", \"2.4.1\")` for a loaded one)."
-msgstr ""
+msgstr "プロファイルのない JSON または XML の接続で、形式の誤りとして拒否された（*Invalid Message*、*Invalid Field*、または理由なし）リクエストでは、より正確なことが分からなければ、ヒントは、サーバーによって読み取る形式が異なることと、どのプロファイルが必要かをサーバーに尋ねることを示します: `client.detect_profile()`。製品とそのプロファイルの名前が得られます（[プロファイル](1)）。プロファイルに触れるすべてのヒントが同じことを述べ、組み込みのものとともに、実行時に読み込んだプロファイルも示します（読み込んだものでは `profiles::find(\"Acme KMS\", \"2.4.1\")`）。"
 
 #: docs/rust/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `validity_indicator` set to `Invalid` ([cryptography](1))."
-msgstr ""
+msgstr "検証に合格しない署名または MAC: 呼び出しは成功し、`validity_indicator` が `Invalid` になります（[暗号](1)）。"
 
 #: docs/rust/errors.md
 msgid "*Locate* that finds nothing: an empty `unique_identifiers`."
-msgstr ""
+msgstr "何も見つからない *Locate*: 空の `unique_identifiers`。"
 
 #: docs/rust/errors.md
 msgid "A request of a batch that failed: `batch.send()` succeeds, and `results.get(..)` returns that request's error."
-msgstr ""
+msgstr "失敗した、バッチのリクエスト: `batch.send()` は成功し、`results.get(..)` が、そのリクエストのエラーを返します。"
 
 #: docs/rust/troubleshooting.md
 msgid "Part of the [Rust guide](1). The things that go wrong first, in the order they tend to: building, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[Rust のガイド](1)の一部です。最初に起こりやすい問題を、起こる順に並べています: ビルド、接続、最初のリクエスト、その後のリクエスト。それぞれに、何が見えるかと、するべきことがあります。"
 
 #: docs/rust/troubleshooting.md
 msgid "Every error and hint shown here is what the library printed when the case was reproduced, with OpenSSL 3.5 on Linux, against the test server of this repository. The text that starts with `error:` is OpenSSL's (its code, its part, its function and its reason, as OpenSSL writes them, without the file and line of its source) and changes with its version; the rest is the library's."
-msgstr ""
+msgstr "ここに示すすべてのエラーとヒントは、Linux の OpenSSL 3.5 を使い、このリポジトリのテストサーバーに対して状況を再現したときに、ライブラリが表示したものです。`error:` で始まるテキストは OpenSSL のもので（コード、部分、関数、理由を、ソースのファイルと行を除いて、OpenSSL が書くとおりに示します）、そのバージョンによって変わります。残りはライブラリのものです。"
 
 #: docs/rust/troubleshooting.md
 msgid "Print both the error and its hint, as [`quickstart.rs`](1) does. The hint is often the answer:"
-msgstr ""
+msgstr "[`quickstart.rs`](1) と同じように、エラーとそのヒントの両方を表示してください。多くの場合、ヒントが答えです。"
 
 #: docs/rust/troubleshooting.md
 msgid "A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([which is which](1)). What OpenSSL or the system said is in `error.detail()`. To see what the library did before it failed, **turn on its logs**: with `env_logger` in the program, run it again with `RUST_LOG=kmipkit=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "`KMIP server: ` で始まるメッセージは、サーバーの拒否です。`KMIPKit: ` で始まるものには、もとになる KMIP のレスポンスがありません（[どちらがどちらか](1)）。OpenSSL またはシステムが述べたことは `error.detail()` にあります。失敗する前にライブラリが何をしたかを見るには、**ログを有効にしてください**。プログラムで `env_logger` を使い、`RUST_LOG=kmipkit=debug` を指定してもう一度実行します（[ライブラリのログ](2)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when building"
-msgstr ""
+msgstr "ビルド時の `Could not find directory of OpenSSL installation`"
 
 #: docs/rust/troubleshooting.md
 msgid "The first request waits and then fails, or `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "最初のリクエストが待たされてから失敗する、または `the server did not answer in time`、`the other end closed the connection`、`404 Not Found`"
 
 #: docs/rust/troubleshooting.md
 msgid "A response that cannot be read (`InvalidResponse`, `UnreadableAttributes`, `the server's answer is not KMIP in JSON`)"
-msgstr ""
+msgstr "読み取れないレスポンス（`InvalidResponse`、`UnreadableAttributes`、`the server's answer is not KMIP in JSON`）"
 
 #: docs/rust/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.accept()`"
-msgstr ""
+msgstr "`listener.accept()` からの `no server connected to the listener in time`"
 
 #: docs/rust/troubleshooting.md
 msgid "`the listener was closed` from `listener.accept()`"
-msgstr ""
+msgstr "`listener.accept()` からの `the listener was closed`"
 
 #: docs/rust/troubleshooting.md
 msgid "The listener was closed: [stop accepting](1)"
-msgstr ""
+msgstr "リスナーが閉じられました: [受け入れをやめてください](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "`no method named extractable found`, `could not find aio in kmipkit` when compiling"
-msgstr ""
+msgstr "コンパイル時の `no method named extractable found`、`could not find aio in kmipkit`"
 
 #: docs/rust/troubleshooting.md
 msgid "[It does not compile](1)"
-msgstr ""
+msgstr "[コンパイルできない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "The build stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers ([platforms.md](1))."
-msgstr ""
+msgstr "クレート `openssl-sys` でビルドが止まり、`Could not find directory of OpenSSL installation` で始まるメッセージが出ます。ライブラリはシステムの OpenSSL にリンクし、そのヘッダーを必要とします（[platforms.md](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "Debian, Ubuntu"
-msgstr ""
+msgstr "Debian、Ubuntu"
 
 #: docs/rust/troubleshooting.md
 msgid "`brew install openssl@3`; the `openssl` crate looks in Homebrew by itself"
-msgstr ""
+msgstr "`brew install openssl@3`。`openssl` クレートは、自動的に Homebrew の中を探します"
 
 #: docs/rust/troubleshooting.md
 msgid "Install an OpenSSL build and set `OPENSSL_LIB_DIR` and `OPENSSL_INCLUDE_DIR` to its `lib` and `include` directories, as [`ci.yml`](1) does"
-msgstr ""
+msgstr "[`ci.yml`](1) と同じように、OpenSSL のビルドをインストールし、`OPENSSL_LIB_DIR` と `OPENSSL_INCLUDE_DIR` に、その `lib` と `include` ディレクトリを設定します"
 
 #: docs/rust/troubleshooting.md
 msgid "Anywhere, OpenSSL in an unusual place"
-msgstr ""
+msgstr "どこでも、OpenSSL が普通ではない場所にある場合"
 
 #: docs/rust/troubleshooting.md
 msgid "Set `OPENSSL_DIR` to the directory that has `lib` and `include`"
-msgstr ""
+msgstr "`OPENSSL_DIR` に、`lib` と `include` があるディレクトリを設定します"
 
 #: docs/rust/troubleshooting.md
 msgid "The variables are the `openssl` crate's, and [its documentation](1) has them all. Its `vendored` feature builds OpenSSL from source and puts it inside the program ([installation](2)). No test of this project runs with it: only the release workflow builds with it, for the prebuilt C libraries of macOS and Windows and the Python wheels."
-msgstr ""
+msgstr "これらの変数は `openssl` クレートのもので、[そのドキュメント](1)にすべてがあります。`vendored` 機能は、OpenSSL をソースからビルドし、プログラムの中に入れます（[インストール](2)）。このプロジェクトに、これを使って実行するテストはありません。これを使ってビルドするのは、macOS と Windows のビルド済みの C ライブラリと Python の wheel のための、リリースのワークフローだけです。"
 
 #: docs/rust/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `ca_file` the client trusts the system's authorities, and a KMIP server's certificate is usually signed by a private one. Give it:"
-msgstr ""
+msgstr "括弧の中の言葉は、OpenSSL の理由です。`self-signed certificate in certificate chain` と `unable to get local issuer certificate` は、サーバーの証明書に署名した認証局を、クライアントが信頼していないことを意味します。`ca_file` がなければ、クライアントはシステムの認証局を信頼しますが、KMIP サーバーの証明書は、普通、プライベートな認証局が署名しています。それを指定してください。"
 
 #: docs/rust/troubleshooting.md
 msgid "To see the certificate the server presents:"
-msgstr ""
+msgstr "サーバーが提示する証明書を見るには:"
 
 #: docs/rust/troubleshooting.md
 msgid "`insecure_skip_verification()` makes the error go away by not checking who the server is. It is for a test with throwaway certificates ([Connecting](1))."
-msgstr ""
+msgstr "`insecure_skip_verification()` は、サーバーが誰かを確認しないことで、エラーを消します。使い捨ての証明書を使うテストのためのものです（[接続](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one the client connected to. This is usual when connecting by IP address or through a tunnel. Say which name the certificate has:"
-msgstr ""
+msgstr "`IP address mismatch` または `hostname mismatch`: 証明書は信頼されていますが、クライアントの接続先とは別の名前に対して発行されています。IP アドレスで接続する場合や、トンネルを通す場合によく起こります。証明書の名前を指定してください。"
 
 #: docs/rust/troubleshooting.md
 msgid "The server asks every client for a certificate and this one sent none, or sent one the server does not trust (`alert unknown ca`, `alert bad certificate`, `alert certificate expired`). Most KMIP servers know the user by that certificate:"
-msgstr ""
+msgstr "サーバーは、すべてのクライアントに証明書を求めています。このクライアントは、送らなかったか、サーバーが信頼しないものを送りました（`alert unknown ca`、`alert bad certificate`、`alert certificate expired`）。ほとんどの KMIP サーバーは、その証明書でユーザーを識別します。"
 
 #: docs/rust/troubleshooting.md
 msgid "With TLS 1.3 the server's refusal arrives after the handshake, with the first message, so the kind of this error is `Connection` and not `Tls`. If the server has closed the connection before the client reads, the same failure reads `the other end closed the connection`."
-msgstr ""
+msgstr "TLS 1.3 では、サーバーの拒否は、ハンドシェイクの後、最初のメッセージとともに届くので、このエラーの種類は `Tls` ではなく `Connection` です。クライアントが読み取る前にサーバーが接続を閉じると、同じ失敗が `the other end closed the connection` となります。"
 
 #: docs/rust/troubleshooting.md
 msgid "If the certificate is right and the server still refuses, the server's own log says why: the library sees only the alert."
-msgstr ""
+msgstr "証明書が正しいのにサーバーがまだ拒否する場合、理由はサーバー自身のログにあります。ライブラリに見えるのは、アラートだけです。"
 
 #: docs/rust/troubleshooting.md
 msgid "They are read when connecting, and the error is of the kind `Configuration`: nothing was sent. `TlsConfig::check` says it before ([how](1))."
-msgstr ""
+msgstr "ファイルは接続時に読み取られ、エラーの種類は `Configuration` です。何も送信されていません。`TlsConfig::check` を使うと、先に分かります（[方法](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "The path is wrong or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "パスが誤っているか、プログラムがファイルを読み取れません。相対パスは、プログラムを実行する場所からのものです。"
 
 #: docs/rust/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate was given twice, or the key is in DER. Convert it with `openssl pkey -inform DER -in key.der -out key.pem`."
-msgstr ""
+msgstr "ファイルが PEM の秘密鍵ではありません: 証明書を 2 回指定したか、鍵が DER です。`openssl pkey -inform DER -in key.der -out key.pem` で変換してください。"
 
 #: docs/rust/troubleshooting.md
 msgid "The two files of `identity_files` are not a pair."
-msgstr ""
+msgstr "`identity_files` の 2 つのファイルが、対になっていません。"
 
 #: docs/rust/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase with `TlsConfig::key_passphrase` ([Connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "PEM の鍵が暗号化されています。`TlsConfig::key_passphrase` でパスフレーズを指定してください（[接続](1)）。端末でパスフレーズを尋ねることはありません。"
 
 #: docs/rust/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `Configuration`: nothing was sent."
-msgstr ""
+msgstr "ホストは、名前またはアドレスだけです。中にポートがあるか、IPv6 アドレスが角括弧に入っていると、名前を解決する前に、種類 `Configuration` で拒否されます。何も送信されていません。"
 
 #: docs/rust/troubleshooting.md
 msgid "Give the port apart (`ClientBuilder::port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "ポートは別に指定し（`ClientBuilder::port`）、IPv6 アドレスは `::1` または `fe80::1%eth0` のように書いてください。"
 
 #: docs/rust/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve (the error is of the `io::ErrorKind` `NotFound`; what the system said is in `error.detail()`). In both, nothing was sent: `error.nothing_was_sent()` is true, and asking again is safe whatever the operation. A firewall that drops packets without refusing gives neither: `connect()` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `Timeout`. `connect_timeout` makes that shorter ([configuration.md](1))."
-msgstr ""
+msgstr "1 つ目は、誤ったポート、動作していないサーバー、または拒否するファイアウォールです。2 つ目は、解決できないホスト名です（エラーの `io::ErrorKind` は `NotFound` で、システムが述べたことは `error.detail()` にあります）。どちらでも、何も送信されていません。`error.nothing_was_sent()` は true で、どの操作でも、もう一度求めて安全です。拒否せずにパケットを捨てるファイアウォールでは、どちらにもなりません。`connect()` は接続のタイムアウト（指定しなければ 30 秒）まで待ち、種類 `Timeout` で失敗します。`connect_timeout` で短くできます（[configuration.md](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels in two ways, each usually on its own port, and in three encodings:"
-msgstr ""
+msgstr "クライアントとサーバーが、そのポートで同じものを使っていません。KMIP の運び方は 2 つあり、普通はそれぞれ別のポートで、エンコーディングは 3 つあります。"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing, until the timeout (30 seconds by default): `the server did not answer in time`, kind `Timeout`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "タイムアウト（デフォルトは 30 秒）まで、何も起こりません: `the server did not answer in time`、種類 `Timeout`。サーバーは HTTP リクエストを待っています。"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends HTTPS (`.https()`)"
-msgstr ""
+msgstr "HTTPS で送信する（`.https()`）"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(..)`)"
-msgstr ""
+msgstr "JSON または XML で送信する（`.encoding(..)`）"
 
 #: docs/rust/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `Http`"
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`、種類 `Http`"
 
 #: docs/rust/troubleshooting.md
 msgid "The hint of the first case names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer."
-msgstr ""
+msgstr "1 つ目の場合のヒントは、タイムアウトと HTTPS の両方を示します。サーバーへの最初のリクエストが時間切れになったら、タイムアウトを長くする前に、ポートとトランスポートを確認してください。"
 
 #: docs/rust/troubleshooting.md
 msgid "What to do: find out from the server's documentation which port takes what, and say it in the builder ([Connecting](1)):"
-msgstr ""
+msgstr "するべきこと: どのポートが何を受け付けるかを、サーバーのドキュメントで調べ、ビルダーで指定してください（[接続](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "A connection that the server closes on the first request can also be a client certificate it wanted and did not get ([above](1))."
-msgstr ""
+msgstr "最初のリクエストでサーバーが接続を閉じる場合、求めたクライアント証明書を受け取れなかった可能性もあります（[上記](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`connect()` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list that the client has too. A server that speaks only KMIP 1.x cannot be used with this library. If the builder was limited with `.versions([...])`, widen it. A server that does not answer *Discover Versions* can be told the version instead, which asks nothing:"
-msgstr ""
+msgstr "`connect()` は、サーバーにどのバージョンに対応しているかを尋ね（*Discover Versions*）、その一覧のうち、クライアントも対応している最初のものを使います。KMIP 1.x だけに対応するサーバーは、このライブラリでは使えません。`.versions([...])` でビルダーを制限していたなら、広げてください。*Discover Versions* に応答しないサーバーには、代わりに、何も尋ねずにバージョンを指定できます。"
 
 #: docs/rust/troubleshooting.md
 msgid "(The message above is the library's, shown with the versions a KMIP 1.x server would offer; that case was not reproduced against a server.)"
-msgstr ""
+msgstr "（上のメッセージはライブラリのもので、KMIP 1.x のサーバーが提供するはずのバージョンを使って示しています。サーバーに対しては再現していません。）"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing was sent (kind `InvalidRequest`). The library knows what each KMIP version has, and refuses to send a request the agreed version does not define instead of letting the server answer something obscure. `client.version()` says which version the connection speaks; [operations.md](1) marks the calls that are not in all three. A program that must work with servers of several versions asks before:"
-msgstr ""
+msgstr "何も送信されていません（種類 `InvalidRequest`）。ライブラリは、それぞれの KMIP バージョンに何があるかを知っていて、サーバーに分かりにくい応答をさせる代わりに、合意したバージョンが定めないリクエストの送信を拒否します。接続のバージョンは `client.version()` で分かります。3 つすべてにはない呼び出しには、[operations.md](1) で印を付けています。複数のバージョンのサーバーと動作しなければならないプログラムは、先に確認します。"
 
 #: docs/rust/troubleshooting.md
 msgid "The kind is `Server`: the request arrived, was understood and was refused. The message names the operation and KMIP's *Result Reason*, and quotes the server's own message."
-msgstr ""
+msgstr "種類は `Server` です。リクエストは届き、理解され、拒否されました。メッセージは、操作と KMIP の *Result Reason* を示し、サーバー自身のメッセージを引用します。"
 
 #: docs/rust/troubleshooting.md
 msgid "No server has every operation. [Ask it](1) what it has."
-msgstr ""
+msgstr "すべての操作を持つサーバーはありません。何を持っているかを、[サーバーに尋ねてください](1)。"
 
 #: docs/rust/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "ユーザー（その証明書または認証情報）がそのオブジェクトに対してそれを行えないか、オブジェクトが別のユーザーのものか、オブジェクトの状態により、サーバーのポリシーが拒否しています。Cosmian KMS 5.30.0 は、すべての *Re-key* が後に残す Deactivated の鍵の *Get* を拒否し、`client.export(id)` では返します（[D17](1)）。ヒントは両方の原因を示します。ある状態について、この 2 つの理由のどちらを返すかは、サーバーによって異なることがあります。"
 
 #: docs/rust/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 は、*Certify* の主体者を、属性として渡す（`.attribute(subject)`）独自の構造体 `vendors::cosmian::CertificateAttributes` からだけ読み取ります（[ベンダー](1)）。ヒントがそのことと、接続にプロファイルがなければプロファイルを示します。"
 
 #: docs/rust/troubleshooting.md
 msgid "How to read the reason in code is in [errors](1)."
-msgstr ""
+msgstr "コードで理由を読み取る方法は、[エラー](1)にあります。"
 
 #: docs/rust/troubleshooting.md
 msgid "The kind `InvalidResponse` (`Error::InvalidResponse`, `UnreadableAttributes`, `Decode`, `DecodeText`): the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "種類 `InvalidResponse`（`Error::InvalidResponse`、`UnreadableAttributes`、`Decode`、`DecodeText`）: レスポンスが、そのリクエストについて KMIP が定めるものではありません。求めたことを、サーバーが行った可能性はあります。"
 
 #: docs/rust/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. A message that does not give a tree (`Decode`, `DecodeText`) is not in it: the trace has only the failure, and the error says where in the message and what was found. To see such an answer, `.keep_unread_answer(4096)` on the builder or the call keeps its start in the error: `error.unread_answer()` ([errors](2)). It can hold secrets: turn it on only while diagnosing."
-msgstr ""
+msgstr "[トレース](1)を有効にし、メッセージを見てください。ツリーにならないメッセージ（`Decode`、`DecodeText`）はトレースになく、失敗だけがあります。エラーが、メッセージのどこで何が見つかったかを示します。そのようなレスポンスを見るには、ビルダーまたは呼び出しの `.keep_unread_answer(4096)` で、先頭をエラーの中に保持します: `error.unread_answer()`（[エラー](2)）。シークレットを含むことがあるので、診断する間だけ有効にしてください。"
 
 #: docs/rust/troubleshooting.md
 msgid "If the error is `UnreadableAttributes`, its hint names the setting: `.unreadable_attributes(UnreadableAttributes::Keep)` reads the rest and keeps those attributes as they arrived. If the error is `DecodeText`, the message is JSON or XML that is not KMIP, and the hint says what may cause it. A server that writes names of its own is read with its profile (`ClientBuilder::profile`, [profiles](1)). The same request over TTLV, which has no names, may be read, and there `Client::send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "エラーが `UnreadableAttributes` なら、ヒントが設定の名前を示します。`.unreadable_attributes(UnreadableAttributes::Keep)` は、残りを読み取り、それらの属性を届いたまま保持します。エラーが `DecodeText` なら、メッセージは KMIP ではない JSON または XML で、ヒントが考えられる原因を示します。独自の名前を書くサーバーは、そのプロファイルを使って読み取ります（`ClientBuilder::profile`、[プロファイル](1)）。名前のない TTLV での同じリクエストは読み取れることがあり、そこでは `Client::send_raw`（下記）で、サーバーが何と応答したかが分かります。JSON または XML では、生の送信でもこのレスポンスを読み取れません。"
 
 #: docs/rust/troubleshooting.md
 msgid "Over JSON or XML, a server that does not read every enumeration by name may take `.enumeration_names(EnumerationNames::Hexadecimal)`, and one that refuses masks by name, `.mask_names(MaskNames::Number)`. When the server's refusal says so, the hint of the error names the setting and the profiles."
-msgstr ""
+msgstr "JSON または XML で、すべての列挙型の名前を読み取るわけではないサーバーには、`.enumeration_names(EnumerationNames::Hexadecimal)` が、マスクの名前を拒否するサーバーには `.mask_names(MaskNames::Number)` が使えることがあります。サーバーの拒否がそれを示していれば、エラーのヒントが、設定とプロファイルを示します。"
 
 #: docs/rust/troubleshooting.md
 msgid "To see what the server answered, as items, `Client::send_raw` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "サーバーが何と応答したかをアイテムとして見るには、`Client::send_raw` を使います。リクエストをいつもどおりに送信し、ペイロードを読み取らずに返します。`unreadable_attributes` の指定にかかわらず、何も別にせず、書き換えません（[プロファイル](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client has the same, `kmipkit::aio::Client::send_raw`, with the same guarantee: `client.send_raw(&request, &options).await`."
-msgstr ""
+msgstr "非同期クライアントにも、同じ保証を持つ同じもの `kmipkit::aio::Client::send_raw` があります: `client.send_raw(&request, &options).await`。"
 
 #: docs/rust/troubleshooting.md
 msgid "These settings are off by default because the default is what KMIP says; the server's profile (`ClientBuilder::profile`) sets those it needs, and [profiles.md](1) lists every point where servers differ. `client.detect_profile()` asks the server what it is and names its profile, if the library has one; a server it has none for gets one as a file, loaded at run time ([profiles](2)). [interop.md](3) has the rule and what each tested server needed."
-msgstr ""
+msgstr "これらの設定がデフォルトで無効なのは、デフォルトが KMIP の定めるものだからです。サーバーのプロファイル（`ClientBuilder::profile`）が、必要なものを設定します。サーバーが異なるすべての点は、[profiles.md](1) にあります。`client.detect_profile()` は、サーバーに何であるかを尋ね、ライブラリにあればそのプロファイルの名前を示します。ないサーバーには、実行時に読み込むファイルを使います（[プロファイル](2)）。規則と、テストした各サーバーに何が必要だったかは、[interop.md](3) にあります。"
 
 #: docs/rust/troubleshooting.md
 msgid "`Error::IdentifierMismatch`, of kind `InvalidResponse`:"
-msgstr ""
+msgstr "種類 `InvalidResponse` の `Error::IdentifierMismatch`:"
 
 #: docs/rust/troubleshooting.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Destroy*, *Encrypt*...) names that object, and this one names another. The request was sent: the server may have mixed it up with another and done it to either object. Check that object before going on."
-msgstr ""
+msgstr "1 つのオブジェクトに対する操作（*Get*、*Activate*、*Destroy*、*Encrypt* など）のレスポンスは、そのオブジェクトを示すと KMIP は定めていますが、これは別のものを示しています。リクエストは送信されています。サーバーが別のものと取り違え、どちらのオブジェクトにも行った可能性があります。続ける前に、そのオブジェクトを確認してください。"
 
 #: docs/rust/troubleshooting.md
 msgid "A server that writes the identifier in a form of its own (the same object, spelled another way) is told apart with `.identifier_check(IdentifierCheck::Off)`, on the builder for the connection or on one call ([configuration](1), [decision 0029](2))."
-msgstr ""
+msgstr "識別子を独自の形で書くサーバー（同じオブジェクトで、表記が違うだけ）には、接続全体ではビルダーで、または 1 つの呼び出しで、`.identifier_check(IdentifierCheck::Off)` を指定します（[設定](1)、[決定 0029](2)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "This happens only when `pool_wait` was set: by default `pool.get()` waits for as long as it takes. A client goes back to the pool when it is dropped, so the usual cause is a client kept in a variable across work that does not use it ([A pool for several threads](1))."
-msgstr ""
+msgstr "これは、`pool_wait` を設定した場合だけ起こります。デフォルトでは、`pool.get()` は必要なだけ待ちます。クライアントは、ドロップされるとプールに戻るので、普通の原因は、使わない処理の間もクライアントを変数に保持していることです（[複数のスレッドのためのプール](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "It does not compile"
-msgstr ""
+msgstr "コンパイルできない"
 
 #: docs/rust/troubleshooting.md
 msgid "The compiler says"
-msgstr ""
+msgstr "コンパイラーが示すもの"
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `extractable` (or `sensitive`, `comment`, `cryptographic_usage_mask`...) for a call"
-msgstr ""
+msgstr "呼び出しに `extractable`（または `sensitive`、`comment`、`cryptographic_usage_mask` など）という名前のメソッドがない"
 
 #: docs/rust/troubleshooting.md
 msgid "The methods named after an attribute come from a trait: add `use kmipkit::client::WithAttributes;`."
-msgstr ""
+msgstr "属性の名前を持つメソッドは、トレイトのものです。`use kmipkit::client::WithAttributes;` を加えてください。"
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `name` for `create_key_pair`"
-msgstr ""
+msgstr "`create_key_pair` に `name` という名前のメソッドがない"
 
 #: docs/rust/troubleshooting.md
 msgid "One name would go to both keys. Give each its own, with `private_key_attribute` and `public_key_attribute` ([why](1))."
-msgstr ""
+msgstr "1 つの名前が両方の鍵に付いてしまいます。`private_key_attribute` と `public_key_attribute` で、それぞれに名前を付けてください（[理由](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "It cannot find `aio` in `kmipkit`, or `connect_async` in `ClientBuilder`"
-msgstr ""
+msgstr "`kmipkit` に `aio` が、または `ClientBuilder` に `connect_async` が見つからない"
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client is behind a feature: `features = [\"tokio\"]` in `Cargo.toml`."
-msgstr ""
+msgstr "非同期クライアントは、機能の後ろにあります: `Cargo.toml` の `features = [\"tokio\"]`。"
 
 #: docs/rust/troubleshooting.md
 msgid "A call cannot be sent to another thread, or `client` is borrowed"
@@ -2187,7 +2187,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
-msgstr ""
+msgstr "プログラム: [`batch.rs`](1)。"
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
@@ -2255,7 +2255,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
-msgstr ""
+msgstr "プログラム: [`reencrypt.rs`](1)。"
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -2551,7 +2551,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
-msgstr ""
+msgstr "プログラム: [`listener.rs`](1)。"
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
