@@ -903,7 +903,7 @@ msgstr "`profiles` 用: `KMIP_HOST` での 2 つ目のサーバーのポート�
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`profiles` 用: 最初に読み込む、[プロファイルの形式](1)のファイル（`kmipkit.LoadProfileFile`）。その後 `KMIP_PROFILE` で指定できます。"
 
 #: bindings/go/examples/README.md
 msgid "`quickstart` and `listener` read only the variables they need; the second reads its own:"

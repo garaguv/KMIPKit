@@ -3,227 +3,227 @@ msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/c-abi.md
 msgid "KMIPKit for C"
-msgstr ""
+msgstr "C 用の KMIPKit"
 
 #: docs/c-abi.md
 msgid "`kmipkit_c` is a C library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A C or C++ program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written. It is the Rust library of this repository behind a C header, and the door every other language takes: the Java, C#, C++, Python, Go and Node.js bindings are built on it."
-msgstr ""
+msgstr "`kmipkit_c` は、鍵管理サーバー（KMS、HSM のフロントエンド）が使う OASIS のプロトコル [KMIP](1) の C ライブラリです。C または C++ のプログラムは、プロトコルの書き方を知らなくても、サーバーに鍵、証明書、シークレットを作らせ、保管させ、渡させ、使わせることができます。C のヘッダーの後ろにある、このリポジトリの Rust ライブラリで、ほかのすべての言語が通る入口です。Java、C#、C++、Python、Go、Node.js のバインディングは、この上に作られています。"
 
 #: docs/c-abi.md
 msgid "Every client-to-server operation of those versions is a function ([the list](1)); the five server-to-client ones are answered ([guide](2))."
-msgstr ""
+msgstr "それらのバージョンのすべてのクライアントからサーバーへの操作が、関数になっています（[一覧](1)）。サーバーからクライアントへの 5 つの操作には応答します（[ガイド](2)）。"
 
 #: docs/c-abi.md
 msgid "A function per operation, a request structure in and a response structure out, a status back. Blocking; a pool for threads; an asynchronous pool that calls a function of yours with each answer."
-msgstr ""
+msgstr "操作ごとに 1 つの関数で、リクエストの構造体を渡し、レスポンスの構造体を受け取り、ステータスが返ります。ブロッキングです。スレッド用のプールと、それぞれのレスポンスで自分の関数を呼び出す非同期プールがあります。"
 
 #: docs/c-abi.md
 msgid "**Your program needs**"
-msgstr ""
+msgstr "**プログラムに必要なもの**"
 
 #: docs/c-abi.md
 msgid "A C99 compiler for the header (the examples are C11), or C++11. The library, from the archive of a release or built from this repository, and the system's OpenSSL 3 (`libssl`, `libcrypto`) at run time; the macOS and Windows archives of a release have OpenSSL built in ([which OpenSSL](1)). No Rust."
-msgstr ""
+msgstr "ヘッダーには C99 のコンパイラー（サンプルは C11）、または C++11。リリースのアーカイブの、またはこのリポジトリからビルドしたライブラリと、実行時にシステムの OpenSSL 3（`libssl`、`libcrypto`）。リリースの macOS と Windows のアーカイブには、OpenSSL が内蔵されています（[どの OpenSSL か](1)）。Rust は必要ありません。"
 
 #: docs/c-abi.md
 msgid "**Building the library needs**"
-msgstr ""
+msgstr "**ライブラリのビルドに必要なもの**"
 
 #: docs/c-abi.md
 msgid "Nothing, with the archive of a release. From source: Rust 1.94 or later, OpenSSL 3.0 or later with its headers, a C compiler ([building](1))."
-msgstr ""
+msgstr "リリースのアーカイブを使う場合は、何も必要ありません。ソースからの場合: Rust 1.94 以降、ヘッダー付きの OpenSSL 3.0 以降、C コンパイラー（[ビルド](1)）。"
 
 #: docs/c-abi.md
 msgid "Linux, macOS and Windows: CI builds the library and the examples on the three; the C tests run on Linux and macOS ([where it is tested](1))."
-msgstr ""
+msgstr "Linux、macOS、Windows: CI が、3 つすべてでライブラリとサンプルをビルドします。C のテストは Linux と macOS で実行します（[テストしている環境](1)）。"
 
 #: docs/c-abi.md
 msgid "A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](1) and its blind index, the check of a signature) is OpenSSL's. For C++ there is a [binding](2) over it; C++ can include the C header too."
-msgstr ""
+msgstr "KMIP サーバーでも、プロキシでも、鍵のストアでも、暗号ライブラリでもありません。鍵を作り、使うのはサーバーです。プログラムの中で計算するもの（TLS、[エンベロープ暗号化](1)とそのブラインドインデックス、署名の検証）は OpenSSL のものです。C++ には、この上に作られた[バインディング](2)があります。C++ から C のヘッダーをインクルードすることもできます。"
 
 #: docs/c-abi.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr ""
+msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`）。リリースには `c-vX.Y.Z` のタグが付き、GitHub に Linux、macOS、Windows 用のビルド済みライブラリがあります。システムのパッケージにも、C のパッケージマネージャーにもありません。それぞれのリリースには、[変更履歴](1)の節があります（[リリース](2)）。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。"
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
-msgstr ""
+msgstr "Rust、Java、C#、C++、Python、Go、Node.js から使う場合: [rust.md](1)、[java.md](2)、[csharp.md](3)、[cpp.md](4)、[python.md](5)、[go.md](6)、[node.md](7)。"
 
 #: docs/c-abi.md
 msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr ""
+msgstr "GitHub のリリース [`v1.5.1`](1) には、プラットフォームごとにビルド済みのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.5.1-<platform>.tar.gz` と、`kmipkit_c-1.5.1-windows-x86_64.zip`。それぞれに、3 つのヘッダー、共有ライブラリと静的ライブラリ、Windows 以外では `lib/pkgconfig/kmipkit.pc` が入っています（[内容と、動作するシステム](2)）。Rust は必要ありません。Linux x86-64 では:"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
-msgstr ""
+msgstr "その後、プログラムは、pkg-config が示すものを使ってビルドします。アーカイブの `kmipkit.pc` は、展開した場所から残りを見つけ、rpath は加えません。そのため、コマンドで、実行時にプログラムがライブラリを見つけるディレクトリを指定します（[リリースのアーカイブから](1)）。"
 
 #: docs/c-abi.md
 msgid "The Linux archives use the system's OpenSSL 3 (`libssl.so.3`), which must be installed; the macOS and Windows ones have OpenSSL built in ([which OpenSSL](1)). How to check a download, with its checksums and GitHub's attestation: [checking a download](2)."
-msgstr ""
+msgstr "Linux のアーカイブは、システムの OpenSSL 3（`libssl.so.3`）を使うので、インストールされていなければなりません。macOS と Windows のものには、OpenSSL が内蔵されています（[どの OpenSSL か](1)）。チェックサムと GitHub の証明（attestation）を使ったダウンロードの確認方法: [ダウンロードの確認](2)。"
 
 #: docs/c-abi.md
 msgid "To build the library yourself (another platform, what is on `main` and not released yet, or a library that links the system's OpenSSL on macOS): on Linux and macOS, with Rust, OpenSSL's headers and a C compiler installed,"
-msgstr ""
+msgstr "ライブラリを自分でビルドするには（別のプラットフォーム、`main` にあってまだリリースされていないもの、macOS でシステムの OpenSSL をリンクするライブラリ）、Linux と macOS では、Rust、OpenSSL のヘッダー、C コンパイラーをインストールしたうえで、"
 
 #: docs/c-abi.md
 msgid "builds the library for release and installs the three headers, the shared library, the static one and `kmipkit.pc` under `$HOME/.local`. A program is built as above, with `PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig` and `-Wl,-rpath,$HOME/.local/lib`."
-msgstr ""
+msgstr "を実行します。リリース用にライブラリをビルドし、3 つのヘッダー、共有ライブラリ、静的ライブラリ、`kmipkit.pc` を `$HOME/.local` の下にインストールします。プログラムは、`PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig` と `-Wl,-rpath,$HOME/.local/lib` を使って、上と同じようにビルドします。"
 
 #: docs/c-abi.md
 msgid "On Debian and Ubuntu what the build needs is `sudo apt install build-essential pkg-config libssl-dev`, and Rust from <https://rustup.rs>. Windows, static linking, a build without the asynchronous pool and the variables of `make`: [building, installing and linking](1)."
-msgstr ""
+msgstr "Debian と Ubuntu でビルドに必要なものは、`sudo apt install build-essential pkg-config libssl-dev` と、<https://rustup.rs> の Rust です。Windows、静的リンク、非同期プールを除いたビルド、`make` の変数: [ビルド、インストール、リンク](1)。"
 
 #: docs/c-abi.md
 msgid "A release is identified by its version (`kmip_library_version()`); a build from source by its commit: note which one your clone is at (`git rev-parse HEAD`)."
-msgstr ""
+msgstr "リリースはバージョン（`kmip_library_version()`）で、ソースからのビルドはコミットで識別します。クローンがどのコミットかを書き留めてください（`git rev-parse HEAD`）。"
 
 #: docs/c-abi.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.c`](1), and it uses nothing else of the examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "完全なプログラムです。接続し、サーバーに鍵を作らせ、読み取り、破棄します。[`examples/quickstart.c`](1) で、ほかのサンプルのものを使っていないので、新しいプロジェクトの最初のファイルとしてコピーできます。"
 
 #: docs/c-abi.md
 msgid "Build it and run it against your server (`$KMIPKIT/lib` is where the library is: the unpacked archive's, or `$HOME/.local/lib` after `make install`):"
-msgstr ""
+msgstr "ビルドし、自分のサーバーに対して実行してください（`$KMIPKIT/lib` は、ライブラリのある場所です。展開したアーカイブのもの、または `make install` の後の `$HOME/.local/lib`）。"
 
 #: docs/c-abi.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and a few operations more, keeping its objects in memory ([which](1)). It is not in a release: run it from a clone of the repository, with Rust and OpenSSL's headers:"
-msgstr ""
+msgstr "リポジトリに、テストで使うサーバーがあります。このプログラムに必要な *Create*、*Get*、*Destroy*、*Discover Versions* と、ほかのいくつかの操作に応答し、オブジェクトをメモリに保持します（[どれか](1)）。リリースには含まれません。Rust と OpenSSL のヘッダーを使って、リポジトリのクローンから実行してください。"
 
 #: docs/c-abi.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check: with `KMIP_CA` left out, the server's certificate is not trusted and the hint names `ca_file` ([what that looks like](1)). The failures met first are in [troubleshooting](2)."
-msgstr ""
+msgstr "**失敗した場合**、プログラムはエラーと、ライブラリに分かる場合は何を確認するべきかのヒントを表示します。`KMIP_CA` を省くと、サーバーの証明書が信頼されず、ヒントが `ca_file` を示します（[どのように見えるか](1)）。最初に出会うことの多い失敗は、[トラブルシューティング](2)にあります。"
 
 #: docs/c-abi.md
 msgid "**A client** (`kmip_client`) is one connection to one server, made by `kmip_connect` from a `kmip_options` that says everything about it, once ([every option](1))."
-msgstr ""
+msgstr "**クライアント**（`kmip_client`）は、1 つのサーバーへの 1 つの接続です。接続についてのすべてを 1 回だけ示す `kmip_options` から、`kmip_connect` が作ります（[すべてのオプション](1)）。"
 
 #: docs/c-abi.md
 msgid "**A request** is a structure the program fills. It starts from its `_INIT` macro, which sets its size; zero or null in a field means \"not given\". The library only reads it during the call."
-msgstr ""
+msgstr "**リクエスト** は、プログラムが値を入れる構造体です。サイズを設定する `_INIT` マクロから始めます。フィールドのゼロまたは null は「指定なし」を意味します。ライブラリは、呼び出しの間、読み取るだけです。"
 
 #: docs/c-abi.md
 msgid "**A response** is a structure the library fills, with the fields the specification gives that operation. It starts from its `_INIT` macro too, which sets its size: the library writes only the fields that fit in it. It owns everything its fields point to, until `kmip_response_free` ([memory](1))."
-msgstr ""
+msgstr "**レスポンス** は、仕様がその操作に与えるフィールドを持つ、ライブラリが値を入れる構造体です。これも、サイズを設定する `_INIT` マクロから始めます。ライブラリは、それに収まるフィールドだけを書き込みます。`kmip_response_free` まで、フィールドが指すすべてを所有します（[メモリ](1)）。"
 
 #: docs/c-abi.md
 msgid "**A status** says whether it worked and, if not, which of eighteen kinds of failure it was; the `kmip_error` says the rest, with a hint of what to check ([errors](1))."
-msgstr ""
+msgstr "**ステータス** は、成功したかどうかと、失敗した場合は 18 の種類のうちどれかを示します。残りは `kmip_error` が、何を確認するべきかのヒントとともに示します（[エラー](1)）。"
 
 #: docs/c-abi.md
 msgid "**A shortcut** of the Rust client that fills more than its arguments has a function that fills the request: `kmip_create_request_set_aes_key(&create, attributes, 256, &error)` is Rust's `client.create_aes_key(256)`; the others are the fields of the request ([shortcuts](1))."
-msgstr ""
+msgstr "Rust クライアントの **ショートカット** のうち、引数のほかも補うものには、リクエストに値を入れる関数があります: `kmip_create_request_set_aes_key(&create, attributes, 256, &error)` は、Rust の `client.create_aes_key(256)` です。ほかは、リクエストのフィールドです（[ショートカット](1)）。"
 
 #: docs/c-abi.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is a `kmip_item`: a tag and a value, or a structure of items, built and read with `kmip_item_*`. Tags, enumeration values and mask bits are the `KMIP_*` constants of the specification ([how KMIP looks in C](1))."
-msgstr ""
+msgstr "単純なフィールドではない **KMIP の構造体**（*Cryptographic Parameters*、鍵、証明書）は `kmip_item` です。タグと値、またはアイテムの構造体で、`kmip_item_*` で組み立て、読み取ります。タグ、列挙型の値、マスクのビットは、仕様の `KMIP_*` 定数です（[C での KMIP の表し方](1)）。"
 
 #: docs/c-abi.md
 msgid "The handles, which a structure cannot replace:"
-msgstr ""
+msgstr "構造体では置き換えられないハンドル:"
 
 #: docs/c-abi.md
 msgid "Handle"
-msgstr ""
+msgstr "ハンドル"
 
 #: docs/c-abi.md
 msgid "Freed with"
-msgstr ""
+msgstr "解放に使う関数"
 
 #: docs/c-abi.md
 msgid "A connection to a server."
-msgstr ""
+msgstr "サーバーへの接続。"
 
 #: docs/c-abi.md
 msgid "Connections shared by several threads."
-msgstr ""
+msgstr "複数のスレッドで共有する接続。"
 
 #: docs/c-abi.md
 msgid "Connections for requests that do not block."
-msgstr ""
+msgstr "ブロックしないリクエストのための接続。"
 
 #: docs/c-abi.md
 msgid "Several operations in one message, and their results."
-msgstr ""
+msgstr "1 つのメッセージの中の複数の操作と、その結果。"
 
 #: docs/c-abi.md
 msgid "Where servers connect to, and one that did."
-msgstr ""
+msgstr "サーバーが接続する先と、接続してきたもの。"
 
 #: docs/c-abi.md
 msgid "[Envelope encryption](1): the KMS key it seals with and its settings, and what moving files to another key did."
-msgstr ""
+msgstr "[エンベロープ暗号化](1): シールに使う KMS の鍵とその設定、別の鍵へのファイルの移行の結果。"
 
 #: docs/c-abi.md
 msgid "The fingerprints of one encrypted column ([blind index](1))."
-msgstr ""
+msgstr "1 つの暗号化列のフィンガープリント（[ブラインドインデックス](1)）。"
 
 #: docs/c-abi.md
 msgid "The public key of a pair that signs tokens ([JWT](1))."
-msgstr ""
+msgstr "トークンに署名する鍵ペアの公開鍵（[JWT](1)）。"
 
 #: docs/c-abi.md
 msgid "A private key of the KMS that signs, and its public key ([platform keys](1))."
-msgstr ""
+msgstr "署名する KMS の秘密鍵と、その公開鍵（[プラットフォームの鍵](1)）。"
 
 #: docs/c-abi.md
 msgid "What [moving keys to another server](1) did."
-msgstr ""
+msgstr "[別のサーバーへの鍵の移送](1)の結果。"
 
 #: docs/c-abi.md
 msgid "What a server says it is, and the profiles there are for it."
-msgstr ""
+msgstr "サーバーが自身について述べることと、そのためのプロファイル。"
 
 #: docs/c-abi.md
 msgid "What stops a [probe](1), and what it found."
-msgstr ""
+msgstr "[プローブ](1)を止めるものと、見つけたもの。"
 
 #: docs/c-abi.md
 msgid "The details of a failure."
-msgstr ""
+msgstr "失敗の詳細。"
 
 #: docs/c-abi.md
 msgid "The header states the rules at its top and documents every function, structure and field: it is the reference. It is generated from the Rust source, so it is always what the library exports."
-msgstr ""
+msgstr "ヘッダーは、先頭で規則を述べ、すべての関数、構造体、フィールドを説明しています。これがリファレンスです。Rust のソースから生成されるので、常にライブラリがエクスポートするものと一致します。"
 
 #: docs/c-abi.md
 msgid "Each starts from a program of [`crates/kmipkit-ffi/examples/`](1) that runs against any KMIP server; they are the Rust examples, written in C."
-msgstr ""
+msgstr "それぞれ、どの KMIP サーバーに対しても実行できる [`crates/kmipkit-ffi/examples/`](1) のプログラムから始まります。Rust のサンプルを C で書いたものです。"
 
 #: docs/c-abi.md
 msgid "Some C pages have other names than the same pages of the other languages: [options](1) is their *settings*, [pools](2) their *concurrency*, [messages](3) their *requests*, [building](4) their *install*, and their *internals* is [how it is made](5) and [how it is tested](6) below. [Memory](7) and [for binding authors](8) are C's alone."
-msgstr ""
+msgstr "C のいくつかのページは、ほかの言語の同じページと名前が異なります。[オプション](1)はほかの言語の *settings*、[プール](2)は *concurrency*、[メッセージ](3)は *requests*、[ビルド](4)は *install* で、*internals* は、下の[作り](5)と[テスト方法](6)です。[メモリ](7)と[バインディングの作者向け](8)は、C だけのものです。"
 
 #: docs/c-abi.md
 msgid "Build the library, install it, link to it: pkg-config, static, Windows, macOS, C++"
-msgstr ""
+msgstr "ライブラリをビルドし、インストールし、リンクする: pkg-config、静的リンク、Windows、macOS、C++"
 
 #: docs/c-abi.md
 msgid "Write a request and read a response: fields, lists, identifiers, attributes, items, constants"
-msgstr ""
+msgstr "リクエストを書き、レスポンスを読み取る: フィールド、リスト、識別子、属性、アイテム、定数"
 
 #: docs/c-abi.md
 msgid "Write in C what a Rust program writes with `create_aes_key(256).name(\"k\")`: every shortcut of the Rust client and its C"
-msgstr ""
+msgstr "Rust のプログラムが `create_aes_key(256).name(\"k\")` と書くものを、C で書く: Rust クライアントのすべてのショートカットと、その C での形"
 
 #: docs/c-abi.md
 msgid "Send requests without waiting, answered through a function"
-msgstr ""
+msgstr "待たずにリクエストを送信し、関数でレスポンスを受け取る"
 
 #: docs/c-abi.md
 msgid "[Pools: the asynchronous pool](1)"
-msgstr ""
+msgstr "[プール: 非同期プール](1)"
 
 #: docs/c-abi.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; the listener"
-msgstr ""
+msgstr "サーバーが送るものを受け取る: *Put*、*Notify*、*Query*。リスナー"
 
 #: docs/c-abi.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection and of a call; list the profiles and why each sets what it sets; ask the server which profile it needs; load a profile from a file; change the settings of a client already connected"
-msgstr ""
+msgstr "一部の形式だけを読み取るサーバーと通信する: プロファイル、接続と呼び出しの設定。プロファイルと、それぞれが何をなぜ設定するかを一覧にする。どのプロファイルが必要かをサーバーに尋ねる。プロファイルをファイルから読み込む。すでに接続しているクライアントの設定を変える"
 
 #: docs/c-abi.md
 msgid "[A server's profile](1), [every option: how the library behaves with a server](2), [loading a profile, detecting the server's](3); for every language, [profiles.md](4)"
-msgstr ""
+msgstr "[サーバーのプロファイル](1)、[すべてのオプション: サーバーに対するライブラリの動作](2)、[プロファイルの読み込みと、サーバーのプロファイルの検出](3)。すべての言語については [profiles.md](4)"
 
 #: docs/c-abi.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit_agility_c` on)"
@@ -235,675 +235,675 @@ msgstr "ポリシーなしで KMS にある鍵と証明書を確認し、その 
 
 #: docs/c-abi.md
 msgid "Keep the cryptography in a policy file: make keys by recipe, refuse what the policy forbids; keep the policies in a folder, a KMIP server or a central server, up to date while the program runs; run the central server; ask whether a KMS can make the keys of a policy; find a key by its name, rotate it, and list the keys against the policy; move a key and its data to another algorithm; sign with two keys"
-msgstr ""
+msgstr "暗号の扱いをポリシーのファイルにまとめる: レシピで鍵を作り、ポリシーが禁じるものを拒否する。プログラムの実行中、フォルダー、KMIP サーバー、または中央サーバーのポリシーを最新に保つ。中央サーバーを動かす。KMS がポリシーの鍵を作れるかどうかを尋ねる。鍵を名前で見つけ、ローテーションし、ポリシーに照らして鍵を一覧にする。鍵とそのデータを別のアルゴリズムに移す。2 つの鍵で署名する"
 
 #: docs/c-abi.md
 msgid "Write a binding for another language over this ABI"
-msgstr ""
+msgstr "この ABI の上に、別の言語のバインディングを書く"
 
 #: docs/c-abi.md
 msgid "Every option, its default, and where it is explained"
-msgstr ""
+msgstr "すべてのオプション、そのデフォルト、説明のある場所"
 
 #: docs/c-abi.md
 msgid "[c/options.md](1); what each decides, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[c/options.md](1)。それぞれが何を決めるか（すべての言語）: [configuration.md](2)"
 
 #: docs/c-abi.md
 msgid "Every status, what causes it, what to do"
-msgstr ""
+msgstr "すべてのステータス、その原因、するべきこと"
 
 #: docs/c-abi.md
 msgid "[c/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[c/errors.md](1)。種類（すべての言語）: [diagnostics.md](2)"
 
 #: docs/c-abi.md
 msgid "Who frees what, and when"
-msgstr ""
+msgstr "誰が、いつ、何を解放するか"
 
 #: docs/c-abi.md
 msgid "[c/memory.md](1)"
-msgstr ""
+msgstr "[c/memory.md](1)"
 
 #: docs/c-abi.md
 msgid "Threads, callbacks and their lifetimes, blocking, closing, secrets"
-msgstr ""
+msgstr "スレッド、コールバックとその存続期間、ブロッキング、閉じ方、シークレット"
 
 #: docs/c-abi.md
 msgid "[c/safety.md](1)"
-msgstr ""
+msgstr "[c/safety.md](1)"
 
 #: docs/c-abi.md
 msgid "[c/operations.md](1)"
-msgstr ""
+msgstr "[c/operations.md](1)"
 
 #: docs/c-abi.md
 msgid "What is stable, what may change"
-msgstr ""
+msgstr "安定しているもの、変わる可能性のあるもの"
 
 #: docs/c-abi.md
 msgid "[c/stability.md](1)"
-msgstr ""
+msgstr "[c/stability.md](1)"
 
 #: docs/c-abi.md
 msgid "Every function, structure, field and constant"
-msgstr ""
+msgstr "すべての関数、構造体、フィールド、定数"
 
 #: docs/c-abi.md
 msgid "The headers, below"
-msgstr ""
+msgstr "ヘッダー（下記）"
 
 #: docs/c-abi.md
 msgid "The headers are in [`crates/kmipkit-ffi/include`](1): `kmipkit.h` (the functions and the structures that are not of an operation), `kmipkit_operations.h` (the request and response of every operation, with the documentation of every field) and `kmipkit_constants.h` (every tag, enumeration value and mask bit of KMIP, and those of the vendors the library knows). A program includes only `kmipkit.h`. There is no rendered copy of them anywhere: they are plain text, made to be read and searched."
-msgstr ""
+msgstr "ヘッダーは [`crates/kmipkit-ffi/include`](1) にあります: `kmipkit.h`（関数と、操作のものではない構造体）、`kmipkit_operations.h`（すべてのフィールドの説明付きの、すべての操作のリクエストとレスポンス）、`kmipkit_constants.h`（KMIP のすべてのタグ、列挙型の値、マスクのビットと、ライブラリが知っているベンダーのもの）。プログラムがインクルードするのは `kmipkit.h` だけです。整形して公開したものはどこにもありません。読み、検索するために作られた、普通のテキストです。"
 
 #: docs/c-abi.md
 msgid "`crates/kmipkit-ffi` adds no behaviour: each function converts what C gives into the types of the Rust library, calls it and converts the answer back ([decision 0019](1)). It and `crates/kmipkit-agility-ffi`, the same for crypto-agility, are with the [PKCS#11 module](2) the only crates of the workspace that allow `unsafe`, but for one file of the library ([where it is](3))."
-msgstr ""
+msgstr "`crates/kmipkit-ffi` は動作を加えません。それぞれの関数は、C が渡すものを Rust ライブラリの型に変換し、呼び出し、レスポンスを逆に変換します（[決定 0019](1)）。このクレートと、クリプトアジリティについて同じことを行う `crates/kmipkit-agility-ffi` は、[PKCS#11 モジュール](2)とともに、ワークスペースの中で `unsafe` を許す唯一のクレートです。ただし、ライブラリの 1 つのファイルは例外です（[その場所](3)）。"
 
 #: docs/c-abi.md
 msgid "Statuses, the error object, and the guard that turns a failure or a panic into a status."
-msgstr ""
+msgstr "ステータス、エラーオブジェクト、失敗またはパニックをステータスに変えるガード。"
 
 #: docs/c-abi.md
 msgid "The plain C types, how what C gives is read, and the owner of what a response points to."
-msgstr ""
+msgstr "単純な C の型、C が渡すものの読み取り方、レスポンスが指すものの所有者。"
 
 #: docs/c-abi.md
 msgid "`kmip_item` and `kmip_attributes`."
-msgstr ""
+msgstr "`kmip_item` と `kmip_attributes`。"
 
 #: docs/c-abi.md
 msgid "One function per kind of field, in each direction."
-msgstr ""
+msgstr "フィールドの種類ごとに、それぞれの方向に 1 つの関数。"
 
 #: docs/c-abi.md
 msgid "*Generated.* The C structure of every request and response and its conversion to and from the Rust payload."
-msgstr ""
+msgstr "*生成。* すべてのリクエストとレスポンスの C の構造体と、Rust のペイロードとの相互の変換。"
 
 #: docs/c-abi.md
 msgid "Sending: alone, in a batch, without waiting."
-msgstr ""
+msgstr "送信: 単独で、バッチで、待たずに。"
 
 #: docs/c-abi.md
 msgid "Connections, pools, a transport of the caller; listeners and handlers."
-msgstr ""
+msgstr "接続、プール、呼び出し元のトランスポート。リスナーとハンドラー。"
 
 #: docs/c-abi.md
 msgid "The shortcuts that fill more than their arguments; the structures from named fields."
-msgstr ""
+msgstr "引数のほかも補うショートカット。名前付きフィールドからの構造体。"
 
 #: docs/c-abi.md
 msgid "`kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`; the Rust types whose shape C does not have (a key block, a credential), as structures that have it."
-msgstr ""
+msgstr "`kmip_type_to_item`、`kmip_type_from_item`、`kmip_type_free`。C にない形の Rust の型（鍵ブロック、認証情報）を、その形を持つ構造体にしたもの。"
 
 #: docs/c-abi.md
 msgid "A value of every type, and the bytes Rust writes for it: what the tests of each binding compare theirs with."
-msgstr ""
+msgstr "すべての型の値と、Rust がそれについて書くバイト列: 各バインディングのテストが、自身のものと比較する相手。"
 
 #: docs/c-abi.md
 msgid "Envelope encryption and the blind index."
-msgstr ""
+msgstr "エンベロープ暗号化とブラインドインデックス。"
 
 #: docs/c-abi.md
 msgid "A private key of the KMS that signs for other libraries; tokens."
-msgstr ""
+msgstr "ほかのライブラリのために署名する KMS の秘密鍵。トークン。"
 
 #: docs/c-abi.md
 msgid "A key wrapped for a cloud; moving keys to another server."
-msgstr ""
+msgstr "クラウド用にラップした鍵。別のサーバーへの鍵の移送。"
 
 #: docs/c-abi.md
 msgid "The attributes of the keys of tapes."
-msgstr ""
+msgstr "テープの鍵の属性。"
 
 #: docs/c-abi.md
 msgid "Which profile a server needs; the profile probe."
-msgstr ""
+msgstr "サーバーに必要なプロファイル。プロファイルのプローブ。"
 
 #: docs/c-abi.md
 msgid "The logger behind `kmip_log_set` and `KMIPKIT_LOG`."
-msgstr ""
+msgstr "`kmip_log_set` と `KMIPKIT_LOG` の後ろにあるロガー。"
 
 #: docs/c-abi.md
 msgid "The stack of the caller's thread, made ready on Windows ([decision 0034](1))."
-msgstr ""
+msgstr "Windows で準備する、呼び出し元のスレッドのスタック（[決定 0034](1)）。"
 
 #: docs/c-abi.md
 msgid "*Generated.*"
-msgstr ""
+msgstr "*生成。*"
 
 #: docs/c-abi.md
 msgid "*Generated.* The interface the headers describe, as a list, and the ABI number: what `cargo xtask ffi --since <old abi.txt>` compares to find a break ([the ABI](1))."
-msgstr ""
+msgstr "*生成。* ヘッダーが記述するインターフェイスの一覧と、ABI の番号: 破壊を見つけるために `cargo xtask ffi --since <old abi.txt>` が比較するもの（[ABI](1)）。"
 
 #: docs/c-abi.md
 msgid "`make install` and `make dist` ([building](1))."
-msgstr ""
+msgstr "`make install` と `make dist`（[ビルド](1)）。"
 
 #: docs/c-abi.md
 msgid "What changed in the C library, release by release."
-msgstr ""
+msgstr "リリースごとの、C ライブラリの変更。"
 
 #: docs/c-abi.md
 msgid "`cargo xtask ffi` generates the three headers, `generated.rs` and `abi.txt`:"
-msgstr ""
+msgstr "`cargo xtask ffi` は、3 つのヘッダー、`generated.rs`、`abi.txt` を生成します。"
 
 #: docs/c-abi.md
 msgid "the structures of the operations, from the declarations of the payloads in `crates/kmipkit/src/protocol/operations` (name, type and documentation of each field);"
-msgstr ""
+msgstr "操作の構造体は、`crates/kmipkit/src/protocol/operations` のペイロードの宣言から（各フィールドの名前、型、説明）。"
 
 #: docs/c-abi.md
 msgid "those of KMIP itself (`kmip_usage_limits`), from the Rust types that `TYPES` in `crates/xtask/src/ffi.rs` lists ([decision 0065](1)). The generators of the bindings take them from there too;"
-msgstr ""
+msgstr "KMIP 自身の構造体（`kmip_usage_limits`）は、`crates/xtask/src/ffi.rs` の `TYPES` が挙げる Rust の型から（[決定 0065](1)）。バインディングのジェネレーターも、そこから取ります。"
 
 #: docs/c-abi.md
 msgid "`kmipkit.h`, from the `extern \"C\"` functions, `repr(C)` structures and `KMIP_*` constants of the crate, with their documentation comments;"
-msgstr ""
+msgstr "`kmipkit.h` は、クレートの `extern \"C\"` の関数、`repr(C)` の構造体、`KMIP_*` 定数と、そのドキュメントコメントから。"
 
 #: docs/c-abi.md
 msgid "`kmipkit_constants.h`, from the tables of `spec/` and `vendors/` ([codegen.md](1))."
-msgstr ""
+msgstr "`kmipkit_constants.h` は、`spec/` と `vendors/` の表から（[codegen.md](1)）。"
 
 #: docs/c-abi.md
 msgid "So adding an operation to the library adds it to the ABI ([adding-an-operation.md](1)), and adding a function to the ABI is writing it in Rust with its documentation. The text of the headers is changed in those comments, or in `crates/xtask/src/ffi.rs` for the top of the two generated headers, never in the headers. `cargo xtask ffi --check` fails in CI if the generated files are not the ones committed."
-msgstr ""
+msgstr "そのため、ライブラリに操作を追加すると ABI にも追加され（[adding-an-operation.md](1)）、ABI への関数の追加は、説明を付けて Rust で書くことです。ヘッダーのテキストは、それらのコメントで、または生成される 2 つのヘッダーの先頭については `crates/xtask/src/ffi.rs` で変更し、ヘッダーでは決して変更しません。生成されたファイルがコミットされたものと異なれば、CI で `cargo xtask ffi --check` が失敗します。"
 
 #: docs/c-abi.md
 msgid "The generator reads Rust as `rustfmt` leaves it and knows only the types the ABI uses. A field of a type it has no C form for stops it with an error that says so: the place to teach it is `crossing` in `crates/xtask/src/ffi.rs` and a function in `src/convert.rs`."
-msgstr ""
+msgstr "ジェネレーターは、`rustfmt` が整形した Rust を読み取り、ABI が使う型だけを知っています。C の形がない型のフィールドがあると、それを示すエラーで止まります。教える場所は、`crates/xtask/src/ffi.rs` の `crossing` と、`src/convert.rs` の関数です。"
 
 #: docs/c-abi.md
 msgid "`cargo test -p kmipkit-ffi` (on Linux and macOS, with a C compiler: `cc`, or the one `CC` names) does all of this:"
-msgstr ""
+msgstr "`cargo test -p kmipkit-ffi`（Linux と macOS で、C コンパイラー `cc`、または `CC` が示すものを使用）は、次のすべてを行います。"
 
 #: docs/c-abi.md
 msgid "`tests/c/abi.c`, compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror` and the address and undefined-behaviour sanitizers, runs against the fake server of the Rust tests on the loopback interface: connections and their errors, operations, batches, a pool from several threads, the trace, a transport of the caller, a listener with its handler, and the asynchronous pool, in KMIP 2.1 over TLS and in KMIP 3.0 in JSON over HTTPS; the structures from named fields and the shortcuts, each compared with the same request written field by field, and a round trip of the shortcuts over TLS. A leak fails it (on Linux, where the sanitizer sees them), and so does an object left on the server."
-msgstr ""
+msgstr "`-std=c11 -Wall -Wextra -Wpedantic -Werror` と、アドレスおよび未定義動作のサニタイザーを使ってコンパイルした `tests/c/abi.c` が、ループバックインターフェイス上の、Rust のテストの擬似サーバーに対して実行されます。TLS での KMIP 2.1 と、HTTPS での JSON の KMIP 3.0 で、接続とそのエラー、操作、バッチ、複数のスレッドからのプール、トレース、呼び出し元のトランスポート、ハンドラーを持つリスナー、非同期プールを検査します。名前付きフィールドからの構造体とショートカットは、それぞれ、フィールドごとに書いた同じリクエストと比較し、ショートカットは TLS で往復させます。リークがあると失敗し（サニタイザーが検出できる Linux で）、サーバーに残ったオブジェクトがあっても失敗します。"
 
 #: docs/c-abi.md
 msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/c` compiles against the header with every warning an error."
-msgstr ""
+msgstr "このガイド、`docs/c/`、クレートとそのサンプルと `verifications/c` の README にある、すべての ```` ```c ```` ブロックは、すべての警告をエラーとして、ヘッダーに対してコンパイルされます。"
 
 #: docs/c-abi.md
 msgid "A block after `<!-- c-example: path -->` is that file, or with `#name` the part of it between `/* [name] */` and `/* [/name] */`, to the letter. The files are the examples and `tests/c/guide.c`."
-msgstr ""
+msgstr "`<!-- c-example: path -->` の後のブロックは、一字一句そのファイルと同じです。`#name` が付いていれば、`/* [name] */` と `/* [/name] */` の間の部分です。ファイルは、サンプルと `tests/c/guide.c` です。"
 
 #: docs/c-abi.md
 msgid "`tests/c/guide.c` runs under the sanitizers, and so do `quickstart`, `batch`, `profiles` (with the HTTPS server as its second server) and `listener` (which is sent a *Put* and a *Notify* by the library's own client); a ```` ```text ```` block after `<!-- c-output: name -->` is what they printed."
-msgstr ""
+msgstr "`tests/c/guide.c` はサニタイザーを使って実行され、`quickstart`、`batch`、`profiles`（HTTPS サーバーを 2 つ目のサーバーとして使用）、`listener`（ライブラリ自身のクライアントが *Put* と *Notify* を送信）も同じです。`<!-- c-output: name -->` の後の ```` ```text ```` ブロックは、それらが表示したものです。"
 
 #: docs/c-abi.md
 msgid "Every function, type, constant, field and operation of the header is named somewhere in this guide."
-msgstr ""
+msgstr "ヘッダーのすべての関数、型、定数、フィールド、操作の名前が、このガイドのどこかにあります。"
 
 #: docs/c-abi.md
 msgid "`tests/c/logs.c` runs with `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` set, and sets `kmip_log_set`, which wins; no line has a secret."
-msgstr ""
+msgstr "`tests/c/logs.c` は、`KMIPKIT_LOG` と `KMIPKIT_LOG_FILE` を設定して実行され、優先される `kmip_log_set` を設定します。どの行にもシークレットはありません。"
 
 #: docs/c-abi.md
 msgid "`kmip_log_set` never hangs: it waits for the functions it replaces and not for the one it sets, is called from inside the function by two threads at once, and a panic in a line leaves nothing behind. The contexts are used only while the header says. What the program says first is all there is: the file of the environment is not opened."
-msgstr ""
+msgstr "`kmip_log_set` がハングすることは決してありません。置き換える関数を待ち、設定する関数は待ちません。関数の中から、2 つのスレッドから同時に呼び出されても、行の中でパニックが起こっても、何も残りません。コンテキストが使われるのは、ヘッダーが示す間だけです。プログラムが先に指定したものがすべてで、環境変数のファイルは開かれません。"
 
 #: docs/c-abi.md
 msgid "The probe ([testing](1)): `tests/c/probe.c` and the examples `probe` and `kmipkit_probe`, with the sanitizers, against a server that departs from KMIP. Each scenario gives what every language gives; whatever ends the run (its end, a stop from another thread, Ctrl-C, SIGTERM, `kill -9` and then `--cleanup`), the server is as it was."
-msgstr ""
+msgstr "プローブ（[テスト](1)）: `tests/c/probe.c` と、サンプル `probe` と `kmipkit_probe` を、サニタイザーを使って、KMIP と異なるサーバーに対して実行します。それぞれのシナリオの結果は、すべての言語と同じです。実行がどう終わっても（最後まで進む、別のスレッドから止める、Ctrl-C、SIGTERM、`kill -9` とその後の `--cleanup`）、サーバーは元のままです。"
 
 #: docs/c-abi.md
 msgid "How much stack each call uses: none may take more than three quarters of what the library makes ready on Windows ([the measures](1)). It runs on Windows too."
-msgstr ""
+msgstr "それぞれの呼び出しが使うスタックの量: どれも、ライブラリが Windows で準備する量の 4 分の 3 を超えてはなりません（[測定値](1)）。Windows でも実行します。"
 
 #: docs/c-abi.md
 msgid "The header compiles as C++11 and C++17 with every warning an error (if there is a C++ compiler: `c++`, or `CXX`)."
-msgstr ""
+msgstr "ヘッダーは、すべての警告をエラーとして、C++11 と C++17 としてコンパイルできます（C++ コンパイラー `c++`、または `CXX` が示すものがある場合）。"
 
 #: docs/c-abi.md
 msgid "With `KMIP_NO_ASYNC`, the header declares nothing of the asynchronous pool; with `KMIP_NO_PROBE`, nothing of the probe."
-msgstr ""
+msgstr "`KMIP_NO_ASYNC` を定義すると、ヘッダーは非同期プールのものを何も宣言しません。`KMIP_NO_PROBE` では、プローブのものを何も宣言しません。"
 
 #: docs/c-abi.md
 msgid "`hints_name_what_the_header_has` (in `src/status.rs`)"
-msgstr ""
+msgstr "`hints_name_what_the_header_has`（`src/status.rs` にあります）"
 
 #: docs/c-abi.md
 msgid "Every hint of the library, as C gives it, names what the header has and nothing of Rust, and is the line of [`tests/hints.txt`](1) the bindings translate ([hints](2))."
-msgstr ""
+msgstr "ライブラリのすべてのヒントは、C が返すものでは、ヘッダーにあるものを示し、Rust のものは何も示しません。そして、バインディングが変換する [`tests/hints.txt`](1) の行と同じです（[ヒント](2)）。"
 
 #: docs/c-abi.md
 msgid "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` writes the programs and their output into the documents instead of failing when they differ."
-msgstr ""
+msgstr "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` は、異なるときに失敗する代わりに、プログラムとその出力をドキュメントに書き込みます。"
 
 #: docs/c-abi.md
 msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/c`](2) do what their Rust counterparts do ([interop.md](3))."
-msgstr ""
+msgstr "CI はさらに、Linux、macOS、Windows で `make` と CMake を使ってサンプルをビルドし、ライブラリをインストールして pkg-config でプログラムをビルドし、非同期プールとプローブを除いてライブラリとプログラムをビルドします（[`ci.yml`](1)）。実際のサーバーに対して、サンプルと [`verifications/c`](2) は、Rust の対応するものと同じことを行います（[interop.md](3)）。"
 
 #: docs/c-abi.md
 msgid "A program that wants to be able to change library keeps KMIPKit behind a few functions of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the header works against that. The identifiers are text, keys and data come out as bytes, and there is no global state to unwind. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "ライブラリを替えられるようにしておきたいプログラムは、少数の独自の関数（`encrypt`、`decrypt`、`new_key` など）の後ろに KMIPKit を置きます。ヘッダーに、それを妨げるものはありません。識別子はテキストで、鍵とデータはバイト列として得られ、元に戻すべきグローバルな状態はありません。サーバーの側に残るもの（鍵、その名前と属性）は、このライブラリのものではなく KMIP のもので、ほかのどの KMIP クライアントでも読み取れます。"
 
 #: docs/c/building.md
 msgid "Building, installing and linking"
-msgstr ""
+msgstr "ビルド、インストール、リンク"
 
 #: docs/c/building.md
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。C ライブラリの各リリース（`c-vX.Y.Z`、最新は `c-v1.5.1`）には、`make dist` が作るものを持つビルド済みのアーカイブが、プラットフォームごとにあります。展開すれば、ビルドは必要ありません（[リリースのアーカイブから](2)）。このページは、cargo を使ってリポジトリのクローンからライブラリをビルドする方法と、C のプログラムをどちらかにリンクする方法も説明します。システムのパッケージ（deb、rpm、Homebrew）にも、C のパッケージマネージャーにもありません（[リリース](3)）。"
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
-msgstr ""
+msgstr "1.94 以降、cargo 付き"
 
 #: docs/c/building.md
 msgid "Building the library. Not needed with a release archive, nor afterwards: a program that uses the library needs no Rust."
-msgstr ""
+msgstr "ライブラリのビルド。リリースのアーカイブを使う場合も、ビルドした後も、必要ありません。ライブラリを使うプログラムに Rust は必要ありません。"
 
 #: docs/c/building.md
 msgid "3.0 or later, with its headers"
-msgstr ""
+msgstr "3.0 以降、ヘッダー付き"
 
 #: docs/c/building.md
 msgid "TLS. The library links to the system's OpenSSL, unless it is built with OpenSSL inside ([below](1)). The macOS and Windows archives of a release carry it; the Linux ones use the system's ([why](2))."
-msgstr ""
+msgstr "TLS。ライブラリは、OpenSSL を内蔵してビルドしない限り（[下記](1)）、システムの OpenSSL にリンクします。リリースの macOS と Windows のアーカイブには内蔵され、Linux のものはシステムのものを使います（[理由](2)）。"
 
 #: docs/c/building.md
 msgid "`cc`, `gcc`, `clang` or MSVC"
-msgstr ""
+msgstr "`cc`、`gcc`、`clang`、または MSVC"
 
 #: docs/c/building.md
 msgid "Your program, and the build of the `openssl-sys` crate."
-msgstr ""
+msgstr "プログラムと、`openssl-sys` クレートのビルド。"
 
 #: docs/c/building.md
 msgid "On Linux and macOS"
-msgstr ""
+msgstr "Linux と macOS"
 
 #: docs/c/building.md
 msgid "The build finds OpenSSL with it; your program can find KMIPKit with it."
-msgstr ""
+msgstr "ビルドはこれで OpenSSL を見つけます。プログラムも、これで KMIPKit を見つけられます。"
 
 #: docs/c/building.md
 msgid "make, or CMake 3.21 or later"
-msgstr ""
+msgstr "make、または CMake 3.21 以降"
 
 #: docs/c/building.md
 msgid "`make install`, and building the examples."
-msgstr ""
+msgstr "`make install` と、サンプルのビルド。"
 
 #: docs/c/building.md
 msgid "On Debian and Ubuntu:"
-msgstr ""
+msgstr "Debian と Ubuntu では:"
 
 #: docs/c/building.md
 msgid "plus Rust from <https://rustup.rs>. What each system needs, and which systems the continuous integration builds on, is in [platforms.md](1)."
-msgstr ""
+msgstr "さらに、<https://rustup.rs> の Rust が必要です。各システムに必要なものと、継続的インテグレーションがどのシステムでビルドするかは、[platforms.md](1) にあります。"
 
 #: docs/c/building.md
 msgid "The header is plain C99. The repository's own C is compiled as C11 with `-Wall -Wextra -Wpedantic -Werror`, and a test includes the header from C++11 and C++17 with the same warnings ([C++](1))."
-msgstr ""
+msgstr "ヘッダーは普通の C99 です。リポジトリ自身の C は、`-Wall -Wextra -Wpedantic -Werror` を付けて C11 としてコンパイルされ、同じ警告を使って C++11 と C++17 からヘッダーをインクルードするテストがあります（[C++](1)）。"
 
 #: docs/c/building.md
 msgid "The files"
-msgstr ""
+msgstr "ファイル"
 
 #: docs/c/building.md
 msgid "Shared library"
-msgstr ""
+msgstr "共有ライブラリ"
 
 #: docs/c/building.md
 msgid "`target\\release\\kmipkit_c.dll`, with its import library `kmipkit_c.dll.lib`"
-msgstr ""
+msgstr "`target\\release\\kmipkit_c.dll` と、そのインポートライブラリ `kmipkit_c.dll.lib`"
 
 #: docs/c/building.md
 msgid "Static library"
-msgstr ""
+msgstr "静的ライブラリ"
 
 #: docs/c/building.md
 msgid "Headers"
-msgstr ""
+msgstr "ヘッダー"
 
 #: docs/c/building.md
 msgid "`crates/kmipkit-ffi/include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_constants.h` from the same directory"
-msgstr ""
+msgstr "`crates/kmipkit-ffi/include/kmipkit.h`。同じディレクトリの `kmipkit_operations.h` と `kmipkit_constants.h` をインクルードする"
 
 #: docs/c/building.md
 msgid "A program includes only `kmipkit.h`. Without `--release` the same files are in `target/debug`, larger and slower; the examples and the tests use those."
-msgstr ""
+msgstr "プログラムがインクルードするのは `kmipkit.h` だけです。`--release` を付けなければ、同じファイルが `target/debug` にあり、より大きく、遅くなります。サンプルとテストはそれを使います。"
 
 #: docs/c/building.md
 msgid "Installed, with pkg-config"
-msgstr ""
+msgstr "インストールして pkg-config で使う"
 
 #: docs/c/building.md
 msgid "The `Makefile` of [`crates/kmipkit-ffi`](1) builds the library for release and installs it where C programs look. On Linux and macOS:"
-msgstr ""
+msgstr "[`crates/kmipkit-ffi`](1) の `Makefile` は、リリース用にライブラリをビルドし、C のプログラムが探す場所にインストールします。Linux と macOS では:"
 
 #: docs/c/building.md
 msgid "It installs:"
-msgstr ""
+msgstr "インストールするもの:"
 
 #: docs/c/building.md
 msgid "The headers."
-msgstr ""
+msgstr "ヘッダー。"
 
 #: docs/c/building.md
 msgid "The optional [adapter for OpenTelemetry](1), with its source. From 1.4.0 on."
-msgstr ""
+msgstr "任意の [OpenTelemetry 用アダプター](1)と、そのソース。1.4.0 以降。"
 
 #: docs/c/building.md
 msgid "The shared library, named for its ABI (`KMIP_ABI_VERSION`, `2`), not its version. It is also its soname: what programs look for when they run. On macOS, `libkmipkit_c.2.dylib`, whose install name is `$(LIBDIR)/libkmipkit_c.2.dylib`."
-msgstr ""
+msgstr "共有ライブラリ。名前には、バージョンではなく ABI（`KMIP_ABI_VERSION`、`2`）が入ります。これは soname でもあり、プログラムが実行時に探すものです。macOS では `libkmipkit_c.2.dylib` で、その install name は `$(LIBDIR)/libkmipkit_c.2.dylib` です。"
 
 #: docs/c/building.md
 msgid "A link to it, which the linker looks for. On macOS, `libkmipkit_c.dylib`."
-msgstr ""
+msgstr "リンカーが探す、それへのリンク。macOS では `libkmipkit_c.dylib`。"
 
 #: docs/c/building.md
 msgid "The static library."
-msgstr ""
+msgstr "静的ライブラリ。"
 
 #: docs/c/building.md
 msgid "What pkg-config reads."
-msgstr ""
+msgstr "pkg-config が読み取るもの。"
 
 #: docs/c/building.md
 msgid "Variable of `make`"
-msgstr ""
+msgstr "`make` の変数"
 
 #: docs/c/building.md
 msgid "Where to install."
-msgstr ""
+msgstr "インストールする場所。"
 
 #: docs/c/building.md
 msgid "The two directories, when they are not those."
-msgstr ""
+msgstr "その 2 つのディレクトリ（上のものと異なる場合）。"
 
 #: docs/c/building.md
 msgid "Put before the others, for who builds a package."
-msgstr ""
+msgstr "パッケージを作る人のために、ほかの前に付けるもの。"
 
 #: docs/c/building.md
 msgid "The optional parts: without one of them, the library is built [without the asynchronous pool or the probe](1); `FEATURES=\"async probe vendored-openssl\"` builds [OpenSSL into the library](2)."
-msgstr ""
+msgstr "任意の部分。どちらかを除くと、[非同期プールまたはプローブなしで](1)ライブラリがビルドされます。`FEATURES=\"async probe vendored-openssl\"` は、[OpenSSL をライブラリに](2)内蔵します。"
 
 #: docs/c/building.md
 msgid "The two programs."
-msgstr ""
+msgstr "その 2 つのプログラム。"
 
 #: docs/c/building.md
 msgid "`target` of the repository"
-msgstr ""
+msgstr "リポジトリの `target`"
 
 #: docs/c/building.md
 msgid "Where cargo builds."
-msgstr ""
+msgstr "cargo がビルドする場所。"
 
 #: docs/c/building.md
 msgid "A target of Rust to build for, another than the machine's (`x86_64-apple-darwin` on an arm64 Mac)."
-msgstr ""
+msgstr "このマシンとは異なる、ビルド対象の Rust のターゲット（arm64 の Mac での `x86_64-apple-darwin`）。"
 
 #: docs/c/building.md
 msgid "For `make dist` only: the directory it fills ([below](1))."
-msgstr ""
+msgstr "`make dist` だけ: 内容を入れるディレクトリ（[下記](1)）。"
 
 #: docs/c/building.md
 msgid "`make -C crates/kmipkit-ffi uninstall` with the same variables removes what was installed."
-msgstr ""
+msgstr "同じ変数を指定した `make -C crates/kmipkit-ffi uninstall` は、インストールしたものを取り除きます。"
 
 #: docs/c/building.md
 msgid "`make install` runs the build first. To install into a directory that needs `sudo`, build as yourself and install without building again:"
-msgstr ""
+msgstr "`make install` は、先にビルドを実行します。`sudo` が必要なディレクトリにインストールするには、自分のユーザーでビルドし、もう一度ビルドせずにインストールしてください。"
 
 #: docs/c/building.md
 msgid "(`CARGO=true` makes the build step do nothing, so cargo does not run as root.)"
-msgstr ""
+msgstr "（`CARGO=true` では、ビルドの段階が何もしないので、cargo が root で実行されることはありません。）"
 
 #: docs/c/building.md
 msgid "A program is then built with what pkg-config says:"
-msgstr ""
+msgstr "その後、プログラムは、pkg-config が示すものを使ってビルドします。"
 
 #: docs/c/building.md
 msgid "`pkg-config --cflags --libs kmipkit` gives `-I<prefix>/include -L<prefix>/lib -lkmipkit_c`."
-msgstr ""
+msgstr "`pkg-config --cflags --libs kmipkit` は、`-I<prefix>/include -L<prefix>/lib -lkmipkit_c` を返します。"
 
 #: docs/c/building.md
 msgid "Two releases of one ABI install the same file and replace each other; a program built for another ABI keeps finding its own ([the ABI](1)). `make uninstall` removes what `make install` put there."
-msgstr ""
+msgstr "同じ ABI の 2 つのリリースは、同じファイルをインストールし、互いに置き換えます。別の ABI でビルドしたプログラムは、自身のものを引き続き見つけます（[ABI](1)）。`make uninstall` は、`make install` が置いたものを取り除きます。"
 
 #: docs/c/building.md
 msgid "A relocatable tree: make dist"
-msgstr ""
+msgstr "移動できるツリー: make dist"
 
 #: docs/c/building.md
 msgid "installs the same files under `DISTDIR`, as a tree that can be moved or unpacked anywhere: its `kmipkit.pc` finds the rest from where it is (pkg-config's `${pcfiledir}`), and on macOS the library's install name is `@rpath/libkmipkit_c.2.dylib`, so a program finds it through its rpath. It is what the archive of a release holds."
-msgstr ""
+msgstr "は、同じファイルを、移動したりどこにでも展開したりできるツリーとして `DISTDIR` の下にインストールします。その `kmipkit.pc` は、自身のある場所から残りを見つけます（pkg-config の `${pcfiledir}`）。macOS ではライブラリの install name が `@rpath/libkmipkit_c.2.dylib` なので、プログラムは rpath を通して見つけます。リリースのアーカイブの内容は、これです。"
 
 #: docs/c/building.md
 msgid "The archive of a release is that tree, with `LICENSE`, the `CHANGELOG.md` and a `README.txt` beside it ([what it holds](1)). They are the files of [the GitHub release](2), `https://github.com/garaguv/KMIPKit/releases/latest` (up to 1.3.0, `releases/tag/c-vX.Y.Z`), one per platform:"
-msgstr ""
+msgstr "リリースのアーカイブは、`LICENSE`、`CHANGELOG.md`、`README.txt` を添えたそのツリーです（[内容](1)）。[GitHub のリリース](2)、`https://github.com/garaguv/KMIPKit/releases/latest`（1.3.0 までは `releases/tag/c-vX.Y.Z`）のファイルで、プラットフォームごとに 1 つあります。"
 
 #: docs/c/building.md
 msgid "Archive"
-msgstr ""
+msgstr "アーカイブ"
 
 #: docs/c/building.md
 msgid "The system's OpenSSL 3 (`libssl.so.3`), which must be installed"
-msgstr ""
+msgstr "システムの OpenSSL 3（`libssl.so.3`）。インストールされていなければならない"
 
 #: docs/c/building.md
 msgid "Built into the library"
-msgstr ""
+msgstr "ライブラリに内蔵"
 
 #: docs/c/building.md
 msgid "`kmipkit_c-X.Y.Z-windows-x86_64.zip`: `bin/kmipkit_c.dll`, `lib/kmipkit_c.dll.lib`, `lib/kmipkit_c.lib`, no `kmipkit.pc` ([Windows](1))"
-msgstr ""
+msgstr "`kmipkit_c-X.Y.Z-windows-x86_64.zip`: `bin/kmipkit_c.dll`、`lib/kmipkit_c.dll.lib`、`lib/kmipkit_c.lib`。`kmipkit.pc` はない（[Windows](1)）"
 
 #: docs/c/building.md
 msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, in [OpenSSL in the prebuilt libraries](2). Unpack it anywhere and point pkg-config at it:"
-msgstr ""
+msgstr "それぞれが動作するシステムは[リリース](1)に、OpenSSL が異なる理由は[ビルド済みライブラリの OpenSSL](2)にあります。どこにでも展開し、pkg-config に場所を指定してください。"
 
 #: docs/c/building.md
 msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr ""
+msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` で、同じ 2 つのファイルを取得できます。`gh attestation verify` は、ワークフローのどの実行がアーカイブをビルドしたかを示します（[ダウンロードの確認](1)）。"
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
-msgstr ""
+msgstr "その `kmipkit.pc` は、ヘッダーとライブラリの場所を示しますが、実行時にプログラムがライブラリを見つける場所は示しません。pkg-config のファイルは rpath を持たないので、`--libs` は何も加えません。`-Wl,-rpath,<archive>/lib` がなければ、プログラムはリンクできますが、下に示すように、起動時に止まります。次の節のどの対処も、`<archive>/lib` をディレクトリとして使えます。配布するプログラムは、ライブラリを一緒に持つか（Linux では `-Wl,-rpath,'$ORIGIN'`、macOS では `@executable_path` を使って隣に置く）、システムのローダーが探す場所にインストールします。"
 
 #: docs/c/building.md
 msgid "Finding the shared library when the program runs"
-msgstr ""
+msgstr "実行時に共有ライブラリを見つける"
 
 #: docs/c/building.md
 msgid "Linking is not enough: when it starts, the program looks for `libkmipkit_c.so.2`, the library of the ABI it was built for. If the prefix is not where the system's loader looks, the program stops with"
-msgstr ""
+msgstr "リンクだけでは足りません。プログラムは起動時に、ビルドしたときの ABI のライブラリ `libkmipkit_c.so.2` を探します。プレフィックスがシステムのローダーが探す場所になければ、プログラムは次のように止まります。"
 
 #: docs/c/building.md
 msgid "Any of these fixes it:"
-msgstr ""
+msgstr "次のどれでも解決します。"
 
 #: docs/c/building.md
 msgid "The prefix is a system one (`/usr/local`)"
-msgstr ""
+msgstr "プレフィックスがシステムのもの（`/usr/local`）"
 
 #: docs/c/building.md
 msgid "`sudo ldconfig` once after installing (Linux)."
-msgstr ""
+msgstr "インストールの後に 1 回だけ `sudo ldconfig`（Linux）。"
 
 #: docs/c/building.md
 msgid "Write the directory into the program"
-msgstr ""
+msgstr "ディレクトリをプログラムに書き込む"
 
 #: docs/c/building.md
 msgid "Add `-Wl,-rpath,$HOME/.local/lib` to the command that links it."
-msgstr ""
+msgstr "リンクするコマンドに `-Wl,-rpath,$HOME/.local/lib` を加えます。"
 
 #: docs/c/building.md
 msgid "Say it when running"
-msgstr ""
+msgstr "実行時に指定する"
 
 #: docs/c/building.md
 msgid "`LD_LIBRARY_PATH=$HOME/.local/lib ./program` (on macOS, `DYLD_LIBRARY_PATH`)."
-msgstr ""
+msgstr "`LD_LIBRARY_PATH=$HOME/.local/lib ./program`（macOS では `DYLD_LIBRARY_PATH`）。"
 
 #: docs/c/building.md
 msgid "The static library puts KMIPKit inside your program. OpenSSL and the system's libraries are still linked the usual way. `pkg-config --static` lists them, but it does not choose the static library for you: with both `libkmipkit_c.so` and `libkmipkit_c.a` in the directory, `-lkmipkit_c` takes the shared one. Name the archive:"
-msgstr ""
+msgstr "静的ライブラリは、KMIPKit をプログラムの中に入れます。OpenSSL とシステムのライブラリは、これまでどおりリンクします。`pkg-config --static` はそれらを一覧にしますが、静的ライブラリを選んではくれません。ディレクトリに `libkmipkit_c.so` と `libkmipkit_c.a` の両方があると、`-lkmipkit_c` は共有ライブラリを使います。アーカイブを名前で指定してください。"
 
 #: docs/c/building.md
 msgid "Those are the libraries of Linux (`Libs.private` in `kmipkit.pc`). On macOS the file says `-lssl -lcrypto -framework Security -framework CoreFoundation`."
-msgstr ""
+msgstr "これらは Linux のライブラリです（`kmipkit.pc` の `Libs.private`）。macOS では、ファイルに `-lssl -lcrypto -framework Security -framework CoreFoundation` とあります。"
 
 #: docs/c/building.md
 msgid "Shared"
-msgstr ""
+msgstr "共有"
 
 #: docs/c/building.md
 msgid "Static"
-msgstr ""
+msgstr "静的"
 
 #: docs/c/building.md
 msgid "The program needs the library at run time"
-msgstr ""
+msgstr "プログラムが実行時にライブラリを必要とするか"
 
 #: docs/c/building.md
 msgid "A fix in KMIPKit reaches the program by"
-msgstr ""
+msgstr "KMIPKit の修正をプログラムに届ける方法"
 
 #: docs/c/building.md
 msgid "Installing the new library"
-msgstr ""
+msgstr "新しいライブラリをインストールする"
 
 #: docs/c/building.md
 msgid "Linking the program again"
-msgstr ""
+msgstr "プログラムをもう一度リンクする"
 
 #: docs/c/building.md
 msgid "Built by the continuous integration"
-msgstr ""
+msgstr "継続的インテグレーションがビルドするか"
 
 #: docs/c/building.md
 msgid "Yes. A test links a program with it and runs it on Linux; on macOS and Windows no test links it"
-msgstr ""
+msgstr "はい。Linux では、テストがこれを使ってプログラムをリンクし、実行します。macOS と Windows では、これをリンクするテストはありません"
 
 #: docs/c/building.md
 msgid "Either way OpenSSL is the system's shared library, unless the library was built with it inside ([below](1)): the static library then needs only the system's own libraries (`Libs.private` in `kmipkit.pc` then has no `-lssl -lcrypto`)."
-msgstr ""
+msgstr "どちらの場合も、OpenSSL を内蔵してライブラリをビルドしていない限り（[下記](1)）、OpenSSL はシステムの共有ライブラリです。内蔵した場合、静的ライブラリに必要なのは、システム自身のライブラリだけです（そのとき、`kmipkit.pc` の `Libs.private` に `-lssl -lcrypto` はありません）。"
 
 #: docs/c/building.md
 msgid "From the repository, without installing"
-msgstr ""
+msgstr "インストールせずに、リポジトリから使う"
 
 #: docs/c/building.md
 msgid "This is how the examples and the tests are built. Use `cargo build` for this, not the `Makefile`: the library `make` builds is named to be installed (`libkmipkit_c.so.2`), and a program linked to it in `target/` does not find it there."
-msgstr ""
+msgstr "サンプルとテストは、この方法でビルドします。これには、`Makefile` ではなく `cargo build` を使ってください。`make` がビルドするライブラリの名前はインストール用なので（`libkmipkit_c.so.2`）、`target/` の中のものにリンクしたプログラムは、そこで見つけられません。"
 
 #: docs/c/building.md
 msgid "OpenSSL built into the library"
-msgstr ""
+msgstr "ライブラリに内蔵した OpenSSL"
 
 #: docs/c/building.md
 msgid "The feature `vendored-openssl` builds OpenSSL from source (the version `Cargo.lock` pins) and links it into the library, instead of linking the system's. The library then needs no OpenSSL where it runs; the build needs Perl rather than OpenSSL's headers. The price: a fix of OpenSSL reaches the program only through a new build of the library. To run with a FIPS provider: [FIPS 140](1). The macOS and Windows archives of a release are built this way, the Linux ones are not ([why](2))."
-msgstr ""
+msgstr "機能 `vendored-openssl` は、OpenSSL をソースから（`Cargo.lock` が固定するバージョンで）ビルドし、システムのものをリンクする代わりに、ライブラリにリンクします。その場合、ライブラリを実行する場所に OpenSSL は必要ありません。ビルドには、OpenSSL のヘッダーの代わりに Perl が必要です。代償として、OpenSSL の修正は、ライブラリを新しくビルドしなければプログラムに届きません。FIPS プロバイダーで動作させるには: [FIPS 140](1)。リリースの macOS と Windows のアーカイブはこの方法でビルドし、Linux のものは違います（[理由](2)）。"
 
 #: docs/c/building.md
 msgid "The same commands as Linux. OpenSSL is Homebrew's (`brew install openssl@3 pkg-config`); the build finds it by itself. The continuous integration builds the library, the examples with `make` and with CMake, and a program against the installed library with pkg-config, on macOS on arm64."
-msgstr ""
+msgstr "Linux と同じコマンドです。OpenSSL は Homebrew のもので（`brew install openssl@3 pkg-config`）、ビルドが自動的に見つけます。継続的インテグレーションは、arm64 の macOS で、ライブラリ、`make` と CMake でのサンプル、pkg-config を使ってインストール済みのライブラリに対するプログラムをビルドします。"
 
 #: docs/c/building.md
 msgid "The archive of a release, `kmipkit_c-X.Y.Z-windows-x86_64.zip`, needs no build: `include\\` has the headers, `bin\\kmipkit_c.dll` the library, with OpenSSL built in, and `lib\\` its import library `kmipkit_c.dll.lib` and the static `kmipkit_c.lib`, built with MSVC. A program is built as the four lines below show, with the headers from `include`, the import library from `lib` and the DLL copied from `bin` (the examples' CMake file expects the DLL and its import library in one directory, as cargo leaves them)."
-msgstr ""
+msgstr "リリースのアーカイブ `kmipkit_c-X.Y.Z-windows-x86_64.zip` に、ビルドは必要ありません。`include\\` にヘッダーが、`bin\\kmipkit_c.dll` に OpenSSL を内蔵したライブラリが、`lib\\` に、MSVC でビルドした、そのインポートライブラリ `kmipkit_c.dll.lib` と静的ライブラリ `kmipkit_c.lib` があります。プログラムは、下の 4 行のとおりに、`include` のヘッダー、`lib` のインポートライブラリ、`bin` からコピーした DLL を使ってビルドします（サンプルの CMake ファイルは、cargo が置くとおりに、DLL とインポートライブラリが 1 つのディレクトリにあることを前提としています）。"
 
 #: docs/c/building.md
 msgid "To build it, the build is told where OpenSSL is with two environment variables. These are the ones the continuous integration sets, for the OpenSSL its runner has:"
-msgstr ""
+msgstr "ビルドするには、2 つの環境変数で OpenSSL の場所を指定します。次のものは、継続的インテグレーションが、そのランナーにある OpenSSL のために設定するものです。"
 
 #: docs/c/building.md
 msgid "A program links `kmipkit_c.dll.lib` and needs `kmipkit_c.dll` next to it, or on `PATH`, when it runs. The `Makefile` and pkg-config are for Linux and macOS; on Windows the [`CMakeLists.txt` of the examples](1) is the model to copy. From the root of the repository:"
-msgstr ""
+msgstr "プログラムは `kmipkit_c.dll.lib` をリンクし、実行時には、隣に、または `PATH` に `kmipkit_c.dll` が必要です。`Makefile` と pkg-config は、Linux と macOS のためのものです。Windows では、[サンプルの `CMakeLists.txt`](1) が、コピーする手本です。リポジトリのルートから:"
 
 #: docs/c/building.md
 msgid "What that file does for each program is four lines:"
-msgstr ""
+msgstr "それぞれのプログラムについてそのファイルが行うことは、4 行です。"
 
 #: docs/c/building.md
 msgid "On Windows the continuous integration builds the library and the examples (MSVC, through CMake). It does not run them, and the C tests of the repository run only on Linux and macOS ([what is tested where](1))."
-msgstr ""
+msgstr "Windows では、継続的インテグレーションがライブラリとサンプルをビルドします（CMake を通した MSVC）。サンプルは実行せず、リポジトリの C のテストを実行するのは Linux と macOS だけです（[どこで何をテストするか](1)）。"
 
 #: docs/c/building.md
 msgid "There is no CMake package (`find_package(kmipkit)`) and no `vcpkg` or Conan recipe."
-msgstr ""
+msgstr "CMake のパッケージ（`find_package(kmipkit)`）も、`vcpkg` や Conan のレシピもありません。"
 
 #: docs/c/building.md
 msgid "Without the asynchronous pool or the probe"
-msgstr ""
+msgstr "非同期プールまたはプローブなし"
 
 #: docs/c/building.md
 msgid "Two parts of the library can be left out, each a feature of the crate that is on by default:"
-msgstr ""
+msgstr "ライブラリの 2 つの部分は、除くことができます。どちらも、デフォルトで有効な、クレートの機能です。"
 
 #: docs/c/building.md
 msgid "What it brings"
-msgstr ""
+msgstr "含まれるもの"
 
 #: docs/c/building.md
 msgid "Without it, define"
-msgstr ""
+msgstr "除いた場合に定義するもの"
 
 #: docs/c/building.md
 msgid "The `kmip_async_*` functions, and with them the tokio runtime."
-msgstr ""
+msgstr "`kmip_async_*` 関数と、それに伴う tokio ランタイム。"
 
 #: docs/c/building.md
 msgid "The `kmip_probe_*` functions ([the probe](1))."
-msgstr ""
+msgstr "`kmip_probe_*` 関数（[プローブ](1)）。"
 
 #: docs/c/building.md
 msgid "A program that uses such a library defines the name of the table before including the header, which then declares none of those functions:"
-msgstr ""
+msgstr "そのようなライブラリを使うプログラムは、ヘッダーをインクルードする前に、表の名前を定義します。そうすると、ヘッダーはそれらの関数を何も宣言しません。"
 
 #: docs/c/building.md
 msgid "Without the definition the program still compiles, and fails to link if it calls one of them. Everything else is the same: the pool for threads (`kmip_pool`) does not need `async`."
-msgstr ""
+msgstr "定義しなくてもプログラムはコンパイルできますが、そのどれかを呼び出すとリンクに失敗します。ほかはすべて同じです。スレッド用のプール（`kmip_pool`）に `async` は必要ありません。"
 
 #: docs/c/building.md
 msgid "From C++"
-msgstr ""
+msgstr "C++ から"
 
 #: docs/c/building.md
 msgid "The header is included as it is; it declares its functions `extern \"C\"` itself."
-msgstr ""
+msgstr "ヘッダーは、そのままインクルードできます。関数は、ヘッダー自身が `extern \"C\"` として宣言しています。"
 
 #: docs/c/building.md
 msgid "The `_INIT` macros are written for both languages (in C++ they need C++11). Classes and RAII are in the [C++ binding](1); a program that uses the header alone and wants `std::unique_ptr` gives it the `_free` function of each object as its deleter."
-msgstr ""
+msgstr "`_INIT` マクロは、両方の言語のために書かれています（C++ では C++11 が必要です）。クラスと RAII は [C++ バインディング](1)にあります。ヘッダーだけを使い、`std::unique_ptr` を使いたいプログラムは、それぞれのオブジェクトの `_free` 関数をデリーターとして渡します。"
 
 #: docs/c/building.md
 msgid "Checking what you built"
-msgstr ""
+msgstr "ビルドしたものの確認"
 
 #: docs/c/building.md
 msgid "prints `KMIPKit 1.5.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr ""
+msgstr "は `KMIPKit 1.5.1` と表示します。バージョンは C ライブラリ自身のものです（`crates/kmipkit-ffi/Cargo.toml`、`c-vX.Y.Z` としてリリース）。`kmip_abi_version()` は、バイナリインターフェイスの番号 `2` を返します。プログラムは、それを、コンパイルしたヘッダーの `KMIP_ABI_VERSION` と比較できます。まだリリースされていないもののクローンからのビルドは、クローンのコミットで識別します（[安定性](1)、[リリース](2)）。"
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
-msgstr ""
+msgstr "このページのどれかがうまくいかなければ、[トラブルシューティング](1)を参照してください。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Examples in C"
-msgstr ""
+msgstr "C のサンプル"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the Rust library ([`crates/kmipkit/examples`](1)) written against the C header, [`kmipkit.h`](2): the same names, the same steps, the same output. Three are C's own: `signing_key.c` and the two of the probe. The guide of the C API is [`docs/c-abi.md`](3), which shows `quickstart.c`, `batch.c`, `listener.c` and `profiles.c` with what they print."
-msgstr ""
+msgstr "作業ごとの完全なプログラムで、どの KMIP サーバーに対しても実行できます。それぞれが 1 つのファイルで、上から下へ読み、コピーして使うためのものです。プロトコルの知識は必要ありません。Rust ライブラリのサンプル（[`crates/kmipkit/examples`](1)）を、C のヘッダー [`kmipkit.h`](2) に対して書いたもので、名前、手順、出力は同じです。3 つは C 独自のものです: `signing_key.c` と、プローブの 2 つ。C API のガイドは [`docs/c-abi.md`](3) で、`quickstart.c`、`batch.c`、`listener.c`、`profiles.c` を、表示するものとともに示しています。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The first request: connect, create a key (with `kmip_create_request_set_aes_key`, Rust's `create_aes_key`: [shortcuts](1)), read it back, destroy it. A whole program that uses nothing of the others: copy it to start a project."
-msgstr ""
+msgstr "最初のリクエスト: 接続し、鍵を作り（Rust の `create_aes_key` に当たる `kmip_create_request_set_aes_key` を使用: [ショートカット](1)）、読み取り、破棄します。ほかのものを使わない完全なプログラムです。プロジェクトを始めるときにコピーしてください。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first** against a server you do not know."
-msgstr ""
+msgstr "相互 TLS で接続し、サーバーが提供する KMIP のバージョン、操作、オブジェクトを問い合わせ、合意した TLS のバージョン、暗号スイート、鍵交換グループを表示します。知らないサーバーに対しては、**まずこれを実行してください**。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `kmip_retire` (revoked only if Active, then destroyed)."
@@ -911,107 +911,107 @@ msgstr "鍵を作成し、名前で検索し、アクティブ化し、ローテ
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The asynchronous pool: requests that do not block, answered through a function."
-msgstr ""
+msgstr "非同期プール: ブロックせず、関数でレスポンスを受け取るリクエスト。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip; each request has its own outcome."
-msgstr ""
+msgstr "1 つのメッセージの中の複数のリクエスト: 1 回の往復で鍵を作って読み取ります。それぞれのリクエストに、それぞれの結果があります。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one (`kmip_batch_set_ephemeral`, [the guide](1))."
-msgstr ""
+msgstr "平文をプログラムに渡さずに、暗号化したデータの鍵を 1 つのバッチで替えます。古い鍵による一時的な *Decrypt* と、その出力に対する新しい鍵による *Encrypt* です（`kmip_batch_set_ephemeral`、[ガイド](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `kmip_log_set` with `KMIP_LOG_TO_FUNCTION` set)."
-msgstr ""
+msgstr "メッセージをトレースし、リクエストを送信前にプレビューして検査し、サーバーのエラーをライブラリのものと区別し、エラーのヒントと詳細を読み取り、ライブラリのログを有効にします（`KMIPKIT_LOG=debug`、または `KMIP_LOG_TO_FUNCTION` を設定した `kmip_log_set`）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* of keys that are not AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`kmip_options.request_hook`, [the guide](1))."
-msgstr ""
+msgstr "プログラムがサーバーに作らせる鍵についての規則を、1 か所に置きます。送信される前に各リクエストを見る関数が、AES ではない鍵の *Create* とすべての *Create Key Pair* を拒否し、*Create* の鍵をグループに入れます。*Register*、*Import*、*Derive Key* など、鍵を作るほかのものは通ります（`kmip_options.request_hook`、[ガイド](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Metrics of every call from the events of the trace: the operation, how long it took, why it failed (`KMIP_EVENT_CALL`), waits for a pool (`KMIP_EVENT_POOL_WAITED`), and the connections a pool has lent (`kmip_pool_in_use`) ([the guide](1)). From 1.2.0 on."
-msgstr ""
+msgstr "トレースのイベントによる、すべての呼び出しのメトリクス: 操作、かかった時間、失敗した理由（`KMIP_EVENT_CALL`）、プールの待ち時間（`KMIP_EVENT_POOL_WAITED`）、プールが貸し出している接続（`kmip_pool_in_use`）（[ガイド](1)）。1.2.0 以降。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The same through OpenTelemetry (`kmipkit_otel.h`), with the span of each call under that of the program, in an asynchronous pool too. It has its own CMake project: it needs opentelemetry-cpp and a compiler of C++ ([the guide](1))."
-msgstr ""
+msgstr "OpenTelemetry を通した同じもの（`kmipkit_otel.h`）。各呼び出しのスパンは、非同期プールでも、プログラムのスパンの下に置かれます。専用の CMake プロジェクトがあります。opentelemetry-cpp と C++ コンパイラーが必要です（[ガイド](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool: it prints the public key and a signature, for any tool to verify ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "署名するために TLS ライブラリが呼び出すコールバック。KMS の外に決して出ない秘密鍵とプールを使います。どのツールでも検証できるように、公開鍵と署名を表示します（[ガイド](1)）。1.3.0 以降"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC, [which it needs](1) ([the guide](2)). From 1.4.0 on"
-msgstr ""
+msgstr "秘密鍵が KMS の外に決して出ない TLS サーバー。Windows、macOS、Linux で、[必要とする](1) BoringSSL または AWS-LC を使います（[ガイド](2)）。1.4.0 以降"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.h`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
-msgstr ""
+msgstr "KMS から取得し、起動時に 1 回だけ読み取るプログラムの設定。[`config_secret.h`](1) に、コピーする関数があります（[ガイド](2)）。1.5.0 以降"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The other direction: listen for a server, and answer the *Put* and *Notify* it sends. Uses nothing of the others."
-msgstr ""
+msgstr "逆の方向: サーバーを待ち受け、送られてくる *Put* と *Notify* に応答します。ほかのものを使いません。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); stop it with Ctrl-C and leave nothing on the server."
-msgstr ""
+msgstr "サーバーが標準のほかに何を必要とするかを、プログラム自身のコードから測定します（[プローブ](1)）。Ctrl-C で止めても、サーバーに何も残しません。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The command [`kmipkit-probe`](1) in C: the library has all of it, the program adds the signals. Takes the options of the command, not the variables below."
-msgstr ""
+msgstr "C でのコマンド [`kmipkit-probe`](1): すべてライブラリの中にあり、プログラムが加えるのはシグナルです。下の変数ではなく、コマンドのオプションを受け取ります。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The library first, from the root of the repository; then the examples, here. A C11 compiler and `make` are all they need."
-msgstr ""
+msgstr "先に、リポジトリのルートでライブラリを、次に、ここでサンプルをビルドします。必要なのは、C11 コンパイラーと `make` だけです。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Directory with `libkmipkit_c.so`."
-msgstr ""
+msgstr "`libkmipkit_c.so` のあるディレクトリ。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`target/debug` of the repository"
-msgstr ""
+msgstr "リポジトリの `target/debug`"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Directory with `kmipkit.h`."
-msgstr ""
+msgstr "`kmipkit.h` のあるディレクトリ。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The compiler and what else to give it."
-msgstr ""
+msgstr "コンパイラーと、それに渡すほかのもの。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`cc`, `-O1 -g`, nothing"
-msgstr ""
+msgstr "`cc`、`-O1 -g`、なし"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The programs are compiled with `-std=c11 -Wall -Wextra -Wpedantic -Wsign-conversion -Werror` and remember where the library is, so they run without `LD_LIBRARY_PATH`. For a release build of the library: `make KMIPKIT_LIB=$PWD/../../../target/release`. To run them under the sanitizers:"
-msgstr ""
+msgstr "プログラムは `-std=c11 -Wall -Wextra -Wpedantic -Wsign-conversion -Werror` を付けてコンパイルされ、ライブラリの場所を記憶しているので、`LD_LIBRARY_PATH` なしで実行できます。ライブラリのリリースビルドには: `make KMIPKIT_LIB=$PWD/../../../target/release`。サニタイザーを使って実行するには:"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`make clean` removes the programs."
-msgstr ""
+msgstr "`make clean` はプログラムを削除します。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "On Windows, and anywhere else CMake is preferred, the same programs are built with the `CMakeLists.txt` of this directory, from the root of the repository:"
-msgstr ""
+msgstr "Windows と、CMake を使いたいほかの環境では、このディレクトリの `CMakeLists.txt` を使って、リポジトリのルートから同じプログラムをビルドします。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The TLS server"
-msgstr ""
+msgstr "TLS サーバー"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`tls_key.c` needs BoringSSL or AWS-LC, so neither of the two above builds it. The build of the C++ package does, with its option `KMIPKIT_CPP_BORINGSSL` ([how](1)): the program is `c_example_tls_key`."
-msgstr ""
+msgstr "`tls_key.c` には BoringSSL または AWS-LC が必要なので、上の 2 つはどちらもビルドしません。C++ パッケージのビルドが、オプション `KMIPKIT_CPP_BORINGSSL` を付けるとビルドします（[方法](1)）。プログラムは `c_example_tls_key` です。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`portable.h` is what lets the examples be written once: the number of the process, a clock and threads, which are POSIX on Linux and macOS and the Windows API on Windows. A program that uses KMIPKit needs none of it."
-msgstr ""
+msgstr "`portable.h` は、サンプルを 1 回だけ書けるようにするものです: プロセスの番号、時計、スレッドで、Linux と macOS では POSIX、Windows では Windows API です。KMIPKit を使うプログラムには必要ありません。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust examples:"
-msgstr ""
+msgstr "サーバーは環境変数で指定します。Rust のサンプルと同じ変数です。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.c` then sends the subject in Cosmian's own structure. For `profiles.c`: the profile of the second server; the first has none."
@@ -1027,23 +1027,23 @@ msgstr "`profiles.c` 用: `KMIP_HOST` での 2 つ目のサーバーのポート
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "For `profiles.c`: a profile to load first, from a file in [the format of a profile](1) (`kmip_profile_load_file`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`profiles.c` 用: 最初に読み込む、[プロファイルの形式](1)のファイル（`kmip_profile_load_file`）。その後 `KMIP_PROFILE` で指定できます。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`quickstart`, `batch` and `profiles` need only *Create*, *Get*, *Destroy*, *Discover Versions* and *Query* (`profiles`, *Get Attributes* too), so they also run against the test server of the repository (which has a few operations more: [which](1)) ([no KMIP server at hand](2)), `profiles` with its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`). So does `reencrypt`, which needs *Activate*, *Encrypt* and *Decrypt* as well. `envelope` needs a server whose *Encrypt* and *Decrypt* take additional data and give an authentication tag (AES-GCM); the test server's main port does not ([testing.md](3))."
-msgstr ""
+msgstr "`quickstart`、`batch`、`profiles` に必要なのは *Create*、*Get*、*Destroy*、*Discover Versions*、*Query*（`profiles` には *Get Attributes* も）だけなので、リポジトリのテストサーバーに対しても実行できます（ほかの操作もいくつかあります: [どれか](1)）（[手元に KMIP サーバーがない場合](2)）。`profiles` は、その HTTPS ポートを 2 つ目のサーバーとして使います（`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`）。*Activate*、*Encrypt*、*Decrypt* も必要な `reencrypt` も実行できます。`envelope` には、*Encrypt* と *Decrypt* が追加データを受け取り、認証タグを返す（AES-GCM）サーバーが必要です。テストサーバーの主なポートはそうではありません（[testing.md](3)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`listener` is the end a server connects to, so it is told where to listen and with which certificate, not where the server is:"
-msgstr ""
+msgstr "`listener` はサーバーが接続してくる側なので、サーバーの場所ではなく、どこで、どの証明書を使って待ち受けるかを指定します。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "PEM files with the certificate it presents and its key."
-msgstr ""
+msgstr "提示する証明書とその鍵の PEM ファイル。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "It runs until the process is stopped (Ctrl-C). Five minutes with no server is `KMIP_STATUS_TIMEOUT`, after which it accepts again. Its loop also ends on `KMIP_STATUS_LISTENER_CLOSED`, which is what a program that closes the listener from another thread (`kmip_listener_close`) gets ([stopping a listener](1))."
-msgstr ""
+msgstr "プロセスが止められるまで動作します（Ctrl-C）。5 分間サーバーが来なければ `KMIP_STATUS_TIMEOUT` になり、もう一度受け入れます。ループは `KMIP_STATUS_LISTENER_CLOSED` でも終わります。これは、別のスレッドからリスナーを閉じる（`kmip_listener_close`）プログラムが受け取るものです（[リスナーの停止](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "[`common.h`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -1051,147 +1051,147 @@ msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "What the header says at its top is all there is to know; the examples show it at work:"
-msgstr ""
+msgstr "知っておくべきことは、ヘッダーの先頭に書かれているものですべてです。サンプルは、それが動作する様子を示します。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A request is a structure that starts from its `_INIT` macro; so is a response, which is freed with `kmip_response_free` whether the call filled it or not."
-msgstr ""
+msgstr "リクエストは `_INIT` マクロから始める構造体です。レスポンスも同じで、呼び出しが値を入れたかどうかにかかわらず、`kmip_response_free` で解放します。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A function that can fail returns a `kmip_status` and leaves the details in a `kmip_error`, freed with `kmip_error_free`."
-msgstr ""
+msgstr "失敗することのある関数は `kmip_status` を返し、詳細を `kmip_error` に残します。`kmip_error_free` で解放します。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The attributes of an object are a list (`kmip_attributes`). A structure of KMIP that is not a field of a request (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*) is built with `kmip_item_*`, and what a response holds as an item (a key, a certificate) is read with them."
-msgstr ""
+msgstr "オブジェクトの属性はリスト（`kmip_attributes`）です。リクエストのフィールドではない KMIP の構造体（*Cryptographic Parameters*、*Key Wrapping Specification*、*Revocation Reason*）は `kmip_item_*` で組み立て、レスポンスがアイテムとして持つもの（鍵、証明書）は同じ関数で読み取ります。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the `KMIP_*` constants."
-msgstr ""
+msgstr "タグ、列挙型の値、マスクのビットは、常に `KMIP_*` 定数です。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`cargo test -p kmipkit-ffi` runs these against the test server of the repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` and `post_quantum`, comparing what they print with the guide, and `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` and `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and macOS ([`test_tls_key.cpp`](1)). The other examples are built by CI with `make` and CMake, and run only against a real server, by hand."
-msgstr ""
+msgstr "`cargo test -p kmipkit-ffi` は、リポジトリのテストサーバーに対し、サニタイザーを使って、これらを実行します。`quickstart`、`batch`、`reencrypt`、`profiles`、`listener`、`post_quantum` は、表示するものをガイドと比較し、`envelope`、`jwt`、`signing_key`、`byok`、`tape`、`config_secret`、`transfer`、`probe`、`kmipkit_probe` は、行うことを検査します。`tls_key` は、Windows と macOS で、C++ のテストが実行します（[`test_tls_key.cpp`](1)）。ほかのサンプルは、CI が `make` と CMake でビルドし、実際のサーバーに対して手動で実行するだけです。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The nine examples then written (all but `quickstart`, `batch`, `profiles` and `listener`) pass, also under `-fsanitize=address,undefined` with leak detection; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
-msgstr ""
+msgstr "当時書かれていた 9 つのサンプル（`quickstart`、`batch`、`profiles`、`listener` を除くすべて）が、リーク検出付きの `-fsanitize=address,undefined` でも成功します。`certificate` には `KMIP_VENDOR=cosmian` が必要です。これは、2026-12-10 に `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` に置き換えられました（サーバーは、独自の構造体からだけ主体者を読み取ります: `docs/interop/` の相違 D13）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository (`kmipkit-test-server`)"
-msgstr ""
+msgstr "リポジトリのテストサーバー（`kmipkit-test-server`）"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Cosmian KMS and have not been run against a real server."
-msgstr ""
+msgstr "`quickstart` と `batch` が、リーク検出付きの `-fsanitize=address,undefined` でも成功します。`quickstart`、`batch`、`listener` は、Cosmian KMS に対する実行の後に書かれたもので、実際のサーバーに対しては実行していません。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server"
-msgstr ""
+msgstr "リポジトリのテストサーバー。TLS のポートと、2 つ目のサーバーとして HTTPS のポート（JSON）"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`profiles` passes, also under the sanitizers. Written after the run against Cosmian KMS: not run against a real server yet."
-msgstr ""
+msgstr "`profiles` が、サニタイザーを使っても成功します。Cosmian KMS に対する実行の後に書かれたもので、実際のサーバーに対してはまだ実行していません。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Cosmian KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
-msgstr ""
+msgstr "最初の行の 9 つのサンプルは、その実行の後、2026-12-09 に変更しました。*Cryptographic Parameters*、*Revocation Reason*、*Register* のオブジェクトを[名前付きフィールドからの構造体](1)の関数で組み立て、*Create* と *Create Key Pair* に[ショートカット](2)で値を入れ、`certificate` は `kmip_item_cosmian_certificate_attributes` で Cosmian KMS の構造体を送ります。補助関数は `cargo test -p kmipkit-ffi` がテストし（それぞれの構造体を Rust の型が読み取るものと、それぞれのショートカットをフィールドごとに書いたリクエストと比較: `tests/c/abi.c` の `test_structures_from_named_fields` と `test_shortcuts`）、CI がサンプルをビルドします。2026-12-10 に、`key_lifecycle` をもう一度変更しました。両方の鍵を、失効させて破棄する代わりに、`kmip_retire` で廃止します。変更したファイルは、実際のサーバーに対して再び実行していません。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "kmipkit-ffi: KMIPKit for C"
-msgstr ""
+msgstr "kmipkit-ffi: C 用の KMIPKit"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The C ABI of KMIPKit: the whole Rust library behind one C header and a shared or static library, `kmipkit_c`. A C or C++ program uses it to have a KMIP server create, store, hand out and use keys, certificates and secrets; the Java, C#, C++, Python, Go and Node.js bindings of this repository are built on it."
-msgstr ""
+msgstr "KMIPKit の C ABI: 1 つの C ヘッダーと、共有または静的ライブラリ `kmipkit_c` の後ろにある、Rust ライブラリの全体です。C または C++ のプログラムは、これを使って、KMIP サーバーに鍵、証明書、シークレットを作らせ、保管させ、渡させ、使わせます。このリポジトリの Java、C#、C++、Python、Go、Node.js のバインディングは、この上に作られています。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a request structure in, a response structure out, a `kmip_status` back."
-msgstr ""
+msgstr "KMIP 2.0、2.1、3.0 のすべての操作が、この形の関数です: リクエストの構造体を渡し、レスポンスの構造体を受け取り、`kmip_status` が返ります。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr ""
+msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。リリースには `c-vX.Y.Z` のタグが付き、CI がビルドした、プラットフォームごとのアーカイブが GitHub にあります（[リリース](1)）。システムのパッケージにはありません。それぞれの変更は[変更履歴](2)にあります。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 3 つの実際のサーバー、Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP server 0.17.0 に対してテストしました（[相互運用](4)）。メンテナーは 1 人です。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
-msgstr ""
+msgstr "2.0、2.1、3.0（3.0 は OASIS のドラフトです）。1.x には対応しません。クライアントは、サーバーのリストを優先順に見て、自分も対応している最初のバージョンを使います。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A function for every operation a client sends; a listener and a handler for the five a server sends."
-msgstr ""
+msgstr "クライアントが送るすべての操作の関数と、サーバーが送る 5 つの操作のための、リスナーとハンドラー。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 by OpenSSL."
-msgstr ""
+msgstr "TTLV、JSON、XML。TLS で直接（ポート 5696）、または HTTPS リクエストとして送ります。TLS は 1.2 と 1.3 で、OpenSSL を使います。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A client per connection; a pool for threads; an asynchronous pool whose answers come to a function of the program."
-msgstr ""
+msgstr "接続ごとに 1 つのクライアント。スレッド用のプール。レスポンスがプログラムの関数に届く非同期プール。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Pure KMIP by default; a server profile per connection (those of Cosmian KMS and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
-msgstr ""
+msgstr "デフォルトは純粋な KMIP です。接続ごとのサーバープロファイル（Cosmian KMS と Utimaco ESKM のものは組み込み、またはファイルから読み込んだもの）、どれが必要かをサーバーに尋ねること（`kmip_profile_detect`）、接続と 1 つのリクエストの設定があります（[プロファイル](1)、[C では](2)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A server with no profile"
-msgstr ""
+msgstr "プロファイルのないサーバー"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The probe (`kmip_probe_run`, or the whole command `kmip_probe_command`) measures what it needs and writes its profile ([the probe](1)). In every release from 0.3.0 on."
-msgstr ""
+msgstr "プローブ（`kmip_probe_run`、またはコマンド全体の `kmip_probe_command`）が、必要なものを測定し、プロファイルを書きます（[プローブ](1)）。0.3.0 以降のすべてのリリースにあります。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Whether the server refused or the library had no answer to act on (`kmip_error_origin`), a status, a message, a hint, and a technical detail apart; the library's logs, to a function of the program (`kmip_log_set`) or without changing it (`KMIPKIT_LOG=debug`) ([diagnostics](1))."
-msgstr ""
+msgstr "サーバーが拒否したのか、ライブラリにもとになるレスポンスがなかったのか（`kmip_error_origin`）、ステータス、メッセージ、ヒントと、別になった技術的な詳細。ライブラリのログは、プログラムの関数に渡すか（`kmip_log_set`）、プログラムを変えずに有効にできます（`KMIPKIT_LOG=debug`）（[診断](1)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "`kmip_envelope_*`: data sealed in the program with a key of its own that a KMS key protects; bytes, streams by callbacks and files by path; rewrap for another KMS key ([in C](1)). From 1.1.0 on."
-msgstr ""
+msgstr "`kmip_envelope_*`: KMS の鍵が保護する専用の鍵を使い、プログラムの中でシールするデータ。バイト列、コールバックによるストリーム、パスによるファイル。別の KMS の鍵への再ラップ（[C では](1)）。1.1.0 以降。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Everything else"
-msgstr ""
+msgstr "ほかのすべて"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Batches, traces, previews of a request, vendors' extensions, a transport of the program's own, a listener that can be closed from another thread."
-msgstr ""
+msgstr "バッチ、トレース、リクエストのプレビュー、ベンダーの拡張、プログラム独自のトランスポート、別のスレッドから閉じられるリスナー。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_constants.h`. C99 and C++11. Generated from the Rust source by `cargo xtask ffi`: never edited by hand."
-msgstr ""
+msgstr "`include/kmipkit.h`。`kmipkit_operations.h` と `kmipkit_constants.h` をインクルードします。C99 と C++11。`cargo xtask ffi` が Rust のソースから生成し、手で編集することは決してありません。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr ""
+msgstr "GitHub のリリース [`v1.5.1`](1) には、`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.5.1-<platform>.tar.gz`）と `windows-x86_64`（`kmipkit_c-1.5.1-windows-x86_64.zip`）用のビルド済みのアーカイブがあります: ヘッダー、共有ライブラリと静的ライブラリ、Windows 以外では、アーカイブをどこに展開しても機能する `kmipkit.pc`。Linux のものはシステムの OpenSSL 3 を使い、ほかには内蔵されています。Rust は必要ありません（[リリースのアーカイブから](2)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
-msgstr ""
+msgstr "ソースからの場合は、Rust 1.94 以降、ヘッダー付きの OpenSSL 3.0 以降、C コンパイラーが必要です。Linux と macOS では:"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The `Makefile` of this directory builds the library for release with cargo and installs the headers, `libkmipkit_c.so.2` (named for the ABI; `libkmipkit_c.2.dylib` on macOS) with the link `libkmipkit_c.so`, `libkmipkit_c.a` and `kmipkit.pc`; `make dist` makes the same as a tree that can be moved, and `FEATURES=\"async probe vendored-openssl\"` builds OpenSSL into the library. Its variables, static linking, Windows (where `cargo build` and CMake are the way) and building without the asynchronous pool or the probe: [building, installing and linking](1)."
-msgstr ""
+msgstr "このディレクトリの `Makefile` は、cargo を使ってリリース用にライブラリをビルドし、ヘッダー、`libkmipkit_c.so.2`（ABI に基づく名前。macOS では `libkmipkit_c.2.dylib`）とリンク `libkmipkit_c.so`、`libkmipkit_c.a`、`kmipkit.pc` をインストールします。`make dist` は、同じものを移動できるツリーとして作り、`FEATURES=\"async probe vendored-openssl\"` は、OpenSSL をライブラリに内蔵します。変数、静的リンク、Windows（`cargo build` と CMake を使います）、非同期プールまたはプローブを除いたビルド: [ビルド、インストール、リンク](1)。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The guide: a first request, tasks, every option, errors, memory, threads"
-msgstr ""
+msgstr "ガイド: 最初のリクエスト、作業、すべてのオプション、エラー、メモリ、スレッド"
 
 #: crates/kmipkit-ffi/README.md
 msgid "One program per task, against any KMIP server"
-msgstr ""
+msgstr "作業ごとに 1 つのプログラム。どの KMIP サーバーに対しても実行できる"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Every function, structure and field"
-msgstr ""
+msgstr "すべての関数、構造体、フィールド"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The headers in [`include/`](1)"
-msgstr ""
+msgstr "[`include/`](1) のヘッダー"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Writing a binding for another language over this ABI"
-msgstr ""
+msgstr "この ABI の上に、別の言語のバインディングを書く"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Verifying a server, in C"
