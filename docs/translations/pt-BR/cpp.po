@@ -2715,7 +2715,7 @@ msgstr ""
 
 #: docs/cpp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmipkit::load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Um produto que a biblioteca não tem é descrito em um arquivo, um `vendor.yaml` no [formato das tabelas da própria biblioteca](1), que `kmipkit::load_vendor` lê para o resto do programa (`load_vendor_text`, seu texto). A partir de então a biblioteca aceita o nome do produto onde quer que receba um:"
 
 #: docs/cpp/vendors.md
 #, fuzzy
@@ -2873,7 +2873,7 @@ msgstr ""
 
 #: docs/cpp/telemetry.md
 msgid "`EventKind::PoolWaited`, when a call waited for a connection of a pool that had all of them in use: `duration` is how long."
-msgstr ""
+msgstr "`EventKind::PoolWaited`, quando uma chamada esperou por uma conexão de um pool que tinha todas em uso: `duration` é quanto."
 
 #: docs/cpp/telemetry.md
 msgid "The clients of a pool call the trace from several threads, perhaps at once: what it counts is guarded by a lock."
@@ -3033,7 +3033,7 @@ msgstr ""
 
 #: docs/cpp/transfer.md
 msgid "`TransferOutcome::Moved`, `AlreadyThere`, `WouldMove` in a rehearsal, `Differs` or `NotMoved`"
-msgstr ""
+msgstr "`TransferOutcome::Moved`, `AlreadyThere`, `WouldMove` em um ensaio, `Differs` ou `NotMoved`"
 
 #: docs/cpp/transfer.md
 msgid "`TransferWay::Import` or `Register`; `std::nullopt` if it did not get there"
@@ -3057,7 +3057,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "It is synchronous only. The example is [`envelope.cpp`](1)."
-msgstr ""
+msgstr "É só síncrono. O exemplo é [`envelope.cpp`](1)."
 
 #: docs/cpp/envelope.md
 msgid "`kmipkit::Envelope envelope{key}` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours in a `std::string_view`, not stored, that must be the same to open. `open` opens them with one *Decrypt*, into a `Secret`, which erases itself. The destructor frees the envelope and the data keys it kept."

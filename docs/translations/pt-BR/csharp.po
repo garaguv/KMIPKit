@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.cs`](1)."
-msgstr ""
+msgstr "É só síncrono. O exemplo é [`EnvelopeExample.cs`](1)."
 
 #: docs/csharp/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `Seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `Open` opens them with one *Decrypt*; the array it returns is yours to erase. `Dispose` frees the envelope and the data keys it kept, and `IsClosed` (from 1.3.0 on) says whether it was called."
@@ -4619,7 +4619,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.LoadVendor` reads for the rest of the program (`Kmip.LoadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Um produto que a biblioteca não tem é descrito em um arquivo, um `vendor.yaml` no [formato das tabelas da própria biblioteca](1), que `Kmip.LoadVendor` lê para o resto do programa (`Kmip.LoadVendorText`, seu texto). A partir de então a biblioteca aceita o nome do produto onde quer que receba um:"
 
 #: docs/csharp/vendors.md
 #, fuzzy
@@ -4629,7 +4629,7 @@ msgstr "Os nomes em JSON e XML, o texto para uma pessoa e a verificação da ver
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "Uma enumeração própria do produto tem o nome de sua tag, e seus valores são pedidos com essa tag, como os do KMIP com a tag do KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. A partir da 1.6.0."
 
 #: docs/csharp/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperationAsync`). What comes back is the *Response Payload* as the server sent it:"

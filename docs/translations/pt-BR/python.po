@@ -4491,7 +4491,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "A `ProbeStop` ([below](1))."
-msgstr ""
+msgstr "Um `ProbeStop` ([abaixo](1))."
 
 #: docs/python/probe.md
 msgid "Only Ctrl-C stops it."
@@ -4511,7 +4511,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "`ProbeObject` has the `unique_identifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remains_text`:"
-msgstr ""
+msgstr "`ProbeObject` tem o `unique_identifier`, o `name` e o `kind` do objeto, o que o servidor respondeu a *Destroy* (`destroyed`), e o que resta dele (`remains`), em palavras em `remains_text`:"
 
 #: docs/python/probe.md
 msgid "A number a newer library gives and this package does not know stays a number."
@@ -4667,11 +4667,11 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Um produto que a biblioteca não tem é descrito em um arquivo, um `vendor.yaml` no [formato das tabelas da própria biblioteca](1), que `load_vendor` lê para o resto do programa (`load_vendor_text`, seu texto). A partir de então a biblioteca aceita o nome do produto onde quer que receba um:"
 
 #: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "Uma enumeração própria do produto tem o nome de sua tag, e seus valores são pedidos com essa tag, como os do KMIP com a tag do KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. A partir da 1.6.0."
 
 #: docs/python/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.send_operation` (or `AsyncPool.send_operation`). What comes back is the *Response Payload* as the server sent it:"

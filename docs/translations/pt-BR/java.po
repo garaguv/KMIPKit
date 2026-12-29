@@ -4155,7 +4155,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
-msgstr ""
+msgstr "`ProbeObject` tem o `uniqueIdentifier`, o `name` e o `kind` do objeto, o que o servidor respondeu a *Destroy* (`destroyed`), e o que resta dele (`remains`), em palavras em `remainsText`:"
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."
@@ -4263,7 +4263,7 @@ msgstr ""
 
 #: docs/java/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.loadVendor` reads for the rest of the program (`Kmip.loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Um produto que a biblioteca não tem é descrito em um arquivo, um `vendor.yaml` no [formato das tabelas da própria biblioteca](1), que `Kmip.loadVendor` lê para o resto do programa (`Kmip.loadVendorText`, seu texto). A partir de então a biblioteca aceita o nome do produto onde quer que receba um:"
 
 #: docs/java/vendors.md
 #, fuzzy
@@ -4273,7 +4273,7 @@ msgstr "Os nomes em JSON e XML, o texto para uma pessoa e a verificação da ver
 
 #: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "Uma enumeração própria do produto tem o nome de sua tag, e seus valores são pedidos com essa tag, como os do KMIP com a tag do KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. A partir da 1.6.0."
 
 #: docs/java/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
@@ -4753,7 +4753,7 @@ msgstr ""
 
 #: docs/java/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.java`](1)."
-msgstr ""
+msgstr "É só síncrono. O exemplo é [`EnvelopeExample.java`](1)."
 
 #: docs/java/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open; null is none, as an empty array. `open` opens them with one *Decrypt*; the array it returns is yours to erase. `close` frees the envelope and the data keys it kept."
@@ -5433,7 +5433,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "A trace (`Consumer<Event>`)"
-msgstr ""
+msgstr "Um trace (`Consumer<Event>`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to."
@@ -5441,7 +5441,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "A request hook (`RequestHook`)"
-msgstr ""
+msgstr "Um hook de requisições (`RequestHook`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to, before it is sent ([checking requests](1))."
