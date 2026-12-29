@@ -1769,7 +1769,7 @@ msgstr "Un lien vers un autre objet est un *Link* avec un *Link Type* en KMIP 2.
 
 #: docs/node/keys.md
 msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.byName('new-key')`), and `item.linkedId()` tells one from the other. From 1.6.0 on."
-msgstr ""
+msgstr "En KMIP 3.0, un lien peut dire le *Name* de l'objet au lieu de son identifiant : `Item.link` prend aussi un `Id` (`Id.byName('new-key')`), et `item.linkedId()` distingue l'un de l'autre. À partir de la 1.6.0."
 
 #: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
@@ -3303,7 +3303,7 @@ msgstr "Les noms des serveurs acceptés : noms d'hôte ou adresses IP. À parti
 
 #: docs/node/server-requests.md
 msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
-msgstr ""
+msgstr "`crlFile`, `crlFiles` (une liste), `crlPem`"
 
 #: docs/node/server-requests.md
 #, fuzzy
