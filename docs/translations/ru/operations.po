@@ -9899,7 +9899,7 @@ msgstr "Пароль, который хранился по частям, вос�
 
 #: docs/go/operations/join-split-key.md
 msgid "Parts that were not in the request, when there are more than the threshold, have to be destroyed too: together they can still rebuild the secret."
-msgstr "Части, которых не было в запросе, если их больше порога, тоже нужно уничтожить: вместе они ещё могут восстановить секрет."
+msgstr "Если всего частей больше порога, те, которых не было в запросе, тоже нужно уничтожить: вместе они ещё могут восстановить секрет."
 
 #: docs/go/operations/get.md
 msgid "Get (Go)"
