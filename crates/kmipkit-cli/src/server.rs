@@ -7,11 +7,14 @@ use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use kmipkit::client::{ClientBuilder, Connection};
-use kmipkit::profiles::Profile;
+use kmipkit::client::{ClientBuilder, Connection, IdentifierCheck, Retry};
+use kmipkit::codec::{json, xml};
+use kmipkit::profiles::{Profile, Setting};
 use kmipkit::protocol::credential::Credential;
+use kmipkit::spec::Tag;
 use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::transport::{self, Encoding};
+use kmipkit::ttlv;
 use kmipkit::vendors::{self, Vendor};
 use kmipkit::{Client, Secret, Version, profiles};
 
@@ -56,6 +59,9 @@ pub const SETTINGS: &[(&str, &str)] = &[
     ("media-identifier", "KMIP_MEDIA_IDENTIFIER"),
     ("vendor", "KMIP_VENDOR"),
     ("vendor-file", "KMIP_VENDOR_FILE"),
+    ("credential-file", "KMIP_CREDENTIAL_FILE"),
+    ("setting", "KMIP_SETTING"),
+    ("retry", "KMIP_RETRY"),
 ];
 
 /// The secrets, and the variables the command line reads them from. None is a
@@ -427,25 +433,23 @@ fn device(
     }))
 }
 
-/// The client of a server, but for its user. `get` gives each of
-/// [`SETTINGS`], `secret` each of [`SECRETS`] but the password of the user, and
-/// `flag` is what goes before their names in a problem. With
-/// `hold_files` the certificates and the key are read now and kept in memory,
-/// not at the first connection. `written` gives a setting as the person wrote it,
-/// with its value.
+/// What the TLS of a server has, with who the client is. `get` gives each of
+/// [`SETTINGS`], `secret` each of [`SECRETS`], and `flag` is what goes before
+/// their names in a problem. With `hold_files` the certificates and the key are
+/// read now and kept in memory, not at the first connection. `written` gives a
+/// setting as the person wrote it, with its value.
 ///
-/// The settings of TLS are checked, but for who the client is: a key may be in a
-/// device, which would be logged in to twice. The connection says what is wrong
-/// with that, before it sends anything ([`wrong`]).
-pub fn builder(
-    host: &str,
+/// It is checked, but for who the client is: a key may be in a device, which
+/// would be logged in to twice. The connection says what is wrong with that,
+/// before it sends anything ([`wrong`]), and so does [`TlsConfig::check`].
+pub fn tls(
     flag: &str,
     insecure: bool,
     hold_files: bool,
     written: impl Fn(&str) -> String,
     get: impl Fn(&str) -> Option<String>,
     secret: impl Fn(&str) -> Result<Option<Secret<String>>, Problem>,
-) -> Result<ClientBuilder, Problem> {
+) -> Result<TlsConfig, Problem> {
     let mut tls = TlsConfig::new();
     let read = |path: String| {
         std::fs::read(&path).map_err(|error| {
@@ -511,6 +515,21 @@ pub fn builder(
         let password = secret("pkcs12-password")?.unwrap_or_default();
         tls = tls.identity_pkcs12(read(archive)?, password.as_str());
     }
+    Ok(tls)
+}
+
+/// The client of a server, but for its user: `secret` does not give the
+/// password of the user, and the rest is as in [`tls`].
+pub fn builder(
+    host: &str,
+    flag: &str,
+    insecure: bool,
+    hold_files: bool,
+    written: impl Fn(&str) -> String,
+    get: impl Fn(&str) -> Option<String>,
+    secret: impl Fn(&str) -> Result<Option<Secret<String>>, Problem>,
+) -> Result<ClientBuilder, Problem> {
+    let tls = tls(flag, insecure, hold_files, written, &get, &secret)?;
     let mut builder = Client::builder(host).tls(tls);
     builder = match get("transport").as_deref().unwrap_or("ttlv-tls") {
         "ttlv-tls" => builder,
@@ -576,6 +595,105 @@ pub fn builder(
     if let Some(vendor) = vendor(flag, &get)? {
         builder = builder.vendor(vendor);
     }
+    for credential in credentials(flag, &get)? {
+        builder = builder.credential(credential);
+    }
+    if let Some(retry) = retry(flag, &get)? {
+        builder = builder.retry(retry.clone()).connect_retry(retry);
+    }
+    compatible(flag, &get, builder)
+}
+
+/// The credentials of the file of `credential-file`.
+fn credentials(
+    flag: &str,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Vec<Credential>, Problem> {
+    let Some(path) = get("credential-file") else {
+        return Ok(Vec::new());
+    };
+    let hint = format!("{flag}credential-file");
+    owner_only(Path::new(&path), &hint)?;
+    let bytes = std::fs::read(&path)
+        .map(Secret::new)
+        .map_err(|error| Problem::new(format!("{path}: {error}"), &hint))?;
+    credentials_in(&bytes).ok_or_else(|| {
+        Problem::new(
+            format!("{path}: it is not a Credential of KMIP, in JSON, XML or TTLV"),
+            "kmipkit message show says what is in it, without its secrets",
+        )
+    })
+}
+
+/// The *Credential* that a file has, or those of an *Authentication*. Why it is
+/// none is not said: it could have a password in it.
+pub fn credentials_in(bytes: &[u8]) -> Option<Vec<Credential>> {
+    let text = || std::str::from_utf8(bytes).ok();
+    let item = match bytes.trim_ascii_start().first()? {
+        b'{' => json::decode(text()?).ok()?,
+        b'<' => xml::decode(text()?).ok()?,
+        _ => ttlv::decode(bytes).ok()?,
+    };
+    // The six that all versions have are the same in all of them.
+    let read = |item: &ttlv::Ttlv| Credential::decode(item, Version::LATEST).ok();
+    let all: Vec<Credential> = match item.tag.known()? {
+        Tag::Credential => vec![read(&item)?],
+        Tag::Authentication => item.children().iter().map(read).collect::<Option<_>>()?,
+        _ => return None,
+    };
+    (!all.is_empty()).then_some(all)
+}
+
+/// How often it is tried again: `TIMES`, or `TIMES,SECONDS` with the first wait.
+pub fn retry(flag: &str, get: impl Fn(&str) -> Option<String>) -> Result<Option<Retry>, Problem> {
+    let Some(text) = get("retry") else {
+        return Ok(None);
+    };
+    let (times, wait) = text.split_once(',').unwrap_or((&text, "1"));
+    let wait = (wait.trim().parse().ok()).and_then(|wait| Duration::try_from_secs_f64(wait).ok());
+    match (times.trim().parse(), wait) {
+        (Ok(0), Some(_)) => Ok(Some(Retry::never())),
+        (Ok(times), Some(wait)) => Ok(Some(Retry::times(times).delay(wait))),
+        _ => Err(Problem::usage(format!(
+            "{flag}retry {text}: how many times, or TIMES,SECONDS with the first wait"
+        ))),
+    }
+}
+
+/// The settings of server compatibility: `NAME=VALUE`, separated by commas, with
+/// the names of a profile, and `identifier_check`, which no profile has.
+fn compatible(
+    flag: &str,
+    get: impl Fn(&str) -> Option<String>,
+    mut builder: ClientBuilder,
+) -> Result<ClientBuilder, Problem> {
+    let all = get("setting").unwrap_or_default();
+    for one in all.split(',').map(str::trim).filter(|one| !one.is_empty()) {
+        let (name, value) = one.split_once('=').unwrap_or((one, ""));
+        let [name, value] = [name, value].map(|text| text.trim().replace('-', "_"));
+        builder = match (Setting::from_names(&name, &value), &*name, &*value) {
+            (Some(Setting::TagNames(value)), ..) => builder.tag_names(value),
+            (Some(Setting::EnumerationNames(value)), ..) => builder.enumeration_names(value),
+            (Some(Setting::MaskNames(value)), ..) => builder.mask_names(value),
+            (Some(Setting::ExtensionNames(value)), ..) => builder.extension_names(value),
+            (Some(Setting::JsonNumbers(value)), ..) => builder.json_numbers(value),
+            (Some(Setting::JsonDateTimes(value)), ..) => builder.json_date_times(value),
+            (Some(Setting::StructureTypes(value)), ..) => builder.structure_types(value),
+            (Some(Setting::XmlNamespace(value)), ..) => builder.xml_namespace(value),
+            (Some(Setting::TextReading(value)), ..) => builder.text_reading(value),
+            (Some(Setting::UnreadableAttributes(value)), ..) => {
+                builder.unreadable_attributes(value)
+            }
+            (Some(Setting::Negotiation(value)), ..) => builder.negotiation(value),
+            (_, "identifier_check", "match") => builder.identifier_check(IdentifierCheck::Match),
+            (_, "identifier_check", "off") => builder.identifier_check(IdentifierCheck::Off),
+            _ => {
+                return Err(Problem::usage(format!(
+                    "{flag}setting {one}: no such setting, or not a value of it (docs/profiles/format.md has them; one is mask_names=number)"
+                )));
+            }
+        };
+    }
     Ok(builder)
 }
 
@@ -634,7 +752,52 @@ pub fn vendor(
 
 #[cfg(test)]
 mod tests {
-    use super::{every_page, read_config};
+    use std::time::Duration;
+
+    use kmipkit::client::Retry;
+    use kmipkit::protocol::credential::Credential;
+
+    use super::{credentials_in, every_page, read_config, retry};
+
+    #[test]
+    fn a_retry_is_how_many_times_and_the_first_wait() {
+        let read = |text: &str| retry("--", |_| Some(text.into())).map_err(|why| why.message);
+        let waits = |times, wait| Some(Retry::times(times).delay(Duration::from_millis(wait)));
+        assert_eq!(read("3"), Ok(waits(3, 1000)));
+        assert_eq!(read("3,0.5"), Ok(waits(3, 500)));
+        assert_eq!(read("3, 0"), Ok(waits(3, 0)));
+        assert_eq!(read("0"), Ok(Some(Retry::never())));
+        assert_eq!(read("0,5"), Ok(Some(Retry::never())));
+        assert_eq!(retry("--", |_| None).ok(), Some(None));
+        for text in ["", "often", "-1", "3,-1", "3,", "3,1,1", "3,NaN", "3,1e30"] {
+            assert!(read(text).unwrap_err().contains("--retry"), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_file_has_a_credential_or_several() {
+        let ticket = r#"<Credential><CredentialType type="Enumeration" value="Ticket"/><CredentialValue><Ticket><TicketType type="Enumeration" value="Login"/><TicketValue type="ByteString" value="0a0b"/></Ticket></CredentialValue></Credential>"#;
+        let read = credentials_in(ticket.as_bytes()).unwrap();
+        assert!(matches!(read.as_slice(), [Credential::Ticket(ticket)]
+            if ticket.ticket_value.as_slice() == [10, 11]));
+        let user = r#"{"tag": "Authentication", "value": [{"tag": "Credential", "value": [
+            {"tag": "CredentialType", "type": "Enumeration", "value": "UsernameAndPassword"},
+            {"tag": "CredentialValue", "value": [
+                {"tag": "Username", "type": "TextString", "value": "ana"}]}]}]}"#;
+        let read = credentials_in(user.as_bytes()).unwrap();
+        assert!(
+            matches!(read.as_slice(), [Credential::UsernameAndPassword { username, .. }]
+            if username == "ana")
+        );
+        for none in [
+            "",
+            "hunter2",
+            "{}",
+            r#"{"tag": "Comment", "type": "TextString", "value": "a"}"#,
+        ] {
+            assert!(credentials_in(none.as_bytes()).is_none(), "{none}");
+        }
+    }
 
     /// A server with `has` objects that gives five at a time, says how many
     /// there are if `says`, and looks at *Offset Items* if `heeds`.

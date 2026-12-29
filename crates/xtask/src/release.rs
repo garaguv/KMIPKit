@@ -163,7 +163,8 @@ pub const PACKAGES: [Package; 25] = [
         changelog: "bindings/node-agility/CHANGELOG.md",
         source: Source::Line("bindings/node-agility/package.json", "\"version\": "),
     },
-    // The command line: after `rust` and `rust-agility`, whose crates it needs.
+    // The command line: after `rust`, `probe` and `rust-agility`, whose crates it
+    // needs.
     Package {
         name: "cli",
         tag_prefix: "cli-v",
@@ -241,7 +242,7 @@ const IMAGE: &str = "image: ghcr.io/garaguv/kmipkit-kubernetes:";
 /// own, and what the packages written against it ask for. With an older
 /// number, what is published would accept a core that lacks what the
 /// package uses. (C# and the C library take it from the core's own file.)
-const ALSO: [(&str, &str, &str); 20] = [
+const ALSO: [(&str, &str, &str); 21] = [
     ("rust", "crates/kmipkit-probe/Cargo.toml", CRATE_NEEDS),
     ("rust", "crates/kmipkit-agility/Cargo.toml", CRATE_NEEDS),
     (
@@ -308,6 +309,11 @@ const ALSO: [(&str, &str, &str); 20] = [
         "set(KMIPKIT_AGILITY_C_RELEASE ",
     ),
     ("rust", "crates/kmipkit-cli/Cargo.toml", CRATE_NEEDS),
+    (
+        "probe",
+        "crates/kmipkit-cli/Cargo.toml",
+        "kmipkit-probe = { path = \"../kmipkit-probe\", version = ",
+    ),
     (
         "rust-agility",
         "crates/kmipkit-cli/Cargo.toml",
@@ -1441,6 +1447,34 @@ mod tests {
         let found = decide(lines, &[], &all).unwrap();
         assert!(
             found.contains("\nrelease=[\"rust\",\"probe\"]\n"),
+            "{found}"
+        );
+    }
+
+    /// The command line needs three crates at the versions beside it.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_workflow_releases_the_command_line_after_its_crates() {
+        let lines = "rust 1.0.0 rust-v1.0.0 ready\nprobe 1.0.0 probe-v1.0.0 ready\n\
+                     rust-agility 1.0.0 rust-agility-v1.0.0 ready\ncli 1.0.0 cli-v1.0.0 ready\n";
+        let alone = [
+            ("EVENT", "workflow_dispatch"),
+            ("PUBLISH", "true"),
+            ("CHOSEN", "cli"),
+        ];
+        let crates = ["rust-v1.0.0", "probe-v1.0.0", "rust-agility-v1.0.0"];
+        for missing in crates {
+            let there: Vec<&str> = crates.into_iter().filter(|tag| *tag != missing).collect();
+            let error = decide(lines, &there, &alone).unwrap_err();
+            let why = format!("it needs {missing}, which is not released");
+            assert!(error.contains(&why), "{error}");
+        }
+        let found = decide(lines, &crates, &alone).unwrap();
+        assert!(found.contains("\nrelease=[\"cli\"]\n"), "{found}");
+        let all = [&alone[..2], &[("CHOSEN", "all")]].concat();
+        let found = decide(lines, &[], &all).unwrap();
+        assert!(
+            found.contains("\nrelease=[\"rust\",\"probe\",\"rust-agility\",\"cli\"]\n"),
             "{found}"
         );
     }

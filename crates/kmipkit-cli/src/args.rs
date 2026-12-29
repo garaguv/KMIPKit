@@ -86,7 +86,6 @@ pub const fn flag(name: &'static str, value: &'static str, help: &'static str) -
 }
 
 /// An option that may be given several times.
-#[allow(dead_code)] // for the commands that come next
 pub const fn many(name: &'static str, value: &'static str, help: &'static str) -> Flag {
     Flag {
         name,
@@ -285,6 +284,21 @@ pub const GLOBAL: &[Flag] = &[
         "Its media identifier. Variable KMIP_MEDIA_IDENTIFIER.",
     ),
     flag(
+        "credential-file",
+        "FILE",
+        "A Credential of KMIP of any type, or several (Authentication), in JSON, XML or TTLV, sent with every request: the ticket of kmipkit session login. Readable by its owner only. Variable KMIP_CREDENTIAL_FILE.",
+    ),
+    many(
+        "setting",
+        "NAME=VALUE",
+        "What the server needs that KMIP does not say, one by one (docs/profiles.md): mask_names=number. Before what the profile says. Variable KMIP_SETTING, separated by commas.",
+    ),
+    flag(
+        "retry",
+        "TIMES[,SECONDS]",
+        "How many more times it is tried when the connection cannot be opened or is lost, after 1 second, 2, 4..., or beginning with SECONDS. What changes something is not sent twice. Default: once, of a lost one. Variable KMIP_RETRY.",
+    ),
+    flag(
         "insecure",
         "",
         "Do not verify the server certificate. For tests only.",
@@ -293,6 +307,11 @@ pub const GLOBAL: &[Flag] = &[
         "policy",
         "FILE|DIR",
         "Crypto-agility policies every request follows (enforced): what the tool makes is what they allow.",
+    ),
+    flag(
+        "policy-mode",
+        "enforce|warn",
+        "enforce (default) refuses what the policies do not allow. warn SENDS it: it only says so on standard error, and the exit status is 3.",
     ),
     flag(
         "trace",
@@ -370,13 +389,26 @@ impl Args {
     pub fn operand(&self) -> Result<&str, Failure> {
         match self.operands.as_slice() {
             [one] => Ok(one),
-            _ => Err(Failure::Usage(format!(
-                "{} takes {}: {}",
-                self.command.path,
-                self.command.operands,
-                usage(self.command)
-            ))),
+            _ => Err(self.wrong_operands()),
         }
+    }
+
+    /// Its two operands.
+    pub fn two(&self) -> Result<(&str, &str), Failure> {
+        match self.operands.as_slice() {
+            [one, other] => Ok((one, other)),
+            _ => Err(self.wrong_operands()),
+        }
+    }
+
+    /// The operands are not those that the command takes.
+    pub fn wrong_operands(&self) -> Failure {
+        Failure::Usage(format!(
+            "{} takes {}: {}",
+            self.command.path,
+            self.command.operands,
+            usage(self.command)
+        ))
     }
 }
 

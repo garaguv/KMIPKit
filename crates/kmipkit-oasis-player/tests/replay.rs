@@ -55,8 +55,10 @@ impl Responder for Changing<'_> {
     }
 }
 
-/// A replay double on a port of the loopback interface: it answers the
-/// first connection with the first case, the second with the second...
+/// A replay double on a port of `localhost`: it answers the first connection
+/// with the first case, the second with the second... Not at `127.0.0.1`: on
+/// Windows `localhost` is `::1` first, and each of the hundreds of cases would
+/// wait two seconds to be told that nobody listens there.
 struct Double {
     port: u16,
     certificates: certificates::Certificates,
@@ -74,7 +76,7 @@ impl Double {
                 certificates.server.key_pem(),
             )
             .ca_pem(certificates.authority.certificate_pem());
-        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let listener = Listener::bind("localhost:0", &config).unwrap();
         let port = listener.local_addr().unwrap().port();
         let serving = thread::spawn(move || {
             let mut complaints = Vec::new();
@@ -439,7 +441,7 @@ fn the_program_plays_over_https_in_each_encoding() {
         )
         .ca_pem(certificates.authority.certificate_pem())
         .https_path("/here");
-    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let listener = Listener::bind("localhost:0", &config).unwrap();
     let port = listener.local_addr().unwrap().port().to_string();
     let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join("over-https");
     std::fs::create_dir_all(&folder).unwrap();

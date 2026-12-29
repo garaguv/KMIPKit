@@ -14,6 +14,7 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 - The setting `disable-tls-session-reuse`, in the command line's configuration file.
 - The setting `remember-labels` of the PKCS#11 module, in the command line's configuration file.
+- The schema of the configuration file of `kmipkit` knows `credential-file`, `setting` and `retry`.
 - The schema of the configuration file of `kmipkit` knows `vendor` and `vendor-file`: the vendor whose tags and
   values are known by their names.
 - The schema of the file with what a vendor's product adds to KMIP, for `*.kmip-vendor.yaml` and

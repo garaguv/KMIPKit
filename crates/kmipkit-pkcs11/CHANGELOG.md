@@ -22,6 +22,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
   [docs/pkcs11.md](../../docs/pkcs11.md#a-program-that-looks-its-key-up-each-time).
 - The configuration file may have `vendor` and `vendor-file`, the vendor whose tags and values are known by
   their names, as for the command line ([docs/cli.md](../../docs/cli.md#the-connection)).
+- `credential-file`, `setting` and `retry` of a server of the configuration file, as the command line `kmipkit` reads
+  them. Without `retry`, a lost connection is opened again once, as before.
 
 ## [1.5.1] - 2026-12-28
 
