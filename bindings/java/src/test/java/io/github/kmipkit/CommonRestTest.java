@@ -440,7 +440,9 @@ class CommonRestTest {
              AsyncPool pool = AsyncPool.over(
                  request -> CompletableFuture.completedFuture(answered(later, request)), KmipVersion.V2_1)) {
             for (Method method : AsyncShortcuts.class.getMethods()) {
-                if (method.isSynthetic() || !method.isDefault()) {
+                // Those of the interface that it extends are in OperationsTest.
+                if (method.isSynthetic() || !method.isDefault()
+                    || method.getDeclaringClass() != AsyncShortcuts.class) {
                     continue;
                 }
                 Class<?>[] takes = method.getParameterTypes();

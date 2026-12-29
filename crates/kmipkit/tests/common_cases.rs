@@ -45,7 +45,7 @@ use kmipkit::spec::{
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Responder, Transport, UnreadAnswer};
-use kmipkit::ttlv::{self, DecodeError, DecodeErrorKind, Limits, TagId, Ttlv, Value};
+use kmipkit::ttlv::{self, DecodeErrorKind, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
 use servers::serve;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -898,8 +898,10 @@ fn common_trace_that_throws() {
 }
 
 /// Fails with what a line says, over either transport.
+#[cfg(feature = "tokio")]
 struct Failing(&'static str);
 
+#[cfg(feature = "tokio")]
 impl Failing {
     fn error(&self) -> transport::Error {
         let gone = "the tunnel is gone";
@@ -907,19 +909,21 @@ impl Failing {
             "timeout" => io::Error::new(io::ErrorKind::TimedOut, gone).into(),
             "tls" => transport::Error::Handshake(gone.into()),
             "http" => transport::Error::Http(gone.into()),
-            "invalid_response" => transport::Error::Framing(DecodeError::other(gone)),
+            "invalid_response" => transport::Error::Framing(ttlv::DecodeError::other(gone)),
             "connection" => io::Error::other(gone).into(),
             other => panic!("{other}"),
         }
     }
 }
 
+#[cfg(feature = "tokio")]
 impl Transport for Failing {
     fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
         Err(self.error())
     }
 }
 
+#[cfg(feature = "tokio")]
 fn is_said(line: &str, error: &Error) {
     assert_eq!(error.kind().name().to_lowercase(), line);
     let said = all_it_says(error);

@@ -40,6 +40,7 @@ SOURCE = Path(kmipkit.__file__).parent
 
 # Functions of the ABI the binding has no use for, and why.
 NOT_WRAPPED = {
+    "kmip_loaded_also": "kmipkit-agility calls it, with its own function",
     # kmip_send_with with no call is the same, and the binding always passes one.
     "kmip_send": "kmip_send_with with a null call",
     "kmip_pool_send_with": "Pool.send takes a client and sends with it",
