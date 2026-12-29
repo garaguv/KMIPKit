@@ -1715,43 +1715,43 @@ msgstr "Une paire de clés crée deux objets. Chacun reçoit son propre masque d
 
 #: docs/csharp/keys.md
 msgid "An elliptic curve pair specifies its curve in *Common Attributes* with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "Une paire sur courbe elliptique dit sa courbe dans *Common Attributes* avec *Cryptographic Domain Parameters* :"
 
 #: docs/csharp/keys.md
 msgid "`.WithPrivateKeyAttribute(item)` and `.WithPublicKeyAttribute(item)` add attributes to one key only."
-msgstr ""
+msgstr "`.WithPrivateKeyAttribute(item)` et `.WithPublicKeyAttribute(item)` ajoutent des attributs à une seule des clés."
 
 #: docs/csharp/keys.md
 msgid "Deriving a key with PBKDF2 from a secret on the server (*Derive Key* has no shortcut, so use the request form):"
-msgstr ""
+msgstr "Dériver une clé avec PBKDF2 à partir d'un secret qui est sur le serveur (*Derive Key* n'a pas de raccourci : utilisez donc la forme avec requête) :"
 
 #: docs/csharp/keys.md
 msgid "Non-key secrets (passwords, seeds) are stored as *Secret Data* with [*Register*](1). Split keys use `client.CreateSplitKey` and `client.JoinSplitKey`."
-msgstr ""
+msgstr "Les secrets qui ne sont pas des clés (mots de passe, graines) se stockent comme des *Secret Data* avec [*Register*](1). Les clés fractionnées utilisent `client.CreateSplitKey` et `client.JoinSplitKey`."
 
 #: docs/csharp/keys.md
 msgid "Building and reading `Attributes` and `Item` is covered in [requests, responses, attributes and items](1). Here are the server operations on attributes."
-msgstr ""
+msgstr "Construire et lire `Attributes` et `Item` est dans [requêtes, réponses, attributs et items](1). Voici les opérations du serveur sur les attributs."
 
 #: docs/csharp/keys.md
 msgid "**Links.** A link to another object is a *Link* structure in KMIP 2.0 and 2.1 (carrying a *Link Type*), and a dedicated attribute per link type in KMIP 3.0 (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` returns the tag for that version, `Item.Link(linkType, linkedObject, version)` builds the attribute, and `item.AsLink()` decodes either form as an `ItemLink?` (`LinkType`, `LinkedObject`):"
-msgstr ""
+msgstr "**Liens.** Un lien vers un autre objet est une structure *Link* en KMIP 2.0 et 2.1 (avec un *Link Type*), et un attribut propre à chaque type de lien en KMIP 3.0 (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` renvoie le tag dans cette version, `Item.Link(linkType, linkedObject, version)` construit l'attribut, et `item.AsLink()` décode l'une ou l'autre forme comme un `ItemLink?` (`LinkType`, `LinkedObject`) :"
 
 #: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
-msgstr ""
+msgstr "Les attributs en lecture seule (algorithme, longueur) sont refusés par le serveur avec `ResultReason.AttributeReadOnly` ou `ResultReason.PermissionDenied`."
 
 #: docs/csharp/keys.md
 msgid "**Unreadable attributes.** Attributes from newer KMIP versions or vendors are preserved intact. Malformed attributes fail decoding with `ErrorKind.InvalidResponse` unless `UnreadableAttributes.Keep` is set, in which case they appear in `response.UnreadAttributes` ([interop.md](1))."
-msgstr ""
+msgstr "**Attributs illisibles.** Les attributs de versions plus récentes de KMIP ou de fournisseurs sont gardés intacts. Les attributs mal formés font échouer le décodage avec `ErrorKind.InvalidResponse`, sauf si `UnreadableAttributes.Keep` est fixé : ils sont alors dans `response.UnreadAttributes` ([interop.md](1))."
 
 #: docs/csharp/keys.md
 msgid "*Locate* returns the identifiers of objects matching all given attributes:"
-msgstr ""
+msgstr "*Locate* renvoie les identifiants des objets qui correspondent à tous les attributs donnés :"
 
 #: docs/csharp/keys.md
 msgid "Without attributes, *Locate* returns every object visible to the client. `LocatedItems` is `null` if the server does not send a total count."
-msgstr ""
+msgstr "Sans attributs, *Locate* renvoie tous les objets que le client peut voir. `LocatedItems` est `null` si le serveur n'envoie pas de total."
 
 #: docs/csharp/keys.md
 msgid "Program: [`WrapExport.cs`](1)."
@@ -1759,47 +1759,47 @@ msgstr "Programme : [`WrapExport.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "**Out, in the clear.** *Get* returns the managed object. Servers only release raw key material if the key is extractable and not sensitive:"
-msgstr ""
+msgstr "**Vers l'extérieur, en clair.** *Get* renvoie l'objet géré. Les serveurs ne livrent le matériel de clé brut que si la clé est extractible et n'est pas sensible :"
 
 #: docs/csharp/keys.md
 msgid "`got.Object` is the managed object `Item` (e.g., *Symmetric Key* containing a *Key Block*). `client.KeyBytes(obj)` extracts the raw bytes for unwrapped key formats (`Raw`, `Pkcs1`, `Pkcs8`, `X509`...) and throws `KmipLibraryException` if the object has none (such as a wrapped key). Pass `.WithKeyFormat(KeyFormatType.Pkcs8)` to request a specific format."
-msgstr ""
+msgstr "`got.Object` est l'`Item` de l'objet géré (par exemple, une *Symmetric Key* qui contient un *Key Block*). `client.KeyBytes(obj)` extrait les octets bruts des formats de clé non enveloppée (`Raw`, `Pkcs1`, `Pkcs8`, `X509`...) et lève une `KmipLibraryException` si l'objet n'en a pas (comme une clé enveloppée). Passez `.WithKeyFormat(KeyFormatType.Pkcs8)` pour demander un format précis."
 
 #: docs/csharp/keys.md
 msgid "Note that the `GetResponse` still holds its managed `Item` and raw wire bytes in the .NET heap until garbage collected ([secrets](1))."
-msgstr ""
+msgstr "Notez que la `GetResponse` détient toujours son `Item` managé et les octets bruts reçus dans le tas de .NET jusqu'au passage du ramasse-miettes ([secrets](1))."
 
 #: docs/csharp/keys.md
 msgid "**Out, wrapped.** The server wraps the key with another key before returning it so it never travels in the clear:"
-msgstr ""
+msgstr "**Vers l'extérieur, enveloppée.** Le serveur enveloppe la clé avec une autre clé avant de la renvoyer : elle ne voyage donc jamais en clair :"
 
 #: docs/csharp/keys.md
 msgid "The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`."
-msgstr ""
+msgstr "La clé d'enveloppement doit être Active et avoir `CryptographicUsageMask.WrapKey`."
 
 #: docs/csharp/keys.md
 msgid "**In.** *Register* imports key material into the server. `Structures` constructs the standard managed objects and `Register` infers *Object Type*:"
-msgstr ""
+msgstr "**Vers l'intérieur.** *Register* importe du matériel de clé dans le serveur. `Structures` construit les objets gérés standard et `Register` en déduit l'*Object Type* :"
 
 #: docs/csharp/keys.md
 msgid "`Structures.PrivateKey(block)` and `Structures.PublicKey(block)` wrap asymmetric keys (`Pkcs8`, `Pkcs1`, `X509`), `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` wraps opaque secrets, and `Structures.Certificate(CertificateType.X509, der)` wraps X.509 certificates. Other object types can be assembled directly with `Item.Structure`."
-msgstr ""
+msgstr "`Structures.PrivateKey(block)` et `Structures.PublicKey(block)` font l'objet d'une clé asymétrique (`Pkcs8`, `Pkcs1`, `X509`), `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` celui d'un secret opaque, et `Structures.Certificate(CertificateType.X509, der)` celui d'un certificat X.509. Les autres types d'objet peuvent se construire directement avec `Item.Structure`."
 
 #: docs/csharp/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes and *Import* stores it on another server under the same identifier:"
-msgstr ""
+msgstr "**D'un serveur à un autre.** *Export* renvoie un objet avec tous ses attributs, et *Import* le stocke sur un autre serveur sous le même identifiant :"
 
 #: docs/csharp/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "Un mot de passe ou un jeton qui vit dans le KMS, lu au démarrage du programme : la configuration contient son nom (`name=database-password`) ou son Unique Identifier. Les règles qu'il suit, et comment changer un secret, sont dans [les secrets dans la configuration d'un programme](1)."
 
 #: docs/csharp/keys.md
 msgid "With `IConfiguration`, in ASP.NET Core or any .NET host, the package `KmipKit.AspNetCore` does it: [`AddKmipSecrets`](1). Without that package, copy this function, from [`ConfigSecretExample.cs`](2). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give:"
-msgstr ""
+msgstr "Avec `IConfiguration`, dans ASP.NET Core ou n'importe quel hôte .NET, le paquet `KmipKit.AspNetCore` le fait : [`AddKmipSecrets`](1). Sans ce paquet, copiez cette fonction, de [`ConfigSecretExample.cs`](2). Elle prend un *Secret Data*, et aucun autre objet de cette page-là, et elle en accepte un dont le KMS ne donne pas le *State* :"
 
 #: docs/csharp/keys.md
 msgid "It gives a `string`, which stays in memory until it is collected. If the secret cannot be read it throws `InvalidOperationException`, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "Elle donne une `string`, qui reste en mémoire jusqu'au passage du ramasse-miettes. Si le secret ne peut pas être lu, elle lève `InvalidOperationException`, et le programme devrait s'arrêter là : ne continuez pas avec un mot de passe vide. Pour une nouvelle valeur, redémarrez le programme."
 
 #: docs/csharp/keys.md
 msgid "Program: [`Certificate.cs`](1)."
@@ -1807,39 +1807,39 @@ msgstr "Programme : [`Certificate.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "*Certify* issues a certificate for a public key (or CSR) on the server, and *Get* retrieves it in DER format:"
-msgstr ""
+msgstr "*Certify* émet un certificat pour une clé publique (ou une demande de certificat) sur le serveur, et *Get* le récupère en DER :"
 
 #: docs/csharp/keys.md
 msgid "The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed."
-msgstr ""
+msgstr "Les octets DER peuvent être chargés directement dans `new X509Certificate2(der)` si nécessaire."
 
 #: docs/csharp/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
-msgstr ""
+msgstr "La requête ne nomme aucune autorité, et KMIP laisse au serveur le choix de celle qui signe alors. Cosmian KMS 5.30.0 signe avec la clé privée de la même paire (autosigné)."
 
 #: docs/csharp/keys.md
 msgid "`client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the server to validate a certificate chain."
-msgstr ""
+msgstr "`client.ReCertify(...)` renouvelle un certificat ; `client.Validate(...)` demande au serveur de valider une chaîne de certificats."
 
 #: docs/csharp/keys.md
 msgid "An existing certificate is stored with `client.Register(Structures.Certificate(CertificateType.X509, der))`."
-msgstr ""
+msgstr "Un certificat qui existe déjà se stocke avec `client.Register(Structures.Certificate(CertificateType.X509, der))`."
 
 #: docs/csharp/keys.md
 msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
-msgstr ""
+msgstr "Les serveurs n'acceptent pas tous le sujet d'un certificat de la même façon. Cosmian KMS 5.30.0 exige sa propre structure de fournisseur *Certificate Attributes*, que construit `Cosmian.CertificateAttributes` ([extensions de fournisseur](1))."
 
 #: docs/csharp/cryptography.md
 msgid "Part of the [C# guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing running in the application process can leak the key, and the server enforces usage policy."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). Le programme envoie des données et reçoit le résultat ; la clé ne quitte jamais le serveur. C'est à cela que sert un serveur de gestion de clés : rien de ce qui s'exécute dans le processus de l'application ne peut divulguer la clé, et c'est le serveur qui impose la politique d'utilisation."
 
 #: docs/csharp/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `System.Security.Cryptography` computes any of it. Which algorithms and modes exist is decided by the server (`client.Query(...)`, in [Connecting](1)). What encrypts in the program is [envelope encryption](2); to give a key of the KMS to what takes an `RSA` or an `ECDsa`, see [platform keys](3)."
-msgstr ""
+msgstr "Chaque opération de cette page est une requête au serveur : ni la bibliothèque ni `System.Security.Cryptography` n'en calcule quoi que ce soit. Quels algorithmes et quels modes existent, c'est le serveur qui en décide (`client.Query(...)`, dans [Se connecter](1)). Ce qui chiffre dans le programme est le [chiffrement d'enveloppe](2) ; pour donner une clé du KMS à ce qui prend un `RSA` ou un `ECDsa`, voyez [clés de la plateforme](3)."
 
 #: docs/csharp/cryptography.md
 msgid "The fragments assume a connected `client` and an Active `key` ([the life of a key](1)). Each starts with a [shortcut](2); operations without shortcuts (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) use the [request form](3)."
-msgstr ""
+msgstr "Les fragments supposent un `client` connecté et une `key` Active ([la vie d'une clé](1)). Chacun commence par un [raccourci](2) ; les opérations sans raccourci (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) utilisent la [forme avec requête](3)."
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Encrypt.cs`](1)."
@@ -1847,27 +1847,27 @@ msgstr "Programme : [`Encrypt.cs`](1)."
 
 #: docs/csharp/cryptography.md
 msgid "**State the parameters.** Without `.WithParameters(...)` the server falls back to attributes stored on the key or its own defaults, which vary across KMS products. Passing `CryptographicParameters` explicitly keeps behavior consistent."
-msgstr ""
+msgstr "**Indiquez les paramètres.** Sans `.WithParameters(...)`, le serveur se rabat sur les attributs stockés avec la clé ou sur ses propres valeurs par défaut, qui varient d'un KMS à l'autre. Passer explicitement des `CryptographicParameters` garde un comportement constant."
 
 #: docs/csharp/cryptography.md
 msgid "**Omitted fields are `null`.** `encrypted.IvCounterNonce` is `null` for modes without an IV, and `AuthenticatedEncryptionTag` is `null` for unauthenticated modes."
-msgstr ""
+msgstr "**Les champs omis sont `null`.** `encrypted.IvCounterNonce` est `null` pour les modes sans IV, et `AuthenticatedEncryptionTag` est `null` pour les modes qui n'authentifient pas."
 
 #: docs/csharp/cryptography.md
 msgid "**IV selection.** `.WithRandomIv(true)` asks the server to make the IV, which it returns in `IvCounterNonce`. Without that and without `.WithIv(...)`, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does)."
-msgstr ""
+msgstr "**Le choix de l'IV.** `.WithRandomIv(true)` demande au serveur de produire l'IV, qu'il renvoie dans `IvCounterNonce`. Sans cela et sans `.WithIv(...)`, certains serveurs en choisissent un et d'autres refusent (Utimaco ESKM 8.54.9 le fait)."
 
 #: docs/csharp/cryptography.md
 msgid "**Tampered ciphertext, tag, or AAD** causes the server to refuse *Decrypt* with `KmipServerException` (`ErrorKind.Server`)."
-msgstr ""
+msgstr "**Un texte chiffré, un tag ou des AAD altérés** font refuser le *Decrypt* par le serveur avec une `KmipServerException` (`ErrorKind.Server`)."
 
 #: docs/csharp/cryptography.md
 msgid "**Plaintext in memory.** `ToString()` on requests and responses shows only byte lengths, and `MarshalArena` wipes its temporary native buffers; your own `byte[]` buffers should be wiped with `CryptographicOperations.ZeroMemory` when done ([secrets](1))."
-msgstr ""
+msgstr "**Le texte en clair en mémoire.** Le `ToString()` des requêtes et des réponses ne montre que le nombre d'octets, et `MarshalArena` efface ses tampons natifs temporaires ; vos propres tampons `byte[]` devraient être effacés avec `CryptographicOperations.ZeroMemory` quand vous avez fini ([secrets](1))."
 
 #: docs/csharp/cryptography.md
 msgid "**Not retried by default.** If a connection drops during *Encrypt*, the library does not retry automatically because each call may consume key usage limits. Opt in explicitly with `Retry.WithAlso(Operation.Encrypt)` when safe ([connections.md](1))."
-msgstr ""
+msgstr "**Pas retenté par défaut.** Si une connexion se perd pendant un *Encrypt*, la bibliothèque ne le retente pas d'elle-même, parce que chaque appel peut consommer les limites d'utilisation de la clé. Demandez-le explicitement avec `Retry.WithAlso(Operation.Encrypt)` quand c'est sans danger ([connections.md](1))."
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Sign.cs`](1)."
@@ -1879,59 +1879,59 @@ msgstr "Indiquez le masque, son hachage et le sel, et pas seulement le padding 
 
 #: docs/csharp/cryptography.md
 msgid "An invalid signature is **not an exception**: the call succeeds with `ValidityIndicator == ValidityIndicator.Invalid`. Always check it. The private key needs `CryptographicUsageMask.Sign` and the public key `Verify` ([other key types](1))."
-msgstr ""
+msgstr "Une signature invalide n'est **pas une exception** : l'appel réussit avec `ValidityIndicator == ValidityIndicator.Invalid`. Vérifiez-le toujours. La clé privée a besoin de `CryptographicUsageMask.Sign` et la clé publique de `Verify` ([autres types de clé](1))."
 
 #: docs/csharp/cryptography.md
 msgid "To sign a precomputed digest, use the request form with `SignRequest.WithDigestedData(digest)` instead of `WithData`."
-msgstr ""
+msgstr "Pour signer un hash déjà calculé, utilisez la forme avec requête avec `SignRequest.WithDigestedData(digest)` au lieu de `WithData`."
 
 #: docs/csharp/cryptography.md
 msgid "KMIP 3.0 also provides key encapsulation via `client.Encapsulate(...)` and `client.Decapsulate(...)`."
-msgstr ""
+msgstr "KMIP 3.0 a aussi l'encapsulation de clés avec `client.Encapsulate(...)` et `client.Decapsulate(...)`."
 
 #: docs/csharp/cryptography.md
 msgid "Data that does not fit in a single message or arrives as a stream can be processed in chunks using multi-part calls. Mark the first chunk with `FirstPart()`, pass the server's `CorrelationValue` to subsequent chunks with `NextPart(correlation)`, and mark the final chunk with `LastPart()`:"
-msgstr ""
+msgstr "Des données qui ne tiennent pas dans un seul message ou qui arrivent comme un flux peuvent être traitées par morceaux avec des appels en plusieurs parties. Marquez le premier morceau avec `FirstPart()`, passez la `CorrelationValue` du serveur aux morceaux suivants avec `NextPart(correlation)`, et marquez le dernier avec `LastPart()` :"
 
 #: docs/csharp/cryptography.md
 msgid "Each response returns the output produced so far. All six cryptographic shortcuts (`Encrypt`, `Decrypt`, `Sign`, `SignatureVerify`, `Mac`, `MacVerify`) have `FirstPart()`, `NextPart(byte[])`, and `LastPart()`. In the request form, these correspond to `WithInitIndicator(true)`, `WithCorrelationValue(bytes)`, and `WithFinalIndicator(true)` (also available on `HashRequest`). Not every server supports streaming; query `QueryFunction.QueryCapabilities` to check. The maximum single message size defaults to 16 MiB ([settings](1))."
-msgstr ""
+msgstr "Chaque réponse renvoie ce qui a été produit jusque-là. Les six raccourcis cryptographiques (`Encrypt`, `Decrypt`, `Sign`, `SignatureVerify`, `Mac`, `MacVerify`) ont `FirstPart()`, `NextPart(byte[])` et `LastPart()`. Dans la forme avec requête, ils correspondent à `WithInitIndicator(true)`, `WithCorrelationValue(bytes)` et `WithFinalIndicator(true)` (qu'a aussi `HashRequest`). Tous les serveurs ne traitent pas les données par morceaux ; demandez `QueryFunction.QueryCapabilities` pour le savoir. La taille maximale d'un seul message est de 16 MiB par défaut ([paramètres](1))."
 
 #: docs/csharp/cryptography.md
 msgid "In a [batch](1), a cryptographic request can consume the output of an earlier operation without the program sending it again: pass `OperationData.OutputOf(Data.Encrypt)` or `OperationData.Index(n)` instead of raw bytes. Each request still answers with its output, unless it is marked ephemeral ([batches](2))."
-msgstr ""
+msgstr "Dans un [lot](1), une requête cryptographique peut prendre le résultat d'une opération antérieure, sans que le programme l'envoie de nouveau : passez `OperationData.OutputOf(Data.Encrypt)` ou `OperationData.Index(n)` à la place des octets bruts. Chaque requête répond quand même avec son résultat, sauf si elle est marquée éphémère ([lots](2))."
 
 #: docs/csharp/errors.md
 msgid "Part of the [C# guide](1). Every KMIP or transport failure thrown by the library is a `KmipException` — always either `KmipServerException` or `KmipLibraryException`."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). Tout échec de KMIP ou du transport que lève la bibliothèque est une `KmipException`, toujours soit une `KmipServerException`, soit une `KmipLibraryException`."
 
 #: docs/csharp/errors.md
 msgid "**`KmipServerException`** (`Origin == Origin.Server`): the server returned a valid KMIP answer that was not a success — refused/failed (`ErrorKind.Server`), deferred asynchronously (`ErrorKind.Pending`), or skipped in a batch (`ErrorKind.NotPerformed`). `Message` starts with `KMIP server: `."
-msgstr ""
+msgstr "**`KmipServerException`** (`Origin == Origin.Server`) : le serveur a renvoyé une réponse KMIP valide qui n'était pas un succès : refusée ou échouée (`ErrorKind.Server`), différée de façon asynchrone (`ErrorKind.Pending`), ou sautée dans un lot (`ErrorKind.NotPerformed`). `Message` commence par `KMIP server: `."
 
 #: docs/csharp/errors.md
 msgid "**`KmipLibraryException`** (`Origin == Origin.Library`): there is no valid KMIP answer to act on — configuration, connection, TLS, timeout, invalid request/response, pool timeout, HTTP error, listener closed, invalid argument, or internal error. `Message` starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryException`** (`Origin == Origin.Library`) : il n'y a pas de réponse KMIP valide sur laquelle agir : configuration, connexion, TLS, délai dépassé, requête ou réponse invalide, délai du pool dépassé, erreur HTTP, listener fermé, argument invalide ou erreur interne. `Message` commence par `KMIPKit: `."
 
 #: docs/csharp/errors.md
 msgid "`catch (KmipException error)` catches both, and `error.Origin` exposes `Origin.Server` or `Origin.Library` directly ([where an error comes from](1))."
-msgstr ""
+msgstr "`catch (KmipException error)` intercepte les deux, et `error.Origin` donne directement `Origin.Server` ou `Origin.Library` ([d'où vient une erreur](1))."
 
 #: docs/csharp/errors.md
 msgid "Three questions, three properties"
-msgstr ""
+msgstr "Trois questions, trois propriétés"
 
 #: docs/csharp/errors.md
 msgid "`ErrorKind` is the stable contract: every member's numeric value (`error.Kind.Number()`, matching C `kmip_status`) never changes ([error kinds](1))."
-msgstr ""
+msgstr "`ErrorKind` est le contrat stable : la valeur numérique de chaque membre (`error.Kind.Number()`, la même que le `kmip_status` de C) ne change jamais ([types d'erreur](1))."
 
 #: docs/csharp/errors.md
 msgid "Property / method"
-msgstr ""
+msgstr "Propriété / méthode"
 
 #: docs/csharp/errors.md
 msgid "The `ErrorKind` enum value."
-msgstr ""
+msgstr "La valeur de l'enum `ErrorKind`."
 
 #: docs/csharp/errors.md
 msgid "`Origin.Server` or `Origin.Library`."
@@ -1939,171 +1939,171 @@ msgstr "`Origin.Server` ou `Origin.Library`."
 
 #: docs/csharp/errors.md
 msgid "Human-readable summary starting with `KMIP server: ` or `KMIPKit: `."
-msgstr ""
+msgstr "Un résumé pour une personne qui commence par `KMIP server: ` ou `KMIPKit: `."
 
 #: docs/csharp/errors.md
 msgid "Actionable suggestion (with C# type/member names), or `null`."
-msgstr ""
+msgstr "Une suggestion sur ce qu'il faut faire (avec les noms des types et des membres de C#), ou `null`."
 
 #: docs/csharp/errors.md
 msgid "Technical detail (OpenSSL/OS error or parse location), or `null`. Never contains secrets."
-msgstr ""
+msgstr "Le détail technique (l'erreur d'OpenSSL ou du système, ou l'endroit de la lecture), ou `null`. Il ne contient jamais de secrets."
 
 #: docs/csharp/errors.md
 msgid "KMIP refusal fields for `ErrorKind.Server` (`0`, `0`, `null` otherwise)."
-msgstr ""
+msgstr "Les champs du refus de KMIP pour `ErrorKind.Server` (`0`, `0`, `null` sinon)."
 
 #: docs/csharp/errors.md
 msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`; empty otherwise."
-msgstr ""
+msgstr "Une copie `byte[]` de l'*Asynchronous Correlation Value* pour `ErrorKind.Pending` ; vide sinon."
 
 #: docs/csharp/errors.md
 msgid "`true` when it is certain the request never reached the server."
-msgstr ""
+msgstr "`true` quand il est certain que la requête n'a jamais atteint le serveur."
 
 #: docs/csharp/errors.md
 msgid "`true` when the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`true` quand la `Connection` d'un listener a fini parce que ce programme l'a fermée, et non parce qu'elle a été perdue ([arrêter](1)). À partir de la 1.5.0."
 
 #: docs/csharp/errors.md
 msgid "`true` for transport/connection failures."
-msgstr ""
+msgstr "`true` pour les échecs du transport ou de la connexion."
 
 #: docs/csharp/errors.md
 msgid "`true` when a feature is absent from the negotiated KMIP version."
-msgstr ""
+msgstr "`true` quand quelque chose manque à la version de KMIP convenue."
 
 #: docs/csharp/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `ItemName` with `KmipVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TtlvProblem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `TtlvOffset` and `TtlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`TtlvOffset` is then -1). `null` if the failure has none of them."
-msgstr ""
+msgstr "Ce que l'erreur sait comme des valeurs, un `ErrorValues`, pour qu'un programme ne les cherche pas dans le texte : `RequestedIdentifier` et `AnsweredIdentifier` (une réponse au sujet d'un autre objet), `UnreadableAttributes` (les tags des attributs non lus), `ServerVersions` (celles qu'a proposées le serveur quand aucune n'est commune, comme `\"1.4\"`), `Waited` (pour un pool dont toutes les connexions étaient occupées ; en millisecondes entières, ce qui est inférieur à une est omis), `ItemName` avec `KmipVersion`, ou avec `Product` et `ProductVersion` (ce qui manque à cette version de KMIP ou du produit d'un fournisseur), `ProductVersions` (celles que connaît un profil, quand on lui en demande une autre), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` et `FoundType` (l'item d'un message qui n'est pas comme le définit KMIP, la structure où il est, et ce qui était attendu), `Missing` et `Unexpected` (si l'item manque à cette structure, ou y est alors qu'il ne devrait pas, ou plus de fois que ne le permet KMIP), `TtlvProblem` (un `TtlvProblem` ; un nombre sans nom est celui d'une kmipkit_c plus récente), `TtlvOffset` et `TtlvValue` (ce qui est faux dans le TTLV, à quel octet, et le nombre en cause), `ItemPath` (où est faux un document JSON ou XML), `Problem` (ce qui est faux dans une valeur, un document ou un profil, sans dire où), `Step` (ce qu'était en train de faire l'enveloppement d'une clé pour un cloud), et `ProfileFile`, `ProfileLine`, `ProfileColumn` et `ProfileKey` (où est faux un profil). `Setting` est le paramètre de TLS qui ne peut pas être utilisé, par [un mot qui est le même dans tous les langages](1) (à partir de la 1.5.0). Ce qui n'est pas de cet échec est null, vide ou 0 (`TtlvOffset` est alors -1). `null` si l'échec n'en a aucune."
 
 #: docs/csharp/errors.md
 msgid "`UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise."
-msgstr ""
+msgstr "`UnreadAnswer?` pour `ErrorKind.InvalidResponse` quand `KeepUnreadAnswer` était activé ; `null` sinon."
 
 #: docs/csharp/errors.md
 msgid "Unwraps a single-inner `AggregateException` to extract a `KmipException?`."
-msgstr ""
+msgstr "Ressort une `KmipException?` d'une `AggregateException` qui n'en contient qu'une."
 
 #: docs/csharp/errors.md
 msgid "`KmipServerException[Server]: ...` or `KmipLibraryException[Tls]: ...`, with the hint, `(hint: ...)`, and the stack trace."
-msgstr ""
+msgstr "`KmipServerException[Server]: ...` ou `KmipLibraryException[Tls]: ...`, avec l'indication, `(hint: ...)`, et la trace de pile."
 
 #: docs/csharp/errors.md
 msgid "When an answer arrives whole but cannot be decoded as KMIP, the call throws `KmipLibraryException` (`ErrorKind.InvalidResponse`). If `KeepUnreadAnswer` was enabled on `ClientOptions`, `Call`, `Batch`, or `Settings` ([settings](1)), `error.UnreadAnswer` holds the retained prefix:"
-msgstr ""
+msgstr "Quand une réponse arrive entière mais ne peut pas être décodée comme du KMIP, l'appel lève une `KmipLibraryException` (`ErrorKind.InvalidResponse`). Si `KeepUnreadAnswer` était activé sur `ClientOptions`, `Call`, `Batch` ou `Settings` ([paramètres](1)), `error.UnreadAnswer` contient le début qui a été gardé :"
 
 #: docs/csharp/errors.md
 msgid "The `Encoding` in which the answer arrived."
-msgstr ""
+msgstr "L'`Encoding` dans lequel est arrivée la réponse."
 
 #: docs/csharp/errors.md
 msgid "A fresh `byte[]` copy of the kept bytes."
-msgstr ""
+msgstr "Une nouvelle copie `byte[]` des octets gardés."
 
 #: docs/csharp/errors.md
 msgid "Full byte length of the server response (`ulong`)."
-msgstr ""
+msgstr "La longueur totale en octets de la réponse du serveur (`ulong`)."
 
 #: docs/csharp/errors.md
 msgid "`true` when `TotalLength` exceeds the kept prefix length."
-msgstr ""
+msgstr "`true` quand `TotalLength` dépasse la longueur du début gardé."
 
 #: docs/csharp/errors.md
 msgid "JSON/XML as UTF-8 text (invalid sequences replaced) or TTLV in uppercase hex, with a truncation notice if truncated."
-msgstr ""
+msgstr "JSON et XML comme du texte UTF-8 (les séquences invalides remplacées) ou TTLV en hexadécimal majuscule, avec un avis si la réponse a été coupée."
 
 #: docs/csharp/errors.md
 msgid "Overwrites both internal byte buffers with zeros via `CryptographicOperations.ZeroMemory`."
-msgstr ""
+msgstr "Recouvre de zéros les deux tampons internes d'octets avec `CryptographicOperations.ZeroMemory`."
 
 #: docs/csharp/errors.md
 msgid "Safe summary: `UnreadAnswer{Encoding=Json, Kept=93, TotalLength=93}`."
-msgstr ""
+msgstr "Un résumé sans danger : `UnreadAnswer{Encoding=Json, Kept=93, TotalLength=93}`."
 
 #: docs/csharp/errors.md
 msgid "Maximum retained bytes: 1 MiB (`1048576`)."
-msgstr ""
+msgstr "Le plus grand nombre d'octets gardés : 1 MiB (`1048576`)."
 
 #: docs/csharp/errors.md
 msgid "Never log `Bytes()` or `Text()` in production: an unreadable response can contain keys or passwords. Call `Erase()` once done, bearing in mind that any managed `string` returned by `Text()` remains on the GC heap until collected ([secrets](1))."
-msgstr ""
+msgstr "N'écrivez jamais `Bytes()` ni `Text()` dans un log en production : une réponse illisible peut contenir des clés ou des mots de passe. Appelez `Erase()` quand vous avez fini, sans oublier que toute `string` managée que renvoie `Text()` reste dans le tas du ramasse-miettes jusqu'à ce qu'il la prenne ([secrets](1))."
 
 #: docs/csharp/errors.md
 msgid "After a failed mutating call (*Create*, *Destroy*), check `NothingWasSent` to know whether retrying could duplicate work:"
-msgstr ""
+msgstr "Après l'échec d'un appel qui change quelque chose (*Create*, *Destroy*), regardez `NothingWasSent` pour savoir si une nouvelle tentative pourrait faire deux fois le travail :"
 
 #: docs/csharp/errors.md
 msgid "For `KmipServerException` (`ErrorKind.Server`), branch on `ResultReason` (`KmipKit.Spec.ResultReason`) rather than parsing `ResultMessage`:"
-msgstr ""
+msgstr "Pour une `KmipServerException` (`ErrorKind.Server`), décidez par `ResultReason` (`KmipKit.Spec.ResultReason`) au lieu d'analyser `ResultMessage` :"
 
 #: docs/csharp/errors.md
 msgid "`Kmip.ValueName(Tag.ResultReason, error.ResultReason)` converts the numeric code to its specification name."
-msgstr ""
+msgstr "`Kmip.ValueName(Tag.ResultReason, error.ResultReason)` convertit le code numérique en son nom dans la spécification."
 
 #: docs/csharp/errors.md
 msgid "Invalid local setting (unreadable file, bad PEM, refused cipher list, invalid host)."
-msgstr ""
+msgstr "Paramètre local invalide (fichier illisible, mauvais PEM, liste de suites de chiffrement refusée, hôte invalide)."
 
 #: docs/csharp/errors.md
 msgid "Connection could not be opened or dropped mid-call."
-msgstr ""
+msgstr "La connexion n'a pas pu être ouverte ou s'est perdue pendant un appel."
 
 #: docs/csharp/errors.md
 msgid "Read/write, handshake, exchange, or `Listener.Accept()` timed out."
-msgstr ""
+msgstr "Le délai d'une lecture ou d'une écriture, de la négociation, de l'échange ou de `Listener.Accept()` est dépassé."
 
 #: docs/csharp/errors.md
 msgid "Perhaps (`NothingWasSent` clarifies)."
-msgstr ""
+msgstr "Peut-être (`NothingWasSent` le précise)."
 
 #: docs/csharp/errors.md
 msgid "TLS handshake failed (untrusted cert, hostname mismatch, no common TLS version/cipher)."
-msgstr ""
+msgstr "La négociation TLS a échoué (certificat sans confiance, nom d'hôte qui ne correspond pas, aucune version de TLS ni suite de chiffrement commune)."
 
 #: docs/csharp/errors.md
 msgid "Feature absent in negotiated KMIP version, message too large, XML control char, or unsupported vendor feature."
-msgstr ""
+msgstr "Quelque chose qui manque à la version de KMIP convenue, un message trop grand, un caractère de contrôle en XML, ou une fonction de fournisseur non prise en charge."
 
 #: docs/csharp/errors.md
 msgid "Response is not valid KMIP, has malformed attributes, or names another object than requested ([settings](1))."
-msgstr ""
+msgstr "La réponse n'est pas du KMIP valide, a des attributs mal formés, ou nomme un autre objet que celui demandé ([paramètres](1))."
 
 #: docs/csharp/errors.md
 msgid "Server understood the request and refused or failed it."
-msgstr ""
+msgstr "Le serveur a compris la requête et l'a refusée ou n'a pas réussi à l'exécuter."
 
 #: docs/csharp/errors.md
 msgid "Server deferred execution asynchronously (`CorrelationValue`). Not a failure."
-msgstr ""
+msgstr "Le serveur a différé l'exécution de façon asynchrone (`CorrelationValue`). Pas un échec."
 
 #: docs/csharp/errors.md
 msgid "Batch item skipped after an earlier batch item failed."
-msgstr ""
+msgstr "Un item du lot sauté après l'échec d'un item antérieur du lot."
 
 #: docs/csharp/errors.md
 msgid "Yes (not performed)."
-msgstr ""
+msgstr "Oui (pas exécutée)."
 
 #: docs/csharp/errors.md
 msgid "All pool connections remained busy past `ClientOptions.PoolWait`."
-msgstr ""
+msgstr "Toutes les connexions du pool sont restées occupées au-delà de `ClientOptions.PoolWait`."
 
 #: docs/csharp/errors.md
 msgid "Server supports none of the client's allowed KMIP versions."
-msgstr ""
+msgstr "Le serveur ne prend en charge aucune des versions de KMIP que permet le client."
 
 #: docs/csharp/errors.md
 msgid "*Discover Versions* only."
-msgstr ""
+msgstr "*Discover Versions* seulement."
 
 #: docs/csharp/errors.md
 msgid "HTTPS returned non-200 status or invalid HTTP."
-msgstr ""
+msgstr "HTTPS a renvoyé un autre statut que 200 ou du HTTP invalide."
 
 #: docs/csharp/errors.md
 msgid "`Listener.Accept()` or `Listener.Incoming()` ended because `Listener.Dispose()` was called. Not a failure."
-msgstr ""
+msgstr "`Listener.Accept()` ou `Listener.Incoming()` a fini parce que `Listener.Dispose()` a été appelée. Pas un échec."
 
 #: docs/csharp/errors.md
 msgid "The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
@@ -2111,175 +2111,175 @@ msgstr "Le hook de requêtes (`ClientOptions.RequestHook`) a refusé la requête
 
 #: docs/csharp/errors.md
 msgid "Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML."
-msgstr ""
+msgstr "Un champ obligatoire qui manque, un octet NUL dans un texte pour C, un profil ou une version inconnus, un YAML de profil invalide."
 
 #: docs/csharp/errors.md
 msgid "Library panic caught at C boundary (a bug to report) or OS thread spawn failure."
-msgstr ""
+msgstr "Un panic de la bibliothèque intercepté à la frontière de C (un bug à signaler) ou un thread que le système n'a pas pu créer."
 
 #: docs/csharp/errors.md
 msgid "Unknown (`NothingWasSent` clarifies)."
-msgstr ""
+msgstr "Inconnu (`NothingWasSent` le précise)."
 
 #: docs/csharp/errors.md
 msgid "The request was cancelled. No exception has it: a cancelled token ends the task with an `OperationCanceledException` ([cancelling](1)), and `Timeout` is only for a time that ran out. From 1.4.0 on."
-msgstr ""
+msgstr "La requête a été annulée. Aucune exception ne l'a : un token annulé termine la tâche avec une `OperationCanceledException` ([annuler](1)), et `Timeout` n'est que pour un temps écoulé. À partir de la 1.4.0."
 
 #: docs/csharp/errors.md
 msgid "Using a disposed `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope`, `BlindIndex`, `KmipRsa` or `KmipECDsa` (except `Listener.Accept()` and `Listener.Incoming()`, which throw `KmipLibraryException` with `ErrorKind.ListenerClosed`)."
-msgstr ""
+msgstr "Utiliser un `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope`, `BlindIndex`, `KmipRsa` ou `KmipECDsa` après sa libération (sauf `Listener.Accept()` et `Listener.Incoming()`, qui lèvent une `KmipLibraryException` avec `ErrorKind.ListenerClosed`)."
 
 #: docs/csharp/errors.md
 msgid "Re-entering or disposing an object from inside its own callback, also with `Transfer.Run`, which uses two clients; calling `AsyncPool.Dispose()` in a function an `AsyncPool` calls or in a `LogSink`; calling `Batch.Send()` on an `AsyncPool` batch or `SendAsync()` on a `Client` batch; ABI mismatch when loading `kmipkit_c`; calling `Kmip.LoadLibrary(path)` after already loaded."
-msgstr ""
+msgstr "Rentrer dans un objet ou le libérer depuis son propre callback, aussi avec `Transfer.Run`, qui utilise deux clients ; appeler `AsyncPool.Dispose()` dans une fonction qu'appelle un `AsyncPool` ou dans un `LogSink` ; appeler `Batch.Send()` sur un lot d'`AsyncPool` ou `SendAsync()` sur un lot de `Client` ; une ABI qui ne correspond pas au chargement de `kmipkit_c` ; appeler `Kmip.LoadLibrary(path)` alors qu'elle est déjà chargée."
 
 #: docs/csharp/errors.md
 msgid "Passing `null` for a required argument."
-msgstr ""
+msgstr "Passer `null` pour un argument obligatoire."
 
 #: docs/csharp/errors.md
 msgid "`TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `1..65535`, negative pool size, a negative delay of a `Retry`, a negative number or time in the settings of an `Envelope`, or zero `KmipRefusal` reason."
-msgstr ""
+msgstr "`TimeSpan.Zero` pour un délai d'attente, un `KeepUnreadAnswer` négatif, un port hors de `1..65535`, une taille de pool négative, une attente négative d'un `Retry`, un nombre ou un temps négatif dans les paramètres d'une `Envelope`, ou une raison de `KmipRefusal` à zéro."
 
 #: docs/csharp/errors.md
 msgid "Passing a `Receipt` from another batch to `BatchResults.Get` or `Batch.Ephemeral`."
-msgstr ""
+msgstr "Passer un `Receipt` d'un autre lot à `BatchResults.Get` ou à `Batch.Ephemeral`."
 
 #: docs/csharp/errors.md
 msgid "Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. `ImportParameters` of `KmipRsa` and of `KmipECDsa`, and `KmipECDsa.GenerateKey`."
-msgstr ""
+msgstr "Utiliser `AsyncPool` ou `Probe` quand `kmipkit_c` a été compilée sans la feature `async` ou `probe`. `ImportParameters` de `KmipRsa` et de `KmipECDsa`, et `KmipECDsa.GenerateKey`."
 
 #: docs/csharp/errors.md
 msgid "`kmipkit_c` could not be found or loaded ([troubleshooting](1))."
-msgstr ""
+msgstr "`kmipkit_c` est introuvable ou n'a pas pu être chargée ([dépannage](1))."
 
 #: docs/csharp/errors.md
 msgid "`KmipRefusal` is thrown by your own `Handler` callbacks to refuse a server request ([answering the server](1))."
-msgstr ""
+msgstr "`KmipRefusal` est levée par vos propres callbacks de `Handler` pour refuser une requête du serveur ([répondre au serveur](1))."
 
 #: docs/csharp/errors.md
 msgid "`error.Hint` provides actionable human-readable guidance. The C# binding translates C ABI symbols in error messages, hints, and logs into C# names (`ClientOptions.CaFile`, `Client.Locate`, `KmipException`) using the embedded `c-names.txt` table generated by `cargo xtask csharp`. Hints are meant for humans and may change wording between releases: print them, do not parse them."
-msgstr ""
+msgstr "`error.Hint` donne à une personne un conseil sur ce qu'il faut faire. Le binding C# traduit les symboles de l'ABI C dans les messages d'erreur, les indications et les logs en noms de C# (`ClientOptions.CaFile`, `Client.Locate`, `KmipException`) avec la table intégrée `c-names.txt` que génère `cargo xtask csharp`. Les indications sont faites pour des personnes et leurs mots peuvent changer d'une version publiée à l'autre : affichez-les, ne les analysez pas."
 
 #: docs/csharp/errors.md
 msgid "Failed signature or MAC verification (`ValidityIndicator == ValidityIndicator.Invalid`)."
-msgstr ""
+msgstr "La vérification d'une signature ou d'un MAC qui échoue (`ValidityIndicator == ValidityIndicator.Invalid`)."
 
 #: docs/csharp/errors.md
 msgid "*Locate* matching zero objects (`UniqueIdentifiers` is empty)."
-msgstr ""
+msgstr "Un *Locate* qui ne trouve aucun objet (`UniqueIdentifiers` est vide)."
 
 #: docs/csharp/errors.md
 msgid "Individual failing items in a batch (`Batch.Send()` succeeds; `BatchResults.Get(receipt)` throws)."
-msgstr ""
+msgstr "Les items d'un lot qui échouent individuellement (`Batch.Send()` réussit ; `BatchResults.Get(receipt)` lève l'exception)."
 
 #: docs/csharp/errors.md
 msgid "Exceptions thrown inside a trace callback: `System.Diagnostics.Trace` gets `a trace failed; the call goes on`, with the exception, and the request proceeds."
-msgstr ""
+msgstr "Les exceptions levées dans un callback de trace : `System.Diagnostics.Trace` reçoit `a trace failed; the call goes on`, avec l'exception, et la requête continue."
 
 #: docs/csharp/errors.md
 msgid "`Message`, `Hint`, `Detail`, and `ToString()` never include keys, plaintexts, passwords, or `UnreadAnswer` contents; they may include server *Result Message* text, object identifiers, hostnames, and certificate file paths ([secrets](1))."
-msgstr ""
+msgstr "`Message`, `Hint`, `Detail` et `ToString()` ne contiennent jamais de clés, de textes en clair, de mots de passe ni le contenu d'`UnreadAnswer` ; ils peuvent contenir le *Result Message* du serveur, des identifiants d'objets, des noms d'hôte et des chemins de fichiers de certificats ([secrets](1))."
 
 #: docs/csharp/troubleshooting.md
 msgid "Part of the [C# guide](1). Common problems when building, loading `kmipkit_c`, connecting, and sending requests, in the order they usually appear."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). Les problèmes courants pour compiler, charger `kmipkit_c`, se connecter et envoyer des requêtes, dans l'ordre où ils se présentent d'habitude."
 
 #: docs/csharp/troubleshooting.md
 msgid "Always print both `error.Message` and `error.Hint` (and `error.Detail` when diagnosing TLS or OS errors), as [`Quickstart.cs`](1) does. Messages starting with `KMIP server: ` are server refusals (`KmipServerException`); messages starting with `KMIPKit: ` are library/transport errors (`KmipLibraryException`). To inspect everything the library does, run with `KMIPKIT_LOG=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "Affichez toujours `error.Message` et `error.Hint` (et `error.Detail` pour diagnostiquer des erreurs de TLS ou du système), comme le fait [`Quickstart.cs`](1). Les messages qui commencent par `KMIP server: ` sont des refus du serveur (`KmipServerException`) ; ceux qui commencent par `KMIPKit: ` sont des erreurs de la bibliothèque ou du transport (`KmipLibraryException`). Pour examiner tout ce que fait la bibliothèque, exécutez avec `KMIPKIT_LOG=debug` ([les logs de la bibliothèque](2))."
 
 #: docs/csharp/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` while building `kmipkit-ffi`"
-msgstr ""
+msgstr "`Could not find directory of OpenSSL installation` pendant la compilation de `kmipkit-ffi`"
 
 #: docs/csharp/troubleshooting.md
 msgid "[DllNotFoundException: the library is not found](1)"
-msgstr ""
+msgstr "[DllNotFoundException : la bibliothèque est introuvable](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "[KMIPKIT_OPENSSL is refused](1)"
-msgstr ""
+msgstr "[KMIPKIT_OPENSSL est refusé](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "`libkmipkit_c.so` exists but fails to load (`libssl.so.3`, `GLIBC_`, wrong arch, OpenSSL DLLs on Windows)"
-msgstr ""
+msgstr "`libkmipkit_c.so` existe mais ne se charge pas (`libssl.so.3`, `GLIBC_`, mauvaise architecture, les DLL d'OpenSSL sous Windows)"
 
 #: docs/csharp/troubleshooting.md
 msgid "[Missing optional feature (`async` or `probe`)](1)"
-msgstr ""
+msgstr "[Une feature facultative qui manque (`async` ou `probe`)](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "First request hangs or fails (`TIMEOUT`, `404 Not Found`, closed connection)"
-msgstr ""
+msgstr "La première requête reste bloquée ou échoue (`TIMEOUT`, `404 Not Found`, connexion fermée)"
 
 #: docs/csharp/troubleshooting.md
 msgid "`InvalidResponse`: non-KMIP JSON/XML, unreadable attributes, or wrong object identifier"
-msgstr ""
+msgstr "`InvalidResponse` : du JSON ou du XML qui n'est pas du KMIP, des attributs illisibles, ou l'identifiant d'un autre objet"
 
 #: docs/csharp/troubleshooting.md
 msgid "[The server answers something the library does not read](1), [The response is about another object](2)"
-msgstr ""
+msgstr "[Le serveur répond quelque chose que la bibliothèque ne lit pas](1), [La réponse porte sur un autre objet](2)"
 
 #: docs/csharp/troubleshooting.md
 msgid "JSON/XML request refused over mask or enumeration names"
-msgstr ""
+msgstr "Une requête en JSON ou en XML refusée à cause des noms d'un masque ou d'une énumération"
 
 #: docs/csharp/troubleshooting.md
 msgid "`InvalidOperationException` on `Dispose` or callback re-entry"
-msgstr ""
+msgstr "`InvalidOperationException` sur `Dispose` ou en rentrant dans un objet depuis un callback"
 
 #: docs/csharp/troubleshooting.md
 msgid "[Re-entry and pool-thread disposal](1)"
-msgstr ""
+msgstr "[Rentrer dans un objet et libérer depuis le thread du pool](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "Running in minimal containers with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`"
-msgstr ""
+msgstr "Exécuter dans des conteneurs minimaux avec `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`"
 
 #: docs/csharp/troubleshooting.md
 msgid "[Globalization invariant mode](1)"
-msgstr ""
+msgstr "[Le mode invariant de globalisation](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "When building `kmipkit-ffi` from source, Cargo needs OpenSSL 3 and its headers. See the [Rust troubleshooting guide](1) for Linux, macOS, and Windows setup (on Windows, set `OPENSSL_LIB_DIR` and `OPENSSL_INCLUDE_DIR`)."
-msgstr ""
+msgstr "Pour compiler `kmipkit-ffi` à partir des sources, Cargo a besoin d'OpenSSL 3 et de ses headers. Voyez le [guide de dépannage de Rust](1) pour les installer sous Linux, macOS et Windows (sous Windows, fixez `OPENSSL_LIB_DIR` et `OPENSSL_INCLUDE_DIR`)."
 
 #: docs/csharp/troubleshooting.md
 msgid "DllNotFoundException: the library is not found"
-msgstr ""
+msgstr "DllNotFoundException : la bibliothèque est introuvable"
 
 #: docs/csharp/troubleshooting.md
 msgid "From 1.1.0 on the package carries `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`, and the list `Tried:` ends with why each of its libraries could not be used: a package built from source has none (`not in the program's directory`), and on Linux `libssl.so.3: cannot open shared object file` with `KMIPKIT_OPENSSL=system` means the system has no OpenSSL 3 (unset the variable to use the library with OpenSSL inside). Up to 1.0.0, and for a platform the package does not cover, provide `kmipkit_c` using any of the supported locations ([finding the native library](1)):"
-msgstr ""
+msgstr "À partir de la 1.1.0, le paquet contient `kmipkit_c` pour `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` et `win-x64`, et la liste `Tried:` finit par la raison pour laquelle chacune de ses bibliothèques n'a pas pu être utilisée : un paquet compilé à partir des sources n'en a aucune (`not in the program's directory`), et sous Linux `libssl.so.3: cannot open shared object file` avec `KMIPKIT_OPENSSL=system` veut dire que le système n'a pas d'OpenSSL 3 (ne définissez pas la variable, pour utiliser la bibliothèque avec OpenSSL à l'intérieur). Jusqu'à la 1.0.0, et pour une plateforme que ne couvre pas le paquet, fournissez `kmipkit_c` à l'un des endroits pris en charge ([trouver la bibliothèque native](1)) :"
 
 #: docs/csharp/troubleshooting.md
 msgid "Call `Kmip.LoadLibrary(\"/path/to/libkmipkit_c.so\")` before any KMIP call."
-msgstr ""
+msgstr "Appelez `Kmip.LoadLibrary(\"/path/to/libkmipkit_c.so\")` avant tout appel KMIP."
 
 #: docs/csharp/troubleshooting.md
 msgid "Set `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (the **file** path, not the directory), also to run a program in a clone of the repository: its `target` folder is not searched."
-msgstr ""
+msgstr "Fixez `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (le chemin du **fichier**, pas du répertoire), aussi pour exécuter un programme dans un clone du dépôt : on ne cherche pas dans son dossier `target`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Place the library next to your application binary or under `runtimes/<rid>/native/` (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
-msgstr ""
+msgstr "Placez la bibliothèque à côté du binaire de votre application ou sous `runtimes/<rid>/native/` (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
 
 #: docs/csharp/troubleshooting.md
 msgid "Install it on the system loader path (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, or `PATH` on Windows)."
-msgstr ""
+msgstr "Installez-la dans le chemin du chargeur du système (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, ou `PATH` sous Windows)."
 
 #: docs/csharp/troubleshooting.md
 msgid "KMIPKIT_OPENSSL is refused"
-msgstr ""
+msgstr "KMIPKIT_OPENSSL est refusé"
 
 #: docs/csharp/troubleshooting.md
 msgid "It takes `system` or `bundled` only, and `system` only on Linux: macOS and Windows have no OpenSSL to link to, so the package carries only the library with OpenSSL built in. Unset it, or name a library of your own with `KMIPKIT_LIBRARY` ([the library inside the package](1))."
-msgstr ""
+msgstr "Il ne prend que `system` ou `bundled`, et `system` seulement sous Linux : macOS et Windows n'ont pas d'OpenSSL auquel se lier, et le paquet n'y contient donc que la bibliothèque avec OpenSSL intégré. Ne le définissez pas, ou nommez une bibliothèque à vous avec `KMIPKIT_LIBRARY` ([la bibliothèque à l'intérieur du paquet](1))."
 
 #: docs/csharp/troubleshooting.md
 msgid "If the file exists at the configured path yet `NativeLibrary.TryLoad` fails, the OS dynamic loader rejected it or one of its dependencies:"
-msgstr ""
+msgstr "Si le fichier existe au chemin configuré mais que `NativeLibrary.TryLoad` échoue, le chargeur dynamique du système l'a refusé, lui ou une de ses dépendances :"
 
 #: docs/csharp/troubleshooting.md
 msgid "How to check / fix"
