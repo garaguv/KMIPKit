@@ -284,16 +284,11 @@ pub enum Error {
     /// A key of the KMS is not one that signs tokens ([`crate::jws`]) or for
     /// other libraries ([`crate::signing`]), and why: it is not a public key,
     /// it is too short, it does not sign in the way asked for, or what it
-    /// signed cannot be checked here. The KMS was asked
-    /// ([`Error::nothing_was_sent`] is false). Its kind is
+    /// signed cannot be checked here, all of it after the KMS was asked; or
+    /// what a call was given does not go with the key, and nothing was sent
+    /// ([`Error::nothing_was_sent`] tells them apart). Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Key(String),
-    /// What a call with a key was given cannot be used: a hash or a padding
-    /// the key does not take, a digest of another length, the wrapping key of
-    /// a cloud that is not one of its own. Nothing was sent. Its kind is
-    /// [`ErrorKind::Configuration`]. From 1.6.0 on; it was
-    /// [`Error::Key`] before.
-    KeyArgument(String),
     /// Wrapping a key for a cloud ([`crate::byok`]) stopped at one of its
     /// requests. Its kind, and all that this error answers, are those of
     /// `error`. From 1.3.0 on.
@@ -433,7 +428,6 @@ impl fmt::Display for Message<'_> {
             Error::Integrity(what)
             | Error::Envelope(what)
             | Error::Key(what)
-            | Error::KeyArgument(what)
             | Error::Transfer(what) => f.write_str(what),
             Error::PoolTimeout { waited } => {
                 write!(
@@ -459,6 +453,11 @@ impl fmt::Display for Message<'_> {
         }
     }
 }
+
+/// How the text of an [`Error::Key`], an [`Error::Envelope`] or an
+/// [`Error::Transfer`] ends if nothing was sent ([`Error::before_sending`]).
+// shortcut: these variants hold a text and nothing else, a field of their own in a major version
+const BEFORE_SENDING: &str = "; nothing was sent";
 
 impl Error {
     /// What may fix the error, when the library can tell: a setting to
@@ -569,7 +568,6 @@ impl Error {
             | Error::NotPerformed
             | Error::Envelope(_)
             | Error::Key(_)
-            | Error::KeyArgument(_)
             | Error::Transfer(_) => return None,
         };
         Some(hint.to_string())
@@ -623,7 +621,9 @@ impl Error {
     /// operation.
     ///
     /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, but for
-    /// [`Error::Key`] and [`Error::Byok`], before which the KMS was asked. It is
+    /// four. It is false for an [`Error::Byok`], and for an [`Error::Key`], an
+    /// [`Error::Envelope`] or an [`Error::Transfer`] that comes after the KMS
+    /// was asked, or may (from 1.6.0 on; before, it was true). It is
     /// also true of a connection that could not be opened at all: nothing
     /// listened at the address (*connection refused*), the name of the
     /// host has no address, or connecting or the TLS handshake took longer
@@ -642,16 +642,35 @@ impl Error {
     /// assert!(refused.nothing_was_sent());
     /// ```
     pub fn nothing_was_sent(&self) -> bool {
-        // The requests before the one that failed were, or the one that
-        // brought the key or the signature.
-        if matches!(self, Error::Byok { .. } | Error::Key(_)) {
-            return false;
+        match self {
+            // The requests before the one that failed were.
+            Error::Byok { .. } => return false,
+            Error::Key(what) | Error::Envelope(what) | Error::Transfer(what) => {
+                return what.ends_with(BEFORE_SENDING);
+            }
+            _ => {}
         }
         self.kind().nothing_was_sent()
             || matches!(
                 self,
                 Error::Transport(transport::Error::Io(error)) if never_connected(error)
             )
+    }
+
+    /// The same error, of what was refused before anything was sent: of one
+    /// that may come after a request too, only so marked does
+    /// [`Error::nothing_was_sent`] say that nothing was.
+    pub(crate) fn before_sending(self) -> Error {
+        let marked = |what: String| match what.ends_with(BEFORE_SENDING) {
+            true => what,
+            false => what + BEFORE_SENDING,
+        };
+        match self {
+            Error::Key(what) => Error::Key(marked(what)),
+            Error::Envelope(what) => Error::Envelope(marked(what)),
+            Error::Transfer(what) => Error::Transfer(marked(what)),
+            other => other,
+        }
     }
 
     /// The start of an answer that arrived whole and could not be read
@@ -1414,7 +1433,6 @@ impl std::error::Error for Error {
             | Error::Integrity(_)
             | Error::Envelope(_)
             | Error::Key(_)
-            | Error::KeyArgument(_)
             | Error::Transfer(_)
             | Error::PoolTimeout { .. }
             | Error::PoolClosed
@@ -3132,7 +3150,6 @@ mod tests {
             Error::Integrity("changed".to_string()),
             Error::Envelope("a file".to_string()),
             Error::Key("too short".to_string()),
-            Error::KeyArgument("the wrong hash".to_string()),
             Error::Transfer("a journal".to_string()),
             Error::Byok {
                 step: "wrapping the key".into(),
@@ -3271,7 +3288,6 @@ mod tests {
                 | Error::Integrity(_)
                 | Error::Envelope(_)
                 | Error::Key(_)
-                | Error::KeyArgument(_)
                 | Error::Transfer(_)
                 | Error::Byok { .. } => {}
             }

@@ -56,7 +56,6 @@ from kmipkit.constants import (
     Encoding,
     EventKind,
     KeyFormatType,
-    LinkType,
     ObjectType,
     Operation,
     QueryFunction,

@@ -55,8 +55,10 @@ its shared library: the notes of each release say which release of
 
 - `Client.TLSDetails` gives the version, the cipher suite and the group of one connection, also over a
   transport that connects again meanwhile.
-- The error of what the server gave (an object that is not a public key, a signature that cannot
-  be checked here) does not say that nothing was sent: the server was asked.
+- An error of the kind Configuration that comes after the server was asked, or may, does not say that
+  nothing was sent: an object that is not a public key, a signature that cannot be checked here, an
+  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
+  asking the servers. The message of one that comes before ends with `; nothing was sent`.
 - The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
 - A setting of a batch that is taken back after an attempt that sent nothing is not sent in the
   next one.

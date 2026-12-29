@@ -117,7 +117,7 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
     let server = serve(certificates, 0);
     let mut state = server.state.lock().unwrap();
     state.versions = vec![Version::V3_0, Version::V2_1];
-    state.signs_tokens = true;
+    (state.signs_tokens, state.authenticates) = (true, true);
     drop(state);
     server
 }

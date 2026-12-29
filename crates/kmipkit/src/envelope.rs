@@ -430,7 +430,8 @@ impl Envelope {
             return Err(Error::Envelope(format!(
                 "a segment size of {} is not between {MIN_SEGMENT_SIZE} and {MAX_SEGMENT_SIZE}",
                 self.segment
-            )));
+            ))
+            .before_sending());
         }
         let suite = match u8::try_from(self.suite) {
             Ok(suite @ (SUITE_1 | SUITE_2)) => suite,
@@ -438,7 +439,8 @@ impl Envelope {
                 return Err(Error::Envelope(format!(
                     "the suite {} is not known: it is 1 or 2",
                     self.suite
-                )));
+                ))
+                .before_sending());
             }
         };
         let bound = bound(suite, self.segment);
@@ -479,7 +481,7 @@ impl Envelope {
         mut writer: impl Write,
         context: &[u8],
     ) -> Result<(), Error> {
-        let header = Header::read(&mut reader)?;
+        let header = Header::read(&mut reader).map_err(Error::before_sending)?;
         let keys = self.opened_keys(client, &header)?;
         open_with(&keys, &header, &mut reader, &mut writer, context)
     }
@@ -498,7 +500,7 @@ impl Envelope {
         let mut input = open_input(source.as_ref())?;
         // A pipe says it has no bytes: it is sealed as a stream.
         let size = input.metadata().map_or(0, |metadata| metadata.len());
-        let mut output = Partial::beside(target.as_ref())?;
+        let mut output = Partial::beside(target.as_ref()).map_err(Error::before_sending)?;
         if size > 0 && self.reuse.is_some() {
             let known = (&input).take(size);
             self.seal_known(client, known, &mut output.file, context, Some(size))?;
@@ -537,7 +539,7 @@ impl Envelope {
         context: &[u8],
     ) -> Result<(), Error> {
         let input = open_input(source.as_ref())?;
-        let mut output = Partial::beside(target.as_ref())?;
+        let mut output = Partial::beside(target.as_ref()).map_err(Error::before_sending)?;
         self.open_stream(client, input, &mut output.file, context)?;
         output.finish()
     }
@@ -579,11 +581,11 @@ impl Envelope {
             // A link to nothing: it would be the one replaced.
             Err(error) if target.is_symlink() => {
                 let what = format!("the link `{}` cannot be followed", target.display());
-                return Err(io_error(&what, &error));
+                return Err(io_error(&what, &error).before_sending());
             }
             Err(_) => target.to_path_buf(),
         };
-        let mut output = Partial::beside(&followed)?;
+        let mut output = Partial::beside(&followed).map_err(Error::before_sending)?;
         self.rewrap_stream(client, input, &mut output.file, &new_key.into())?;
         #[cfg(unix)]
         if let Ok(old) = fs::metadata(&followed) {
@@ -637,7 +639,7 @@ impl Envelope {
         mut writer: impl Write,
         new_key: &Identifier,
     ) -> Result<(), Error> {
-        let header = Header::read(&mut reader)?;
+        let header = Header::read(&mut reader).map_err(Error::before_sending)?;
         let data_key = self.unwrap(client, &header)?;
         Keys::derive(&data_key, &header.fixed)?.check(&header.fixed)?;
         let part = wrap(client, new_key, &data_key, &header.fixed[..BOUND])?;
@@ -701,8 +703,10 @@ impl Envelope {
         drop(state);
         let made = Instant::now();
         let mut key = Secret::new(vec![0; KEY]);
-        openssl::rand::rand_bytes(key.value_mut()).map_err(|error| crypto(&error))?;
-        let part = wrap(client, &self.key, &key, bound)?;
+        openssl::rand::rand_bytes(key.value_mut())
+            .map_err(|error| crypto(&error).before_sending())?;
+        // What it refuses by itself, it does before its one request.
+        let part = wrap(client, &self.key, &key, bound).map_err(Error::before_sending)?;
         let reused = Reused {
             key: key.clone(),
             part: part.clone(),
@@ -779,7 +783,8 @@ impl Envelope {
         }
         Err(Error::Envelope(format!(
             "the data was sealed with the KMS key {key:?}, which this envelope does not accept"
-        )))
+        ))
+        .before_sending())
     }
 
     /// The data key of `header`, decrypted by the KMS.
@@ -827,7 +832,7 @@ impl std::fmt::Debug for Envelope {
 /// names and its sizes. Nothing of it is authenticated until it is opened.
 pub fn info(sealed: &[u8]) -> Result<Info, Error> {
     let mut reader = sealed;
-    let header = Header::read(&mut reader)?;
+    let header = Header::read(&mut reader).map_err(Error::before_sending)?;
     let header_size = (sealed.len() - reader.len()) as u64;
     described(header, header_size, sealed.len() as u64)
 }
@@ -837,10 +842,10 @@ pub fn info_file(path: impl AsRef<Path>) -> Result<Info, Error> {
     let mut file = open_input(path.as_ref())?;
     let size = file
         .metadata()
-        .map_err(|error| io_error("the sealed file cannot be read", &error))?
+        .map_err(|error| io_error("the sealed file cannot be read", &error).before_sending())?
         .len();
     let mut counted = Counted(&mut file, 0);
-    let header = Header::read(&mut counted)?;
+    let header = Header::read(&mut counted).map_err(Error::before_sending)?;
     let header_size = counted.1;
     described(header, header_size, size)
 }
@@ -1361,8 +1366,9 @@ impl<R: Read> Read for Counted<R> {
 }
 
 fn open_input(path: &Path) -> Result<File, Error> {
-    File::open(path)
-        .map_err(|error| io_error(&format!("`{}` cannot be read", path.display()), &error))
+    File::open(path).map_err(|error| {
+        io_error(&format!("`{}` cannot be read", path.display()), &error).before_sending()
+    })
 }
 
 /// A file written beside its target and renamed to it at the end; removed

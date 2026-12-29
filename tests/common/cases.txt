@@ -575,8 +575,8 @@ then The algorithm and the `kid` are those of the line. The signature is that of
 case key_error_after_the_server_was_asked
 row An error of what the server gave
 server test
-do Makes an AES key, and reads it as the public key of a signer of tokens; and wraps it for AWS (BYOK) with the text `none` in place of the public key of the cloud.
-then Both are an error of the kind Configuration. The first one does not say that nothing was sent, and the second one does.
+do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then reads the key as the public key of a signer of tokens; rewraps what was sealed for a key whose identifier is 1025 letters `a`; wraps the key for AWS (BYOK) with the text `none` in place of the public key of the cloud; and seals `data` with an envelope of that identifier of 1025 letters.
+then The four are an error of the kind Configuration. The first two do not say that nothing was sent, and the last two do.
 
 case tape_key_attributes
 row The attributes of the key of a tape

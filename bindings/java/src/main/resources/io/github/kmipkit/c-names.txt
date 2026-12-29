@@ -1781,6 +1781,7 @@ kmip_batch_add_set_endpoint_role	Batch.add
 kmip_batch_add_sign	Batch.add
 kmip_batch_add_signature_verify	Batch.add
 kmip_batch_add_validate	Batch.add
+kmip_batch_clear_settings	Batch.clearSettings()
 kmip_batch_get_activate	BatchResults.get
 kmip_batch_get_add_attribute	BatchResults.get
 kmip_batch_get_adjust_attribute	BatchResults.get

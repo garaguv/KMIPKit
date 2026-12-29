@@ -72,7 +72,7 @@ numbered `ErrorKind` of the Rust library ([diagnostics.md](../diagnostics.md)).
 
 | Exception | `kind` | Means | Reached the server? |
 |---|---|---|---|
-| `ConfigurationError` | `Status.CONFIGURATION` | A setting cannot be used: a file that is not there, a certificate or key that cannot be read, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). | No |
+| `ConfigurationError` | `Status.CONFIGURATION` | A setting cannot be used: a file that is not there, a certificate or key that cannot be read, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on) |
 | `ConnectionFailure` | `Status.CONNECTION` | The server cannot be reached (name not found, connection refused), or the connection broke. | `nothing_was_sent` says |
 | `TimeoutFailure` | `Status.TIMEOUT` | The server did not answer in time (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`). From `Listener.accept`: no server connected in `accept_timeout_ms` (5 minutes by default); the listener is still usable, accept again. | Maybe (nothing, from `accept`, or if it was the connection or its TLS handshake that took too long: `nothing_was_sent`) |
 | `TlsError` | `Status.TLS` | The TLS handshake failed: the server's certificate is not trusted, or not for that name. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](troubleshooting.md#the-server-wants-a-client-certificate).) | No |

@@ -1871,6 +1871,7 @@ kmip_batch_add_set_endpoint_role	Batch.Add
 kmip_batch_add_sign	Batch.Add
 kmip_batch_add_signature_verify	Batch.Add
 kmip_batch_add_validate	Batch.Add
+kmip_batch_clear_settings	Batch.ClearSettings()
 kmip_batch_get_activate	BatchResults.Get
 kmip_batch_get_add_attribute	BatchResults.Get
 kmip_batch_get_adjust_attribute	BatchResults.Get

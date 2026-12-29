@@ -491,9 +491,11 @@ pub fn transfer(
     if source_name.is_empty() || source_name.len() > 64 || !source_name.bytes().all(plain) {
         return Err(Error::Transfer(
             "the name of the source has to be 1 to 64 letters, digits, `-`, `_` or `.`".into(),
-        ));
+        )
+        .before_sending());
     }
-    let journal = Journal::open(journal, source_name, options.dry_run)?;
+    let journal =
+        Journal::open(journal, source_name, options.dry_run).map_err(Error::before_sending)?;
     let source_can = Abilities::ask(source)?;
     let target_can = Abilities::ask(target)?;
     let way = if target_can.does(Operation::Import) && !options.register_only {

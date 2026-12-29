@@ -237,7 +237,7 @@ language have a type as objects.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The encoding of an answer that cannot be read, kept or not | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| An error of what the server gave (a key that does not sign, a signature that cannot be checked here) does not say that nothing was sent | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a field of a structure is missing or not expected, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A cancelled call told from one that ran out of time [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -352,7 +352,6 @@ These hold these rows; what the others say, each language tests in its own way.
 - A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
-- The same text as an identifier: `request_with_a_zero_in_a_text`.
 - Whether two items are equal: `item_equal_to_another`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.

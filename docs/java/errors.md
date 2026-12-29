@@ -187,7 +187,7 @@ KMIP server: Check refused (Operation Not Supported): "Check is not supported"
 
 | `ErrorKind` | Number | It means | Sent? |
 |---|---|---|---|
-| `CONFIGURATION` | 1 | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). | No. |
+| `CONFIGURATION` | 1 | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on). |
 | `CONNECTION` | 2 | The connection could not be opened, or was lost while in use. | Perhaps. |
 | `TIMEOUT` | 3 | The server did not answer in the time allowed. From `listener.accept()`: no server connected in the accept timeout (5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `accept()`, or if it was the connection or its TLS handshake that took too long: `nothingWasSent()`). |
 | `TLS` | 4 | The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. | No. |

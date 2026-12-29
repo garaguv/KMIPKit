@@ -238,13 +238,18 @@ func TestAReferenceTheServerGaveIsTakenBack(t *testing.T) {
 
 func TestCommonKeyErrorAfterTheServerWasAsked(t *testing.T) {
 	_, client := signingClient(t)
-	key := must(client.Create(t.Context(), kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmAES, 256))).UniqueIdentifier
+	key := kmipkit.TextID(kmsKey(t, client))
+	tooLong := strings.Repeat("a", 1025)
+	envelope := newEnvelope(t, key.Text)
+	sealed := must(envelope.Seal(client, []byte("data"), nil))
 	_, read := kmipkit.ReadJWSKey(client, key, "")
+	_, rewrapped := envelope.Rewrap(client, sealed, kmipkit.TextID(tooLong))
+	_, unsealed := newEnvelope(t, tooLong).Seal(client, []byte("data"), nil)
 	_, wrapped := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, []byte("none"), "")
 	for _, each := range []struct {
 		err            error
 		nothingWasSent bool
-	}{{read, false}, {wrapped, true}} {
+	}{{read, false}, {rewrapped, false}, {wrapped, true}, {unsealed, true}} {
 		var failed *kmipkit.Error
 		expect(t, errors.As(each.err, &failed) && failed.Kind == kmipkit.StatusConfiguration &&
 			failed.NothingWasSent == each.nothingWasSent, fmt.Sprint(each.err))

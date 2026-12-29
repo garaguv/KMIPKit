@@ -65,7 +65,7 @@ try {
 - `detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add.
 - `result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them.
 - `correlation_value()`: asynchronous correlation token on `PendingError`.
-- `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates.
+- `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request (from 1.6.0 on).
 - `closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on.
 - `values()`: what the error knows as values, an `ErrorValues`, so that a
   program does not look for them in the text: `requested_identifier` and

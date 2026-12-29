@@ -116,7 +116,22 @@ int main(int argc, char** argv) {
         }},
         {"common_key_error_after_the_server_was_asked", [&] {
             auto client = connected();
-            const Id key = client.create_aes_key(256).send().unique_identifier;
+            const Id key = client.create_aes_key(256)
+                               .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+                               .send()
+                               .unique_identifier;
+            (void)client.activate(key).send();
+            const Id too_long(std::string(1025, 'a'));
+            const std::vector<std::uint8_t> data{'d', 'a', 't', 'a'};
+            Envelope envelope(key);
+            Envelope other(too_long);
+            const auto sealed = envelope.seal(client, data, {});
+            const auto rewrapped = error_of<ConfigurationError>(
+                [&] { (void)envelope.rewrap(client, sealed, too_long); }, ErrorKind::Configuration);
+            KMIP_CHECK(!rewrapped.nothing_was_sent());
+            const auto unsealed = error_of<ConfigurationError>(
+                [&] { (void)other.seal(client, data, {}); }, ErrorKind::Configuration);
+            KMIP_CHECK(unsealed.nothing_was_sent());
             const auto read = error_of<ConfigurationError>(
                 [&] { (void)JwsKey(client, key); }, ErrorKind::Configuration);
             KMIP_CHECK(!read.nothing_was_sent());

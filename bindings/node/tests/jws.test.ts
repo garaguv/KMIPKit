@@ -181,15 +181,20 @@ test('a reference that a server of KMIP 3.0 gave is taken back', async () => {
 });
 
 test('common_key_error_after_the_server_was_asked', async () => {
-  const { uniqueIdentifier } = await client.createAesKey(256);
-  const kind = ConfigurationError;
-  await assert.rejects(JwsKey.read(client, uniqueIdentifier), (error) => {
-    return error instanceof kind && !error.nothingWasSent;
-  });
-  const none = Buffer.from('none');
-  await assert.rejects(byok.wrap(client, uniqueIdentifier, Cloud.AWS, none), (error) => {
-    return error instanceof kind && error.nothingWasSent;
-  });
+  const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
+  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  await client.activate(uniqueIdentifier);
+  const tooLong = 'a'.repeat(1025);
+  const [data, none] = [Buffer.from('data'), Buffer.from('none')];
+  const envelope = closing(new Envelope(uniqueIdentifier));
+  const other = closing(new Envelope(tooLong));
+  const sealed = await envelope.seal(client, data, none);
+  const says = (nothingWasSent: boolean) => (error: unknown) =>
+    error instanceof ConfigurationError && error.nothingWasSent === nothingWasSent;
+  await assert.rejects(JwsKey.read(client, uniqueIdentifier), says(false));
+  await assert.rejects(envelope.rewrap(client, sealed, tooLong), says(false));
+  await assert.rejects(byok.wrap(client, uniqueIdentifier, Cloud.AWS, none), says(true));
+  await assert.rejects(other.seal(client, data, none), says(true));
 });
 
 test('common_jwt_vectors', async () => {

@@ -188,7 +188,7 @@ fn what_a_key_does_not_do_is_refused_before_it_is_sent() {
             .sign(&mut client, hash, padding, b"message")
             .unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Configuration);
-        assert!(matches!(error, Error::KeyArgument(_)), "{error:?}");
+        assert!(matches!(error, Error::Key(_)), "{error:?}");
         assert!(error.nothing_was_sent());
         assert!(error.to_string().contains(why), "{error}");
     }

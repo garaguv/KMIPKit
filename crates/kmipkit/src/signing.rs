@@ -129,8 +129,8 @@ impl SigningKey {
     /// `hash` is SHA-256, SHA-384 or SHA-512, and `None` for Ed25519.
     /// `padding` is [`PaddingMethod::Pkcs1V1_5`] or [`PaddingMethod::Pss`] for
     /// RSA, and `None` for the others. The mask of PSS uses the same hash, and
-    /// its salt is as long as it. Anything else fails with
-    /// [`Error::KeyArgument`], and nothing is sent.
+    /// its salt is as long as it. Anything else fails with [`Error::Key`], and
+    /// nothing is sent.
     ///
     /// The server hashes the message. One of more than 1 MiB is hashed here,
     /// and signed as [`sign_digest`](Self::sign_digest) does; not for Ed25519,
@@ -139,8 +139,7 @@ impl SigningKey {
     /// The signature is checked here with the public key before it is given.
     /// One that is not right fails with [`Error::UnexpectedResponse`]: the
     /// private key is of another pair, or the server signs in another way. One
-    /// that OpenSSL cannot check fails with [`Error::Key`], which does not say
-    /// that nothing was sent.
+    /// that OpenSSL cannot check fails with [`Error::Key`].
     pub fn sign(
         &self,
         client: &mut Client,
@@ -176,10 +175,11 @@ impl SigningKey {
         let scheme = self.scheme(Some(hash), padding)?;
         let size = scheme.hash().map(|hash| hash.digest().size());
         if size != Some(digest.len()) {
-            return Err(Error::KeyArgument(format!(
+            return Err(Error::Key(format!(
                 "{} bytes are not a digest of {hash:?}",
                 digest.len()
-            )));
+            ))
+            .before_sending());
         }
         self.signed(client, scheme, Input::Digest(digest))
     }
@@ -190,7 +190,7 @@ impl SigningKey {
     ///
     /// `hash` is SHA-1, SHA-256, SHA-384 or SHA-512; `mask` is that of MGF1, one
     /// of the same, and `None` for the same as `hash`. Another hash, and a key
-    /// that is not RSA, fail with [`Error::KeyArgument`], and nothing is sent.
+    /// that is not RSA, fail with [`Error::Key`], and nothing is sent.
     ///
     /// There is no PKCS#1 v1.5: who can see whether it failed can decrypt what
     /// others encrypted. Nor is there a label.
@@ -203,14 +203,15 @@ impl SigningKey {
     ) -> Result<Secret<Vec<u8>>, Error> {
         use HashingAlgorithm::{Sha1, Sha256, Sha384, Sha512};
         if self.public.key.id() != Id::RSA {
-            return Err(Error::KeyArgument("only an RSA key decrypts".into()));
+            return Err(Error::Key("only an RSA key decrypts".into()).before_sending());
         }
         let mask = mask.unwrap_or(hash);
         for hash in [hash, mask] {
             if !matches!(hash, Sha1 | Sha256 | Sha384 | Sha512) {
-                return Err(Error::KeyArgument(format!(
+                return Err(Error::Key(format!(
                     "RSA-OAEP takes SHA-1, SHA-256, SHA-384 or SHA-512, not {hash:?}"
-                )));
+                ))
+                .before_sending());
             }
         }
         let answer = client.send(&DecryptRequest {
@@ -264,7 +265,7 @@ impl SigningKey {
             (Some(hash), Some(PaddingMethod::Pss), None) if rsa => Scheme::Pss(hash),
             (None, None, None) if hash.is_none() && self.public.plain.is_some() => Scheme::Whole,
             (_, _, curve) => {
-                return Err(Error::KeyArgument(format!(
+                return Err(Error::Key(format!(
                     "the key does not sign with the hash {} and the padding {}: {}",
                     hash.map_or("none".into(), |hash| format!("{hash:?}")),
                     padding.map_or("none".into(), |padding| format!("{padding:?}")),
@@ -275,7 +276,8 @@ impl SigningKey {
                             "an EC key takes SHA-256, SHA-384 or SHA-512, and no padding",
                         _ => "an Ed25519 key takes neither, and signs messages, not digests",
                     }
-                )));
+                ))
+                .before_sending());
             }
         })
     }

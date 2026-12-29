@@ -62,8 +62,10 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
-- `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` of what the server gave:
-  an object that is not a public key, a signature that cannot be checked here.
+- `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` that comes after the server
+  was asked, or may: an object that is not a public key, a signature that cannot be checked here, an
+  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
+  asking the servers. It was true. The message of one that comes before ends with `; nothing was sent`.
 - `kmip_error_unread_answer_text` does not end at a zero of the answer: it is U+FFFD.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.

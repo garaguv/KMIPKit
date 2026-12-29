@@ -61,7 +61,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 
 | Error | `kind` | Means | Reached the server? |
 |---|---|---|---|
-| `ConfigurationError` | `CONFIGURATION` | A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone | No |
+| `ConfigurationError` | `CONFIGURATION` | A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request: `nothingWasSent` says (from 1.6.0 on) |
 | `ConnectionFailure` | `CONNECTION` | The server cannot be reached, or the connection broke | `nothingWasSent` says |
 | `TimeoutFailure` | `TIMEOUT` | The server did not answer in time. From `listener.accept()`: no server connected in time; accept again. | Maybe: `nothingWasSent` says |
 | `TlsError` | `TLS` | The TLS handshake failed: the server's certificate is not trusted, or is for another name | No |

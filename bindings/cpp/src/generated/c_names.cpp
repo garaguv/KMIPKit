@@ -1485,6 +1485,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_batch_add_mac_verify", "Batch::add_mac_verify"},
     {"kmip_batch_add_obliterate", "Batch::add_obliterate"},
     {"kmip_batch_add_re_certify", "Batch::add_re_certify"},
+    {"kmip_batch_clear_settings", "Batch::clear_settings"},
     {"kmip_batch_get_deactivate", "BatchResults::get"},
     {"kmip_batch_get_derive_key", "BatchResults::get"},
     {"kmip_batch_get_mac_verify", "BatchResults::get"},

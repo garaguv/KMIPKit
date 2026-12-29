@@ -13,6 +13,7 @@ from kmipkit import (
     Attributes,
     Client,
     ConfigurationError,
+    Envelope,
     InvalidResponse,
     Item,
     JwsKey,
@@ -33,7 +34,7 @@ from kmipkit.operations import CreateKeyPairRequest
 
 from .conftest import ROOT, Servers
 from .test_docs import environment, run
-from .test_envelope import options
+from .test_envelope import kms_key, options
 
 
 def connected(servers: Servers) -> Client:
@@ -105,14 +106,26 @@ def test_another_library_verifies(
 
 
 def test_common_key_error_after_the_server_was_asked(servers: Servers) -> None:
-    with connected(servers) as client:
-        key = client.create_aes_key(256).unique_identifier
+    too_long = "a" * 1025
+    with (
+        connected(servers) as client,
+        Envelope(kms_key(client)) as envelope,
+        Envelope(too_long) as other,
+    ):
+        key = envelope.key
+        sealed = envelope.seal(client, b"data", b"")
         with pytest.raises(ConfigurationError) as read:
             JwsKey(client, key)
+        with pytest.raises(ConfigurationError) as rewrapped:
+            envelope.rewrap(client, sealed, too_long)
+        with pytest.raises(ConfigurationError) as unsealed:
+            other.seal(client, b"data", b"")
         with pytest.raises(ConfigurationError) as wrapped:
             byok.wrap(client, key, Cloud.AWS, b"none")
     assert not read.value.nothing_was_sent
+    assert not rewrapped.value.nothing_was_sent
     assert wrapped.value.nothing_was_sent
+    assert unsealed.value.nothing_was_sent
 
 
 def test_common_jwt_vectors(servers: Servers) -> None:

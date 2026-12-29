@@ -1364,21 +1364,49 @@ static void common_key_error_after_the_server_was_asked(void)
     CHECK(kmip_attributes_add_item(attributes, kmip_item_enumeration(KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
                                                                      KMIP_CRYPTOGRAPHIC_ALGORITHM_AES)));
     CHECK(kmip_attributes_add_item(attributes, kmip_item_integer(KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256)));
+    CHECK(kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
+                                                    KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT));
     request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     request.attributes = attributes;
     kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
     OK(kmip_create(client, &request, &made, &error));
+    kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
+    activate.unique_identifier = made.unique_identifier;
+    kmip_activate_response active = KMIP_ACTIVATE_RESPONSE_INIT;
+    OK(kmip_activate(client, &activate, &active, &error));
+    kmip_response_free(&active);
+    const uint8_t *data = (const uint8_t *)"data";
+    kmip_envelope *envelope = NULL, *none = NULL;
+    OK(kmip_envelope_new(&made.unique_identifier, &envelope, &error));
+    kmip_buffer sealed = KMIP_BUFFER_INIT;
+    OK(kmip_envelope_seal(envelope, client, data, 4, NULL, 0, &sealed, &error));
+    char letters[1026];
+    memset(letters, 'a', 1025);
+    letters[1025] = '\0';
+    const kmip_id too_long = {.text = letters};
+    OK(kmip_envelope_new(&too_long, &none, &error));
     kmip_jws_key *key = NULL;
-    kmip_error *error = NULL;
-    CHECK(kmip_jws_key_read(client, &made.unique_identifier, NULL, &key, &error) ==
+    kmip_error *why = NULL;
+    CHECK(kmip_jws_key_read(client, &made.unique_identifier, NULL, &key, &why) ==
           KMIP_STATUS_CONFIGURATION);
-    CHECK(error != NULL && !kmip_error_nothing_was_sent(error));
-    kmip_error_free(error);
+    CHECK(why != NULL && !kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
     kmip_buffer out = KMIP_BUFFER_INIT;
+    CHECK(kmip_envelope_rewrap(envelope, client, sealed.data, sealed.len, &too_long, &out, &why) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(!kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
     CHECK(kmip_byok_wrap(client, &made.unique_identifier, KMIP_CLOUD_AWS, (const uint8_t *)"none", 4,
-                         NULL, &out, &error) == KMIP_STATUS_CONFIGURATION);
-    CHECK(kmip_error_nothing_was_sent(error));
-    kmip_error_free(error);
+                         NULL, &out, &why) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
+    CHECK(kmip_envelope_seal(none, client, data, 4, NULL, 0, &out, &why) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_error_nothing_was_sent(why));
+    kmip_error_free(why);
+    kmip_buffer_free(&sealed);
+    kmip_envelope_free(none);
+    kmip_envelope_free(envelope);
     kmip_response_free(&made);
     kmip_attributes_free(attributes);
     kmip_client_free(client);
