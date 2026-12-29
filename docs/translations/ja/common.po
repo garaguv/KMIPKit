@@ -6950,10 +6950,8 @@ msgid "No, but for a key that does not sign, a signature that cannot be checked 
 msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。`NothingWasSent` が示します（1.6.0 以降）。"
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
-msgstr "いいえ。ただし、複数のリクエストを送り（`Retire`、`Rewrap`、移送）、最初のものの後に拒否された呼び出しは別です。`NothingWasSent` が示します（1.6.0 以降）。"
+msgstr "いいえ。ただし、複数のリクエストを送り（`Retire`、`Rewrap`、移送、[クリプトアジリティ](1)のタスク）、最初のものの後に拒否された呼び出しは別です。`NothingWasSent` が示します（1.6.0 以降）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."

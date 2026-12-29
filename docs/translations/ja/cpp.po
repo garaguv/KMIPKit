@@ -1262,10 +1262,8 @@ msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()`
 msgstr "`close()` が呼び出されたため、`Listener::accept()` または `Listener::incoming()` が戻りました。"
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
 msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: that request was not sent, and its reason is in the message ([checking requests](1))."
-msgstr "リクエストフック（`ClientOptions::request_hook`）が、リクエストを拒否したか、プログラムが書いたものを変えるリクエストを返しました。何も送信されず、理由はメッセージにあります（[リクエストの検査](1)）。"
+msgstr "リクエストフック（`ClientOptions::request_hook`）が、リクエストを拒否したか、プログラムが書いたものを変えるリクエストを返しました。そのリクエストは送信されず、理由はメッセージにあります（[リクエストの検査](1)）。"
 
 #: docs/cpp/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on)."
@@ -1328,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`: `PendingError` の、非同期の相関トークン。"
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`: 再試行とバージョンのための判定。`ConfigurationError` では、鍵、エンベロープ、移送が最初のリクエストの後に失敗した場合、1 つ目は false です。どのエラーでも、複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送）が 1 つでも送った後は false です（1.6.0 以降）。"
+msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`: 再試行とバージョンのための判定。`ConfigurationError` では、鍵、エンベロープ、移送が最初のリクエストの後に失敗した場合、1 つ目は false です。どのエラーでも、複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）が 1 つでも送った後は false です（1.6.0 以降）。"
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
