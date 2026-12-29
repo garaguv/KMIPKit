@@ -3803,7 +3803,7 @@ msgstr "모든 연결이 사용 중일 때 `pool.get()`이 `Error::PoolTimeout`�
 
 #: docs/configuration.md
 msgid "A request should fail instead of queueing behind the others."
-msgstr "요청이 다른 요청 뒤에서 기다리지 않고 실패해야 할 때."
+msgstr "요청이 다른 요청 뒤에서 기다리는 것보다 실패하는 편이 나을 때."
 
 #: docs/configuration.md
 msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
@@ -4819,7 +4819,7 @@ msgstr "저장소가 원본을 다시 읽는 간격입니다."
 
 #: docs/configuration.md
 msgid "Policies should come into force by themselves."
-msgstr "정책이 저절로 적용되어야 할 때."
+msgstr "정책이 저절로 적용되기를 원할 때."
 
 #: docs/configuration.md
 msgid "Rules no policy from outside can lower."
@@ -5323,7 +5323,7 @@ msgstr "[오류의 출처](1)"
 
 #: docs/diagnostics.md
 msgid "What sort of failure it is, and what a program should do"
-msgstr "어떤 종류의 실패이고 프로그램이 무엇을 해야 하는지"
+msgstr "어떤 종류의 실패이고 프로그램이 무엇을 하는 것이 좋은지"
 
 #: docs/diagnostics.md
 msgid "[Error kinds](1)"
@@ -5543,7 +5543,7 @@ msgstr "힌트는 프로그램을 작성하거나 실행하는 사람을 위한 
 
 #: docs/diagnostics.md
 msgid "Validating a request makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection (each field, attribute and enumeration value exists in it), it uses nothing of a vendor that the declared product does not have, and it fits in a message. Sending makes the same checks, so validating is never required: it is for tests, and for knowing before the server that matters is at hand."
-msgstr "요청을 확인하면 아무것도 보내지 않고, 서버가 필요 없는 검사를 모두 합니다. 요청을 연결의 KMIP 버전으로 쓸 수 있는지(필드, 속성, 열거형 값이 모두 그 버전에 있는지), 선언한 제품에 없는 벤더의 것을 사용하지 않는지, 메시지에 들어가는 크기인지 검사합니다. 보낼 때도 같은 검사를 하므로 미리 확인해야 하는 것은 절대 아닙니다. 테스트할 때와, 중요한 서버를 쓸 수 있기 전에 미리 알고 싶을 때를 위한 것입니다."
+msgstr "요청을 확인하면 아무것도 보내지 않고, 서버가 필요 없는 검사를 모두 합니다. 요청을 연결의 KMIP 버전으로 쓸 수 있는지(필드, 속성, 열거형 값이 모두 그 버전에 있는지), 선언한 제품에 없는 벤더의 것을 사용하지 않는지, 메시지에 들어가는 크기인지 검사합니다. 보낼 때도 같은 검사를 하므로 미리 확인하는 것이 필수인 경우는 없습니다. 테스트할 때와, 중요한 서버를 쓸 수 있기 전에 미리 알고 싶을 때를 위한 것입니다."
 
 #: docs/diagnostics.md
 msgid "It does **not** know what a particular server supports or requires, and it does not check the rules of each operation that the specification states in prose (which fields go together). Those are the server's to enforce."
@@ -6603,7 +6603,7 @@ msgstr "**모든 서명은 제공하기 전에 프로그램에서 공개 키로 
 
 #: docs/platform-keys.md
 msgid "It is made of two identifiers, that of the private key and that of the public one, which is read once with one *Get*. The private key has to be *Active*, with *Sign* in its *Cryptographic Usage Mask*. Nothing asks for its material, so it can be, and should be, *Sensitive* and not *Extractable*."
-msgstr "키는 식별자 두 개로 만듭니다. 개인 키의 식별자와 공개 키의 식별자이며, 공개 키는 *Get* 하나로 한 번 읽습니다. 개인 키는 *Active*여야 하고 *Cryptographic Usage Mask*에 *Sign*이 있어야 합니다. 키 자료를 요청하는 것은 아무것도 없으므로 *Sensitive*이면서 *Extractable*이 아니어도 되고, 그렇게 하는 것이 좋습니다."
+msgstr "키는 식별자 두 개로 만듭니다. 개인 키의 식별자와 공개 키의 식별자이며, 공개 키는 *Get* 하나로 한 번 읽습니다. 개인 키는 *Active*여야 하고 *Cryptographic Usage Mask*에 *Sign*이 있어야 합니다. 키 자료를 요청하는 것은 아무것도 없으므로 *Sensitive*로 지정하고 *Extractable*은 허용하지 않을 수 있으며, 그렇게 하는 것이 좋습니다."
 
 #: docs/platform-keys.md
 msgid "A certificate is not needed to make the key. To have one, sign a request (PKCS#10) with it and send that to your authority, or have [the KMS issue it](1)."
@@ -12695,7 +12695,7 @@ msgstr "그 레이블을 가진 객체가 *없다*는 것은 기억하지 않습
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr "**그 시간 동안 프로그램이 사용해서는 안 되는 키를 사용할 수 있습니다.** 이름을 다른 키에 주거나(*Re-key*가 그렇게 합니다) 키가 폐기되거나 파기되어도, 레이블은 그 초가 끝날 때까지 이전 키를 찾으며, 절대 그보다 오래 찾지는 않습니다. KMS가 그 키의 사용을 아직 허용하면, 그 사이에 암호화하는 것은 그 키로 암호화됩니다. 그러므로 이름을 다른 키에 준 키를 파기하기 전에, 그 시간보다 오래 기다리고 그 사이에 암호화한 것을 찾아보세요. 몇 초로 지정하세요. 키를 바로 중지하려면 폐기하세요. KMS는 사용할 때마다 이를 확인합니다."
+msgstr "**그 시간 동안 프로그램이 쓰면 안 될 키를 사용할 수 있습니다.** 이름을 다른 키에 주거나(*Re-key*가 그렇게 합니다) 키가 폐기되거나 파기되어도, 레이블은 그 초가 끝날 때까지 이전 키를 찾으며, 절대 그보다 오래 찾지는 않습니다. KMS가 그 키의 사용을 아직 허용하면, 그 사이에 암호화하는 것은 그 키로 암호화됩니다. 그러므로 이름을 다른 키에 준 키를 파기하기 전에, 그 시간보다 오래 기다리고 그 사이에 암호화한 것을 찾아보세요. 몇 초로 지정하세요. 키를 바로 중지하려면 폐기하세요. KMS는 사용할 때마다 이를 확인합니다."
 
 #: docs/pkcs11.md
 msgid "The PIN"

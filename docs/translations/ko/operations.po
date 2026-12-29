@@ -779,7 +779,7 @@ msgstr "서버가 키를 만들어 조각으로 나눕니다. 조각마다 별�
 
 #: docs/rust/operations/create-split-key.md
 msgid "It is for keys nobody should be able to use alone: each part is given to a different person or server."
-msgstr "아무도 혼자서 사용할 수 없어야 하는 키를 위한 것입니다. 조각마다 다른 사람이나 다른 서버에 줍니다."
+msgstr "아무도 혼자서 사용할 수 없게 하는 것이 좋은 키를 위한 것입니다. 조각마다 다른 사람이나 다른 서버에 줍니다."
 
 #: docs/rust/operations/create-split-key.md
 msgid "This creates an AES-256 key in three parts. With the XOR method all of them are needed to have the key again."
@@ -2923,7 +2923,7 @@ msgstr "이 티켓은 10분이나 요청 100개 중 먼저 도달하는 때까�
 
 #: docs/rust/operations/login.md
 msgid "*Lease Time*: how long the ticket should last."
-msgstr "*Lease Time*: 티켓이 유효해야 하는 시간."
+msgstr "*Lease Time*: 티켓이 유효하기를 원하는 시간."
 
 #: docs/rust/operations/login.md
 msgid "*Request Count*: how many requests may be made with the ticket."
@@ -3267,7 +3267,7 @@ msgstr "**필수.** *Interop Identifier*: 테스트 케이스의 이름."
 
 #: docs/rust/operations/interop.md
 msgid "**The server refuses it**: that is how it should be outside a test."
-msgstr "**서버가 거부할 때**: 테스트가 아닌 곳에서는 그래야 합니다."
+msgstr "**서버가 거부할 때**: 테스트가 아닌 곳에서는 그러는 것이 맞습니다."
 
 #: docs/rust/operations/interop.md
 msgid "[Query](1), [Log](2)."
@@ -4003,7 +4003,7 @@ msgstr "서버에 이미 있는 키를 나누어, 3명 중 아무 2명이나 다
 
 #: docs/c/operations/create-split-key.md
 msgid "The whole key is still in the server. If nobody should be able to use it alone, destroy it once the parts are safe ([Destroy](1))."
-msgstr "온전한 키는 여전히 서버에 있습니다. 아무도 혼자 사용할 수 없어야 한다면, 조각이 안전하게 보관된 뒤에 파기하세요([Destroy](1))."
+msgstr "온전한 키는 여전히 서버에 있습니다. 아무도 혼자 사용할 수 없게 하는 것이 좋다면, 조각이 안전하게 보관된 뒤에 파기하세요([Destroy](1))."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Object Type* to create: a split key. Values of `ObjectType`."
@@ -4891,7 +4891,7 @@ msgstr "`session`은 티켓 없이 계속됩니다. 다시 사용하거나 다�
 
 #: docs/c/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `KMIP_TAG_LEASE_TIME`."
-msgstr "*Lease Time*: 티켓이 유효해야 하는 시간. 태그가 `KMIP_TAG_LEASE_TIME`인 항목입니다."
+msgstr "*Lease Time*: 티켓이 유효하기를 원하는 시간. 태그가 `KMIP_TAG_LEASE_TIME`인 항목입니다."
 
 #: docs/c/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `KMIP_TAG_USAGE_LIMITS`."
@@ -6327,7 +6327,7 @@ msgstr ""
 
 #: docs/java/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`."
-msgstr "*Lease Time*: 티켓이 유효해야 하는 시간. 태그가 `Tag.LEASE_TIME`인 항목입니다."
+msgstr "*Lease Time*: 티켓이 유효하기를 원하는 시간. 태그가 `Tag.LEASE_TIME`인 항목입니다."
 
 #: docs/java/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`."
@@ -7159,7 +7159,7 @@ msgstr "Login (C#)"
 
 #: docs/csharp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LeaseTime`."
-msgstr "*Lease Time*: 티켓이 유효해야 하는 시간. 태그가 `Tag.LeaseTime`인 항목입니다."
+msgstr "*Lease Time*: 티켓이 유효하기를 원하는 시간. 태그가 `Tag.LeaseTime`인 항목입니다."
 
 #: docs/csharp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.UsageLimits`."
@@ -8119,7 +8119,7 @@ msgstr ""
 
 #: docs/cpp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`."
-msgstr "*Lease Time*: 티켓이 유효해야 하는 시간. 태그가 `Tag::LeaseTime`인 항목입니다."
+msgstr "*Lease Time*: 티켓이 유효하기를 원하는 시간. 태그가 `Tag::LeaseTime`인 항목입니다."
 
 #: docs/cpp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag::UsageLimits`."
@@ -10571,7 +10571,7 @@ msgstr ""
 
 #: docs/go/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`."
-msgstr "*Lease Time*: 티켓이 유효해야 하는 시간. 태그가 `TagLeaseTime`인 항목입니다."
+msgstr "*Lease Time*: 티켓이 유효하기를 원하는 시간. 태그가 `TagLeaseTime`인 항목입니다."
 
 #: docs/go/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `TagUsageLimits`."
