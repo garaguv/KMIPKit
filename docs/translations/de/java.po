@@ -2187,7 +2187,7 @@ msgstr "Vielleicht (nichts bei `accept()` oder wenn es die Verbindung oder ihr T
 
 #: docs/java/errors.md
 msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `listener.accept()`: of one server that connected; the listener is still usable, accept again."
-msgstr "Der TLS-Handshake ist fehlgeschlagen: ein Zertifikat, das ein Ende nicht akzeptiert hat, oder keine gemeinsame Version oder Cipher-Suite. Von `listener.accept()`: der eines Servers, der sich verbunden hat; der Listener ist weiter verwendbar, nehmen Sie wieder an."
+msgstr "Der TLS-Handshake ist fehlgeschlagen: ein Zertifikat, das von einem Ende nicht akzeptiert wurde, oder keine gemeinsame Version oder Cipher-Suite. Von `listener.accept()`: der eines Servers, der sich verbunden hat; der Listener ist weiter verwendbar, nehmen Sie wieder an."
 
 #: docs/java/errors.md
 msgid "What arrived is not a valid KMIP response to the request: not KMIP in the connection's version, an attribute not as KMIP defines it, or JSON or XML that arrived whole but is not KMIP in that encoding (`the server's answer is not KMIP in JSON: ...`), or a response about another object than the one the request named (`the server's answer is about the object ...`: the server may have done what was asked to either; `identifierCheck(IdentifierCheck.OFF)` on the options, a `Call` or a `Batch`, or in a `Settings` given to `ClientOptions.settings`, `Call.settings`, `Batch.settings` or `Client.setSettings`, stops the comparison: [settings](1), [decision 0029](2)). `client.sendRaw` shows what the server sent, over TTLV for JSON or XML that is not KMIP; `keepUnreadAnswer` keeps an answer that cannot be read in `unreadAnswer()` ([above](3), [troubleshooting](4))."
@@ -4575,7 +4575,7 @@ msgstr "Der Algorithmus legt die Größen fest, deshalb hat die Anfrage keine L�
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr "[`PostQuantumExample.java`](1) macht all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
+msgstr "[`PostQuantumExample.java`](1) macht all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
@@ -4787,7 +4787,7 @@ msgstr "Der Aufruf wirft eine `KmipLibraryException` der Art `ErrorKind.REFUSED`
 
 #: docs/java/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent. `Verdict` is a sealed interface (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), so a `switch` over one needs no `default`."
-msgstr "Auch eine im Hook geworfene Exception oder ein null, das er zurückgibt, lehnt die Anfrage ab, mit dem, was schiefging, als Grund: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet. `Verdict` ist ein Sealed Interface (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), ein `switch` darüber braucht also kein `default`."
+msgstr "Auch eine im Hook geworfene Exception oder ein null, das er zurückgibt, lehnt die Anfrage ab, mit dem, was schiefging, als Grund: Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet. `Verdict` ist ein Sealed Interface (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), ein `switch` darüber braucht also kein `default`."
 
 #: docs/java/request-hook.md
 msgid "The call throws `ErrorKind.REFUSED` (a `KmipLibraryException`, `nothingWasSent()` true), and nothing is sent:"
@@ -5183,7 +5183,7 @@ msgstr "**Ein Geheimnis ist Text und nie ein Ausdruck von Spring.** Eines, das `
 
 #: docs/java/spring-boot.md
 msgid "Do not write a secret inside an expression of yours, nor right after a `#`: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`. Its text would be part of the expression, whatever it says. Take the secret whole, and split it in the code. Nor give one to a setting that a library evaluates as an expression."
-msgstr "Schreiben Sie ein Geheimnis nicht in einen eigenen Ausdruck und auch nicht direkt hinter ein `#`: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`. Sein Text wäre Teil des Ausdrucks, was auch immer er sagt. Nehmen Sie das Geheimnis ganz, und teilen Sie es im Code. Geben Sie auch keines an eine Einstellung, die eine Bibliothek als Ausdruck auswertet."
+msgstr "Schreiben Sie ein Geheimnis nicht in einen eigenen Ausdruck und auch nicht direkt hinter ein `#`: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`. Sein Text wäre Teil des Ausdrucks, was auch immer er sagt. Nehmen Sie das Geheimnis ganz, und teilen Sie es im Code. Geben Sie auch keines an eine Einstellung, die von einer Bibliothek als Ausdruck ausgewertet wird."
 
 #: docs/java/spring-boot.md
 msgid "**When it is read**: the first time something asks for the setting, with a connection of its own to the KMS, before the pool of the starter exists. A `KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that connection: it is made of `kmipkit.*` alone. The value is kept until the application stops or is refreshed."

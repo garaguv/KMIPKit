@@ -135,6 +135,7 @@ Leicht zu verwechseln:
 | enumeration | Enumeration |
 | envelope, envelope encryption | Envelope, Envelope-Verschlüsselung |
 | environment variable | Umgebungsvariable |
+| escape (control characters) | maskieren |
 | ephemeral | flüchtig |
 | erase (a secret in memory) | löschen; mit Nullen überschreiben |
 | error, error kind | Fehler, Fehlerart |
@@ -176,6 +177,7 @@ Leicht zu verwechseln:
 | ledger (of the probe) | Objektprotokoll; nie „Journal“ (das der Übertragung), nie „Protokoll“ allein (das Netzprotokoll) |
 | library, shared library | Bibliothek, Shared Library |
 | life of a key | Lebenszyklus eines Schlüssels |
+| let in, get in (to a listener, a server) | einlassen; „wird nicht eingelassen“ |
 | lifetime | Lebensdauer |
 | limit | Grenze, Limit |
 | link (a program) | linken |
@@ -195,6 +197,7 @@ Leicht zu verwechseln:
 | object | Objekt |
 | on the wire | auf der Leitung |
 | on, off | eingeschaltet, ausgeschaltet |
+| opaque object | opakes Objekt; *Opaque Object* als KMIP-Name |
 | operation | Operation |
 | option, setting | Option, Einstellung |
 | outcome | Ergebnis |
@@ -242,6 +245,7 @@ Leicht zu verwechseln:
 | seal, open (an envelope); sealed data | versiegeln, öffnen; versiegelte Daten |
 | secret | Geheimnis |
 | segment | Segment |
+| serial (of a policy) | Seriennummer |
 | server profile, profile | Serverprofil, Profil |
 | shared secret | gemeinsames Geheimnis |
 | shortcut | Kurzform |
@@ -263,6 +267,7 @@ Leicht zu verwechseln:
 | tenant | Mandant |
 | test, test vector | Test, Testvektor |
 | the other end | die Gegenseite |
+| tape, cartridge, tape drive | Band, Kassette, Bandlaufwerk |
 | thread-safe | threadsicher |
 | threat model | Bedrohungsmodell |
 | throwaway certificates | Wegwerfzertifikate |
@@ -272,6 +277,7 @@ Leicht zu verwechseln:
 | troubleshooting | Fehlerbehebung |
 | trust | vertrauen |
 | upgrade | Aktualisierung, aktualisieren |
+| TLS session | TLS-Session, feminin; sie wird „wiederverwendet“ |
 | usage limits | Verwendungslimits |
 | value | Wert |
 | vendor, vendor extension | Hersteller, Herstellererweiterung |
@@ -283,3 +289,24 @@ Leicht zu verwechseln:
 | wrap, unwrap, wrapped key | verpacken, auspacken, verpackter Schlüssel |
 | wrapping key | Wrapping-Schlüssel |
 | zero (as a value) | 0, nie „Null“: das liest sich wie `null` |
+
+## Relativsätze
+
+Wo Nominativ und Akkusativ gleich aussehen („Daten, die das Programm
+verschlüsselt“), steht das Passiv: „Daten, die vom Programm verschlüsselt
+werden“. Wer was tut, muss sich eindeutig lesen lassen.
+
+## Die Verordnung (EU) 2024/2847 (Cyber Resilience Act)
+
+| Englisch | Deutsch |
+|---|---|
+| manufacturer | Hersteller |
+| open-source software steward | Verwalter quelloffener Software |
+| free and open-source software | freie und quelloffene Software |
+| product with digital elements | Produkt mit digitalen Elementen |
+| (actively) exploited vulnerability | (aktiv) ausgenutzte Schwachstelle |
+| severe incident | schwerwiegender Sicherheitsvorfall |
+| support period | Unterstützungszeitraum |
+| essential cybersecurity requirements | grundlegende Cybersicherheitsanforderungen |
+| due diligence | die gebotene Sorgfalt |
+| declaration of conformity, CE marking | Konformitätserklärung, CE-Kennzeichnung |

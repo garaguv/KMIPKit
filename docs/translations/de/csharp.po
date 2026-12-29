@@ -3923,7 +3923,7 @@ msgstr "Der Aufruf wirft eine `KmipLibraryException` der Art `ErrorKind.Refused`
 
 #: docs/csharp/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent."
-msgstr "Auch eine im Hook geworfene Exception oder ein null, das er zurückgibt, lehnt die Anfrage ab, mit dem, was schiefging, als Grund: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet."
+msgstr "Auch eine im Hook geworfene Exception oder ein null, das er zurückgibt, lehnt die Anfrage ab, mit dem, was schiefging, als Grund: Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet."
 
 #: docs/csharp/request-hook.md
 msgid "The call throws `ErrorKind.Refused` (a `KmipLibraryException`, `NothingWasSent` true), and nothing is sent:"
@@ -4987,7 +4987,7 @@ msgstr "Der Algorithmus legt die Größen fest, deshalb hat die Anfrage keine L�
 
 #: docs/csharp/post-quantum.md
 msgid "[`PostQuantumExample.cs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr "[`PostQuantumExample.cs`](1) macht all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
+msgstr "[`PostQuantumExample.cs`](1) macht all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
 
 #: docs/csharp/jwt.md
 msgid "Signing JSON Web Tokens in C#"

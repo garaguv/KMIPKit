@@ -6827,7 +6827,7 @@ msgstr "Geld für die Software zu verlangen macht einen zu ihrem Hersteller (51)
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr "Ein Hersteller, der freie Software in sein Produkt einbaut, ist für dieses Produkt verantwortlich und schuldet Sorgfalt bei der Komponente (88, zu Artikel 13(5))."
+msgstr "Ein Hersteller, der freie Software in sein Produkt einbaut, ist für dieses Produkt verantwortlich und muss bei der Komponente die gebotene Sorgfalt walten lassen (88, zu Artikel 13(5))."
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"

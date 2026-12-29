@@ -8651,7 +8651,7 @@ msgstr "**Was er bekommt, lebt nur während des Aufrufs**: die Nachricht, und in
 
 #: docs/request-hook.md
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. In C a hook that says nothing lets the request go, unless it is given through `kmip_request_hook_answered` ([C](1)). In Python that covers an exception of a signal (Ctrl+C) that comes before the first line of the hook, from 1.6.0 on: the call raises `Refused`, and the exception is given to `sys.unraisablehook`. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr "**Im Fehlerfall lehnt er ab.** Ein Hook, der fehlschlägt (eine Exception; in Rust und Go eine Panic), etwas antwortet, das kein Urteil ist, oder mit einem Grund ablehnt, der sich nicht lesen lässt, lehnt die Anfrage ab: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet. In C lässt ein Hook, der nichts sagt, die Anfrage durch, es sei denn, er wird über `kmip_request_hook_answered` angegeben ([C](1)). In Python deckt das ab 1.6.0 auch eine Exception eines Signals (Strg+C) ab, die vor der ersten Zeile des Hooks kommt: Der Aufruf löst `Refused` aus, und die Exception wird an `sys.unraisablehook` gegeben. Vor 1.5.0 ging eine Panic in Rust durch den Aufruf hindurch weiter. Ein Programm, das mit `panic = \"abort\"` gebaut ist, endet dort: Nichts kann eine Panic darin abfangen."
+msgstr "**Im Fehlerfall lehnt er ab.** Ein Hook, der fehlschlägt (eine Exception; in Rust und Go eine Panic), etwas antwortet, das kein Urteil ist, oder mit einem Grund ablehnt, der sich nicht lesen lässt, lehnt die Anfrage ab: Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet. In C lässt ein Hook, der nichts sagt, die Anfrage durch, es sei denn, er wird über `kmip_request_hook_answered` angegeben ([C](1)). In Python deckt das ab 1.6.0 auch eine Exception eines Signals (Strg+C) ab, die vor der ersten Zeile des Hooks kommt: Der Aufruf löst `Refused` aus, und die Exception wird an `sys.unraisablehook` gegeben. Vor 1.5.0 ging eine Panic in Rust durch den Aufruf hindurch weiter. Ein Programm, das mit `panic = \"abort\"` gebaut ist, endet dort: Nichts kann eine Panic darin abfangen."
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
@@ -11127,7 +11127,7 @@ msgstr "Eine Richtlinie, die nicht in Ordnung ist oder die kein Schlüssel signi
 
 #: docs/cli.md
 msgid "A recipe that the KMS cannot do"
-msgstr "Ein Rezept, das das KMS nicht ausführen kann"
+msgstr "Ein Rezept, das sich im KMS nicht ausführen lässt"
 
 #: docs/cli.md
 msgid "Keys that break the policies"
@@ -11139,7 +11139,7 @@ msgstr "Eine Signatur oder ein Code, der ungültig ist oder von dem der Server n
 
 #: docs/cli.md
 msgid "A program or a policy that needs a person"
-msgstr "Ein Programm oder eine Richtlinie, die eine Person braucht"
+msgstr "Ein Programm oder eine Richtlinie, um die sich eine Person kümmern muss"
 
 #: docs/cli.md
 msgid "A certificate that ends soon; a new one with a problem"
@@ -11167,7 +11167,7 @@ msgstr "Noch kein Ergebnis; eine Anfrage, die nicht rechtzeitig abgebrochen wurd
 
 #: docs/cli.md
 msgid "A setting that a person has to decide"
-msgstr "Eine Einstellung, die eine Person entscheiden muss"
+msgstr "Eine Einstellung, über die eine Person entscheiden muss"
 
 #: docs/cli.md
 msgid "Any, with `--policy-mode warn`"
@@ -11315,7 +11315,7 @@ msgstr "**Es ändert den ganzen Server, für alle.** Alle vorhandenen Einschrän
 
 #: docs/cli/administration.md
 msgid "The attributes that the server gives to a new object when who makes it does not say them. KMIP has no operation to ask for them: they are in the answer to *Query*. A line for each, and `--out FILE` as in `constraints get`."
-msgstr "Die Attribute, die der Server einem neuen Objekt gibt, wenn sie nicht genannt werden, wenn es erzeugt wird. KMIP hat keine Operation, um nach ihnen zu fragen: Sie stehen in der Antwort auf *Query*. Eine Zeile für jedes und `--out FILE` wie in `constraints get`."
+msgstr "Die Attribute, die der Server einem neuen Objekt gibt, wenn derjenige, der es erzeugt, sie nicht nennt. KMIP hat keine Operation, um nach ihnen zu fragen: Sie stehen in der Antwort auf *Query*. Eine Zeile für jedes und `--out FILE` wie in `constraints get`."
 
 #: docs/cli/administration.md
 msgid "Replaces the defaults (*Set Defaults*) with the *Defaults Information* of a file, or of the standard input with `-`; with `--none`, the server is left without any."
@@ -11359,7 +11359,7 @@ msgstr "Wie in `session login`"
 
 #: docs/cli/administration.md
 msgid "**Who has the file has those rights**, whoever it is, until it ends. Without `--objects` and `--group` it is good for any object that you can use. Several rights in one ticket, or *Usage Limits*, go with [`kmipkit send`](1)."
-msgstr "**Wer die Datei hat, hat diese Rechte**, wer auch immer es ist, bis es endet. Ohne `--objects` und `--group` gilt es für jedes Objekt, das Sie verwenden können. Mehrere Rechte in einem Ticket oder *Usage Limits* gehen mit [`kmipkit send`](1)."
+msgstr "**Wer die Datei hat, hat diese Rechte**, wer auch immer es ist, bis das Ticket endet. Ohne `--objects` und `--group` gilt es für jedes Objekt, das Sie verwenden können. Mehrere Rechte in einem Ticket oder *Usage Limits* gehen mit [`kmipkit send`](1)."
 
 #: docs/cli/administration.md
 msgid "Ends the ticket of a file (*Logout*): it is good for nothing more. The file is left where it is. With `-` it is read from the standard input."
@@ -11507,7 +11507,7 @@ msgstr "**`--insecure` lässt jeden ein**: Wer den Port erreichen kann, kann Ihn
 
 #: docs/cli/listen.md
 msgid "It also says when a request cannot be read (the server is answered so, and the connection goes on), and when one has a *Message Extension*, which it does not understand (`--trace` shows its fields): if it is critical, the request is refused, as KMIP says. It has at most 64 connections at once, and 16 from one address before their handshake ends."
-msgstr "Es sagt auch, wenn sich eine Anfrage nicht lesen lässt (dem Server wird das geantwortet, und die Verbindung läuft weiter) und wenn eine eine *Message Extension* hat, die es nicht versteht (`--trace` zeigt ihre Felder): Ist sie kritisch, wird die Anfrage abgelehnt, wie KMIP es sagt. Es hat höchstens 64 Verbindungen gleichzeitig und 16 von einer Adresse, bevor ihr Handshake endet."
+msgstr "Es sagt auch, wenn sich eine Anfrage nicht lesen lässt (dem Server wird das geantwortet, und die Verbindung läuft weiter) und wenn eine Anfrage eine *Message Extension* hat, die es nicht versteht (`--trace` zeigt ihre Felder): Ist sie kritisch, wird die Anfrage abgelehnt, wie KMIP es sagt. Es hat höchstens 64 Verbindungen gleichzeitig und 16 von einer Adresse, bevor ihr Handshake endet."
 
 #: docs/cli/listen.md
 msgid "With `--json` it prints one document **in each line**, as things happen, and not one for all ([what is promised of it](1)). `from` is the address and the port of the other end."
@@ -11931,11 +11931,11 @@ msgstr "Ein Link zu einem anderen Objekt, nach seiner Art: `\"replacement object
 
 #: docs/cli/attribute.md
 msgid "One of a vendor, or of yours: `example:tier=gold`. Its value is a text"
-msgstr "Eines eines Herstellers oder ein eigenes: `example:tier=gold`. Sein Wert ist ein Text"
+msgstr "Das eines Herstellers oder ein eigenes: `example:tier=gold`. Sein Wert ist ein Text"
 
 #: docs/cli/attribute.md
 msgid "The attribute as an item of KMIP in JSON, XML or TTLV: for one with several fields, or for one of a vendor whose value is not a text"
-msgstr "Das Attribut als Item von KMIP in JSON, XML oder TTLV: für eines mit mehreren Feldern oder für eines eines Herstellers, dessen Wert kein Text ist"
+msgstr "Das Attribut als Item von KMIP in JSON, XML oder TTLV: für eines mit mehreren Feldern oder für das eines Herstellers, dessen Wert kein Text ist"
 
 #: docs/cli/attribute.md
 msgid "A date is `2027-01-31` (its first moment, in UTC), `2027-01-31T12:00:00Z`; bytes are `0x` and hexadecimal; and the values of an enumeration or of a mask, their names in KMIP."
@@ -12415,7 +12415,7 @@ msgstr "Die neue Datei für die andere Seite. Erforderlich"
 
 #: docs/cli/crypto.md
 msgid "An attribute of the secret, as many as you need: `VENDOR:NAME=VALUE` for one of a vendor, `@FILE` for an item. Without a *Cryptographic Usage Mask* some servers let it do nothing"
-msgstr "Ein Attribut des Geheimnisses, so viele, wie Sie brauchen: `VENDOR:NAME=VALUE` für eines eines Herstellers, `@FILE` für ein Item. Ohne eine *Cryptographic Usage Mask* lassen manche Server es nichts tun"
+msgstr "Ein Attribut des Geheimnisses, so viele, wie Sie brauchen: `VENDOR:NAME=VALUE` für das eines Herstellers, `@FILE` für ein Item. Ohne eine *Cryptographic Usage Mask* lassen manche Server es nichts tun"
 
 #: docs/cli/crypto.md
 msgid "The *Cryptographic Parameters*: which *KEM Algorithm*, if the key has more than one"
@@ -13519,7 +13519,7 @@ msgstr "Nicht für eine Kommandozeile: Die Zugangsdaten gehören zur Verbindung,
 
 #: docs/cli/coverage.md
 msgid "`--device-serial-number` and its like; `--credential-file`"
-msgstr "`--device-serial-number`und Entsprechungen; `--credential-file`"
+msgstr "`--device-serial-number` und Entsprechungen; `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "`--ca`, a file with all of them"
@@ -17551,7 +17551,7 @@ msgstr "**Die Nonce, die den Datenschlüssel verschlüsselt.** Der Client erzeug
 
 #: docs/fips.md
 msgid "**Opening** either suite is a decryption, which the rule of the nonce does not reach."
-msgstr "**Das Öffnen** beider Suiten ist eine Entschlüsselung, die die Regel über die Nonce nicht betrifft."
+msgstr "**Das Öffnen** beider Suiten ist eine Entschlüsselung, und für sie gilt die Regel über die Nonce nicht."
 
 #: docs/fips.md
 msgid "**The [encrypted columns](1)** and the files of the [command line](2) use the envelope, with the suite it is told."
@@ -18307,19 +18307,19 @@ msgstr "Akteure"
 
 #: THREAT-MODEL.md
 msgid "P1 Network attacker (MitM / unauthenticated peer): anyone on the network between client and KMIP server, or connecting to a KMIP listener / central agility server. Controls: raw TCP/TLS bytes, server/client certificates, HTTP/TTLV/JSON/XML frames. Trusted for: nothing."
-msgstr "P1 Angreifer im Netzwerk (MitM / nicht authentifizierte Gegenstelle): jeder im Netzwerk zwischen Client und KMIP-Server oder wer sich mit einem KMIP-Listener oder einem zentralen Server der Kryptoagilität verbindet. Kontrolliert: rohe TCP/TLS-Bytes, Server- und Client-Zertifikate, HTTP/TTLV/JSON/XML-Frames. Vertraut wird ihm in: nichts."
+msgstr "P1 Angreifer im Netzwerk (MitM / nicht authentifizierte Gegenstelle): jeder im Netzwerk zwischen Client und KMIP-Server oder wer sich mit einem KMIP-Listener oder einem zentralen Server der Kryptoagilität verbindet. Kontrolliert: rohe TCP/TLS-Bytes, Server- und Client-Zertifikate, HTTP/TTLV/JSON/XML-Frames. Vertraut wird ihm bei: nichts."
 
 #: THREAT-MODEL.md
 msgid "P2 Malicious or compromised KMIP server: authenticated remote KMIP server (or server-to-client caller). Controls: KMIP responses/requests (TTLV, JSON, XML), HTTP status/headers/chunks, server-sent attributes, wrapped keys, errors. Trusted for: honest cryptographic execution of valid KMIP operations (premise of KMIP), not for memory safety, resource limits, or bypassing client-side invariants."
-msgstr "P2 Bösartiger oder kompromittierter KMIP-Server: authentifizierter entfernter KMIP-Server (oder Aufrufer vom Server zum Client). Kontrolliert: KMIP-Antworten und -Anfragen (TTLV, JSON, XML), HTTP-Status, -Header und -Chunks, vom Server gesendete Attribute, verpackte Schlüssel, Fehler. Vertraut wird ihm in: der ehrlichen kryptografischen Ausführung gültiger KMIP-Operationen (Voraussetzung von KMIP), nicht bei Speichersicherheit, Ressourcengrenzen oder dem Umgehen von Invarianten auf der Seite des Clients."
+msgstr "P2 Bösartiger oder kompromittierter KMIP-Server: authentifizierter entfernter KMIP-Server (oder Aufrufer vom Server zum Client). Kontrolliert: KMIP-Antworten und -Anfragen (TTLV, JSON, XML), HTTP-Status, -Header und -Chunks, vom Server gesendete Attribute, verpackte Schlüssel, Fehler. Vertraut wird ihm bei: der ehrlichen kryptografischen Ausführung gültiger KMIP-Operationen (Voraussetzung von KMIP), nicht bei Speichersicherheit, Ressourcengrenzen oder dem Umgehen von Invarianten auf der Seite des Clients."
 
 #: THREAT-MODEL.md
 msgid "P3 Untrusted data / ciphertext / policy supplier: party able to modify stored envelope ciphertexts, database blind-index columns, YAML server profiles, signed/unsigned agility policy files, or OpenSSL provider key-address files. Controls: sealed envelope bytes, YAML files, policy signatures, key-address files. Trusted for: nothing unless a valid `TrustedKey` signature verifies."
-msgstr "P3 Lieferant nicht vertrauenswürdiger Daten, Chiffrate oder Richtlinien: wer gespeicherte Envelope-Chiffrate, Blind-Index-Spalten einer Datenbank, Serverprofile in YAML, signierte oder unsignierte Richtliniendateien der Kryptoagilität oder Schlüsseladressdateien des OpenSSL-Providers ändern kann. Kontrolliert: versiegelte Envelope-Bytes, YAML-Dateien, Signaturen von Richtlinien, Schlüsseladressdateien. Vertraut wird ihm in: nichts, es sei denn, eine gültige Signatur eines `TrustedKey` wird verifiziert."
+msgstr "P3 Lieferant nicht vertrauenswürdiger Daten, Chiffrate oder Richtlinien: wer gespeicherte Envelope-Chiffrate, Blind-Index-Spalten einer Datenbank, Serverprofile in YAML, signierte oder unsignierte Richtliniendateien der Kryptoagilität oder Schlüsseladressdateien des OpenSSL-Providers ändern kann. Kontrolliert: versiegelte Envelope-Bytes, YAML-Dateien, Signaturen von Richtlinien, Schlüsseladressdateien. Vertraut wird ihm bei: nichts, es sei denn, eine gültige Signatur eines `TrustedKey` wird verifiziert."
 
 #: THREAT-MODEL.md
 msgid "P4 Kubernetes workload / cluster actor with limited RBAC: pod or namespace user creating `KmipConnection`/`KmipObject`/`KmipSyncedSecret` CRs or CSI mount requests. Controls: CRD specs, CSI volume attributes/object specs, namespace references. Trusted for: only resources permitted by cluster RBAC, not cross-namespace secret access or host path traversal."
-msgstr "P4 Kubernetes-Workload oder Akteur im Cluster mit begrenztem RBAC: Pod oder Benutzer eines Namespace, der CRs von `KmipConnection`/`KmipObject`/`KmipSyncedSecret` oder CSI-Einbindungsanfragen erzeugt. Kontrolliert: CRD-Spezifikationen, CSI-Volume-Attribute und Objektspezifikationen, Verweise auf Namespaces. Vertraut wird ihm in: nur den Ressourcen, die das RBAC des Clusters erlaubt, nicht im Zugriff auf Secrets anderer Namespaces oder im Path Traversal auf dem Host."
+msgstr "P4 Kubernetes-Workload oder Akteur im Cluster mit begrenztem RBAC: Pod oder Benutzer eines Namespace, der CRs von `KmipConnection`/`KmipObject`/`KmipSyncedSecret` oder CSI-Einbindungsanfragen erzeugt. Kontrolliert: CRD-Spezifikationen, CSI-Volume-Attribute und Objektspezifikationen, Verweise auf Namespaces. Vertraut wird ihm bei: nur den Ressourcen, die das RBAC des Clusters erlaubt, nicht beim Zugriff auf Secrets anderer Namespaces oder bei Path Traversal auf dem Host."
 
 #: THREAT-MODEL.md
 msgid "P5 Local process caller (C ABI / PKCS#11 / Rust application): host application linking KMIPKit or loading `kmipkit-pkcs11`. Controls: API arguments, pointers, buffers, config options. Trusted for: following the C header contract in `kmipkit-ffi` / `kmipkit-agility-ffi`; PKCS#11 callers may pass null/malformed pointers or out-of-order calls."
@@ -19467,7 +19467,7 @@ msgstr "Aktualisierung von 1.5 auf 1.6.0"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "1.6.0 puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the changelog of each package, under *Changed*, first word *Breaking*."
-msgstr "1.6.0 setzt Grenzen für das, was ein Programm von einem Server, einer Datei oder der Umgebung annimmt, und lehnt ab, dem es nicht vertrauen oder was es nicht prüfen kann. **Die meisten Programme ändern nichts.** Diese Seite enthält, worauf eines stoßen kann und was dann zu tun ist. Die ganze Liste steht im Changelog jedes Pakets, unter *Changed*, mit dem ersten Wort *Breaking*."
+msgstr "1.6.0 setzt Grenzen für das, was ein Programm von einem Server, einer Datei oder der Umgebung annimmt, und lehnt ab, worauf es nicht vertrauen oder was es nicht prüfen kann. **Die meisten Programme ändern nichts.** Diese Seite enthält, worauf eines stoßen kann und was dann zu tun ist. Die ganze Liste steht im Changelog jedes Pakets, unter *Changed*, mit dem ersten Wort *Breaking*."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program safer](1): these changes are that."

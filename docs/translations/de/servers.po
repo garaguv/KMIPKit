@@ -4827,7 +4827,7 @@ msgstr "Was davon einem Quantencomputer widersteht. Ihre Zeilen gehören zu ande
 
 #: verifications/README.md
 msgid "[Data that the program encrypts](1) with keys that a key of the KMS protects"
-msgstr "[Daten, die das Programm verschlüsselt](1), mit Schlüsseln, die ein Schlüssel des KMS schützt"
+msgstr "[Daten, die vom Programm verschlüsselt werden](1), mit Schlüsseln, die durch einen Schlüssel des KMS geschützt sind"
 
 #: verifications/README.md
 msgid "[Signing with a key that does not leave the KMS](1)"
@@ -5143,7 +5143,7 @@ msgstr "Das Paket der Kryptoagilität"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr "Die Suite `agility` verwendet das Kryptoagilitäts-Paket jeder Sprache ([agility.md](1)), mit eigenen Richtlinien oder denen von `--policy`: nach Rezept erzeugte Schlüssel, Anfragen, die eine Regel ablehnt oder ergänzt, das Inventar, eine Richtlinie, die sich ändert, während das Programm läuft, Rotation, Migration und zwei Signaturen. Sie startet auf dieser Maschine auch einen zentralen Server für Richtlinien und fragt ihn, wie ein Programm es tut. Was der Server von sich aus tut, wenn sich ein Schlüssel ändert, steht in `kmip:rotation`."
+msgstr "Die Suite `agility` verwendet das Kryptoagilitäts-Paket jeder Sprache ([agility.md](1)), mit eigenen Richtlinien oder denen von `--policy`: nach Rezept erzeugte Schlüssel, Anfragen, die von einer Regel abgelehnt oder ergänzt werden, das Inventar, eine Richtlinie, die sich ändert, während das Programm läuft, Rotation, Migration und zwei Signaturen. Sie startet auf dieser Maschine auch einen zentralen Server für Richtlinien und fragt ihn, wie ein Programm es tut. Was der Server von sich aus tut, wenn sich ein Schlüssel ändert, steht in `kmip:rotation`."
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."

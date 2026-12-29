@@ -323,7 +323,7 @@ msgstr "Es schreibt die Abhängigkeit in `Cargo.toml`:"
 
 #: docs/rust/install.md
 msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
-msgstr "`\"1.5.1\"` (wie `\"1\"`) nimmt jede spätere 1.x, die hinzufügt und behebt, aber ein Programm nicht inkompatibel macht, auch wenn [ein MINOR strikter sein darf](1), und nie eine 2.0 ([Stabilität](2)). Der Release-Workflow veröffentlicht jedes Release dort ([Releases](3)), und docs.rs baut seine Referenz: [docs.rs/kmipkit](4)."
+msgstr "`\"1.5.1\"` (wie `\"1\"`) nimmt jede spätere 1.x, die hinzufügt und behebt, aber ein Programm nicht inkompatibel macht, auch wenn [eine MINOR strikter sein darf](1), und nie eine 2.0 ([Stabilität](2)). Der Release-Workflow veröffentlicht jedes Release dort ([Releases](3)), und docs.rs baut seine Referenz: [docs.rs/kmipkit](4)."
 
 #: docs/rust/install.md
 msgid "From Git"
@@ -1551,7 +1551,7 @@ msgstr "Die Verbindung ließ sich nicht öffnen, ging verloren, oder der Server 
 
 #: docs/rust/errors.md
 msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `Listener::accept`: of one server that connected; the listener is still usable, accept again."
-msgstr "Der TLS-Handshake ist fehlgeschlagen: ein Zertifikat, das ein Ende nicht akzeptiert hat, oder keine gemeinsame Version oder Cipher-Suite. Von `Listener::accept`: der eines Servers, der sich verbunden hat; der Listener ist weiter verwendbar, nehmen Sie wieder an."
+msgstr "Der TLS-Handshake ist fehlgeschlagen: ein Zertifikat, das von einem Ende nicht akzeptiert wurde, oder keine gemeinsame Version oder Cipher-Suite. Von `Listener::accept`: der eines Servers, der sich verbunden hat; der Listener ist weiter verwendbar, nehmen Sie wieder an."
 
 #: docs/rust/errors.md
 msgid "What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit."
@@ -3187,7 +3187,7 @@ msgstr "Post-Quanten-Schlüssel in Rust"
 
 #: docs/rust/post-quantum.md
 msgid "[`post_quantum.rs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr "[`post_quantum.rs`](1) macht all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
+msgstr "[`post_quantum.rs`](1) macht all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
 
 #: docs/rust/jwt.md
 msgid "Signing JSON Web Tokens in Rust"

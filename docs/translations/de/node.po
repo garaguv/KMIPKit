@@ -583,7 +583,7 @@ msgstr "Metriken und Spans jedes Aufrufs über OpenTelemetry: Aufrufe je Operati
 
 #: bindings/node/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server."
-msgstr "Post-Quanten-Schlüssel: mit ML-DSA signieren und verifizieren und mit ML-KEM ein Geheimnis teilen, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt ([die Anleitung](1)). Benötigt einen Server mit KMIP 3.0."
+msgstr "Post-Quanten-Schlüssel: mit ML-DSA signieren und verifizieren und mit ML-KEM ein Geheimnis teilen, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird ([die Anleitung](1)). Benötigt einen Server mit KMIP 3.0."
 
 #: bindings/node/examples/README.md
 msgid "The package, its addon and the C library it calls, from the root of the repository:"
@@ -3771,7 +3771,7 @@ msgstr "Dann leitet jede Seite mit [Derive Key](1) aus ihrem Geheimnis (`uniqueI
 
 #: docs/node/post-quantum.md
 msgid "[`post-quantum.ts`](1) does all this, up to a message that one side encrypts and the other decrypts."
-msgstr "[`post-quantum.ts`](1) tut all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt."
+msgstr "[`post-quantum.ts`](1) tut all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird."
 
 #: docs/node/post-quantum.md
 msgid "The TLS of the connection may be post-quantum too, with any version of KMIP ([connecting](1))."
@@ -3803,7 +3803,7 @@ msgstr "Stattdessen wird diese Nachricht gesendet: dieselbe mit ergänzten Felde
 
 #: docs/node/request-hook.md
 msgid "Anything else refuses the request too: a hook that throws, and one that forgets its `return`. A request that the rule could not judge is not sent."
-msgstr "Auch alles andere lehnt die Anfrage ab: ein Hook, der etwas wirft, und einer, der sein `return` vergisst. Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet."
+msgstr "Auch alles andere lehnt die Anfrage ab: ein Hook, der etwas wirft, und einer, der sein `return` vergisst. Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet."
 
 #: docs/node/request-hook.md
 msgid "This one refuses every *Destroy*:"

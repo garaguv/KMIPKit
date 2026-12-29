@@ -4923,7 +4923,7 @@ msgstr "Post-Quanten-Schlüssel in Python"
 
 #: docs/python/post-quantum.md
 msgid "[`post_quantum.py`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr "[`post_quantum.py`](1) macht all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
+msgstr "[`post_quantum.py`](1) macht all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
 
 #: docs/python/jwt.md
 msgid "Signing JSON Web Tokens in Python"
@@ -5099,7 +5099,7 @@ msgstr "Der Aufruf löst `kmipkit.Refused` aus, dessen Meldung `reason` enthält
 
 #: docs/python/request-hook.md
 msgid "An exception raised in the hook, or anything else returned, refuses the request too, with what went wrong as its reason: `None` as well, so a hook that forgets its `return` sends nothing. A request the rule could not judge is not sent. An order to stop raised in the hook (`KeyboardInterrupt`, with Ctrl+C, or `SystemExit`) refuses it too, and the call raises it instead of `Refused`. Not with an `AsyncPool`, whose hook runs on the pool's thread, where Ctrl+C never arrives: one the hook raises itself is `Refused` like any other exception."
-msgstr "Auch eine im Hook ausgelöste Exception oder etwas anderes als Rückgabewert lehnt die Anfrage ab, mit dem, was schiefging, als Grund: auch `None`, ein Hook, der sein `return` vergisst, sendet also nichts. Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet. Auch eine im Hook ausgelöste Anweisung zum Beenden (`KeyboardInterrupt`, mit Strg+C, oder `SystemExit`) lehnt sie ab, und der Aufruf löst sie anstelle von `Refused` aus. Nicht bei einem `AsyncPool`, dessen Hook im Thread des Pools läuft, wo Strg+C nie ankommt: Eine, die der Hook selbst auslöst, ist `Refused` wie jede andere Exception."
+msgstr "Auch eine im Hook ausgelöste Exception oder etwas anderes als Rückgabewert lehnt die Anfrage ab, mit dem, was schiefging, als Grund: auch `None`, ein Hook, der sein `return` vergisst, sendet also nichts. Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet. Auch eine im Hook ausgelöste Anweisung zum Beenden (`KeyboardInterrupt`, mit Strg+C, oder `SystemExit`) lehnt sie ab, und der Aufruf löst sie anstelle von `Refused` aus. Nicht bei einem `AsyncPool`, dessen Hook im Thread des Pools läuft, wo Strg+C nie ankommt: Eine, die der Hook selbst auslöst, ist `Refused` wie jede andere Exception."
 
 #: docs/python/request-hook.md
 msgid "The call raises `Refused` (a `KmipLibraryError`, kind `Status.REFUSED`, `nothing_was_sent` true), and nothing is sent:"

@@ -2275,7 +2275,7 @@ msgstr "Der Aufruf wirft `RefusedError`, dessen Meldung `reason` enthält; es wi
 
 #: docs/cpp/request-hook.md
 msgid "An exception thrown in the hook refuses the request too, with its `what()` as the reason, and so does a message that cannot be written: a request the rule could not judge is not sent."
-msgstr "Auch eine im Hook geworfene Exception lehnt die Anfrage ab, mit ihrem `what()` als Grund, und ebenso eine Nachricht, die sich nicht schreiben lässt: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet."
+msgstr "Auch eine im Hook geworfene Exception lehnt die Anfrage ab, mit ihrem `what()` als Grund, und ebenso eine Nachricht, die sich nicht schreiben lässt: Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet."
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `kmipkit::RefusedError` (`ErrorKind::Refused`, `nothing_was_sent()` true):"
@@ -2955,7 +2955,7 @@ msgstr "Post-Quanten-Schlüssel in C++"
 
 #: docs/cpp/post-quantum.md
 msgid "[`post_quantum.cpp`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr "[`post_quantum.cpp`](1) macht all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
+msgstr "[`post_quantum.cpp`](1) macht all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
 
 #: docs/cpp/jwt.md
 msgid "Signing JSON Web Tokens in C++"

@@ -3595,7 +3595,7 @@ msgstr "**Erforderlich.** *Put Function*: ob das Objekt neu ist oder ein anderes
 
 #: docs/rust/operations/server/put.md
 msgid "*Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it."
-msgstr "*Replaced Unique Identifier* des Objekts, das dieses ersetzt. Hat der Client jenes Objekt nicht, ist dieses für ihn neu."
+msgstr "*Replaced Unique Identifier* des Objekts, das durch dieses ersetzt wird. Hat der Client jenes Objekt nicht, ist dieses für ihn neu."
 
 #: docs/rust/operations/server/put.md
 msgid "*Attributes* the server sends with the object."
@@ -3919,7 +3919,7 @@ msgstr "Speichert einen AES-Schlüssel von 32 Bytes, den das Programm schon hat,
 
 #: docs/c/operations/register.md
 msgid "Stores an X.509 certificate read from a file in DER, for example one that another authority issued. A certificate has no key block: its bytes are the whole object."
-msgstr "Speichert ein X.509-Zertifikat, das aus einer DER-Datei gelesen wird, zum Beispiel eines, das eine andere Zertifizierungsstelle ausgestellt hat. Ein Zertifikat hat keinen Schlüsselblock: Seine Bytes sind das ganze Objekt."
+msgstr "Speichert ein X.509-Zertifikat, das aus einer DER-Datei gelesen wird, zum Beispiel eines, das von einer anderen Zertifizierungsstelle ausgestellt wurde. Ein Zertifikat hat keinen Schlüsselblock: Seine Bytes sind das ganze Objekt."
 
 #: docs/c/operations/register.md
 msgid "A private key in PKCS#8 is registered in the same way, with `kmip_item_private_key` around a `kmip_item_key_block` of the format `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
@@ -9263,7 +9263,7 @@ msgstr "Von diesem Moment an ist das alte Zertifikat für den Server nicht gült
 
 #: docs/python/operations/re-provision.md
 msgid "Changes the certificate of a client for one that an authority of yours has already issued. The program has the new file before it starts, so it does not have to read it from the server, and it closes the old connection only when another one works with the new certificate: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr "Wechselt das Zertifikat eines Clients gegen eines, das eine eigene Zertifizierungsstelle schon ausgestellt hat. Das Programm hat die neue Datei, bevor es beginnt, es muss sie also nicht vom Server lesen, und es schließt die alte Verbindung erst, wenn eine andere mit dem neuen Zertifikat funktioniert: Das alte Zertifikat funktioniert nicht mehr, sobald der Server geantwortet hat, diese Verbindung ist also der einzige Weg zurück, bis das neue funktioniert."
+msgstr "Wechselt das Zertifikat eines Clients gegen eines, das von einer eigenen Zertifizierungsstelle schon ausgestellt wurde. Das Programm hat die neue Datei, bevor es beginnt, es muss sie also nicht vom Server lesen, und es schließt die alte Verbindung erst, wenn eine andere mit dem neuen Zertifikat funktioniert: Das alte Zertifikat funktioniert nicht mehr, sobald der Server geantwortet hat, diese Verbindung ist also der einzige Weg zurück, bis das neue funktioniert."
 
 #: docs/python/operations/re-provision.md
 msgid "Save the names of the new files where the program reads them, so that the next start uses them."

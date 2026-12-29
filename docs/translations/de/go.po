@@ -2443,7 +2443,7 @@ msgstr "Vielleicht (nichts bei `Accept` oder wenn es die Verbindung oder ihr TLS
 
 #: docs/go/errors.md
 msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `listener.Accept()`: of one server that connected; the listener is still usable, accept again."
-msgstr "Der TLS-Handshake ist fehlgeschlagen: ein Zertifikat, das ein Ende nicht akzeptiert hat, oder keine gemeinsame Version oder Cipher-Suite. Von `listener.Accept()`: der eines Servers, der sich verbunden hat; der Listener ist weiter verwendbar, nehmen Sie wieder an."
+msgstr "Der TLS-Handshake ist fehlgeschlagen: ein Zertifikat, das von einem Ende nicht akzeptiert wurde, oder keine gemeinsame Version oder Cipher-Suite. Von `listener.Accept()`: der eines Servers, der sich verbunden hat; der Listener ist weiter verwendbar, nehmen Sie wieder an."
 
 #: docs/go/errors.md
 msgid "What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](1)), or a response about another object than the one the request named ([troubleshooting](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](3)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked."
@@ -5099,7 +5099,7 @@ msgstr "Aktivieren Sie dann jedes Geheimnis; jede Seite leitet mit [Derive Key](
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr "[`examples/post_quantum`](1) macht all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
+msgstr "[`examples/post_quantum`](1) macht all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
@@ -5279,7 +5279,7 @@ msgstr "Dasselbe, und `message` wird gelöscht, sobald sie geschrieben ist: für
 
 #: docs/go/request-hook.md
 msgid "Anything else refuses the request too, with what went wrong as its reason: a panic in the hook, the zero `Verdict` (a hook that says nothing) and `Fill(nil)`. A request the rule could not judge is not sent."
-msgstr "Auch alles andere lehnt die Anfrage ab, mit dem, was schiefging, als Grund: eine Panic im Hook, das leere `Verdict` (ein Hook, der nichts sagt) und `Fill(nil)`. Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet."
+msgstr "Auch alles andere lehnt die Anfrage ab, mit dem, was schiefging, als Grund: eine Panic im Hook, das leere `Verdict` (ein Hook, der nichts sagt) und `Fill(nil)`. Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet."
 
 #: docs/go/request-hook.md
 msgid "The call fails with `StatusRefused` (`OriginLibrary`, `NothingWasSent` true), and nothing is sent:"
