@@ -4983,7 +4983,7 @@ msgstr "接続: 再接続、再試行、プール、スレッド"
 
 #: docs/connections.md
 msgid "What the client does about the connection, so that programs do not have to: it opens it again when it is lost, sends again what is safe to send again and nothing else, and shares a few connections among many threads. It works the same in every language. The settings are named as in Rust, as in [configuration.md](1); each language's connecting page shows them in its own code ([Rust](2), [C](3), [Java](4), [C#](5), [C++](6), [Python](7), [Go](8), [Node.js](9)). The reasons are in [decision 0014](10)."
-msgstr "プログラムが行わなくて済むように、クライアントが接続について行うことです。失われた接続を開き直し、再送しても安全なものだけを再送し、少数の接続を多くのスレッドで共有します。動作は、どの言語でも同じです。設定の名前は、[configuration.md](1) と同じく Rust のものです。各言語のコードは、その言語の接続のページにあります（[Rust](2)、[C](3)、[Java](4)、[C#](5)、[C++](6)、[Python](7)、[Go](8)、[Node.js](9)）。理由は[決定記録 0014](10)にあります。"
+msgstr "プログラムが行わなくて済むように、クライアントが接続について行うことです。失われた接続を開き直し、再送しても安全なものだけを再送し、少数の接続を多くのスレッドで共有します。動作は、どの言語でも同じです。設定の名前は、[configuration.md](1) と同じく Rust のものです。各言語のコードは、その言語の接続のページにあります（[Rust](2)、[C](3)、[Java](4)、[C#](5)、[C++](6)、[Python](7)、[Go](8)、[Node.js](9)）。理由は[決定記録 0014](10) にあります。"
 
 #: docs/connections.md
 msgid "[One client, one connection](1), [A pool for several threads](2)"
@@ -12251,7 +12251,7 @@ msgstr "`Destroy` では、KMS がオブジェクトを破棄するまで、リ�
 
 #: docs/kubernetes.md
 msgid "**Before you delete a namespace, delete its resources with `Destroy`**, and wait for them to go: `kubectl delete kmipobjects --all --namespace team`. Kubernetes deletes the contents of a namespace in no order, so the `KmipConnection`, its Secret and the RoleBinding are usually gone before the operator has used them, and nothing can be created again in a namespace that is being deleted. The object is then not destroyed, and the namespace stays in `Terminating` until each of those resources is set to `Retain`, which leaves the object in the KMS for you to destroy there."
-msgstr ""
+msgstr "**名前空間を削除する前に、`Destroy` のリソースを削除し**、それらがなくなるまで待ってください: `kubectl delete kmipobjects --all --namespace team`。Kubernetes は、名前空間の中身を決まった順序では削除しません。そのため、`KmipConnection`、その Secret、RoleBinding は、普通、オペレーターが使う前になくなり、削除中の名前空間には何も作り直せません。その場合、オブジェクトは破棄されません。それらのリソースのそれぞれを `Retain` に設定するまで、名前空間は `Terminating` のままになります。設定すると、オブジェクトは KMS に残るので、そこで自分で破棄することになります。"
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipobjects` shows the condition `Ready` and its reason. The operator looks every `refreshSeconds` (3600; at least 10), when the resource or its connection changes, and, when something fails, sooner. To make it look now, change any annotation: `kubectl annotate kmipobject payments look=1`."
@@ -12475,1115 +12475,1115 @@ msgstr "停止した KMS と、接続を受け入れて応答しない KMS: Secr
 
 #: docs/kubernetes.md
 msgid "the operator without the RoleBinding: `Forbidden`."
-msgstr ""
+msgstr "RoleBinding のないオペレーター: `Forbidden`。"
 
 #: docs/kubernetes.md
 msgid "The pod of the example ran with another image than `busybox`. Certificates in a Secret or a file, a `username` and arm64 have not been tried against a real KMS."
-msgstr ""
+msgstr "サンプルの Pod は、`busybox` とは別のイメージで動かしました。Secret またはファイルの中の証明書、`username`、arm64 は、実際の KMS に対して試していません。"
 
 #: docs/kubernetes.md
 msgid "The same day the same image was tried against Utimaco ESKM 8.54.9, over KMIP 3.0 and 2.1, without a profile and **without a cluster**: the operator ran as a container, with the permissions of the manifests, against the API server of Kubernetes 1.37.0 alone, and the CSI provider was called through its socket as the driver does. What the operator says and does in the list above works there, with a KMS that could not be reached in place of a stopped one. (That server has no KMIP over HTTPS, and gives a name to one object only.) The provider gives the files by name and by identifier. But:"
-msgstr ""
+msgstr "同じ日に、同じイメージを、Utimaco ESKM 8.54.9 に対して、KMIP 3.0 と 2.1 で、プロファイルなし、**クラスターなし**で試しました。オペレーターは、マニフェストの権限を持つコンテナーとして、Kubernetes 1.37.0 の API サーバーだけに対して実行し、CSI プロバイダーは、ドライバーと同じように、そのソケットを通して呼び出しました。上の一覧でオペレーターが示すことと行うことは、そこでも動作します。停止した KMS の代わりに、到達できない KMS を使いました。（このサーバーは、HTTPS での KMIP を提供せず、1 つの名前を 1 つのオブジェクトにしか付けません。）プロバイダーは、名前でも識別子でもファイルを渡します。ただし、次の点があります。"
 
 #: docs/kubernetes.md
 msgid "**`deletionPolicy: Destroy` needs `kmipVersion: \"2.1\"`** in the `KmipConnection`. Over KMIP 3.0, which is what the two agree on, that server lets nobody deactivate ([E10](1)): the `KmipObject` stays, not Ready, and the message says it. With the version changed, the operator destroys the object by itself."
-msgstr ""
+msgstr "**`deletionPolicy: Destroy` を使うには、`KmipConnection` に `kmipVersion: \"2.1\"` が必要です。** 両者が合意する KMIP 3.0 では、このサーバーは誰にも非アクティブ化を許可しません（[E10](1)）。`KmipObject` は Ready にならずに残り、メッセージがそのことを示します。バージョンを変更すると、オペレーターが自分でオブジェクトを破棄します。"
 
 #: docs/kubernetes.md
 msgid "It makes no EC pairs ([E6](1)); RSA works."
-msgstr ""
+msgstr "EC の鍵ペアを作れません（[E6](1)）。RSA は動作します。"
 
 #: docs/kubernetes.md
 msgid "Not tried with that server: the files mounted in a pod, their rotation there, and the driver's own Secret."
-msgstr ""
+msgstr "このサーバーで試していないもの: Pod にマウントしたファイル、そこでのローテーション、ドライバー自身の Secret。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "kmipkit-kubernetes"
-msgstr ""
+msgstr "kmipkit-kubernetes"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "Keys and secrets of any KMIP 2.0, 2.1 or 3.0 server for the pods of a cluster, without code of their own. One image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses:"
-msgstr ""
+msgstr "任意の KMIP 2.0、2.1、3.0 サーバーの鍵とシークレットを、独自のコードなしで、クラスターの Pod に提供します。1 つのイメージ `ghcr.io/garaguv/kmipkit-kubernetes` に、2 つの使い方があります。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**an operator**: a team declares the keys its KMS must have (`KmipObject`) and the Secrets to keep in step with it (`KmipSyncedSecret`);"
-msgstr ""
+msgstr "**オペレーター**: チームが、KMS になければならない鍵（`KmipObject`）と、KMS と同期させる Secret（`KmipSyncedSecret`）を宣言します。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**a provider of the [Secrets Store CSI Driver](1)**: a pod mounts objects of the KMS as files, and no Secret has them."
-msgstr ""
+msgstr "**[Secrets Store CSI Driver](1) のプロバイダー**: Pod が KMS のオブジェクトをファイルとしてマウントし、どの Secret にも入りません。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "The guide, with how to install it and what it may read: [docs/kubernetes.md](1). Examples to copy: [`examples/`](2). Why it is as it is: [decision 0053](3). The changes: [CHANGELOG.md](4). Licence: Apache-2.0."
-msgstr ""
+msgstr "インストールの方法と、何を読み取ることがあるかを説明するガイド: [docs/kubernetes.md](1)。コピーして使うサンプル: [`examples/`](2)。このようにした理由: [決定記録 0053](3)。変更点: [CHANGELOG.md](4)。ライセンス: Apache-2.0。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "It is a project of its own, with its own `Cargo.lock`: from a clone,"
-msgstr ""
+msgstr "専用の `Cargo.lock` を持つ独立したプロジェクトです。クローンから、次のように実行します。"
 
 #: docs/pkcs11.md
 msgid "PKCS#11"
-msgstr ""
+msgstr "PKCS#11"
 
 #: docs/pkcs11.md
 msgid "From 1.3.0 on. PKCS#11 is the interface through which programs use keys that are in a device. The module of KMIPKit is such a device for them: a library that turns its calls into KMIP. OpenSSL, nginx, SSH or Java use a key of the KMS by changing their configuration and not their code. The private and the secret keys never leave the KMS: each signature is a request."
-msgstr ""
+msgstr "1.3.0 以降。PKCS#11 は、プログラムがデバイスの中の鍵を使うためのインターフェイスです。KMIPKit のモジュールは、プログラムにとって、そのようなデバイスになります。プログラムの呼び出しを KMIP に変換するライブラリです。OpenSSL、nginx、SSH、Java は、コードではなく設定を変えるだけで、KMS の鍵を使えます。秘密鍵と共通鍵が KMS から出ることは決してありません。1 つの署名が 1 回のリクエストになります。"
 
 #: docs/pkcs11.md
 msgid "A program of yours that can call a library does not need this: it needs [the library](1), which has all of KMIP. Why the module is as it is: [decision 0055](2)."
-msgstr ""
+msgstr "ライブラリを呼び出せる自分のプログラムには、これは必要ありません。必要なのは、KMIP のすべてに対応する[ライブラリ](1)です。モジュールをこのようにした理由: [決定記録 0055](2)。"
 
 #: docs/pkcs11.md
 msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS server in Python or Node.js has its key in the KMS with it, on Windows and macOS too."
-msgstr ""
+msgstr "1.4.0 以降、同じファイルが [OpenSSL のプロバイダー](1)にもなります。これを使うと、Python や Node.js の TLS サーバーの鍵を、Windows と macOS でも KMS に置けます。"
 
 #: docs/pkcs11.md
 msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
-msgstr ""
+msgstr "[リリース `v1.5.1`](1) から、自分のプラットフォームのファイル `kmipkit-pkcs11-1.5.1-<platform>.tar.gz`（Windows では `.zip`）を取得してください。"
 
 #: docs/pkcs11.md
 msgid "The module"
-msgstr ""
+msgstr "モジュール"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.so`, for glibc 2.34 or later (RHEL 9, Debian 12, Ubuntu 22.04)"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.so`。glibc 2.34 以降（RHEL 9、Debian 12、Ubuntu 22.04）"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.dylib`, for macOS 11 or later"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.dylib`。macOS 11 以降"
 
 #: docs/pkcs11.md
 msgid "It is one file, with OpenSSL inside. On Windows it also needs the Visual C++ runtime (`vcruntime140.dll`): if the module does not load, install Microsoft's *Visual C++ Redistributable*. Put the file anywhere: `/usr/local/lib` in what follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with the OpenSSL of the system, and `--features vendored-openssl` with it inside."
-msgstr ""
+msgstr "OpenSSL を内蔵した 1 つのファイルです。Windows では、Visual C++ ランタイム（`vcruntime140.dll`）も必要です。モジュールを読み込めない場合は、Microsoft の *Visual C++ 再頒布可能パッケージ* をインストールしてください。ファイルはどこに置いてもかまいません。以下では `/usr/local/lib` とします。クローンからは、`cargo build --release -p kmipkit-pkcs11` で、システムの OpenSSL を使う同じものを作れます。`--features vendored-openssl` を付けると、内蔵になります。"
 
 #: docs/pkcs11.md
 msgid "With the OpenSSL of the system"
-msgstr ""
+msgstr "システムの OpenSSL を使う"
 
 #: docs/pkcs11.md
 msgid "From 1.5.0 on, for Linux. A system that has to use the [FIPS provider](1) of its OpenSSL takes `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz`, or `-linux-aarch64-system-openssl.tar.gz`, of the same release. The file inside has the same name and does the same, but it uses the OpenSSL 3 that is installed (`libssl.so.3`, 3.0 or later), with its configuration, its providers and its updates. It needs glibc 2.34 or later. Without `ca` it trusts the authorities of the system."
-msgstr ""
+msgstr "1.5.0 以降、Linux 用。OpenSSL の [FIPS プロバイダー](1)を使わなければならないシステムでは、同じリリースの `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz` または `-linux-aarch64-system-openssl.tar.gz` を使います。中のファイルは、名前も機能も同じですが、インストールされている OpenSSL 3（`libssl.so.3`、3.0 以降）を、その設定、プロバイダー、更新とともに使います。glibc 2.34 以降が必要です。`ca` がなければ、システムの認証局を信頼します。"
 
 #: docs/pkcs11.md
 msgid "With OpenSSL inside"
-msgstr ""
+msgstr "OpenSSL を内蔵"
 
 #: docs/pkcs11.md
 msgid "Take it"
-msgstr ""
+msgstr "選ぶとき"
 
 #: docs/pkcs11.md
 msgid "Always, but for the next column"
-msgstr ""
+msgstr "常に。ただし次の列の場合を除く"
 
 #: docs/pkcs11.md
 msgid "If the FIPS provider of the system has to be used"
-msgstr ""
+msgstr "システムの FIPS プロバイダーを使わなければならない場合"
 
 #: docs/pkcs11.md
 msgid "FIPS provider"
-msgstr ""
+msgstr "FIPS プロバイダー"
 
 #: docs/pkcs11.md
 msgid "Never uses it"
-msgstr ""
+msgstr "決して使わない"
 
 #: docs/pkcs11.md
 msgid "Uses it if the system's configuration does"
-msgstr ""
+msgstr "システムの設定が使っていれば使う"
 
 #: docs/pkcs11.md
 msgid "Updates of OpenSSL"
-msgstr ""
+msgstr "OpenSSL の更新"
 
 #: docs/pkcs11.md
 msgid "With a release of the module"
-msgstr ""
+msgstr "モジュールのリリースとともに"
 
 #: docs/pkcs11.md
 msgid "With the system's"
-msgstr ""
+msgstr "システムの更新とともに"
 
 #: docs/pkcs11.md
 msgid "`pkcs11-tool`, SSH, Java and others that load PKCS#11 modules"
-msgstr ""
+msgstr "`pkcs11-tool`、SSH、Java など、PKCS#11 モジュールを読み込むもの"
 
 #: docs/pkcs11.md
 msgid "[`pkcs11-provider`](1) of OpenSSL"
-msgstr ""
+msgstr "OpenSSL の [`pkcs11-provider`](1)"
 
 #: docs/pkcs11.md
 msgid "No: the OpenSSL that calls the module is the one it uses, and it would look for the key of the connection in the module. Not tried"
-msgstr ""
+msgstr "いいえ: モジュールを呼び出す OpenSSL は、モジュールが使う OpenSSL でもあり、接続の鍵をモジュールの中で探すことになります。試していません"
 
 #: docs/pkcs11.md
 msgid "[As a provider of OpenSSL](1)"
-msgstr ""
+msgstr "[OpenSSL のプロバイダーとして](1)"
 
 #: docs/pkcs11.md
 msgid "Yes, but not with `fips=yes`"
-msgstr ""
+msgstr "はい。ただし `fips=yes` では使えない"
 
 #: docs/pkcs11.md
 msgid "**As a provider of OpenSSL, neither file works with `fips=yes`.** With `default_properties = fips=yes`, OpenSSL takes only what a provider marks so, and the keys of the module are not: the program says that it cannot read the file with the address."
-msgstr ""
+msgstr "**OpenSSL のプロバイダーとしては、どちらのファイルも `fips=yes` では動作しません。** `default_properties = fips=yes` を指定すると、OpenSSL は、プロバイダーがその印を付けたものだけを使います。モジュールの鍵にはその印がないので、プログラムは、アドレスを含むファイルを読み取れないと示します。"
 
 #: docs/pkcs11.md
 msgid "**A program with an OpenSSL of its own may give it to this file**: the Node.js of nodejs.org does. The module then uses that one, and not the FIPS provider of the system."
-msgstr ""
+msgstr "**独自の OpenSSL を持つプログラムは、このファイルにそれを使わせることがあります**: nodejs.org の Node.js がそうです。その場合、モジュールが使うのはその OpenSSL で、システムの FIPS プロバイダーではありません。"
 
 #: docs/pkcs11.md
 msgid "The module says whether the provider is on only in its log, with `KMIPKIT_LOG=info` ([below](1)). [What to check](2) is the configuration that the program sees. If it asks for the provider and there is none, nothing works: the module does not go on without it."
-msgstr ""
+msgstr "プロバイダーが有効かどうかをモジュールが示すのは、`KMIPKIT_LOG=info` を指定したログの中だけです（[下](1)）。[確認するべきこと](2)は、プログラムから見える設定です。設定がプロバイダーを求めていて、それがなければ、何も動作しません。モジュールがそれなしで続行することはありません。"
 
 #: docs/pkcs11.md
 msgid "[Decision 0074](1) says why there are two."
-msgstr ""
+msgstr "2 つある理由は、[決定記録 0074](1) にあります。"
 
 #: docs/pkcs11.md
 msgid "Configure"
-msgstr ""
+msgstr "設定する"
 
 #: docs/pkcs11.md
 msgid "The module reads the [configuration file of the command line](1): `~/.config/kmipkit/config.yaml`, or the one that `KMIP_CONFIG` names."
-msgstr ""
+msgstr "モジュールは、[コマンドラインの設定ファイル](1)を読み取ります: `~/.config/kmipkit/config.yaml`、または `KMIP_CONFIG` が示すもの。"
 
 #: docs/pkcs11.md
 msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:"
-msgstr ""
+msgstr "ファイルの各サーバーがトークンになり、そのラベルはサーバーの名前です。`default:` が示すもの（その行がなければ、`default` という名前のもの）が最初のスロットで、ほかは名前の順に続きます。`default:` がどれも指していなければ、モジュールは起動しません。コマンドラインのすべての設定が、ここで使えます（[表](1)の 3 列目）。`profile`、`transport`、`pkcs12`、制限時間も含みます。ポートを指定しなければ、HTTPS でも 5696 です。Cosmian KMS の HTTPS は 9998 です。さらに 3 つの設定が、モジュールだけのためにあります。"
 
 #: docs/pkcs11.md
 msgid "The most connections to that server at once. Another thread waits for one"
-msgstr ""
+msgstr "そのサーバーへの同時接続の最大数。それ以上のスレッドは、空くのを待ちます"
 
 #: docs/pkcs11.md
 msgid "Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR`"
-msgstr ""
+msgstr "1.5.0 以降、スレッドが接続を待つ秒数。過ぎると、その呼び出しは `CKR_DEVICE_ERROR` になります"
 
 #: docs/pkcs11.md
 msgid "It asks each time"
-msgstr ""
+msgstr "毎回問い合わせる"
 
 #: docs/pkcs11.md
 msgid "Seconds that it remembers which objects have a label, from 1.6.0 on ([below](1))"
-msgstr ""
+msgstr "1.6.0 以降、どのオブジェクトがラベルを持つかを覚えておく秒数（[下](1)）"
 
 #: docs/pkcs11.md
 msgid "A program waits in its call to the module: with the time limits of the library, 30 seconds to connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long."
-msgstr ""
+msgstr "プログラムは、モジュールの呼び出しの中で待ちます。ライブラリの制限時間は、接続の `timeout` が 30 秒、レスポンス全体の `exchange-timeout` が 120 秒です。それほど長く待てない場合は、短くしてください。"
 
 #: docs/pkcs11.md
 msgid "The certificates, the key and the files of the secrets (`password-file`, `key-passphrase-file`, `pkcs12-password-file`, `device-password-file`) are read once, when the module starts. The file of `crl-file`, the [revocation lists](1) (from 1.5.0 on), is read again for each connection, so a new list needs no restart. The user the program runs as **then** has to be able to read it: nginx starts as root and works as another."
-msgstr ""
+msgstr "証明書、鍵、シークレットのファイル（`password-file`、`key-passphrase-file`、`pkcs12-password-file`、`device-password-file`）は、モジュールの起動時に 1 回だけ読み取ります。[失効リスト](1)の `crl-file` のファイル（1.5.0 以降）は、接続のたびに読み直すので、新しいリストのために再起動する必要はありません。**そのとき**プログラムを実行しているユーザーが、これを読み取れなければなりません。nginx は root として起動し、別のユーザーとして動作します。"
 
 #: docs/pkcs11.md
 msgid "The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know where the system has its authorities."
-msgstr ""
+msgstr "コマンドラインの変数 `KMIP_HOST`、`KMIP_CA` などは、ここでは何もしません。有効なのは `KMIP_CONFIG` だけです。`ca` がなければ、OpenSSL を内蔵したファイルは、`SSL_CERT_FILE` または `SSL_CERT_DIR` が示すものだけを信頼します。内蔵の OpenSSL は、システムの認証局がどこにあるかを知らないためです。"
 
 #: docs/pkcs11.md
 msgid "A program that looks its key up each time"
-msgstr ""
+msgstr "毎回鍵を検索するプログラム"
 
 #: docs/pkcs11.md
 msgid "Some programs look for the key by its label before each use, as [AWS's proxy for external key stores](1) does. Each search is a *Locate* to the KMS: half of what is asked of it. With `remember-labels: 10`, the module asks once every ten seconds for each label, and in between gives what the KMS said. Another module, or another process, remembers its own."
-msgstr ""
+msgstr "プログラムの中には、[AWS の外部キーストアのプロキシ](1)のように、使うたびに、先にラベルで鍵を検索するものがあります。1 回の検索が、KMS への 1 回の *Locate* になり、これが KMS への依頼の半分を占めます。`remember-labels: 10` を指定すると、モジュールは、各ラベルについて 10 秒に 1 回だけ問い合わせ、その間は KMS の答えを返します。別のモジュールや別のプロセスは、それぞれが覚えます。"
 
 #: docs/pkcs11.md
 msgid "That *no* object has a label is not remembered: a key made now is found now. Nor is a search without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels."
-msgstr ""
+msgstr "ラベルを持つオブジェクトが *ない* ことは覚えません。今作った鍵は、今見つかります。`CKA_ID` での検索や、すべてのオブジェクトの検索のように、ラベルを使わない検索も覚えません。`C_Logout` と `C_Finalize` は、覚えたラベルを忘れます。"
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr ""
+msgstr "**その間、プログラムは、使うべきでない鍵を使うことがあります。** 名前が別の鍵に移ったとき（*Re-key* がそうします）や、鍵が失効または破棄されたとき、その秒数が過ぎるまで、ラベルでは古い鍵が見つかります。それより長く続くことは決してありません。KMS が、まだその鍵の使用を許可していれば、その間に暗号化したものは、その鍵で暗号化されます。そのため、名前を別の鍵に移した鍵を破棄する前に、その時間より長く待ち、その間に暗号化されたものがないかを調べてください。秒数は短くしてください。鍵をすぐに止めるには、失効させます。失効は、使うたびに KMS が確認します。"
 
 #: docs/pkcs11.md
 msgid "The PIN"
-msgstr ""
+msgstr "PIN"
 
 #: docs/pkcs11.md
 msgid "When the KMS knows the client by its certificate alone, the token asks for no PIN, and takes any from a program that always sends one."
-msgstr ""
+msgstr "KMS がクライアントを証明書だけで識別する場合、トークンは PIN を求めず、常に PIN を送るプログラムからは、どんな PIN でも受け付けます。"
 
 #: docs/pkcs11.md
 msgid "If the server has `username` and no `password-file`, the token needs a PIN: it is the password of that user, and it is checked with the KMS. Until then the token looks empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not Successful*, as KMIP says. One that answers something else gives another error, and the log says what it answered. A `password-file` without `username` is an error. The PIN is never the password of a device: that one is in `device-password-file`."
-msgstr ""
+msgstr "サーバーに `username` があり、`password-file` がなければ、トークンには PIN が必要です。それはそのユーザーのパスワードで、KMS で検査されます。それまで、トークンは空に見えます。KMS が、KMIP の定めるとおりに *Authentication Not Successful* で応答すれば、間違った PIN は `CKR_PIN_INCORRECT` になります。別の応答をする KMS では別のエラーになり、ログがその応答を示します。`username` のない `password-file` は、エラーです。PIN がデバイスのパスワードになることは決してありません。それは `device-password-file` にあります。"
 
 #: docs/pkcs11.md
 msgid "**The PIN protects only what the KMS checks.** Cosmian KMS 5.30.0 knows a client by its certificate and does not look at the password: there, any PIN opens the token, an empty one too. Try a wrong one before you count on it."
-msgstr ""
+msgstr "**PIN が保護するのは、KMS が検査するものだけです。** Cosmian KMS 5.30.0 は、クライアントを証明書で識別し、パスワードを見ません。そこでは、どんな PIN でも、空の PIN でも、トークンが開きます。PIN に頼る前に、間違った PIN で試してください。"
 
 #: docs/pkcs11.md
 msgid "On a token that needs a PIN, `C_Logout` ends the operations and the searches of objects that are on in every session of the token, but for the hashes, which are made in the module. On one without a PIN they go on. PKCS#11 lets a module do either, and tells programs to finish them before."
-msgstr ""
+msgstr "PIN が必要なトークンでは、`C_Logout` により、トークンのすべてのセッションで進行中の操作とオブジェクトの検索が終わります。ただし、モジュールの中で行うハッシュは除きます。PIN のないトークンでは、それらは続行します。PKCS#11 は、モジュールがどちらの動作をすることも認めていて、プログラムには、先にそれらを終えるよう求めています。"
 
 #: docs/pkcs11.md
 msgid "In the KMS"
-msgstr ""
+msgstr "KMS では"
 
 #: docs/pkcs11.md
 msgid "In PKCS#11"
-msgstr ""
+msgstr "PKCS#11 では"
 
 #: docs/pkcs11.md
 msgid "It must"
-msgstr ""
+msgstr "満たすべき条件"
 
 #: docs/pkcs11.md
 msgid "*Private Key*, RSA or EC (P-256, P-384, P-521)"
-msgstr ""
+msgstr "*Private Key*、RSA または EC（P-256、P-384、P-521）"
 
 #: docs/pkcs11.md
 msgid "have a *Public Key Link*, as the pairs that a KMS makes have"
-msgstr ""
+msgstr "*Public Key Link* があること。KMS が作る鍵ペアにはある"
 
 #: docs/pkcs11.md
 msgid "*Public Key* of those"
-msgstr ""
+msgstr "それらの *Public Key*"
 
 #: docs/pkcs11.md
 msgid "*Symmetric Key*, AES"
-msgstr ""
+msgstr "*Symmetric Key*、AES"
 
 #: docs/pkcs11.md
 msgid "**`CKA_LABEL`** is the *Name* of the object. It is what `object=` is in a `pkcs11:` address. An object with several is found by any of them."
-msgstr ""
+msgstr "**`CKA_LABEL`** は、オブジェクトの *Name* です。`pkcs11:` アドレスの `object=` に当たります。複数の名前を持つオブジェクトは、そのどれでも見つかります。"
 
 #: docs/pkcs11.md
 msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it."
-msgstr ""
+msgstr "**`CKA_ID`** は、鍵、その公開鍵、その証明書のどれでも、秘密鍵の *Unique Identifier* です。プログラムは、1 つの値で 3 つを見つけられます。AES 鍵では、その鍵自身のものです。`pkcs11:` アドレスでは、`id=` の後にこれを書きます。"
 
 #: docs/pkcs11.md
 msgid "A key must be *Active* to sign or encrypt. One that is *Deactivated* or *Compromised* only opens what it closed. Others are not shown, but for a public key, which verifies nothing until it is *Active*. If the KMS gives a *State* that cannot be read, the key is as one that is not *Active* yet, and the log says it."
-msgstr ""
+msgstr "署名または暗号化を行うには、鍵が *Active* でなければなりません。*Deactivated* または *Compromised* の鍵は、それで閉じたものを開くことだけができます。ほかの状態の鍵は表示されません。ただし公開鍵は例外で、*Active* になるまで何も検証しません。KMS が、読み取れない *State* を返した場合、鍵はまだ *Active* でないものとして扱われ、ログがそのことを示します。"
 
 #: docs/pkcs11.md
 msgid "What a key may do is its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "鍵に許されることは、その *Cryptographic Usage Mask* で決まります。"
 
 #: docs/pkcs11.md
 msgid "Make a pair with the [command line](1):"
-msgstr ""
+msgstr "[コマンドライン](1)で鍵ペアを作ります。"
 
 #: docs/pkcs11.md
 msgid "The private key is called `web`, and the public key `web-public`: in KMIP a name is of one object, and Utimaco ESKM 8.54.9 holds to it."
-msgstr ""
+msgstr "秘密鍵の名前は `web`、公開鍵の名前は `web-public` になります。KMIP では、1 つの名前は 1 つのオブジェクトのもので、Utimaco ESKM 8.54.9 はそれを守らせます。"
 
 #: docs/pkcs11.md
 msgid "Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521. With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of X25519, which the module does not show."
-msgstr ""
+msgstr "EC の鍵ペア（`--algorithm EC`）では、256、384、521 ビットが P-256、P-384、P-521 です。ほかのツールでは、曲線を指定してください。長さだけを指定すると、Cosmian KMS 5.30.0 は X25519 の鍵を作り、モジュールはそれを表示しません。"
 
 #: docs/pkcs11.md
 msgid "A program that wants a certificate next to its key, as Java does, needs it in the KMS too. The example [`register.rs`](1) registers a key that you have and its certificate, linked, as `web`, `web-public` and `web-certificate`. For a certificate that is registered without links, the module looks for the private key with the same public key."
-msgstr ""
+msgstr "Java のように、鍵の隣に証明書を必要とするプログラムでは、証明書も KMS に必要です。サンプル [`register.rs`](1) は、手元の鍵とその証明書を、リンクして、`web`、`web-public`、`web-certificate` として登録します。リンクなしで登録された証明書については、モジュールが、同じ公開鍵を持つ秘密鍵を探します。"
 
 #: docs/pkcs11.md
 msgid "A program that lists every object, as `--list-objects` and Java's `KeyStore` do, makes the module read each one the first time, with up to four requests for each. With thousands of objects, give the client a certificate that sees only its own."
-msgstr ""
+msgstr "`--list-objects` や Java の `KeyStore` のように、すべてのオブジェクトを列挙するプログラムでは、モジュールは、初回に、それぞれについて最大 4 回のリクエストで読み取ります。オブジェクトが数千ある場合は、クライアントに、自身のものだけが見える証明書を与えてください。"
 
 #: docs/pkcs11.md
 msgid "The module makes, changes and destroys nothing: a program that asks for it gets `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the program ends. A key made later is found. One that was revoked is refused by the KMS when it is used. Which of them has a label it asks each time, unless [`remember-labels`](1) says otherwise."
-msgstr ""
+msgstr "モジュールは、何も作らず、変更せず、破棄しません。それを求めるプログラムには `CKR_FUNCTION_NOT_SUPPORTED` が返ります。トークンは、一度見たオブジェクトを、プログラムが終わるまで覚えています。後から作った鍵は見つかります。失効させた鍵は、使うときに KMS が拒否します。どのオブジェクトがラベルを持つかは、[`remember-labels`](1) を指定しない限り、毎回問い合わせます。"
 
 #: docs/pkcs11.md
 msgid "These are the ones that are [tried](1), as they are written here, with the versions of Debian 13. The module speaks to any other that uses the [functions](2) below, but nobody has checked it."
-msgstr ""
+msgstr "次のプログラムは、ここに書かれているとおりに、Debian 13 のバージョンで[試した](1)ものです。モジュールは、下の[関数](2)を使うほかのプログラムとも通信できますが、確認した人はいません。"
 
 #: docs/pkcs11.md
 msgid "Each program must see `KMIP_CONFIG` if the file is not in its home folder."
-msgstr ""
+msgstr "ファイルがホームフォルダーにない場合、各プログラムから `KMIP_CONFIG` が見えなければなりません。"
 
 #: docs/pkcs11.md
 msgid "pkcs11-tool"
-msgstr ""
+msgstr "pkcs11-tool"
 
 #: docs/pkcs11.md
 msgid "The `ID` of each key is in the list. Give that one: the tool takes the first key it finds if it has only a `--label`. It is part of OpenSC, and the way to see whether the module works before you give it to another program."
-msgstr ""
+msgstr "各鍵の `ID` は一覧にあります。それを指定してください。`--label` だけでは、このツールは最初に見つけた鍵を使います。OpenSC の一部で、ほかのプログラムで使う前に、モジュールが動作するかどうかを確認する方法になります。"
 
 #: docs/pkcs11.md
 msgid "Give `--encrypt` and `--decrypt` a file of less than 1 KiB. The tool sends a longer one in parts and, as far as we know, has a buffer of 1 KiB for the last of the result. The module gives the whole result there ([why](1)), so it answers `CKR_BUFFER_TOO_SMALL`. With OpenSC 0.26.1, a file of 1000 bytes works and one of 1500 does not."
-msgstr ""
+msgstr "`--encrypt` と `--decrypt` には、1 KiB 未満のファイルを渡してください。このツールは、それより長いファイルを分割して送り、わかっている限りでは、結果の最後の部分のためのバッファーが 1 KiB です。モジュールは、そこで結果の全体を返すので（[理由](1)）、`CKR_BUFFER_TOO_SMALL` で応答します。OpenSC 0.26.1 では、1000 バイトのファイルは動作し、1500 バイトのファイルは動作しません。"
 
 #: docs/pkcs11.md
 msgid "With OpenSSL 3 and its [provider for PKCS#11](1) (`pkcs11-provider` in Debian, Ubuntu and Fedora), this file says where both are:"
-msgstr ""
+msgstr "OpenSSL 3 とその [PKCS#11 用のプロバイダー](1)（Debian、Ubuntu、Fedora では `pkcs11-provider`）では、次のファイルで両方の場所を指定します。"
 
 #: docs/pkcs11.md
 msgid "`openssl version -m` says the directory of `pkcs11.so`. A key is then an address:"
-msgstr ""
+msgstr "`pkcs11.so` のディレクトリは、`openssl version -m` でわかります。鍵は、アドレスで指定します。"
 
 #: docs/pkcs11.md
 msgid "The module does not read `OPENSSL_CONF`: its own OpenSSL would look for the key of its connection in itself. The one [with the OpenSSL of the system](1) does read it, and so is not for this use."
-msgstr ""
+msgstr "モジュールは `OPENSSL_CONF` を読み取りません。読み取ると、その OpenSSL が、接続の鍵をモジュール自身の中で探すことになります。[システムの OpenSSL を使う](1)ものは、これを読み取るので、この用途には使えません。"
 
 #: docs/pkcs11.md
 msgid "As a provider of OpenSSL"
-msgstr ""
+msgstr "OpenSSL のプロバイダーとして"
 
 #: docs/pkcs11.md
 msgid "From 1.4.0 on. OpenSSL 3 and 4 can load the module itself, with nothing between them. It is for a program that reads the key of its TLS from a file: that file has then the address of the key."
-msgstr ""
+msgstr "1.4.0 以降。OpenSSL 3 と 4 は、間に何も入れずに、モジュールそのものを読み込めます。TLS の鍵をファイルから読み取るプログラムのためのもので、そのファイルに鍵のアドレスを入れます。"
 
 #: docs/pkcs11.md
 msgid "**`default` goes first.** OpenSSL takes the first provider that has what it looks for, and this one only signs with keys of the KMS."
-msgstr ""
+msgstr "**`default` を先に書きます。** OpenSSL は、探しているものを持つ最初のプロバイダーを使い、このプロバイダーは、KMS の鍵での署名しか行わないためです。"
 
 #: docs/pkcs11.md
 msgid "`nodejs_conf` is the name that Node.js looks for, and the others look for `openssl_conf`."
-msgstr ""
+msgstr "`nodejs_conf` は Node.js が探す名前で、ほかのプログラムは `openssl_conf` を探します。"
 
 #: docs/pkcs11.md
 msgid "On Windows, write the path with `/`: `C:/kmipkit/kmipkit_pkcs11.dll`."
-msgstr ""
+msgstr "Windows では、パスを `/` で書いてください: `C:/kmipkit/kmipkit_pkcs11.dll`。"
 
 #: docs/pkcs11.md
 msgid "On macOS, a file that a browser downloaded is not loaded until you say so: `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`."
-msgstr ""
+msgstr "macOS では、ブラウザーでダウンロードしたファイルは、許可するまで読み込まれません: `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`。"
 
 #: docs/pkcs11.md
 msgid "The program needs two variables, `KMIP_CONFIG` and `OPENSSL_CONF`, with the paths of the two files. The file of the key is that of [nginx](1). This makes it without `openssl`:"
-msgstr ""
+msgstr "プログラムには、2 つのファイルのパスを入れた 2 つの変数 `KMIP_CONFIG` と `OPENSSL_CONF` が必要です。鍵のファイルは、[nginx](1) のものと同じです。次のようにすると、`openssl` なしで作れます。"
 
 #: docs/pkcs11.md
 msgid "It is for an address of up to 98 characters. The address has `token` (without it, the first slot: the server that `default` names), `object` or `id`, and `type=private`, and nothing else. It has to be of one key alone. If the KMS wants a PIN, it goes in the configuration, as `password-file`."
-msgstr ""
+msgstr "98 文字までのアドレスのためのものです。アドレスには、`token`（なければ最初のスロット、つまり `default` が示すサーバー）、`object` または `id`、`type=private` を書き、ほかには何も書きません。1 つの鍵だけを示すものでなければなりません。KMS が PIN を求める場合は、設定に `password-file` として入れます。"
 
 #: docs/pkcs11.md
 msgid "It has RSA keys (PKCS#1 v1.5 and PSS) and EC keys on P-256, P-384 and P-521, for signing. A hash, a padding or a salt that it does not sign with, or that a program gives in a type it does not read, is an error: nothing is signed in another way than asked."
-msgstr ""
+msgstr "署名のための RSA 鍵（PKCS#1 v1.5 と PSS）と、P-256、P-384、P-521 の EC 鍵に対応します。対応していないハッシュ、パディング、ソルトや、プログラムが読み取れない型で渡したものは、エラーになります。求めたのと別の方法で署名されることはありません。"
 
 #: docs/pkcs11.md
 msgid "Which provider"
-msgstr ""
+msgstr "どのプロバイダーか"
 
 #: docs/pkcs11.md
 msgid "The module itself"
-msgstr ""
+msgstr "モジュール自身"
 
 #: docs/pkcs11.md
 msgid "[`pkcs11-provider`](1) and the module"
-msgstr ""
+msgstr "[`pkcs11-provider`](1) とモジュール"
 
 #: docs/pkcs11.md
 msgid "Python, module `ssl`"
-msgstr ""
+msgstr "Python、モジュール `ssl`"
 
 #: docs/pkcs11.md
 msgid "Yes, on Linux, macOS and Windows"
-msgstr ""
+msgstr "はい。Linux、macOS、Windows で"
 
 #: docs/pkcs11.md
 msgid "On Linux"
-msgstr ""
+msgstr "Linux で"
 
 #: docs/pkcs11.md
 msgid "nginx"
-msgstr ""
+msgstr "nginx"
 
 #: docs/pkcs11.md
 msgid "The command `openssl`, with a `pkcs11:` address"
-msgstr ""
+msgstr "`pkcs11:` アドレスを指定したコマンド `openssl`"
 
 #: docs/pkcs11.md
 msgid ".NET (`OpenKeyFromProvider`)"
-msgstr ""
+msgstr ".NET（`OpenKeyFromProvider`）"
 
 #: docs/pkcs11.md
 msgid "The command `openssl` does not read the file with the address through the module either (`-key web.key`)."
-msgstr ""
+msgstr "コマンド `openssl` は、アドレスを含むファイルも、モジュールを通して読み取れません（`-key web.key`）。"
 
 #: docs/pkcs11.md
 msgid "One is enough: do not put both in the same `openssl.cnf`, since both read the same file."
-msgstr ""
+msgstr "1 つで十分です。どちらも同じファイルを読み取るので、同じ `openssl.cnf` に両方を入れないでください。"
 
 #: docs/pkcs11.md
 msgid "nginx takes the key of a file. The provider of OpenSSL, [either](1), reads one that has an address instead of a key. Make it once, with the configuration of [OpenSSL](2):"
-msgstr ""
+msgstr "nginx は、鍵をファイルから読み取ります。OpenSSL のプロバイダーは、[どちらも](1)、鍵の代わりにアドレスを含むファイルを読み取れます。[OpenSSL](2) の設定を使って、1 回だけ作ってください。"
 
 #: docs/pkcs11.md
 msgid "nginx must start with the two variables: with systemd, in `systemctl edit nginx`, `[Service]` and `Environment=KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf`. The configuration and its certificates are read when nginx starts, as root, and the workers go on with what was read: they do not need to be able to read them. After a change, restart nginx."
-msgstr ""
+msgstr "nginx は、2 つの変数を指定して起動しなければなりません。systemd では、`systemctl edit nginx` で、`[Service]` と `Environment=KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf` を書きます。設定とその証明書は、nginx の起動時に root として読み取られ、ワーカーは読み取ったものを使い続けます。ワーカーがそれらを読み取れる必要はありません。変更した後は、nginx を再起動してください。"
 
 #: docs/pkcs11.md
 msgid "With an RSA key, TLS 1.3 signs with PSS, and so does TLS 1.2 if the client can. A server that cannot make the PSS of TLS, such as Utimaco ESKM 8.54.9 ([E29](1)), fails every such handshake. Use an EC key there. If it must be RSA, let nginx sign only as TLS 1.2 did before:"
-msgstr ""
+msgstr "RSA 鍵では、TLS 1.3 は PSS で署名し、TLS 1.2 も、クライアントが対応していれば PSS で署名します。Utimaco ESKM 8.54.9（[E29](1)）のように、TLS の PSS を作れないサーバーでは、このようなハンドシェイクがすべて失敗します。そこでは EC 鍵を使ってください。RSA でなければならない場合は、以前の TLS 1.2 の方法だけで nginx に署名させてください。"
 
 #: docs/pkcs11.md
 msgid "Each handshake that is not resumed is a signature of the KMS, and the worker of nginx that asks for it waits and does nothing else meanwhile: not even for the connections it already has. If the KMS does not answer, that is up to twice the `timeout` (which is 30 seconds by default) for each handshake. Give the server of the KMS a short one:"
-msgstr ""
+msgstr "再開でないハンドシェイクのたびに KMS の署名が 1 回必要で、それを依頼した nginx のワーカーは、待つ間、ほかに何もしません。すでにある接続の処理も止まります。KMS が応答しなければ、ハンドシェイクごとに最長で `timeout`（デフォルトは 30 秒）の 2 倍待ちます。KMS のサーバーには、短い値を指定してください。"
 
 #: docs/pkcs11.md
 msgid "Python, Node.js and .NET"
-msgstr ""
+msgstr "Python、Node.js、.NET"
 
 #: docs/pkcs11.md
 msgid "The TLS of Python and Node.js is OpenSSL, on any system, and that of .NET on Linux. So they take a key of the KMS as nginx does. What each needs is in its guide: [Python](1), [Node.js](2), [.NET 9 or later](3)."
-msgstr ""
+msgstr "Python と Node.js の TLS は、どのシステムでも OpenSSL で、.NET の TLS は Linux で OpenSSL です。そのため、nginx と同じように KMS の鍵を使えます。それぞれに必要なものは、そのガイドにあります: [Python](1)、[Node.js](2)、[.NET 9 以降](3)。"
 
 #: docs/pkcs11.md
 msgid "SSH"
-msgstr ""
+msgstr "SSH"
 
 #: docs/pkcs11.md
 msgid "Or in `~/.ssh/config`, `PKCS11Provider /usr/local/lib/libkmipkit_pkcs11.so`. SSH takes the RSA and EC keys and offers all of them, so a server that allows few attempts may refuse before the right one: give the client a certificate of the KMS that sees only its keys."
-msgstr ""
+msgstr "または、`~/.ssh/config` に `PKCS11Provider /usr/local/lib/libkmipkit_pkcs11.so` と書きます。SSH は、RSA と EC の鍵を使い、そのすべてを提示します。試行回数の少ないサーバーは、正しい鍵の前に拒否することがあります。クライアントには、自身の鍵だけが見える KMS の証明書を与えてください。"
 
 #: docs/pkcs11.md
 msgid "With the agent, which also signs files:"
-msgstr ""
+msgstr "ファイルにも署名できる、エージェントを使う場合:"
 
 #: docs/pkcs11.md
 msgid "If the token asks for a [PIN](1), use the agent: `ssh-add` gives the PIN before it looks for the keys. `ssh-keygen -D` finds none until it has asked for the PIN, and it asks only on a terminal or through `SSH_ASKPASS` (tried with OpenSSH 10.2). `ssh` without the agent has not been tried with such a token."
-msgstr ""
+msgstr "トークンが [PIN](1) を求める場合は、エージェントを使ってください。`ssh-add` は、鍵を探す前に PIN を渡します。`ssh-keygen -D` は、PIN を尋ねるまで鍵を見つけられず、尋ねるのは、端末か `SSH_ASKPASS` を通してだけです（OpenSSH 10.2 で試しました）。エージェントなしの `ssh` は、このようなトークンでは試していません。"
 
 #: docs/pkcs11.md
 msgid "SSH makes the hash itself and has it signed. A server that hashes it again cannot serve it: Utimaco ESKM 8.54.9 ([E5](1)). The module notices, and fails instead of giving a wrong signature. The programs that send the whole message, such as Java, work with such a server. PSS works on that one only for a program that asks for the longest salt, which Java does not ([E29](2))."
-msgstr ""
+msgstr "SSH は、自分でハッシュを計算し、それに署名させます。もう一度ハッシュするサーバーでは使えません: Utimaco ESKM 8.54.9（[E5](1)）。モジュールはこれに気付き、間違った署名を返さずに失敗します。Java のように、メッセージ全体を送るプログラムは、このようなサーバーでも動作します。このサーバーで PSS が動作するのは、最も長いソルトを求めるプログラムだけで、Java はそうではありません（[E29](2)）。"
 
 #: docs/pkcs11.md
 msgid "The JDK has a provider for PKCS#11. With this file:"
-msgstr ""
+msgstr "JDK には、PKCS#11 のプロバイダーがあります。次のファイルを使います。"
 
 #: docs/pkcs11.md
 msgid "An RSA or EC key is in the `KeyStore` only if its certificate is in the KMS, and its alias there is the *Name* of the certificate. [`Token.java`](1) is a whole program: it signs with RSA (PKCS#1 v1.5 and PSS) and encrypts with AES (CBC and GCM). And `jarsigner` signs code:"
-msgstr ""
+msgstr "RSA または EC の鍵が `KeyStore` に現れるのは、その証明書が KMS にある場合だけで、そこでの別名は証明書の *Name* です。[`Token.java`](1) は完全なプログラムで、RSA（PKCS#1 v1.5 と PSS）で署名し、AES（CBC と GCM）で暗号化します。`jarsigner` では、コードに署名できます。"
 
 #: docs/pkcs11.md
 msgid "AWS KMS can use a key that stays outside AWS, through a proxy that you run. The sample proxy that AWS publishes speaks PKCS#11, and with this module the key is that of a KMIP server: [an external key store of AWS KMS](1)."
-msgstr ""
+msgstr "AWS KMS は、自分で動かすプロキシを通して、AWS の外にある鍵を使えます。AWS が公開しているサンプルプロキシは PKCS#11 に対応し、このモジュールを使うと、KMIP サーバーの鍵を使えます: [AWS KMS の外部キーストア](1)。"
 
 #: docs/pkcs11.md
 msgid "Functions and mechanisms"
-msgstr ""
+msgstr "関数とメカニズム"
 
 #: docs/pkcs11.md
 msgid "PKCS#11 2.40, which programs of version 3 use too. The module exports `C_GetFunctionList` (and `OSSL_provider_init`, for [OpenSSL](1)), and the list has:"
-msgstr ""
+msgstr "PKCS#11 2.40 です。バージョン 3 のプログラムもこれを使います。モジュールは `C_GetFunctionList`（と、[OpenSSL](1) のための `OSSL_provider_init`）をエクスポートし、そのリストには次のものがあります。"
 
 #: docs/pkcs11.md
 msgid "General"
-msgstr ""
+msgstr "全般"
 
 #: docs/pkcs11.md
 msgid "Slots and tokens"
-msgstr ""
+msgstr "スロットとトークン"
 
 #: docs/pkcs11.md
 msgid "Sessions"
-msgstr ""
+msgstr "セッション"
 
 #: docs/pkcs11.md
 msgid "`C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, whole or in parts"
-msgstr ""
+msgstr "`C_Sign*`、`C_Verify*`、`C_Encrypt*`、`C_Decrypt*`、`C_Digest*`。一括でも分割でも"
 
 #: docs/pkcs11.md
 msgid "Random numbers"
-msgstr ""
+msgstr "乱数"
 
 #: docs/pkcs11.md
 msgid "`C_GenerateRandom`, from 1.5.0 on. `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`"
-msgstr ""
+msgstr "`C_GenerateRandom`、1.5.0 以降。`C_SeedRandom` は `CKR_RANDOM_SEED_NOT_SUPPORTED`"
 
 #: docs/pkcs11.md
 msgid "Any other, `C_DigestKey` and the ones with `Recover` among them, answers `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` and `C_CancelFunction`, `CKR_FUNCTION_NOT_PARALLEL`, as the standard says.)"
-msgstr ""
+msgstr "ほかの関数は、`C_DigestKey` と、名前に `Recover` を含むものも含めて、`CKR_FUNCTION_NOT_SUPPORTED` で応答します。（`C_GetFunctionStatus` と `C_CancelFunction` は、標準が定めるとおり `CKR_FUNCTION_NOT_PARALLEL` です。）"
 
 #: docs/pkcs11.md
 msgid "Mechanism"
-msgstr ""
+msgstr "メカニズム"
 
 #: docs/pkcs11.md
 msgid "Sign, verify"
-msgstr ""
+msgstr "署名、検証"
 
 #: docs/pkcs11.md
 msgid "Signed in the KMS; verified in the module"
-msgstr ""
+msgstr "署名は KMS で、検証はモジュールで"
 
 #: docs/pkcs11.md
 msgid "Encrypt, decrypt"
-msgstr ""
+msgstr "暗号化、復号"
 
 #: docs/pkcs11.md
 msgid "Digest"
-msgstr ""
+msgstr "ダイジェスト"
 
 #: docs/pkcs11.md
 msgid "In the module"
-msgstr ""
+msgstr "モジュールで"
 
 #: docs/pkcs11.md
 msgid "Any other is `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signs the *DigestInfo* of SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512 and nothing else, since KMIP signs a hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it; anything else is `CKR_DATA_INVALID`. For the same reason `CKM_ECDSA` takes only what is as long as one of those hashes (20, 28, 32, 48 or 64 bytes), and `CKM_RSA_PKCS_PSS` only the length of the hash in its parameters; another length is `CKR_DATA_LEN_RANGE`."
-msgstr ""
+msgstr "ほかのものは、すべて `CKR_MECHANISM_INVALID` です。`CKM_RSA_PKCS` が署名するのは、SHA-1、SHA-224、SHA-256、SHA-384、SHA-512 の *DigestInfo* だけです。KMIP が署名するのは、KMIP の知っているハッシュであるためです。TLS 1.2、SSH、OpenSSL が渡すのはこれで、ほかのものは `CKR_DATA_INVALID` です。同じ理由で、`CKM_ECDSA` は、これらのハッシュのどれかと同じ長さ（20、28、32、48、64 バイト）のものだけを、`CKM_RSA_PKCS_PSS` は、パラメーターのハッシュと同じ長さのものだけを受け付けます。ほかの長さは `CKR_DATA_LEN_RANGE` です。"
 
 #: docs/pkcs11.md
 msgid "A key or parameters of PSS that OpenSSL refuses to verify with are an error when the operation begins, from 1.5.0 on, and the KMS is not asked: `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`. What it refuses only later (a salt longer than the hash, or the hash of a *DigestInfo*) has the second code when the operation ends. Without its FIPS provider, OpenSSL refuses none of the table. With it, version 3.6.3, it refused RSA keys of less than 1024 bits and, installed with `-pedantic`, a salt longer than the hash. The provider of a distribution may refuse more: the least RSA key that `C_GetMechanismInfo` gives, 1024 or 2048 bits, is the least that the OpenSSL in use verifies."
-msgstr ""
+msgstr "OpenSSL が検証に使うことを拒否する鍵または PSS のパラメーターは、1.5.0 以降、操作の開始時にエラーになり、KMS には依頼しません: `CKR_KEY_SIZE_RANGE` または `CKR_MECHANISM_PARAM_INVALID`。後になって初めて拒否されるもの（ハッシュより長いソルト、または *DigestInfo* のハッシュ）では、操作の終了時に 2 つ目のコードになります。FIPS プロバイダーなしでは、OpenSSL は表のどれも拒否しません。FIPS プロバイダーを使うと、バージョン 3.6.3 は、1024 ビット未満の RSA 鍵を拒否し、`-pedantic` を付けてインストールした場合は、ハッシュより長いソルトも拒否しました。ディストリビューションのプロバイダーは、さらに多くを拒否することがあります。`C_GetMechanismInfo` が返す RSA 鍵の最小の長さ（1024 または 2048 ビット）は、使用中の OpenSSL が検証する最小のものです。"
 
 #: docs/pkcs11.md
 msgid "**The random bytes of `C_GenerateRandom` are not of the KMS**: the OpenSSL that the module uses makes them, in the program's machine. KMIP has an operation for it, *RNG Retrieve*, but not every server has the operation, and it would be one more request for each IV. A program that has to use the generator of the KMS asks for it with [the library](1)."
-msgstr ""
+msgstr "**`C_GenerateRandom` のランダムなバイト列は、KMS のものではありません**: モジュールが使う OpenSSL が、プログラムのマシンで作ります。KMIP には、そのための操作 *RNG Retrieve* がありますが、すべてのサーバーにあるわけではなく、IV ごとにリクエストが 1 回増えることになります。KMS の生成器を使わなければならないプログラムは、[ライブラリ](1)で依頼してください。"
 
 #: docs/pkcs11.md
 msgid "An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is kept until the last one, and comes out then."
-msgstr ""
+msgstr "1 回の操作で扱えるデータは、15 MiB までです。分割して暗号化または復号するものは、最後の部分まで保持され、そのときに出力されます。"
 
 #: docs/pkcs11.md
 msgid "**Each signature is verified** with the public key before a program gets it. One that is not right, from a server that understood something else, is `CKR_FUNCTION_FAILED`. So is what the KMS says it encrypted with an IV that is not the one of the program. If OpenSSL cannot check a signature here, that is `CKR_FUNCTION_FAILED` too, or the code of [what it refuses](1), and the log says so: it is not a fault of the KMS."
-msgstr ""
+msgstr "**すべての署名は検証されます。** プログラムに渡す前に、公開鍵で行います。別の解釈をしたサーバーによる正しくない署名は、`CKR_FUNCTION_FAILED` になります。KMS が、プログラムのものではない IV で暗号化したと示すものも同じです。OpenSSL がここで署名を検査できない場合も、`CKR_FUNCTION_FAILED`、または[拒否するもの](1)のコードになり、ログがそのことを示します。それは KMS の誤りではありません。"
 
 #: docs/pkcs11.md
 msgid "**No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard error or in the file of `KMIPKIT_LOG_FILE` ([logs](1)). PKCS#11 has only numbers for errors, so look there first. When it starts it also says which OpenSSL it has and [whether its FIPS module is in use](2), from 1.5.0 on."
-msgstr ""
+msgstr "**ログにシークレットは入りません。** `KMIPKIT_LOG=info` は、何がなぜ失敗したかを、標準エラー出力または `KMIPKIT_LOG_FILE` のファイルに示します（[ログ](1)）。PKCS#11 のエラーは番号だけなので、まずそこを見てください。1.5.0 以降は、起動時に、どの OpenSSL を使っているかと、[その FIPS モジュールが使用中かどうか](2)も示します。"
 
 #: docs/pkcs11.md
 msgid "**In a program with more rights than who runs it** (setuid) the module does not start: that person wrote `KMIP_CONFIG`."
-msgstr ""
+msgstr "**実行する人より多くの権限を持つプログラム**（setuid）では、モジュールは起動しません。`KMIP_CONFIG` を書いたのが、その人であるためです。"
 
 #: docs/pkcs11.md
 msgid "**A child of a process** starts again, with connections of its own, as PKCS#11 says. When it calls `C_Initialize`, the module erases from the child's memory the configuration that the parent had read (the client's key and the password in it) and the data of the parent's unfinished operations, but for what another thread of the parent was using at the `fork`. It does **not** erase what the parent's connections keep, if it had made any: the client's key, and the password or the PIN. To close them in the child would close them for the parent. They stay there until the child ends or runs another program (`exec`); a child that must not have them has to do one of the two."
-msgstr ""
+msgstr "**プロセスの子**は、PKCS#11 が定めるとおり、自身の接続で新しく始まります。`C_Initialize` を呼び出すと、モジュールは、親が読み取った設定（その中のクライアントの鍵とパスワード）と、親の終わっていない操作のデータを、子のメモリから消去します。ただし、`fork` の時点で親の別のスレッドが使っていたものは除きます。親がすでに接続を作っていた場合、その接続が保持しているもの、つまりクライアントの鍵とパスワードまたは PIN は**消去しません**。子で閉じると、親の接続も閉じてしまうためです。それらは、子が終わるか、別のプログラムを実行する（`exec`）まで残ります。それらを持っていてはならない子は、そのどちらかを行わなければなりません。"
 
 #: docs/pkcs11.md
 msgid "**A request that was lost** with its connection is sent once more. A signature may then count twice for a key with a *Usage Limits*."
-msgstr ""
+msgstr "接続とともに**失われたリクエスト**は、もう 1 回送信されます。その場合、*Usage Limits* のある鍵では、1 つの署名が 2 回と数えられることがあります。"
 
 #: docs/pkcs11.md
 msgid "**Who can read the client's key** of the configuration can use the keys the KMS gives that client. Protect it as you would the key itself, and give each program a client of its own."
-msgstr ""
+msgstr "設定の中の**クライアントの鍵を読み取れる人**は、KMS がそのクライアントに許可している鍵を使えます。鍵そのものと同じように保護し、プログラムごとに専用のクライアントを用意してください。"
 
 #: docs/pkcs11.md
 msgid "When something fails"
-msgstr ""
+msgstr "何かが失敗したとき"
 
 #: docs/pkcs11.md
 msgid "Look at"
-msgstr ""
+msgstr "確認するもの"
 
 #: docs/pkcs11.md
 msgid "`CKR_GENERAL_ERROR` when it starts"
-msgstr ""
+msgstr "起動時の `CKR_GENERAL_ERROR`"
 
 #: docs/pkcs11.md
 msgid "The configuration: `KMIPKIT_LOG=error` says the file and the line"
-msgstr ""
+msgstr "設定: `KMIPKIT_LOG=error` が、ファイルと行を示します"
 
 #: docs/pkcs11.md
 msgid "The connection: [`kmipkit config check`](1) with the same file"
-msgstr ""
+msgstr "接続: 同じファイルを使った [`kmipkit config check`](1)"
 
 #: docs/pkcs11.md
 msgid "No objects"
-msgstr ""
+msgstr "オブジェクトがない"
 
 #: docs/pkcs11.md
 msgid "`KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` が、除いたものをそれぞれ示します。最も多いのは、秘密鍵に公開鍵がリンクされていない、鍵が *Active* でない、PIN を渡していない、のどれかです"
 
 #: docs/pkcs11.md
 msgid "The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do"
-msgstr ""
+msgstr "鍵の *Cryptographic Usage Mask* または *State*、または KMS がそのクライアントに許可していること"
 
 #: docs/pkcs11.md
 msgid "What OpenSSL [refuses to verify](1), its FIPS provider above all"
-msgstr ""
+msgstr "OpenSSL が[検証を拒否するもの](1)。特にその FIPS プロバイダー"
 
 #: docs/pkcs11.md
 msgid "The log: the answer of the KMS, or that a signature could not be checked here. A server with habits of its own may need its [profile](1)"
-msgstr ""
+msgstr "ログ: KMS の応答、またはここで署名を検査できなかったこと。独自の動作をするサーバーには、[プロファイル](1)が必要なことがあります"
 
 #: docs/pkcs11.md
 msgid "The program prints the errors of the provider with those of its OpenSSL, as far as it prints them:"
-msgstr ""
+msgstr "プログラムは、プロバイダーのエラーを、自身の OpenSSL のエラーとともに、表示する範囲で表示します。"
 
 #: docs/pkcs11.md
 msgid "`DECODER routines::unsupported`, or `PEM lib` in Python"
-msgstr ""
+msgstr "`DECODER routines::unsupported`、Python では `PEM lib`"
 
 #: docs/pkcs11.md
 msgid "The module was not loaded, or the file is not one with an address: `OPENSSL_CONF`, the path in it, and `nodejs_conf` for Node.js"
-msgstr ""
+msgstr "モジュールが読み込まれていない、またはファイルがアドレスを含むものではない: `OPENSSL_CONF`、その中のパス、Node.js では `nodejs_conf`"
 
 #: docs/pkcs11.md
 msgid "What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why"
-msgstr ""
+msgstr "プログラムが表示していれば、それに続くもの。表示していなければ、`KMIPKIT_LOG=error` が理由を示します"
 
 #: docs/pkcs11.md
 msgid "Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC, wrapping and deriving keys, making and destroying objects, the interfaces of PKCS#11 3, and authentication for each use of a key. If a program needs one, open an [issue](1)."
-msgstr ""
+msgstr "RSA での復号、Ed25519、耐量子署名、AES のほかのモード、HMAC、鍵のラップと導出、オブジェクトの作成と破棄、PKCS#11 3 のインターフェイス、鍵を使うたびの認証。プログラムに必要なものがあれば、[issue](1) を作成してください。"
 
 #: docs/pkcs11.md
 msgid "Against the fake KMIP server of the repository, which signs and encrypts: every mechanism, wrong and hostile arguments, threads and `fork`, through the functions that a program in C calls. `tests/provider.rs` makes handshakes with the module as a provider, in the Python, the Node.js and the OpenSSL that are there. `tests/programs.rs` runs the programs of this page with these configurations; one that is not installed is skipped, and says so. [`pkcs11-build.yml`](1) builds the files as they are released and tries them, on Linux with every program of this page, from the packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10. The one with [the OpenSSL of the system](2) is tried there too, through its functions and with `pkcs11-tool`, SSH and Java, as Debian is and with OpenSSL's FIPS provider alone."
-msgstr ""
+msgstr "署名と暗号化を行う、リポジトリの偽の KMIP サーバーに対して: すべてのメカニズム、間違った引数と悪意のある引数、スレッドと `fork` を、C のプログラムが呼び出す関数を通してテストします。`tests/provider.rs` は、モジュールをプロバイダーとして使い、その場にある Python、Node.js、OpenSSL でハンドシェイクを行います。`tests/programs.rs` は、このページのプログラムを、これらの設定で実行します。インストールされていないものは、スキップしてそのことを示します。[`pkcs11-build.yml`](1) は、リリースされるとおりにファイルをビルドして試します。Linux では、Debian 13 のパッケージのもので、このページのすべてのプログラムを試します。ただし、Node.js は nodejs.org のもので、.NET は 10 です。[システムの OpenSSL を使う](2)ものも、そこで、関数を通して、また `pkcs11-tool`、SSH、Java で、Debian のそのままの状態と、OpenSSL の FIPS プロバイダーだけの状態で試します。"
 
 #: docs/pkcs11.md
 msgid "[`tests/aws-xks/run.sh`](1) runs the tests of AWS's client for [external key stores](2) through its sample proxy, in [`pkcs11.yml`](3) too."
-msgstr ""
+msgstr "[`tests/aws-xks/run.sh`](1) は、[外部キーストア](2)のための AWS のクライアントのテストを、AWS のサンプルプロキシを通して実行します。[`pkcs11.yml`](3) でも実行します。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 a module linked to the system's OpenSSL 3.5.5 was tried on Linux x86-64 against the fake server, without the FIPS provider and with that of OpenSSL 3.6.3, installed as usual and with `-pedantic`: its functions, SSH (`ssh-keygen -D`, the agent), the `KeyStore` of Java and `jarsigner` work in the three. So do its functions with OpenSSL 3.0.13, in Ubuntu 24.04."
-msgstr ""
+msgstr "2026-12-26 に、システムの OpenSSL 3.5.5 にリンクしたモジュールを、Linux x86-64 で偽のサーバーに対して試しました。FIPS プロバイダーなしの場合と、OpenSSL 3.6.3 の FIPS プロバイダーを、普通に、また `-pedantic` を付けてインストールした場合です。3 つのどれでも、関数、SSH（`ssh-keygen -D`、エージェント）、Java の `KeyStore`、`jarsigner` が動作します。Ubuntu 24.04 の OpenSSL 3.0.13 でも、関数が動作します。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES, with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them, nor PSS but with the longest salt."
-msgstr ""
+msgstr "2026-12-23 に、Cosmian KMS 5.30.0 に対して試しました。署名と AES のすべてのメカニズムを、そこで作った鍵ペアと、`register.rs` で登録した鍵ペアで試し、SSH と Java をこのページのとおりに試しました（`ssh-keygen -D`、エージェント、`KeyStore`、`jarsigner`）。同じ日に、Utimaco ESKM 8.54.9 に対して、KMIP 2.1 と 3.0 で試しました。メッセージをハッシュするもの（RSA PKCS#1 v1.5、ECDSA）、AES、`ssh-keygen -D`、`KeyStore`、`jarsigner` は動作します。ハッシュを渡されるものは、SSH のエージェントも含めて動作せず、PSS も、最も長いソルトの場合を除いて動作しません。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Cosmian KMS 5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures, `ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried, since that server takes [any](1)."
-msgstr ""
+msgstr "2026-12-24 に、`linux-x86_64` 用にリリースされた 1.3.0 のファイルを、PIN を求めるトークンで、Cosmian KMS 5.30.0 に対して試しました。`C_Login`、SSH のエージェントとその署名、`ssh-keygen -D`、`keytool -list`、Java からの AES-GCM が動作します。このサーバーは[どんな PIN でも](1)受け付けるので、間違った PIN は試せませんでした。"
 
 #: docs/pkcs11.md
 msgid "The same day and with the same file, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`, and `req -x509` to make a certificate) and nginx were tried against both servers as this page says, with the packages of Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11, without a PIN:"
-msgstr ""
+msgstr "同じ日に、同じファイルで、`pkcs11-tool`、OpenSSL（`dgst`、`s_server`、証明書を作る `req -x509`）、nginx を、このページのとおりに、両方のサーバーに対して試しました。Debian 13 のパッケージ（OpenSC 0.26.1、OpenSSL 3.5、`pkcs11-provider` 1.0）と nginx 1.31.11 を使い、PIN はなしです。"
 
 #: docs/pkcs11.md
 msgid "Works but for PSS, which it asks for with the salt of the size of the hash"
-msgstr ""
+msgstr "動作する。ただし PSS を除く: ハッシュと同じサイズのソルトを求めるため"
 
 #: docs/pkcs11.md
 msgid "Work, RSA and EC"
-msgstr ""
+msgstr "動作する。RSA と EC"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an EC key, in `s_server` and nginx"
-msgstr ""
+msgstr "`s_server` と nginx での、EC 鍵による TLS 1.2 と 1.3"
 
 #: docs/pkcs11.md
 msgid "Work"
-msgstr ""
+msgstr "動作する"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an RSA key"
-msgstr ""
+msgstr "RSA 鍵による TLS 1.2 と 1.3"
 
 #: docs/pkcs11.md
 msgid "Fail, for PSS. In nginx, TLS 1.2 with the two lines [above](1) works"
-msgstr ""
+msgstr "PSS のために失敗する。nginx では、[上](1)の 2 行を加えた TLS 1.2 は動作する"
 
 #: docs/pkcs11.md
 msgid "On ESKM the EC keys were registered, since it makes none. No PIN has been tried there, nor has any server refused one."
-msgstr ""
+msgstr "ESKM は EC 鍵を作れないので、登録したものを使いました。そこでは PIN を試しておらず、PIN を拒否したサーバーもまだありません。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an EC key only from 1.4.0 on. They have not been tried against ESKM."
-msgstr ""
+msgstr "同じく 2026-12-24 に、Debian 13 で、Python 3.14、Node.js 26、.NET 10 の TLS サーバーを、EC 鍵と RSA 鍵を使い、TLS 1.2 と 1.3 で、Cosmian KMS 5.30.0 に対して試しました。すべて動作しますが、.NET の EC 鍵は 1.4.0 以降に限ります。ESKM に対しては試していません。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Cosmian KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
-msgstr ""
+msgstr "2026-12-26 に、[OpenSSL のプロバイダー](1)としてのモジュールを、Linux で Cosmian KMS 5.30.0 に対して試しました。Python 3.14 と Node.js 26 で、RSA 鍵と、P-256、P-384、P-521 の鍵による、TLS 1.2 と 1.3 のハンドシェイクが動作します。Python では、複数のスレッドから同時に行う場合と、プロセスの子で行う場合も動作します。これも、ESKM に対しては試していません。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
-msgstr ""
+msgstr "2026-12-27 に、1.5.1 のものである OpenSSL 4.0.4 を内蔵したモジュールを、Linux x86-64 で偽のサーバーに対して試しました。関数と、プロバイダーとしての TLS 1.2 と 1.3 のハンドシェイクです。後者は、Python 3.14、OpenSSL 3.5.5、OpenSSL が 3.5.9 である Node.js 26 で行いました。"
 
 #: docs/aws-external-key-store.md
 msgid "An external key store of AWS KMS"
-msgstr ""
+msgstr "AWS KMS の外部キーストア"
 
 #: docs/aws-external-key-store.md
 msgid "From 1.5.0 on. The services of AWS encrypt your data with keys of AWS KMS. With an *external key store* (AWS calls it XKS), the root key is not in AWS: it is in your KMIP server, and AWS KMS asks for each operation through a proxy that you run. If you stop answering, AWS KMS can open nothing more that was encrypted with it."
-msgstr ""
+msgstr "1.5.0 以降。AWS のサービスは、AWS KMS の鍵でデータを暗号化します。*外部キーストア*（AWS では XKS と呼びます）では、ルートとなる鍵は AWS にありません。それは自分の KMIP サーバーにあり、AWS KMS は、自分が動かすプロキシを通して、操作のたびに依頼します。応答をやめると、AWS KMS は、その鍵で暗号化されたものをもう何も開けません。"
 
 #: docs/aws-external-key-store.md
 msgid "AWS publishes [a sample of that proxy](1), which speaks PKCS#11. With [the PKCS#11 module](2) of KMIPKit, it uses the keys of any KMIP server."
-msgstr ""
+msgstr "AWS は、PKCS#11 に対応する[プロキシのサンプル](1)を公開しています。KMIPKit の [PKCS#11 モジュール](2)と組み合わせると、任意の KMIP サーバーの鍵を使えます。"
 
 #: docs/aws-external-key-store.md
 msgid "AWS KMS encrypts first with a key of its own, and then asks you to encrypt the result. So the proxy and your KMS never see your data, and AWS never sees your key."
-msgstr ""
+msgstr "AWS KMS は、先に自身の鍵で暗号化し、その結果の暗号化をこちらに依頼します。そのため、プロキシと自分の KMS がデータを見ることは決してなく、AWS がこちらの鍵を見ることも決してありません。"
 
 #: docs/aws-external-key-store.md
 msgid "If you want AWS to have a copy of a key that you made, and to depend on nobody after that, you want [BYOK](1) and not this."
-msgstr ""
+msgstr "自分で作った鍵のコピーを AWS に渡し、その後は何にも依存しないようにしたい場合は、これではなく [BYOK](1) を使ってください。"
 
 #: docs/aws-external-key-store.md
 msgid "**A destroyed key is the data lost for ever.** Nobody can get it back, AWS included. Before you use a key, have a backup of the KMIP server that you have restored once."
-msgstr ""
+msgstr "**鍵を破棄すると、データは永久に失われます。** AWS も含めて、誰も取り戻せません。鍵を使う前に、KMIP サーバーのバックアップを用意し、一度復元して確かめてください。"
 
 #: docs/aws-external-key-store.md
 msgid "**While the proxy or the KMIP server is down, AWS cannot decrypt.** What needs the key stops with them. Your KMS becomes part of whatever you run in AWS."
-msgstr ""
+msgstr "**プロキシまたは KMIP サーバーが停止している間、AWS は復号できません。** その鍵を必要とするものは、いっしょに停止します。自分の KMS が、AWS で動かしているものすべての一部になります。"
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy is a door from outside to your key server.** Whoever has its SigV4 credential can encrypt and decrypt with the keys it lists. Put it in a machine of its own, let only AWS in, and let it reach nothing but the KMIP server."
-msgstr ""
+msgstr "**プロキシは、外部から鍵サーバーに通じる入口です。** その SigV4 認証情報を持つ人は、プロキシに列挙した鍵で暗号化と復号ができます。専用のマシンに置き、AWS だけを通し、KMIP サーバーのほかには何にも到達できないようにしてください。"
 
 #: docs/aws-external-key-store.md
 msgid "**What was tried.** The proxy with AWS's [test client](1): its 49 tests pass with the test server of this repository, with Cosmian KMS 5.31.0 and with the PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS itself**: the project has no account there. AWS calls its proxy a sample. Whoever runs it answers for it: read it, keep its dependencies up to date, and watch it."
-msgstr ""
+msgstr "**試したこと。** AWS の[テストクライアント](1)を使ったプロキシ: その 49 個のテストが、このリポジトリのテストサーバー、Cosmian KMS 5.31.0、PQCToday の実験用サーバー（KMIP 3.0）で合格します。**AWS そのものでは試していません**。このプロジェクトは、そのアカウントを持っていません。AWS は、このプロキシをサンプルと呼んでいます。責任を負うのは、それを動かす人です。内容を読み、依存関係を最新に保ち、監視してください。"
 
 #: docs/aws-external-key-store.md
 msgid "What AWS takes"
-msgstr ""
+msgstr "AWS が受け付けるもの"
 
 #: docs/aws-external-key-store.md
 msgid "From [the pages of AWS](1), read on 2026-12-27."
-msgstr ""
+msgstr "[AWS のページ](1)を 2026-12-27 に参照しました。"
 
 #: docs/aws-external-key-store.md
 msgid "AES of 256 bits, *Active*, that may encrypt and decrypt"
-msgstr ""
+msgstr "暗号化と復号が許可された、*Active* の 256 ビットの AES"
 
 #: docs/aws-external-key-store.md
 msgid "Its identifier"
-msgstr ""
+msgstr "その識別子"
 
 #: docs/aws-external-key-store.md
 msgid "Up to 128 letters, digits, `-`, `_` and `.`. It cannot be changed afterwards"
-msgstr ""
+msgstr "128 文字までの英字、数字、`-`、`_`、`.`。後から変更できない"
 
 #: docs/aws-external-key-store.md
 msgid "Keys of AWS"
-msgstr ""
+msgstr "AWS の鍵"
 
 #: docs/aws-external-key-store.md
 msgid "One key of yours for each KMS key"
-msgstr ""
+msgstr "KMS キーごとに、自分の鍵を 1 つ"
 
 #: docs/aws-external-key-store.md
 msgid "Not available"
-msgstr ""
+msgstr "使えないもの"
 
 #: docs/aws-external-key-store.md
 msgid "Asymmetric keys, HMAC keys, imported material, automatic rotation, multi-Region keys"
-msgstr ""
+msgstr "非対称の鍵、HMAC の鍵、インポートした鍵マテリアル、自動ローテーション、マルチリージョンの鍵"
 
 #: docs/aws-external-key-store.md
 msgid "250 ms for each answer. AWS recommends 35 ms or less of network there and back"
-msgstr ""
+msgstr "レスポンスごとに 250 ms。AWS は、ネットワークの往復を 35 ms 以下にすることを推奨"
 
 #: docs/aws-external-key-store.md
 msgid "AWS recommends that a proxy can take up to 1800 requests a second"
-msgstr ""
+msgstr "AWS は、プロキシが毎秒 1800 リクエストまで処理できることを推奨"
 
 #: docs/aws-external-key-store.md
 msgid "Set it up"
-msgstr ""
+msgstr "セットアップする"
 
 #: docs/aws-external-key-store.md
 msgid "1. The key"
-msgstr ""
+msgstr "1. 鍵"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy finds a key by its label, which is the *Name* in KMIP. AWS knows it by the same text."
-msgstr ""
+msgstr "プロキシは、鍵をラベルで見つけます。これは KMIP の *Name* です。AWS は、同じテキストでこの鍵を識別します。"
 
 #: docs/aws-external-key-store.md
 msgid "**Use a name that only one key has.** If two have it, the proxy uses the one that the server gives first, and says nothing. That order may change, and what one key encrypted, the other does not decrypt. Not every server refuses a second key with the name of another."
-msgstr ""
+msgstr "**1 つの鍵だけが持つ名前を使ってください。** 2 つの鍵が同じ名前を持つと、プロキシは、サーバーが最初に返すものを使い、何も示しません。その順序は変わることがあり、一方の鍵で暗号化したものは、もう一方では復号できません。2 つ目の鍵に別の鍵と同じ名前を付けることを、すべてのサーバーが拒否するわけではありません。"
 
 #: docs/aws-external-key-store.md
 msgid "**Never rotate this key in the KMIP server.** *Re-key* gives the name to the new key, and what the old one encrypted no longer opens. Turn off any automatic rotation. To change it, make another key with another name, and a new KMS key in AWS with it."
-msgstr ""
+msgstr "**この鍵を、KMIP サーバーで決してローテーションしないでください。** *Re-key* は、名前を新しい鍵に移し、古い鍵で暗号化したものは、もう開けなくなります。自動ローテーションは無効にしてください。鍵を変更するには、別の名前で別の鍵を作り、それを使う新しい KMS キーを AWS に作ります。"
 
 #: docs/aws-external-key-store.md
 msgid "2. The user of the KMIP server"
-msgstr ""
+msgstr "2. KMIP サーバーのユーザー"
 
 #: docs/aws-external-key-store.md
 msgid "Give the proxy a user, or a certificate, of its own, and only what it needs:"
-msgstr ""
+msgstr "プロキシには、専用のユーザーまたは証明書を用意し、必要なことだけを許可してください。"
 
 #: docs/aws-external-key-store.md
 msgid "It must not have"
-msgstr ""
+msgstr "許可してはならないもの"
 
 #: docs/aws-external-key-store.md
 msgid "*Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, on these keys, *Discover Versions*, and *Query* if [the check below](1) is made as this user"
-msgstr ""
+msgstr "これらの鍵に対する *Locate*、*Get Attributes*、*Encrypt*、*Decrypt*。*Discover Versions*。[下の確認](1)をこのユーザーで行う場合は *Query*"
 
 #: docs/aws-external-key-store.md
 msgid "*Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, or anything on other keys"
-msgstr ""
+msgstr "*Get*、*Export*、*Revoke*、*Destroy*、*Create*、*Re-key*、ほかの鍵に対するすべての操作"
 
 #: docs/aws-external-key-store.md
 msgid "3. The module"
-msgstr ""
+msgstr "3. モジュール"
 
 #: docs/aws-external-key-store.md
 msgid "[Install it](1), and write its configuration:"
-msgstr ""
+msgstr "[インストール](1)し、設定を書きます。"
 
 #: docs/aws-external-key-store.md
 msgid "**The time limits.** AWS waits 250 ms, and the module 30 seconds if nothing is said. The short ones do not make an answer arrive in time: they free the proxy from a server that does not answer."
-msgstr ""
+msgstr "**制限時間。** AWS は 250 ms 待ち、モジュールは、何も指定しなければ 30 秒待ちます。短くしても、レスポンスが間に合うようになるわけではありません。応答しないサーバーからプロキシを解放するためのものです。"
 
 #: docs/aws-external-key-store.md
 msgid "**`pool`** is how many requests the KMIP server gets at once. The proxy works on as many as the machine has processors: the variable `TOKIO_WORKER_THREADS` of the proxy changes that. Give both about the same."
-msgstr ""
+msgstr "**`pool`** は、KMIP サーバーが同時に受け取るリクエストの数です。プロキシは、マシンのプロセッサの数だけ同時に処理します。これはプロキシの変数 `TOKIO_WORKER_THREADS` で変更できます。両方をほぼ同じ数にしてください。"
 
 #: docs/aws-external-key-store.md
 msgid "**`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for the key by its name in every request; with this the module asks the server for it once every five seconds, which is [half the work](1). It is not above because it has a price: for those seconds, a key that was destroyed, or whose name was given to another, is still the one that is used ([read this first](2))."
-msgstr ""
+msgstr "**`remember-labels: 5`**（1.6.0 以降）は、AWS の求める速さに KMIP サーバーが追いつかない場合に使います。プロキシは、リクエストのたびに名前で鍵を探します。これを指定すると、モジュールがサーバーに問い合わせるのは 5 秒に 1 回になり、[仕事が半分](1)になります。上の設定に入れていないのは、代償があるためです。その間、破棄された鍵や、名前が別の鍵に移った鍵が、まだ使われます（[先にこれを読んでください](2)）。"
 
 #: docs/aws-external-key-store.md
 msgid "4. The proxy"
-msgstr ""
+msgstr "4. プロキシ"
 
 #: docs/aws-external-key-store.md
 msgid "From its repository, at the commit above and with Rust installed:"
-msgstr ""
+msgstr "Rust をインストールし、そのリポジトリから、上のコミットで次のようにします。"
 
 #: docs/aws-external-key-store.md
 msgid "The repository has no `Cargo.lock`, so each build may take other versions of its dependencies. Keep the one that your first build makes, and give `--locked` from then on. [The one of our tests](1) is that of 2026-12-27."
-msgstr ""
+msgstr "このリポジトリには `Cargo.lock` がないので、ビルドのたびに依存関係のバージョンが変わる可能性があります。最初のビルドで作られたものを保存し、以後は `--locked` を指定してください。[このプロジェクトのテストのもの](1)は、2026-12-27 のものです。"
 
 #: docs/aws-external-key-store.md
 msgid "Its configuration is a TOML file, which the variable `XKS_PROXY_SETTINGS_TOML` names. Start from [AWS's](1), and change these:"
-msgstr ""
+msgstr "設定は TOML ファイルで、変数 `XKS_PROXY_SETTINGS_TOML` で指定します。[AWS のもの](1)から始め、次の項目を変更してください。"
 
 #: docs/aws-external-key-store.md
 msgid "443, or that of your load balancer"
-msgstr ""
+msgstr "443、またはロードバランサーのもの"
 
 #: docs/aws-external-key-store.md
 msgid "A port for a health check without TLS, 80 if nothing is said. The same as `port` for not having it"
-msgstr ""
+msgstr "TLS なしのヘルスチェック用のポート。指定しなければ 80。不要なら `port` と同じにする"
 
 #: docs/aws-external-key-store.md
 msgid "The region of AWS that will call"
-msgstr ""
+msgstr "呼び出し元の AWS のリージョン"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, with `[tls]` `tls_cert_pem` and `tls_key_pem`"
-msgstr ""
+msgstr "`true`。`[tls]` に `tls_cert_pem` と `tls_key_pem`"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, always: it is all that tells AWS from anybody else"
-msgstr ""
+msgstr "常に `true`: AWS をほかの相手と区別する唯一のもの"
 
 #: docs/aws-external-key-store.md
 msgid "One, without the two examples: `uri_path_prefix`, such as `/a-long-random-text`; `sigv4_access_key_id`, 20 to 30 characters of `A-Z2-7`; `sigv4_secret_access_key`, 43 to 64 characters; `xks_key_id_set = [\"aws-root-1\"]`"
-msgstr ""
+msgstr "1 つだけにし、2 つの例は除く: `uri_path_prefix` は `/a-long-random-text` のようなもの。`sigv4_access_key_id` は `A-Z2-7` の 20 から 30 文字。`sigv4_secret_access_key` は 43 から 64 文字。`xks_key_id_set = [\"aws-root-1\"]`"
 
 #: docs/aws-external-key-store.md
 msgid "Any text, if the certificate is enough for the KMIP server. If not, see [the PIN](1)"
-msgstr ""
+msgstr "KMIP サーバーが証明書だけで足りるなら、任意のテキスト。そうでなければ [PIN](1) を参照"
 
 #: docs/aws-external-key-store.md
 msgid "Both `false`"
-msgstr ""
+msgstr "どちらも `false`"
 
 #: docs/aws-external-key-store.md
 msgid "`INFO`. The reason of an error is only shown with `DEBUG`"
-msgstr ""
+msgstr "`INFO`。エラーの理由が表示されるのは `DEBUG` の場合だけ"
 
 #: docs/aws-external-key-store.md
 msgid "Make the credential at random, for this only, and let only the user of the proxy read the file:"
-msgstr ""
+msgstr "認証情報は、これだけのためにランダムに作り、ファイルは、プロキシのユーザーだけが読み取れるようにしてください。"
 
 #: docs/aws-external-key-store.md
 msgid "And start it:"
-msgstr ""
+msgstr "起動します。"
 
 #: docs/aws-external-key-store.md
 msgid "It answers `/ping` even if the module is not well configured: an error there ends the program at the first request. Do the next step before you call it done."
-msgstr ""
+msgstr "プロキシは、モジュールの設定が正しくなくても `/ping` に応答します。設定に誤りがあると、最初のリクエストでプログラムが終了します。完了とみなす前に、次の手順を行ってください。"
 
 #: docs/aws-external-key-store.md
 msgid "5. Try it without AWS"
-msgstr ""
+msgstr "5. AWS なしで試す"
 
 #: docs/aws-external-key-store.md
 msgid "AWS's test client sends the same requests that AWS KMS sends, signed the same way. It needs `curl` 7.75 or later, `jq`, `xxd` and `uuidgen`:"
-msgstr ""
+msgstr "AWS のテストクライアントは、AWS KMS が送るものと同じリクエストを、同じ方法で署名して送ります。`curl` 7.75 以降、`jq`、`xxd`、`uuidgen` が必要です。"
 
 #: docs/aws-external-key-store.md
 msgid "Read its last line: it ends with status 0 even when a test fails."
-msgstr ""
+msgstr "最後の行を読んでください。テストが失敗しても、終了コードは 0 です。"
 
 #: docs/aws-external-key-store.md
 msgid "To try everything on one machine with nothing of yours, a script of this repository starts a KMIP server for tests, the proxy and the client, all on 127.0.0.1. It needs a clone of KMIPKit and those two of AWS:"
-msgstr ""
+msgstr "自分のものを何も使わずに、1 台のマシンですべてを試すには、このリポジトリのスクリプトを使います。テスト用の KMIP サーバー、プロキシ、クライアントを、すべて 127.0.0.1 で起動します。KMIPKit のクローンと、AWS の 2 つのクローンが必要です。"
 
 #: docs/aws-external-key-store.md
 msgid "With `KMIP_CONFIG` it uses your KMIP server instead. It makes four keys there, whose names begin with `xks-test-`, and destroys them at the end."
-msgstr ""
+msgstr "`KMIP_CONFIG` を指定すると、代わりに自分の KMIP サーバーを使います。そこに、名前が `xks-test-` で始まる 4 つの鍵を作り、最後に破棄します。"
 
 #: docs/aws-external-key-store.md
 msgid "6. With AWS"
-msgstr ""
+msgstr "6. AWS で"
 
 #: docs/aws-external-key-store.md
 msgid "Not tried by us. By the pages of AWS ([requirements](1), [steps](2), read on 2026-12-27) you need:"
-msgstr ""
+msgstr "こちらでは試していません。AWS のページ（[要件](1)、[手順](2)、2026-12-27 に参照）によれば、次のものが必要です。"
 
 #: docs/aws-external-key-store.md
 msgid "a public name for the proxy, or a VPC endpoint service, which does not go through the Internet;"
-msgstr ""
+msgstr "プロキシの公開された名前、またはインターネットを通らない VPC エンドポイントサービス。"
 
 #: docs/aws-external-key-store.md
 msgid "a certificate for that name from [an authority that AWS takes](1). One of your own authority does not work;"
-msgstr ""
+msgstr "その名前の、[AWS が受け入れる認証局](1)の証明書。自分の認証局のものは使えません。"
 
 #: docs/aws-external-key-store.md
 msgid "port 443, with IPv4, and TLS 1.2 or 1.3;"
-msgstr ""
+msgstr "IPv4 のポート 443 と、TLS 1.2 または 1.3。"
 
 #: docs/aws-external-key-store.md
 msgid "in AWS, the right to `kms:CreateCustomKeyStore`, `kms:ConnectCustomKeyStore`, `kms:DescribeCustomKeyStores` and `kms:CreateKey`."
-msgstr ""
+msgstr "AWS での、`kms:CreateCustomKeyStore`、`kms:ConnectCustomKeyStore`、`kms:DescribeCustomKeyStores`、`kms:CreateKey` の権限。"
 
 #: docs/aws-external-key-store.md
 msgid "[AWS's prices](1), read the same day: 1 USD a month for each KMS key, also those of an external key store, and the requests. It lists no other charge for the store."
-msgstr ""
+msgstr "同じ日に参照した [AWS の料金](1): KMS キー 1 つにつき月額 1 USD（外部キーストアのものも同じ）と、リクエストの料金。外部キーストアについて、ほかの料金は記載されていません。"
 
 #: docs/aws-external-key-store.md
 msgid "Two credentials to rotate"
-msgstr ""
+msgstr "ローテーションする 2 つの認証情報"
 
 #: docs/aws-external-key-store.md
 msgid "The SigV4 credential, between AWS and the proxy"
-msgstr ""
+msgstr "AWS とプロキシの間の SigV4 認証情報"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy knows one for each path. Add a second `[[external_key_stores]]` with another path, another credential and the same keys, restart it, and give AWS both with `update-custom-key-store`. Then remove the first. Not tried with AWS"
-msgstr ""
+msgstr "プロキシは、パスごとに 1 つを扱います。別のパス、別の認証情報、同じ鍵を指定した 2 つ目の `[[external_key_stores]]` を追加し、プロキシを再起動し、`update-custom-key-store` で両方を AWS に渡します。その後、1 つ目を取り除きます。AWS では試していません"
 
 #: docs/aws-external-key-store.md
 msgid "The certificate or the password, between the proxy and the KMIP server"
-msgstr ""
+msgstr "プロキシと KMIP サーバーの間の証明書またはパスワード"
 
 #: docs/aws-external-key-store.md
 msgid "Change the files and restart the proxy: the module reads them when it starts"
-msgstr ""
+msgstr "ファイルを変更し、プロキシを再起動します。モジュールは起動時にそれらを読み取ります"
 
 #: docs/aws-external-key-store.md
 msgid "A new key also needs a line in the configuration of the proxy, and a restart. To go on answering meanwhile, have two proxies behind a balancer and restart one at a time."
-msgstr ""
+msgstr "新しい鍵にも、プロキシの設定への 1 行の追加と、再起動が必要です。その間も応答し続けるには、ロードバランサーの背後に 2 つのプロキシを置き、1 つずつ再起動してください。"
 
 #: docs/aws-external-key-store.md
 msgid "Watch the KMIP server apart"
-msgstr ""
+msgstr "KMIP サーバーを別に監視する"
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy's health check says `ACTIVE` with the KMIP server down**: it asks the module, and the module does not ask the server for that. AWS sees a healthy proxy that fails every request. Watch the server from the machine of the proxy, with its configuration:"
-msgstr ""
+msgstr "**プロキシのヘルスチェックは、KMIP サーバーが停止していても `ACTIVE` を示します**: プロキシはモジュールに問い合わせますが、モジュールはそのためにサーバーに問い合わせることはありません。AWS からは、すべてのリクエストに失敗する、正常なプロキシに見えます。プロキシのマシンから、その設定を使って、サーバーを監視してください。"
 
 #: docs/aws-external-key-store.md
 msgid "The first ends with an error if the server does not answer. In the second, count the keys: one."
-msgstr ""
+msgstr "最初のコマンドは、サーバーが応答しなければエラーで終わります。2 つ目では、鍵の数を数えてください。1 つのはずです。"
 
 #: docs/aws-external-key-store.md
 msgid "What happens when something fails"
-msgstr ""
+msgstr "何かが失敗すると何が起こるか"
 
 #: docs/aws-external-key-store.md
 msgid "Tried with the test server of this repository and `timeout: 2`:"
-msgstr ""
+msgstr "このリポジトリのテストサーバーと `timeout: 2` で試しました。"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy answers"
-msgstr ""
+msgstr "プロキシの応答"
 
 #: docs/aws-external-key-store.md
 msgid "The KMIP server is not there when the proxy starts"
-msgstr ""
+msgstr "プロキシの起動時に KMIP サーバーがない"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` to each request"
-msgstr ""
+msgstr "すべてのリクエストに `InternalException`"
 
 #: docs/aws-external-key-store.md
 msgid "Works by itself once the server is there"
-msgstr ""
+msgstr "サーバーが動き始めると、自動的に動作する"
 
 #: docs/aws-external-key-store.md
 msgid "It stops"
-msgstr ""
+msgstr "サーバーが停止する"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException`, in milliseconds. With many requests at once, a few say `KeyNotFoundException`, which is not true"
-msgstr ""
+msgstr "数ミリ秒で `InternalException`。同時に多くのリクエストがあると、少数が `KeyNotFoundException` を示すが、これは正しくない"
 
 #: docs/aws-external-key-store.md
 msgid "Works at the first request after it is back"
-msgstr ""
+msgstr "サーバーが戻った後の最初のリクエストで動作する"
 
 #: docs/aws-external-key-store.md
 msgid "It takes connections and does not answer"
-msgstr ""
+msgstr "サーバーが接続を受け入れ、応答しない"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` after 4 seconds, twice the `timeout`: the module tries again once"
-msgstr ""
+msgstr "`timeout` の 2 倍の 4 秒後に `InternalException`: モジュールは、もう 1 回試みる"
 
 #: docs/aws-external-key-store.md
 msgid "The key is revoked"
-msgstr ""
+msgstr "鍵が失効する"
 
 #: docs/aws-external-key-store.md
 msgid "`InvalidKeyUsageException`, also to decrypt; the key's metadata still says `ENABLED`"
-msgstr ""
+msgstr "復号でも `InvalidKeyUsageException`。鍵のメタデータは `ENABLED` のまま"
 
 #: docs/aws-external-key-store.md
 msgid "A server may still let a revoked key decrypt"
-msgstr ""
+msgstr "サーバーによっては、失効した鍵での復号をまだ許可することがある"
 
 #: docs/aws-external-key-store.md
 msgid "The key is destroyed"
-msgstr ""
+msgstr "鍵が破棄される"
 
 #: docs/aws-external-key-store.md
 msgid "**The data is lost**"
-msgstr ""
+msgstr "**データは失われる**"
 
 #: docs/aws-external-key-store.md
 msgid "In the last two the health check says `ACTIVE` as well. The log of the module ([`KMIPKIT_LOG=warn`](1)) says what the KMIP server answered; that of the proxy does not."
-msgstr ""
+msgstr "最後の 2 つでは、ヘルスチェックも `ACTIVE` を示します。KMIP サーバーの応答は、モジュールのログ（[`KMIPKIT_LOG=warn`](1)）が示し、プロキシのログは示しません。"
 
 #: docs/aws-external-key-store.md
 msgid "How fast it was"
-msgstr ""
+msgstr "測定した速さ"
 
 #: docs/aws-external-key-store.md
 msgid "On one laptop, with other work on it, and with the proxy, the KMIP server and the clients all inside. **It promises nothing of yours**: the network is missing, and it may be the greater part."
-msgstr ""
+msgstr "ほかの作業もしている 1 台のノートパソコンで、プロキシ、KMIP サーバー、クライアントをすべてその中で動かしました。**自分の環境について保証するものではありません**: ネットワークが含まれておらず、それが最も大きな部分になることがあります。"
 
 #: docs/aws-external-key-store.md
 msgid "With the test server of this repository, which only answers"
-msgstr ""
+msgstr "応答するだけの、このリポジトリのテストサーバーで"
 
 #: docs/aws-external-key-store.md
 msgid "One at a time, a hundred: typical, slowest"
-msgstr ""
+msgstr "1 つずつ、100 回: 標準的な値、最も遅い値"
 
 #: docs/aws-external-key-store.md
 msgid "1.3 ms, 1.7 ms"
-msgstr ""
+msgstr "1.3 ms、1.7 ms"
 
 #: docs/aws-external-key-store.md
 msgid "1.6 ms, 2.0 ms"
-msgstr ""
+msgstr "1.6 ms、2.0 ms"
 
 #: docs/aws-external-key-store.md
 msgid "20 clients at once, for four seconds"
-msgstr ""
+msgstr "同時に 20 クライアント、4 秒間"
 
 #: docs/aws-external-key-store.md
 msgid "4344 a second"
-msgstr ""
+msgstr "毎秒 4344"
 
 #: docs/aws-external-key-store.md
 msgid "6551 a second"
-msgstr ""
+msgstr "毎秒 6551"
 
 #: docs/aws-external-key-store.md
 msgid "So the proxy and the module are not the limit: they went beyond the 1800 requests a second that AWS recommends."
-msgstr ""
+msgstr "したがって、プロキシとモジュールは制約になりません。AWS が推奨する毎秒 1800 リクエストを超えました。"
 
 #: docs/aws-external-key-store.md
 msgid "**The KMIP server is.** Two others, on that same laptop and with the settings they come with, took about 20 ms for one request, and 35 at worst: far from the 250 ms of AWS. With 20 clients they gave some hundreds a second, and some answer was over the 250 ms."
-msgstr ""
+msgstr "**制約になるのは KMIP サーバーです。** 別の 2 つのサーバーは、同じノートパソコンで、最初からの設定のままで、1 つのリクエストに約 20 ms、最も遅いもので 35 ms かかりました。AWS の 250 ms には、まだ余裕があります。20 クライアントでは毎秒数百で、一部のレスポンスは 250 ms を超えました。"
 
 #: docs/aws-external-key-store.md
 msgid "Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*."
-msgstr ""
+msgstr "AWS の 1 回のリクエストは、KMIP の 2 回のリクエストになります。名前で鍵を見つける 1 回の *Locate* と、1 回の *Encrypt* または *Decrypt* です。サーバーが、見つけたオブジェクトの数（*Located Items*）を示さなければ、*Locate* がもう 1 回増えます。AWS が確認も求める暗号化では、20 クライアントの測定がそうであったように、*Decrypt* がもう 1 回増えます。"
 
 #: docs/aws-external-key-store.md
 msgid "With `remember-labels: 5` that *Locate* is almost gone: one in a run of 3641 requests of KMIP, where without it 2009 of 4696 were. With the test server behind a delay of 8 ms for each answer, one encrypt at a time went from 21 ms to 10, and 20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a *Locate* at once. AWS's 49 tests pass with it as well."
-msgstr ""
+msgstr "`remember-labels: 5` を指定すると、その *Locate* はほとんどなくなります。指定しない場合は 4696 回の KMIP リクエストのうち 2009 回だったものが、3641 回のうち 1 回になりました。レスポンスごとに 8 ms の遅延を加えたテストサーバーでは、1 つずつの暗号化が 21 ms から 10 ms に、20 クライアントの復号が毎秒 998 から 1948 になりました。遅延がなければ、差はわずかです。このサーバーは *Locate* にすぐに応答するためです。AWS の 49 個のテストは、この設定でも合格します。"
 
 #: docs/aws-external-key-store.md
 msgid "Measure your own before you count on it, above all if many services use one key."
