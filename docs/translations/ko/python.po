@@ -4463,7 +4463,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`probe.py`](1) is a whole program."
-msgstr ""
+msgstr "자체 연결을 열므로 `Client`가 아니라 옵션을 받으며, 몇 초에서 몇 분까지 걸립니다. [`probe.py`](1)는 완전한 프로그램입니다."
 
 #: docs/python/probe.md
 msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` before anything is sent, `TypeError` or `ValueError` for a value of another type. A setting the server refuses, a server that does not answer and a run that was stopped are results: `result.exit` says how it ended and `result.problems` why."
@@ -4483,7 +4483,7 @@ msgstr "서버가 말하는 것. [서버가 말하지 않으면](1) 실행은 �
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
-msgstr ""
+msgstr "모든 교환을 자격 증명과 키 자료 없이 `result.transcript`에 보관합니다."
 
 #: docs/python/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The thread that measures calls it, not the one that called `run`. An exception of it goes to `sys.unraisablehook` and stops nothing."
@@ -4559,7 +4559,7 @@ msgstr "**생성 기록이 없으면** 강제로 종료된 프로세스는 무�
 
 #: docs/python/probe.md
 msgid "The ledger is the only file `run` and `cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "생성 기록은 `run`과 `cleanup`이 쓰는 유일한 파일입니다. 실행에는 아직 파일이 없는 경로가 필요합니다. 파일을 만들 수 없으면 아무것도 측정하지 않고 `ProbeExit.FAILED`로 끝납니다. 남은 것이 없으면 파일을 삭제해도 됩니다. 라이브러리는 삭제하지 않습니다."
 
 #: docs/python/vendors.md
 msgid "KMIP lets a product add tags of its own (`0x540000` to `0x54FFFF`) and values to the enumerations of the standard (from `0x80000000`). Two products may give one number different meanings, so the library never takes a vendor's number for anything until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. How it is designed, and how a vendor's tables are added, is the same in every language: [vendors.md](1)."
@@ -4623,7 +4623,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
-msgstr ""
+msgstr "다른 벤더를 지정한 서버에는 쌍을 쓰세요: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
 
 #: docs/python/vendors.md
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
@@ -4667,7 +4667,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "라이브러리에 없는 제품은 [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에 기술하며, `load_vendor`가 프로그램이 끝날 때까지 쓰도록 이를 읽습니다(`load_vendor_text`는 그 텍스트를 읽음). 그때부터 라이브러리는 제품의 이름을 받는 곳이면 어디서든 이 제품의 이름을 받습니다:"
 
 #: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."

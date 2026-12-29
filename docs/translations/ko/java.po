@@ -4027,7 +4027,7 @@ msgstr "`incoming()`은 핸드셰이크를 제외하고 `accept()`처럼 실패�
 
 #: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshakeTimeout`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 종류가 `TIMEOUT`인 `KmipException`으로, 그 전에 상대방이 연결을 닫으면 종류가 `CONNECTION`인 것으로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없으므로 닫으세요."
 
 #: docs/java/server-requests.md
 msgid "`listener.close()`, from any thread, stops a loop that accepts: an `accept()` that waits is interrupted within a few milliseconds (the library looks every 10 ms), whatever the accept timeout, and throws a `KmipException` of kind `LISTENER_CLOSED`; so does every `accept()` after it. `close()` waits for that `accept()` to return, then releases the port, and `listener.isClosed()` is true from then on. The connections already accepted are not touched: `connection.close()`, from another thread, ends its `serve`, which throws a `KmipException` of the kind `CONNECTION` at once (or when the handler's function it is in returns), and waits for that. A handler's function may call it for its own connection: it returns at once, and `serve` throws when that function has returned. `closedHere()` of the exception is true in both cases: the program closed the connection, it was not lost."
@@ -4035,7 +4035,7 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for the whole handshake. `Thread.interrupt()` does not interrupt `accept()` or `serve`, which wait in native code: `close()` is the way. `ListenerOptions.timeout` bounds how long `serve` waits for a server's next request (30 seconds unless said otherwise): past it, `serve` throws a `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout` (120 seconds, or the `timeout` if that is longer; none if that is off) bounds a whole message, however its bytes are spread."
-msgstr ""
+msgstr "리스너를 닫을 때 진행 중인 핸드셰이크는 먼저 끝냅니다. 핸드셰이크 전체에 `ListenerOptions.handshakeTimeout`(설정하지 않으면 `timeout`)이 적용됩니다. `Thread.interrupt()`는 네이티브 코드에서 기다리는 `accept()`나 `serve`를 중단하지 않습니다. `close()`를 사용하세요. `ListenerOptions.timeout`은 `serve`가 서버의 다음 요청을 기다리는 시간을 제한합니다(달리 지정하지 않으면 30초). 이를 넘으면 `serve`가 종류가 `TIMEOUT`인 `KmipException`을 던집니다. `ListenerOptions.messageTimeout`(120초, 또는 `timeout`이 더 길면 그 값. 그것이 꺼져 있으면 없음)은 바이트가 어떻게 나뉘어 오든 메시지 전체를 제한합니다."
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -4043,43 +4043,43 @@ msgstr "두 쪽이 *Set Endpoint Role*로 역할을 바꾼 뒤에는, 서버가 
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
-msgstr ""
+msgstr "바로 TLS로 하는 지속 연결(기본값)이 필요합니다. HTTPS이거나 요청마다 연결하면 무언가를 보내기 전에 종류 `CONFIGURATION`으로 실패합니다. 요청마다의 대기에는 클라이언트의 타임아웃이 적용되므로, 얼마가 걸리든 기다리려면 `.timeout(Duration.ofSeconds(-1))`로 클라이언트를 만드세요."
 
 #: docs/java/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the connection's KMIP version. `onQuery` receives that answer and returns the one to send; `QueryResponse` is a record, and its `with...` methods copy it with one field changed:"
-msgstr ""
+msgstr "기본적으로 라이브러리는 *Query*에 위의 다섯 작업과 연결의 KMIP 버전의 모든 객체 타입으로 응답합니다. `onQuery`는 그 응답을 받아 보낼 것을 반환합니다. `QueryResponse`는 레코드이며, 그 `with...` 메서드는 필드 하나를 바꿔 복사합니다:"
 
 #: docs/java/server-requests.md
 msgid "For a program that carries the messages itself, `Kmip.respond(handler, requestBytes)` turns one request message, in TTLV, into its response message, without touching a connection:"
-msgstr ""
+msgstr "메시지를 직접 전달하는 프로그램을 위해, `Kmip.respond(handler, requestBytes)`는 연결을 건드리지 않고 TTLV로 된 요청 메시지 하나를 응답 메시지로 바꿉니다:"
 
 #: docs/java/server-requests.md
 msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)`는 응답의 *Time Stamp*(null: 지금)와 요청을 읽을 때의 한도(0: 16 MiB와 64단계)를 지정합니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다."
 
 #: docs/java/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "리스너의 연결에서 `receive()`와 `reply(response)`는 `serve`가 하는 일을 한 번에 메시지 하나씩 합니다. 두 메시지 사이에 무언가를 하는 프로그램을 위한 것입니다. 서버가 연결을 닫았으면 `receive()`가 null을 반환합니다. 시간과 한도는 리스너의 것입니다."
 
 #: docs/java/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.handOverUnreadable(true)`, `receive()` throws a `KmipException` of the kind `INVALID_RESPONSE`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "JSON이나 XML을 읽을 수 없는 HTTPS 요청에는 `400 Bad Request`로 응답하며, 프로그램은 이를 알지 못합니다. `ListenerOptions.handOverUnreadable(true)`이면 HTTPS가 아닐 때처럼 `receive()`가 종류가 `INVALID_RESPONSE`인 `KmipException`을 던지고 연결은 계속됩니다. `reply`로 응답하고 다시 받으세요. `serve`는 응답하지 않은 채 그 오류로 끝나며, `reply` 뒤에 다시 호출할 수 있습니다. 줄 응답은 KMIP가 아닌 것에 `respond`가 주는 *Invalid Message*입니다."
 
 #: docs/java/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with the kind `HTTP`, and the connection is over: the next `receive()` gives null."
-msgstr ""
+msgstr "HTTP 헤더 부분을 읽을 수 없는 요청에는 `400 Bad Request`로, 최대 크기를 넘는 요청에는 `413 Content Too Large`로 응답합니다. 그러면 `receive()`와 `serve`가 종류 `HTTP`로 실패하고 연결은 끝납니다. 다음 `receive()`는 null을 줍니다."
 
 #: docs/java/probe.md
 msgid "The probe from Java"
-msgstr ""
+msgstr "Java에서 쓰는 프로브"
 
 #: docs/java/probe.md
 msgid "Part of the [Java guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Java uses it."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 프로브는 KMIP 서버에 표준 외에 필요한 것을 측정해 [프로필](2)로 쓰며, 사용할 수 있는 자신의 것을 서버에 하나도 남기지 않습니다. 측정하는 방법, 남기는 것, 계정에 필요한 것, 보고서를 읽는 방법은 [프로브 가이드](3)에 있습니다. 이 페이지는 Java에서 사용하는 방법입니다."
 
 #: docs/java/probe.md
 msgid "the [command](1): the jar itself, with `java -jar`;"
-msgstr ""
+msgstr "[명령](1): `java -jar`로 실행하는 jar 자체."
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
@@ -4087,35 +4087,35 @@ msgstr "프로그램 자체의 코드에서 측정하는 [`Probe.run`](1)."
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
-msgstr ""
+msgstr "둘 다 릴리스의 것처럼 프로브를 넣어 빌드한 네이티브 라이브러리가 필요합니다. 이것 없이 빌드한 것이면 함수의 이름을 말하는 `UnsupportedOperationException`으로 실패합니다."
 
 #: docs/java/probe.md
 msgid "With the jar ([from a release's files](1)):"
-msgstr ""
+msgstr "jar로([릴리스의 파일에서](1)):"
 
 #: docs/java/probe.md
 msgid "It is in every release from 0.3.0 on. From 1.1.0 on the jar has the native library inside; set `KMIPKIT_LIBRARY` to the path of one only to use another, or with an older jar. `java -jar` needs no flag: its manifest allows the native access. On a class path it is the class `io.github.kmipkit.Probe`."
-msgstr ""
+msgstr "0.3.0부터 모든 릴리스에 있습니다. 1.1.0부터 jar 안에 네이티브 라이브러리가 있습니다. 다른 것을 사용하거나 더 오래된 jar일 때만 `KMIPKIT_LIBRARY`를 라이브러리의 경로로 설정하세요. `java -jar`에는 플래그가 필요 없습니다. 매니페스트가 네이티브 접근을 허용합니다. 클래스 경로에서는 클래스 `io.github.kmipkit.Probe`입니다."
 
 #: docs/java/probe.md
 msgid "`Probe.command(arguments)` runs it inside a program and gives its exit code. It writes on the standard output and error of the process, not on `System.out`; interrupting the thread stops it as Ctrl-C does."
-msgstr ""
+msgstr "`Probe.command(arguments)`는 프로그램 안에서 이를 실행하고 종료 코드를 줍니다. `System.out`이 아니라 프로세스의 표준 출력과 표준 오류에 씁니다. 스레드를 인터럽트하면 Ctrl-C처럼 멈춥니다."
 
 #: docs/java/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`ProbeExample.java`](1) is a whole program."
-msgstr ""
+msgstr "자체 연결을 열므로 `Client`가 아니라 옵션을 받으며, 몇 초에서 몇 분까지 걸립니다. [`ProbeExample.java`](1)는 완전한 프로그램입니다."
 
 #: docs/java/probe.md
 msgid "**What is an exception.** Only options that cannot be: a `KmipException` of kind `INVALID_ARGUMENT`, before anything is sent. A setting the server refuses, a server that does not answer and a run that was interrupted are results: `exit()` says how it ended and `problems()` why."
-msgstr ""
+msgstr "**예외인 것.** 있을 수 없는 옵션뿐이며, 무언가를 보내기 전에 종류가 `INVALID_ARGUMENT`인 `KmipException`입니다. 서버가 거부하는 설정, 응답하지 않는 서버, 중단된 실행은 결과입니다. 어떻게 끝났는지는 `exit()`가, 이유는 `problems()`가 말합니다."
 
 #: docs/java/probe.md
 msgid "Setter"
-msgstr ""
+msgstr "Setter"
 
 #: docs/java/probe.md
 msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
-msgstr ""
+msgstr "`host`, TLS의 setter, 대기 시간(`timeout`, `connectTimeout`, `exchangeTimeout`), 응답의 한도(`maxMessageSize`, `maxDepth`), `credential`(각각 한 번씩), `httpsPath`, 그리고 `versions`에 측정할 버전이 있는 `ClientOptions`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 것은 그 이름을 말하며 거부합니다."
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4127,31 +4127,31 @@ msgstr "서버가 말하는 것. [서버가 말하지 않으면](1) 실행은 �
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
-msgstr ""
+msgstr "프로필의 메모에 쓰는 `LocalDate`."
 
 #: docs/java/probe.md
 msgid "`false`: objects are made where a setting needs one, and destroyed."
-msgstr ""
+msgstr "`false`: 설정에 필요한 곳에서 객체를 만들고 파기합니다."
 
 #: docs/java/probe.md
 msgid "Keep every exchange, without credentials or key material, in `transcript()`."
-msgstr ""
+msgstr "모든 교환을 자격 증명과 키 자료 없이 `transcript()`에 보관합니다."
 
 #: docs/java/probe.md
 msgid "A `ProbeOptions.Progress`, told each request before it is sent: its number and what it asks. The thread that measures (`kmipkit-probe`) calls it, not the one that called `Probe.run`; what it throws is dropped. It must not call `System.exit`, which would wait for the run, and the run for it."
-msgstr ""
+msgstr "요청마다 보내기 전에 통지받는 `ProbeOptions.Progress`: 번호와 묻는 것. `Probe.run`을 호출한 스레드가 아니라 측정하는 스레드(`kmipkit-probe`)가 호출하며, 던진 것은 버립니다. `System.exit`를 호출해서는 안 됩니다. 그것은 실행을 기다리고, 실행은 그것을 기다리게 됩니다."
 
 #: docs/java/probe.md
 msgid "A record: a copy in Java, with nothing to close. A text that is not there is null; a list is never null."
-msgstr ""
+msgstr "레코드: Java에 있는 사본이며 닫을 것이 없습니다. 없는 텍스트는 null이고, 목록은 절대 null이 아닙니다."
 
 #: docs/java/probe.md
 msgid "A `ProbeExit`: `DONE` (0), `FAILED` (1) or `NEEDS_PERSON` (2), [the exit codes of the command](1)."
-msgstr ""
+msgstr "`ProbeExit`: `DONE`(0), `FAILED`(1), `NEEDS_PERSON`(2). [명령의 종료 코드](1)입니다."
 
 #: docs/java/probe.md
 msgid "The profile, as text; null if it could not be written."
-msgstr ""
+msgstr "텍스트로 된 프로필. 쓸 수 없었으면 null."
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
@@ -4159,117 +4159,115 @@ msgstr "`ProbeObject`에는 객체의 `uniqueIdentifier`, `name`, `kind`, 서버
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."
-msgstr ""
+msgstr "이들과 `ProbeExit`는 Java의 `enum`이 아닙니다. 상수마다 `==`로 비교하는 객체 하나이며, 더 새로운 네이티브 라이브러리가 주고 이 jar가 모르는 숫자는 `number()`에 보관합니다."
 
 #: docs/java/probe.md
 msgid "Whatever ends the run, its objects are destroyed first. It can be asked at any moment and as many times as wanted: [the rule is that of every language](1)."
-msgstr ""
+msgstr "실행이 무엇으로 끝나든 그 객체를 먼저 파기합니다. 어느 순간에든 몇 번이든 요청할 수 있습니다: [규칙은 모든 언어에서 같습니다](1)."
 
 #: docs/java/probe.md
 msgid "**Interrupting the thread** that called (`Thread.interrupt()`, `Future.cancel(true)`, `ExecutorService.shutdownNow()`) stops it: the measuring is done by a thread of its own, so the one that called can be told while it waits. What is under way is waited for (at most the connection's `exchangeTimeout`), no other request is sent but those of the cleanup, and `Probe.run` returns a result with `stopped()`, `ProbeExit.FAILED`, no profile, the settings that were not reached as `NOT_PROBED`, and what remains of each object. It throws no `InterruptedException`, so that the result is not lost, and the thread stays interrupted. One that was interrupted before it called gets the same, and nothing is sent. From the progress function, interrupt the thread that called, or the current one: the request it was told of is not sent."
-msgstr ""
+msgstr "호출한 **스레드를 인터럽트하면**(`Thread.interrupt()`, `Future.cancel(true)`, `ExecutorService.shutdownNow()`) 실행이 멈춥니다. 측정은 자체 스레드가 하므로, 호출한 스레드는 기다리는 동안 이를 통지받을 수 있습니다. 진행 중인 것을 기다리고(최대 연결의 `exchangeTimeout`), 정리의 요청 외에는 다른 요청을 보내지 않습니다. `Probe.run`은 `stopped()`와 `ProbeExit.FAILED`가 있는 결과를 반환하며, 프로필은 없고, 도달하지 못한 설정은 `NOT_PROBED`이며, 객체마다 남은 것이 있습니다. 결과를 잃지 않도록 `InterruptedException`을 던지지 않으며, 스레드는 인터럽트된 상태로 남습니다. 호출하기 전에 인터럽트된 스레드도 같은 것을 받으며, 아무것도 보내지 않습니다. 진행 상황 함수에서는 호출한 스레드나 현재 스레드를 인터럽트하세요. 통지받은 요청은 보내지 않습니다."
 
 #: docs/java/probe.md
 msgid "**The end of the JVM** (Ctrl-C, SIGTERM, `System.exit`) stops it too, and waits for the cleanup: while it runs, the probe has a shutdown hook. Nothing has to be done for it. The result is then lost with the JVM; the ledger says what the run had made."
-msgstr ""
+msgstr "**JVM의 종료**(Ctrl-C, SIGTERM, `System.exit`)도 실행을 멈추고 정리를 기다립니다. 실행하는 동안 프로브에는 종료 훅이 있으므로, 이를 위해 할 일은 없습니다. 그때 결과는 JVM과 함께 잃습니다. 실행이 무엇을 만들었는지는 생성 기록이 말합니다."
 
 #: docs/java/probe.md
 msgid "If the JVM is killed"
-msgstr ""
+msgstr "JVM이 강제로 종료되면"
 
 #: docs/java/probe.md
 msgid "`kill -9`, `Runtime.halt` and a crash of the JVM leave no time for a cleanup. With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it; `Probe.cleanup` then destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`kill -9`, `Runtime.halt`, JVM의 비정상 종료는 정리할 시간을 주지 않습니다. `ledger`가 있으면 실행은 객체를 요청하기 전에 그 이름을, 얻은 뒤에는 식별자를 그 파일에 씁니다. 그러면 `Probe.cleanup`이 파일에 나열된 것만 파기하고 다른 것은 파기하지 않습니다:"
 
 #: docs/java/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: an interruption waits, and so does the end of the JVM."
-msgstr ""
+msgstr "서버와 포트는 그 실행의 것이어야 합니다. 되풀이할 수 있으며, 시작한 뒤에는 이를 멈추는 것이 없습니다. 인터럽트는 기다리며, JVM의 종료도 그렇습니다."
 
 #: docs/java/probe.md
 msgid "**Without a ledger**, a JVM that is killed leaves nothing that says what the run had made. If the program knows the identifier of the run (it set `run` itself), `Probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**생성 기록이 없으면** 강제로 종료된 JVM은 실행이 무엇을 만들었는지 말하는 것을 남기지 않습니다. 프로그램이 실행의 식별자를 알면(`run`을 직접 설정했음) `run`을 준 `Probe.cleanup`이 이름으로 객체를 찾습니다. 이름으로 객체를 찾고 각각의 *Name*을 말하는 서버에서만 동작합니다. 어느 것도 없으면 서버의 도구로 객체를 찾아야 합니다. 이름은 `kmipkit-probe-`로 시작합니다."
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "생성 기록은 `Probe.run`과 `Probe.cleanup`이 쓰는 유일한 파일입니다. 실행에는 아직 파일이 없는 경로가 필요합니다. 파일을 만들 수 없으면 아무것도 측정하지 않고 `ProbeExit.FAILED`로 끝납니다. 남은 것이 없으면 파일을 삭제해도 됩니다. 라이브러리는 삭제하지 않습니다."
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. KMIP에서는 벤더가 자체 태그와 열거형 값을 추가할 수 있습니다. KMIP가 정의하는 것만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 모든 언어에서 같은 규칙은 [vendors.md](2)에, 포함된 것은 [여기](3)에 있으며, 현재는 Cosmian KMS 한 제품의 표입니다. 이 페이지는 Java에서 쓰는 방법입니다."
 
 #: docs/java/vendors.md
 msgid "The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's."
-msgstr ""
+msgstr "`int` 상수로 된 제품의 태그와 값, 그리고 이름(`Cosmian.PRODUCT`). 라이브러리의 것과 같은 표에서 생성합니다."
 
 #: docs/java/vendors.md
 msgid "Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are read; they are written only with `ExtensionNames.BY_NAME` ([below](1))."
-msgstr ""
+msgstr "클라이언트에 알려 줍니다: 처음부터, 또는 지금부터. 어느 쪽이든 제품의 버전에 없는 것을 사용하는 요청은 보내지 않고 실패하며, JSON과 XML에서 제품의 이름(태그, 열거형...)을 읽습니다. 쓰는 것은 `ExtensionNames.BY_NAME`일 때만입니다([아래](1))."
 
 #: docs/java/vendors.md
 msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
-msgstr ""
+msgstr "Cosmian KMS의 *Certificate Attributes*. 그 서버가 읽는 대로의 *Certify*의 주체입니다([아래](1))."
 
 #: docs/java/vendors.md
 msgid "A vendor's field of a request, sent after the request's own."
-msgstr ""
+msgstr "요청 자체의 것 뒤에 보내는, 요청의 벤더 필드."
 
 #: docs/java/vendors.md
 msgid "The same numbers found by name, at run time."
-msgstr ""
+msgstr "실행 중에 이름으로 찾는 같은 숫자."
 
 #: docs/java/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "제품이 추가하는 모든 것. 각각 `VendorEntry`이며, 번호(`value`), 이름들(사람을 위한 `name`, JSON과 XML의 `wireName`), 태그의 타입(`itemType`)이나 값의 열거형(`enumeration`과, 이를 담는 `tags`), 이것이 있는 제품의 버전(`since`, `until`. `introduced`는 첫 버전에서 나타났는지 아니면 확인한 가장 오래된 버전일 뿐인지)이 있습니다(1.4.0부터)."
 
 #: docs/java/vendors.md
 msgid "Because the constants of the binding are `int`, a vendor's value goes where the standard one would, with nothing to convert:"
-msgstr ""
+msgstr "바인딩의 상수는 `int`이므로, 벤더의 값은 변환할 것 없이 표준의 것이 들어갈 곳에 들어갑니다:"
 
 #: docs/java/vendors.md
 msgid "The constants are inside the class of the product by their kind: a tag is in `Cosmian.Tag`, and a value in the class of the standard enumeration it extends (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
-msgstr ""
+msgstr "상수는 제품의 클래스 안에 종류별로 있습니다. 태그는 `Cosmian.Tag`에, 값은 확장하는 표준 열거형의 클래스에 있습니다(`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1)는 벤더의 속성을 보내는 완전한 프로그램입니다(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
 msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "속성 목록이 있는 요청은 `.vendorAttribute(name, value)`로, `Attributes`는 `addVendorAttribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/java/vendors.md
 msgid "For a server that was given another vendor, write the pair: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
-msgstr ""
+msgstr "다른 벤더를 지정한 서버에는 쌍을 쓰세요: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
 
 #: docs/java/vendors.md
 msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
-msgstr ""
+msgstr "KMIP는 *Certify*가 만드는 인증서의 주체와 발급자를 필드마다 속성 하나로 줍니다: *Certificate Subject CN*, *Certificate Subject O*...(`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [키](1)). Cosmian KMS 5.30.0은 이를 거부하고(\"Certify from Subject: the subject name is not found in the attributes\"), 빈 것까지 필드 24개가 모두 있는 자체 구조체 *Certificate Attributes*(`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`)에서만 주체를 읽습니다([interop.md](2)). `Cosmian.CertificateAttributes`가 이를 만듭니다. KMIP 속성의 이름을 딴, 필드마다 하나인 setter(`subjectCn`은 *Certificate Subject CN*, `issuerDnQualifier`는 *Certificate Issuer DN Qualifier*)가 있고, 모든 필드는 설정할 때까지 비어 있으며, `item()`이 요청에 넣을 것을 줍니다:"
 
 #: docs/java/vendors.md
 msgid "`Cosmian.CertificateAttributes.subject(commonName)` is the common name alone. It is the structure of the Rust `vendors::cosmian::CertificateAttributes` and of C's `kmip_item_cosmian_certificate_attributes`, item for item. Nothing sends it unless the program does: to a server that follows KMIP, send the standard attributes. [`Certificate.java`](1) sends one or the other (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
-msgstr ""
+msgstr "`Cosmian.CertificateAttributes.subject(commonName)`은 일반 이름(CN)만 있는 것입니다. Rust의 `vendors::cosmian::CertificateAttributes`와 C의 `kmip_item_cosmian_certificate_attributes`와 항목까지 같은 구조체입니다. 프로그램이 보내지 않으면 아무것도 이를 보내지 않습니다. KMIP를 따르는 서버에는 표준 속성을 보내세요. [`Certificate.java`](1)는 둘 중 하나를 보냅니다(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
 msgid "`Vendor.of(\"cosmian\")` works too: a product is found by its full name or by its first word. A product the library has no tables for is a `KmipException` of the kind `INVALID_ARGUMENT` when the client is made."
-msgstr ""
+msgstr "`Vendor.of(\"cosmian\")`도 됩니다. 제품은 전체 이름이나 첫 단어로 찾습니다. 라이브러리에 표가 없는 제품은 클라이언트를 만들 때 종류가 `INVALID_ARGUMENT`인 `KmipException`입니다."
 
 #: docs/java/vendors.md
 msgid "Nothing is interpreted until the program asks. A vendor's attribute arrives among the others, as the item it is; a vendor's field of a response is in `response.extensions()`:"
-msgstr ""
+msgstr "프로그램이 요청할 때까지 아무것도 해석하지 않습니다. 벤더의 속성은 있는 그대로의 항목으로 다른 것들 사이에 도착하고, 응답의 벤더 필드는 `response.extensions()`에 있습니다:"
 
 #: docs/java/vendors.md
 msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file), not the names of the constants. Both return 0 for a name the product does not have."
-msgstr ""
+msgstr "이름은 상수의 이름이 아니라 제품이 JSON과 XML에서 쓰는 것입니다(파일의 [`wire_name`](1)). 둘 다 제품에 없는 이름이면 0을 반환합니다."
 
 #: docs/java/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `ClientOptions.extensionNames(ExtensionNames.BY_NAME)`; for an item encoded by hand it is a `Naming`:"
-msgstr ""
+msgstr "KMIP가 벤더의 항목에 이름을 주지 않으므로, JSON과 XML에서 달리 지정하지 않으면 16진수로 씁니다([JSON과 XML](1)). 연결에서는 `ClientOptions.extensionNames(ExtensionNames.BY_NAME)`으로, 직접 인코딩하는 항목에서는 `Naming`으로 지정합니다:"
 
 #: docs/java/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.loadVendor` reads for the rest of the program (`Kmip.loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "라이브러리에 없는 제품은 [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에 기술하며, `Kmip.loadVendor`가 프로그램이 끝날 때까지 쓰도록 이를 읽습니다(`Kmip.loadVendorText`는 그 텍스트를 읽음). 그때부터 라이브러리는 제품의 이름을 받는 곳이면 어디서든 이 제품의 이름을 받습니다:"
 
 #: docs/java/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 파일이 형식에 맞지 않거나, 라이브러리에 있는 그 제품의 표와 내용이 다르면 이유와 함께 거부합니다(`InvalidArgument`). 형식에 맞지 않으면 해당하는 줄도 알려 줍니다. 파일의 벤더 속성은 검사만 하고 보관하지 않습니다. 벤더 속성에는 표가 필요 없기 때문입니다([벤더와 이름으로](1)). 1.5.0부터. 제품의 상수를 라이브러리에 넣어 모두가 쓸 수 있게 하려면 [벤더 추가하기](2)를 보세요."
+msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 오류 하나의 텍스트에서 말하며 거부합니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다: 종류가 `INVALID_ARGUMENT`인 `KmipException`. 파일의 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
 
 #: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4277,7 +4275,7 @@ msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP
 
 #: docs/java/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더, 오류, 트레이스. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 요청의 어떤 부분도 보내지 않았을 때만 다시 보냅니다. 배치에서는 `Batch.addOperation`이며, 그 응답은 `BatchResults.payload`가 줍니다. 1.4.0부터. 이 셋은 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([요청](1))."
 
 #: docs/java/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions()` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -4285,175 +4283,175 @@ msgstr "응답의 확장 중 필수(critical)가 아닌 것은 프로그램이 �
 
 #: docs/java/vendors.md
 msgid "Those of [vendors.md](1). In Java, also: the constants of a vendor are plain `int`s, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."
-msgstr ""
+msgstr "[vendors.md](1)의 것과 같습니다. Java에는 하나가 더 있습니다. 벤더의 상수는 평범한 `int`이므로, Rust의 타입과 달리 한 벤더의 값을 다른 벤더의 서버에 주는 것을 컴파일러가 막지 않습니다."
 
 #: docs/java/diagnostics.md
 msgid "Part of the [Java guide](1). How to find out why something does not work: the tools of [diagnostics.md](2), which are the same in every language, as Java spells them. The program that uses them all is [`Diagnostics.java`](3)."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 무언가가 동작하지 않는 이유를 알아내는 방법입니다: 모든 언어에서 같은 [diagnostics.md](2)의 도구를 Java에서 쓰는 대로 설명합니다. 이들을 모두 사용하는 프로그램은 [`Diagnostics.java`](3)입니다."
 
 #: docs/java/diagnostics.md
 msgid "`catch (KmipServerException e)`, `catch (KmipLibraryException e)`: [exceptions](1)"
-msgstr ""
+msgstr "`catch (KmipServerException e)`, `catch (KmipLibraryException e)`: [예외](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.kind()`: [exceptions](1)"
-msgstr ""
+msgstr "`error.kind()`: [예외](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.hint()`: [below](1)"
-msgstr ""
+msgstr "`error.hint()`: [아래](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.detail()`: [exceptions](1)"
-msgstr ""
+msgstr "`error.detail()`: [예외](1)"
 
 #: docs/java/diagnostics.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)`: [below](1)"
-msgstr ""
+msgstr "`client.validateRequest(request)`, `client.previewRequest(request)`: [아래](1)"
 
 #: docs/java/diagnostics.md
 msgid "`ClientOptions.trace(...)`: [below](1)"
-msgstr ""
+msgstr "`ClientOptions.trace(...)`: [아래](1)"
 
 #: docs/java/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` or `Kmip.enableLogging`: [below](1)"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug`, 또는 `Kmip.enableLogging`: [아래](1)"
 
 #: docs/java/diagnostics.md
 msgid "`response.rawTtlv()`: [below](1)"
-msgstr ""
+msgstr "`response.rawTtlv()`: [아래](1)"
 
 #: docs/java/diagnostics.md
 msgid "An answer that could not be read"
-msgstr ""
+msgstr "읽을 수 없었던 응답"
 
 #: docs/java/diagnostics.md
 msgid "`keepUnreadAnswer(bytes)`, then `error.unreadAnswer()`: [below](1)"
-msgstr ""
+msgstr "`keepUnreadAnswer(bytes)` 다음에 `error.unreadAnswer()`: [아래](1)"
 
 #: docs/java/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, null when there is nothing to add. The library writes it once for every language; the binding puts Java's names in it (`Client.locate`, `ClientOptions.caFile`) in place of the C ABI's. It is not part of `getMessage()`, and its words may change between versions: print it, do not match on it ([exceptions](1))."
-msgstr ""
+msgstr "힌트는 프로그램을 작성하거나 실행하는 사람을 위한 조언이며, 더할 것이 없으면 null입니다. 라이브러리가 모든 언어를 위해 한 번 쓰고, 바인딩이 C ABI의 이름 대신 Java의 이름(`Client.locate`, `ClientOptions.caFile`)을 넣습니다. `getMessage()`에는 들어 있지 않으며 문구는 버전에 따라 바뀔 수 있으므로, 출력하되 이와 비교하지는 마세요([예외](1))."
 
 #: docs/java/diagnostics.md
 msgid "Neither sends anything, but both need a connected client: what is valid depends on the KMIP version the connection agreed on. `validateRequest` throws the `KmipException` that sending would throw before anything left: the kind `INVALID_REQUEST` for what the version does not have, or for what the declared product lacks; `INVALID_ARGUMENT` for a field the operation requires that was not given. What it checks, and what it does not (what a particular server supports), is in [diagnostics.md](1)."
-msgstr ""
+msgstr "둘 다 아무것도 보내지 않지만 연결된 클라이언트가 필요합니다. 무엇이 유효한지는 연결이 협상한 KMIP 버전에 달려 있습니다. `validateRequest`는 보낼 때 무언가가 나가기 전에 던질 `KmipException`을 던집니다: 버전에 없는 것이나 선언한 제품에 없는 것이면 종류 `INVALID_REQUEST`, 작업의 필수 필드를 주지 않았으면 `INVALID_ARGUMENT`. 확인하는 것과 확인하지 않는 것(특정 서버가 지원하는 것)은 [diagnostics.md](1)에 있습니다."
 
 #: docs/java/diagnostics.md
 msgid "A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first one, the request is checked for the newest version the options allow."
-msgstr ""
+msgstr "`Pool`에도 둘 다 있으며(1.4.0부터) 연결을 열지 않습니다. 첫 연결 전에는 옵션이 허용하는 최신 버전으로 요청을 확인합니다."
 
 #: docs/java/diagnostics.md
 msgid "Both take a `Call` as a second argument, and `AsyncPool` has both too; the preview is then written in the forms the call says ([settings](1)). The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](2))."
-msgstr ""
+msgstr "둘 다 두 번째 인수로 `Call`을 받으며, `AsyncPool`에도 둘 다 있습니다. 그때 미리 보기는 호출 설정이 말하는 형식으로 씁니다([설정](1)). 미리 보기는 시크릿을 제외하고, 자격 증명까지 포함한 메시지 전체를 텍스트로 나타낸 것입니다([트레이스가 절대 보여 주지 않는 것](2))."
 
 #: docs/java/diagnostics.md
 msgid "A [shortcut](1) has the two as methods: `client.createAesKey(256).name(\"backups\").preview()` prints the same message as above, and `.validate()` checks it, with the call the shortcut was given."
-msgstr ""
+msgstr "[단축 호출](1)에는 둘이 메서드로 있습니다. `client.createAesKey(256).name(\"backups\").preview()`는 위와 같은 메시지를 출력하고, `.validate()`는 단축 호출에 준 호출 설정으로 이를 확인합니다."
 
 #: docs/java/diagnostics.md
 msgid "The function is given an `Event` each time something happens. `event.text()` is what to log: its first line says what happened, and the message sent or received follows on the next lines:"
-msgstr ""
+msgstr "함수는 무언가가 일어날 때마다 `Event`를 받습니다. `event.text()`가 로그에 남길 것입니다. 첫 줄은 무슨 일이 일어났는지 말하고, 보내거나 받은 메시지가 다음 줄들에 뒤따릅니다:"
 
 #: docs/java/diagnostics.md
 msgid "`message()`: the message alone."
-msgstr ""
+msgstr "`message()`: 메시지만."
 
 #: docs/java/diagnostics.md
 msgid "`message()`; `elapsedMicros()`, how long the server took."
-msgstr ""
+msgstr "`message()`. 서버가 걸린 시간인 `elapsedMicros()`."
 
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
-msgstr ""
+msgstr "요청을 다시 보내거나([다시 보내는 것](1)), 연결을 다시 시도합니다(`connectRetry`)."
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."
-msgstr ""
+msgstr "이 jar가 모르는, 더 새로운 네이티브 라이브러리의 이벤트."
 
 #: docs/java/diagnostics.md
 msgid "`text()` says what."
-msgstr ""
+msgstr "무엇인지는 `text()`가 말합니다."
 
 #: docs/java/diagnostics.md
 msgid "**No logging framework.** A trace writes nothing anywhere by itself: send `event.text()` to `System.Logger`, SLF4J, Log4j or `java.util.logging` from the function; the binding depends on none of them. The library's own lines, for all its clients, are [its logs](1)."
-msgstr ""
+msgstr "**로깅 프레임워크가 없습니다.** 트레이스는 스스로 어디에도 아무것도 쓰지 않습니다. 함수에서 `event.text()`를 `System.Logger`, SLF4J, Log4j, `java.util.logging`으로 보내세요. 바인딩은 어느 것에도 의존하지 않습니다. 모든 클라이언트에 대한 라이브러리 자체의 줄은 [로그](1)입니다."
 
 #: docs/java/diagnostics.md
 msgid "**Where it runs.** On the thread that called the client, inside the call. The clients of a `Pool` each call it, perhaps at the same time. The trace of an `AsyncPool` runs on the library's own thread, which every answer of the pool waits for: keep it quick ([which thread](1))."
-msgstr ""
+msgstr "**실행되는 곳.** 호출 안에서, 클라이언트를 호출한 스레드에서 실행됩니다. `Pool`의 클라이언트들은 각각, 어쩌면 동시에 이를 호출합니다. `AsyncPool`의 트레이스는 풀의 모든 응답이 기다리는 라이브러리 자체의 스레드에서 실행되므로 빨라야 합니다([어떤 스레드인지](1))."
 
 #: docs/java/diagnostics.md
 msgid "**What it may do.** It cannot use the client it traces (the trace of an `AsyncPool` may change the pool, not wait for it or close it); what it throws is dropped and the request goes on ([safety](1))."
-msgstr ""
+msgstr "**할 수 있는 것.** 추적하는 클라이언트를 사용할 수 없습니다(`AsyncPool`의 트레이스는 풀을 바꿀 수 있지만, 기다리거나 닫을 수는 없음). 던진 것은 버리며 요청은 계속됩니다([안전](1))."
 
 #: docs/java/diagnostics.md
 msgid "**Changing it.** `client.setTrace(function)` replaces it on a client that is connected, and `client.setTrace(null)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `setTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**바꾸기.** `client.setTrace(function)`은 연결된 클라이언트에서 이를 대체하고, `client.setTrace(null)`은 제거합니다. `Pool`이 빌려준 클라이언트에서는 돌려줄 때까지 유지됩니다. `AsyncPool`의 `setTrace`는 그때부터 보내는 요청에 적용됩니다. 그 전에 보낸 요청은 응답받을 때까지 여전히 이전 함수를 호출할 수 있습니다."
 
 #: docs/java/diagnostics.md
 msgid "`Diagnostics.java` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`Common.java`)."
-msgstr ""
+msgstr "`Diagnostics.java`는 항상 표준 오류에 추적합니다. 다른 예제는 `KMIP_TRACE`가 무엇으로든 설정되어 있을 때 추적합니다(`Common.java`)."
 
 #: docs/java/diagnostics.md
 msgid "**Without touching the program**, the environment variable `KMIPKIT_LOG` turns them on, to the standard error, or to the file `KMIPKIT_LOG_FILE` names (appended to, and readable by its owner only). The system property `kmipkit.log` does the same for one JVM, always to the standard error: it wins over both variables."
-msgstr ""
+msgstr "**프로그램을 건드리지 않고**, 환경 변수 `KMIPKIT_LOG`가 표준 오류나 `KMIPKIT_LOG_FILE`이 지정하는 파일(뒤에 덧붙이며 소유자만 읽을 수 있음)로 로그를 켭니다. 시스템 속성 `kmipkit.log`는 JVM 하나에 대해 같은 일을 하며, 항상 표준 오류로 갑니다. 두 변수보다 우선합니다."
 
 #: docs/java/diagnostics.md
 msgid "**From the program**, `Kmip.enableLogging` gives each line to the Java platform's own logging, `System.Logger`, and the configuration of what is behind it (`java.util.logging`, or Log4j or SLF4J with their bridge) says where it goes:"
-msgstr ""
+msgstr "**프로그램에서**, `Kmip.enableLogging`은 줄마다 Java 플랫폼 자체의 로깅인 `System.Logger`에 주며, 어디로 가는지는 그 뒤에 있는 것(`java.util.logging`, 또는 브리지를 쓰는 Log4j나 SLF4J)의 구성이 정합니다:"
 
 #: docs/java/diagnostics.md
 msgid "(as the environment variable writes them; a `System.Logger` gives each its own date and format.)"
-msgstr ""
+msgstr "(환경 변수로 쓸 때의 모습입니다. `System.Logger`는 각각 자체 날짜와 형식을 붙입니다.)"
 
 #: docs/java/diagnostics.md
 msgid "**Two levels.** The one given to `enableLogging` is what the library writes; the logger has one of its own, which the line must pass too. With `java.util.logging`, the default, that is `INFO` unless its configuration says otherwise, for the logger and for its handler (`io.github.kmipkit.level = FINE` and `java.util.logging.ConsoleHandler.level = FINE` in its file)."
-msgstr ""
+msgstr "**두 가지 수준.** `enableLogging`에 준 것은 라이브러리가 쓰는 수준이고, 로거에는 줄이 역시 통과해야 하는 자체 수준이 있습니다. 기본인 `java.util.logging`에서는 구성이 달리 말하지 않으면 로거와 그 핸들러 모두 `INFO`입니다(파일에 `io.github.kmipkit.level = FINE`과 `java.util.logging.ConsoleHandler.level = FINE`)."
 
 #: docs/java/diagnostics.md
 msgid "Each part of the library has its logger: `io.github.kmipkit.client`, `.transport`, `.pool`, `.profiles`, `.listener` and `.ffi`, all under `io.github.kmipkit`."
-msgstr ""
+msgstr "라이브러리의 부분마다 로거가 있습니다: `io.github.kmipkit.client`, `.transport`, `.pool`, `.profiles`, `.listener`, `.ffi`. 모두 `io.github.kmipkit` 아래에 있습니다."
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.disableLogging()` turns the logs off: when it returns, no line is being given to a logger. `Kmip.loggingLevel()` is the level in force (`OFF` if they are off). The end of the JVM turns them off too, waiting at most two seconds for the lines being written; turning them on after that (a shutdown hook, another thread) does nothing."
-msgstr ""
+msgstr "`Kmip.disableLogging()`은 로그를 끕니다. 반환했을 때는 로거에 주고 있는 줄이 없습니다. `Kmip.loggingLevel()`은 적용 중인 수준입니다(꺼져 있으면 `OFF`). JVM의 종료도 쓰고 있는 줄을 최대 2초 기다린 뒤 로그를 끕니다. 그 뒤에 켜도(종료 훅, 다른 스레드) 아무 일도 하지 않습니다."
 
 #: docs/java/diagnostics.md
 msgid "What the program sets wins over the property, and the property over `KMIPKIT_LOG`. A value that is not a level leaves the logs off, and one line on the standard error says so. The property is read once, when the native library is loaded, and the variables when it is first used: not at all if the property is there or `enableLogging` comes first."
-msgstr ""
+msgstr "프로그램이 설정한 것이 속성보다, 속성이 `KMIPKIT_LOG`보다 우선합니다. 수준이 아닌 값이면 로그는 꺼진 채로 있으며, 표준 오류에 한 줄로 그렇다고 말합니다. 속성은 네이티브 라이브러리를 로드할 때 한 번, 변수는 처음 사용할 때 읽습니다. 속성이 있거나 `enableLogging`이 먼저 오면 변수는 전혀 읽지 않습니다."
 
 #: docs/java/diagnostics.md
 msgid "The logger is called inside the call the line is about, on its thread or on the library's, so a handler must not use the binding. Only `enableLogging` and `disableLogging` may be called there; the lines of other threads are then not waited for. Anywhere else they wait for them, so do not call them holding a lock the handler needs. `AsyncPool.close()` throws `IllegalStateException` there if the line is on the thread of an `AsyncPool`, for which it would wait. What a handler throws is dropped."
-msgstr ""
+msgstr "로거는 줄이 관련된 호출 안에서, 그 스레드나 라이브러리의 스레드에서 호출되므로 핸들러는 바인딩을 사용해서는 안 됩니다. 거기서는 `enableLogging`과 `disableLogging`만 호출할 수 있으며, 그때는 다른 스레드의 줄을 기다리지 않습니다. 다른 곳에서는 기다리므로, 핸들러에 필요한 잠금을 가진 채로 호출하지 마세요. 줄이 `AsyncPool`의 스레드에 있으면 `AsyncPool.close()`는 자신을 기다리게 되므로 거기서 `IllegalStateException`을 던집니다. 핸들러가 던진 것은 버립니다."
 
 #: docs/java/diagnostics.md
 msgid "Every response, and `BatchResults`, keeps the message it was read from, byte for byte, in the one of the three that is the connection's encoding; the other two are null. Unlike the trace, it has everything in it, the key of a *Get* included, and Java cannot erase it: it lives until the response is collected ([secrets](1)). Do not log it."
-msgstr ""
+msgstr "모든 응답과 `BatchResults`는 읽어 온 메시지를 바이트 그대로, 셋 중 연결의 인코딩인 것에 보관합니다. 나머지 둘은 null입니다. 트레이스와 달리 *Get*의 키까지 모든 것이 들어 있으며, Java는 이를 지울 수 없습니다. 응답이 수집될 때까지 삽니다([시크릿](1)). 로그에 남기지 마세요."
 
 #: docs/java/diagnostics.md
 msgid "To read such a message, `Item.decode(Encoding.TTLV, bytes)` turns it into an item, and `item.describe()` gives the same text as the trace, secrets hidden. For a response the library refuses to read, the trace has already shown it: a message is traced before it is interpreted, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.sendRaw` (and `AsyncPool.sendRaw`) returns the payload unread, every attribute in it ([requests](2))."
-msgstr ""
+msgstr "이런 메시지를 읽으려면 `Item.decode(Encoding.TTLV, bytes)`로 항목으로 바꾸고, `item.describe()`로 시크릿을 숨긴, 트레이스와 같은 텍스트를 얻습니다. 라이브러리가 읽기를 거부하는 응답은 트레이스가 이미 보여 주었습니다. 그 인코딩의 KMIP이기만 하면 메시지를 해석하기 전에 추적하기 때문입니다. KMIP가 아닌 JSON이나 XML(`the server's answer is not KMIP in JSON: ...`)은 응답 이벤트를 주지 않습니다. 오류가 어디에서 무엇이 발견되었는지 말하며, TTLV로는 같은 요청을 읽을 수도 있습니다([진단](1)). `client.sendRaw`(와 `AsyncPool.sendRaw`)는 모든 속성이 들어 있는, 읽지 않은 페이로드를 반환합니다([요청](2))."
 
 #: docs/java/diagnostics.md
 msgid "An answer that arrived whole and cannot be read, TTLV that is not valid or JSON or XML that is not KMIP, has no response to take it from, no trace event and no raw send that reads it. To see it, the client keeps its start in the exception, when told to:"
-msgstr ""
+msgstr "온전히 도착했지만 읽을 수 없는 응답(유효하지 않은 TTLV, KMIP가 아닌 JSON이나 XML)에는 이를 꺼낼 응답도, 트레이스의 이벤트도, 이를 읽는 원시 전송도 없습니다. 이를 보려면 클라이언트에 앞부분을 예외에 보관하라고 지정합니다:"
 
 #: docs/java/diagnostics.md
 msgid "with `options.keepUnreadAnswer(4096)` when the client is made, or `new Call().keepUnreadAnswer(4096)` for one request ([settings](1)). `answer.text()` ends with a line `[truncated: 4096 of 15000 bytes kept]` when only the start was kept; `answer.bytes()` is that start as it arrived, and `answer.length()` the length of the whole answer ([exceptions](2))."
-msgstr ""
+msgstr "클라이언트를 만들 때 `options.keepUnreadAnswer(4096)`으로, 또는 요청 하나에 `new Call().keepUnreadAnswer(4096)`으로 지정합니다([설정](1)). 앞부분만 보관했으면 `answer.text()`는 `[truncated: 4096 of 15000 bytes kept]` 줄로 끝납니다. `answer.bytes()`는 도착한 그대로의 앞부분이고, `answer.length()`는 응답 전체의 길이입니다([예외](2))."
 
 #: docs/java/diagnostics.md
 msgid "It is off by default because the answer can hold secrets, a key or a password, and nothing hides them in it as the trace does: the message, the hint and `toString()` of the exception never show it, and what the program prints from it is the program's. Turn it on while diagnosing a server, not in production; do not log `text()`, and `answer.erase()` when done ([secrets](1))."
-msgstr ""
+msgstr "응답에는 키나 비밀번호 같은 시크릿이 있을 수 있고, 트레이스와 달리 그 안의 것을 숨기는 것이 없으므로 기본적으로 꺼져 있습니다. 예외의 메시지, 힌트, `toString()`은 이를 절대 보여 주지 않으며, 거기에서 프로그램이 출력하는 것은 프로그램의 몫입니다. 운영 환경이 아니라 서버를 진단하는 동안 켜세요. `text()`를 로그에 남기지 말고, 끝나면 `answer.erase()`를 호출하세요([시크릿](1))."
 
 #: docs/java/diagnostics.md
 msgid "Three things need no connection at all:"
-msgstr ""
+msgstr "세 가지에는 연결이 전혀 필요 없습니다:"
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.libraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the JVM loaded, and `Kmip.abiVersion()` its binary interface (`2`) ([troubleshooting](1)). `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy of the jar's own, or the one the program names. For a library that Java or the system found it is only the name, since they do not say where it was. `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library runs with, the system's or its own, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
-msgstr ""
+msgstr "`Kmip.libraryVersion()`은 시작할 때의 로그 줄이나 버그 보고서에 가장 먼저 출력할 것입니다. JVM이 어떤 네이티브 라이브러리를 로드했는지 말하며, `Kmip.abiVersion()`은 그 바이너리 인터페이스(`2`)입니다([문제 해결](1)). 1.3.0부터 `Kmip.libraryPath()`는 로드한 파일입니다: jar 자체의 것의 사본, 또는 프로그램이 지정한 것. Java나 시스템이 찾은 라이브러리이면 이들이 위치를 말하지 않으므로 이름만입니다. `Kmip.openSslVersion()`(1.1.0부터)은 그 라이브러리가 시스템의 것이든 자체의 것이든 어떤 OpenSSL을 사용하는지 말하며, OpenSSL의 보안 권고가 프로그램에 해당하는지 알 수 있습니다([OpenSSL](2))."
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4461,51 +4459,51 @@ msgstr "1.5.0부터 `Kmip.fipsState()`는 라이브러리가 사용하는 OpenSS
 
 #: docs/java/telemetry.md
 msgid "Metrics and traces in Java"
-msgstr ""
+msgstr "Java의 메트릭과 트레이스"
 
 #: docs/java/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.CALL` when a call ends, and a pool one of kind `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has `operation()` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationMicros()`, `errorKind()` (null when it succeeded) and `resultReason()` (the server's *Result Reason*, or null); a `POOL_WAITED` has `durationMicros()`. `Pool.inUse()` and `AsyncPool.inUse()` say how many connections are lent, next to `idle()` and `size()`."
-msgstr ""
+msgstr "모든 클라이언트는 호출이 끝날 때 트레이스 함수([진단](1))에 종류가 `EventKind.CALL`인 이벤트를 주고, 풀은 호출이 연결을 기다렸을 때 종류가 `EventKind.POOL_WAITED`인 이벤트를 줍니다. `CALL`에는 `operation()`(`Create`, `Get`. `Batch`. 이미 인코딩된 것이면 `Message`), `durationMicros()`, `errorKind()`(성공했으면 null), `resultReason()`(서버의 *Result Reason*, 또는 null)이 있고, `POOL_WAITED`에는 `durationMicros()`가 있습니다. `Pool.inUse()`와 `AsyncPool.inUse()`는 `idle()`과 `size()` 옆에서 몇 개의 연결을 빌려주었는지 말합니다."
 
 #: docs/java/telemetry.md
 msgid "`io.github.kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`, 1.32 or later, an optional dependency of the jar: a program that uses the class adds it (the Java agent and the SDK bring it), one that does not gets nothing."
-msgstr ""
+msgstr "`io.github.kmipkit.telemetry.Telemetry`는 이 이벤트를 OpenTelemetry 메트릭과 스팬으로 바꿉니다. jar의 선택적 의존성인 `io.opentelemetry:opentelemetry-api` 1.32 이상을 사용합니다. 이 클래스를 사용하는 프로그램이 추가하며(Java 에이전트와 SDK가 가져옴), 사용하지 않는 프로그램에는 아무것도 들어오지 않습니다."
 
 #: docs/java/telemetry.md
 msgid "With the BOM of OpenTelemetry or of Spring Boot, which gives the version, leave `<version>` out."
-msgstr ""
+msgstr "버전을 정해 주는 OpenTelemetry나 Spring Boot의 BOM을 쓰면 `<version>`을 빼세요."
 
 #: docs/java/telemetry.md
 msgid "`new Telemetry(openTelemetry)`, or `Telemetry.global()` for `GlobalOpenTelemetry` (what the Java agent installs). Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`new Telemetry(openTelemetry)`, 또는 `GlobalOpenTelemetry`(Java 에이전트가 설치하는 것)를 쓰려면 `Telemetry.global()`. 그 미터와 트레이서의 이름은 `kmipkit`이며 라이브러리의 버전이 있습니다."
 
 #: docs/java/telemetry.md
 msgid "It is a `Consumer<Event>`: give it as the trace, `options.trace(telemetry)`. To log the trace as well, call `telemetry.accept(event)` from your own function."
-msgstr ""
+msgstr "`Consumer<Event>`이므로 트레이스로 주세요, `options.trace(telemetry)`. 트레이스를 로그에도 남기려면 직접 작성한 함수에서 `telemetry.accept(event)`를 호출하세요."
 
 #: docs/java/telemetry.md
 msgid "`observePool(name, pool)` and `observeAsyncPool(name, pool)` report the connections of a pool while it is open; closing what they return stops them."
-msgstr ""
+msgstr "`observePool(name, pool)`과 `observeAsyncPool(name, pool)`은 풀이 열려 있는 동안 그 연결을 보고합니다. 반환한 것을 닫으면 멈춥니다."
 
 #: docs/java/telemetry.md
 msgid "The span of a call has as its parent the span that was current where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call, where that span still is current."
-msgstr ""
+msgstr "호출의 스팬의 부모는 호출한 곳의 현재 스팬입니다. `Pool`의 것을 포함해 `Client`는 그 스팬이 여전히 현재인, 호출한 스레드에서 트레이스를 호출합니다."
 
 #: docs/java/telemetry.md
 msgid "An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on, `Telemetry` gives it the OpenTelemetry `Context` that was current when the request was made: it is taken in the thread that calls `pool.get(...)` or `batch.sendAsync()`, kept until the request is answered, and current while its trace runs and while its future completes. So a request made in a `thenCompose` of another has the same parent. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "`AsyncPool`은 라이브러리의 스레드에서 트레이스를 호출합니다. 1.4.0부터 `Telemetry`는 요청할 때 현재였던 OpenTelemetry `Context`를 풀에 줍니다. `pool.get(...)`이나 `batch.sendAsync()`를 호출하는 스레드에서 얻어 요청에 응답이 올 때까지 보관하며, 트레이스가 실행되고 future가 완료되는 동안 현재입니다. 그래서 다른 요청의 `thenCompose`에서 한 요청의 부모도 같습니다. 취소된 요청도 측정하며, `error.type`은 `CANCELLED`입니다."
 
 #: docs/java/telemetry.md
 msgid "A trace of your own that calls `telemetry.accept(event)` hides this from the pool. For an `AsyncPool`, give `options.trace` what `telemetry.andThen(event -> log(event))` returns: it keeps the context, and `log` runs in it too. For something else than OpenTelemetry (the MDC of a log, for one), a trace that also implements `TraceContext` says what is kept of the thread that makes a request, and puts it back."
-msgstr ""
+msgstr "`telemetry.accept(event)`를 호출하는 자체 트레이스는 이를 풀에서 가립니다. `AsyncPool`에서는 `options.trace`에 `telemetry.andThen(event -> log(event))`가 반환하는 것을 주세요. 컨텍스트를 유지하며 `log`도 그 안에서 실행됩니다. OpenTelemetry가 아닌 것(예를 들어 로그의 MDC)에는, `TraceContext`도 구현하는 트레이스가 요청하는 스레드에서 무엇을 보관할지 말하고 이를 되돌려 놓습니다."
 
 #: docs/java/telemetry.md
 msgid "With the [Spring Boot starter](1) and `kmipkit.telemetry: true`, nothing is written in code: when `opentelemetry-api` is on the class path, the starter makes a `Telemetry` with the application's `OpenTelemetry` bean, or with the global one if there is none, sets it as the trace of the options, and observes the pool as `kmipkit`. The metrics need a meter provider in that `OpenTelemetry`, and the spans a tracer provider. It is off by default, because each call then also makes the events of the trace. A `KmipKitOptionsCustomizer` that sets a trace of its own replaces it: call the bean's `telemetry.accept(event)` from it to keep both."
-msgstr ""
+msgstr "`kmipkit.telemetry: true`인 [Spring Boot 스타터](1)를 쓰면 코드로 작성할 것이 없습니다. 클래스 경로에 `opentelemetry-api`가 있으면 스타터가 애플리케이션의 `OpenTelemetry` 빈으로, 없으면 전역의 것으로 `Telemetry`를 만들고, 옵션의 트레이스로 설정하고, 풀을 `kmipkit`으로 관찰합니다. 메트릭에는 그 `OpenTelemetry`에 미터 프로바이더가, 스팬에는 트레이서 프로바이더가 필요합니다. 호출마다 트레이스의 이벤트도 만들게 되므로 기본적으로 꺼져 있습니다. 자체 트레이스를 설정하는 `KmipKitOptionsCustomizer`는 이를 대체합니다. 둘 다 유지하려면 거기에서 빈의 `telemetry.accept(event)`를 호출하세요."
 
 #: docs/java/post-quantum.md
 msgid "Post-quantum keys in Java"
-msgstr ""
+msgstr "Java의 양자 내성 키"
 
 #: docs/java/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.createKeyPair(algorithm, length)` is not used:"
@@ -4517,27 +4515,27 @@ msgstr "[`PostQuantumExample.java`](1)는 한쪽이 암호화하고 다른 쪽�
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
-msgstr ""
+msgstr "Java에서 JSON Web Token에 서명하기"
 
 #: docs/java/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, id, \"PS256\")`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JwsKey` has nothing to close, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA 키는 RS256으로 서명합니다. RSA의 다른 알고리즘을 쓰려면 어느 것인지 지정하세요: `JwsKey.read(client, id, \"PS256\")`. Ed25519나 Ed448 키는 `EdDSA`라고 하며, 요청하면 자체 이름 `\"Ed25519\"`라고 합니다. `JwsKey`에는 닫을 것이 없으며, 많은 스레드가 각각 [풀](1)의 클라이언트로 하나를 동시에 사용합니다."
 
 #: docs/java/jwt.md
 msgid "With Nimbus JOSE + JWT"
-msgstr ""
+msgstr "Nimbus JOSE + JWT와 함께"
 
 #: docs/java/jwt.md
 msgid "Nimbus takes any signer that implements its interface `JWSSigner`, whose `sign` is one line over `JwsKey.sign`: the class `KmsSigner` of [`JwtExample.java`](1), to copy. Then a `SignedJWT` is signed as always, `token.sign(signer)`. Anything built on Nimbus takes it too. KMIPKit does not depend on Nimbus."
-msgstr ""
+msgstr "Nimbus는 인터페이스 `JWSSigner`를 구현하는 서명자이면 무엇이든 받으며, 그 `sign`은 `JwsKey.sign` 위의 한 줄입니다: 복사할 수 있는, [`JwtExample.java`](1)의 클래스 `KmsSigner`. 그러면 `SignedJWT`는 평소처럼 `token.sign(signer)`로 서명합니다. Nimbus 위에 만들어진 것도 모두 이를 받습니다. KMIPKit은 Nimbus에 의존하지 않습니다."
 
 #: docs/java/jwt.md
 msgid "`current.jwk()` is the JSON of one key, with its `kid`, its `alg` and `\"use\":\"sig\"`. With Spring Boot, [the address is a few lines](1)."
-msgstr ""
+msgstr "`current.jwk()`는 `kid`, `alg`, `\"use\":\"sig\"`가 있는, 키 하나의 JSON입니다. Spring Boot에서는 [주소가 몇 줄입니다](1)."
 
 #: docs/java/jwt.md
 msgid "From `read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "`read`에서: 공개 키가 아니거나, JOSE에 이 키를 위한 알고리즘이 없거나, 요청한 알고리즘의 것이 아니거나, 2048비트 미만의 RSA 키입니다. `sign`에서: OpenSSL이 여기서 서명을 확인할 수 없었으며, 서명을 넘겨주지 않음"
 
 #: docs/java/jwt.md
 msgid "From `sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
@@ -4545,23 +4543,23 @@ msgstr "`sign`에서 발생: 서명이 공개 키와 맞지 않습니다. 개인
 
 #: docs/java/jwt.md
 msgid "[`JwtExample.java`](1) signs with Nimbus, verifies with it and changes the key. It needs `com.nimbusds:nimbus-jose-jwt` on the class path; how to run it is in the [README of the examples](2)."
-msgstr ""
+msgstr "[`JwtExample.java`](1)는 Nimbus로 서명하고, 검증하고, 키를 바꿉니다. 클래스 경로에 `com.nimbusds:nimbus-jose-jwt`가 필요하며, 실행하는 방법은 [예제의 README](2)에 있습니다."
 
 #: docs/java/platform-keys.md
 msgid "A key of the KMS as a PrivateKey, in Java"
-msgstr ""
+msgstr "Java에서 PrivateKey로 쓰는 KMS의 키"
 
 #: docs/java/platform-keys.md
 msgid "The key and the provider"
-msgstr ""
+msgstr "키와 프로바이더"
 
 #: docs/java/platform-keys.md
 msgid "A `KmipKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey` without material (`getEncoded()` is `null`), and `KmipProvider` is the provider of the JCA that signs, and decrypts, with it. `privateKeyId()` is the `Id` of the private key, and `publicKey()` the `java.security.PublicKey` of the pair. Register the provider once:"
-msgstr ""
+msgstr "`KmipKey`는 KMS의 키 쌍입니다. 그 `privateKey()`는 자료가 없는(`getEncoded()`가 `null`) `java.security.PrivateKey`이고, `KmipProvider`는 이것으로 서명하고 복호화하는 JCA 프로바이더입니다. `privateKeyId()`는 개인 키의 `Id`이고, `publicKey()`는 쌍의 `java.security.PublicKey`입니다. 프로바이더는 한 번 등록하세요:"
 
 #: docs/java/platform-keys.md
 msgid "`addProvider` puts it last, which is its place: Java gives each key to the first provider that takes it, and those of the JDK do not take this one. It takes no other key, so nothing else changes in the program. Its name is `KMIPKit`. It does not verify: use the public key with the provider of the JDK."
-msgstr ""
+msgstr "`addProvider`는 이를 마지막에 두며, 거기가 제자리입니다. Java는 키마다 이를 받는 첫 번째 프로바이더에 주는데, JDK의 것은 이 키를 받지 않습니다. 이 프로바이더는 다른 키를 받지 않으므로 프로그램의 다른 것은 바뀌지 않습니다. 이름은 `KMIPKit`입니다. 검증은 하지 않으므로, 공개 키는 JDK의 프로바이더와 함께 사용하세요."
 
 #: docs/java/platform-keys.md
 msgid "RSA"
