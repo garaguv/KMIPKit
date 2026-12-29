@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Options`，含有 `Host`、TLS 的各字段、各等待时间（`Timeout`、`ConnectTimeout`、`ExchangeTimeout`）、`MaxMessageSize`、`MaxDepth`、`Username`、`Password` 和 `Credentials`、`HTTPSPath`，并在 `Versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4889,7 +4889,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "程序的设置优先于环境。`KMIPKIT_LOG` 的值不是级别时，日志保持关闭，并在标准错误上用一行说明这一点。环境在首次使用本机库时读取一次：如果先调用 `EnableLogging`，则完全不读取。"
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."

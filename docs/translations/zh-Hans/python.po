@@ -4811,15 +4811,15 @@ msgstr "当响应完整到达，而不是能够读取的 TTLV，或在 JSON 或 
 
 #: docs/python/diagnostics.md
 msgid "`text` is the answer for a person, with a last line that says how much was kept; TTLV is in hexadecimal there, and `data` is the bytes as they came. It also applies to the agreement on the version when the client connects with `negotiation=Negotiation.ONLY_REFUSALS`: the error of `Client(...)` keeps it."
-msgstr ""
+msgstr "`text` 是供人阅读的响应，最后一行说明保留了多少；其中 TTLV 为十六进制，而 `data` 是到达时的字节。它还适用于客户端使用 `negotiation=Negotiation.ONLY_REFUSALS` 连接时对版本的协商：`Client(...)` 的错误会保留它。"
 
 #: docs/python/diagnostics.md
 msgid "It is off by default, and only for diagnosing: the answer can hold a key, a password or data. Nothing prints it unless the program does: the message, the hint, the detail, `str` and `repr` of the error, the `repr` of the `UnreadAnswer`, the trace and the logs do not have it. Do not log `data` or `text` where others read, and turn the setting off again (`Call(keep_unread_answer=0)` turns it off for one call on a connection that keeps it)."
-msgstr ""
+msgstr "它默认关闭，并且只用于诊断：响应可能含有密钥、密码或数据。除非程序输出它，否则没有任何内容会输出它：消息、提示、详细信息、错误的 `str` 和 `repr`、`UnreadAnswer` 的 `repr`、跟踪和日志都不含有它。不要把 `data` 或 `text` 记入其他人可以读取的日志，并且要再次关闭该设置（在保留它的连接上，`Call(keep_unread_answer=0)` 会对单个调用将其关闭）。"
 
 #: docs/python/diagnostics.md
 msgid "`kmipkit.abi_version()` is the binary interface of the native library loaded (`2`), the number that must match the package's ([releases](1)), and `kmipkit.openssl_version()` (from 1.1.0 on) the OpenSSL it runs with ([OpenSSL](2)). `kmipkit.__file__` is where the package was imported from, and `kmipkit.library_path()` (from 1.3.0 on) the native library it loaded ([how the library is found](3)); only its name when the system's loader found it, since it does not say where."
-msgstr ""
+msgstr "`kmipkit.abi_version()` 是所加载的本机库的二进制接口（`2`），该数字必须与软件包的一致（[发布版本](1)），`kmipkit.openssl_version()`（自 1.1.0 起）是它运行时使用的 OpenSSL（[OpenSSL](2)）。`kmipkit.__file__` 是导入软件包的位置，`kmipkit.library_path()`（自 1.3.0 起）是它所加载的本机库（[如何找到库](3)）；如果由系统的加载器找到，则只有其名称，因为加载器不说明位置。"
 
 #: docs/python/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit.fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4827,39 +4827,39 @@ msgstr "自 1.5.0 起，`kmipkit.fips_state()` 可以询问库运行时所用的
 
 #: docs/python/diagnostics.md
 msgid "It gives a `FipsState`, whose `in_use` is both `fips_by_default` and `provider_loaded`. It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."
-msgstr ""
+msgstr "它给出 `FipsState`，其 `in_use` 表示 `fips_by_default` 和 `provider_loaded` 两者都成立。它并不表示程序符合 FIPS 140。每个字段的含义以及涉及哪个 OpenSSL，见 [FIPS 140](1)。"
 
 #: docs/python/telemetry.md
 msgid "Metrics and traces in Python"
-msgstr ""
+msgstr "Python 中的指标和跟踪"
 
 #: docs/python/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an `Event` of kind `EventKind.CALL` when a call ends, and a pool one of kind `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `duration_us`, `error_kind` (a `Status`, None when it succeeded) and `result_reason` (the server's *Result Reason* as a text, `Item Not Found`, or None; that of a `KmipError` is a number, a `ResultReason`); a `POOL_WAITED` has `duration_us`. `Pool.in_use` and `AsyncPool.in_use` say how many connections are lent, next to `idle` and `size`."
-msgstr ""
+msgstr "每个客户端在调用结束时，都把类别为 `EventKind.CALL` 的 `Event` 交给其跟踪函数（[诊断](1)）；当某个调用等待过连接时，连接池会给出类别为 `EventKind.POOL_WAITED` 的事件。`CALL` 含有 `operation`（`Create`、`Get`；`Batch`；对于已编码的消息为 `Message`）、`duration_us`、`error_kind`（一个 `Status`，成功时为 None）和 `result_reason`（服务器的 *Result Reason*，为文本，`Item Not Found`，或为 None；`KmipError` 的则为数字，即 `ResultReason`）；`POOL_WAITED` 含有 `duration_us`。除 `idle` 和 `size` 之外，`Pool.in_use` 和 `AsyncPool.in_use` 说明借出了多少个连接。"
 
 #: docs/python/telemetry.md
 msgid "`kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics and spans. It needs the OpenTelemetry API, 1.30 or later, an extra of the package: the package alone has no dependency."
-msgstr ""
+msgstr "`kmipkit.telemetry.Telemetry` 把这些事件转换为 OpenTelemetry 的指标和 span。它需要 OpenTelemetry API 1.30 或更高版本，这是软件包的一个 extra：软件包自身没有依赖项。"
 
 #: docs/python/telemetry.md
 msgid "`Telemetry()` uses the global meter and tracer providers; `Telemetry(meter_provider, tracer_provider)` the ones given. Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`Telemetry()` 使用全局的 meter provider 和 tracer provider；`Telemetry(meter_provider, tracer_provider)` 使用所给的 provider。它的 meter 和 tracer 名为 `kmipkit`，带有库的版本。"
 
 #: docs/python/telemetry.md
 msgid "It is the trace function: `Options(trace=telemetry)`. To log the trace as well, call `telemetry(event)` from your own function."
-msgstr ""
+msgstr "它就是跟踪函数：`Options(trace=telemetry)`。如果还要把跟踪记入日志，请在你自己的函数中调用 `telemetry(event)`。"
 
 #: docs/python/telemetry.md
 msgid "`observe_pool(name, pool)` reports the connections of a `Pool` or an `AsyncPool` while it is alive and open; calling what it returns stops them."
-msgstr ""
+msgstr "`observe_pool(name, pool)` 在 `Pool` 或 `AsyncPool` 存在且打开期间报告其连接；调用它所返回的内容会停止报告。"
 
 #: docs/python/telemetry.md
 msgid "The span of a call has as its parent the span that was current where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call. An `AsyncPool` calls it in a thread of the library; from 1.4.0 on, it runs there in a copy of the context (`contextvars`) of the task that made the request. So the current span, and every other context variable, are those of the request, also in a trace of your own that calls `telemetry(event)`. The context is copied only if the pool has a trace, and kept until the request is answered. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "调用的 span 以进行调用之处的当前 span 作为其父 span。`Client`，包括 `Pool` 的客户端，在该调用的线程中调用其跟踪。`AsyncPool` 在库的线程中调用它；自 1.4.0 起，它在那里使用发出请求的任务的上下文（`contextvars`）副本运行。因此，当前 span 和其他每个上下文变量都是该请求的，在你自己的调用 `telemetry(event)` 的跟踪中也是如此。只有连接池有跟踪时才会复制上下文，并保留到请求得到响应。已取消的请求也会计量，其 `error.type` 为 `CANCELLED`。"
 
 #: docs/python/post-quantum.md
 msgid "Post-quantum keys in Python"
-msgstr ""
+msgstr "Python 中的后量子密钥"
 
 #: docs/python/post-quantum.md
 msgid "[`post_quantum.py`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -4867,127 +4867,127 @@ msgstr "[`post_quantum.py`](1) 完成全部内容，直到由一方加密、另�
 
 #: docs/python/jwt.md
 msgid "Signing JSON Web Tokens in Python"
-msgstr ""
+msgstr "在 Python 中为 JSON Web Token 签名"
 
 #: docs/python/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey(client, id, \"PS256\")`. A `JwsKey` has nothing to close, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA 密钥用 RS256 签名；要使用 RSA 的另一种算法，请指明：`JwsKey(client, id, \"PS256\")`。`JwsKey` 没有需要关闭的内容，多个线程可以同时使用同一个，各使用[连接池](1)的一个客户端。"
 
 #: docs/python/jwt.md
 msgid "With PyJWT"
-msgstr ""
+msgstr "使用 PyJWT"
 
 #: docs/python/jwt.md
 msgid "PyJWT takes an algorithm of one's own, a subclass of `Algorithm` whose `sign` is one line over `JwsKey.sign`: the class `KmsSigner` of [`jwt_tokens.py`](1), to copy. Then `signer.token({\"sub\": \"ana\"})` is the token. KMIPKit does not depend on PyJWT."
-msgstr ""
+msgstr "PyJWT 接受自定义的算法，即 `Algorithm` 的子类，其 `sign` 只是基于 `JwsKey.sign` 的一行：[`jwt_tokens.py`](1) 的类 `KmsSigner`，可以复制它。这样 `signer.token({\"sub\": \"ana\"})` 就是令牌。KMIPKit 不依赖 PyJWT。"
 
 #: docs/python/jwt.md
 msgid "It signs with a `jwt.PyJWS` of its own, and not with `jwt.encode`: registering it for the whole process would change what `ES256` means to everything else there that uses PyJWT. `PyJWS` takes the claims as bytes, so a date in them is a number: `int(time.time()) + 600`."
-msgstr ""
+msgstr "它用自己的 `jwt.PyJWS` 签名，而不是用 `jwt.encode`：为整个进程登记它，会改变 `ES256` 对那里使用 PyJWT 的其他一切内容的含义。`PyJWS` 以字节形式接受各声明，因此其中的日期为数字：`int(time.time()) + 600`。"
 
 #: docs/python/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwk_set` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "程序在 `/.well-known/jwks.json` 上响应的内容：进行签名的密钥，以及仍在发布或已经发布的其他密钥。`jwk_set` 创建它，`key.jwk` 是单个密钥的 JSON Web Key："
 
 #: docs/python/jwt.md
 msgid "[`jwt_tokens.py`](1) signs with PyJWT, verifies with it and changes the key."
-msgstr ""
+msgstr "[`jwt_tokens.py`](1) 用 PyJWT 签名，用它验证，并更换密钥。"
 
 #: docs/python/platform-keys.md
 msgid "A key of the KMS as a private key of cryptography, in Python"
-msgstr ""
+msgstr "把 KMS 的密钥作为 cryptography 的私钥（Python）"
 
 #: docs/python/platform-keys.md
 msgid "That brings `cryptography` 46 or later."
-msgstr ""
+msgstr "这会安装 `cryptography` 46 或更高版本。"
 
 #: docs/python/platform-keys.md
 msgid "`private_key` gives an `RSAPrivateKey`, an `EllipticCurvePrivateKey` or an `Ed25519PrivateKey` of the package [cryptography](1), whichever the key is, and its private half stays in the KMS:"
-msgstr ""
+msgstr "`private_key` 根据密钥的种类，给出软件包 [cryptography](1) 的 `RSAPrivateKey`、`EllipticCurvePrivateKey` 或 `Ed25519PrivateKey`，其私有部分留在 KMS 中："
 
 #: docs/python/platform-keys.md
 msgid "What takes a private key of `cryptography` to sign takes it: the builders of certificates, requests and revocation lists, and PKCS#7."
-msgstr ""
+msgstr "接受 `cryptography` 的私钥进行签名的内容都接受它：证书、证书请求和吊销列表的 builder，以及 PKCS#7。"
 
 #: docs/python/platform-keys.md
 msgid "`sign` with `PKCS1v15` or `PSS`, and SHA-256, SHA-384 or SHA-512. With PSS, give `padding.PSS(padding.MGF1(hash), padding.PSS.DIGEST_LENGTH)`: the longest salt, `MAX_LENGTH`, is refused, and so is another hash in the mask"
-msgstr ""
+msgstr "`sign`，使用 `PKCS1v15` 或 `PSS`，以及 SHA-256、SHA-384 或 SHA-512。使用 PSS 时，请给出 `padding.PSS(padding.MGF1(hash), padding.PSS.DIGEST_LENGTH)`：最长的盐值 `MAX_LENGTH` 会遭到拒绝，掩码中使用另一种哈希也是如此"
 
 #: docs/python/platform-keys.md
 msgid "`decrypt`, a *Decrypt* of the KMS, with `OAEP` only: SHA-1, SHA-256, SHA-384 or SHA-512, MGF1 and no label"
-msgstr ""
+msgstr "`decrypt`，即 KMS 的 *Decrypt*，只使用 `OAEP`：SHA-1、SHA-256、SHA-384 或 SHA-512，MGF1，没有标签"
 
 #: docs/python/platform-keys.md
 msgid "P-256, P-384 or P-521"
-msgstr ""
+msgstr "P-256、P-384 或 P-521"
 
 #: docs/python/platform-keys.md
 msgid "`sign` with `ECDSA`, not deterministic, and SHA-256, SHA-384 or SHA-512. No `exchange`"
-msgstr ""
+msgstr "`sign`，使用非确定性的 `ECDSA`，以及 SHA-256、SHA-384 或 SHA-512。没有 `exchange`"
 
 #: docs/python/platform-keys.md
 msgid "Anything else raises `ConfigurationError`, and nothing is sent. `Prehashed` works, but the message is better: [some servers](1) do not sign a digest well. Each signature is checked with the public key before it is given: one that is not right raises `InvalidResponse`."
-msgstr ""
+msgstr "其他任何内容都会引发 `ConfigurationError`，不发送任何内容。可以使用 `Prehashed`，但使用消息更好：[有些服务器](1)不能很好地为摘要签名。每个签名在给出之前都用公钥检查：不正确的签名会引发 `InvalidResponse`。"
 
 #: docs/python/platform-keys.md
 msgid "`key.private_key_id` is the identifier of the private key, a `str` or an `Id`, as it was given."
-msgstr ""
+msgstr "`key.private_key_id` 是私钥的标识符，为 `str` 或 `Id`，与给出时相同。"
 
 #: docs/python/platform-keys.md
 msgid "A library that calls `private_bytes`, or that writes the key somewhere, cannot use it: it raises `ConfigurationError`."
-msgstr ""
+msgstr "调用 `private_bytes` 或把密钥写到某处的库不能使用它：它会引发 `ConfigurationError`。"
 
 #: docs/python/platform-keys.md
 msgid "It is synchronous. In a program of `asyncio`, call `asyncio.to_thread(key.sign, ...)`."
-msgstr ""
+msgstr "它是同步的。在 `asyncio` 程序中，请调用 `asyncio.to_thread(key.sign, ...)`。"
 
 #: docs/python/platform-keys.md
 msgid "[The example](1) makes a request and issues its certificate, with an authority that is in the KMS too, and prints:"
-msgstr ""
+msgstr "[示例](1)创建一个证书请求并签发其证书，CA 也在 KMS 中，并输出："
 
 #: docs/python/platform-keys.md
 msgid "**The module `ssl` does not take this object**, and so neither do `http.server`, `asyncio`, uvicorn, gunicorn, `requests` or `httpx`: `SSLContext.load_cert_chain` reads the key from a file, and there is no other way in. pyOpenSSL copies the key, and cannot either."
-msgstr ""
+msgstr "**模块 `ssl` 不接受该对象**，因此 `http.server`、`asyncio`、uvicorn、gunicorn、`requests` 和 `httpx` 也不接受：`SSLContext.load_cert_chain` 从文件读取密钥，没有其他途径。pyOpenSSL 会复制密钥，因此也不行。"
 
 #: docs/python/platform-keys.md
 msgid "The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows. `ssl` is OpenSSL, and the module is [a provider of OpenSSL](1) from 1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of the key."
-msgstr ""
+msgstr "使用 KMIPKit 的 PKCS#11 模块时，密钥同样可以留在 KMS 中，适用于 Linux、macOS 和 Windows。`ssl` 就是 OpenSSL，而该模块自 1.4.0 起是 [OpenSSL 的 provider](1)。该页面含有它所需的两个文件：`openssl.cnf`，以及含有密钥地址的 PEM 文件。"
 
 #: docs/python/platform-keys.md
 msgid "Start Python with the variables `KMIP_CONFIG` and `OPENSSL_CONF`. Nothing of the package `kmipkit` is used. It needs a Python with OpenSSL 3 or later: those of a Linux distribution, the official images of Docker, and those of python.org from 3.11 on. **The Python 3.10 of python.org cannot**: it has OpenSSL 1.1.1. `python -c \"import ssl; print(ssl.OPENSSL_VERSION)\"` says it. [A whole server](1) is tried in every change of the module, with keys of RSA and of EC."
-msgstr ""
+msgstr "请用变量 `KMIP_CONFIG` 和 `OPENSSL_CONF` 启动 Python。不使用软件包 `kmipkit` 的任何内容。它需要带有 OpenSSL 3 或更高版本的 Python：Linux 发行版的、Docker 官方镜像的，以及 python.org 自 3.11 起的 Python。**python.org 的 Python 3.10 不行**：它带有 OpenSSL 1.1.1。`python -c \"import ssl; print(ssl.OPENSSL_VERSION)\"` 会说明这一点。在模块的每次更改中，都会用 RSA 和 EC 的密钥试用[一个完整的服务器](1)。"
 
 #: docs/python/platform-keys.md
 msgid "On Windows and macOS it is tried in every change too, with the Python of python.org ([`provider.rs`](1)). The other way is a proxy in front that ends TLS."
-msgstr ""
+msgstr "在 Windows 和 macOS 上，每次更改时也会使用 python.org 的 Python 试用它（[`provider.rs`](1)）。另一种方式是在前面使用终止 TLS 的代理。"
 
 #: docs/python/byok.md
 msgid "Taking a key of the KMS to a cloud, in Python"
-msgstr ""
+msgstr "把 KMS 的密钥带到云中（Python）"
 
 #: docs/python/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kek_id`, the `kid` of the key exchange key, with its version: `byok.wrap(client, key, Cloud.AZURE, wrapping_key, kek_id)`"
-msgstr ""
+msgstr "密钥传输数据块，用于 `az keyvault key import --byok-file`。它需要 `kek_id`，即密钥交换密钥的 `kid`，包括其版本：`byok.wrap(client, key, Cloud.AZURE, wrapping_key, kek_id)`"
 
 #: docs/python/tape.md
 msgid "The keys of tapes, in Python"
-msgstr ""
+msgstr "磁带的密钥（Python）"
 
 #: docs/python/tape.md
 msgid "`kmipkit.tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, for the `attributes` of the call. To make the key:"
-msgstr ""
+msgstr "`kmipkit.tape` 有三个函数。它们不向 KMS 请求任何内容：其中两个给出属性列表，用于调用的 `attributes`。创建密钥："
 
 #: docs/python/tape.md
 msgid "`None` is a `TypeError`: give `b\"\"` for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "`None` 为 `TypeError`：对于磁带所没有的 KAD，请给出 `b\"\"`。[示例](1)创建磁带的密钥并查找它："
 
 #: docs/python/transfer.md
 msgid "Moving the keys of a server to another, in Python"
-msgstr ""
+msgstr "把一台服务器的密钥转移到另一台（Python）"
 
 #: docs/python/transfer.md
 msgid "`transfer.run` takes a client of each server, a name for the source that you choose and keep, and the file of the journal, and gives a report:"
-msgstr ""
+msgstr "`transfer.run` 接受每台服务器的一个客户端、由你为源服务器选定并保持不变的名称以及转移记录的文件，并给出报告："
 
 #: docs/python/transfer.md
 msgid "`None`: all the client can see"
@@ -4995,23 +4995,23 @@ msgstr "`None`：客户端能看到的全部对象"
 
 #: docs/python/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way, as a pair: its identifier in the source and that in the target"
-msgstr ""
+msgstr "在途中包装其他密钥的 AES 密钥，它在两台服务器中都存在，以一对值给出：它在源服务器中的标识符和在目标服务器中的标识符"
 
 #: docs/python/transfer.md
 msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` (the name) and `dry_run`, and as text `text`, `json` and `csv`, the table of identifiers. Of each `TransferredObject` (`None` is what there is not; the enumerations are in `kmipkit.constants`):"
-msgstr ""
+msgstr "`TransferReport` 含有 `objects`、`notes`、`complete`、`stopped`、`source`（名称）和 `dry_run`，以及文本形式的 `text`、`json` 和 `csv`，后者为标识符的对照表。每个 `TransferredObject` 含有（`None` 表示没有的内容；各枚举在 `kmipkit.constants` 中）："
 
 #: docs/python/transfer.md
 msgid "Its identifier in each server. `target_id` is `None` if it is not in the target"
-msgstr ""
+msgstr "它在每台服务器中的标识符。如果它不在目标服务器中，则 `target_id` 为 `None`"
 
 #: docs/python/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`. `None` if it did not get to the target"
-msgstr ""
+msgstr "一个 `TransferWay`：`IMPORT` 或 `REGISTER`。没有到达目标服务器时为 `None`"
 
 #: docs/python/transfer.md
 msgid "A `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`. `None` if it did not get to the target"
-msgstr ""
+msgstr "一个 `TransferMaterial`：`WRAPPED`、`AS_STORED`、`PUBLIC` 或 `CLEAR`。没有到达目标服务器时为 `None`"
 
 #: docs/python/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared` say that it is the same key"
@@ -5019,111 +5019,111 @@ msgstr "两台服务器说法相同的内容，以及无法比较的内容。只
 
 #: docs/python/transfer.md
 msgid "Neither client serves another thread meanwhile, and Python does not see Ctrl-C until the end: a process that is killed goes on where it was when it is run again. [The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "在此期间，两个客户端都不得用于其他线程，并且 Python 直到结束才会处理 Ctrl-C：被强行终止的进程在再次运行时会从停止的地方继续。[示例](1)演练并转移一个密钥："
 
 #: docs/python/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Python."
-msgstr ""
+msgstr "请求钩子是什么、它看到什么以及它的规则，在每种语言中都相同，在 [request-hook.md](1) 中统一说明；本页说明在 Python 中如何编写和给出它。"
 
 #: docs/python/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Python](2)): it reads the file and gives the client its hook, `guard.hook`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**它是一个构件，而不是编写策略的地方。** 如果只想允许某些算法，或规定如何创建每个密钥，请为 [`kmipkit-agility`](1) 编写策略文件（[在 Python 中](2)）：它读取该文件，并为客户端给出其钩子 `guard.hook`，不需要你的任何代码。对于策略没有涵盖的内容，请自行编写钩子：你自己程序的规则，或它所发送内容的日志。"
 
 #: docs/python/request-hook.md
 msgid "A request hook is a `kmipkit.RequestHook`: `Callable[[Item], Verdict]`. It is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict` (`Send | Refuse | Fill`):"
-msgstr ""
+msgstr "请求钩子是一个 `kmipkit.RequestHook`：`Callable[[Item], Verdict]`。它以 `Item` 形式得到请求消息（不含其头部的凭据），并返回 `Verdict`（`Send | Refuse | Fill`）："
 
 #: docs/python/request-hook.md
 msgid "The call raises `kmipkit.Refused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "调用引发 `kmipkit.Refused`，其消息带有 `reason`；不发送任何内容。"
 
 #: docs/python/request-hook.md
 msgid "An exception raised in the hook, or anything else returned, refuses the request too, with what went wrong as its reason: `None` as well, so a hook that forgets its `return` sends nothing. A request the rule could not judge is not sent. An order to stop raised in the hook (`KeyboardInterrupt`, with Ctrl+C, or `SystemExit`) refuses it too, and the call raises it instead of `Refused`. Not with an `AsyncPool`, whose hook runs on the pool's thread, where Ctrl+C never arrives: one the hook raises itself is `Refused` like any other exception."
-msgstr ""
+msgstr "在钩子中引发的异常或返回的其他任何内容也会拒绝请求，并以所出现的问题作为原因：`None` 也是如此，因此忘记 `return` 的钩子不会发送任何内容。规则无法判断的请求不会发送。在钩子中引发的停止命令（使用 Ctrl+C 时的 `KeyboardInterrupt`，或 `SystemExit`）也会拒绝请求，并由调用引发它，代替 `Refused`。使用 `AsyncPool` 时则不是这样，其钩子在连接池的线程上运行，Ctrl+C 绝不会到达那里：由钩子自己引发的停止命令与其他任何异常一样为 `Refused`。"
 
 #: docs/python/request-hook.md
 msgid "The call raises `Refused` (a `KmipLibraryError`, kind `Status.REFUSED`, `nothing_was_sent` true), and nothing is sent:"
-msgstr ""
+msgstr "调用引发 `Refused`（一种 `KmipLibraryError`，类别为 `Status.REFUSED`，`nothing_was_sent` 为 true），不发送任何内容："
 
 #: docs/python/request-hook.md
 msgid "The `Item` the hook is given, and every item read from it, is a copy: changing it changes nothing. A hook that adds fields builds the message to send, from copies of the parts it keeps, and returns it in `Fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "钩子所得到的 `Item` 以及从中读取的每个条目都是副本：更改它不会改变任何内容。要加入字段的钩子根据所保留部分的副本构造要发送的消息，并在 `Fill` 中返回它。这个钩子把每个 *Create* 的密钥放入一个组，除非程序已指明一个（*Object Group*，KMIP 3.0 没有它：[带有它的请求会失败](1)）："
 
 #: docs/python/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call raise `Refused` ([the rules](1))."
-msgstr ""
+msgstr "更改或去掉程序所写内容的消息，会使调用引发 `Refused`（[规则](1)）。"
 
 #: docs/python/request-hook.md
 msgid "On a client that exists, `client.set_request_hook(hook)` sets another from its next request, and `client.set_request_hook(None)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.set_request_hook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool.over`, without `Options`, gets a hook."
-msgstr ""
+msgstr "对于已存在的客户端，`client.set_request_hook(hook)` 从其下一个请求起设置另一个钩子，`client.set_request_hook(None)` 则停止询问。由连接池借出的客户端在归还时恢复连接池的钩子。`pool.set_request_hook(hook)` 在 `AsyncPool` 上这样做，可以在请求进行期间使用（[更改连接池](1)）：用 `AsyncPool.over` 创建而没有 `Options` 的连接池，就以这种方式得到钩子。"
 
 #: docs/python/request-hook.md
 msgid "The rules in Python"
-msgstr ""
+msgstr "Python 中的规则"
 
 #: docs/python/request-hook.md
 msgid "**It holds the GIL while it runs**, inside the call: a slow hook slows every thread that sends."
-msgstr ""
+msgstr "**它在运行期间持有 GIL**，处于调用内部：缓慢的钩子会使每个发送请求的线程变慢。"
 
 #: docs/python/request-hook.md
 msgid "**With an `AsyncPool` it runs on the pool's thread**, not in the event loop: it must not await anything nor use the pool."
-msgstr ""
+msgstr "**使用 `AsyncPool` 时，它在连接池的线程上运行**，而不是在事件循环中：它不得等待任何内容，也不得使用该连接池。"
 
 #: docs/python/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*: like what a `Transport` is given, it stays in memory until it is collected."
-msgstr ""
+msgstr "**消息含有请求的值**，对于 *Register* 还包括密钥材料：与 `Transport` 所得到的内容一样，它会留在内存中，直到将其回收。"
 
 #: docs/python/envelope.md
 msgid "Part of the [Python guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Python of it."
-msgstr ""
+msgstr "[Python 指南](1)的一部分。自 1.1.0 起。数据在程序中用自己的、只用一次的密钥密封，KMS 只用它的一个密钥加密该密钥。它是什么，何时使用、何时不使用，以及每个设置的代价，见 [envelope.md](2)；各字节见[格式](3)。本页讲述其 Python 部分。"
 
 #: docs/python/envelope.md
 msgid "It is synchronous only: from asyncio, run it in a thread (`asyncio.to_thread`). The example is [`envelope.py`](1)."
-msgstr ""
+msgstr "它只有同步方式：从 asyncio 中，请在线程中运行它（`asyncio.to_thread`）。示例为 [`envelope.py`](1)。"
 
 #: docs/python/envelope.md
 msgid "`kmipkit.Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `open` opens them with one *Decrypt*, into a `bytearray` that is yours to erase. `close` (or leaving a `with`) frees the envelope and the data keys it kept."
-msgstr ""
+msgstr "`kmipkit.Envelope(key)` 为该 KMS 密钥创建信封（即它的 *Unique Identifier*：*Active* 且可以 *Encrypt* 和 *Decrypt* 的 AES 密钥）。`seal` 用客户端的一次 *Encrypt* 密封字节，并与*上下文*绑定：即你自己的字节，不会存储，解封时必须相同。`open` 用一次 *Decrypt* 将其解封到由你负责擦除的 `bytearray` 中。`close`（或离开 `with`）会释放信封及其所保留的数据密钥。"
 
 #: docs/python/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, raise `kmipkit.Integrity` (`Status.INTEGRITY`), with one message that does not say which. Data sealed with a KMS key the envelope does not accept raises `ConfigurationError` before anything is sent."
-msgstr ""
+msgstr "已更改的数据，或不是密封时所用的上下文或 KMS 密钥，会引发 `kmipkit.Integrity`（`Status.INTEGRITY`），使用同一条消息，不说明是哪一种。用信封所不接受的 KMS 密钥密封的数据，会在发送任何内容之前引发 `ConfigurationError`。"
 
 #: docs/python/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `fingerprint` takes a `str` or bytes, and gives `None` for `None`."
-msgstr ""
+msgstr "它属于一列，可以同时为多个线程提供服务，并且只在打开时询问 KMS。`fingerprint` 接受 `str` 或字节，对 `None` 给出 `None`。"
 
 #: docs/python/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "一个数据密钥最多用于 `messages` 条消息（最多 2^32）和 `seconds`。其中任何一个为零都会将其关闭；不足一毫秒按一毫秒计算。"
 
 #: docs/python/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `seconds`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "最多保留 `entries` 个已解开的数据密钥，每个保留 `seconds`。其中任何一个为零都会将其关闭；不足一毫秒按一毫秒计算。"
 
 #: docs/python/envelope.md
 msgid "A negative number or time is a `ValueError`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `str`, or an `Id` if it was given one. All are from 1.4.0 on."
-msgstr ""
+msgstr "负的数字或时间为 `ValueError`。表中的数字为常量：`Envelope.SEGMENT_SIZE`、`MIN_SEGMENT_SIZE` 和 `MAX_SEGMENT_SIZE`（默认的段大小及其上下限）、`REUSE_BYTES`、`MAX_REUSE_MESSAGES` 和 `MAX_REUSE_BYTES`。`envelope.key` 是它用来密封的 KMS 密钥的标识符，为 `str`；如果给出的是 `Id`，则为后者。这些都自 1.4.0 起提供。"
 
 #: docs/python/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running, and a function that one of them calls (a stream, a trace, a request hook) may call it (from 1.4.0 on). What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**在重用或缓存数据密钥期间，已吊销的 KMS 密钥会继续起作用**，直到所给的时间过去。`envelope.clear_data_keys()`（自 1.3.0 起）擦除所保留的数据密钥，这样下一个调用会询问 KMS。与设置不同，它不等待正在运行的调用，并且可以由其中某个调用所调用的函数（流、跟踪、请求钩子）来调用（自 1.4.0 起）。这些设置还有什么代价，以及如何选择各数字，见 [envelope.md](1)。"
 
 #: docs/python/envelope.md
 msgid "`seal_stream` and `open_stream` read a binary file object (`read`) to its end and write another (`write`), a segment at a time; neither is closed (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker). What a stream raises, the call raises. A stream cannot use the client of the call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0, a change waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`seal_stream` 和 `open_stream` 把二进制文件对象（`read`）读取到结尾，并写入另一个（`write`），一次一段；两者都不会关闭（`kmipkit.envelope.Reader` 和 `Writer` 是它们的类型，供类型检查器使用）。流所引发的异常由该调用引发。流不能使用该调用的客户端，也不能关闭信封或更改其设置：为 `RuntimeError`（在 1.3.0 及之前，更改会永远等待该调用）。在该客户端的跟踪或请求钩子中也是如此。"
 
 #: docs/python/envelope.md
 msgid "`write` gives how many bytes it took, as in Python's `io`, and is called again with the rest until it has taken all (from 1.4.0 on; before, the rest was lost). One that takes none is an `OSError`. `None` from an `io.RawIOBase` says that it can take none now: `BlockingIOError`. `None` from any other object says nothing, and counts as all."
-msgstr ""
+msgstr "`write` 给出它接受了多少字节，与 Python 的 `io` 相同，并会以其余的字节再次调用它，直到全部接受（自 1.4.0 起；在此之前，其余的字节会丢失）。不接受任何字节的为 `OSError`。来自 `io.RawIOBase` 的 `None` 表示现在无法接受：为 `BlockingIOError`。来自其他任何对象的 `None` 没有说明任何内容，按全部接受处理。"
 
 #: docs/python/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `open_stream` raises, discard everything it wrote."
-msgstr ""
+msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段在写出之前都经过认证，但数据遭到截断只有在结尾才能发现：当 `open_stream` 引发异常时，请丢弃它所写出的一切。"
 
 #: docs/python/envelope.md
 msgid "`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report (a `RewrapReport`) under `failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrap_files`（自 1.2.0 起）就地把多个已密封的文件改为使用信封自己的密钥。已使用该密钥的文件保持不变；其他文件必须使用信封所接受的密钥。每次都会读取每个文件的头部，因此在停止之后，再次运行即可从停止的地方继续。失败的文件连同其异常位于报告（`RewrapReport`）的 `failed` 中，其他文件仍会更改。文件保留什么，以及在销毁旧密钥之前应检查什么：[envelope.md](1)。"
 
 #: docs/python/envelope.md
 msgid "`Envelope.info` (bytes) and `Envelope.info_file` (a path) read the header without the KMS: a `SealedInfo` with the KMS `key` it names, `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
@@ -5131,63 +5131,63 @@ msgstr "`Envelope.info`（字节）和 `Envelope.info_file`（路径）读取头
 
 #: docs/python/field-encryption.md
 msgid "Encrypted columns with SQLAlchemy"
-msgstr ""
+msgstr "使用 SQLAlchemy 的加密列"
 
 #: docs/python/field-encryption.md
 msgid "From 1.2.0 on. A column that SQLAlchemy seals on write and opens on read, with the program's envelope. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "自 1.2.0 起。由 SQLAlchemy 用程序的信封在写入时密封、在读取时解封的列。存储什么、对已密封的列不能做什么以及上下文如何工作，见[适用于每种语言的页面](1)：请先阅读它。"
 
 #: docs/python/field-encryption.md
 msgid "The types are in `kmipkit.sqlalchemy`, for SQLAlchemy 2, an extra of the package:"
-msgstr ""
+msgstr "各类型在 `kmipkit.sqlalchemy` 中，用于 SQLAlchemy 2，是软件包的一个 extra："
 
 #: docs/python/field-encryption.md
 msgid "`EncryptedString(envelope, pool, context)` is a text column, in base64; `EncryptedBytes(envelope, pool, context)` a binary one. Each value takes a client from the pool. Neither `Envelope` nor `Pool` connects when it is made, so both can be made where the tables are declared."
-msgstr ""
+msgstr "`EncryptedString(envelope, pool, context)` 为文本列，采用 base64；`EncryptedBytes(envelope, pool, context)` 为二进制列。每个值都从连接池取得一个客户端。`Envelope` 和 `Pool` 在创建时都不会连接，因此可以在声明各表的地方创建两者。"
 
 #: docs/python/field-encryption.md
 msgid "They work in a `Table` of SQLAlchemy Core too. With `AsyncSession` the conversion still is synchronous: the event loop waits for the KMS. Use the settings below, or keep those queries out of the loop."
-msgstr ""
+msgstr "它们也可以用于 SQLAlchemy Core 的 `Table`。使用 `AsyncSession` 时，转换仍是同步的：事件循环会等待 KMS。请使用下面的设置，或使这些查询不在该循环中进行。"
 
 #: docs/python/field-encryption.md
 msgid "The example above has it: a column of `String(64)`, and `fingerprint_of(column, fingerprint, index)` once, after the class is declared. Each time the attribute of an object is set, the fingerprint is set too, `None` for `None`. A query compares the column with `index.fingerprint(value)`."
-msgstr ""
+msgstr "上面的示例含有它：一个 `String(64)` 的列，并在声明类之后调用一次 `fingerprint_of(column, fingerprint, index)`。每次设置对象的属性时，也会设置指纹，对 `None` 为 `None`。查询把该列与 `index.fingerprint(value)` 比较。"
 
 #: docs/python/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "指纹的密钥只创建一次，使用 `BlindIndex.new_key(envelope, client)` 或[命令行](1)，并与程序的设置保存在一起。"
 
 #: docs/python/field-encryption.md
 msgid "`BlindIndex(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared."
-msgstr ""
+msgstr "`BlindIndex(envelope, client, sealed_key, context)` 询问 KMS 一次。请在程序启动时创建它，而不是在声明各表的地方。"
 
 #: docs/python/field-encryption.md
 msgid "Write the value in one way before it is set and before it is looked for, as `normalised` does."
-msgstr ""
+msgstr "请在设置值之前以及查找它之前，以同一种方式书写它，就像 `normalised` 那样。"
 
 #: docs/python/field-encryption.md
 msgid "**A `Table` of SQLAlchemy Core, and an `insert()` or `update()` of many rows, do not set the attribute of an object**: give them both columns."
-msgstr ""
+msgstr "**SQLAlchemy Core 的 `Table`，以及针对多行的 `insert()` 或 `update()`，不会设置对象的属性**：请为它们给出两列。"
 
 #: docs/python/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column, with a second call of `fingerprint_of`. The walk, with SQL, which does not go through the types:"
-msgstr ""
+msgstr "对两者来说[步骤](1)相同。另一个密钥就是另一列，并再调用一次 `fingerprint_of`。使用 SQL 进行的遍历，它不经过这些类型："
 
 #: docs/python/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint."
-msgstr ""
+msgstr "这里的各值在密封之前已经规范化；如果你的没有，请在计算每个值的指纹之前将其规范化。"
 
 #: docs/python/field-encryption.md
 msgid "Make the envelope with the new key and `accept` the old one, then move the stored values with SQL, which does not go through the type ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "请用新密钥创建信封，并用 `accept` 接受旧密钥，然后用不经过该类型的 SQL 更改所存储的各值（[为什么在程序运行期间这样做是安全的](1)）："
 
 #: docs/python/field-encryption.md
 msgid "Each value is a transaction of its own, so none waits for the KMS."
-msgstr ""
+msgstr "每个值都有自己的事务，因此没有任何事务会等待 KMS。"
 
 #: docs/python/field-encryption.md
 msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself is as always: an error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
-msgstr ""
+msgstr "这些类型的任何错误都不带有明文值，无论在其文本中还是在它背后的错误中。SQLAlchemy 自己所写的内容则与平常一样：数据库的错误以及 `echo=True` 的日志按发送时的样子显示参数，即已密封的值，而没有加密的列的参数为明文。带有这些类型的值的语句不能用 `literal_binds` 编译，否则会在其文本中写出明文值。"
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
@@ -5195,7 +5195,7 @@ msgstr "读取行时出现 `Integrity`"
 
 #: docs/python/field-encryption.md
 msgid "The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`."
-msgstr ""
+msgstr "值已更改，或属于另一列。或它从未密封过：这时消息为 `this is not sealed data`。"
 
 #: docs/python/field-encryption.md
 msgid "`binascii.Error` when a row is read"
@@ -5203,15 +5203,15 @@ msgstr "读取行时出现 `binascii.Error`"
 
 #: docs/python/field-encryption.md
 msgid "The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`."
-msgstr ""
+msgstr "文本列含有不是 base64 的内容，大多数明文值都是如此。恰好是 base64 的则为 `Integrity`。"
 
 #: docs/python/field-encryption.md
 msgid "`ConnectionFailure`, `ServerError`, `PoolTimeout`... when a row is written or a query is made"
-msgstr ""
+msgstr "在写入行或进行查询时出现 `ConnectionFailure`、`ServerError`、`PoolTimeout`……"
 
 #: docs/python/field-encryption.md
 msgid "The KMS or the pool failed. The error is KMIPKit's own, not in a `StatementError`: SQLAlchemy would write the parameters, which are the clear values, in the text of that one."
-msgstr ""
+msgstr "KMS 或连接池失败。该错误是 KMIPKit 自己的，而不在 `StatementError` 中：SQLAlchemy 会在后者的文本中写出参数，即明文值。"
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` when a row is written"
@@ -5219,123 +5219,123 @@ msgstr "写入行时出现 `ValueError`"
 
 #: docs/python/field-encryption.md
 msgid "The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value."
-msgstr ""
+msgstr "值不是文本（对于 `EncryptedBytes` 则不是字节），或含有半个代理对，它不是有效的 Unicode。错误指明列，绝不给出值。"
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` that names `literal_binds` when a statement is compiled"
-msgstr ""
+msgstr "在编译语句时出现指明 `literal_binds` 的 `ValueError`"
 
 #: docs/python/field-encryption.md
 msgid "See above: send the value as a parameter."
-msgstr ""
+msgstr "见上文：请以参数形式发送该值。"
 
 #: docs/python/safety.md
 msgid "Safety: closing, native code, values and secrets"
-msgstr ""
+msgstr "安全：关闭、本机代码、值和机密信息"
 
 #: docs/python/safety.md
 msgid "What a reviewer asks of a Python package that calls native code: when its objects end, what crosses into C and how it is checked, and where secrets go. The same questions for the library itself are answered in [secrets.md](1) and the [C guide](2)."
-msgstr ""
+msgstr "审查者对调用本机代码的 Python 软件包所提出的问题：它的对象何时结束，什么会进入 C 以及如何检查，机密信息去往哪里。针对库自身的同样问题，在 [secrets.md](1) 和 [C 指南](2)中回答。"
 
 #: docs/python/safety.md
 msgid "When connections end, and what closing waits for"
-msgstr ""
+msgstr "连接何时结束，以及关闭会等待什么"
 
 #: docs/python/safety.md
 msgid "[Closing](1)"
-msgstr ""
+msgstr "[关闭](1)"
 
 #: docs/python/safety.md
 msgid "What runs in native code, and what can crash the process"
-msgstr ""
+msgstr "什么在本机代码中运行，什么可能使进程崩溃"
 
 #: docs/python/safety.md
 msgid "[Native code](1)"
-msgstr ""
+msgstr "[本机代码](1)"
 
 #: docs/python/safety.md
 msgid "What is refused before it crosses to C"
-msgstr ""
+msgstr "哪些内容在进入 C 之前遭到拒绝"
 
 #: docs/python/safety.md
 msgid "[Values](1)"
-msgstr ""
+msgstr "[值](1)"
 
 #: docs/python/safety.md
 msgid "What a server can make the library do"
-msgstr ""
+msgstr "服务器可以使库做什么"
 
 #: docs/python/safety.md
 msgid "[What a faulty or malicious server can do](1)"
-msgstr ""
+msgstr "[有故障或恶意的服务器可以做什么](1)"
 
 #: docs/python/safety.md
 msgid "What is erased, what `repr` shows, what a log or traceback can show"
-msgstr ""
+msgstr "擦除什么，`repr` 显示什么，日志或回溯信息可能显示什么"
 
 #: docs/python/safety.md
 msgid "[Secrets](1)"
-msgstr ""
+msgstr "[机密信息](1)"
 
 #: docs/python/safety.md
 msgid "`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` and `Connection` hold a native object: a connection, its TLS state, a thread. So do an `Envelope` and a `BlindIndex`: the keys they keep, which `close()` erases. Each is a context manager and has `close()`:"
-msgstr ""
+msgstr "`Client`、`Pool`、`AsyncPool`、`AsyncClient`、`Listener`、`Incoming` 和 `Connection` 持有本机对象：连接、它的 TLS 状态、线程。`Envelope` 和 `BlindIndex` 也是如此：持有它们所保留的密钥，由 `close()` 擦除。每个都是上下文管理器，并有 `close()`："
 
 #: docs/python/safety.md
 msgid "`close()` stops new calls at once (they raise `ValueError: the client is closed`), waits for the calls in progress on other threads, and frees the native object. Closing again does nothing; `closed` says whether it is closed, on a `Client` and, from 1.3.0 on, on a `Pool`, an `AsyncPool`, a `Listener`, a `Connection` and an `Envelope`; a `BlindIndex` has no `closed`."
-msgstr ""
+msgstr "`close()` 立即停止新的调用（它们会引发 `ValueError: the client is closed`），等待其他线程上正在进行的调用，并释放本机对象。再次关闭没有任何作用；`closed` 说明它是否已关闭，适用于 `Client`，自 1.3.0 起也适用于 `Pool`、`AsyncPool`、`Listener`、`Connection` 和 `Envelope`；`BlindIndex` 没有 `closed`。"
 
 #: docs/python/safety.md
 msgid "A `Listener` first interrupts an `accept` that waits, in any thread (that `accept` raises `ListenerClosed` within a few milliseconds), so closing it does not wait for a server to connect ([stopping](1)). A `Connection` ends the `serve` in progress the same way: it raises `ConnectionFailure`, once the handler's method that is running returns."
-msgstr ""
+msgstr "`Listener` 会先中断任何线程中正在等待的 `accept`（该 `accept` 在几毫秒之内引发 `ListenerClosed`），因此关闭它时不会等待服务器连接（[停止](1)）。`Connection` 以同样的方式结束正在进行的 `serve`：一旦正在运行的处理程序方法返回，后者会引发 `ConnectionFailure`。"
 
 #: docs/python/safety.md
 msgid "A `Pool` closes the clients it lent (each after the call it is in) before itself. An `AsyncPool` closes those it lent, and waits for every request in flight ([concurrency](1)). An `AsyncClient` waits for nothing: its requests in flight end, and then its connection goes back."
-msgstr ""
+msgstr "`Pool` 在关闭自己之前，先关闭它所借出的客户端（每个都在其所处的调用之后关闭）。`AsyncPool` 关闭它所借出的客户端，并等待每个进行中的请求（[并发](1)）。`AsyncClient` 不等待任何内容：它的进行中的请求会结束，然后归还其连接。"
 
 #: docs/python/safety.md
 msgid "An object nobody closed is closed when the garbage collector takes it, by a `weakref.finalize`, and at the exit of the interpreter. That finalizer waits at most a second for a call in progress (a daemon thread may still be in one at exit); after that the native object is left to the end of the process rather than freed under the call. Closing explicitly is what guarantees that a connection ends when the program says. An `AsyncPool` is kept alive by its requests in flight and is freed on a thread of its own ([an `AsyncPool` nobody closed](1))."
-msgstr ""
+msgstr "没有关闭的对象，在垃圾收集器将其回收时由 `weakref.finalize` 关闭，以及在解释器退出时关闭。该终结器最多等待正在进行的调用一秒（在退出时，守护线程可能仍处于调用中）；之后，会将本机对象留到进程结束，而不是在调用进行时释放它。只有明确关闭才能保证连接在程序指定的时刻结束。`AsyncPool` 由其进行中的请求保持存在，并在自己的一个线程上释放（[没有关闭的 `AsyncPool`](1)）。"
 
 #: docs/python/safety.md
 msgid "The native object is freed once, however many threads close it at the same time, and each `close()` returns when it is done. A closed object no longer keeps the trace, the hook or the transport it was given."
-msgstr ""
+msgstr "无论有多少个线程同时关闭本机对象，它都只释放一次，每个 `close()` 都在完成时返回。已关闭的对象不再保留所得到的跟踪、钩子或传输。"
 
 #: docs/python/safety.md
 msgid "A function the library is calling (a trace, a request hook, a transport, a handler) cannot close the object that is calling it, nor the `Pool` that lent it: `RuntimeError`. A handler can close its `Connection`, which ends when the handler's method returns. The `close` of a transport may call its client's: it does nothing more."
-msgstr ""
+msgstr "由库调用的函数（跟踪、请求钩子、传输、处理程序）不能关闭调用它的对象，也不能关闭借出该对象的 `Pool`：为 `RuntimeError`。处理程序可以关闭其 `Connection`，后者在处理程序的方法返回时结束。传输的 `close` 可以调用其客户端的关闭方法：不会再有任何作用。"
 
 #: docs/python/safety.md
 msgid "Items, `Attributes` and responses hold no connection: they are freed by the garbage collector like any object, with nothing to close."
-msgstr ""
+msgstr "条目、`Attributes` 和响应不持有连接：它们像任何对象一样由垃圾收集器释放，没有需要关闭的内容。"
 
 #: docs/python/safety.md
 msgid "Every call goes through `ctypes` to the C interface of the library (`kmipkit_c`), declared function by function from a table generated with the C header ([internals](1)). The library is Rust: a panic inside it is caught at the C boundary, not a crash. A call that returns a status raises `InternalError`; the few that return a value without a status (the count of idle connections, reading a field) give the empty value (0, `None`, no bytes) instead, and a request the asynchronous pool lost raises `InternalError` from its awaitable. A panic is a defect of the library: report it. What can still end the process is what ends any process with native code: a library that is not the one the package was generated for (refused when it is loaded, if its ABI is another or a function is missing; not detected if a signature changed with the same name: the version numbers of the package and the library are meant to move together), and a defect in the package or the library."
-msgstr ""
+msgstr "每个调用都通过 `ctypes` 进入库的 C 接口（`kmipkit_c`），后者根据与 C 头文件一起生成的表逐个函数声明（[内部结构](1)）。库是用 Rust 编写的：其内部的 panic 会在 C 边界上捕获，而不会崩溃。返回状态的调用会引发 `InternalError`；少数返回值而没有状态的调用（空闲连接的数量、读取字段）则给出空值（0、`None`、没有字节），异步连接池丢失的请求从其可等待对象引发 `InternalError`。panic 是库的缺陷：请报告它。仍可能结束进程的，是会结束任何带有本机代码的进程的内容：不是软件包生成时所针对的库（如果其 ABI 不同或缺少某个函数，会在加载时遭到拒绝；如果名称相同而签名改变，则检测不到：软件包和库的版本号应一起更新），以及软件包或库中的缺陷。"
 
 #: docs/python/safety.md
 msgid "What holds a native object cannot be pickled, since a copy would be an address that means nothing once the original is gone or in another process: an `Item`, an `Attributes`, a response that holds one, `Client`, `Pool` and the others refuse with `TypeError`. `copy.copy` copies an `Item`, but not a `Client` nor what is closed as one. To move an item between processes, send `item.encode(Encoding.TTLV)` and `Item.decode` it there. Exceptions pickle correctly."
-msgstr ""
+msgstr "持有本机对象的内容不能进行 pickle，因为其副本将是一个地址，一旦原对象不存在或位于另一个进程中就没有意义：`Item`、`Attributes`、含有它们的响应、`Client`、`Pool` 以及其他对象会以 `TypeError` 拒绝。`copy.copy` 可以复制 `Item`，但不能复制 `Client`，也不能复制像它那样需要关闭的内容。要在进程之间传递条目，请发送 `item.encode(Encoding.TTLV)`，并在那里使用 `Item.decode`。异常可以正确地进行 pickle。"
 
 #: docs/python/safety.md
 msgid "Every value is checked in Python, before it crosses into C, against the C type of the field it goes to; what does not fit is a `TypeError` or a `ValueError` naming the field, never a number silently cut short or a text silently cut at a zero byte (`Recorder` is [the transport that sends nothing](1)):"
-msgstr ""
+msgstr "每个值在进入 C 之前，都在 Python 中对照其目标字段的 C 类型检查；不符合的为指明该字段的 `TypeError` 或 `ValueError`，绝不会悄悄截断数字，也绝不会在零字节处悄悄截断文本（`Recorder` 是[不发送任何内容的传输](1)）："
 
 #: docs/python/safety.md
 msgid "Accepted"
-msgstr ""
+msgstr "接受"
 
 #: docs/python/safety.md
 msgid "A number"
-msgstr ""
+msgstr "数字"
 
 #: docs/python/safety.md
 msgid "an `int` (an `IntEnum` is one) within the range of its C type"
-msgstr ""
+msgstr "在其 C 类型范围之内的 `int`（`IntEnum` 也是）"
 
 #: docs/python/safety.md
 msgid "a `bool`, a `float`, out of range"
-msgstr ""
+msgstr "`bool`、`float`、超出范围"
 
 #: docs/python/safety.md
 msgid "`True` or `False`"
@@ -5343,67 +5343,67 @@ msgstr "`True` 或 `False`"
 
 #: docs/python/safety.md
 msgid "anything else, `0` and `1` too"
-msgstr ""
+msgstr "其他任何内容，也包括 `0` 和 `1`"
 
 #: docs/python/safety.md
 msgid "A text"
-msgstr ""
+msgstr "文本"
 
 #: docs/python/safety.md
 msgid "a `str` without a zero byte; that of an `Item` can have one"
-msgstr ""
+msgstr "没有零字节的 `str`；`Item` 的文本可以有零字节"
 
 #: docs/python/safety.md
 msgid "`bytes`, a zero byte"
-msgstr ""
+msgstr "`bytes`、零字节"
 
 #: docs/python/safety.md
 msgid "`bytes`, `bytearray`, `memoryview` (contiguous)"
-msgstr ""
+msgstr "`bytes`、`bytearray`、`memoryview`（连续的）"
 
 #: docs/python/safety.md
 msgid "`str`, a list of numbers"
-msgstr ""
+msgstr "`str`、数字的列表"
 
 #: docs/python/safety.md
 msgid "A path"
-msgstr ""
+msgstr "路径"
 
 #: docs/python/safety.md
 msgid "a `str` or an `os.PathLike`"
-msgstr ""
+msgstr "`str` 或 `os.PathLike`"
 
 #: docs/python/safety.md
 msgid "An identifier"
-msgstr ""
+msgstr "标识符"
 
 #: docs/python/safety.md
 msgid "a `str` or an `Id`"
-msgstr ""
+msgstr "`str` 或 `Id`"
 
 #: docs/python/safety.md
 msgid "What the library then checks (that a value exists in the version of the connection, that a request can be written) raises `InvalidRequest` before anything is sent ([diagnostics](1)). mypy finds most of the type mistakes earlier ([types](2))."
-msgstr ""
+msgstr "之后由库检查的内容（某个值在连接的版本中是否存在、是否可以书写请求），会在发送任何内容之前引发 `InvalidRequest`（[诊断](1)）。mypy 可以更早地发现大多数类型错误（[类型](2)）。"
 
 #: docs/python/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Python, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "从网络读取的一切都由 Rust 库读取，而不是由 Python 读取，并有界限，解析的问题会成为错误："
 
 #: docs/python/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.max_message_size` and `Options.max_depth` change both; `ListenerOptions` has the same two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "大于 16 MiB 或嵌套深度超过 64 级的响应，会在为其分配内存之前遭到拒绝（`Options.max_message_size` 和 `Options.max_depth` 更改两者；`ListenerOptions` 对监听器所读取的内容有同样的两个设置；不接受超过 128 的深度，这样消息就不能使读取它的栈溢出）。"
 
 #: docs/python/safety.md
 msgid "A response that is not valid KMIP is an `InvalidResponse`, never skipped over in silence; a panic of the library on what it reads would be an `InternalError`, not a crash ([native code](1))."
-msgstr ""
+msgstr "不是有效 KMIP 的响应为 `InvalidResponse`，绝不会悄悄略过；库在读取内容时发生的 panic 会是 `InternalError`，而不是崩溃（[本机代码](1)）。"
 
 #: docs/python/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off (`insecure_skip_verification`)."
-msgstr ""
+msgstr "会验证服务器的证书及其名称，除非程序将其关闭（`insecure_skip_verification`）。"
 
 #: docs/python/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is unpickled, evaluated or turned into Python objects by name, and nothing is loaded or run: the package copies what the library read into its dataclasses, `Item`s, `int`s, `str`s and `bytes`. What the server wrote in its *Result Message* is kept as the server wrote it, and the server's requests to a listener reach a `Handler` the same way."
-msgstr ""
+msgstr "对各解析器进行模糊测试；其涵盖和不涵盖的内容见 [security.md](1)。所收到的任何内容都不会进行 unpickle、求值或按名称转换为 Python 对象，也不会加载或运行任何内容：软件包把库所读取的内容复制到其 dataclass、`Item`、`int`、`str` 和 `bytes` 中。服务器在其 *Result Message* 中所写的内容按原样保留，服务器发送给监听器的请求也以同样的方式到达 `Handler`。"
 
 #: docs/python/safety.md
 msgid "Bytes given to the library are copied once into a C buffer, without another copy in Python, and handed over; when a field can hold a secret (key material, *Data*, `key_pem`, `pkcs12`, passwords inside items), that buffer is overwritten with zeros when the call returns. The library erases its own copies of every secret when it is done with them, as in every language ([secrets.md](1))."

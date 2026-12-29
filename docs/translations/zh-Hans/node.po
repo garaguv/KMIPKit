@@ -3095,7 +3095,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "其中第一次读取会开始计算握手的时间（`handshakeTimeoutMs`），该时间由所有这些读取和握手共用。超过之后，读取以 `TimeoutFailure` 失败；如果对端在此之前关闭了连接，则为 `ConnectionFailure`。发生其中任何一种之后，该连接都不再有用：请将其关闭。"
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
@@ -3187,7 +3187,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
-msgstr ""
+msgstr "`caFile`、`caFiles`（列表）或 `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendorTags(product)` 和 `vendorValues(product)` 列出产品所增加的一切，各为一个 `VendorEntry`，含有它的编号（`value`）、名称（供人阅读的 `name`，以及 JSON 和 XML 中的 `wireName`）、标签的类型（`itemType`）或值的枚举（`enumeration`，以及含有它的 `tags`），以及具有它的产品版本（`since`、`until`；`introduced` 说明它是在第一个版本中出现的，还是该版本只是所检查的最旧版本）（自 1.4.0 起）。"
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
