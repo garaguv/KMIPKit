@@ -10191,7 +10191,7 @@ msgstr "更改密钥多个名称中的一个。当前名称说明是哪一个，
 
 #: docs/go/operations/modify-attribute.md
 msgid "Any other error is returned as it is. If `from` cannot be a name (it has a zero byte, or is not UTF-8), nothing is sent, from 1.6.0 on: without the current name the server would change whichever the key has."
-msgstr ""
+msgstr "其他任何错误都原样返回。自 1.6.0 起，如果 `from` 不能作为名称（含有零字节，或不是 UTF-8），则什么也不发送：没有当前名称时，服务器会更改该密钥所具有的任意一个名称。"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"

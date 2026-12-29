@@ -69,6 +69,7 @@
 | backport | 向后移植 |
 | backup | 备份 |
 | balancer | 负载均衡器 |
+| barcode (of a tape) | 条形码 |
 | batch, batch item | 批处理、批处理项 |
 | battery (of the verification) | 验证用例集 |
 | binding | 绑定 |
@@ -89,11 +90,14 @@
 | claim (of a server) | 声明 |
 | clean up | 清理 |
 | client, server | 客户端、服务器 |
+| column (a key of one column, of any column) | 列（属于一个列、属于任何列） |
 | column, row, query (of a database) | 列、行、查询 |
 | command, command line | 命令、命令行 |
 | compromise (the reason of a *Revoke*) | 泄露 |
 | connection | 连接 |
+| constraints, defaults (of the server) | 约束、默认值 |
 | context (of the envelope) | 上下文 |
+| correlation value | 关联值 |
 | credential | 凭据 |
 | critical (a *Message Extension*) | 关键 |
 | crypto-agility | 密码敏捷性 |
@@ -101,6 +105,7 @@
 | data key | 数据密钥 |
 | decision record | 决策记录 |
 | default, by default | 默认值、默认 |
+| defect, finding (of a threat model) | 缺陷、结论 |
 | dependency | 依赖 |
 | deprecated | 已弃用 |
 | destroy | 销毁 |
@@ -118,6 +123,7 @@
 | evidence | 依据 |
 | exchange (a request and its response) | 交互 |
 | exit code | 退出码 |
+| exit status (of the command line) | 退出状态 |
 | expire; end (a certificate) | 过期；到期 |
 | exporter | 导出器 |
 | external key store (AWS) | 外部密钥存储 |
@@ -135,6 +141,7 @@
 | guard (of crypto-agility) | 守卫 |
 | guide | 指南 |
 | handler | 处理程序 |
+| handshake (whole, shorter) | 完整的握手、较短的握手 |
 | handshake | 握手 |
 | hash | 哈希 |
 | header (of a message; of the PROXY protocol) | 消息头、请求头；头部 |
@@ -143,10 +150,12 @@
 | identifier | 标识符 |
 | idle (a connection) | 空闲 |
 | in flight | 进行中 |
+| in place (rewrap) | 就地 |
 | in the clear | 明文形式、以明文 |
 | instant server (of the measurements) | 即时应答服务器 |
 | inventory | 清单 |
 | issue (a certificate) | 签发 |
+| item (counted by a limit) | 条目 |
 | item (of a message; of a list) | 条目；项 |
 | journal (of a transfer) | 转移记录 |
 | journal (of the central server of policies) | 发布记录 |
@@ -156,11 +165,14 @@
 | key manager | 密钥管理系统 |
 | known gap | 已知不足 |
 | lease | 租约 |
+| ledger (of the probe) | 台账 |
 | lenient, strict | 宽松、严格 |
 | library, shared library | 库、共享库 |
 | life of a key | 密钥的生命周期 |
+| link (symbolic) | 链接、符号链接 |
 | listener | 监听器 |
 | log | 日志 |
+| look (at a KMS, of the operator) | 查看 |
 | managed object | 托管对象 |
 | mask, usage mask | 掩码、用途掩码 |
 | message | 消息 |
@@ -170,6 +182,7 @@
 | nesting | 嵌套 |
 | object | 对象 |
 | on, off | 开启、关闭 |
+| opaque object（泛指） | 不透明对象 |
 | open (an envelope, sealed data) | 解封；打开的是文件和连接 |
 | opened data key (by the KMS) | 已解开的数据密钥 |
 | operation | 操作 |
@@ -185,8 +198,10 @@
 | pool, asynchronous pool | 连接池、异步连接池 |
 | post-quantum | 后量子 |
 | preview | 预览 |
+| principal (of the threat model) | 参与方 |
 | private key, public key, symmetric key | 私钥、公钥、对称密钥 |
 | probe (`kmipkit-probe`) | 探测工具；动词是“探测” |
+| program with more rights than who started it | 权限高于启动它的用户的程序 |
 | program's settings (its configuration) | 程序的配置 |
 | random | 随机 |
 | receipt | 回执 |
@@ -202,6 +217,7 @@
 | request form (as opposed to a shortcut) | 请求形式 |
 | retire (an object) | 退役 |
 | retry | 重试 |
+| reuse (a TLS session) | 重用 |
 | revocation list | 吊销列表 |
 | revoke | 吊销 |
 | rewrap | 重新包装 |
@@ -212,11 +228,14 @@
 | seal, sealed data | 密封、密封数据 |
 | secret (any sensitive value; a password kept in the KMS) | 机密信息；机密 |
 | segment (of sealed data) | 分段 |
+| serial (of a policy) | 序号 |
 | server profile | 服务器 profile |
+| session (of TLS) | 会话 |
 | shared secret (of a KEM) | 共享秘密 |
 | shortcut (of the client) | 快捷方法 |
 | sign, signature, verify | 签名、签名、验证；“验签”只用在很短的标签里 |
 | signature algorithm | 签名算法 |
+| sink (of the threat model) | 敏感操作 |
 | source, target (of a transfer) | 源、目标 |
 | specification, standard | 规范、标准 |
 | split key, share | 拆分密钥、份额 |
@@ -231,7 +250,9 @@
 | test, test vector | 测试、测试向量 |
 | thread, thread-safe | 线程、线程安全 |
 | threat model | 威胁模型 |
+| threshold (of a split key) | 阈值 |
 | throwaway certificates | 一次性证书 |
+| ticket (of a session) | 票据 |
 | timeout | 超时；指时长时是“超时时间” |
 | token | 令牌 |
 | trace (of the library; of OpenTelemetry) | 跟踪；链路追踪 |
@@ -248,6 +269,8 @@
 | workflow | 工作流 |
 | wrap, unwrap, wrapped key | 包装、解包、已包装的密钥 |
 | wrapping key | 包装密钥；与动词易混时写“用于包装的密钥” |
+| wrong usage | 用法错误 |
+| zeroize | 清零 |
 
 ### 已经确定的译法及理由
 
