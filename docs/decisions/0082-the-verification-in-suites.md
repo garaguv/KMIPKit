@@ -201,8 +201,9 @@ And the guides that are of no row:
 - The published reports are made again: rows moved from one table to others, and three
   checks are no longer run without being asked for.
 - A program of another language is a translation: the tables, the text of `--list-suites`
-  (`verifications/suites.txt`), the messages of the options (`check-options.sh`) and those of what is
-  not run are the same in the eight, and compared.
+  (`verifications/suites.txt`) and the messages of the options (`check-options.sh`) are the same in the
+  eight, and compared. So is what they say of each check that they ran. What is not run is no
+  difference: `cargo xtask verify` lists it, with the languages that ran it.
 - `security` has two options more than the first proposal, `--ended-cert` and `--ended-key`: a
   certificate that has ended and that the server would take otherwise cannot be made by a
   verification.

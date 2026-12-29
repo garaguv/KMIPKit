@@ -235,7 +235,7 @@ disable the check with `.WithIdentifierCheck(IdentifierCheck.Off)` on
 
 Some JSON/XML servers accept only numeric bitmasks or hexadecimal enumerations.
 Apply the server's profile (`WithProfile(Profile.Find("Cosmian KMS", "5.30.0"))`),
-load a custom profile (`Profile.FromFile`), measure it with
+load a custom profile (`Profile.FromFile`), measure the server with
 [`Probe.Run`](probe.md), or set `.WithMaskNames(MaskNames.Number)` /
 `.WithEnumerationNames(EnumerationNames.Hexadecimal)` directly
 ([settings](settings.md#server-compatibility)).

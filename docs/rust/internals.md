@@ -28,6 +28,7 @@ crates/kmipkit/
     signing.rs        a key of the KMS that signs for other libraries, such as rustls
     jws.rs            signatures of JSON Web Tokens, and the JWK Set
     byok.rs           a key of the KMS wrapped for a cloud to import
+    tape.rs           the attributes of the keys of tapes
     transfer.rs       moving the objects of a server to another
     telemetry.rs      metrics and spans, behind the feature `opentelemetry`
     logging.rs        the library's logs: their targets, and the conn=N call=M of each line
@@ -50,7 +51,7 @@ a tag value outside generated code
 | Generated | From | By |
 |---|---|---|
 | `src/spec/generated/` | The tables of the specification in `spec/` | `cargo xtask codegen` ([codegen](../codegen.md)) |
-| `src/vendors/generated/` | The tables of each vendor in `vendors/` | `cargo xtask codegen` ([vendors](../vendors.md#the-tables)) |
+| `src/vendors/generated/` | The tables of each vendor in `vendors/` | `cargo xtask codegen` ([vendors](../vendors.md#for-the-maintainer)) |
 | `src/profiles/generated.rs` | The tables of each server profile in `profiles/` | `cargo xtask codegen` ([profiles](../profiles.md#adding-a-profile)) |
 | `tests/doc_examples.rs` | The Rust blocks of the documentation | `cargo xtask doc-examples` ([below](#how-the-documentation-is-checked)) |
 
@@ -74,8 +75,8 @@ covers and where it lives, are in [testing.md](../testing.md#levels):
   (`tests/servers/`);
 - `tests/post_quantum.rs`: the example of post-quantum keys, run against a
   server of KMIP 3.0 and one of 2.1;
-- `tests/envelope.rs`, `blind_index.rs`, `signing.rs`, `jws.rs`, `byok.rs`
-  and `transfer.rs`: what is built over the client;
+- `tests/envelope.rs`, `blind_index.rs`, `signing.rs`, `jws.rs`, `byok.rs`,
+  `tape.rs` and `transfer.rs`: what is built over the client;
 - `tests/telemetry.rs`: the metrics and the spans, with the SDK of
   OpenTelemetry in memory;
 - `tests/s2c.rs`: the listener, and answering a server;

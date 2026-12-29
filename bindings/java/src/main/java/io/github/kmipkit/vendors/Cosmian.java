@@ -444,7 +444,7 @@ public final class Cosmian {
     public static final class Tag {
         private Tag() {}
 
-        /** The tag Certificate Attributes. */
+        /** Certificate Attributes, a tag of a Structure; verified in 5.30.0 (earlier versions not checked). */
         public static final int CERTIFICATE_ATTRIBUTES = 0x540001;
     }
 
@@ -452,10 +452,10 @@ public final class Cosmian {
     public static final class BlockCipherMode {
         private BlockCipherMode() {}
 
-        /** GCM-SIV, a value of Block Cipher Mode. */
+        /** GCM-SIV, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked). */
         public static final int GCM_SIV = 0x80000002;
 
-        /** Legacy NIST Key Wrap, a value of Block Cipher Mode. */
+        /** Legacy NIST Key Wrap, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked). */
         public static final int LEGACY_NIST_KEY_WRAP = 0x8000000D;
     }
 
@@ -463,7 +463,7 @@ public final class Cosmian {
     public static final class CertificateType {
         private CertificateType() {}
 
-        /** PKCS#7, a value of Certificate Type. */
+        /** PKCS#7, a value of Certificate Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int PKCS_7 = 0x80000001;
     }
 
@@ -471,22 +471,22 @@ public final class Cosmian {
     public static final class CryptographicAlgorithm {
         private CryptographicAlgorithm() {}
 
-        /** FPE-FF1, a value of Cryptographic Algorithm. */
+        /** FPE-FF1, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
         public static final int FPE_FF1 = 0x88800001;
 
-        /** Configurable KEM, a value of Cryptographic Algorithm. */
+        /** Configurable KEM, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
         public static final int CONFIGURABLE_KEM = 0x88800003;
 
-        /** Covercrypt, a value of Cryptographic Algorithm. */
+        /** Covercrypt, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
         public static final int COVERCRYPT = 0x88800004;
 
-        /** Covercrypt Bulk, a value of Cryptographic Algorithm. */
+        /** Covercrypt Bulk, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
         public static final int COVERCRYPT_BULK = 0x88800005;
 
-        /** X25519 ML-KEM-768, a value of Cryptographic Algorithm. */
+        /** X25519 ML-KEM-768, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
         public static final int X25519_ML_KEM_768 = 0x88800006;
 
-        /** X448 ML-KEM-1024, a value of Cryptographic Algorithm. */
+        /** X448 ML-KEM-1024, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
         public static final int X448_ML_KEM_1024 = 0x88800007;
     }
 
@@ -494,34 +494,34 @@ public final class Cosmian {
     public static final class KeyFormatType {
         private KeyFormatType() {}
 
-        /** PKCS#12 Legacy, a value of Key Format Type. */
+        /** PKCS#12 Legacy, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). Non-FIPS builds only. */
         public static final int PKCS_12_LEGACY = 0x88800001;
 
-        /** PKCS#7, a value of Key Format Type. */
+        /** PKCS#7, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int PKCS_7 = 0x88800002;
 
-        /** Configurable KEM Secret Key, a value of Key Format Type. */
+        /** Configurable KEM Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int CONFIGURABLE_KEM_SECRET_KEY = 0x88800003;
 
-        /** Configurable KEM Public Key, a value of Key Format Type. */
+        /** Configurable KEM Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int CONFIGURABLE_KEM_PUBLIC_KEY = 0x88800004;
 
-        /** Enclave EC Key Pair, a value of Key Format Type. */
+        /** Enclave EC Key Pair, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int ENCLAVE_EC_KEY_PAIR = 0x88800005;
 
-        /** Enclave EC Shared Key, a value of Key Format Type. */
+        /** Enclave EC Shared Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int ENCLAVE_EC_SHARED_KEY = 0x88800006;
 
-        /** OpenPGP Secret Key, a value of Key Format Type. */
+        /** OpenPGP Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int OPENPGP_SECRET_KEY = 0x88800007;
 
-        /** OpenPGP Public Key, a value of Key Format Type. */
+        /** OpenPGP Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int OPENPGP_PUBLIC_KEY = 0x88800008;
 
-        /** Covercrypt Secret Key, a value of Key Format Type. */
+        /** Covercrypt Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int COVERCRYPT_SECRET_KEY = 0x8880000C;
 
-        /** Covercrypt Public Key, a value of Key Format Type. */
+        /** Covercrypt Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int COVERCRYPT_PUBLIC_KEY = 0x8880000D;
     }
 
@@ -529,10 +529,10 @@ public final class Cosmian {
     public static final class OpaqueDataType {
         private OpaqueDataType() {}
 
-        /** Unknown, a value of Opaque Data Type. */
+        /** Unknown, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int UNKNOWN = 0x80000001;
 
-        /** Vendor, a value of Opaque Data Type. */
+        /** Vendor, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked). */
         public static final int VENDOR = 0x80123456;
     }
 
@@ -540,10 +540,10 @@ public final class Cosmian {
     public static final class RecommendedCurve {
         private RecommendedCurve() {}
 
-        /** Curve Ed25519, a value of Recommended Curve. */
+        /** Curve Ed25519, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked). */
         public static final int CURVE_ED25519 = 0x80000001;
 
-        /** Curve Ed448, a value of Recommended Curve. */
+        /** Curve Ed448, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked). */
         public static final int CURVE_ED448 = 0x80000002;
     }
 
@@ -551,13 +551,13 @@ public final class Cosmian {
     public static final class RevocationReasonCode {
         private RevocationReasonCode() {}
 
-        /** Certificate Hold, a value of Revocation Reason Code. */
+        /** Certificate Hold, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
         public static final int CERTIFICATE_HOLD = 0x80000001;
 
-        /** Remove From CRL, a value of Revocation Reason Code. */
+        /** Remove From CRL, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
         public static final int REMOVE_FROM_CRL = 0x80000002;
 
-        /** AA Compromise, a value of Revocation Reason Code. */
+        /** AA Compromise, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
         public static final int AA_COMPROMISE = 0x80000003;
     }
 }

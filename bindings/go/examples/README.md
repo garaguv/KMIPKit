@@ -36,6 +36,7 @@ the package is [`docs/go.md`](../../../docs/go.md).
 | [`jwt`](jwt/main.go) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with go-jose, so it is a module of its own (`cd examples/jwt && go run .`) ([the guide](../../../docs/go/jwt.md)). From 1.3.0 on |
 | [`tls_key`](tls_key/main.go) | A TLS server whose private key never leaves the KMS, with `crypto/tls`, and its certificate, with `crypto/x509` ([the guide](../../../docs/go/platform-keys.md)). From 1.3.0 on |
 | [`byok`](byok/main.go) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/go/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
+| [`tape`](tape/main.go) | The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](../../../docs/go/tape.md)). From 1.6.0 on |
 | [`transfer`](transfer/main.go) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/go/transfer.md)). It needs a second server, `KMIP_TARGET_HOST` (and `KMIP_TARGET_PORT`, `KMIP_TARGET_CA`, `KMIP_TARGET_CERT` and `KMIP_TARGET_KEY`, if they are not those of the first), and the identifier of the wrapping key in each: `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`. From 1.3.0 on |
 | [`listener`](listener/main.go) | Be the end a server connects to: accept its connections and answer its *Put* and *Notify*. Runs until stopped (five minutes with no server is `StatusTimeout`, and it accepts again; `StatusListenerClosed` ends it); uses nothing of the others. |
 
@@ -87,7 +88,7 @@ reads its own:
 | `KMIP_CA` | PEM file with the authority that signed the certificates of the servers to accept. | required |
 
 Without a server of your own, the test server of the repository answers
-`quickstart`, `batch`, `reencrypt`, `pool`, `async_pool`, `diagnostics`,
+`quickstart`, `batch`, `reencrypt`, `tape`, `pool`, `async_pool`, `diagnostics`,
 `request_hook`, `telemetry`, `config_secret` (with
 `KMIP_PROFILE="Cosmian KMS 5.30.0"`) and `profiles` (its HTTPS port as the second server of `profiles`),
 and its `--identity` ports `envelope` and `field_encryption`. The first server carries out
@@ -124,4 +125,4 @@ object); it is not an example.
 | Date | Server | Result |
 |---|---|---|
 | 2026-12-08 | Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1 | All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet. |
-| every change | The test server of the repository, in the tests of the binding | `quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](../../../docs/go.md#the-first-request) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `transfer` and `probe` run too; a test plays a server against `listener`. |
+| every change | The test server of the repository, in the tests of the binding | `quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](../../../docs/go.md#the-first-request) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `tape`, `transfer` and `probe` run too; a test plays a server against `listener`. |

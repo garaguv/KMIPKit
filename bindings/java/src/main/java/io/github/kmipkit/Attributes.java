@@ -325,8 +325,8 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
     }
 
     /**
-     * The value of the first vendor attribute with this name, or null if it is
-     * not there: {@code attributes.vendorAttribute(name).textValue()}. Both
+     * The value of the first vendor attribute with this name that has one, or
+     * null if none has: {@code attributes.vendorAttribute(name).textValue()}. Both
      * parts of the name are compared exactly. Rust: {@code VendorAttribute::find}.
      *
      * @param name the name

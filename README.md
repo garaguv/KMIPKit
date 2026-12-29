@@ -10,7 +10,7 @@ can create, find, use and retire keys that never leave the server
 One library written in Rust, and the same library from **C**, **Java**, **C#**,
 **C++**, **Python**, **Go** and **Node.js**.
 
-> **Status: version 1.5.0; the first stable release was 1.0.0.**
+> **Status: version 1.5.1; the first stable release was 1.0.0.**
 > Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and
 > publishes its releases ([versions and releases](docs/releases.md)); 1.3.0 is the first of Node.js. Every
 > operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS
@@ -36,6 +36,7 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 | JSON Web Tokens | From 1.3.0 on: signed with a key that never leaves the KMS, through the JWT library the program already has where it takes a signer, and the public keys as a JWK Set, with [an example in every language](docs/jwt.md). |
 | Keys for TLS and certificates | From 1.3.0 on: a private key that never leaves the KMS, as the platform wants one: `crypto.Signer` in Go, a JCA provider in Java, `RSA` and `ECDsa` in C# (and, from 1.4.0 on, a type for Ed25519), `cryptography` in Python, and [how in every language](docs/platform-keys.md), with what does not work. |
 | Keys for a cloud | From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form that AWS KMS, Azure Key Vault and Google Cloud KMS import ([bring your own key](docs/byok.md)). The import itself has not been tried in any of them. |
+| Keys of tapes | From 1.6.0 on: the barcode and the key identifier of a tape as attributes of its key, as the *Tape Library Client* profile of KMIP asks ([the keys of tapes](docs/tape.md)). |
 | Another server | From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](docs/transfer.md)). Of the real servers, it has been run on Cosmian KMS and Utimaco ESKM. |
 | Certificates | From 1.3.0 on (1.2.0 of crypto-agility for Rust, C and Go): which of those in the KMS end soon, with an exit status for a monitor, and their renewal for the same key or a new one, the old one kept ([certificates](docs/certificates.md)). |
 | When it fails | Every error says whether the server refused (`KMIP server: ...`) or the library had no answer to act on (`KMIPKit: ...`), its kind and, when the library can tell, a hint of what to check. Requests can be validated and previewed before they are sent; traces show every message without its secrets; the library's logs, off by default, show what it does ([diagnostics](docs/diagnostics.md)). |
@@ -50,12 +51,12 @@ and TLS is OpenSSL's. [Scope, and when not to use it](docs/evaluating/adoption.m
 | Language | It needs | Install | Guide |
 |---|---|---|---|
 | Rust | Rust 1.94 or later, OpenSSL 3 with its headers | `cargo add kmipkit` ([crates.io](https://crates.io/crates/kmipkit)) | [docs/rust.md](docs/rust.md) |
-| C | A C11 compiler | A prebuilt archive of the [release `v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0) | [docs/c-abi.md](docs/c-abi.md) |
+| C | A C11 compiler | A prebuilt archive of the [release `v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1) | [docs/c-abi.md](docs/c-abi.md) |
 | Java | Java 22 or later (no JNI) | `io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside | [docs/java.md](docs/java.md) |
 | C# (.NET) | .NET 8 (LTS) or later (NativeAOT compatible) | `dotnet add package KmipKit` ([NuGet](https://www.nuget.org/packages/KmipKit)); from 1.1.0 on the C library is inside | [docs/csharp.md](docs/csharp.md) |
-| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
+| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
 | Python | Python 3.10 or later | `pip install kmipkit` ([PyPI](https://pypi.org/project/kmipkit/)) | [docs/python.md](docs/python.md) |
-| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
+| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
 | Node.js | Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript | `npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([which systems](docs/node/install.md#from-npm)) | [docs/node.md](docs/node.md) |
 
 Every language has every operation of KMIP with all its fields, its own guide
@@ -78,6 +79,47 @@ what each release contains and how to check a download.
 [Crypto-agility](docs/agility.md), policies about keys and algorithms that are
 kept outside the program, is a package of its own in each of the eight
 languages, `kmipkit-agility`. It is optional.
+
+## The KMIP profiles it covers
+
+A profile says which part of KMIP a client or a server has, and OASIS publishes test cases for
+each. These are the client profiles of *KMIP Profiles* 2.0, 2.1 and 3.0, and how many of the
+mandatory cases of each pass: the library sends the requests of the case with its own typed calls, over
+TLS, and reads the answers.
+
+<!-- The table below is written by `cargo xtask client-profiles`. -->
+
+| Client profile | KMIP 2.0 | KMIP 2.1 | KMIP 3.0 |
+|---|---|---|---|
+| Baseline Client | 13 of 13 | 13 of 13 | 21 of 21 |
+| HTTPS Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| XML Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| JSON Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| Symmetric Key Lifecycle Client | 3 of 3 | 3 of 3 | 3 of 3 |
+| Basic Symmetric Key Foundry Client | 4 of 4 | 4 of 4 | 4 of 4 |
+| Intermediate Symmetric Key Foundry Client | 4 of 4 | 4 of 4 | 4 of 4 |
+| Advanced Symmetric Key Foundry Client | 4 of 4 | 4 of 4 | 4 of 4 |
+| Asymmetric Key Lifecycle Client | 3 of 3 | 3 of 3 | 3 of 3 |
+| Basic Cryptographic Client | 21 of 21 | 21 of 21 | 22 of 22 |
+| Advanced Cryptographic Client | 18 of 18 | 18 of 18 | 18 of 18 |
+| RNG Cryptographic Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| Opaque Managed Object Store Client | 1 of 1 | 1 of 1 | 1 of 1 |
+| Storage Array with Self-Encrypting Drives Client | 3 of 3 | 3 of 3 | 3 of 3 |
+| Tape Library Client | 3 of 3, [with the attributes of tapes](docs/client-profiles.md#tape-library-client) | 3 of 3, [with the attributes of tapes](docs/client-profiles.md#tape-library-client) | 3 of 3, [with the attributes of tapes](docs/client-profiles.md#tape-library-client) |
+| AES XTS Client | 2 of 2 | 2 of 2 | 2 of 2 |
+| Quantum Safe Client | 2 of 2 | 2 of 2 | 2 of 2, with OpenSSL 3.5 or later |
+| PKCS#11 Client | in part, 1 of 1 | in part, 1 of 1 | in part, 1 of 1 |
+
+<!-- End of the table of the client profiles. -->
+
+- **It is what the tests of this project show, and not a certificate**: nobody else has checked it.
+- It is with [these TLS settings](docs/client-profiles.md#the-tls-settings). By default the client
+  also offers cipher suites that the profiles do not list.
+- *In part*: something that the profile asks for is not there, or is for the program to do:
+  [what, and why](docs/client-profiles.md#what-is-not-claimed).
+- The profiles of a server are not here: the library is a client.
+
+[Clause by clause, with the test of each](docs/client-profiles.md).
 
 ## A first request
 
@@ -188,6 +230,7 @@ From there:
 | Look for one operation | Its page, with a basic and an advanced example, in [Rust](docs/rust/operations.md), [C](docs/c/operations.md), [Java](docs/java/operations.md), [C#](docs/csharp/operations.md), [C++](docs/cpp/operations.md), [Python](docs/python/operations.md), [Go](docs/go/operations.md) or [Node.js](docs/node/operations.md) |
 | Have never used KMIP | [What KMIP is](docs/kmip.md) and the [glossary](docs/glossary.md) |
 | Have to approve it as a dependency (security, legal, architecture, risk) | [docs/evaluating/](docs/evaluating/README.md): each question answered in a few lines, with the evidence |
+| Want to know what has passed against a real server, check by check, in your language | [The table of the verifications](docs/verification-table.md) |
 | Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](docs/interop/cosmian-kms-5.31.0.md) |
 | Use it in Spring Boot or ASP.NET Core | [The starter](docs/java/spring-boot.md): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](docs/csharp/aspnetcore.md): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key |
 | Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |

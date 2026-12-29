@@ -20,7 +20,7 @@ same is done with *Revoke* and a reason that is not a compromise.
 ## Basic example
 
 A deactivated key no longer protects data, and can still decrypt or verify what
-it protected before.
+it protected before, if the server allows it.
 
 ```rust
 client.deactivate(&key).send()?;
