@@ -3539,275 +3539,275 @@ msgstr "Les deux fonctionnent aussi sans serveur, sur un transport qui n'envoie 
 
 #: docs/node/diagnostics.md
 msgid "`trace` in the options, or `client.setTrace(function)` later, gives a function an `Event` as each thing happens:"
-msgstr ""
+msgstr "`trace` dans les options, ou `client.setTrace(function)` plus tard, donne à une fonction un `Event` quand se passe chaque chose :"
 
 #: docs/node/diagnostics.md
 msgid "A message is about to be sent"
-msgstr ""
+msgstr "Un message va être envoyé"
 
 #: docs/node/diagnostics.md
 msgid "A message arrived"
-msgstr ""
+msgstr "Un message est arrivé"
 
 #: docs/node/diagnostics.md
 msgid "The connection is opened again"
-msgstr ""
+msgstr "La connexion est rouverte"
 
 #: docs/node/diagnostics.md
 msgid "A request is sent again, or connecting is tried again"
-msgstr ""
+msgstr "Une requête est renvoyée, ou la connexion est tentée de nouveau"
 
 #: docs/node/diagnostics.md
 msgid "A call failed"
-msgstr ""
+msgstr "Un appel a échoué"
 
 #: docs/node/diagnostics.md
 msgid "A call ended, well or not: what [metrics](1) are made of"
-msgstr ""
+msgstr "Un appel a fini, bien ou mal : ce dont sont faites les [métriques](1)"
 
 #: docs/node/diagnostics.md
 msgid "A call waited for a connection of a pool"
-msgstr ""
+msgstr "Un appel a attendu une connexion d'un pool"
 
 #: docs/node/diagnostics.md
 msgid "`event.text` is all of it as text."
-msgstr ""
+msgstr "`event.text` est tout cela comme du texte."
 
 #: docs/node/diagnostics.md
 msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers."
-msgstr ""
+msgstr "**Elle ne montre jamais** une clé, des données, un IV, une signature ni un mot de passe : seulement la taille des premiers, et `(hidden)` pour un mot de passe. Elle montre en revanche des noms, des identifiants et des nombres."
 
 #: docs/node/diagnostics.md
 msgid "It is told a moment after the thing happens, and nothing waits for it: a slow function delays the rest of the program, not the exchange. What it throws is a warning of the process."
-msgstr ""
+msgstr "On le lui dit un instant après que la chose se passe, et rien ne l'attend : une fonction lente retarde le reste du programme, pas l'échange. Ce qu'elle lève est un avertissement du processus."
 
 #: docs/node/diagnostics.md
 msgid "`setTrace(null)` stops it."
-msgstr ""
+msgstr "`setTrace(null)` l'arrête."
 
 #: docs/node/diagnostics.md
 msgid "The library can say what it does, for all the clients at once. The logs are off by default. **Without touching the program**, to the standard error or to a file:"
-msgstr ""
+msgstr "La bibliothèque peut dire ce qu'elle fait, pour tous les clients à la fois. Les logs sont désactivés par défaut. **Sans toucher au programme**, vers la sortie d'erreur standard ou vers un fichier :"
 
 #: docs/node/diagnostics.md
 msgid "**From the program**, to a function, for the logger it has:"
-msgstr ""
+msgstr "**Depuis le programme**, vers une fonction, pour le logger qu'il a :"
 
 #: docs/node/diagnostics.md
 msgid "Each call that failed: its message, its kind and its hint"
-msgstr ""
+msgstr "Chaque appel qui a échoué : son message, son type et son indication"
 
 #: docs/node/diagnostics.md
 msgid "What the library tolerated: a request sent again, a connection opened again"
-msgstr ""
+msgstr "Ce qu'a toléré la bibliothèque : une requête renvoyée, une connexion rouverte"
 
 #: docs/node/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners"
-msgstr ""
+msgstr "Connexions ouvertes et fermées, pools, profils, listeners"
 
 #: docs/node/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure"
-msgstr ""
+msgstr "Chaque requête et chaque réponse en bref, les paramètres en vigueur, le détail technique de chaque échec"
 
 #: docs/node/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS"
-msgstr ""
+msgstr "Chaque message comme du texte sans ses secrets, et les étapes de TLS"
 
 #: docs/node/diagnostics.md
 msgid "A line (`LogLine`) starts with `conn=N call=M`, so that the lines of one request can be told from the others. It never has a secret; it does have host names and the names and identifiers of objects. What the program sets wins over the environment, which is read once. The logs are of the whole process: a worker thread that turns them on takes them from the function they had, and once it ends their lines go nowhere until another thread turns them on. Do it on the thread that lasts. `LogLevel` has the numbers that the C library gives the levels; no function here takes them. More: [the library's logs](1)."
-msgstr ""
+msgstr "Une ligne (`LogLine`) commence par `conn=N call=M`, pour que les lignes d'une requête puissent se distinguer des autres. Elle n'a jamais de secret ; elle a en revanche des noms d'hôte et les noms et les identifiants des objets. Ce que fixe le programme l'emporte sur l'environnement, qui est lu une seule fois. Les logs sont ceux de tout le processus : un worker thread qui les active les enlève à la fonction qu'ils avaient, et une fois qu'il finit, leurs lignes ne vont nulle part jusqu'à ce qu'un autre thread les active. Faites-le sur le thread qui dure. `LogLevel` a les numéros que donne aux niveaux la bibliothèque C ; aucune fonction ici ne les prend. Pour en savoir plus : [les logs de la bibliothèque](1)."
 
 #: docs/node/diagnostics.md
 msgid "Every response keeps the message it was read from: `rawTtlv`, `rawJson` or `rawXml`, whichever the connection uses. Unlike a trace it has everything, key material included:"
-msgstr ""
+msgstr "Chaque réponse garde le message où elle a été lue : `rawTtlv`, `rawJson` ou `rawXml`, selon ce qu'utilise la connexion. À la différence d'une trace, il a tout, matériel de clé compris :"
 
 #: docs/node/diagnostics.md
 msgid "`client.sendRaw(request)` gives the payload of a response as an `Item`, without reading it into a class: for a server that answers what KMIP does not say."
-msgstr ""
+msgstr "`client.sendRaw(request)` donne la charge utile d'une réponse comme un `Item`, sans la lire dans une classe : pour un serveur qui répond ce que ne dit pas KMIP."
 
 #: docs/node/diagnostics.md
 msgid "An answer that arrives whole and is not KMIP is an `InvalidResponse`, and no trace shows it. To see what the server sent, keep its start:"
-msgstr ""
+msgstr "Une réponse qui arrive entière et n'est pas du KMIP est une `InvalidResponse`, et aucune trace ne la montre. Pour voir ce qu'a envoyé le serveur, gardez-en le début :"
 
 #: docs/node/diagnostics.md
 msgid "It is off by default, and only for diagnosing: the answer can hold a key or a password. Nothing prints it unless the program does. Do not write `data` or `text` where others read, and turn it off again ([settings](1))."
-msgstr ""
+msgstr "C'est désactivé par défaut, et seulement pour le diagnostic : la réponse peut contenir une clé ou un mot de passe. Rien ne l'affiche sauf si le programme le fait. N'écrivez pas `data` ni `text` là où lisent d'autres personnes, et désactivez-le de nouveau ([paramètres](1))."
 
 #: docs/node/diagnostics.md
 msgid "`libraryVersion()`, `opensslVersion()`, `abiVersion()` and `libraryPath()` say which native library is loaded, and from where ([installation](1))."
-msgstr ""
+msgstr "`libraryVersion()`, `opensslVersion()`, `abiVersion()` et `libraryPath()` disent quelle bibliothèque native est chargée, et d'où ([installation](1))."
 
 #: docs/node/diagnostics.md
 msgid "From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with, and gives a `FipsState`: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "À partir de la 1.5.0, `fipsState()` interroge l'OpenSSL avec lequel s'exécute la bibliothèque, et donne un `FipsState` : pour le log d'un programme à son démarrage, ou pour refuser de démarrer sans le module."
 
 #: docs/node/telemetry.md
 msgid "Part of the [Node.js guide](1). What is measured, and the names, are on the [page for every language](2)."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). Ce qui est mesuré, et les noms, sont sur la [page de tous les langages](2)."
 
 #: docs/node/telemetry.md
 msgid "`Telemetry`, of `kmipkit/telemetry`, turns the events of the [trace](1) into OpenTelemetry metrics and spans. It needs the OpenTelemetry API, which is an optional peer of the package:"
-msgstr ""
+msgstr "`Telemetry`, de `kmipkit/telemetry`, fait des événements de la [trace](1) des métriques et des spans d'OpenTelemetry. Elle a besoin de l'API OpenTelemetry, qui est un peer facultatif du paquet :"
 
 #: docs/node/telemetry.md
 msgid "`new Telemetry({ meterProvider, tracerProvider })` uses those given. Make one for the program, after the SDK is started. The meter and the tracer have the version of the library."
-msgstr ""
+msgstr "`new Telemetry({ meterProvider, tracerProvider })` utilise ceux qu'on lui donne. Créez-en une pour le programme, après le démarrage du SDK. Le meter et le tracer ont la version de la bibliothèque."
 
 #: docs/node/telemetry.md
 msgid "To have the trace as well, call `telemetry.trace(event)` from a function of your own."
-msgstr ""
+msgstr "Pour avoir aussi la trace, appelez `telemetry.trace(event)` depuis une fonction à vous."
 
 #: docs/node/telemetry.md
 msgid "`observePool` gives a function that stops reporting that pool. It does not keep the pool alive."
-msgstr ""
+msgstr "`observePool` donne une fonction qui cesse de signaler ce pool. Elle ne garde pas le pool en vie."
 
 #: docs/node/telemetry.md
 msgid "The span of a call has as its parent the span that was active where the call was made: of a `Client`, of one lent by a `Pool` and, from 1.4.0 on, of an `AsyncPool`, whose trace runs in the asynchronous context of the code that made the request. So the active span and every other `AsyncLocalStorage` are those of the request, also in a function of your own that calls `telemetry.trace(event)`. The context is kept only if the pool has a trace, until the request is answered. The program needs a context manager, which the OpenTelemetry SDK for Node.js installs. The span is made when the call ends; its start and duration are the call's."
-msgstr ""
+msgstr "Le span d'un appel a comme parent le span qui était actif là où l'appel a été fait : d'un `Client`, de celui que prête un `Pool` et, à partir de la 1.4.0, d'un `AsyncPool`, dont la trace s'exécute dans le contexte asynchrone du code qui a fait la requête. Le span actif et tous les autres `AsyncLocalStorage` sont donc ceux de la requête, aussi dans une fonction à vous qui appelle `telemetry.trace(event)`. Le contexte n'est gardé que si le pool a une trace, jusqu'à ce qu'il soit répondu à la requête. Le programme a besoin d'un gestionnaire de contexte, qu'installe le SDK d'OpenTelemetry pour Node.js. Le span est créé quand finit l'appel ; son début et sa durée sont ceux de l'appel."
 
 #: docs/node/telemetry.md
 msgid "A request of an `AsyncPool` that is aborted under way is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "Une requête d'un `AsyncPool` annulée en cours est mesurée aussi, avec `error.type` à `CANCELLED`."
 
 #: docs/node/telemetry.md
 msgid "No attribute has an identifier, a name or a secret."
-msgstr ""
+msgstr "Aucun attribut n'a d'identifiant, de nom ni de secret."
 
 #: docs/node/telemetry.md
 msgid "[`examples/telemetry.ts`](1) keeps the metrics in memory and prints their names; a program uses the exporter of its backend."
-msgstr ""
+msgstr "[`examples/telemetry.ts`](1) garde les métriques en mémoire et affiche leurs noms ; un programme utilise l'exportateur de son backend."
 
 #: docs/node/telemetry.md
 msgid "Without OpenTelemetry, the same numbers are in the events: `EventKind.CALL` has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationUs`, `errorKind` and `resultReason`, and `EventKind.POOL_WAITED` has `durationUs`. `pool.inUse`, `pool.idle` and `pool.size` say how the connections are."
-msgstr ""
+msgstr "Sans OpenTelemetry, les mêmes nombres sont dans les événements : `EventKind.CALL` a `operation` (`Create`, `Get` ; `Batch` ; `Message` pour un message déjà encodé), `durationUs`, `errorKind` et `resultReason`, et `EventKind.POOL_WAITED` a `durationUs`. `pool.inUse`, `pool.idle` et `pool.size` disent comment sont les connexions."
 
 #: docs/node/post-quantum.md
 msgid "Part of the [Node.js guide](1). What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](2). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). Ce que font ML-DSA et ML-KEM, ce qu'un serveur doit avoir et à quoi faire attention sont sur la [page de tous les langages](2). **Il faut un serveur KMIP 3.0** : avec la 2.0 ou la 2.1, la bibliothèque refuse la requête et n'envoie rien."
 
 #: docs/node/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length, and is written with its fields:"
-msgstr ""
+msgstr "L'algorithme fixe les tailles : la requête n'a donc pas de longueur, et s'écrit avec ses champs :"
 
 #: docs/node/post-quantum.md
 msgid "For ML-KEM, give `ML_KEM_768` and the usage `KEY_AGREEMENT` to both keys."
-msgstr ""
+msgstr "Pour ML-KEM, donnez `ML_KEM_768` et l'usage `KEY_AGREEMENT` aux deux clés."
 
 #: docs/node/post-quantum.md
 msgid "Each side then derives a key from its secret (`uniqueIdentifier` of the response) with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "Chaque côté dérive ensuite une clé de son secret (l'`uniqueIdentifier` de la réponse) avec [Derive Key](1), avec la même méthode et les mêmes *Derivation Data*. Des octets altérés en chemin donnent un autre secret et aucune erreur : utilisez la clé avec AES-GCM ou un MAC, qui s'en aperçoivent."
 
 #: docs/node/post-quantum.md
 msgid "[`post-quantum.ts`](1) does all this, up to a message that one side encrypts and the other decrypts."
-msgstr ""
+msgstr "[`post-quantum.ts`](1) fait tout cela, jusqu'à un message que chiffre un côté et que déchiffre l'autre."
 
 #: docs/node/post-quantum.md
 msgid "The TLS of the connection may be post-quantum too, with any version of KMIP ([connecting](1))."
-msgstr ""
+msgstr "Le TLS de la connexion peut aussi être post-quantique, avec n'importe quelle version de KMIP ([se connecter](1))."
 
 #: docs/node/request-hook.md
 msgid "Part of the [Node.js guide](1). What a request hook sees and its rules are the same in every language: [request-hook.md](2)."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). Ce que voit un hook de requêtes et ses règles sont pareils dans tous les langages : [request-hook.md](2)."
 
 #: docs/node/request-hook.md
 msgid "**To allow only some algorithms, do not write a hook.** Write a policy file for [`kmipkit-agility`](1), which gives the client its hook. Write one yourself for what a policy does not cover: a rule of your own program, or a record of what it sends."
-msgstr ""
+msgstr "**Pour ne permettre que certains algorithmes, n'écrivez pas de hook.** Écrivez un fichier de politique pour [`kmipkit-agility`](1), qui donne au client son hook. Écrivez-en un vous-même pour ce que ne couvre pas une politique : une règle propre à votre programme, ou un registre de ce qu'il envoie."
 
 #: docs/node/request-hook.md
 msgid "A `RequestHook` is a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`, or a promise of one:"
-msgstr ""
+msgstr "Un `RequestHook` est une fonction qui reçoit le message de requête comme un `Item`, sans les informations d'identification de son en-tête, et renvoie un `Verdict`, ou une promesse de celui-ci :"
 
 #: docs/node/request-hook.md
 msgid "The message is sent as it is"
-msgstr ""
+msgstr "Le message est envoyé tel quel"
 
 #: docs/node/request-hook.md
 msgid "The call is a `Refused` error, with the reason in its message; nothing is sent"
-msgstr ""
+msgstr "L'appel est une erreur `Refused`, avec la raison dans son message ; rien n'est envoyé"
 
 #: docs/node/request-hook.md
 msgid "This message is sent instead: the same one with fields added ([the rules](1))"
-msgstr ""
+msgstr "Ce message-ci est envoyé à la place : le même avec des champs en plus ([les règles](1))"
 
 #: docs/node/request-hook.md
 msgid "Anything else refuses the request too: a hook that throws, and one that forgets its `return`. A request that the rule could not judge is not sent."
-msgstr ""
+msgstr "Toute autre chose refuse aussi la requête : un hook qui lève une exception, et un qui oublie son `return`. Une requête que la règle n'a pas pu juger n'est pas envoyée."
 
 #: docs/node/request-hook.md
 msgid "This one refuses every *Destroy*:"
-msgstr ""
+msgstr "Celui-ci refuse tout *Destroy* :"
 
 #: docs/node/request-hook.md
 msgid "The item the hook is given is a copy: changing it changes nothing. A hook that adds fields builds the message to send and returns it in `fill`: [`examples/request-hook.ts`](1) puts the key of a *Create* in a group, and refuses any algorithm but AES and every *Create Key Pair*. It is not a rule for every key: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and it lets them through. A message that changes or takes away what the program wrote is `Refused`."
-msgstr ""
+msgstr "L'item que reçoit le hook est une copie : le changer ne change rien. Un hook qui ajoute des champs construit le message à envoyer et le renvoie dans `fill` : [`examples/request-hook.ts`](1) met la clé d'un *Create* dans un groupe, et refuse tout algorithme autre qu'AES et tout *Create Key Pair*. Ce n'est pas une règle pour toutes les clés : *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* et *Join Split Key* créent aussi des clés, et il les laisse passer. Un message qui change ou enlève ce qu'a écrit le programme est `Refused`."
 
 #: docs/node/request-hook.md
 msgid "`requestHook` in the options: every client of a `Pool` made with them, and an `AsyncPool`, asks it. On a client or an `AsyncPool` that exists, `setRequestHook(hook)` sets another, and `setRequestHook(null)` stops asking. `validateRequest` and `previewRequest` ask it too."
-msgstr ""
+msgstr "`requestHook` dans les options : tous les clients d'un `Pool` construit avec elles, et un `AsyncPool`, l'interrogent. Sur un client ou un `AsyncPool` qui existe, `setRequestHook(hook)` en fixe un autre, et `setRequestHook(null)` cesse de l'interroger. `validateRequest` et `previewRequest` l'interrogent aussi."
 
 #: docs/node/request-hook.md
 msgid "The rules here"
-msgstr ""
+msgstr "Les règles ici"
 
 #: docs/node/request-hook.md
 msgid "**It may be asynchronous**, and the request waits for it, without a limit of its own. Keep it short: the connection is taken meanwhile."
-msgstr ""
+msgstr "**Il peut être asynchrone**, et la requête l'attend, sans limite propre. Faites-le court : la connexion est prise pendant ce temps."
 
 #: docs/node/request-hook.md
 msgid "**It cannot use the client that asks it**: a `StateError`. It may use another client."
-msgstr ""
+msgstr "**Il ne peut pas utiliser le client qui l'interroge** : une `StateError`. Il peut utiliser un autre client."
 
 #: docs/node/request-hook.md
 msgid "**The message has the values of the request**, key material included for a *Register*. It is erased when it is collected, or with `dispose()`."
-msgstr ""
+msgstr "**Le message a les valeurs de la requête**, y compris le matériel de clé pour un *Register*. Il est effacé quand le ramasse-miettes le prend, ou avec `dispose()`."
 
 #: docs/node/request-hook.md
 msgid "It runs in the asynchronous context of the call, so an `AsyncLocalStorage` of the program gives what it gave where the call was made. For an `AsyncPool` it does not."
-msgstr ""
+msgstr "Il s'exécute dans le contexte asynchrone de l'appel : un `AsyncLocalStorage` du programme donne donc ce qu'il donnait là où l'appel a été fait. Pour un `AsyncPool`, non."
 
 #: docs/node/envelope.md
 msgid "Part of the [Node.js guide](1). Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key. When to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). The program is [`envelope.ts`](4)."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). Les données sont scellées dans le programme avec une clé à elles, utilisée une seule fois, et le KMS ne chiffre que cette clé. Quand l'utiliser et quand ne pas le faire, et ce que coûte chaque paramètre, sont dans [envelope.md](2) ; les octets, dans [le format](3). Le programme est [`envelope.ts`](4)."
 
 #: docs/node/envelope.md
 msgid "The **context** is bytes of yours, not stored, that must be the same to open: it binds the data to its place."
-msgstr ""
+msgstr "Le **contexte** est des octets à vous, non stockés, qui doivent être les mêmes pour ouvrir : il lie les données à leur place."
 
 #: docs/node/envelope.md
 msgid "Data that was changed, or a context or a key that is not the one it was sealed with, is an `Integrity` error, with one message that does not say which. Data sealed with a key that the envelope does not accept is a `ConfigurationError`, before anything is sent."
-msgstr ""
+msgstr "Des données qui ont été changées, ou un contexte ou une clé qui n'est pas celui ou celle avec quoi elles ont été scellées, sont une erreur `Integrity`, avec un seul message qui ne dit pas lequel. Des données scellées avec une clé que n'accepte pas l'enveloppe sont une `ConfigurationError`, avant que rien ne soit envoyé."
 
 #: docs/node/envelope.md
 msgid "One envelope serves many calls at once, each with its own client: `pool.use((client) => envelope.seal(client, data, context))`. It takes a `Client` and not an `AsyncPool`."
-msgstr ""
+msgstr "Une même enveloppe sert de nombreux appels à la fois, chacun avec son propre client : `pool.use((client) => envelope.seal(client, data, context))`. Elle prend un `Client` et non un `AsyncPool`."
 
 #: docs/node/envelope.md
 msgid "The encryption runs off the event loop, with the rest of the call."
-msgstr ""
+msgstr "Le chiffrement s'exécute hors de la boucle d'événements, avec le reste de l'appel."
 
 #: docs/node/envelope.md
 msgid "The second argument of `new Envelope(key, options)` (`EnvelopeOptions`), or a method of the envelope. Each method gives a promise, which waits for the calls running (`await envelope.accept(key)`):"
-msgstr ""
+msgstr "Le deuxième argument de `new Envelope(key, options)` (`EnvelopeOptions`), ou une méthode de l'enveloppe. Chaque méthode donne une promesse, qui attend les appels en cours (`await envelope.accept(key)`) :"
 
 #: docs/node/envelope.md
 msgid "`accept(key)`, one key in each call"
-msgstr ""
+msgstr "`accept(key)`, une clé à chaque appel"
 
 #: docs/node/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation"
-msgstr ""
+msgstr "Ouvre aussi les données scellées avec une autre clé du KMS : une plus ancienne, après une rotation"
 
 #: docs/node/envelope.md
 msgid "Only the envelope's key"
-msgstr ""
+msgstr "Seulement la clé de l'enveloppe"
 
 #: docs/node/envelope.md
 msgid "Opens data sealed with any key the client may use"
-msgstr ""
+msgstr "Ouvre les données scellées avec n'importe quelle clé que le client peut utiliser"
 
 #: docs/node/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB"
-msgstr ""
+msgstr "La taille des segments qu'elle scelle, de 16 octets à 16 MiB"
 
 #: docs/node/envelope.md
 msgid "64 KiB"
@@ -3815,119 +3815,119 @@ msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"
-msgstr ""
+msgstr "Comment elle chiffre ce qu'elle scelle, 1 ou 2 ([les deux suites](1)). Elle lit les deux. À partir de la 1.5.0, dans la bibliothèque C aussi"
 
 #: docs/node/envelope.md
 msgid "One data key for up to so many messages (2^32 at most), for so long. Zero for either turns it off"
-msgstr ""
+msgstr "Une seule clé de données pour au plus tant de messages (2^32 au maximum), pendant tant de temps. Zéro pour l'un ou l'autre le désactive"
 
 #: docs/node/envelope.md
 msgid "How many bytes that data key seals, up to 1 TiB. Zero turns the reuse off"
-msgstr ""
+msgstr "Combien d'octets scelle cette clé de données, jusqu'à 1 TiB. Zéro désactive la réutilisation"
 
 #: docs/node/envelope.md
 msgid "Keeps so many opened data keys, each for so long. Zero for either turns it off"
-msgstr ""
+msgstr "Garde tant de clés de données ouvertes, chacune pendant tant de temps. Zéro pour l'un ou l'autre le désactive"
 
 #: docs/node/envelope.md
 msgid "Reusing and caching save calls to the KMS. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `string`, or an `Id` if it was given one. All are from 1.4.0 on."
-msgstr ""
+msgstr "Réutiliser et garder en cache épargne des appels au KMS. Les nombres du tableau sont des constantes : `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` et `MAX_SEGMENT_SIZE` (la taille par défaut d'un segment et ses deux extrêmes), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` et `MAX_REUSE_BYTES`. `envelope.key` est l'identifiant de la clé du KMS avec laquelle elle scelle, une `string`, ou un `Id` si on lui en a donné un. Tout cela est à partir de la 1.4.0."
 
 #: docs/node/envelope.md
 msgid "Each `ms` is a whole number: a fraction, or a negative one, is a `RangeError`."
-msgstr ""
+msgstr "Chaque `ms` est un nombre entier : une fraction, ou un nombre négatif, est une `RangeError`."
 
 #: docs/node/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**Tant qu'une clé de données est réutilisée ou en cache, une clé du KMS révoquée continue de fonctionner**, jusqu'à la fin de la durée donnée. `envelope.clearDataKeys()` efface les clés de données conservées, pour que l'appel suivant interroge le KMS. Contrairement à un paramètre, elle n'attend pas les appels en cours. Ce que coûtent par ailleurs ces paramètres, et comment choisir les nombres, est dans [envelope.md](1)."
 
 #: docs/node/envelope.md
 msgid "Large data and files"
-msgstr ""
+msgstr "Grandes données et fichiers"
 
 #: docs/node/envelope.md
 msgid "The target is written to a new file beside it and renamed at the end: whole or not at all. When opening, only its owner can read that file (on Unix), and a failure leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "La cible est écrite dans un nouveau fichier à côté d'elle, renommé à la fin : entière ou pas du tout. À l'ouverture, seul son propriétaire peut lire ce fichier (sous Unix), et un échec laisse la cible telle qu'elle était. Un seul échec vient plus tard, sous Unix : le renommage qui ne peut pas être écrit sur le disque. Son erreur dit que la cible a été remplacée ([plus de détails](1))."
 
 #: docs/node/envelope.md
 msgid "`sealStream` and `openStream` read a source to its end and write a target, a segment at a time. **Both kinds of streams are taken**: a source is a `Readable` of Node.js, a `ReadableStream` of the web, or any iterable of bytes (`ByteSource`); a target is a `Writable` or a `WritableStream` (`ByteTarget`). Neither is closed."
-msgstr ""
+msgstr "`sealStream` et `openStream` lisent une source jusqu'à sa fin et écrivent une cible, un segment à la fois. **Les deux sortes de flux sont acceptées** : une source est un `Readable` de Node.js, un `ReadableStream` du web, ou n'importe quel itérable d'octets (`ByteSource`) ; une cible est un `Writable` ou un `WritableStream` (`ByteTarget`). Aucune des deux n'est fermée."
 
 #: docs/node/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` fails, discard everything it wrote. `openFile` does that for you."
-msgstr ""
+msgstr "**L'ouverture d'un flux écrit des données avant que leur fin soit vérifiée.** Chaque segment est authentifié avant d'être écrit, mais des données coupées ne se découvrent qu'à la fin : quand `openStream` échoue, jetez tout ce qu'elle a écrit. `openFile` le fait pour vous."
 
 #: docs/node/envelope.md
 msgid "A stream that fails, fails the call with its own error. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
-msgstr ""
+msgstr "Un flux qui échoue fait échouer l'appel avec sa propre erreur. Le client est pris pendant que s'exécute le flux : utilisez-en un d'un pool. Un flux du programme qui demande quelque chose au même client s'attendrait lui-même : une `StateError`."
 
 #: docs/node/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to the envelope's own key:"
-msgstr ""
+msgstr "`rewrap` donne les mêmes données scellées pour une autre clé du KMS : seule leur clé de données est chiffrée de nouveau, les données sont copiées et le contexte n'est pas nécessaire. `rewrapFile` le fait pour un fichier. `rewrapFiles` fait passer de nombreux fichiers, sur place, à la clé propre à l'enveloppe :"
 
 #: docs/node/envelope.md
 msgid "A file already under the new key is left alone, so after a stop it is run again and goes on. One that fails is in the report (`RewrapReport`) and the others still move. What to check before the old key is destroyed: [envelope.md](1)."
-msgstr ""
+msgstr "Un fichier déjà sous la nouvelle clé est laissé tel quel : après un arrêt, on l'exécute donc de nouveau et elle continue. Celui qui échoue est dans le rapport (`RewrapReport`) et les autres passent quand même. Ce qu'il faut vérifier avant que l'ancienne clé soit détruite : [envelope.md](1)."
 
 #: docs/node/envelope.md
 msgid "`BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted fields](2) has it with a table."
-msgstr ""
+msgstr "`BlindIndex` donne une empreinte à clé d'une valeur, toujours la même pour la même valeur, pour une seconde colonne qui trouve les lignes d'une colonne chiffrée. **Elle montre quelles lignes ont des valeurs égales** : [ce qu'elle révèle, et quand ne pas l'utiliser](1). Les [champs chiffrés](2) l'ont avec une table."
 
 #: docs/node/envelope.md
 msgid "It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous, and gives `null` for `null`."
-msgstr ""
+msgstr "Il est d'une seule colonne, et n'interroge le KMS qu'à son ouverture : `fingerprint` est synchrone, et donne `null` pour `null`."
 
 #: docs/node/envelope.md
 msgid "`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened. Both are synchronous: `infoFile` reads the header of the file on the event loop."
-msgstr ""
+msgstr "`Envelope.info(sealed)` et `Envelope.infoFile(path)` lisent l'en-tête sans le KMS : une `SealedInfo` avec la `key` qu'il nomme, `segmentSize`, `headerSize`, `sealedSize` et `plaintextSize`. Rien de cela n'est authentifié avant l'ouverture des données. Les deux sont synchrones : `infoFile` lit l'en-tête du fichier sur la boucle d'événements."
 
 #: docs/node/field-encryption.md
 msgid "Encrypted fields of a database"
-msgstr ""
+msgstr "Champs chiffrés d'une base de données"
 
 #: docs/node/field-encryption.md
 msgid "Part of the [Node.js guide](1). A value is sealed before it is written and opened after it is read, so that the database, its backups and its administrators see only sealed bytes. What is stored, what cannot be done with it and how the key is rotated are the same in every language: [field-encryption.md](2). Read there **why a search by an encrypted column finds nothing**; to look for a value, give the table [a column with its fingerprint](3)."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). Une valeur est scellée avant d'être écrite et ouverte après avoir été lue, pour que la base de données, ses sauvegardes et les personnes qui l'administrent ne voient que des octets scellés. Ce qui est stocké, ce qu'on ne peut pas en faire et comment se fait la rotation de la clé sont pareils dans tous les langages : [field-encryption.md](2). Lisez-y **pourquoi une recherche par une colonne chiffrée ne trouve rien** ; pour chercher une valeur, donnez à la table [une colonne avec son empreinte](3)."
 
 #: docs/node/field-encryption.md
 msgid "`EncryptedString` seals a text into base64, for a text column, and `EncryptedBytes` bytes, for a binary one. `null` stays `null`. The other languages of KMIPKit read what it wrote."
-msgstr ""
+msgstr "`EncryptedString` scelle un texte en base64, pour une colonne de texte, et `EncryptedBytes` des octets, pour une colonne binaire. `null` reste `null`. Les autres langages de KMIPKit lisent ce qu'il a écrit."
 
 #: docs/node/field-encryption.md
 msgid "The third argument is the **context**: the column the value belongs to. A value copied to another one does not open there. To bind it to its row too, put the row's key in the context: `` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` is cheap to make."
-msgstr ""
+msgstr "Le troisième argument est le **contexte** : la colonne à laquelle appartient la valeur. Une valeur copiée dans une autre ne s'y ouvre pas. Pour la lier aussi à sa ligne, mettez la clé de la ligne dans le contexte : `` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` coûte peu à construire."
 
 #: docs/node/field-encryption.md
 msgid "The two options of the envelope save calls to the KMS: without them, each value written or read is one ([what they cost](1))."
-msgstr ""
+msgstr "Les deux options de l'enveloppe épargnent des appels au KMS : sans elles, chaque valeur écrite ou lue en est un ([ce qu'elles coûtent](1))."
 
 #: docs/node/field-encryption.md
 msgid "The envelope and the pool are the program's to close, once nothing uses them."
-msgstr ""
+msgstr "C'est au programme de fermer l'enveloppe et le pool, une fois que plus rien ne les utilise."
 
 #: docs/node/field-encryption.md
 msgid "No error has the clear value. One that does not open is an `Integrity`; a stored text that is not base64, or a value that is not valid Unicode, a `RangeError` that names the context."
-msgstr ""
+msgstr "Aucune erreur n'a la valeur en clair. Celle qui ne s'ouvre pas est une `Integrity` ; un texte stocké qui n'est pas du base64, ou une valeur qui n'est pas de l'Unicode valide, une `RangeError` qui nomme le contexte."
 
 #: docs/node/field-encryption.md
 msgid "[`examples/field-encryption.ts`](1) is a whole program with `node:sqlite`."
-msgstr ""
+msgstr "[`examples/field-encryption.ts`](1) est un programme complet avec `node:sqlite`."
 
 #: docs/node/field-encryption.md
 msgid "With a database library"
-msgstr ""
+msgstr "Avec une bibliothèque de base de données"
 
 #: docs/node/field-encryption.md
 msgid "There is no adapter for one, on purpose: the converters of the libraries most used (the transformers of TypeORM, the custom types of Drizzle, the getters and setters of Sequelize) are synchronous, and sealing asks the KMS. So the two calls go around the query, in the function that reads or writes the table, and work with any library:"
-msgstr ""
+msgstr "Il n'y a d'adaptateur pour aucune, exprès : les convertisseurs des bibliothèques les plus utilisées (les transformateurs de TypeORM, les types personnalisés de Drizzle, les getters et les setters de Sequelize) sont synchrones, et sceller interroge le KMS. Les deux appels vont donc autour de la requête SQL, dans la fonction qui lit ou écrit la table, et fonctionnent avec n'importe quelle bibliothèque :"
 
 #: docs/node/field-encryption.md
 msgid "A library whose hooks may be asynchronous can have the two calls there: the query extensions of Prisma, the hooks of Knex. Those were not tried with this package."
-msgstr ""
+msgstr "Une bibliothèque dont les hooks peuvent être asynchrones peut y avoir les deux appels : les extensions de requête de Prisma, les hooks de Knex. Ceux-ci n'ont pas été essayés avec ce paquet."
 
 #: docs/node/field-encryption.md
 msgid "A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr ""
+msgstr "Une seconde colonne contient une empreinte de la valeur, que comparent les requêtes SQL. **Elle montre quelles lignes ont des valeurs égales** : lisez avant toute autre chose [ce qu'elle révèle](1) et pour quelles colonnes ne pas l'utiliser."
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
@@ -3935,51 +3935,51 @@ msgstr "La clé des empreintes se crée une seule fois, avec `BlindIndex.newKey(
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
-msgstr ""
+msgstr "`BlindIndex.open(envelope, client, sealedKey, context)` interroge le KMS, une seule fois : au démarrage du programme. `fingerprint` ne demande rien, donne `null` pour `null`, et est synchrone : le hook ou le transformateur de n'importe quelle bibliothèque peut donc l'appeler."
 
 #: docs/node/field-encryption.md
 msgid "`dispose()` erases its key, once nothing uses it."
-msgstr ""
+msgstr "`dispose()` efface sa clé, une fois que plus rien ne l'utilise."
 
 #: docs/node/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column. The walk:"
-msgstr ""
+msgstr "[Les étapes](1) sont les mêmes pour les deux. Une autre clé est une autre colonne. Le parcours :"
 
 #: docs/node/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint. Read a large table in batches, by its primary key."
-msgstr ""
+msgstr "Ici, les valeurs ont été normalisées avant d'être scellées ; si les vôtres ne l'ont pas été, normalisez chacune avant son empreinte. Lisez une grande table par lots, par sa clé primaire."
 
 #: docs/node/field-encryption.md
 msgid "The new envelope has the new key and accepts the old one, so new values are sealed with the new and the old ones open. Then each stored value moves, without its data being decrypted:"
-msgstr ""
+msgstr "La nouvelle enveloppe a la nouvelle clé et accepte l'ancienne : les nouvelles valeurs sont donc scellées avec la nouvelle et les anciennes s'ouvrent. Ensuite, chaque valeur stockée passe à la nouvelle clé, sans que ses données soient déchiffrées :"
 
 #: docs/node/field-encryption.md
 msgid "Write it back only if the column still holds what was read (`update customers set iban = $1 where id = $2 and iban = $3`), in batches by primary key, with no transaction open meanwhile ([the rest](1))."
-msgstr ""
+msgstr "Ne la réécrivez que si la colonne contient encore ce qui a été lu (`update customers set iban = $1 where id = $2 and iban = $3`), par lots selon la clé primaire, sans aucune transaction ouverte pendant ce temps ([le reste](1))."
 
 #: docs/node/jwt.md
 msgid "Signing JSON Web Tokens in Node.js"
-msgstr ""
+msgstr "Signer des JSON Web Tokens en Node.js"
 
 #: docs/node/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, publicKey, 'PS256')`. A `JwsKey` has nothing to close, and serves any number of calls at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "Une clé RSA signe avec RS256 ; pour un autre algorithme de RSA, dites lequel : `JwsKey.read(client, publicKey, 'PS256')`. Une `JwsKey` n'a rien à fermer, et sert autant d'appels à la fois que l'on veut, chacun avec un client du [pool](1)."
 
 #: docs/node/jwt.md
 msgid "A token"
-msgstr ""
+msgstr "Un token"
 
 #: docs/node/jwt.md
 msgid "`sign` takes what JWS signs, `base64url(header) + '.' + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url. That is all there is to a signer: the class `KmsSigner` of [`jwt.ts`](1), to copy:"
-msgstr ""
+msgstr "`sign` prend ce que signe JWS, `base64url(header) + '.' + base64url(claims)`, et l'*Unique Identifier* de la clé privée. La réponse est la troisième partie du token, avant base64url. Un signataire n'est rien de plus : la classe `KmsSigner` de [`jwt.ts`](1), à copier :"
 
 #: docs/node/jwt.md
 msgid "Then `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })` is the token."
-msgstr ""
+msgstr "`await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })` est alors le token."
 
 #: docs/node/jwt.md
 msgid "**The libraries of tokens cannot sign with it.** `jose` and `jsonwebtoken`, the most used, take the key itself and not a function that signs. So the token is written as above, and **the library verifies it**: from the JWK Set, a token of KMIPKit is as any other. Do not write the verification yourself: it is more than the signature."
-msgstr ""
+msgstr "**Les bibliothèques de tokens ne peuvent pas signer avec elle.** `jose` et `jsonwebtoken`, les plus utilisées, prennent la clé elle-même et non une fonction qui signe. Le token s'écrit donc comme ci-dessus, et **c'est la bibliothèque qui le vérifie** : à partir du JWK Set, un token de KMIPKit est comme n'importe quel autre. N'écrivez pas la vérification vous-même : elle est plus que la signature."
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
@@ -3987,83 +3987,83 @@ msgstr "Ce que le programme répond à `/.well-known/jwks.json` : la clé qui s
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."
-msgstr ""
+msgstr "Publiez-le en HTTPS : quiconque peut changer ce que répond cette adresse peut signer des tokens."
 
 #: docs/node/jwt.md
 msgid "[`jwt.ts`](1) signs, verifies with `node:crypto` from the JWK Set alone and changes the key:"
-msgstr ""
+msgstr "[`jwt.ts`](1) signe, vérifie avec `node:crypto` à partir du seul JWK Set et change la clé :"
 
 #: docs/node/platform-keys.md
 msgid "A key of the KMS that signs or decrypts, in Node.js"
-msgstr ""
+msgstr "Une clé du KMS qui signe ou déchiffre, en Node.js"
 
 #: docs/node/platform-keys.md
 msgid "**Node.js has no interface for a private key that is somewhere else.** Its `KeyObject` holds the key, and `sign` of `node:crypto`, `node:tls` and `node:https` have no option for a function that signs in its place. So `KmipKey` is a type of KMIPKit with a function that signs, as in C and C++: for your own code, and for the libraries that ask the program for the signature."
-msgstr ""
+msgstr "**Node.js n'a pas d'interface pour une clé privée qui est ailleurs.** Son `KeyObject` contient la clé, et ni le `sign` de `node:crypto`, ni `node:tls`, ni `node:https` n'ont d'option pour une fonction qui signe à sa place. `KmipKey` est donc un type de KMIPKit avec une fonction qui signe, comme en C et en C++ : pour votre propre code, et pour les bibliothèques qui demandent la signature au programme."
 
 #: docs/node/platform-keys.md
 msgid "`publicKey` is a `KeyObject`: `signer.publicKey.export({ format: 'pem', type: 'spki' })` is its PEM. `signer.privateKeyId` is the identifier of the private key, a `string` or an `Id`, as it was given. The options of `sign` (`SignOptions`):"
-msgstr ""
+msgstr "`publicKey` est un `KeyObject` : `signer.publicKey.export({ format: 'pem', type: 'spki' })` est son PEM. `signer.privateKeyId` est l'identifiant de la clé privée, une `string` ou un `Id`, tel qu'il a été donné. Les options de `sign` (`SignOptions`) :"
 
 #: docs/node/platform-keys.md
 msgid "`SHA_256`, `SHA_384` or `SHA_512`; none for Ed25519"
-msgstr ""
+msgstr "`SHA_256`, `SHA_384` ou `SHA_512` ; aucun pour Ed25519"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, `PKCS1_V1_5` or `PSS`; none for the others"
-msgstr ""
+msgstr "D'une clé RSA, `PKCS1_V1_5` ou `PSS` ; aucun pour les autres"
 
 #: docs/node/platform-keys.md
 msgid "What is given is the digest already, not the message. The message is better: Utimaco ESKM 8.54.9 [does not sign a digest well](1)"
-msgstr ""
+msgstr "Ce qui est donné est déjà le hash, pas le message. Le message est préférable : Utimaco ESKM 8.54.9 [ne signe pas bien un hash](1)"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, with a library that gives only the digest:"
-msgstr ""
+msgstr "D'une clé RSA, avec une bibliothèque qui ne donne que le hash :"
 
 #: docs/node/platform-keys.md
 msgid "The signature of ECDSA is in DER. For R and S, as the Web Crypto API writes them, read a [`JwsKey`](1), which gives them so."
-msgstr ""
+msgstr "La signature d'ECDSA est en DER. Pour R et S, comme les écrit la Web Crypto API, lisez une [`JwsKey`](1), qui les donne ainsi."
 
 #: docs/node/platform-keys.md
 msgid "The key has nothing to close, and signs any number of times at once: each takes a client of the pool, and waits if all are in use. **The pool is yours, and has to outlive it.**"
-msgstr ""
+msgstr "La clé n'a rien à fermer, et signe autant de fois à la fois que l'on veut : chaque signature prend un client du pool, et attend si tous sont occupés. **Le pool est à vous, et doit lui survivre.**"
 
 #: docs/node/platform-keys.md
 msgid "What it does not sign with is a `ConfigurationError`, and nothing is sent. A signature that is not of its public key is an `InvalidResponse`, and is not given."
-msgstr ""
+msgstr "Ce avec quoi elle ne signe pas est une `ConfigurationError`, et rien n'est envoyé. Une signature qui n'est pas de sa clé publique est une `InvalidResponse`, et n'est pas donnée."
 
 #: docs/node/platform-keys.md
 msgid "The mask has the same hash, as in `node:crypto`. `maskHashingAlgorithm` of `OaepOptions` says another, for what was encrypted elsewhere: Java uses SHA-1 there if nothing says otherwise. The plaintext is a `Buffer`, yours to erase."
-msgstr ""
+msgstr "Le masque a le même hachage, comme dans `node:crypto`. Le `maskHashingAlgorithm` d'`OaepOptions` en dit un autre, pour ce qui a été chiffré ailleurs : Java y utilise SHA-1 si rien ne dit autre chose. Le texte en clair est un `Buffer`, que c'est à vous d'effacer."
 
 #: docs/node/platform-keys.md
 msgid "[The example](1) prints the public key and a signature:"
-msgstr ""
+msgstr "[L'exemple](1) affiche la clé publique et une signature :"
 
 #: docs/node/platform-keys.md
 msgid "**`node:tls`, `node:https`, `node:http2` and what is over them (Express, Fastify, `undici`) do not take this object**: `createSecureContext` takes the key itself in `key`, and there is no option for a function that signs."
-msgstr ""
+msgstr "**`node:tls`, `node:https`, `node:http2` et ce qui est par-dessus (Express, Fastify, `undici`) n'acceptent pas cet objet** : `createSecureContext` prend la clé elle-même dans `key`, et il n'y a pas d'option pour une fonction qui signe."
 
 #: docs/node/platform-keys.md
 msgid "The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows. They are OpenSSL, and the module is [a provider of OpenSSL](1) from 1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of the key."
-msgstr ""
+msgstr "La clé reste quand même dans le KMS avec le module PKCS#11 de KMIPKit, sous Linux, macOS et Windows. Ils sont OpenSSL, et le module est [un provider d'OpenSSL](1) à partir de la 1.4.0. Cette page a les deux fichiers dont il a besoin : `openssl.cnf`, et le fichier PEM qui a l'adresse de la clé."
 
 #: docs/node/platform-keys.md
 msgid "Node.js reads the part of the file that `nodejs_conf` names. With a file that has only `openssl_conf`, it needs `node --openssl-shared-config server.mjs`, and without it says `DECODER routines::unsupported`. The Node.js of nodejs.org works, although it has its own OpenSSL inside: 22, 24 and 26 are tried. Nothing of the package `kmipkit` is used. [A whole server](1) is tried in every change of the module, with keys of RSA and of EC."
-msgstr ""
+msgstr "Node.js lit la partie du fichier que nomme `nodejs_conf`. Avec un fichier qui n'a qu'`openssl_conf`, il a besoin de `node --openssl-shared-config server.mjs`, et sans cela dit `DECODER routines::unsupported`. Le Node.js de nodejs.org fonctionne, bien qu'il ait son propre OpenSSL à l'intérieur : 22, 24 et 26 sont essayés. Rien du paquet `kmipkit` n'est utilisé. [Un serveur complet](1) est essayé à chaque changement du module, avec des clés RSA et EC."
 
 #: docs/node/platform-keys.md
 msgid "On Windows and macOS it is tried in every change too ([`provider.rs`](1)). What does not depend on Node.js is a proxy in front that ends TLS and takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "Sous Windows et macOS, il est aussi essayé à chaque changement ([`provider.rs`](1)). Ce qui ne dépend pas de Node.js est un proxy placé devant qui termine TLS et prend la clé par PKCS#11, comme nginx."
 
 #: docs/node/byok.md
 msgid "Taking a key of the KMS to a cloud, in Node.js"
-msgstr ""
+msgstr "Apporter une clé du KMS à un cloud, en Node.js"
 
 #: docs/node/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs a fifth argument, `kekId`: the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "Le blob de transfert de clé, pour `az keyvault key import --byok-file`. Il a besoin d'un cinquième argument, `kekId` : le `kid` de la clé d'échange de clés, avec sa version"
 
 #: docs/node/byok.md
 msgid "For Azure:"
