@@ -5353,7 +5353,7 @@ msgstr ""
 
 #: docs/go/field-encryption.md
 msgid "The example is [`field_encryption`](1)."
-msgstr ""
+msgstr "Das Beispiel ist [`field_encryption`](1)."
 
 #: docs/go/field-encryption.md
 msgid "`Fingerprint(index)` of a value gives the argument for the second column, and for the query: the 64 digits, or `NULL` for a `NULL`."
