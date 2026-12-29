@@ -6515,7 +6515,7 @@ msgstr "**Источник** по алгоритмам, если это не NIS
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Which keys it applies to.** PCI DSS asks for this of keys that protect account data; the pack looks at every key the program makes. If yours have a name of their own, add `names: [cards-*]` to the rules."
-msgstr "**К каким ключам она относится.** PCI DSS требует этого для ключей, которые защищают данные счетов; набор смотрит на каждый ключ, который создаёт программа. Если у ваших есть собственные имена, добавьте в правила `names: [cards-*]`."
+msgstr "**К каким ключам она относится.** PCI DSS требует этого для ключей, которые защищают данные платёжных карт; набор смотрит на каждый ключ, который создаёт программа. Если у ваших есть собственные имена, добавьте в правила `names: [cards-*]`."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**When 128 bits stops being a recommendation** for you."
