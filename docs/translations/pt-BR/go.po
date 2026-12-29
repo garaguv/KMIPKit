@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
-msgstr ""
+msgstr "`Transport.Exchange` de um `Client`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
@@ -4351,15 +4351,15 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnPut`."
-msgstr ""
+msgstr "Seu `Handler.OnPut`."
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnNotify`."
-msgstr ""
+msgstr "Seu `Handler.OnNotify`."
 
 #: docs/go/server-requests.md
 msgid "The library; `Handler.OnQuery` to say more."
-msgstr ""
+msgstr "A biblioteca; `Handler.OnQuery` para dizer mais."
 
 #: docs/go/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the slice of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nil. If it does not understand one that is critical, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4483,7 +4483,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Um servidor também pode enviar suas requisições em uma conexão que o cliente abriu, depois que os dois trocam de papel com *Set Endpoint Role*. `client.Serve` pede a troca e responde até que o servidor devolva o papel ou feche:"
 
 #: docs/go/server-requests.md
 msgid "It needs a connection straight over TLS that stays open (the default): over HTTPS, with a connection per request (`ConnectionPerRequest`) or over a [transport of the program's](1) that is no `Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `Timeout: -1` to wait for as long as it takes. The client is busy meanwhile: its other methods and `Close` wait for `Serve` to return."
@@ -4531,7 +4531,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "[`kmipkit.Probe`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit.Probe`](1), para medir a partir do código do próprio programa."
 
 #: docs/go/probe.md
 msgid "Both need a library built with the probe, as those of the releases are. For one built without it, the tag `kmipkit_no_probe` leaves them out ([build tags](1))."
@@ -4571,7 +4571,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExitFailed`."
-msgstr ""
+msgstr "O que o servidor diz. [Se ele não o diz](1), a execução não mede nada e termina com `ProbeExitFailed`."
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
@@ -4651,7 +4651,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "With `Ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmipkit.ProbeCleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Com `Ledger`, a execução escreve nesse arquivo o nome de cada objeto antes de pedi-lo, e seu identificador quando o tem. Depois que o processo foi morto, `kmipkit.ProbeCleanup` destrói o que o arquivo lista, e nada mais:"
 
 #: docs/go/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: the context is looked at before."
@@ -4659,11 +4659,11 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `Run` itself), `ProbeCleanup` with `Run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sem um registro do que foi criado**, um processo que é morto não deixa nada que diga o que ele tinha criado. Se o programa conhece o identificador da execução (ele mesmo definiu `Run`), `ProbeCleanup` com `Run` procura os objetos por seus nomes, o que só funciona em um servidor que procura objetos por nome e diz o *Name* de cada um. Sem nenhum dos dois, os objetos têm que ser encontrados com as ferramentas do servidor: seus nomes começam com `kmipkit-probe-`."
 
 #: docs/go/probe.md
 msgid "The ledger is the only file `Probe` and `ProbeCleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExitFailed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "O registro é o único arquivo que `Probe` e `ProbeCleanup` escrevem. A execução precisa de um caminho em que ainda não haja um arquivo: se não consegue criar o arquivo, não mede nada e termina com `ProbeExitFailed`. Uma vez que não resta nada o arquivo pode ser apagado; a biblioteca não o apaga."
 
 #: docs/go/vendors.md
 msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Go spells it."
@@ -5013,7 +5013,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`examples/post_quantum`](1) faz tudo isto, até uma mensagem que um lado criptografa e o outro descriptografa. Como executá-lo, e suas variáveis, estão no [README dos exemplos](2)."
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
@@ -5145,7 +5145,7 @@ msgstr ""
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer` recebe um cliente de cada servidor, um nome para a origem que você escolhe e mantém, o arquivo do diário e as opções, e dá um relatório:"
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
@@ -5825,7 +5825,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**Na rede.** Tudo viaja dentro de TLS. Um programa que desativa a verificação (`InsecureSkipVerification: true`) tem criptografia sem saber quem está na outra ponta."
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"

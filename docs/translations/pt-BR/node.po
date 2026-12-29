@@ -2655,7 +2655,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode receber. Um servidor que responderia com mais recusa em vez disso (`ResultReason.RESPONSE_TOO_LARGE`). Nunca é tomado de `Options.maxMessageSize`, que é o que a biblioteca lê. 0 é recusado."
 
 #: docs/node/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `timeStampAt`."
@@ -2839,7 +2839,7 @@ msgstr ""
 
 #: docs/node/batches.md
 msgid "A server performs the requests in the order they were added in. `BatchOptions.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Um servidor executa as requisições na ordem em que foram acrescentadas. `BatchOptions.anyOrder` o deixa escolher a ordem (a *Batch Order Option*, falsa), quando nenhuma nomeia o objeto de outra. Só no KMIP 2.0 e 2.1: o 3.0 não tem esse campo, e enviar o lote é um `InvalidRequest`, sem enviar nada. A partir da 1.4.0."
 
 #: docs/node/batches.md
 msgid "This is KMIP's word for a server that answers later; it has nothing to do with promises. With `asynchronous` in the [`call`](1) (or in the options of a batch), the server may leave the request pending. The call is then a `Pending` error, whose `correlationValue` is what *Poll* and *Cancel* take:"

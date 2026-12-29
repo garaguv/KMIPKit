@@ -3259,7 +3259,7 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode receber. Um servidor que responderia com mais recusa em vez disso (`ResultReason.RESPONSE_TOO_LARGE`). Nunca é tomado de `ClientOptions.maxMessageSize`, que é o que a biblioteca lê. 0 é recusado."
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."
@@ -3399,7 +3399,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** é o *ID Placeholder*: o objeto da última requisição do lote que teve um. Quem o guarda é o servidor; o cliente nunca vê o identificador intermediário."
 
 #: docs/java/batches.md
 msgid "**Data, too.** `OperationData.outputOf(Data.ENCRYPT)` in place of the bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from 1.3.0 on), is the output of an earlier *Encrypt* of the batch (`io.github.kmipkit.spec.Data` has the others), and `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back."
@@ -3447,7 +3447,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "`STOP` is what happens when nothing is said; `CONTINUE` goes on with the next request; `UNDO` asks the server to undo the ones already performed, where the server can."
-msgstr ""
+msgstr "`STOP` é o que acontece quando não se diz nada; `CONTINUE` segue com a próxima requisição; `UNDO` pede ao servidor que desfaça as já executadas, onde o servidor consegue."
 
 #: docs/java/batches.md
 msgid "**A `Call` does not go into a batch.** `batch.add` takes the request alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the server may answer later, and the batch's own setters say how its message is written ([below](1)). `batch.valuesAsGiven()`, from 1.5.0 on, sends the enumeration values of every request in it as given."
@@ -3459,7 +3459,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is the response message as it arrived, readable even when no request succeeded."
-msgstr ""
+msgstr "**A mensagem bruta.** `results.rawTtlv()` (ou `rawJson()`, `rawXml()`) é a mensagem de resposta como chegou, legível mesmo quando nenhuma requisição teve sucesso."
 
 #: docs/java/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
@@ -3491,7 +3491,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Um servidor executa as requisições na ordem em que foram acrescentadas. `Batch.anyOrder` o deixa escolher a ordem (a *Batch Order Option*, falsa), quando nenhuma nomeia o objeto de outra. Só no KMIP 2.0 e 2.1: o 3.0 não tem esse campo, e enviar o lote é um `ErrorKind.INVALID_REQUEST`, sem enviar nada. A partir da 1.4.0."
 
 #: docs/java/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.INVALID_RESPONSE`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
@@ -3503,7 +3503,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "not said, or `PROHIBITED`"
-msgstr ""
+msgstr "não se diz, ou `PROHIBITED`"
 
 #: docs/java/batches.md
 msgid "may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`."
@@ -3911,15 +3911,15 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onPut`."
-msgstr ""
+msgstr "Seu `Handler.onPut`."
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onNotify`."
-msgstr ""
+msgstr "Seu `Handler.onNotify`."
 
 #: docs/java/server-requests.md
 msgid "The library; `Handler.onQuery` to say more."
-msgstr ""
+msgstr "A biblioteca; `Handler.onQuery` para dizer mais."
 
 #: docs/java/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4039,7 +4039,7 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Um servidor também pode enviar suas requisições em uma conexão que o cliente abriu, depois que os dois trocam de papel com *Set Endpoint Role*. `client.serve` pede a troca e responde até que o servidor devolva o papel ou feche:"
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
@@ -4083,7 +4083,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`Probe.run`](1), para medir a partir do código do próprio programa."
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
@@ -4119,11 +4119,11 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quais maneiras de falar com o servidor medir: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Uma em TTLV diz mais: JSON e XML são comparados com ela ([sem ela](1))."
 
 #: docs/java/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `FAILED`."
-msgstr ""
+msgstr "O que o servidor diz. [Se ele não o diz](1), a execução não mede nada e termina com `FAILED`."
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
@@ -4191,7 +4191,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "O registro é o único arquivo que `Probe.run` e `Probe.cleanup` escrevem. A execução precisa de um caminho em que ainda não haja um arquivo: se não consegue criar o arquivo, não mede nada e termina com `ProbeExit.FAILED`. Uma vez que não resta nada o arquivo pode ser apagado; a biblioteca não o apaga."
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
@@ -4513,7 +4513,7 @@ msgstr "O algoritmo fixa os tamanhos, então a requisição não tem tamanho e `
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.java`](1) faz tudo isto, até uma mensagem que um lado criptografa e o outro descriptografa. Como executá-lo, e suas variáveis, estão no [README dos exemplos](2)."
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
@@ -5701,7 +5701,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**Na rede.** Tudo viaja dentro de TLS. Um programa que desativa a verificação (`insecureSkipVerification(true)`) tem criptografia sem saber quem está na outra ponta."
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
@@ -5745,7 +5745,7 @@ msgstr ""
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
-msgstr ""
+msgstr "O número de cada `ErrorKind` (`kind.number()`)"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."

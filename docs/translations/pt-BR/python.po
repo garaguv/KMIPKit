@@ -3435,7 +3435,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode receber. Um servidor que responderia com mais recusa em vez disso (`ResultReason.RESPONSE_TOO_LARGE`). Nunca é tomado de `Options.max_message_size`, que é o que a biblioteca lê. 0 é recusado."
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Um servidor executa as requisições na ordem em que foram acrescentadas. `Batch(client, any_order=True)` o deixa escolher a ordem (a *Batch Order Option*, falsa), quando nenhuma nomeia o objeto de outra. Só no KMIP 2.0 e 2.1: o 3.0 não tem esse campo, e enviar o lote é um `InvalidRequest`, sem enviar nada. A partir da 1.4.0."
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
-msgstr ""
+msgstr "[`examples/async_pool.py`](1) é um programa completo."
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
@@ -4447,7 +4447,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "[`kmipkit.probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit.probe.run`](1), para medir a partir do código do próprio programa."
 
 #: docs/python/probe.md
 msgid "Both need a library built with the probe, as the one inside a wheel is. With one built without it they raise `RuntimeError` (`the KMIPKit library was built without the probe`)."
@@ -4475,11 +4475,11 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quais maneiras de falar com o servidor medir: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. Uma em TTLV diz mais: JSON e XML são comparados com ela ([sem ela](1))."
 
 #: docs/python/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExit.FAILED`."
-msgstr ""
+msgstr "O que o servidor diz. [Se ele não o diz](1), a execução não mede nada e termina com `ProbeExit.FAILED`."
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
@@ -4503,7 +4503,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "`ProbeExit.DONE` (0), `ProbeExit.FAILED` (1) or `ProbeExit.NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`ProbeExit.DONE` (0), `ProbeExit.FAILED` (1) ou `ProbeExit.NEEDS_PERSON` (2): [os códigos de saída do comando](1)."
 
 #: docs/python/probe.md
 msgid "What the server said of itself, or `None`."
@@ -4547,7 +4547,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `probe.cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Com `ledger`, a execução escreve nesse arquivo o nome de cada objeto antes de pedi-lo, e seu identificador quando o tem. Depois que o processo foi morto, `probe.cleanup` destrói o que o arquivo lista, e nada mais:"
 
 #: docs/python/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it."
@@ -4555,11 +4555,11 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sem um registro do que foi criado**, um processo que é morto não deixa nada que diga o que ele tinha criado. Se o programa conhece o identificador da execução (ele mesmo definiu `run`), `probe.cleanup` com `run` procura os objetos por seus nomes, o que só funciona em um servidor que procura objetos por nome e diz o *Name* de cada um. Sem nenhum dos dois, os objetos têm que ser encontrados com as ferramentas do servidor: seus nomes começam com `kmipkit-probe-`."
 
 #: docs/python/probe.md
 msgid "The ledger is the only file `run` and `cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "O registro é o único arquivo que `run` e `cleanup` escrevem. A execução precisa de um caminho em que ainda não haja um arquivo: se não consegue criar o arquivo, não mede nada e termina com `ProbeExit.FAILED`. Uma vez que não resta nada o arquivo pode ser apagado; a biblioteca não o apaga."
 
 #: docs/python/vendors.md
 msgid "KMIP lets a product add tags of its own (`0x540000` to `0x54FFFF`) and values to the enumerations of the standard (from `0x80000000`). Two products may give one number different meanings, so the library never takes a vendor's number for anything until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. How it is designed, and how a vendor's tables are added, is the same in every language: [vendors.md](1)."
@@ -4863,7 +4863,7 @@ msgstr ""
 
 #: docs/python/post-quantum.md
 msgid "[`post_quantum.py`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.py`](1) faz tudo isto, até uma mensagem que um lado criptografa e o outro descriptografa. Como executá-lo, e suas variáveis, estão no [README dos exemplos](2)."
 
 #: docs/python/jwt.md
 msgid "Signing JSON Web Tokens in Python"
@@ -5459,7 +5459,7 @@ msgstr ""
 
 #: docs/python/safety.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml` of a response"
-msgstr ""
+msgstr "`raw_ttlv`, `raw_json`, `raw_xml` de uma resposta"
 
 #: docs/python/safety.md
 msgid "No: `bytes`, with everything in the message, key material included."

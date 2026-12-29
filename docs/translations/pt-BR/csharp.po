@@ -3027,7 +3027,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode receber. Um servidor que responderia com mais recusa em vez disso (`ResultReason.ResponseTooLarge`). Nunca é tomado de `ClientOptions.MaxMessageSize`, que é o que a biblioteca lê. 0 é recusado."
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."
@@ -3315,7 +3315,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.WithAnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Um servidor executa as requisições na ordem em que foram acrescentadas. `Batch.WithAnyOrder` o deixa escolher a ordem (a *Batch Order Option*, falsa), quando nenhuma nomeia o objeto de outra. Só no KMIP 2.0 e 2.1: o 3.0 não tem esse campo, e enviar o lote é um `ErrorKind.InvalidRequest`, sem enviar nada. A partir da 1.4.0."
 
 #: docs/csharp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.InvalidResponse`, with `IdentifierCheck.Off` too: the order of the answers says nothing here."
@@ -4933,7 +4933,7 @@ msgstr "O algoritmo fixa os tamanhos, então a requisição não tem tamanho e `
 
 #: docs/csharp/post-quantum.md
 msgid "[`PostQuantumExample.cs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.cs`](1) faz tudo isto, até uma mensagem que um lado criptografa e o outro descriptografa. Como executá-lo, e suas variáveis, estão no [README dos exemplos](2)."
 
 #: docs/csharp/jwt.md
 msgid "Signing JSON Web Tokens in C#"
@@ -5177,7 +5177,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`Transfer.Run` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer.Run` recebe um cliente de cada servidor, um nome para a origem que você escolhe e mantém, o arquivo do diário e as opções, e dá um relatório:"
 
 #: docs/csharp/transfer.md
 msgid "`null`: all the client can see"

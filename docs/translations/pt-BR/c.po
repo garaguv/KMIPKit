@@ -2711,7 +2711,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_transport`"
-msgstr ""
+msgstr "`exchange` de um `kmip_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request, and the `kmip_reply`"
@@ -2723,7 +2723,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`exchange` de um `kmip_async_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once"
@@ -2979,7 +2979,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`request.object_type = ...` of a `kmip_create_request`"
-msgstr ""
+msgstr "`request.object_type = ...` de um `kmip_create_request`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`)"
@@ -2991,15 +2991,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
-msgstr ""
+msgstr "`unique_identifier` de um `kmip_get_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_attributes_request`"
-msgstr ""
+msgstr "`unique_identifier` de um `kmip_get_attributes_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_activate_request`"
-msgstr ""
+msgstr "`unique_identifier` de um `kmip_activate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` and `revocation_reason` (`kmip_item_revocation_reason`) of a `kmip_revoke_request`"
@@ -3007,7 +3007,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_destroy_request`"
-msgstr ""
+msgstr "`unique_identifier` de um `kmip_destroy_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_add_attribute_request`"
@@ -3027,15 +3027,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_re_key_request`"
-msgstr ""
+msgstr "`unique_identifier` de um `kmip_re_key_request`"
 
 #: docs/c/shortcuts.md
 msgid "`private_key_unique_identifier` of a `kmip_re_key_key_pair_request`"
-msgstr ""
+msgstr "`private_key_unique_identifier` de um `kmip_re_key_key_pair_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_certify_request`"
-msgstr ""
+msgstr "`unique_identifier` de um `kmip_certify_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_encrypt_request`"
@@ -5313,11 +5313,11 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
-msgstr ""
+msgstr "`kmip_batch_send` só falha se a mensagem não pôde ser trocada ou a resposta não é KMIP válido. Uma requisição que o servidor recusa não é uma falha de `kmip_batch_send`: seu erro é o que `kmip_batch_get_<operation>` retorna para essa requisição."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_<operation>` returns"
-msgstr ""
+msgstr "`kmip_batch_get_<operation>` retorna"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
@@ -5385,7 +5385,7 @@ msgstr "Programa: [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Uma requisição de um lote pode pedir ao servidor que guarde seus *Data* em vez de retorná-los (*Ephemeral*), e uma requisição posterior do mesmo lote pode nomear esse resultado em lugar de bytes (`KMIP_DATA_OUTPUT_OF`). Assim os dados passam a uma chave nova, ou a um algoritmo novo, sem que o texto em claro chegue jamais ao programa:"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
@@ -5905,11 +5905,11 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
-msgstr ""
+msgstr "Seu `on_put`."
 
 #: docs/c/server-requests.md
 msgid "Your `on_notify`."
-msgstr ""
+msgstr "Seu `on_notify`."
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
@@ -6125,7 +6125,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "A partir da 1.5.1, cada conexão faz um handshake inteiro: o listener não guarda nenhuma sessão de TLS e não dá nenhum ticket para uma. A menos que aceite qualquer um (`insecure_accept_anyone`), o certificado, suas datas e sua autoridade são olhados a cada vez."
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
@@ -6161,7 +6161,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `kmip_client_serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Um servidor também pode enviar suas requisições em uma conexão que o cliente abriu, depois que os dois trocam de papel com *Set Endpoint Role*. `kmip_client_serve` pede a troca e responde até que o servidor devolva o papel ou feche:"
 
 #: docs/c/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: connect with a negative `timeout_ms` to wait for as long as it takes."
@@ -6257,11 +6257,11 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quais maneiras de falar com o servidor medir: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. Uma em TTLV diz mais: JSON e XML são comparados com ela ([sem ela](1))."
 
 #: docs/c/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`."
-msgstr ""
+msgstr "O que o servidor diz. [Se ele não o diz](1), a execução não mede nada e termina com `KMIP_PROBE_EXIT_FAILED`."
 
 #: docs/c/probe.md
 msgid "Keep every exchange, without credentials or key material, for `kmip_probe_result_transcript`."
@@ -6285,7 +6285,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) or `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) ou `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [os códigos de saída do comando](1)."
 
 #: docs/c/probe.md
 msgid "Whether it was [told to stop](1), while it measured or cleaned up."
@@ -6349,7 +6349,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmip_probe_cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Com `ledger`, a execução escreve nesse arquivo o nome de cada objeto antes de pedi-lo, e seu identificador quando o tem. Depois que o processo foi morto, `kmip_probe_cleanup` destrói o que o arquivo lista, e nada mais:"
 
 #: docs/c/probe.md
 msgid "`result` has the objects, what remains of them and a report. The server, the ports, `https_path`, `server_name` and `transports` must be those of the run. Of the other options the function reads only `ledger`, `run` and `read_only`, and it refuses a `read_only` that is set: a cleanup destroys objects. It can be repeated, and nothing stops it. What the server does not prove to be of the run [is not touched](1), and is in `kmip_probe_result_lost_at`."
@@ -6357,7 +6357,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `kmip_probe_cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sem um registro do que foi criado**, um processo que é morto não deixa nada que diga o que ele tinha criado. Se o programa conhece o identificador da execução (ele mesmo definiu `run`), `kmip_probe_cleanup` com `run` procura os objetos por seus nomes, o que só funciona em um servidor que procura objetos por nome e diz o *Name* de cada um. Sem nenhum dos dois, os objetos têm que ser encontrados com as ferramentas do servidor: seus nomes começam com `kmipkit-probe-`."
 
 #: docs/c/probe.md
 msgid "The ledger is the only file a run writes (`kmip_probe_command` writes the files its options name), its owner's alone. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`. Once nothing is left the file can be deleted; the library does not."
@@ -7091,7 +7091,7 @@ msgstr "O algoritmo fixa os tamanhos, então a requisição não tem tamanho e `
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.c`](1) faz tudo isto, até uma mensagem que um lado criptografa e o outro descriptografa. Como executá-lo, e suas variáveis, estão no [README dos exemplos](2)."
 
 #: docs/c/jwt.md
 msgid "Signing JSON Web Tokens in C"
@@ -7295,7 +7295,7 @@ msgstr ""
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`kmip_transfer` recebe um cliente de cada servidor, um nome para a origem que você escolhe e mantém, o arquivo do diário e as opções, e dá um relatório:"
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
@@ -8003,7 +8003,7 @@ msgstr ""
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): uma seção por release; o que está em `main` e ainda não está publicado está em *Unreleased*."
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
