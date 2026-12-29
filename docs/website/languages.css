@@ -15,6 +15,14 @@
     color: var(--icons);
     white-space: nowrap;
 }
+/* In a telephone the longest names would send the bar to a second line. */
+@media (max-width: 420px) {
+    .language-menu summary {
+        max-width: 7rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
 .language-menu summary:hover {
     color: var(--icons-hover);
 }
@@ -48,4 +56,8 @@
     padding: 4px 12px;
     border-inline-start: 4px solid var(--links);
     font-size: 0.9em;
+}
+/* Korean has spaces: its lines are cut there, and not inside a word. */
+:lang(ko) {
+    word-break: keep-all;
 }

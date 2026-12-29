@@ -143,6 +143,13 @@ from there an estimate for the ten languages:
 With all of Spanish translated, on 2026-12-29: the two languages are 137 MB, built in 24 s
 of processor time, and its catalogues 8 MB, 2.3 MB compressed.
 
+With the ten languages, measured the same day on 20 cores, nine tenths of the words
+translated: the site is 594 MB, 54 to 66 MB for each language, built in two and a half
+minutes with 3 minutes of processor time and at most 1.6 GB of memory in one process;
+the catalogues are 77 MB, 23 MB compressed.
+
+No native reader has reviewed the translations yet.
+
 English files that a language would repeat (fonts, styles, scripts) are kept once.
 
 ## A language written from right to left
