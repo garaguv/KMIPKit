@@ -1411,7 +1411,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`event.kind` ([diagnostic](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
@@ -1483,7 +1483,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
-msgstr ""
+msgstr "Plus que les champs : `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
@@ -1607,7 +1607,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
-msgstr ""
+msgstr "`name: ['signing', 'verifying']` ; un seul nom pour les deux est une `TypeError` : dans KMIP, un nom n'est que d'un seul objet"
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"

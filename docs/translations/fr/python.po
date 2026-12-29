@@ -1459,39 +1459,39 @@ msgstr "Une énumération prend n'importe quel nombre, aussi celui d'un fourniss
 
 #: docs/python/requests.md
 msgid "From 1.4.0 on, `kmipkit.structures` has a class for each structure of KMIP the Rust API has as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`... and those of the table above, which are in `kmipkit` too. `to_item()` gives the item and `from_item(item)` reads one. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "À partir de la 1.4.0, `kmipkit.structures` a une classe pour chaque structure de KMIP que l'API Rust a comme un type, avec les mêmes champs : `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`... et celles du tableau ci-dessus, qui sont aussi dans `kmipkit`. `to_item()` donne l'item et `from_item(item)` en lit un. Celle qui est à l'intérieur d'une autre se donne telle quelle, sans item entre les deux :"
 
 #: docs/python/requests.md
 msgid "The rest, by where they go (*Protocol Version* is a `Version`, above):"
-msgstr ""
+msgstr "Les autres, d'après l'endroit où elles vont (*Protocol Version* est une `Version`, ci-dessus) :"
 
 #: docs/python/requests.md
 msgid "Classes"
-msgstr ""
+msgstr "Classes"
 
 #: docs/python/requests.md
 msgid "In a key"
-msgstr ""
+msgstr "Dans une clé"
 
 #: docs/python/requests.md
 msgid "Credentials of a request"
-msgstr ""
+msgstr "Informations d'identification d'une requête"
 
 #: docs/python/requests.md
 msgid "Fields of a request or a response"
-msgstr ""
+msgstr "Champs d'une requête ou d'une réponse"
 
 #: docs/python/requests.md
 msgid "`Structure` is the base of them all."
-msgstr ""
+msgstr "`Structure` est la base de toutes."
 
 #: docs/python/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgument` of `from_item` that names it, and the item can still be read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`."
-msgstr ""
+msgstr "**Rien ne se perd sans un mot.** Une valeur d'une énumération que la bibliothèque ne connaît pas est son nombre. Un champ pour lequel la classe n'a pas de place, un champ obligatoire absent ou un champ répété là où il ne peut pas l'être est un `InvalidArgument` de `from_item` qui le nomme, et l'item peut toujours être lu par tag. Dans `to_item`, une erreur est une `TypeError` ou une `ValueError`."
 
 #: docs/python/requests.md
 msgid "**What is absent** is `None`, 0 for an enumeration and an empty tuple for several values. A number that is absent is `None`, and 0 is a 0: `cryptographic_length=0` is sent."
-msgstr ""
+msgstr "**Ce qui est absent** est `None`, 0 pour une énumération et un tuple vide pour plusieurs valeurs. Un nombre absent est `None`, et 0 est un 0 : `cryptographic_length=0` est envoyé."
 
 #: docs/python/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
@@ -1499,35 +1499,35 @@ msgstr "**Les informations d'identification pour l'en-tête d'une requête** son
 
 #: docs/python/requests.md
 msgid "**Secrets are not shown**: the `repr` leaves out the material of a key and the passwords ([secrets](1))."
-msgstr ""
+msgstr "**Les secrets ne sont pas montrés** : le `repr` omet le matériel d'une clé et les mots de passe ([secrets](1))."
 
 #: docs/python/requests.md
 msgid "A `Version` is what `client.version` gives, and what a *Protocol Version* reads as: `str()` writes it as people do, and a version the library does not speak is one too."
-msgstr ""
+msgstr "Une `Version` est ce que donne `client.version`, et ce comme quoi se lit une *Protocol Version* : `str()` l'écrit comme le font les gens, et une version que ne parle pas la bibliothèque en est une aussi."
 
 #: docs/python/requests.md
 msgid "`kmipkit.constants` has every number of KMIP 2.0, 2.1 and 3.0, from the tables of the specification (`spec/` in the repository), named as the specification names them:"
-msgstr ""
+msgstr "`kmipkit.constants` a tous les nombres de KMIP 2.0, 2.1 et 3.0, à partir des tableaux de la spécification (`spec/` dans le dépôt), nommés comme les nomme la spécification :"
 
 #: docs/python/requests.md
 msgid "`Tag`: every tag (`Tag.CRYPTOGRAPHIC_ALGORITHM`)."
-msgstr ""
+msgstr "`Tag` : tous les tags (`Tag.CRYPTOGRAPHIC_ALGORITHM`)."
 
 #: docs/python/requests.md
 msgid "An `IntEnum` per enumeration: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
-msgstr ""
+msgstr "Un `IntEnum` par énumération : `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
 
 #: docs/python/requests.md
 msgid "An `IntFlag` per mask: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
-msgstr ""
+msgstr "Un `IntFlag` par masque : `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
 
 #: docs/python/requests.md
 msgid "`TAG_EXTENSION_FIRST` and `TAG_EXTENSION_LAST` (`0x540000` to `0x54FFFF`, the tags KMIP leaves to extensions) and `ENUMERATION_EXTENSION_FIRST` (`0x80000000`, where values of extensions start)."
-msgstr ""
+msgstr "`TAG_EXTENSION_FIRST` et `TAG_EXTENSION_LAST` (`0x540000` à `0x54FFFF`, les tags que KMIP laisse aux extensions) et `ENUMERATION_EXTENSION_FIRST` (`0x80000000`, où commencent les valeurs des extensions)."
 
 #: docs/python/requests.md
 msgid "A version of KMIP may lack a value an enumeration has in another: the library checks it when the request is sent ([versioning](1))."
-msgstr ""
+msgstr "Une version de KMIP peut ne pas avoir une valeur qu'a une énumération dans une autre : la bibliothèque le vérifie à l'envoi de la requête ([versionnage](1))."
 
 #: docs/python/requests.md
 msgid "`KmipError.kind` ([exceptions](1))"
@@ -1535,59 +1535,59 @@ msgstr "`KmipError.kind` ([exceptions](1))"
 
 #: docs/python/requests.md
 msgid "`Version.V2_0`, `Version.V2_1`, `Version.V3_0`: the major in the high byte, the minor in the low (`0x0201`); `str()` writes `2.1`, and a version the library does not speak (`Version(0x0104)`, `1.4`) is one too"
-msgstr ""
+msgstr "`Version.V2_0`, `Version.V2_1`, `Version.V3_0` : la majeure dans l'octet haut, la mineure dans l'octet bas (`0x0201`) ; `str()` écrit `2.1`, et une version que ne parle pas la bibliothèque (`Version(0x0104)`, `1.4`) en est une aussi"
 
 #: docs/python/requests.md
 msgid "`enumeration_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`enumeration_names` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`extension_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`extension_names` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`unreadable_attributes` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`unreadable_attributes` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`identifier_check` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`identifier_check` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`mask_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`mask_names` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`tag_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`tag_names` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`json_numbers` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`json_numbers` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`json_date_times` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`json_date_times` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`structure_types` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`structure_types` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`xml_namespace` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`xml_namespace` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`text_reading` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`text_reading` d'`Options`, `Call`, `Batch` et `Settings`"
 
 #: docs/python/requests.md
 msgid "`Event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`Event.kind` ([diagnostic](1))"
 
 #: docs/python/requests.md
 msgid "what `serve` returns ([answering the server](1))"
-msgstr ""
+msgstr "ce que renvoie `serve` ([répondre au serveur](1))"
 
 #: docs/python/requests.md
 msgid "`KmipError.origin` ([exceptions](1))"
@@ -1595,143 +1595,143 @@ msgstr "`KmipError.origin` ([exceptions](1))"
 
 #: docs/python/requests.md
 msgid "`ErrorValues.ttlv_problem` ([exceptions](1)). From 1.4.0 on"
-msgstr ""
+msgstr "`ErrorValues.ttlv_problem` ([exceptions](1)). À partir de la 1.4.0"
 
 #: docs/python/requests.md
 msgid "the native library; a program gives the levels of `logging` ([its logs](1))"
-msgstr ""
+msgstr "la bibliothèque native ; un programme donne les niveaux de `logging` ([ses logs](1))"
 
 #: docs/python/requests.md
 msgid "the native library; a program reads `Client.tls_details` ([connecting](1))"
-msgstr ""
+msgstr "la bibliothèque native ; un programme lit `Client.tls_details` ([se connecter](1))"
 
 #: docs/python/requests.md
 msgid "`version_from` of a profile's `ProfileIdentity` ([connecting](1))"
-msgstr ""
+msgstr "le `version_from` de la `ProfileIdentity` d'un profil ([se connecter](1))"
 
 #: docs/python/requests.md
 msgid "`byok.wrap` ([to a cloud](1))"
-msgstr ""
+msgstr "`byok.wrap` ([vers un cloud](1))"
 
 #: docs/python/requests.md
 msgid "`kmipkit.tape` ([the keys of tapes](1))"
-msgstr ""
+msgstr "`kmipkit.tape` ([les clés des bandes](1))"
 
 #: docs/python/requests.md
 msgid "[Moving the keys of a server](1) has them"
-msgstr ""
+msgstr "[Transférer les clés d'un serveur](1) les a"
 
 #: docs/python/requests.md
 msgid "[The probe](1) has them"
-msgstr ""
+msgstr "[La sonde](1) les a"
 
 #: docs/python/requests.md
 msgid "The settings that use them, with the server profiles that set them for a known server: [settings](1) and [profiles.md](2)."
-msgstr ""
+msgstr "Les paramètres qui les utilisent, avec les profils de serveur qui les fixent pour un serveur connu : [paramètres](1) et [profiles.md](2)."
 
 #: docs/python/requests.md
 msgid "The name of a tag in the specification (`\"Unique Identifier\"`), or `None`."
-msgstr ""
+msgstr "Le nom d'un tag dans la spécification (`\"Unique Identifier\"`), ou `None`."
 
 #: docs/python/requests.md
 msgid "The name of a value of the enumeration the tag holds (`\"Active\"` for `Tag.STATE`, `State.ACTIVE`), or of one bit of its mask; `None` if not defined."
-msgstr ""
+msgstr "Le nom d'une valeur de l'énumération que contient le tag (`\"Active\"` pour `Tag.STATE`, `State.ACTIVE`), ou d'un bit de son masque ; `None` si elle n'est pas définie."
 
 #: docs/python/requests.md
 msgid "The bits of a mask by name, joined with `\" \\| \"`."
-msgstr ""
+msgstr "Les bits d'un masque par leur nom, joints par `\" \\| \"`."
 
 #: docs/python/requests.md
 msgid "Whether the specification of that version defines the tag."
-msgstr ""
+msgstr "Si la spécification de cette version définit le tag."
 
 #: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
-msgstr ""
+msgstr "Le nom d'un `Status` (`\"TIMEOUT\"`)."
 
 #: docs/python/requests.md
 msgid "The version of the native library."
-msgstr ""
+msgstr "La version de la bibliothèque native."
 
 #: docs/python/requests.md
 msgid "The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on."
-msgstr ""
+msgstr "Le fichier d'où elle a été chargée, ou seulement son nom quand l'a trouvée le chargeur du système. À partir de la 1.3.0."
 
 #: docs/python/requests.md
 msgid "The OpenSSL the native library runs with (`\"OpenSSL 3.5.4 30 Sep 2025\"`). From 1.1.0 on."
-msgstr ""
+msgstr "L'OpenSSL avec lequel s'exécute la bibliothèque native (`\"OpenSSL 3.5.4 30 Sep 2025\"`). À partir de la 1.1.0."
 
 #: docs/python/requests.md
 msgid "Whether OpenSSL's FIPS module is in use by the native library, and which ([diagnostics](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Si le module FIPS d'OpenSSL est utilisé par la bibliothèque native, et lequel ([diagnostic](1)). À partir de la 1.5.0."
 
 #: docs/python/requests.md
 msgid "The binary interface (ABI) of the native library, which must be the package's ([releases](1))."
-msgstr ""
+msgstr "L'interface binaire (ABI) de la bibliothèque native, qui doit être celle du paquet ([versions publiées](1))."
 
 #: docs/python/requests.md
 msgid "A vendor's tags and values are in `kmipkit.vendors` ([vendors](1))."
-msgstr ""
+msgstr "Les tags et les valeurs d'un fournisseur sont dans `kmipkit.vendors` ([fournisseurs](1))."
 
 #: docs/python/requests.md
 msgid "A method of the client builds the request from its arguments and calls `send`. The request can be built first, to keep, check, show, batch or send later: the **request form**, a request class of `kmipkit.operations` with every field by its name in the specification. A program writes it when the request is made in one place and sent in another (a queue of work, a request kept to send again), to validate or preview it before sending it, or for a field no shortcut covers; for the rest, the method of the operation (and its [shortcut](1)) is shorter and builds the same request, and the function of a shortcut (`operations.encrypt_request(key, data)`) gives the request it would send ([without sending it](2)). [`diagnostics.py`](3) is the example written in this form."
-msgstr ""
+msgstr "Une méthode du client construit la requête à partir de ses arguments et appelle `send`. La requête peut être construite d'abord, pour la garder, la vérifier, la montrer, la mettre dans un lot ou l'envoyer plus tard : c'est la **forme avec requête**, une classe de requête de `kmipkit.operations` avec chaque champ sous son nom dans la spécification. Un programme l'écrit quand la requête est construite à un endroit et envoyée à un autre (une file de travail, une requête gardée pour l'envoyer de nouveau), pour la valider ou l'afficher avant de l'envoyer, ou pour un champ que ne couvre aucun raccourci ; pour le reste, la méthode de l'opération (et son [raccourci](1)) est plus courte et construit la même requête, et la fonction d'un raccourci (`operations.encrypt_request(key, data)`) donne la requête qu'il enverrait ([sans l'envoyer](2)). [`diagnostics.py`](3) est l'exemple écrit dans cette forme."
 
 #: docs/python/requests.md
 msgid "Sends any request and returns its response, typed as the request's (`GetRequest` gives `GetResponse`)."
-msgstr ""
+msgstr "Envoie n'importe quelle requête et renvoie sa réponse, du type de celle de la requête (`GetRequest` donne `GetResponse`)."
 
 #: docs/python/requests.md
 msgid "Sends it and returns the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)). An answer that is not even a message it can read is an `InvalidResponse`, as for `send`; `keep_unread_answer` keeps its start ([diagnostics](2))."
-msgstr ""
+msgstr "L'envoie et renvoie la charge utile de la réponse comme un `Item`, sans la lire : pour voir ce qu'a répondu un serveur qui ne suit pas KMIP. Rien n'est mis de côté ni réécrit, quoi que dise `unreadable_attributes` ([profils](1)). Une réponse qui n'est même pas un message qu'elle peut lire est un `InvalidResponse`, comme pour `send` ; `keep_unread_answer` en garde le début ([diagnostic](2))."
 
 #: docs/python/requests.md
 msgid "Every check `send` makes before sending, and nothing sent ([diagnostics](1))."
-msgstr ""
+msgstr "Toutes les vérifications que fait `send` avant l'envoi, sans rien envoyer ([diagnostic](1))."
 
 #: docs/python/requests.md
 msgid "The whole message as text, without the values that may be secret. Nothing sent."
-msgstr ""
+msgstr "Le message entier comme du texte, sans les valeurs qui peuvent être secrètes. Rien n'est envoyé."
 
 #: docs/python/requests.md
 msgid "`AsyncPool` has them all, as coroutines: `await pool.send_raw(request, call)` gives the payload with the same guarantee, nothing set apart whatever `unreadable_attributes` says."
-msgstr ""
+msgstr "`AsyncPool` les a toutes, comme des coroutines : `await pool.send_raw(request, call)` donne la charge utile avec la même garantie, sans que rien soit mis de côté quoi que dise `unreadable_attributes`."
 
 #: docs/python/requests.md
 msgid "`kmipkit.operations.REQUESTS` maps the number of every operation (`Operation.GET`) to its request class, and every request class has its operation as `OPERATION`."
-msgstr ""
+msgstr "`kmipkit.operations.REQUESTS` associe le numéro de chaque opération (`Operation.GET`) à sa classe de requête, et chaque classe de requête a son opération comme `OPERATION`."
 
 #: docs/python/requests.md
 msgid "More than the fields: `Call`"
-msgstr ""
+msgstr "Plus que les champs : `Call`"
 
 #: docs/python/requests.md
 msgid "`Call` says what a request is sent with besides its own fields; every method of an operation takes it as `call=`:"
-msgstr ""
+msgstr "`Call` dit avec quoi est envoyée une requête en plus de ses propres champs ; chaque méthode d'une opération le prend comme `call=` :"
 
 #: docs/python/requests.md
 msgid "`0`: nothing, which a server takes as Prohibited"
-msgstr ""
+msgstr "`0` : rien, ce qu'un serveur prend comme Prohibited"
 
 #: docs/python/requests.md
 msgid "Whether the server may answer later (`AsynchronousIndicator`); an answer left pending raises `Pending` ([batches](1))."
-msgstr ""
+msgstr "Si le serveur peut répondre plus tard (`AsynchronousIndicator`) ; une réponse laissée en attente lève `Pending` ([lots](1))."
 
 #: docs/python/requests.md
 msgid "Items with a vendor's tag, sent after the fields of the request ([vendors](1))."
-msgstr ""
+msgstr "Des items avec le tag d'un fournisseur, envoyés après les champs de la requête ([fournisseurs](1))."
 
 #: docs/python/requests.md
 msgid "Send enumeration values as the numbers given, without checking that the KMIP version in use defines them."
-msgstr ""
+msgstr "Envoyer les valeurs d'énumération comme les nombres donnés, sans vérifier que la version de KMIP utilisée les définit."
 
 #: docs/python/requests.md
 msgid "`0` (`None` for `keep_unread_answer`): the connection's"
-msgstr ""
+msgstr "`0` (`None` pour `keep_unread_answer`) : ceux de la connexion"
 
 #: docs/python/requests.md
 msgid "How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](1)): `Call(mask_names=MaskNames.NUMBER)`."
-msgstr ""
+msgstr "Comment s'écrit et se lit cette requête en JSON et en XML ; et, dans tous les encodages, ce que l'on fait d'un attribut qui ne peut pas être lu, combien est gardé d'une réponse qui ne peut pas être lue, et si la réponse doit nommer l'objet qu'a nommé la requête. Avant ce que disent `Options` et son profil ([paramètres](1)) : `Call(mask_names=MaskNames.NUMBER)`."
 
 #: docs/python/requests.md
 msgid "`None`: the connection's"
@@ -1739,7 +1739,7 @@ msgstr "`None` : ceux de la connexion"
 
 #: docs/python/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](1))."
-msgstr ""
+msgstr "Le temps maximal que peut prendre l'échange de cette requête, en millisecondes ; négatif : aucune limite ([paramètres](1))."
 
 #: docs/python/requests.md
 msgid "`None`: none is sent"
@@ -1747,7 +1747,7 @@ msgstr "`None` : rien n'est envoyé"
 
 #: docs/python/requests.md
 msgid "The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](1))."
-msgstr ""
+msgstr "La *Client Correlation Value* de l'en-tête de la requête, un texte qu'un serveur peut écrire dans ses logs ([paramètres](1))."
 
 #: docs/python/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.send_operation` does it without waiting, and `Batch.add_operation` in a batch, whose answer `BatchResults.get` gives."
@@ -1759,119 +1759,119 @@ msgstr "**Les informations d'identification du client ne sont pas ajoutées** :
 
 #: docs/python/requests.md
 msgid "`Client.over(transport, version)` makes a client that hands each message to an object of the program's ([connecting](1)). Over one that sends nothing, every request of every operation can be validated and previewed in any version: for tests, and for seeing what a request will look like before a server is at hand."
-msgstr ""
+msgstr "`Client.over(transport, version)` construit un client qui remet chaque message à un objet du programme ([se connecter](1)). Sur un transport qui n'envoie rien, chaque requête de chaque opération peut être validée et affichée dans n'importe quelle version : pour des tests, et pour voir à quoi ressemblera une requête avant d'avoir un serveur sous la main."
 
 #: docs/python/requests.md
 msgid "Types"
-msgstr ""
+msgstr "Types"
 
 #: docs/python/requests.md
 msgid "The package is typed (it ships `py.typed`), and CI runs `mypy --strict` over it, its tests and its examples. What mypy sees:"
-msgstr ""
+msgstr "Le paquet est typé (il distribue `py.typed`), et la CI exécute `mypy --strict` sur lui, ses tests et ses exemples. Ce que voit mypy :"
 
 #: docs/python/requests.md
 msgid "Every method of an operation has its arguments typed as the fields are (`unique_identifier: str | Id | None`, `data: bytes | bytearray | memoryview | DataSource | None`) and returns its response class; the arguments of a Rust call have no default, so that leaving one out is a mypy error (and a `TypeError`). A shortcut's own arguments are typed too: `name: str | None`, `usage: int | None` (a pair, `tuple[int, int] | None`, for a key pair), and a tag or an item where an *Attribute Reference* goes. The function of a shortcut (`operations.create_aes_key_request`) returns its request class."
-msgstr ""
+msgstr "Chaque méthode d'une opération a ses arguments typés comme le sont les champs (`unique_identifier: str | Id | None`, `data: bytes | bytearray | memoryview | DataSource | None`) et renvoie sa classe de réponse ; les arguments d'un appel de Rust n'ont pas de valeur par défaut, de sorte qu'en omettre un est une erreur de mypy (et une `TypeError`). Les arguments propres à un raccourci sont typés aussi : `name: str | None`, `usage: int | None` (une paire, `tuple[int, int] | None`, pour une paire de clés), et un tag ou un item là où va une *Attribute Reference*. La fonction d'un raccourci (`operations.create_aes_key_request`) renvoie sa classe de requête."
 
 #: docs/python/requests.md
 msgid "`send(request)` is generic: `Request[_R]` gives `_R`. A batch's `Receipt[_R]` gives `_R` from `BatchResults.get`."
-msgstr ""
+msgstr "`send(request)` est générique : `Request[_R]` donne `_R`. Le `Receipt[_R]` d'un lot donne `_R` de `BatchResults.get`."
 
 #: docs/python/requests.md
 msgid "Enumerations are typed as `int`, so that a vendor's value or a value of a later version can be given; mypy does not check that a value belongs to the right enumeration. The library does, when the request is sent."
-msgstr ""
+msgstr "Les énumérations sont typées comme `int`, pour qu'on puisse donner la valeur d'un fournisseur ou celle d'une version ultérieure ; mypy ne vérifie pas qu'une valeur appartient à la bonne énumération. C'est la bibliothèque qui le fait, à l'envoi de la requête."
 
 #: docs/python/requests.md
 msgid "Responses are frozen: assigning to a field is a mypy error and a `dataclasses.FrozenInstanceError` at run time; `dataclasses.replace` makes a changed copy."
-msgstr ""
+msgstr "Les réponses sont figées : affecter un champ est une erreur de mypy et une `dataclasses.FrozenInstanceError` à l'exécution ; `dataclasses.replace` fait une copie changée."
 
 #: docs/python/shortcuts.md
 msgid "Shortcuts: the Rust calls in Python"
-msgstr ""
+msgstr "Les raccourcis : les appels de Rust en Python"
 
 #: docs/python/shortcuts.md
 msgid "The Rust client starts each request with a call that takes what the operation needs and refines it with methods: `client.create_aes_key(256).name(\"backups\").usage(ENCRYPT | DECRYPT).send()`. Python has the same calls, with the same names and the same arguments in the same order, written as Python writes such things: one method, the refinements as keyword arguments ([decision 0028](1))."
-msgstr ""
+msgstr "Le client Rust commence chaque requête par un appel qui prend ce dont a besoin l'opération et la précise avec des méthodes : `client.create_aes_key(256).name(\"backups\").usage(ENCRYPT | DECRYPT).send()`. Python a les mêmes appels, avec les mêmes noms et les mêmes arguments dans le même ordre, écrits comme Python écrit ces choses : une seule méthode, les précisions comme des arguments nommés ([décision 0028](1))."
 
 #: docs/python/shortcuts.md
 msgid "A shortcut builds the request the request form builds ([what each fills](1), the same in every language): what it sends is the same, and so is everything that can be done with a request. The methods are those of the operations ([the list](2)): the client's, the asynchronous pool's (as coroutines) and the batch's (each adds its request and gives its receipt). A `Pool` lends clients, which have them."
-msgstr ""
+msgstr "Un raccourci construit la requête que construit la forme avec requête ([ce que remplit chacun](1), pareil dans tous les langages) : ce qu'il envoie est pareil, et tout ce que l'on peut faire avec une requête aussi. Les méthodes sont celles des opérations ([la liste](2)) : celles du client, celles du pool asynchrone (comme des coroutines) et celles du lot (chacune ajoute sa requête et donne son receipt). Un `Pool` prête des clients, qui les ont."
 
 #: docs/python/shortcuts.md
 msgid "Find the Python of a Rust call"
-msgstr ""
+msgstr "Trouver le Python d'un appel de Rust"
 
 #: docs/python/shortcuts.md
 msgid "[The starts](1), [refinements](2)"
-msgstr ""
+msgstr "[Les débuts d'appel](1), [les précisions](2)"
 
 #: docs/python/shortcuts.md
 msgid "Know what a shortcut adds to the request"
-msgstr ""
+msgstr "Savoir ce qu'ajoute un raccourci à la requête"
 
 #: docs/python/shortcuts.md
 msgid "[What a shortcut fills](1)"
-msgstr ""
+msgstr "[Ce que remplit un raccourci](1)"
 
 #: docs/python/shortcuts.md
 msgid "Get the request without sending it; batch, send without blocking, let the server answer later, preview"
-msgstr ""
+msgstr "Avoir la requête sans l'envoyer ; la mettre dans un lot, l'envoyer sans bloquer, laisser le serveur répondre plus tard, l'afficher"
 
 #: docs/python/shortcuts.md
 msgid "[With batches, asyncio, Call and previews](1)"
-msgstr ""
+msgstr "[Avec les lots, asyncio, Call et les aperçus](1)"
 
 #: docs/python/shortcuts.md
 msgid "Give a field no shortcut has"
-msgstr ""
+msgstr "Donner un champ que n'a aucun raccourci"
 
 #: docs/python/shortcuts.md
 msgid "[A field no shortcut has](1)"
-msgstr ""
+msgstr "[Un champ que n'a aucun raccourci](1)"
 
 #: docs/python/shortcuts.md
 msgid "The 24 calls every binding has ([the Rust shortcuts](1)). The arguments of the Rust call come first, by position or by name (the names are those of the fields of the request), and are required, as in Rust; everything else is a keyword. `key`, `data` and the rest are what the Rust call takes."
-msgstr ""
+msgstr "Les 24 appels qu'a chaque binding ([les raccourcis de Rust](1)). Les arguments de l'appel de Rust viennent d'abord, par position ou par nom (les noms sont ceux des champs de la requête), et sont obligatoires, comme en Rust ; tout le reste est un argument nommé. `key`, `data` et les autres sont ce que prend l'appel de Rust."
 
 #: docs/python/shortcuts.md
 msgid "the same, *AES*"
-msgstr ""
+msgstr "la même chose, *AES*"
 
 #: docs/python/shortcuts.md
 msgid "`revoke(key, reason)`: the reason is an item, `RevocationReason(code).to_item()`"
-msgstr ""
+msgstr "`revoke(key, reason)` : la raison est un item, `RevocationReason(code).to_item()`"
 
 #: docs/python/shortcuts.md
 msgid "`add_attribute(key, attribute)`: an `Item` (`Name(\"alias\").to_item()`)"
-msgstr ""
+msgstr "`add_attribute(key, attribute)` : un `Item` (`Name(\"alias\").to_item()`)"
 
 #: docs/python/shortcuts.md
 msgid "`delete_attribute(key, Tag.CONTACT_INFORMATION)`: a tag, or an *Attribute Reference* item"
-msgstr ""
+msgstr "`delete_attribute(key, Tag.CONTACT_INFORMATION)` : un tag, ou un item *Attribute Reference*"
 
 #: docs/python/shortcuts.md
 msgid "By name, the arguments are the fields: `encrypt(unique_identifier=key, data=data)` is `encrypt(key, data)`, and `create_key_pair` takes `algorithm=` and `length=`. Leaving one out is a `TypeError`, as leaving it out of the Rust call does not compile. Where the field of the request may be absent, `None` leaves it out (`client.delete_attribute(key, None, current_attribute=value)` deletes by value instead of by tag), as the request form does; a method sends the same request as the request form when given no `name=` or `usage=`. `None` as the identifier, or as the data of a call that says nothing in its place, is deprecated ([identifiers](1))."
-msgstr ""
+msgstr "Par nom, les arguments sont les champs : `encrypt(unique_identifier=key, data=data)` est `encrypt(key, data)`, et `create_key_pair` prend `algorithm=` et `length=`. En omettre un est une `TypeError`, comme l'omettre de l'appel de Rust ne compile pas. Là où le champ de la requête peut être absent, `None` l'omet (`client.delete_attribute(key, None, current_attribute=value)` supprime par valeur au lieu de par tag), comme le fait la forme avec requête ; une méthode envoie la même requête que la forme avec requête quand on ne lui donne ni `name=` ni `usage=`. `None` comme identifiant, ou comme données d'un appel qui ne dit rien à leur place, est obsolète ([identifiants](1))."
 
 #: docs/python/shortcuts.md
 msgid "The other 42 calls of Rust (`check`, `export`, `derive_key`, `query`...) have no shortcut in Python: their methods take the fields of the request by name (`client.check(unique_identifier=key, cryptographic_usage_mask=...)`), as every method does ([operations](1))."
-msgstr ""
+msgstr "Les 42 autres appels de Rust (`check`, `export`, `derive_key`, `query`...) n'ont pas de raccourci en Python : leurs méthodes prennent les champs de la requête par nom (`client.check(unique_identifier=key, cryptographic_usage_mask=...)`), comme le fait toute méthode ([opérations](1))."
 
 #: docs/python/shortcuts.md
 msgid "Each refinement of Rust is a keyword of the same method. `name=` and `usage=` are the two that build something; the others are the fields of the request, named as the specification names them."
-msgstr ""
+msgstr "Chaque précision de Rust est un argument nommé de la même méthode. `name=` et `usage=` sont les deux qui construisent quelque chose ; les autres sont les champs de la requête, nommés comme les nomme la spécification."
 
 #: docs/python/shortcuts.md
 msgid "`name=\"...\"`: a *Name* (*Uninterpreted Text String*). `name=None` is no name, as if it was not given: `locate(name=None)` finds every object"
-msgstr ""
+msgstr "`name=\"...\"` : un *Name* (*Uninterpreted Text String*). `name=None` veut dire aucun nom, comme s'il n'était pas donné : `locate(name=None)` trouve tous les objets"
 
 #: docs/python/shortcuts.md
 msgid "`name=(\"signing\", \"verifying\")`; one name for both is a `TypeError`: in KMIP a name is of one object only"
-msgstr ""
+msgstr "`name=(\"signing\", \"verifying\")` ; un seul nom pour les deux est une `TypeError` : dans KMIP, un nom n'est que d'un seul objet"
 
 #: docs/python/shortcuts.md
 msgid "`attributes=Attributes(item)`, or built with its `add_*` methods"
-msgstr ""
+msgstr "`attributes=Attributes(item)`, ou construits avec ses méthodes `add_*`"
 
 #: docs/python/shortcuts.md
 msgid "`attributes=Attributes().add_vendor_attribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1883,127 +1883,127 @@ msgstr "`key_wrapping_specification=` ([clés](1))"
 
 #: docs/python/shortcuts.md
 msgid "`attribute_references=[Tag.STATE, Tag.NAME]`: tags, or *Attribute Reference* items"
-msgstr ""
+msgstr "`attribute_references=[Tag.STATE, Tag.NAME]` : des tags, ou des items *Attribute Reference*"
 
 #: docs/python/shortcuts.md
 msgid "a setting of the call (`.mask_names(...)`...)"
-msgstr ""
+msgstr "un paramètre de l'appel (`.mask_names(...)`...)"
 
 #: docs/python/shortcuts.md
 msgid "`call=Call(mask_names=MaskNames.NUMBER)` ([settings](1))"
-msgstr ""
+msgstr "`call=Call(mask_names=MaskNames.NUMBER)` ([paramètres](1))"
 
 #: docs/python/shortcuts.md
 msgid "the method itself: it sends and returns the response"
-msgstr ""
+msgstr "la méthode elle-même : elle envoie et renvoie la réponse"
 
 #: docs/python/shortcuts.md
 msgid "`operations.create_aes_key_request(256)`, the function of each start: [below](1)"
-msgstr ""
+msgstr "`operations.create_aes_key_request(256)`, la fonction de chaque début d'appel : [ci-dessous](1)"
 
 #: docs/python/shortcuts.md
 msgid "the keyword of the field, or the [request form](1)"
-msgstr ""
+msgstr "l'argument nommé du champ, ou la [forme avec requête](1)"
 
 #: docs/python/shortcuts.md
 msgid "What Rust has besides (a method per attribute, `.extractable(false)`; the refinements of the calls that are Rust only) is an attribute of `attributes=` or a field by name: [the Rust shortcuts](1)."
-msgstr ""
+msgstr "Ce que Rust a en plus (une méthode par attribut, `.extractable(false)` ; les précisions des appels qui ne sont que de Rust) est un attribut d'`attributes=` ou un champ par son nom : [les raccourcis de Rust](1)."
 
 #: docs/python/shortcuts.md
 msgid "What each shortcut puts in the request besides its arguments is the same in every language: [shortcuts.md](1). What is particular to Python:"
-msgstr ""
+msgstr "Ce que met chaque raccourci dans la requête en plus de ses arguments est pareil dans tous les langages : [shortcuts.md](1). Ce qui est propre à Python :"
 
 #: docs/python/shortcuts.md
 msgid "**The order of the attributes** is the order Rust gives them when its refinements are written in the order of this page: `create_aes_key(256, name=\"k\", usage=u, attributes=more)` sends *Cryptographic Algorithm*, *Cryptographic Length*, *Name*, *Cryptographic Usage Mask*, then the attributes of `more`, as `create_aes_key(256).name(\"k\").usage(u)` followed by `.attribute(...)` for each."
-msgstr ""
+msgstr "**L'ordre des attributs** est celui que leur donne Rust quand ses précisions s'écrivent dans l'ordre de cette page : `create_aes_key(256, name=\"k\", usage=u, attributes=more)` envoie *Cryptographic Algorithm*, *Cryptographic Length*, *Name*, *Cryptographic Usage Mask*, puis les attributs de `more`, comme `create_aes_key(256).name(\"k\").usage(u)` suivi d'`.attribute(...)` pour chacun."
 
 #: docs/python/shortcuts.md
 msgid "**The `Attributes` given are not changed.** When the shortcut adds something, the request gets a new list with a copy of each attribute given after its own; one given with `add_raw` stays sent as it is. When it adds nothing (no `name=`, no `usage=`), the request holds the list given, as before."
-msgstr ""
+msgstr "**Les `Attributes` donnés ne sont pas changés.** Quand le raccourci ajoute quelque chose, la requête reçoit une nouvelle liste avec une copie de chaque attribut donné après les siens ; celui qui est donné avec `add_raw` reste envoyé tel quel. Quand il n'ajoute rien (ni `name=`, ni `usage=`), la requête détient la liste donnée, comme avant."
 
 #: docs/python/shortcuts.md
 msgid "**`create_key_pair(algorithm, length)`** takes both, as Rust does; they start the `common_attributes`. A *Create Key Pair* without them (the algorithm in a template, a vendor's attributes) is the request form, `client.send(CreateKeyPairRequest(common_attributes=...))`. `name=` and `usage=` are pairs, private then public: a single one is a `TypeError`."
-msgstr ""
+msgstr "**`create_key_pair(algorithm, length)`** prend les deux, comme le fait Rust ; ils commencent les `common_attributes`. Un *Create Key Pair* sans eux (l'algorithme dans un modèle, les attributs d'un fournisseur) est la forme avec requête, `client.send(CreateKeyPairRequest(common_attributes=...))`. `name=` et `usage=` sont des paires, la privée puis la publique : un seul est une `TypeError`."
 
 #: docs/python/shortcuts.md
 msgid "**`register(object)`** reads the *Object Type* from the object (`SymmetricKey(...).to_item()` is a *Symmetric Key*). `object_type=` given says it instead, for an item that is not a managed object the library knows; without it, such an item is a `ValueError`."
-msgstr ""
+msgstr "**`register(object)`** lit l'*Object Type* dans l'objet (`SymmetricKey(...).to_item()` est une *Symmetric Key*). `object_type=`, s'il est donné, le dit à la place, pour un item qui n'est pas un objet géré que connaît la bibliothèque ; sans lui, un tel item est une `ValueError`."
 
 #: docs/python/shortcuts.md
 msgid "**A tag where an *Attribute Reference* goes** (`delete_attribute`, `attribute_references` of `get_attributes`) is the reference to the attribute of that tag, a standard one or one with a tag of a vendor; a pair of texts is the name of a vendor attribute, its vendor and its name ([vendors](1)); an item is sent as it is."
-msgstr ""
+msgstr "**Un tag là où va une *Attribute Reference*** (`delete_attribute`, l'`attribute_references` de `get_attributes`) est la référence à l'attribut de ce tag, un standard ou un avec le tag d'un fournisseur ; une paire de textes est le nom d'un attribut de fournisseur, son fournisseur et son nom ([fournisseurs](1)) ; un item est envoyé tel quel."
 
 #: docs/python/shortcuts.md
 msgid "With batches, asyncio, Call and previews"
-msgstr ""
+msgstr "Avec les lots, asyncio, Call et les aperçus"
 
 #: docs/python/shortcuts.md
 msgid "A batch has the same methods: each adds the request it builds and gives the receipt its result is read with ([batches](1))."
-msgstr ""
+msgstr "Un lot a les mêmes méthodes : chacune ajoute la requête qu'elle construit et donne le receipt avec lequel se lit son résultat ([lots](1))."
 
 #: docs/python/shortcuts.md
 msgid "Without blocking: asyncio"
-msgstr ""
+msgstr "Sans bloquer : asyncio"
 
 #: docs/python/shortcuts.md
 msgid "`AsyncPool` has the same methods as coroutines ([asyncio](1)):"
-msgstr ""
+msgstr "`AsyncPool` a les mêmes méthodes comme des coroutines ([asyncio](1)) :"
 
 #: docs/python/shortcuts.md
 msgid "Rust's `.asynchronous(indicator)` is a field of `Call`, which every method of the client and of the asynchronous pool takes as `call=`; an answer left pending raises `Pending` ([batches](1)). A batch says it for all its requests (`Batch(client, asynchronous=...)`)."
-msgstr ""
+msgstr "L'`.asynchronous(indicator)` de Rust est un champ de `Call`, que prend comme `call=` chaque méthode du client et du pool asynchrone ; une réponse laissée en attente lève `Pending` ([lots](1)). Un lot le dit pour toutes ses requêtes (`Batch(client, asynchronous=...)`)."
 
 #: docs/python/shortcuts.md
 msgid "The settings of one call"
-msgstr ""
+msgstr "Les paramètres d'un seul appel"
 
 #: docs/python/shortcuts.md
 msgid "The settings of one request, before the connection's, are the other fields of `Call` ([settings](1)):"
-msgstr ""
+msgstr "Les paramètres d'une seule requête, avant ceux de la connexion, sont les autres champs de `Call` ([paramètres](1)) :"
 
 #: docs/python/shortcuts.md
 msgid "The request without sending it"
-msgstr ""
+msgstr "La requête sans l'envoyer"
 
 #: docs/python/shortcuts.md
 msgid "Each of the 24 starts is also a function of `kmipkit.operations`, named after its method with `_request`, that takes the same arguments and returns the request the method would send, without sending it: Rust's `.into_request()`, Go's `New...Request`. The request is then what any request is: sent (`client.send`), checked (`client.validate_request`, Rust's `.validate()`), shown (`client.preview_request`, Rust's `.preview()`), kept, or added to a batch (`batch.add`). The first program of this page does it."
-msgstr ""
+msgstr "Chacun des 24 débuts d'appel est aussi une fonction de `kmipkit.operations`, nommée d'après sa méthode avec `_request`, qui prend les mêmes arguments et renvoie la requête qu'enverrait la méthode, sans l'envoyer : l'`.into_request()` de Rust, le `New...Request` de Go. La requête est alors ce qu'est n'importe quelle requête : envoyée (`client.send`), vérifiée (`client.validate_request`, le `.validate()` de Rust), montrée (`client.preview_request`, le `.preview()` de Rust), gardée, ou ajoutée à un lot (`batch.add`). Le premier programme de cette page le fait."
 
 #: docs/python/shortcuts.md
 msgid "`client.validate_request(request)`, `client.preview_request(request)`; on the asynchronous pool, `await pool.validate_request(request)`"
-msgstr ""
+msgstr "`client.validate_request(request)`, `client.preview_request(request)` ; sur le pool asynchrone, `await pool.validate_request(request)`"
 
 #: docs/python/shortcuts.md
 msgid "A batch keeps the same request in the receipt its method gives: `client.batch().create_aes_key(256).request`."
-msgstr ""
+msgstr "Un lot garde la même requête dans le receipt que donne sa méthode : `client.batch().create_aes_key(256).request`."
 
 #: docs/python/shortcuts.md
 msgid "A field no shortcut has"
-msgstr ""
+msgstr "Un champ que n'a aucun raccourci"
 
 #: docs/python/shortcuts.md
 msgid "Every field of the request is a keyword of its method, the shortcuts' included: `client.get(key, key_wrap_type=KeyWrapType.AS_REGISTERED)`. The request form (`operations.GetRequest(...)`, sent with `client.send`) has the same fields; a program writes it to keep a request, build it in one place and send it in another, or add it to a batch with `batch.add` ([requests as objects](1))."
-msgstr ""
+msgstr "Chaque champ de la requête est un argument nommé de sa méthode, aussi pour les raccourcis : `client.get(key, key_wrap_type=KeyWrapType.AS_REGISTERED)`. La forme avec requête (`operations.GetRequest(...)`, envoyée avec `client.send`) a les mêmes champs ; un programme l'écrit pour garder une requête, la construire à un endroit et l'envoyer à un autre, ou l'ajouter à un lot avec `batch.add` ([les requêtes comme des objets](1))."
 
 #: docs/python/shortcuts.md
 msgid "`client.retire(unique_identifier, reason, state=None)` is Rust's `client.retire`: not the shortcut of one request but three, each in a message of its own (*Get Attributes* of the *State*, *Revoke* only if the object is Active, *Destroy*), and it returns the `DestroyResponse`. In KMIP 3.0, where *Revoke* always makes the object Compromised, it sends *Deactivate* in its place unless the reason is a compromise. `reason` is an `Item`, as `RevocationReason(code).to_item()` makes it; a `RevocationReason` itself raises `TypeError`. `state=State.DEACTIVATED` gives the state the program knows and saves the first. An `AsyncPool` has it too, as a coroutine with the same arguments: `await pool.retire(unique_identifier, reason)`, whose requests the pool sends one after the other on one of its connections. `Batch` has no `retire`: it has no request to put in a batch ([where retire is](1))."
-msgstr ""
+msgstr "`client.retire(unique_identifier, reason, state=None)` est le `client.retire` de Rust : pas le raccourci d'une seule requête mais de trois, chacune dans un message à part (*Get Attributes* du *State*, *Revoke* seulement si l'objet est Active, *Destroy*), et elle renvoie la `DestroyResponse`. En KMIP 3.0, où *Revoke* rend toujours l'objet Compromised, elle envoie *Deactivate* à sa place sauf si la raison est une compromission. `reason` est un `Item`, comme le fait `RevocationReason(code).to_item()` ; une `RevocationReason` elle-même lève `TypeError`. `state=State.DEACTIVATED` donne l'état que connaît le programme et épargne la première. Un `AsyncPool` l'a aussi, comme une coroutine avec les mêmes arguments : `await pool.retire(unique_identifier, reason)`, dont le pool envoie les requêtes l'une après l'autre sur une de ses connexions. `Batch` n'a pas de `retire` : il n'y a pas de requête à mettre dans un lot ([où est retire](1))."
 
 #: docs/python/shortcuts.md
 msgid "`bindings/python/tests/test_shortcuts.py` checks that the 24 starts are methods of `Client`, `AsyncPool` and `Batch` with Rust's arguments in Rust's order, required, and functions of `kmipkit.operations` with the same parameters; compares the preview of the request each builds (with every refinement of this page), by the method and by the function, with the one the request form builds; and makes round trips: with the test server of the repository (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* by name, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Encrypt* and *Decrypt*, a batch, the asynchronous pool), and, for *Create Key Pair*, *Sign*, *Signature Verify*, *MAC* and *MAC Verify*, which that server does not have, with a server in memory behind `Client.over`. *Re-key*, *Re-key Key Pair* and *Certify* are checked by the preview only."
-msgstr ""
+msgstr "`bindings/python/tests/test_shortcuts.py` vérifie que les 24 débuts d'appel sont des méthodes de `Client`, d'`AsyncPool` et de `Batch` avec les arguments de Rust dans l'ordre de Rust, obligatoires, et des fonctions de `kmipkit.operations` avec les mêmes paramètres ; compare l'aperçu de la requête que construit chacun (avec toutes les précisions de cette page), par la méthode et par la fonction, avec celle que construit la forme avec requête ; et fait des allers-retours : avec le serveur de test du dépôt (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* par nom, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* et *Delete Attribute*, *Encrypt* et *Decrypt*, un lot, le pool asynchrone) et, pour *Create Key Pair*, *Sign*, *Signature Verify*, *MAC* et *MAC Verify*, que n'a pas ce serveur, avec un serveur en mémoire derrière `Client.over`. *Re-key*, *Re-key Key Pair* et *Certify* ne sont vérifiés que par l'aperçu."
 
 #: docs/python/keys.md
 msgid "What a program does with the objects of a KMIP server: make them, find them, put them in use, rotate and retire them, read and change their attributes, take them out and bring them in, and have certificates issued. The programs are [`key_lifecycle.py`](1), [`wrap_export.py`](2) and [`certificate.py`](3); the fragments below use a connected `client` ([connecting](4))."
-msgstr ""
+msgstr "Ce que fait un programme avec les objets d'un serveur KMIP : les créer, les trouver, les mettre en service, en faire la rotation et les mettre hors service, lire et changer leurs attributs, les sortir et les faire entrer, et faire émettre des certificats. Les programmes sont [`key_lifecycle.py`](1), [`wrap_export.py`](2) et [`certificate.py`](3) ; les fragments ci-dessous utilisent un `client` connecté ([se connecter](4))."
 
 #: docs/python/keys.md
 msgid "Make a key pair (RSA, elliptic curve) or derive a key"
-msgstr ""
+msgstr "Créer une paire de clés (RSA, courbe elliptique) ou dériver une clé"
 
 #: docs/python/keys.md
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
-msgstr ""
+msgstr "Une clé sur un serveur KMIP a un *état*. Elle est créée Pre-Active (personne ne peut encore l'utiliser), devient Active, et est révoquée (Deactivated ou Compromised) quand elle est mise hors service. KMIP ne détruit un objet que dans l'état Pre-Active ou Deactivated (KMIP 2.1 §6.1.15), et un objet Compromised devient Destroyed Compromised (le modèle d'états, §4.57) : une clé Active est donc d'abord retirée du service (*Revoke*, ou *Deactivate* en KMIP 3.0), ce qui fonctionne avec tous les serveurs. La bibliothèque ne vérifie pas l'état ; c'est le serveur qui le fait. Un serveur peut ne pas imposer la règle ; Cosmian KMS 5.30.0 l'impose (il refuse avec *Wrong Key Lifecycle State*, dans la [vérification](1)). KMIP ne dit pas que *Re-key* change l'état de l'ancienne clé : certains serveurs la laissent Deactivated après le Re-key (Cosmian KMS 5.30.0 le fait), et elle peut alors être détruite sans être révoquée. Cosmian KMS 5.30.0 refuse aussi de révoquer une clé qui est encore Pre-Active, sauf si la raison est une compromission. `client.retire(key_id, reason.to_item())` fait ce qu'il faut dans tous les états (ci-dessous)."
 
 #: docs/python/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
@@ -2011,19 +2011,19 @@ msgstr "Cosmian KMS 5.30.0 refuse un *Get* d'une clé Deactivated, donc de l'anc
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
-msgstr ""
+msgstr "Chaque appel est un raccourci du client Rust, avec son nom et ses arguments ([raccourcis](1)) : `create_aes_key` est un *Create* d'une *Symmetric Key* dont les attributs sont *Cryptographic Algorithm* AES, *Cryptographic Length*, puis le *Name* et le *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` est la même chose pour n'importe quel algorithme, et `create(object_type, attributes=...)` prend les attributs comme une liste ([comment se construisent les listes](2))."
 
 #: docs/python/keys.md
 msgid "`create_key_pair(algorithm, length, usage=(private, public))` makes a private and a public key at once; `common_attributes`, `private_key_attributes` and `public_key_attributes` add to what each gets ([certificates](1))."
-msgstr ""
+msgstr "`create_key_pair(algorithm, length, usage=(private, public))` crée une clé privée et une clé publique à la fois ; `common_attributes`, `private_key_attributes` et `public_key_attributes` ajoutent à ce que reçoit chacune ([certificats](1))."
 
 #: docs/python/keys.md
 msgid "`deactivate`, `archive`, `recover`, `obliterate` and the other operations of a key's life are methods too ([every operation](1))."
-msgstr ""
+msgstr "`deactivate`, `archive`, `recover`, `obliterate` et les autres opérations de la vie d'une clé sont aussi des méthodes ([toutes les opérations](1))."
 
 #: docs/python/keys.md
 msgid "`client.retire(key_id, reason.to_item())` takes an object out of use whatever its state: a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate* unless the reason is a compromise); and *Destroy*, whose response it returns. `state=State.ACTIVE` gives the state the program knows and saves the *Get Attributes*. The first request that fails raises, and what was done stays done ([retiring an object](1)): `client.retire(rotated, reason.to_item())`."
-msgstr ""
+msgstr "`client.retire(key_id, reason.to_item())` met un objet hors service quel que soit son état : une commodité de cette bibliothèque sur des opérations standard, pas une opération de KMIP. Elle envoie, chacune dans un message à part : *Get Attributes* du *State* de l'objet (seul l'état est lu : un attribut de la réponse que la bibliothèque ne peut pas lire est mis de côté, quoi que disent les options) ; *Revoke* avec la raison, seulement si l'état est *Active* (en KMIP 3.0, *Deactivate* sauf si la raison est une compromission) ; et *Destroy*, dont elle renvoie la réponse. `state=State.ACTIVE` donne l'état que connaît le programme et épargne le *Get Attributes*. La première requête qui échoue lève son exception, et ce qui a été fait reste fait ([mettre un objet hors service](1)) : `client.retire(rotated, reason.to_item())`."
 
 #: docs/python/keys.md
 msgid "A *Create* whose answer was lost may have made the key, so it is never sent again by itself: find it by name before trying again ([what is sent again](1))."
