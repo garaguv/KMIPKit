@@ -11,6 +11,7 @@ use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, WithAttr
 use kmipkit::protocol::credential::{Credential, Nonce};
 use kmipkit::protocol::message::MessageExtension;
 use kmipkit::protocol::objects::CertificateRequest;
+#[cfg(feature = "tokio")]
 use kmipkit::protocol::operations::DestroyRequest;
 use kmipkit::protocol::{Enumerated, Item};
 use kmipkit::spec::{

@@ -35,7 +35,7 @@ use kmipkit::spec::{
 use kmipkit::transfer::{
     TransferOptions, TransferOutcome, TransferReport, TransferredObject, transfer,
 };
-use kmipkit::transport::{self, Encoding, Responder, Transport};
+use kmipkit::transport::{self, Responder, Transport};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
 use servers::{read_message, read_request, serve_tls};
@@ -425,6 +425,7 @@ fn a_call_over_https_has_a_time_of_its_own() {
 mod asynchronous {
     use super::*;
     use kmipkit::client::{Connection, TagNames};
+    use kmipkit::transport::Encoding;
 
     #[tokio::test]
     async fn a_call_over_https_has_a_time_of_its_own() {
