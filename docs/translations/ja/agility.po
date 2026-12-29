@@ -3783,7 +3783,7 @@ msgstr "含まれるもの"
 
 #: docs/node/agility.md
 msgid "A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotateEverySeconds`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on)."
-msgstr "読み取って検査したポリシー: `Policy.fromYaml(text)`、`fromFile(path)`、`fromSignedYaml(text, keys)` と、その `name`、`version`、`serial`、`deprecated`、`recipes`。`recipe(name)` は、レシピが述べることを示す `Recipe` です: 鍵を作るリクエスト `makes`と `rotateEverySeconds`。`under(floor)` は、別のポリシーで制限したポリシーです。後者の規則は最初に、常に適用され、名前は `floor/<rule>` になります（どちらも 1.4.0 以降）。"
+msgstr "読み取って検査したポリシー: `Policy.fromYaml(text)`、`fromFile(path)`、`fromSignedYaml(text, keys)` と、その `name`、`version`、`serial`、`deprecated`、`recipes`。`recipe(name)` は、レシピが述べることを示す `Recipe` です: 鍵を作るリクエスト `makes` と `rotateEverySeconds`。`under(floor)` は、別のポリシーで制限したポリシーです。後者の規則は最初に、常に適用され、名前は `floor/<rule>` になります（どちらも 1.4.0 以降）。"
 
 #: docs/node/agility.md
 msgid "A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](1), or `null` for a key that signs the text itself, from 1.4.0 on), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it."
@@ -3915,19 +3915,19 @@ msgstr "それが中止されると、もう何も送信せず、作業はコア
 
 #: docs/node/agility.md
 msgid "What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
-msgstr ""
+msgstr "それぞれが何を行い、サーバーに何を求め、それぞれの問題にどう対処するかは、すべての言語に共通です: [証明書](1)。どちらにもポリシーやガードは必要なく、クライアントだけで十分です。"
 
 #: docs/node/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), and the [`signal`](1)."
-msgstr ""
+msgstr "クライアントから見える証明書: `CertificateInventory`。`withinMs` はミリ秒単位です。`CertificatesOptions` には、それぞれの *Locate* の *Maximum Items* である `pageSize`（500）と [`signal`](1) があります。"
 
 #: docs/node/agility.md
 msgid "Has the server issue it again: a `Renewed`. `certificate` and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; the `attributes` of the request, an array of `Item`; and the [`signal`](1). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name."
-msgstr ""
+msgstr "サーバーに証明書を発行し直させます: `Renewed`。`certificate` と `publicKey` は、KMIP 3.0 の *Reference* である `Id.reference` でもかまいません（1.4.0 以降）。`RenewalOptions` は、すべて省略できます: 秒単位の `offset`、サーバーの新しい鍵ペアの `publicKey`、PKCS#10 の要求 `certificateRequest`（DER または PEM）、`Item` の配列であるリクエストの `attributes`、[`signal`](1)。*Certify* で作られた新しい証明書の名前には、本来の名前を受け継ぐまで、`RENEWING_SUFFIX` が付きます。"
 
 #: docs/node/agility.md
 msgid "The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`; from 1.4.0 on, `signatureAlgorithm` (its name in OpenSSL), `keyAlgorithm` (that of its public key, its name in KMIP) and `keyLength` (of an RSA, a DSA or an EC key). What is not known is `null`."
-msgstr ""
+msgstr "`certificates` と、それが完全かどうかの `complete`。それぞれについて: `uniqueIdentifier`、`names`、`state`、`subject`、`alternativeNames`、`issuer`、`serialNumber`、`notBefore`、`notAfter`、`publicKey`、`replacedBy`、`expiring`、`error`。1.4.0 以降は、`signatureAlgorithm`（OpenSSL での名前）、`keyAlgorithm`（公開鍵のもの、KMIP での名前）、`keyLength`（RSA、DSA、EC の鍵のもの）も。分からないものは `null` です。"
 
 #: docs/node/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal."
@@ -3935,23 +3935,23 @@ msgstr "後で読み取った、それぞれが `InventoryCertificate` である
 
 #: docs/node/agility.md
 msgid "The list fails only if the certificates cannot be listed. One whose dates are not known (`expiring` is `null`) is not one that lasts: tell somebody of it too."
-msgstr ""
+msgstr "一覧が失敗するのは、証明書を一覧にできない場合だけです。日付が分からない（`expiring` が `null` の）証明書は、期限が切れない証明書ではありません。それも誰かに知らせてください。"
 
 #: docs/node/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate or its *State* cannot be read), `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done); or what the request failed with, as it is. Once there is one it does not fail: look at the problems before you install it."
-msgstr ""
+msgstr "新しい証明書ができる前に更新が失敗する場合は、`AgilityError` で、その `status` は、`NOT_KNOWN`（証明書またはその *State* を読み取れない）、`SEVERAL`（どれがそれを更新するものか分からない）、`REFUSED`（求められたことを行えない）です。または、リクエストが失敗したときのものがそのまま届きます。新しい証明書ができた後は、失敗しません。インストールする前に、問題を確認してください。"
 
 #: docs/node/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `inspect` of `node:util` ([`certificate-expiry.ts`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `node:util` の `inspect` を使っています（[`certificate-expiry.ts`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/node/agility.md
 msgid "Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](1). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read."
-msgstr ""
+msgstr "クライアントから見えるすべての鍵を、何とも照合せずに返します: [`guard.inventory`](1) のものと同じ `Inventory` の promise。各鍵について、`madeUnder` と `today.rules` は `'not asked'`、`policies` は空、`recipe` と `due` は `null` です。`error` は、サーバーが返したどの属性を読み取れないかも示します。"
 
 #: docs/node/agility.md
 msgid "The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. It writes the keys and the certificates there are now, also those of a copy that your program changed."
-msgstr ""
+msgstr "このインベントリ、またはガードのインベントリに、`certificates` が返した `CertificateInventory` を加えた CBOM。`inventory.cbom()` には鍵だけが入ります。リクエストは送信しません。書くのは今ある鍵と証明書で、プログラムが変更したコピーのものも書けます。"
 
 #: docs/node/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms-cbom.ts`](1) prints the CBOM of a KMS and changes nothing:"
@@ -3959,19 +3959,19 @@ msgstr "インベントリのテキストはサーバーから来るものなの
 
 #: docs/node/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, or `null` if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name."
-msgstr ""
+msgstr "鍵 `name` が、今のレシピの定めるものでなければ置き換えます: `Rotated`、またはすることがなければ `null`。新しい鍵の名前には、本来の名前を得るまで `MIGRATING_SUFFIX` が付きます。"
 
 #: docs/node/agility.md
 msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), and `throughTheClient`."
-msgstr ""
+msgstr "古い鍵が暗号化したものを、使用中の鍵で暗号化します: `Encrypted`、またはその鍵がすでに暗号化していれば `null`。`ReencryptOptions`: 新しいデータのための `cryptographicParameters`（GCM、CCM、CTR、ChaCha20 では *Random IV* とともに）と `throughTheClient`。"
 
 #: docs/node/agility.md
 msgid "Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order."
-msgstr ""
+msgstr "2 つの `SignWith` の鍵による、`data` の 2 つの署名: 2 つの `KeySignature`、同じ順序。"
 
 #: docs/node/agility.md
 msgid "Gives what each is, two `SignatureCheck`, only if the two are what was asked for. `VerifyDualOptions`: `oneIsEnough`, `acceptDenied`, `withoutPrivateKey`."
-msgstr ""
+msgstr "2 つが求められたものである場合だけ、それぞれが何であるかを返します: 2 つの `SignatureCheck`。`VerifyDualOptions`: `oneIsEnough`、`acceptDenied`、`withoutPrivateKey`。"
 
 #: docs/node/agility.md
 msgid "All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData`, `cryptographicParameters` (an `Item`) and `reference` (as in `KeySignature`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then."
@@ -3983,31 +3983,31 @@ msgstr "`recipe`、`name`、必要なら `cryptographicParameters`。"
 
 #: docs/node/agility.md
 msgid "`publicKey`, `signature`, `cryptographicParameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `signDual` gives from a server that names its keys so; not there if it is not one (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(publicKey)`."
-msgstr ""
+msgstr "`publicKey`、`signature`、`cryptographicParameters`、`reference`。最後のものは、公開鍵が KMIP 3.0 の *Reference* であるかどうかです。鍵をそのように示すサーバーでは、`signDual` が返すものでも同じです。そうでなければ、このフィールドはありません（1.4.0 以降）。残りとともに保存してください。自分のリクエストでは、そのような鍵は `Id.reference(publicKey)` です。"
 
 #: docs/node/agility.md
 msgid "The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`."
-msgstr ""
+msgstr "`state`（`VALID`、`INVALID`、`DENIED`、`UNKNOWN`）と、最後の 2 つの理由 `why`。"
 
 #: docs/node/agility.md
 msgid "By default each is as safe as it can be. `throughTheClient` lets the plaintext come to this program and go back: it is never given nor logged, and the package and the library erase the memory it was in. `oneIsEnough` accepts one valid signature; `acceptDenied`, one whose key or parameters the policies in force refuse, or when none is in force; `withoutPrivateKey`, one whose private key the server does not say."
-msgstr ""
+msgstr "デフォルトでは、それぞれが可能なかぎり安全です。`throughTheClient` は、平文がこのプログラムに届き、送り返されることを許可します。プログラムに渡されることも、ログに記録されることも決してなく、パッケージとライブラリは、平文があったメモリを消去します。`oneIsEnough` は、有効な署名 1 つで受け入れます。`acceptDenied` は、有効なポリシーが鍵またはパラメーターを拒否する署名を、または有効なポリシーがない場合に、受け入れます。`withoutPrivateKey` は、サーバーが秘密鍵を示さない署名を受け入れます。"
 
 #: docs/node/agility.md
 msgid "They fail as a rotation does, and with four statuses more:"
-msgstr ""
+msgstr "ローテーションと同じように失敗します。ステータスはさらに 4 つあります。"
 
 #: docs/node/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `error.unfinished` is an `Unfinished`: the key `named`, or `null`; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do."
-msgstr ""
+msgstr "移行のもの: 続けることのできない、以前の移行の鍵があります。`error.unfinished` は `Unfinished` です: その名前を持つ鍵 `named` または `null`。置き換えられた鍵 `replaced`。**これらの下にデータがあります。破棄しないでください**。新しい鍵 `waiting`。メッセージが、何をするべきかを示します。"
 
 #: docs/node/agility.md
 msgid "The signatures are not what was asked for. `error.checks` is what each is; `null` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
-msgstr ""
+msgstr "署名が、求められたものではありません。`error.checks` は、それぞれが何であるかです。1 つの鍵または 1 つの署名が 2 回あるか、2 つの鍵のアルゴリズムと長さが同じであるために調べなかった場合は、`null` です。"
 
 #: docs/node/agility.md
 msgid "A migration may have two more kinds of problem, `'not linked'` and `'other names'` ([what to do with each](1)). With `'name not moved'` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so."
-msgstr ""
+msgstr "移行には、さらに 2 つの種類の問題 `'not linked'` と `'other names'` があることがあります（[それぞれへの対処](1)）。`'name not moved'` があれば、終わる前に止まっています。もう一度呼び出してください。鍵を作るリクエストがレスポンスなしで失敗した場合、サーバーが鍵を作った可能性があります。次の呼び出しがそれを見つけ、そのことを示します。"
 
 #: docs/node/agility.md
 msgid "[`policy-migrate.ts`](1) does it all, in a policy that asks for 256 bits where it asked for 128. The migration:"
@@ -4019,59 +4019,59 @@ msgstr "より厳しいポリシーは、まず Warn モードで試します。
 
 #: docs/node/agility.md
 msgid "Warn mode is the program's own setting. A rule that says `warn` in the policy reports in every program that has it ([the two ways, as samples](1)). `onFinding(null)` stops the listener, once it was told of what the guard had already found; so does disposing of the guard."
-msgstr ""
+msgstr "Warn モードは、プログラム自身の設定です。ポリシーの中で `warn` と書かれた規則は、そのポリシーを持つすべてのプログラムで報告します（[サンプルで示した 2 つの方法](1)）。`onFinding(null)` は、ガードがすでに見つけたものを伝えた後で、リスナーを止めます。ガードの dispose も同じです。"
 
 #: docs/node/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `TAG_NAMESPACE` ([the mark](1)); as a vendor attribute, with `TAG_VENDOR` and `TAG_ATTRIBUTE`. The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`policy-tag.ts`](2)). Reading the mark:"
-msgstr ""
+msgstr "ガードは、それを、名前空間 `TAG_NAMESPACE` の *Application Specific Information* として鍵に書きます（[マーク](1)）。ベンダー属性としては、`TAG_VENDOR` と `TAG_ATTRIBUTE` を使います。プログラムは *Get Attributes* でそれを読み取ります。同じテキストの *Locate* で、同じバージョンの下で、同じレシピによって作られたすべての鍵が見つかります（[`policy-tag.ts`](2)）。マークの読み取り:"
 
 #: docs/node/agility.md
 msgid "The client keeps apart the attributes it cannot read (`UnreadableAttributes.KEEP`), so that another attribute of the answer does not hide the mark. What it prints against the test server:"
-msgstr ""
+msgstr "レスポンスの別の属性がマークを隠さないように、クライアントは、読み取れない属性を別に保持します（`UnreadableAttributes.KEEP`）。テストサーバーに対して表示されるもの:"
 
 #: docs/node/agility.md
 msgid "The public key of a pair is named as the private one, with `PUBLIC_SUFFIX` after it."
-msgstr ""
+msgstr "鍵ペアの公開鍵の名前は、秘密鍵の名前の後ろに `PUBLIC_SUFFIX` を付けたものです。"
 
 #: docs/node/agility.md
 msgid "`createKey` takes an `AsyncPool` as it takes a client, and so do [the other tasks](1). The hook is in the options of the pool: every connection asks the same guard ([`policy-async.ts`](2)):"
-msgstr ""
+msgstr "`createKey` は、クライアントと同じように `AsyncPool` を受け取ります。[ほかの作業](1)も同じです。フックはプールのオプションに入れます。すべての接続が、同じガードに問い合わせます（[`policy-async.ts`](2)）。"
 
 #: docs/node/agility.md
 msgid "`new Store(source, options)` (`StoreOptions`): `everyMs` (a thread of the store's own; without it, the program calls `refresh()`), `floor` (what no version may be weaker than), `signedBy`, `reconnectMs: [shortest, longest]`, `rememberSerials` and `whenUnavailable` (`Unavailable.KEEP_LAST` or `REFUSE`). Nothing is read until the first `guard()`, which fails with `UNAVAILABLE` if the source cannot give its policies. `policies()` gives each with its fingerprint (`Stored`). Keep the store while you want it to read and to tell (`onChange`): a guard keeps the store that made it, and a store that nothing refers to is closed when it is collected."
-msgstr ""
+msgstr "`new Store(source, options)`（`StoreOptions`）: `everyMs`（ストア自身のスレッド。なければ、プログラムが `refresh()` を呼び出します）、`floor`（どのバージョンもこれより弱くできないもの）、`signedBy`、`reconnectMs: [shortest, longest]`、`rememberSerials`、`whenUnavailable`（`Unavailable.KEEP_LAST` または `REFUSE`）。最初の `guard()` まで何も読み取りません。ソースがポリシーを渡せなければ、それは `UNAVAILABLE` で失敗します。`policies()` は、それぞれをフィンガープリントとともに返します（`Stored`）。読み取りと通知（`onChange`）を続けさせたい間は、ストアを保持してください。ガードは、それを作ったストアを存続させますが、何からも参照されていないストアは、回収されるときに閉じられます。"
 
 #: docs/node/agility.md
 msgid "A `Connection` is the store's own, apart from the program's clients: `host`, `certificateFile` and `keyFile` (required: mutual TLS), `port`, `caFile`, `version`, `profile` (`[product, version]`) and `timeoutMs`."
-msgstr ""
+msgstr "`Connection` はストア自身のもので、プログラムのクライアントとは別です: `host`、`certificateFile` と `keyFile`（必須: 相互 TLS）、`port`、`caFile`、`version`、`profile`（`[product, version]`）、`timeoutMs`。"
 
 #: docs/node/agility.md
 msgid "Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr ""
+msgstr "`Connection` の代わりになる `OptionsConnection`、`{ options }` は、コアの `Options` を受け取り、ほかのものとは併用できません。HTTPS、JSON や XML、メモリ上または PKCS#12 の証明書、認証情報、プロファイルなど、接続の全体です。ストアはこれを使ってポリシーを読み取り、`store.checkWith` はこれを使って KMS を検査します。トレースとリクエストフックはクライアントのもので、ここでは拒否されます。プロファイルは、クリプトアジリティのライブラリが知っているものです。中央サーバーは TLS での TTLV だけを使います。1.4.0 以降。"
 
 #: docs/node/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (`ConnectionFunction`) that returns the `Connection` or the `OptionsConnection`, or a promise of one. `Source.kmip`, `Source.central` and `store.checkWith` take it (`AnyConnection` is the type of the three). The store calls it for each connection it opens. From 1.5.0 on."
-msgstr ""
+msgstr "接続で指定したファイルは、ストアが接続するたびに読み直されます。パスワード、メモリ上の証明書、ホストは読み直されません。ストアが存在する間に変わるものには、`Connection` または `OptionsConnection`、またはその promise を返す関数（`ConnectionFunction`）を渡してください。`Source.kmip`、`Source.central`、`store.checkWith` が受け取ります（`AnyConnection` が 3 つをまとめた型です）。ストアは、開く接続ごとにこれを呼び出します。1.5.0 以降。"
 
 #: docs/node/agility.md
 msgid "**It runs on the event loop**, and the thread that connects waits for its answer, so a loop that is busy for long makes the store wait. Two calls may be in progress at once."
-msgstr ""
+msgstr "**イベントループで動作し**、接続するスレッドがその答えを待ちます。そのため、ループが長くふさがっていると、ストアが待つことになります。2 つの呼び出しが同時に進行することがあります。"
 
 #: docs/node/agility.md
 msgid "**If it throws or rejects**, or gives something else, it is as if the server could not be reached: the first `guard()` fails with `UNAVAILABLE`, and later `whenUnavailable` says what happens. The text of the error is in that error and in the logs, so it must have no password. A central server is never told it."
-msgstr ""
+msgstr "**スローするか、reject するか**、ほかのものを返せば、サーバーに到達できないのと同じです。最初の `guard()` は `UNAVAILABLE` で失敗し、その後は `whenUnavailable` が何が起こるかを決めます。エラーのテキストは、そのエラーとログに入るので、パスワードを含めてはなりません。中央サーバーには決して伝えません。"
 
 #: docs/node/agility.md
 msgid "**It has to answer.** The store waits for it, and so do `refresh()`, `close()` and the `checkWith` that replaces it. The `timeoutMs` of the connection does not count it: give a limit to what it waits for. Once `close()` began it is not called any more."
-msgstr ""
+msgstr "**応答しなければなりません。** ストアはこれを待ち、`refresh()`、`close()`、これを置き換える `checkWith` も待ちます。接続の `timeoutMs` には含まれないので、この中で待つものに制限を付けてください。`close()` が始まった後は、もう呼び出されません。"
 
 #: docs/node/agility.md
 msgid "**It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()` and `close()` fail with `ERR_KMIP_REENTRANT`."
-msgstr ""
+msgstr "**自身のストアを使うことはできません**。この中では、`refresh()`、`guard()`、`checkWith()`、`close()` は `ERR_KMIP_REENTRANT` で失敗します。"
 
 #: docs/node/agility.md
 msgid "The copies the library makes of a password are wiped. A text of JavaScript cannot be ([secrets](1))."
-msgstr ""
+msgstr "ライブラリが作るパスワードのコピーは消去されます。JavaScript のテキストは消去できません（[シークレット](1)）。"
 
 #: docs/node/agility.md
 msgid "A folder, changed while the program runs ([`store.ts`](1)):"
@@ -4079,15 +4079,15 @@ msgstr "プログラムの動作中に変更するフォルダー（[`store.ts`]
 
 #: docs/node/agility.md
 msgid "The `kind` of a `Change` is a `ChangeKind`: `APPLIED`, `INVALID` (the version in force stays), `UNAVAILABLE`, `AVAILABLE`, `DEPRECATED`, `WITHDRAWN` or `KEPT`."
-msgstr ""
+msgstr "`Change` の `kind` は `ChangeKind` です: `APPLIED`、`INVALID`（有効なバージョンが残る）、`UNAVAILABLE`、`AVAILABLE`、`DEPRECATED`、`WITHDRAWN`、`KEPT`。"
 
 #: docs/node/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`policy-from-kmip.ts`](1)). The store reads it with a connection of its own, and again when the program calls `refresh()`, or every `everyMs`:"
-msgstr ""
+msgstr "ポリシーは、鍵を作るサーバーにある、*Name* がポリシーの名前である *Opaque Object* です（[`policy-from-kmip.ts`](1)）。ストアは、独自の接続でそれを読み取り、プログラムが `refresh()` を呼び出すとき、または `everyMs` ごとに、読み直します。"
 
 #: docs/node/agility.md
 msgid "What it prints against the test server (the name changes with each run):"
-msgstr ""
+msgstr "テストサーバーに対して表示されるもの（名前は実行ごとに変わります）:"
 
 #: docs/node/agility.md
 msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
@@ -4095,95 +4095,95 @@ msgstr "信頼する鍵を渡したストア（`signedBy`）は、その秘密�
 
 #: docs/node/agility.md
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be published. It **keeps the process running** until `close()`; one started in a worker (`node:worker_threads`) ends with it, once no call of that worker is in progress: a `Listener.accept` without a limit keeps it. It has `address`, `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of its version; from 1.4.0 on), `status()` (the JSON of its `status.json`) and `check` ([below](2)). `CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is `null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would round a `serial` over 2^53: there it is a `bigint`. `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are its commands."
-msgstr ""
+msgstr "[中央サーバー](1)は、`clients.yaml` が指定するプログラムにフォルダーのポリシーを渡し、新しいバージョンをプッシュします。`CentralServer.start(options)` は、フォルダーまたは `clients.yaml` を公開できなければ失敗します。`close()` まで **プロセスを動作させ続けます**。ワーカー（`node:worker_threads`）で起動したものは、そのワーカーの進行中の呼び出しがなくなると、ワーカーとともに終わります。制限のない `Listener.accept` は、ワーカーを存続させます。閉じた後も返す `address` と `port`、`refresh()`（新しいバージョンのあるポリシーの名前）、`policies()`（渡しているそれぞれの `PublishedPolicy`: `name` とそのバージョンの `uniqueIdentifier`。1.4.0 以降）、`status()`（`status.json` の JSON）、`check`（[下記](2)）があります。`CentralStatus.of(json)` は、それ、または `status.json` のテキストを読み取ります: `policies`（それぞれ `PolicyStatus`）、`clients`（各ポリシーの `PolicyStanding` とその `StandingState` を持つ `ClientStatus`）、`problems` と、人の判断が必要なものがあるかどうかの `hasTrouble`。問題、`clients.yaml` のどの行も指定していないプログラム（`line` が `null`）、プログラムが拒否したポリシーのことです（1.5.0 以降）。`JSON.parse` では 2^53 を超える `serial` が丸められますが、ここでは `bigint` です。`validate(folder, options)`（`ValidateOptions`）、`deprecate`、`restore` は、そのコマンドです。"
 
 #: docs/node/agility.md
 msgid "The policies"
-msgstr ""
+msgstr "ポリシー"
 
 #: docs/node/agility.md
 msgid "Its certificate, and the authorities of the programs' certificates"
-msgstr ""
+msgstr "その証明書と、プログラムの証明書の認証局"
 
 #: docs/node/agility.md
 msgid "Below"
-msgstr ""
+msgstr "下記"
 
 #: docs/node/agility.md
 msgid "Where it listens; port 0 is any free port"
-msgstr ""
+msgstr "待ち受ける場所。ポート 0 は、空いている任意のポート"
 
 #: docs/node/agility.md
 msgid "1 s, 10 s"
-msgstr ""
+msgstr "1 秒、10 秒"
 
 #: docs/node/agility.md
 msgid "How often it reads the folder, and asks each program whether it is there"
-msgstr ""
+msgstr "フォルダーを読み取る間隔と、各プログラムに応答があるかを尋ねる間隔"
 
 #: docs/node/agility.md
 msgid "The keys every policy must be signed by"
-msgstr ""
+msgstr "すべてのポリシーが、どれかで署名されていなければならない鍵"
 
 #: docs/node/agility.md
 msgid "`clients.yaml` and `.state`, in the folder"
-msgstr ""
+msgstr "フォルダーの `clients.yaml` と `.state`"
 
 #: docs/node/agility.md
 msgid "The assignments; where it keeps the serials it published"
-msgstr ""
+msgstr "割り当てと、公開したシリアル番号の保存先"
 
 #: docs/node/agility.md
 msgid "`[64, 8]`, 5 s, 2048"
-msgstr ""
+msgstr "`[64, 8]`、5 秒、2048"
 
 #: docs/node/agility.md
 msgid "TLS handshakes at once in all and from one address, how long one may take, and connections open"
-msgstr ""
+msgstr "全体と 1 つのアドレスからの、同時に行う TLS ハンドシェイクの数、1 回にかけてよい時間、開いている接続の数"
 
 #: docs/node/agility.md
 msgid "How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below"
-msgstr ""
+msgstr "それぞれの読み取りと書き込みを待つ時間、つまりプログラムの次のリクエストを待つ時間。負なら無制限。下の 2 行と同じく、1.4.0 以降"
 
 #: docs/node/agility.md
 msgid "5 min"
-msgstr ""
+msgstr "5 分"
 
 #: docs/node/agility.md
 msgid "How long each wait for a connection lasts before the server waits again; negative, for as long as it takes"
-msgstr ""
+msgstr "サーバーがもう一度待ち始めるまでの、接続を待つ 1 回の時間。負なら必要なだけ"
 
 #: docs/node/agility.md
 msgid "The largest message accepted, in bytes, and the deepest nesting, at most 128"
-msgstr ""
+msgstr "受け入れる最大のメッセージ（バイト単位）と、最も深いネスト（最大 128）"
 
 #: docs/node/agility.md
 msgid "120 s, or `timeoutMs` if that is longer or for ever"
-msgstr ""
+msgstr "120 秒。`timeoutMs` がそれより長いか無制限なら、その値"
 
 #: docs/node/agility.md
 msgid "How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on)"
-msgstr ""
+msgstr "バイトがどのように分かれて届いても、メッセージ全体にかけてよい時間。負なら、`timeoutMs` のほかに制限なし（1.4.0 以降）"
 
 #: docs/node/agility.md
 msgid "Mozilla's \"intermediate\" list for servers; the three suites of TLS 1.3"
-msgstr ""
+msgstr "Mozilla のサーバー向け「intermediate」リスト、TLS 1.3 の 3 つのスイート"
 
 #: docs/node/agility.md
 msgid "The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out."
-msgstr ""
+msgstr "受け入れる TLS 1.2 の暗号と TLS 1.3 の暗号。OpenSSL の構文です。KMIP Profiles 2.1（3.1.2）は、TLS 1.2 で `'AES256-SHA256:AES128-SHA256'` を必須としますが、デフォルトには含まれていません。"
 
 #: docs/node/agility.md
 msgid "Zero is the default of each."
-msgstr ""
+msgstr "それぞれ、ゼロはデフォルトです。"
 
 #: docs/node/agility.md
 msgid "A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one)."
-msgstr ""
+msgstr "メモリ上の PKCS#12 アーカイブ（証明書、チェーン、鍵）と、そのパスワード（未指定: 空のパスワード）。"
 
 #: docs/node/agility.md
 msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`. From 1.4.0 on."
-msgstr ""
+msgstr "開いているものと、終わった最後の 256 の、それぞれの接続について分かっていることを、`central.clients()` が返します。それぞれの `ClientReport`: `number`、`identity`（証明書の主体者）、`address`（接続元）、`connected`、`listening`、`policies`（`clients.yaml` のどの行も一致しなければ null）、`deliveries`。`Delivery` は、送ったポリシーの最後のバージョンです: `policy`、`object`（その *Unique Identifier*）、`answer`（`DeliveryAnswer`: `'applied'`、`'refused'`、`'failed'`、`'kept'`）、`why`。1.4.0 以降。"
 
 #: docs/node/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.ts`](1)):"
@@ -4195,35 +4195,35 @@ msgstr "サーバーの `clients.yaml` が、各プログラムの証明書の C
 
 #: docs/node/agility.md
 msgid "`deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `restore` takes it back. A signed one is signed again, with the `SigningKey` of the third argument. A program that listens stops applying the policy, and the server's status says so ([`policy-deprecate.ts`](1)):"
-msgstr ""
+msgstr "`deprecate` は、`deprecated: true` とし、シリアル番号を 1 つ上げた、ポリシーのファイルの新しいバージョンを書きます。規則とレシピは中に残り、`restore` で元に戻せます。署名付きのものは、3 番目の引数の `SigningKey` で署名し直します。接続しているプログラムはポリシーの適用をやめ、サーバーの状態がそれを示します（[`policy-deprecate.ts`](1)）。"
 
 #: docs/node/agility.md
 msgid "Before a policy is published, a check says whether a KMS can make the keys of its recipes, and why ([what each means](1)). Only a *Query* is sent to the KMS, and the policy is not applied."
-msgstr ""
+msgstr "ポリシーを公開する前に、そのレシピの鍵を KMS が作れるかどうかを、理由とともに検査できます（[それぞれの意味](1)）。KMS に送るのは *Query* だけで、ポリシーは適用されません。"
 
 #: docs/node/agility.md
 msgid "Checks the server of `client`, a `Client` or, from 1.4.0 on, an `AsyncPool`: a `KmsReport`. The *Query* passes its hook, as any other request, and is sent with what `call` (a `Call` of the core) says; its `signal` is looked at before it is sent, and cancels it in a pool (from 1.4.0 on)."
-msgstr ""
+msgstr "`client` のサーバーを検査します。`Client`、または 1.4.0 以降は `AsyncPool` です: `KmsReport`。*Query* は、ほかのリクエストと同じようにそのフックを通り、`call`（コアの `Call`）が示すもので送信されます。その `signal` は、送信前に確認され、プールでは *Query* を取り消します（1.4.0 以降）。"
 
 #: docs/node/agility.md
 msgid "The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read."
-msgstr ""
+msgstr "プログラムが自分で送信した、`Policy.CHECK_ASKS` の *Query* のレスポンスからの、同じレポート: 何も送信しません。`answer` は、`sendRaw` が返すペイロードで、`version` は、尋ねるのに使った KMIP のバージョンです。読み取れなければ `AgilityError` です。"
 
 #: docs/node/agility.md
 msgid "Lets a central server check the KMS of `connection`, under `name`. The store connects for each check. A program that registers none answers that it has none."
-msgstr ""
+msgstr "`connection` の KMS を、`name` という名前で、中央サーバーが検査できるようにします。ストアは、検査のたびに接続します。1 つも登録していないプログラムは、ないと答えます。"
 
 #: docs/node/agility.md
 msgid "Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `waitMs` (an hour at most; 0 does not wait). A `CheckAnswer` for each, and for each program it knows that is not connected."
-msgstr ""
+msgstr "接続していて Common Name が `cn` に一致する（`*` は任意のテキスト）すべてのプログラムに尋ね、最長で `waitMs`（最大 1 時間。0 なら待たない）待ちます。それぞれについて、また、知っているが接続していないプログラムのそれぞれについても、`CheckAnswer` です。"
 
 #: docs/node/agility.md
 msgid "Has the server that runs with the state folder `state` do it, as [the command `check`](1). `FAILED`, and why, if the policy is not valid or no server answers."
-msgstr ""
+msgstr "[コマンド `check`](1) と同じように、状態フォルダー `state` で動作しているサーバーに検査を行わせます。ポリシーが有効でないか、応答するサーバーがなければ、理由とともに `FAILED` です。"
 
 #: docs/node/agility.md
 msgid "What the server says it is (`vendorIdentification`, `serverName`, `productName`, `serverVersion`), the `version` of KMIP, `measured` (the `product` and `version` whose verification it was compared with, or `null`) and `recipes`."
-msgstr ""
+msgstr "サーバーが自身について述べること（`vendorIdentification`、`serverName`、`productName`、`serverVersion`）、KMIP の `version`、`measured`（検証結果との比較に使った `product` と `version`、または `null`）、`recipes`。"
 
 #: docs/node/agility.md
 msgid "`recipe` (its name), `can` (`'yes'`, `'no'` or `'unknown'`) and `why`."
@@ -4231,15 +4231,15 @@ msgstr "`recipe`（その名前）、`can`（`'yes'`、`'no'`、`'unknown'`）�
 
 #: docs/node/agility.md
 msgid "`cn`, `connection` (its number in the server's status, or `null`), `outcome` and `hasTrouble`: it did not answer, or one of its KMSs could not be asked or answers *no* for a recipe."
-msgstr ""
+msgstr "`cn`、`connection`（サーバーの状態での番号、または `null`）、`outcome`、`hasTrouble`: 応答しなかったか、その KMS のどれかに尋ねられなかったか、レシピに *no* と答えました。"
 
 #: docs/node/agility.md
 msgid "`state` (`'checked'`, `'no connections'`, `'invalid'`, `'unsupported'`, `'not connected'`, `'no answer'`, `'failed'`; `'other'`, one of a later library), `connections` (with `'checked'`, a `KmsCheck` for each: its `name`, and its `report` or the `error`) and `why` (with `'invalid'` and `'failed'`)."
-msgstr ""
+msgstr "`state`（`'checked'`、`'no connections'`、`'invalid'`、`'unsupported'`、`'not connected'`、`'no answer'`、`'failed'`。`'other'` は後のライブラリのもの）、`connections`（`'checked'` の場合、それぞれの `KmsCheck`: `name` と、`report` または `error`）、`why`（`'invalid'` と `'failed'` の場合）。"
 
 #: docs/node/agility.md
 msgid "The names, `why` and the `error` of a KMS come from the programs and their KMSs: take that text as untrusted, and escape it before it goes to a terminal or a log, as the example does."
-msgstr ""
+msgstr "名前、`why`、KMS の `error` は、プログラムとその KMS から来るものです。そのテキストは信頼できないものとして扱い、サンプルと同じように、端末やログに出力する前にエスケープしてください。"
 
 #: docs/node/agility.md
 msgid "The example checks its own KMS, and then has a central server ask ([`policy-check.ts`](1)):"
@@ -4247,471 +4247,471 @@ msgstr "サンプルは、自身の KMS を検査し、次に中央サーバー�
 
 #: docs/agility.md
 msgid "Crypto-agility: policies outside the program"
-msgstr ""
+msgstr "クリプトアジリティ: プログラムの外に置くポリシー"
 
 #: docs/agility.md
 msgid "Crypto-agility is being able to change the cryptography a program uses (retire an algorithm, lengthen keys, move to post-quantum ones) without changing the program. KMIPKit does it with a package of its own, `kmipkit-agility`, and policies kept outside the program ([decision 0036](1))."
-msgstr ""
+msgstr "クリプトアジリティとは、プログラムを変更せずに、それが使う暗号を変えられることです（アルゴリズムの廃止、鍵の長さの延長、耐量子アルゴリズムへの移行）。KMIPKit は、専用のパッケージ `kmipkit-agility` と、プログラムの外に置くポリシーで、これを行います（[決定 0036](1)）。"
 
 #: docs/agility.md
 msgid "The package is optional. A program that does not use it gets no new dependency, and KMIPKit sends exactly what it sends without it."
-msgstr ""
+msgstr "パッケージは任意です。使わないプログラムに新しい依存関係は入らず、KMIPKit が送信するものは、それがない場合とまったく同じです。"
 
 #: docs/agility.md
 msgid "What a policy says"
-msgstr ""
+msgstr "ポリシーが述べること"
 
 #: docs/agility.md
 msgid "A policy is a YAML file ([its format](1); an editor completes and checks it with [its schema](2)) with two sections:"
-msgstr ""
+msgstr "ポリシーは YAML ファイルで（[形式](1)。[スキーマ](2)を使って、エディターが補完し、検査します）、2 つの部分があります。"
 
 #: docs/agility.md
 msgid "**Recipes say how each kind of key is made.** The program asks for a \"payments-dek\", and the key is made as the recipe says: AES, 256 bits, to encrypt and decrypt. The program names no algorithm, so moving to another one is editing the policy, not the program."
-msgstr ""
+msgstr "**レシピは、各種類の鍵をどう作るかを定めます。** プログラムが「payments-dek」を求めると、鍵はレシピのとおりに作られます: AES、256 ビット、暗号化と復号用。プログラムはアルゴリズムを指定しないので、別のものに移行するには、プログラムではなくポリシーを編集します。"
 
 #: docs/agility.md
 msgid "**Rules say what is refused**, on any field of any operation, by the names of the specification: no DES key is made, symmetric keys are 256 bits, encryption is GCM, SHA-1 is reported, every key has a name, keys named `payments-*` go in the group `payments`."
-msgstr ""
+msgstr "**規則は、何を拒否するかを定めます**。仕様の名前を使って、どの操作のどのフィールドについても書けます: DES の鍵は作らない、共通鍵は 256 ビット、暗号化は GCM、SHA-1 は報告する、すべての鍵に名前を付ける、`payments-*` という名前の鍵はグループ `payments` に入れる、などです。"
 
 #: docs/agility.md
 msgid "[Sample policies](1) go from this one to a company's baseline, each with what it refuses and what it lets pass. [Policies for standards](2) (PCI DSS, NIST SP 800-57, CNSA 2.0 and Spain's ENS) are to start from, each rule with the clause it comes from."
-msgstr ""
+msgstr "[サンプルのポリシー](1)は、これから企業の基準まであり、それぞれについて、何を拒否し、何を通すかを示しています。[規格のためのポリシー](2)（PCI DSS、NIST SP 800-57、CNSA 2.0、スペインの ENS）は出発点として使うもので、それぞれの規則に、元になった条項を示しています。"
 
 #: docs/agility.md
 msgid "The whole path"
-msgstr ""
+msgstr "全体の流れ"
 
 #: docs/agility.md
 msgid "From the file somebody writes to the request that is refused. Each step has its section below, and its calls in the page of [each language](1)."
-msgstr ""
+msgstr "誰かが書いたファイルから、拒否されるリクエストまでです。それぞれの手順は下に節があり、呼び出しは[各言語](1)のページにあります。"
 
 #: docs/agility.md
 msgid "flowchart LR\n    A[\"Whoever administers<br/>the policies<br/>writes, signs\"]\n    subgraph Sources[\"Where policies are kept\"]\n        F[\"A folder\"]\n        K[\"The KMS:<br/>Opaque Objects\"]\n        C[\"The central server:<br/>its folder, clients.yaml\"]\n    end\n    subgraph Program[\"The program\"]\n        S[\"Store<br/>checks each version:<br/>format, signature, serial,<br/>floor, the set\"]\n        G[\"Guard<br/>Enforce, Warn or Off\"]\n        P[\"The program's calls\"]\n        L[\"Client<br/>request hook\"]\n    end\n    KMS[(\"KMIP server\")]\n    A --> F\n    A --> K\n    A --> C\n    F -- \"read, every interval\" --> S\n    K -- \"read, every interval\" --> S\n    C -- \"read, then pushed (Put)\" --> S\n    S -. \"its answer\" .-> C\n    S -- \"the set in force\" --> G\n    P --> L\n    L -- \"every request\" --> G\n    G -- \"send, fill in<br/>or refuse\" --> L\n    L -- \"what was not refused\" --> KMS\n"
-msgstr ""
+msgstr "flowchart LR\n    A[\"ポリシーの管理者<br/>書き、署名する\"]\n    subgraph Sources[\"ポリシーの保管場所\"]\n        F[\"フォルダー\"]\n        K[\"KMS:<br/>Opaque Object\"]\n        C[\"中央サーバー:<br/>フォルダー、clients.yaml\"]\n    end\n    subgraph Program[\"プログラム\"]\n        S[\"ストア<br/>各バージョンを検査:<br/>形式、署名、シリアル番号、<br/>下限、集合\"]\n        G[\"ガード<br/>Enforce、Warn、Off\"]\n        P[\"プログラムの呼び出し\"]\n        L[\"クライアント<br/>リクエストフック\"]\n    end\n    KMS[(\"KMIP サーバー\")]\n    A --> F\n    A --> K\n    A --> C\n    F -- \"一定間隔で読み取り\" --> S\n    K -- \"一定間隔で読み取り\" --> S\n    C -- \"読み取り、以後プッシュ (Put)\" --> S\n    S -. \"応答\" .-> C\n    S -- \"有効な集合\" --> G\n    P --> L\n    L -- \"すべてのリクエスト\" --> G\n    G -- \"送信、補完、<br/>または拒否\" --> L\n    L -- \"拒否されなかったもの\" --> KMS\n"
 
 #: docs/agility.md
 msgid "**Somebody writes a policy**: a YAML file with recipes and rules ([the format](1), [samples](2), [for standards](3)). It may be signed: one last line, made with a key the programs trust."
-msgstr ""
+msgstr "**誰かがポリシーを書きます**: レシピと規則を持つ YAML ファイルです（[形式](1)、[サンプル](2)、[規格のためのもの](3)）。署名を付けることもできます。プログラムが信頼する鍵で作る、最後の 1 行です。"
 
 #: docs/agility.md
 msgid "**It is kept outside the program**: in a folder, on the KMS itself as an *Opaque Object*, or in the folder of a central server, which gives each program the policies its certificate's name is assigned ([the store](1), [the central server](2)). The simplest program reads one file itself and needs none of this."
-msgstr ""
+msgstr "**プログラムの外に置きます**: フォルダー、*Opaque Object* として KMS 自体、または中央サーバーのフォルダーです。中央サーバーは、証明書の名前に割り当てられたポリシーを、各プログラムに渡します（[ストア](1)、[中央サーバー](2)）。最も簡単なプログラムは、自分で 1 つのファイルを読み取るだけで、このどれも必要ありません。"
 
 #: docs/agility.md
 msgid "**The program's store reads it and keeps it up to date**: at an interval, when the program asks, or at once when a central server pushes a new version. Each version is checked whole before it is put in force: its format, its signature and that its `serial` is higher (if the program asks for signed policies), the program's own floor, and that it goes together with the other policies of the set. A version that fails is reported, and the one in force stays."
-msgstr ""
+msgstr "**プログラムのストアが読み取り、最新の状態に保ちます**: 一定の間隔で、プログラムが求めたとき、または中央サーバーが新しいバージョンをプッシュするとすぐに読み取ります。有効にする前に、各バージョンの全体を検査します: 形式、署名と、`serial` がより大きいこと（プログラムが署名付きのポリシーを求める場合）、プログラム自身の下限のポリシー、集合のほかのポリシーと成り立つこと。失敗したバージョンは報告され、有効なものが残ります。"
 
 #: docs/agility.md
 msgid "**A guard applies the set to every request**, before it leaves the client ([how it is applied](1)): first the rules that fill in what the program left out, then the others in order. The first refusal stops the request: nothing is sent, and the call fails with the policy, the rule and the reason."
-msgstr ""
+msgstr "クライアントから出る前に、**ガードが、すべてのリクエストに集合を適用します**（[適用方法](1)）: 先に、プログラムが省いたものを補う規則、次に、ほかの規則を順に適用します。最初の拒否でリクエストは止まります。何も送信されず、呼び出しは、ポリシー、規則、理由とともに失敗します。"
 
 #: docs/agility.md
 msgid "**Warn or Enforce is the guard's mode.** In Warn everything is sent as written and what would be refused is reported: the way to try a policy on a running program. In Enforce it is refused."
-msgstr ""
+msgstr "**Warn か Enforce かは、ガードのモードです。** Warn では、すべてが書かれたとおりに送信され、拒否されるはずのものが報告されます。動作中のプログラムでポリシーを試す方法です。Enforce では拒否されます。"
 
 #: docs/agility.md
 msgid "**If the policies cannot be had** (the folder, the KMS or the central server cannot be read), the guards keep the last valid set, or refuse every request until it is back: the program chooses. Either way it is reported when it starts and when it ends."
-msgstr ""
+msgstr "**ポリシーを得られない場合**（フォルダー、KMS、中央サーバーを読み取れない）、ガードは、最後の有効な集合を使い続けるか、得られるようになるまですべてのリクエストを拒否します。どちらにするかは、プログラムが選びます。どちらでも、始まったときと終わったときに報告されます。"
 
 #: docs/agility.md
 msgid "**An older version cannot come back** to a store that asks for signatures: it takes only a higher `serial`. With a file of its own for the serials, not after a restart either ([signed policies](1))."
-msgstr ""
+msgstr "署名を求めるストアには、**古いバージョンは戻せません**。より大きい `serial` だけを受け入れるためです。シリアル番号を保存する専用のファイルを使えば、再起動の後も戻せません（[署名付きのポリシー](1)）。"
 
 #: docs/agility.md
 msgid "**Before a policy is published**, a check says whether each KMS can make the keys of its recipes ([can the KMS do it](1))."
-msgstr ""
+msgstr "**ポリシーを公開する前に**、そのレシピの鍵を各 KMS が作れるかどうかを検査できます（[KMS にできるか](1)）。"
 
 #: docs/agility.md
 msgid "**Keys are made by recipe**, and marked with the policies they were made under ([the mark](1)). The **inventory** then says, of each key, which policies made it and whether today's rules would allow it ([the inventory](2))."
-msgstr ""
+msgstr "**鍵はレシピで作られ**、作られたときのポリシーがマークされます（[マーク](1)）。**インベントリ** は、それぞれの鍵について、どのポリシーの下で作られたかと、今日の規則が許可するかどうかを示します（[インベントリ](2)）。"
 
 #: docs/agility.md
 msgid "**When a recipe says `rotate_every`**, the program rotates the key when it is due: new material, the same algorithm ([rotating a key](1))."
-msgstr ""
+msgstr "**レシピに `rotate_every` がある場合**、プログラムは、時期が来ると鍵をローテーションします: 新しいマテリアルで、アルゴリズムは同じです（[鍵のローテーション](1)）。"
 
 #: docs/agility.md
 msgid "**When a recipe changes its algorithm or its length**, the program migrates the key: a new key takes the name ([replacing a key](1)); then it re-encrypts what the old key encrypted ([re-encrypting](2)), and signs with two keys while verifiers learn the new algorithm ([two signatures](3)). A deadline is a later version of the policy, which refuses what the earlier one reported ([a sample](4))."
-msgstr ""
+msgstr "**レシピがアルゴリズムまたは長さを変えた場合**、プログラムは鍵を移行します。新しい鍵が名前を受け継ぎます（[鍵の置き換え](1)）。次に、古い鍵が暗号化したものを再暗号化し（[再暗号化](2)）、検証する側が新しいアルゴリズムに対応するまでの間、2 つの鍵で署名します（[二重の署名](3)）。期限は、ポリシーの後のバージョンで設けます。前のバージョンが報告していたものを、拒否するようにします（[サンプル](4)）。"
 
 #: docs/agility.md
 msgid "The library starts nothing by itself in steps 9 to 11: the program calls each, when it decides ([what it is not](1))."
-msgstr ""
+msgstr "手順 9 から 11 で、ライブラリが自分から始めるものはありません。プログラムが、決めたときに、それぞれを呼び出します（[含まれないもの](1)）。"
 
 #: docs/agility.md
 msgid "How it is applied"
-msgstr ""
+msgstr "適用方法"
 
 #: docs/agility.md
 msgid "A **guard** holds a policy and a mode, and gives the client a [request hook](1): every request the client sends, single or in a batch, from the synchronous or the asynchronous client, from every client of a pool, goes through the policy before it leaves."
-msgstr ""
+msgstr "**ガード** は、ポリシーとモードを保持し、クライアントに[リクエストフック](1)を渡します。クライアントが送信するすべてのリクエストは、単独でもバッチの中でも、同期クライアントからでも非同期クライアントからでも、プールのどのクライアントからでも、送信される前にポリシーを通ります。"
 
 #: docs/agility.md
 msgid "Mode"
-msgstr ""
+msgstr "モード"
 
 #: docs/agility.md
 msgid "Enforce"
-msgstr ""
+msgstr "Enforce"
 
 #: docs/agility.md
 msgid "What the policy refuses is not sent: the call fails with the error *Refused*, whose message names the policy, the rule and why. Fields the policy fills in are added."
-msgstr ""
+msgstr "ポリシーが拒否するものは送信されません。呼び出しはエラー *Refused* で失敗し、そのメッセージは、ポリシー、規則、理由を示します。ポリシーが補うフィールドは追加されます。"
 
 #: docs/agility.md
 msgid "Warn"
-msgstr ""
+msgstr "Warn"
 
 #: docs/agility.md
 msgid "Everything is sent as the program wrote it, and what the policy would have refused or filled in is reported, every rule of it: to try a policy before enforcing it."
-msgstr ""
+msgstr "すべてが、プログラムが書いたとおりに送信されます。ポリシーが拒否した、または補ったはずのものが、すべての規則について報告されます。強制する前にポリシーを試すためのものです。"
 
 #: docs/agility.md
 msgid "Nothing: for a program that turns the layer on and off from its own configuration."
-msgstr ""
+msgstr "何もしません。自身の設定でこの層を有効または無効にするプログラムのためのものです。"
 
 #: docs/agility.md
 msgid "The default mode is Off ([decision 0036](1)), but making a guard asks for one all the same, so that a program says what it is for. What the policy does is logged under the target `kmipkit::agility`, which starts with `kmipkit` like [the library's own lines](2), and given to a function of the program's, if it gives one. A rule that warns is reported in Warn and Enforce modes; Off reports nothing."
-msgstr ""
+msgstr "デフォルトのモードは Off ですが（[決定 0036](1)）、プログラムが目的を示すように、ガードを作るときにはモードを必ず指定します。ポリシーが行うことは、[ライブラリ自身の行](2)と同じように `kmipkit` で始まるターゲット `kmipkit::agility` に記録され、プログラムが関数を渡していれば、それにも伝えられます。警告する規則は、Warn モードと Enforce モードで報告されます。Off は何も報告しません。"
 
 #: docs/agility.md
 msgid "A new policy can be put in force while the program runs; the requests sent from then on follow it, and a request already on its way finishes under the one it started with."
-msgstr ""
+msgstr "プログラムの動作中に、新しいポリシーを有効にできます。以後に送信するリクエストはそれに従い、すでに送信中のリクエストは、始まったときのポリシーの下で終わります。"
 
 #: docs/agility.md
 msgid "Which policies each object was made under"
-msgstr ""
+msgstr "各オブジェクトがどのポリシーの下で作られたか"
 
 #: docs/agility.md
 msgid "The guard writes in each object made under its policies which ones they were, in which version and serial, and, for a key made by recipe, which recipe: an attribute of the object, so that it stays with it on the server. By default it is *Application Specific Information*, the attribute KMIP has for what an application attaches to an object, with its own namespace, `kmipkit-agility`, and a short JSON text written the same way every time:"
-msgstr ""
+msgstr "ガードは、そのポリシーの下で作られた各オブジェクトに、どのポリシーの、どのバージョンとシリアル番号であったかを書きます。レシピで作られた鍵には、どのレシピであったかも書きます。オブジェクトの属性なので、サーバーでオブジェクトとともに残ります。デフォルトは *Application Specific Information* です。アプリケーションがオブジェクトに付けるもののために KMIP が持つ属性で、独自の名前空間 `kmipkit-agility` と、毎回同じように書かれる短い JSON のテキストを使います。"
 
 #: docs/agility.md
 msgid "The version is the first 16 digits of the SHA-256 of the policy's file: the central server names a version `<name>-<those digits>` in its history. A *Locate* with that namespace and that text finds every object made under the same versions the same way: a key made by recipe says the recipe too, so its text is not that of an object made through the hook."
-msgstr ""
+msgstr "バージョンは、ポリシーのファイルの SHA-256 の最初の 16 桁です。中央サーバーは、その履歴で、バージョンに `<name>-<those digits>` という名前を付けます。その名前空間とテキストの *Locate* で、同じバージョンの下で同じ方法で作られたすべてのオブジェクトが見つかります。レシピで作られた鍵はレシピも示すので、フックを通して作られたオブジェクトとは、テキストが異なります。"
 
 #: docs/agility.md
 msgid "**What it names.** The policies of the set, not the program's local floor. A policy signed again with the same text is not a new version for a store that already has it (the rules are the same), so its guards keep marking the version they took, while a program that starts afterwards marks the new file's digits: the server's history keeps both."
-msgstr ""
+msgstr "**何を示すか。** 集合のポリシーで、プログラムの手元の下限のポリシーは含みません。同じテキストのまま署名し直したポリシーは、すでに持っているストアにとって新しいバージョンではないので（規則は同じです）、そのガードは、受け入れたバージョンをマークし続けます。後で起動したプログラムは、新しいファイルの桁をマークします。サーバーの履歴には両方が残ります。"
 
 #: docs/agility.md
 msgid "**When.** In Enforce mode, in every request that makes an object (*Create*, *Create Key Pair*, in its common attributes, *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*) and has attributes; in Warn mode, never, because the policies were not applied. A key made by recipe is marked in any mode: it was made as the recipe says. Never in a *Locate*, which it would narrow."
-msgstr ""
+msgstr "**いつ書くか。** Enforce モードでは、オブジェクトを作り（*Create*、*Create Key Pair* の共通属性、*Register*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Import*）、属性を持つすべてのリクエストに書きます。Warn モードでは、ポリシーが適用されていないので、決して書きません。レシピで作られた鍵は、レシピのとおりに作られたので、どのモードでもマークされます。*Locate* には決して書きません。検索範囲を狭めてしまうためです。"
 
 #: docs/agility.md
 msgid "**Never over the program's.** A request that has a mark of this namespace already, in any of its lists of attributes, keeps it. A *Description* is a mark only if it is exactly the JSON object above. Rules do not see the mark: a rule on *Application Specific Information* applies to the program's only."
-msgstr ""
+msgstr "**プログラムのものを上書きすることは決してありません。** 属性の一覧のどれかに、すでにこの名前空間のマークがあるリクエストでは、それを保ちます。*Description* がマークとみなされるのは、上の JSON オブジェクトとまったく同じ場合だけです。規則はマークを見ません。*Application Specific Information* についての規則は、プログラムのものだけに適用されます。"
 
 #: docs/agility.md
 msgid "**Not marked when the program wrote the attribute.** A request that makes an object with an *Application Specific Information* of the program's own (another namespace), or, with the mark in a *Vendor Attribute*, a vendor attribute of its own, is sent unmarked: a request hook may add fields, never a second one of a field the program wrote, and KMIPKit refuses a hook that does. It is neither refused nor changed, and the guard reports a finding of kind `NotMarked` that says why."
-msgstr ""
+msgstr "**プログラムがその属性を書いた場合は、マークされません。** プログラム自身の *Application Specific Information*（別の名前空間）を持ってオブジェクトを作るリクエストや、マークを *Vendor Attribute* に入れる設定で、自身のベンダー属性を持つリクエストは、マークなしで送信されます。リクエストフックはフィールドを追加できますが、プログラムが書いたフィールドの 2 つ目を追加することは決してできず、KMIPKit は、そうするフックを拒否します。リクエストは拒否も変更もされず、ガードは、理由を示す `NotMarked` という種類の検出結果を報告します。"
 
 #: docs/agility.md
 msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark can go in a *Vendor Attribute* (`kmipkit`, `agility-policy`), in the *Description* (only if the request has none), or nowhere. The creation fails with the server's error otherwise: nothing is retried without it."
-msgstr ""
+msgstr "**別の場所に、または無効に。** この属性を拒否するサーバーでは、マークを *Vendor Attribute*（`kmipkit`、`agility-policy`）に、または *Description*（リクエストにない場合だけ）に入れるか、どこにも入れないようにできます。そうしなければ、作成はサーバーのエラーで失敗します。マークなしで再試行することはありません。"
 
 #: docs/agility.md
 msgid "Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](1) run against it every night ([`agility-examples.sh`](2)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one."
-msgstr ""
+msgstr "機能します: *Create*、*Create Key Pair*（両方の鍵）、*Register* で書かれ、読み取れ、*Locate* で見つかり、*Re-key* で新しい鍵に与えられます（2026-12-13）。[すべての言語のサンプル](1)を、毎晩このサーバーに対して実行しています（[`agility-examples.sh`](2)）。ただし、KMIP が許している、1 つのリクエストでの **2 つ** のインスタンスを拒否します（`duplicate field`）。ガードが 2 つ送ることは決してありません。自身のものを書くプログラムはマークを得られず（上記を参照）、ポリシーで `fill` することもできません。"
 
 #: docs/agility.md
 msgid "Works: written by the guard, read back, found by *Locate*, kept by *Register* and given by *Re-key* to the new key, in KMIP 2.0, 2.1 and 3.0 ([2026-12-16](1)). It takes two instances in one request."
-msgstr ""
+msgstr "機能します: KMIP 2.0、2.1、3.0 で、ガードによって書かれ、読み取れ、*Locate* で見つかり、*Register* が保持し、*Re-key* で新しい鍵に与えられます（[2026-12-16](1)）。1 つのリクエストで 2 つのインスタンスを受け付けます。"
 
 #: docs/agility.md
 msgid "The calls are in the page of each language ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)), and why they are so in [decision 0039](9)."
-msgstr ""
+msgstr "呼び出しは各言語のページに（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）、なぜそうなっているかは[決定 0039](9) にあります。"
 
 #: docs/agility.md
 msgid "The key in use, by its name"
-msgstr ""
+msgstr "名前による、使用中の鍵"
 
 #: docs/agility.md
 msgid "A program asks for a key by its *Name*, and gets the identifier of the one that is *Active*. If none is, or more than one is, that is an error: the library does not choose. The two keys of a pair have a name each."
-msgstr ""
+msgstr "プログラムは *Name* で鍵を求め、*Active* のものの識別子を得ます。1 つもないか、2 つ以上あれば、エラーです。ライブラリは選びません。鍵ペアの 2 つの鍵には、それぞれ名前があります。"
 
 #: docs/agility.md
 msgid "A key just made is *Pre-Active*: the program activates it (*Activate*), each key of a pair, before it is found by name. Nothing is remembered: a program that asks again after a rotation gets the new key."
-msgstr ""
+msgstr "作ったばかりの鍵は *Pre-Active* です。名前で見つかるようになる前に、プログラムが、鍵ペアではそれぞれの鍵をアクティブ化します（*Activate*）。何も記憶しないので、ローテーションの後にもう一度求めたプログラムは、新しい鍵を得ます。"
 
 #: docs/agility.md
 msgid "**Keep the identifier of the key with the data it encrypts**, not its name. After a rotation the name leads to the new key, and the old data needs the old one."
-msgstr ""
+msgstr "**データを暗号化した鍵は、名前ではなく、識別子をデータとともに保存してください**。ローテーションの後、名前は新しい鍵を指しますが、古いデータには古い鍵が必要です。"
 
 #: docs/agility.md
 msgid "Rotating a key"
-msgstr ""
+msgstr "鍵のローテーション"
 
 #: docs/agility.md
 msgid "A rotation gives the key new material: a *Re-key*, or a *Re-key Key Pair*. The server makes a new key with the same attributes and moves the name to it in one step."
-msgstr ""
+msgstr "ローテーションは、鍵に新しいマテリアルを与えます: *Re-key*、または *Re-key Key Pair* です。サーバーは、同じ属性を持つ新しい鍵を作り、名前をそれに移すことを、1 つの手順で行います。"
 
 #: docs/agility.md
 msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them."
-msgstr ""
+msgstr "*Re-key* を送信する前に、使用中の鍵をレシピと比較します。種類、アルゴリズム、長さ、用途マスクのどれかが異なれば、ローテーションは拒否され、エラーが両方の値を示します。*Re-key* はそれらを変えないためです。サーバーがそのどれかを示さない場合も同じです。"
 
 #: docs/agility.md
 msgid "If its mark names another recipe, the rotation is refused too. A key without a mark, or whose mark names no recipe, is compared only by its attributes. So keep the name of a recipe while there are keys made by it."
-msgstr ""
+msgstr "マークが別のレシピを示す場合も、ローテーションは拒否されます。マークのない鍵と、マークがレシピを示さない鍵は、属性だけで比較します。そのため、レシピで作られた鍵がある間は、レシピの名前を変えないでください。"
 
 #: docs/agility.md
 msgid "*Re-key* gives the new key the *Protect Stop Date* and the *Deactivation Date* of the old one. If one has passed, the new key could not protect data, and the rotation is refused. The way out is a new key, made by the recipe."
-msgstr ""
+msgstr "*Re-key* は、新しい鍵に、古い鍵の *Protect Stop Date* と *Deactivation Date* を与えます。どちらかが過ぎていれば、新しい鍵ではデータを保護できないので、ローテーションは拒否されます。その場合は、レシピで新しい鍵を作ってください。"
 
 #: docs/agility.md
 msgid "The new key ends *Active*, so the next program that asks by name uses it."
-msgstr ""
+msgstr "新しい鍵は最後に *Active* になるので、次に名前で求めるプログラムはそれを使います。"
 
 #: docs/agility.md
 msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
-msgstr ""
+msgstr "古い鍵は、サーバーが残す状態のままです。ライブラリは、何も破棄せず、何も失効させません。KMIP では、以前のままです。Cosmian KMS 5.30.0 はすぐに非アクティブ化しますが、復号はまだできます。"
 
 #: docs/agility.md
 msgid "The [mark](1) is written again on the new key, with the policies in force now."
-msgstr ""
+msgstr "新しい鍵には、今有効なポリシーで、[マーク](1)が改めて書かれます。"
 
 #: docs/agility.md
 msgid "The answer has the identifiers of both keys, the state of each as read afterwards, and the problems. Once the server has made the new key the rotation does not fail: if something is not as it should be, the answer says what, with the identifier of the new key. **Look at the problems.**"
-msgstr ""
+msgstr "結果には、両方の鍵の識別子、後で読み取ったそれぞれの状態、問題があります。サーバーが新しい鍵を作った後は、ローテーションは失敗しません。本来の状態ではないものがあれば、結果が、新しい鍵の識別子とともにそれを示します。**問題を確認してください。**"
 
 #: docs/agility.md
 msgid "Each problem has a kind and a text:"
-msgstr ""
+msgstr "それぞれの問題には、種類とテキストがあります。"
 
 #: docs/agility.md
 msgid "The problem"
-msgstr ""
+msgstr "問題"
 
 #: docs/agility.md
 msgid "A new key does not have the name"
-msgstr ""
+msgstr "新しい鍵に名前がない"
 
 #: docs/agility.md
 msgid "Another program rotated the key first, or the server does not move names. Ask for the key by name, and use that one; nothing uses the new key."
-msgstr ""
+msgstr "別のプログラムが先に鍵をローテーションしたか、サーバーが名前を移しません。名前で鍵を求め、それを使ってください。新しい鍵を使うものはありません。"
 
 #: docs/agility.md
 msgid "A new key is not *Active*"
-msgstr ""
+msgstr "新しい鍵が *Active* ではない"
 
 #: docs/agility.md
 msgid "Activate it, by the identifier in the answer."
-msgstr ""
+msgstr "結果にある識別子で、アクティブ化してください。"
 
 #: docs/agility.md
 msgid "The dates"
-msgstr ""
+msgstr "日付"
 
 #: docs/agility.md
 msgid "The new key cannot protect data, or stops before its next rotation. Make a new key."
-msgstr ""
+msgstr "新しい鍵は、データを保護できないか、次のローテーションより前に使えなくなります。新しい鍵を作ってください。"
 
 #: docs/agility.md
 msgid "A new key is not as the recipe says"
-msgstr ""
+msgstr "新しい鍵がレシピのとおりではない"
 
 #: docs/agility.md
 msgid "The server made another key than the one it replaces, or answered with that one. The library neither activated nor marked it. Do not use it, and look at the server: the name may lead to it."
-msgstr ""
+msgstr "サーバーが、置き換えるものとは別の鍵を作ったか、置き換えるはずの鍵を返しました。ライブラリは、それをアクティブ化もマークもしていません。使わずに、サーバーを調べてください。名前がそれを指している可能性があります。"
 
 #: docs/agility.md
 msgid "A replaced key is not *Active*, with an *Offset*"
-msgstr ""
+msgstr "*Offset* を指定していて、置き換えられた鍵が *Active* ではない"
 
 #: docs/agility.md
 msgid "Nothing protects data until the offset passes."
-msgstr ""
+msgstr "オフセットの時間が過ぎるまで、データを保護する鍵がありません。"
 
 #: docs/agility.md
 msgid "The mark was not written"
-msgstr ""
+msgstr "マークが書かれなかった"
 
 #: docs/agility.md
 msgid "The key is in use; the inventory says it was made under other policies."
-msgstr ""
+msgstr "鍵は使用中です。インベントリは、ほかのポリシーの下で作られたと示します。"
 
 #: docs/agility.md
 msgid "Something could not be read"
-msgstr ""
+msgstr "読み取れなかったものがある"
 
 #: docs/agility.md
 msgid "It may be right or not. Look at the key."
-msgstr ""
+msgstr "正しいかどうか分かりません。鍵を調べてください。"
 
 #: docs/agility.md
 msgid "Two cases stay open. If *Re-key* itself fails, and not because the server or the request hook refused it, nobody knows whether it was done: the connection was lost, the time ran out, or the answer says it is pending or cannot be read. Before trying again, ask for the key by name and compare the identifier. And if the program stops between *Re-key* and *Activate*, on a server that leaves the new key *Pre-Active*, no *Active* key has the name: the error of asking by name has the identifier of the new key, and the program activates it. The library does not do it by itself there, since a key that waits for its *Offset* looks the same."
-msgstr ""
+msgstr "決着しない場合が 2 つあります。*Re-key* 自体が失敗し、サーバーまたはリクエストフックによる拒否が理由でない場合、行われたかどうかは誰にも分かりません。接続が失われた、時間切れになった、レスポンスが保留中であると述べた、または読み取れない場合です。もう一度試す前に、名前で鍵を求め、識別子を比較してください。また、新しい鍵を *Pre-Active* のままにするサーバーで、*Re-key* と *Activate* の間にプログラムが止まると、その名前を持つ *Active* の鍵がなくなります。名前で求めたときのエラーに新しい鍵の識別子があるので、プログラムがアクティブ化します。*Offset* を待っている鍵も同じように見えるので、ライブラリがここで自分から行うことはありません。"
 
 #: docs/agility.md
 msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
-msgstr ""
+msgstr "**重なり。** 秒単位の *Offset* を指定すると、新しい鍵は、それが過ぎてから *Active* になります。それでも名前はすぐに移るので、それまでは、その名前を持つ *Active* の鍵がなく、名前で求めるとエラーになります。古い鍵の識別子を使い続けてください。Cosmian KMS 5.30.0 は、その場合でも古い鍵をすぐに非アクティブ化するので、オフセットの時間が過ぎるまで、**暗号化できる鍵がなくなります**。そこではオフセットを使わないでください。結果が、それを問題として示します。"
 
 #: docs/agility.md
 msgid "**When it is due.** A recipe may say [`rotate_every`](1) (`90 days`), and the program asks to rotate the key if it is due. The age counts from the later of the key's *Initial Date* and *Activation Date*, which the server says, to the clock of the program's machine: a wrong clock rotates early or late. A recipe without `rotate_every` means never due. If the server does not say the dates, or one is more than five minutes in the future, that is an error and nothing is rotated."
-msgstr ""
+msgstr "**時期が来るとき。** レシピには [`rotate_every`](1)（`90 days`）を書くことができ、プログラムは、時期が来ていれば鍵をローテーションするよう求めます。経過時間は、サーバーが示す鍵の *Initial Date* と *Activation Date* のうち遅いほうから、プログラムのマシンの時計までで数えます。時計が誤っていると、ローテーションが早すぎたり遅すぎたりします。`rotate_every` のないレシピでは、時期は決して来ません。サーバーが日付を示さないか、どれかが 5 分を超えて未来であれば、エラーになり、何もローテーションしません。"
 
 #: docs/agility.md
 msgid "**Rotate from one place.** KMIP has no \"re-key only if nobody did\": two programs that rotate the same key at the same time may both do it. No key is lost, but one of the two new keys has no name, and its program is told so as a problem. The library starts no thread for it: call it from one program, or one scheduled task."
-msgstr ""
+msgstr "**ローテーションは 1 か所から行ってください。** KMIP に「誰も行っていなければ Re-key する」という方法はないので、同じ鍵を同時にローテーションする 2 つのプログラムが、両方とも行ってしまうことがあります。失われる鍵はありませんが、2 つの新しい鍵の一方には名前がなく、そのプログラムには、それが問題として伝えられます。ライブラリはこのためのスレッドを起動しません。1 つのプログラム、または 1 つの定期実行のタスクから呼び出してください。"
 
 #: docs/agility.md
 msgid "The inventory"
-msgstr ""
+msgstr "インベントリ"
 
 #: docs/agility.md
 msgid "The inventory lists the keys the client can see: symmetric keys, private and public keys, and secret data. It only reads. Of each key it says:"
-msgstr ""
+msgstr "インベントリは、クライアントから見える鍵を一覧にします: 共通鍵、秘密鍵と公開鍵、シークレットデータです。読み取るだけです。それぞれの鍵について、次のことを示します。"
 
 #: docs/agility.md
 msgid "Which policies it was made under, from its mark"
-msgstr ""
+msgstr "マークによる、どのポリシーの下で作られたか"
 
 #: docs/agility.md
 msgid "Those in force; others (another version, usually older, or another set of policies); none, if it has no mark; unknown, if the mark cannot be read."
-msgstr ""
+msgstr "有効なもの。ほかのもの（別のバージョンで、普通は古いもの、または別のポリシーの集合）。マークがなければ、なし。マークを読み取れなければ、不明。"
 
 #: docs/agility.md
 msgid "Whether the rules would allow it to be made today"
-msgstr ""
+msgstr "規則が、今日それを作ることを許可するかどうか"
 
 #: docs/agility.md
 msgid "Allowed; refused, by which rule and why; unknown, and what was missing, or that no policy is in force."
-msgstr ""
+msgstr "許可。拒否と、どの規則によるか、その理由。不明と、何が欠けていたか、または有効なポリシーがないこと。"
 
 #: docs/agility.md
 msgid "Whether it resists a quantum computer (from 1.2.0 on, 1.1.0 of Rust, C and Go)"
-msgstr ""
+msgstr "量子コンピューターに耐えるかどうか（1.2.0 以降。Rust、C、Go では 1.1.0 以降）"
 
 #: docs/agility.md
 msgid "Yes, no, or unknown, from its algorithm and length only. A key of a symmetric cipher (AES, ChaCha20, Camellia, ARIA...) of 128 bits or more does; DES and Triple DES keys do not. RSA, DSA, Diffie-Hellman and elliptic curve keys never do. ML-KEM, ML-DSA, SLH-DSA and XMSS keys do, and so do the hybrids of ML-KEM with a curve. This is how NIST reads it: AES-128 defines its security category 1. The NSA's CNSA 2.0 asks for 256 bits: whoever follows it says so in a policy ([a rule](1) of *Cryptographic Length* with `allow: {at_least: 256}`), and `today` then tells the shorter keys. Any other algorithm, or one the server did not say, is unknown: it is never guessed."
-msgstr ""
+msgstr "アルゴリズムと長さだけから見た、はい、いいえ、不明。128 ビット以上の共通鍵暗号（AES、ChaCha20、Camellia、ARIA など）の鍵は耐え、DES とトリプル DES の鍵は耐えません。RSA、DSA、Diffie-Hellman、楕円曲線の鍵は、決して耐えません。ML-KEM、ML-DSA、SLH-DSA、XMSS の鍵は耐え、ML-KEM と曲線のハイブリッドも耐えます。これは NIST の解釈です。AES-128 が、そのセキュリティカテゴリ 1 を定義しています。NSA の CNSA 2.0 は 256 ビットを求めます。それに従う場合はポリシーに書いてください（`allow: {at_least: 256}` とする *Cryptographic Length* の[規則](1)）。そうすると、より短い鍵を `today` が示します。ほかのアルゴリズムと、サーバーが示さなかったものは不明で、推測することは決してありません。"
 
 #: docs/agility.md
 msgid "Whether it is due to rotate"
-msgstr ""
+msgstr "ローテーションの時期が来ているかどうか"
 
 #: docs/agility.md
 msgid "Yes; no; or not known. Only an *Active* key with a name is due, and a public key never is: it rotates with its private key. A key a rotation would refuse is not due, however old: one that is not what its recipe says now needs a new key, not a rotation. Of a pair only the private key is looked at here; the rotation looks at both."
-msgstr ""
+msgstr "はい、いいえ、または不明。時期が来るのは、名前のある *Active* の鍵だけで、公開鍵には決して来ません。秘密鍵とともにローテーションされるためです。どれだけ古くても、ローテーションが拒否する鍵には、時期は来ません。今のレシピの定めるものではない鍵に必要なのは、ローテーションではなく、新しい鍵です。鍵ペアでは、ここでは秘密鍵だけを調べ、ローテーションは両方を調べます。"
 
 #: docs/agility.md
 msgid "The rules are the same engine that judges a request: the key is put as the *Create*, or the *Create Key Pair*, that would make it. What the server did not say is never taken for right: the answer is then \"unknown\". That is so for what KMIP says every key has (*Extractable*, *Sensitive*, the usage mask) and for the curve of an elliptic curve key. So is a rule on a field only a request has (*Protection Storage Masks*), since a key does not show whether it was there. Some things to know when reading it:"
-msgstr ""
+msgstr "規則は、リクエストを判定するものと同じエンジンで動作します。鍵を、それを作る *Create* または *Create Key Pair* として当てはめます。サーバーが示さなかったものを、正しいとみなすことは決してありません。その場合の答えは「不明」です。すべての鍵が持つと KMIP が定めているもの（*Extractable*、*Sensitive*、用途マスク）と、楕円曲線の鍵の曲線でも同じです。リクエストだけが持つフィールド（*Protection Storage Masks*）についての規則も、鍵からはそれがあったかどうか分からないので、同じです。読むときに知っておくべきこと:"
 
 #: docs/agility.md
 msgid "The `fill` rules are run too: a rule that requires a field another one fills in does not refuse the key, although the key does not have it."
-msgstr ""
+msgstr "`fill` の規則も適用されます。ほかの規則が補うフィールドを必須とする規則は、鍵にそれがなくても、鍵を拒否しません。"
 
 #: docs/agility.md
 msgid "A rule limited by `names` looks at the names the key has. It does not apply to a replaced key, which has none, nor to the public key of a pair, unless a name of the rule is also its own (`orders-*`, or `orders-public`)."
-msgstr ""
+msgstr "`names` で限定された規則は、鍵が持つ名前を見ます。名前のない、置き換えられた鍵には適用されません。鍵ペアの公開鍵にも、規則の名前がその名前にも一致する場合（`orders-*`、または `orders-public`）を除き、適用されません。"
 
 #: docs/agility.md
 msgid "A new version of a policy, even with one comment changed, turns the keys made before into \"made under others\". That alone is no reason to rotate."
-msgstr ""
+msgstr "ポリシーの新しいバージョンは、コメントを 1 つ変えただけでも、それまでに作られた鍵を「ほかのポリシーの下で作られた」ものにします。それだけでは、ローテーションする理由になりません。"
 
 #: docs/agility.md
 msgid "A key that cannot be read is listed with its error, and the others go on; if the connection is lost half way, or the client closed, each key left has that error. The inventory says it is not complete if it got fewer keys than the server says it has, or the same page again and again. A key others destroy between two pages may hide another: on a server that does not say how many keys it has, that is not seen. Archived keys are not listed. A large server takes one request for each key. More than 1,048,576 objects of one type are an error (from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end."
-msgstr ""
+msgstr "読み取れない鍵は、エラーとともに一覧に載り、ほかの鍵は続きます。途中で接続が失われるか、クライアントが閉じられると、残りのそれぞれの鍵にそのエラーが付きます。サーバーが、あると述べた数より少ない鍵しか得られなかったか、同じページが繰り返された場合、インベントリは、完全ではないことを示します。2 つのページの間にほかの人が破棄した鍵が、別の鍵を隠すことがあります。鍵の数を示さないサーバーでは、それが分かりません。アーカイブされた鍵は載りません。大きなサーバーでは、鍵ごとに 1 つのリクエストが必要です。1 つの種類のオブジェクトが 1,048,576 個を超えるとエラーになります（1.3.0 以降。Rust、C、Go では 1.2.0 以降）。ページごとに別のものを返すサーバーでは、決して終わらないためです。"
 
 #: docs/agility.md
 msgid "From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in two formats, for a spreadsheet or for tools that read a bill of materials:"
-msgstr ""
+msgstr "1.2.0 以降（Rust、C、Go では 1.1.0 以降）、スプレッドシート用、または部品表を読み取るツール用に、インベントリを 2 つの形式で書き出せます。"
 
 #: docs/agility.md
 msgid "**CSV** (RFC 4180): a header, then one row per key, with the columns `unique_identifier`, `object_type`, `names` (joined by `;`), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due` and `error`. Rows end with CRLF. A cell that a spreadsheet would run as a formula (it starts with `=`, `+`, `-` or `@`) gets a `'` in front. `made_under` is `in-force`, `other`, `unmarked` or `unknown`. An inventory that is not complete looks like any other here: ask the inventory itself, or write the CBOM, which says it."
-msgstr ""
+msgstr "**CSV**（RFC 4180）: ヘッダーと、鍵ごとに 1 行。列は `unique_identifier`、`object_type`、`names`（`;` で連結）、`state`、`algorithm`、`length`、`quantum_safe`、`made_under`、`recipe`、`today`、`why`、`due`、`error` です。行は CRLF で終わります。スプレッドシートが数式として実行するセル（`=`、`+`、`-`、`@` で始まるもの）の前には `'` を付けます。`made_under` は `in-force`、`other`、`unmarked`、`unknown` です。完全ではないインベントリも、ここではほかと同じように見えます。インベントリ自体で確認するか、それを示す CBOM を書いてください。"
 
 #: docs/agility.md
 msgid "**CBOM**: a [CycloneDX 1.6](1) document in JSON. Each key is a `cryptographic-asset` component of type `related-crypto-material`, with its type, state, size and a reference to its algorithm. Each algorithm is also a component. The rest of what the inventory says is kept in properties named `kmipkit:quantum-safe`, `kmipkit:made-under`, `kmipkit:rules-today`, `kmipkit:due`, `kmipkit:state` (KMIP's state: CycloneDX has none for *Destroyed Compromised*, whose component says `compromised`), `kmipkit:recipe` and `kmipkit:error`. `kmipkit:complete` in the metadata says whether every key was listed."
-msgstr ""
+msgstr "**CBOM**: JSON の [CycloneDX 1.6](1) の文書。それぞれの鍵は、種類が `related-crypto-material` の `cryptographic-asset` コンポーネントで、その種類、状態、サイズ、アルゴリズムへの参照を持ちます。それぞれのアルゴリズムもコンポーネントです。インベントリが示すほかのことは、`kmipkit:quantum-safe`、`kmipkit:made-under`、`kmipkit:rules-today`、`kmipkit:due`、`kmipkit:state`（KMIP の状態。CycloneDX に *Destroyed Compromised* に当たるものはなく、そのコンポーネントは `compromised` を示します）、`kmipkit:recipe`、`kmipkit:error` という名前のプロパティに入ります。メタデータの `kmipkit:complete` は、すべての鍵が一覧になったかどうかを示します。"
 
 #: docs/agility.md
 msgid "Both are written by the library from the inventory already read: no new request is sent."
-msgstr ""
+msgstr "どちらも、すでに読み取ったインベントリからライブラリが書きます。新しいリクエストは送信しません。"
 
 #: docs/agility.md
 msgid "The certificates in the CBOM"
-msgstr ""
+msgstr "CBOM の証明書"
 
 #: docs/agility.md
 msgid "Certificates have a list of their own, with the date each one ends, and are renewed in another way: [Certificates](1), which says from which version. From 1.4.0 on (1.3.0 of Rust, C and Go) the CBOM can have them too. The program reads the list and gives it to the inventory, which writes both; if it does not, the CBOM has the keys only, as before:"
-msgstr ""
+msgstr "証明書には、それぞれの期限を示す独自の一覧があり、更新の方法も異なります: [証明書](1)。どのバージョンからかも、そこにあります。1.4.0 以降（Rust、C、Go では 1.3.0 以降）、CBOM に証明書も入れられます。プログラムが一覧を読み取ってインベントリに渡すと、インベントリが両方を書きます。渡さなければ、これまでどおり、CBOM には鍵だけが入ります。"
 
 #: docs/agility.md
 msgid "The CBOM with the certificates"
-msgstr ""
+msgstr "証明書を含む CBOM"
 
 #: docs/agility.md
 msgid "The inventory without policies"
-msgstr ""
+msgstr "ポリシーなしのインベントリ"
 
 #: docs/agility.md
 msgid "Each certificate is a `cryptographic-asset` of type `certificate`:"
-msgstr ""
+msgstr "それぞれの証明書は、種類が `certificate` の `cryptographic-asset` です。"
 
 #: docs/agility.md
 msgid "`subjectPublicKeyRef` is the public key of the server the certificate is linked to. If it has no such link, or the inventory has not got that key, the key is a component of its own, `certificate-key:` and the identifier of the certificate, with the algorithm and the size the certificate says and whether it resists a quantum computer; and `kmipkit:public-key` is the link, if there is one."
-msgstr ""
+msgstr "`subjectPublicKeyRef` は、証明書がリンクしている、サーバーの公開鍵です。そのリンクがないか、インベントリにその鍵がなければ、鍵は独自のコンポーネントになります。`certificate-key:` と証明書の識別子を名前とし、証明書が示すアルゴリズムとサイズ、量子コンピューターに耐えるかどうかを持ちます。リンクがあれば、`kmipkit:public-key` がそれです。"
 
 #: docs/agility.md
 msgid "The algorithm of the signature has its name in OpenSSL. It is that of the authority's key, not of the certificate's."
-msgstr ""
+msgstr "署名のアルゴリズムは、OpenSSL での名前です。証明書の鍵ではなく、認証局の鍵のものです。"
 
 #: docs/agility.md
 msgid "`kmipkit:alternative-name` is there once for each name, and `kmipkit:replaced-by` is the certificate that replaces it."
-msgstr ""
+msgstr "`kmipkit:alternative-name` は名前ごとに 1 つあり、`kmipkit:replaced-by` は、それを置き換える証明書です。"
 
 #: docs/agility.md
 msgid "One that could not be read, or is not X.509, has `kmipkit:error`, which says why, and only what is known."
-msgstr ""
+msgstr "読み取れなかったもの、または X.509 ではないものには、理由を示す `kmipkit:error` があり、ほかには分かっているものだけがあります。"
 
 #: docs/agility.md
 msgid "`kmipkit:complete` is `true` only if every key and every certificate was listed."
-msgstr ""
+msgstr "`kmipkit:complete` は、すべての鍵とすべての証明書が一覧になった場合だけ `true` です。"
 
 #: docs/agility.md
 msgid "Whether it ends soon is not there: it depends on the day somebody asks. The date is."
-msgstr ""
+msgstr "期限が近いかどうかは入っていません。それは、尋ねる日によって変わるためです。日付は入っています。"
 
 #: docs/agility.md
 msgid "The document follows the schema of CycloneDX 1.6 as we read it; the tests of the repository do not validate it against the schema."
-msgstr ""
+msgstr "文書は、私たちの解釈では CycloneDX 1.6 のスキーマに従っています。リポジトリのテストは、スキーマに照らして検証していません。"
 
 #: docs/agility.md
 msgid "Without policies"
-msgstr ""
+msgstr "ポリシーなしの場合"
 
 #: docs/agility.md
 msgid "A program that has no policies can make the inventory too, from 1.4.0 on (1.3.0 of Rust, C and Go), with a client and no guard: to know what is in the KMS, or to write the CBOM. Of each key it says its type, names, state, algorithm and length, and whether it resists a quantum computer. **It says nothing of the policies**: not that a key is allowed, nor that it is not due. In the answer those fields say that it was not asked; the CBOM has not got them, and in the CSV, whose columns are always the same, they are empty."
-msgstr ""
+msgstr "ポリシーを持たないプログラムも、1.4.0 以降（Rust、C、Go では 1.3.0 以降）、ガードなしのクライアントだけでインベントリを作れます。KMS に何があるかを知るため、または CBOM を書くためです。それぞれの鍵について、種類、名前、状態、アルゴリズム、長さ、量子コンピューターに耐えるかどうかを示します。**ポリシーについては何も示しません**。鍵が許可されているとも、時期が来ていないとも示しません。結果では、それらのフィールドは、尋ねなかったことを示します。CBOM にはなく、常に同じ列を持つ CSV では空です。"
 
 #: docs/agility.md
 msgid "It asks for fewer attributes, and the rest is as above: every page, one request for each key, and a key that cannot be read is listed with its error. That error also says if the server gave one of those attributes in a way that cannot be read (`its State cannot be read`): a key whose state is not known may be a compromised one."
-msgstr ""
+msgstr "求める属性は少なく、ほかは上と同じです: すべてのページを読み取り、鍵ごとに 1 つのリクエストを送り、読み取れない鍵はエラーとともに一覧に載ります。そのエラーは、サーバーがそれらの属性のどれかを読み取れない形で返したことも示します（`its State cannot be read`）。状態が分からない鍵は、危殆化した鍵である可能性があります。"
 
 #: docs/agility.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) runs the same checks with no program to write: `policy validate` offline, `policy check` against the KMS, `policy inventory` (exit status 3 when a key breaks the policies; [`kmipkit inventory`](2) is the one without policies) and `policy rotate` of the keys that are due; `--policy` makes what any of its commands creates follow the policies."
-msgstr ""
+msgstr "コマンドライン [`kmipkit`](1)（1.1.0 以降）は、プログラムを書かずに同じ検査を行います: オフラインの `policy validate`、KMS に対する `policy check`、`policy inventory`（ポリシーに反する鍵があると終了コード 3。[`kmipkit inventory`](2) はポリシーなしのもの）、時期の来た鍵の `policy rotate`。`--policy` を指定すると、どのコマンドが作るものもポリシーに従います。"
 
 #: docs/agility.md
 msgid "Another algorithm: migration"
-msgstr ""
+msgstr "別のアルゴリズム: 移行"
 
 #: docs/agility.md
 msgid "In [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). Why it is so: [decision 0040](9)."
-msgstr ""
+msgstr "[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8) での使い方。なぜそうなっているかは、[決定 0040](9) にあります。"
 
 #: docs/agility.md
 msgid "This migration stays in one server: a new key takes the place of an old one, and the data is moved to it. Moving the keys themselves to another server, with no new key and no data touched, is [a transfer](1)."
-msgstr ""
+msgstr "この移行は 1 つのサーバーの中で行います。新しい鍵が古い鍵の代わりになり、データがそれに移されます。新しい鍵を作らず、データにも触れずに、鍵自体を別のサーバーに移すのは、[移送](1)です。"
 
 #: docs/agility.md
 msgid "Replacing a key"
-msgstr ""
+msgstr "鍵の置き換え"
 
 #: docs/agility.md
 msgid "A rotation does not change the algorithm of a key, nor its length. When the recipe changes, a migration replaces the key:"
-msgstr ""
+msgstr "ローテーションは、鍵のアルゴリズムも長さも変えません。レシピが変わると、移行が鍵を置き換えます。"
 
 #: docs/agility.md
 msgid "It makes a new key by the recipe, with the name of the key and `-migrating`, links it to the old one both ways and activates it."
