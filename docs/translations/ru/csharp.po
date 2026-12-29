@@ -1461,7 +1461,7 @@ msgstr "**Учётные данные клиента не добавляются
 
 #: docs/csharp/requests.md
 msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
-msgstr ""
+msgstr "Это работает для каждой операции и в обе стороны: есть и запрос из его элемента, каким его получает транспорт программы или видит [хук запросов](1), и элемент ответа, для транспорта, который отвечает сам. Вместе с ответом передаются его `Extensions`, и больше ничего из того, что его окружает. Запрос, который нельзя выразить в этой версии, — это `InvalidRequest`, а элемент, который не является полезной нагрузкой этой операции, — `InvalidArgument`. К остальной части сообщения, его заголовку и элементам батча, обращаются [по их тегам](2)."
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"

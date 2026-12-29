@@ -2087,7 +2087,7 @@ msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` или `TimeStamp::
 
 #: docs/cpp/settings.md
 msgid "`fields.or_else(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
-msgstr ""
+msgstr "`fields.or_else(others)` даёт эти поля, а для того, чего они не говорят, — поля из `others`. Начиная с 1.6.0."
 
 #: docs/cpp/settings.md
 msgid "Given to `Listener::bind` ([answering the server](1)). Zero in `timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()` overwrites its secrets with zeros."

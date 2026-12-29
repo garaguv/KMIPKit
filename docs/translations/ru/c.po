@@ -6215,7 +6215,7 @@ msgstr "Центры сертификации, серверы которых п�
 
 #: docs/c/server-requests.md
 msgid "`crl_file`, `crl_files` (a list of more files), `crl_pem`"
-msgstr ""
+msgstr "`crl_file`, `crl_files` (список ещё файлов), `crl_pem`"
 
 #: docs/c/server-requests.md
 msgid "The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`."

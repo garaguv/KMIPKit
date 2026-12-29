@@ -1523,7 +1523,7 @@ msgstr "**Учётные данные клиента не добавляются
 
 #: docs/java/requests.md
 msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `INVALID_REQUEST`, and an item that is not the payload of that operation an `INVALID_ARGUMENT`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
-msgstr ""
+msgstr "Это работает для каждой операции и в обе стороны: есть и запрос из его элемента, каким его получает транспорт программы или видит [хук запросов](1), и элемент ответа, для транспорта, который отвечает сам. Вместе с ответом передаются его `extensions`, и больше ничего из того, что его окружает. Запрос, который нельзя выразить в этой версии, — это `INVALID_REQUEST`, а элемент, который не является полезной нагрузкой этой операции, — `INVALID_ARGUMENT`. К остальной части сообщения, его заголовку и элементам батча, обращаются [по их тегам](2)."
 
 #: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
