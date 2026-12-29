@@ -22,7 +22,8 @@ An address (`10.0.0.7`) was never looked for in the *Common Name*, by any versio
    does: the *Common Name* counts if there is no host name in the *Subject Alternative
    Name*, and only then. It is said before OpenSSL verifies the chain, so what an
    authority may sign for (its name constraints) is checked of the same name.
-2. **`require_subject_alt_name`**, in the eight languages, is the rule of RFC 9525:
+2. **`require_subject_alt_name`**, in the eight languages and in the programs and packages
+   around the library, is the rule of RFC 9525:
    the *Common Name* never counts. A certificate without a host name is then refused
    with an error that says that this is what it lacks.
 3. **It is off by default.** A program that connects today goes on connecting, and

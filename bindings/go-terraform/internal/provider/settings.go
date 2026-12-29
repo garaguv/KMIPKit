@@ -37,6 +37,7 @@ type settings struct {
 	Groups        types.String `tfsdk:"groups"`
 	Signatures    types.String `tfsdk:"signature_algorithms"`
 	CRLFile       types.String `tfsdk:"crl_file"`
+	AltNameOnly   types.Bool   `tfsdk:"require_subject_alt_name"`
 	WholeTLS      types.Bool   `tfsdk:"disable_tls_session_reuse"`
 	KMIPVersion   types.String `tfsdk:"kmip_version"`
 	Profile       types.String `tfsdk:"profile"`
@@ -87,6 +88,7 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 		Username:                 text(s.Username, "KMIP_USERNAME"),
 		Password:                 kmipkit.SecretText(text(s.Password, "KMIP_PASSWORD")),
 		InsecureSkipVerification: s.Insecure.ValueBool(),
+		RequireSubjectAltName:    s.AltNameOnly.ValueBool(),
 		DisableTLSSessionReuse:   s.WholeTLS.ValueBool(),
 		// An attribute that is not as KMIP defines it does not hide the
 		// others: a resource reads the few it asks for.

@@ -225,6 +225,15 @@ class KmipKitAutoConfigurationTest {
     }
 
     @Test
+    void theNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo() throws Exception {
+        String port = TestServer.get().say("common-name").split(" ")[1];
+        ApplicationContextRunner named = runner().withPropertyValues("kmipkit.port=" + port, "kmipkit.server-name=kms.example.com");
+        named.run(context -> context.getBean(Pool.class).get().close());
+        named.withPropertyValues("kmipkit.require-subject-alt-name=true").run(context ->
+            assertThatThrownBy(context.getBean(Pool.class)::get).hasMessageContaining("Subject Alternative Name"));
+    }
+
+    @Test
     void theTlsSessionsAreReusedUnlessToldOtherwise() throws Exception {
         TestServer server = TestServer.get();
         String port = server.say("resumes").split(" ")[1];

@@ -64,6 +64,12 @@ public sealed class KmipKitOptions
     public string? CrlFile { get; set; }
 
     /// <summary>
+    /// Looks for the name of the server only in the <i>Subject Alternative Name</i> of its certificate. Default:
+    /// <c>false</c>, a certificate with no host name there is taken by its <i>Common Name</i>. From 1.6.0 on.
+    /// </summary>
+    public bool RequireSubjectAltName { get; set; }
+
+    /// <summary>
     /// Makes a whole TLS handshake for every connection. Default: <c>false</c>, a later connection offers the TLS session
     /// of an earlier one. From 1.6.0 on.
     /// </summary>

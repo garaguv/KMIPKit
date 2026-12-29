@@ -175,6 +175,36 @@ fn a_session_is_only_for_the_settings_it_was_made_with() {
     }
 }
 
+/// The name was looked for in the whole handshake alone: a session of a client
+/// that takes the Common Name is not for one that does not.
+#[test]
+fn a_session_does_not_pass_a_common_name_for_who_does_not_take_it() {
+    let certificates = Certificates::new().with_only_a_common_name();
+    for tls in BOTH {
+        let server = serve_with_sessions(&certificates, tls);
+        let config = certificates.config().server_name("kms.example.com");
+        let lax = builder(server.port, config.clone());
+        requests(&lax, 2);
+        let before = counts(&server).1;
+        assert!(before > 0, "{tls:?}");
+        let strict = lax.clone().tls(config.require_subject_alt_name());
+        let error = strict.connect().and_then(|mut client| {
+            client.send(&discover())?;
+            Ok(())
+        });
+        let error = error.unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Tls);
+        assert!(
+            error.to_string().contains("Subject Alternative Name"),
+            "{error}"
+        );
+        assert_eq!(counts(&server).1, before, "{tls:?}");
+        // Nor does the one that does not take it leave the other without its own.
+        requests(&lax, 1);
+        assert!(counts(&server).1 > before, "{tls:?}");
+    }
+}
+
 #[test]
 fn no_session_is_reused_if_told_so_or_with_revocation_lists() {
     let certificates = Certificates::new();

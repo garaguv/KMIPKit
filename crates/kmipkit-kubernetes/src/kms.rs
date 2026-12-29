@@ -308,6 +308,9 @@ fn connect(
     if let Some(lists) = spec.crl.clone().map(String::into_bytes).or(who.crl) {
         tls = tls.crl_pem(lists);
     }
+    if spec.require_subject_alt_name {
+        tls = tls.require_subject_alt_name();
+    }
     if spec.disable_tls_session_reuse {
         tls = tls.disable_session_reuse();
     }

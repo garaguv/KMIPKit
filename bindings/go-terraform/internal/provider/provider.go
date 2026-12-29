@@ -69,6 +69,8 @@ func (p *kmipProvider) Schema(_ context.Context, _ provider.SchemaRequest, respo
 				Description: "The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's."},
 			"crl_file": schema.StringAttribute{Optional: true,
 				Description: "A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."},
+			"require_subject_alt_name": schema.BoolAttribute{Optional: true,
+				Description: "Looks for the name of the server only in the Subject Alternative Name of its certificate. Default: `false`, a certificate with no host name there is taken by its Common Name."},
 			"disable_tls_session_reuse": schema.BoolAttribute{Optional: true,
 				Description: "Makes a whole TLS handshake for every connection. Default: `false`, a later connection offers the TLS session of an earlier one."},
 			"kmip_version": schema.StringAttribute{Optional: true,

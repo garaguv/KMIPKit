@@ -299,6 +299,14 @@ async fn the_settings_of_tls_reach_the_connection() {
         assert_eq!(said, reason, "{spec}: {message}");
         assert!(message.contains(says), "{spec}: {message}");
     };
+    // Its name is in the Common Name alone.
+    let named = servers::serve(&of.with_only_a_common_name(), 0);
+    let spec = json!({"port": named.port, "serverName": "kms.example.com"});
+    tried(spec, "Connected", "").await;
+    let required = json!({"requireSubjectAltName": true});
+    tried(required, "KmipTls", "Subject Alternative Name").await;
+    let back = json!({"port": lab.kms.port, "serverName": null, "requireSubjectAltName": null});
+    tried(back, "Connected", "").await;
     let good = json!({"minimumTlsVersion": "1.3", "cipherSuites": "TLS_AES_128_GCM_SHA256", "groups": "secp384r1",
         "signatureAlgorithms": "ecdsa_secp256r1_sha256", "disableTlsSessionReuse": true, "crl": text(list(&[]))});
     tried(good, "Connected", "").await;

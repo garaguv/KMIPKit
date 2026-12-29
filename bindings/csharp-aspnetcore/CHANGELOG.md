@@ -12,6 +12,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `KmipKit:RequireSubjectAltName`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 - `IsFingerprintedWithKmip` with `bound: true` takes only a sealed key that is of that column
   ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
 - The connections of the pool after the first offer the server the TLS session of an earlier one, and the

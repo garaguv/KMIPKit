@@ -288,6 +288,28 @@ public sealed class AspNetCoreTest
     }
 
     [Fact]
+    public void TheNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo()
+    {
+        string port = TestServer.Get().Say("common-name").Split(' ')[1];
+        Pool PoolOf(IHost host) => host.Services.GetRequiredService<Pool>();
+        Dictionary<string, string?> named = new()
+        {
+            ["KmipKit:Port"] = port,
+            ["KmipKit:ServerName"] = "kms.example.com",
+        };
+        using (IHost host = Host(named))
+        {
+            PoolOf(host).Get().Dispose();
+        }
+        named["KmipKit:RequireSubjectAltName"] = "true";
+        using (IHost host = Host(named))
+        {
+            var refused = Assert.ThrowsAny<KmipException>(() => PoolOf(host).Get());
+            Assert.Contains("Subject Alternative Name", refused.Message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void TheTlsSessionsAreReusedUnlessToldOtherwise()
     {
         string port = TestServer.Get().Say("resumes").Split(' ')[1];

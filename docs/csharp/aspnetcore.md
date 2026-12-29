@@ -94,6 +94,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:Groups` | OpenSSL's | The key exchange groups, the first preferred. From 1.5.0 on. |
 | `KmipKit:SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake. From 1.5.0 on. |
 | `KmipKit:CrlFile` | nothing is checked | The [revocation lists](../tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on. |
+| `KmipKit:RequireSubjectAltName` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](../tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
 | `KmipKit:DisableTlsSessionReuse` | `false` | Make a whole TLS handshake for every connection, instead of offering the [TLS session](../tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `KmipKit:KmipVersion` | negotiated | `2.0`, `2.1` or `3.0`. |
 | `KmipKit:Profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |

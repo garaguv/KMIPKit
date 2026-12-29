@@ -12,7 +12,7 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ### Added
 
-- The setting `disable-tls-session-reuse`, in the command line's configuration file.
+- The settings `disable-tls-session-reuse` and `require-subject-alt-name`, in the command line's configuration file.
 - The setting `remember-labels` of the PKCS#11 module, in the command line's configuration file.
 - The schema of the configuration file of `kmipkit` knows `credential-file`, `setting` and `retry`.
 - The schema of the configuration file of `kmipkit` knows `vendor` and `vendor-file`: the vendor whose tags and

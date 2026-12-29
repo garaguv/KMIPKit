@@ -50,6 +50,11 @@ public class KmipKitProperties {
      * Default: nothing is checked.
      */
     private Path crlFile;
+    /**
+     * Looks for the name of the server only in the <i>Subject Alternative Name</i> of its certificate. Default: a
+     * certificate with no host name there is taken by its <i>Common Name</i>.
+     */
+    private boolean requireSubjectAltName;
     /** Makes a whole TLS handshake for every connection. Default: a later one offers the TLS session of an earlier one. */
     private boolean disableTlsSessionReuse;
     /** The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. */
@@ -539,6 +544,22 @@ public class KmipKitProperties {
      * @param crlFile its value
      */
     public void setCrlFile(Path crlFile) { this.crlFile = crlFile; }
+
+    /**
+     * Gives {@code kmipkit.require-subject-alt-name}.
+     *
+     * @return its value
+     */
+    public boolean isRequireSubjectAltName() { return requireSubjectAltName; }
+
+    /**
+     * Sets {@code kmipkit.require-subject-alt-name}.
+     *
+     * @param requireSubjectAltName its value
+     */
+    public void setRequireSubjectAltName(boolean requireSubjectAltName) {
+        this.requireSubjectAltName = requireSubjectAltName;
+    }
 
     /**
      * Gives {@code kmipkit.disable-tls-session-reuse}.

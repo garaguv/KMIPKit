@@ -12,6 +12,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `--require-subject-alt-name`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 - A server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
   with, each request is compared with the same one without what the setting changes; before, the profile had only
   the forms without which the server answered nothing, and every setting was *not probed*. What it

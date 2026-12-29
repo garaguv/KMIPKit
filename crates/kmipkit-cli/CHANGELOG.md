@@ -13,6 +13,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `--require-subject-alt-name true`, a variable and a setting of the file too: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 - The connections of a command after the first offer the server the TLS session of an earlier one, and the
   handshake is shorter. `--disable-tls-session-reuse true`, a variable and a setting of the file too, makes a whole handshake for
   every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).

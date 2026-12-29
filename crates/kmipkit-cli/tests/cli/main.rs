@@ -1611,6 +1611,31 @@ fn a_list_ends_when_its_time_does() {
     }
 }
 
+/// The command, its configuration file and the probe that it runs.
+#[test]
+fn a_common_name_is_not_taken_if_told_so() {
+    let lab = Lab::with("common-name", |certificates| {
+        servers::serve(&certificates.with_only_a_common_name(), 0)
+    });
+    let named = ["--server-name", "kms.example.com"];
+    let check = |more: &[&str]| lab.run(&[&["config", "check"], &named[..], more].concat());
+    let taken = check(&[]);
+    assert_eq!(taken.code, 0, "{}", taken.err);
+    let refused = check(&["--require-subject-alt-name", "true"]);
+    assert_eq!(refused.code, 1, "{}", refused.out);
+    let said = refused.out + &refused.err;
+    assert!(
+        said.contains("no host name in its Subject Alternative Name"),
+        "{said}"
+    );
+    let out = lab.path("probed");
+    std::fs::create_dir(&out).unwrap();
+    let probe = ["probe", "--read-only", "--out", &out];
+    let probe = [&probe, &named[..], &["--require-subject-alt-name", "true"]].concat();
+    let refused = lab.run(&probe);
+    assert_ne!(refused.code, 0, "{}", refused.out);
+}
+
 #[test]
 fn the_settings_of_tls_reach_the_connection() {
     let lab = Lab::with("tls", |certificates| {
@@ -1662,6 +1687,7 @@ fn the_settings_of_tls_reach_the_connection() {
         ("groups", "x25519:NO-SUCH-NAME"),
         ("signature-algorithms", "NO-SUCH-NAME"),
         ("crl-file", "no-such.crl"),
+        ("require-subject-alt-name", "yes"),
         ("disable-tls-session-reuse", "yes"),
     ] {
         let flag = format!("--{setting}");
