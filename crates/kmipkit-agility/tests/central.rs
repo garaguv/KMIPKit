@@ -1474,11 +1474,8 @@ fn connection_as(
     let config = kmipkit::transport::tls::TlsConfig::new()
         .ca_pem(certificates.authority.certificate_pem())
         .identity_pem(program.certificate_pem(), program.key_pem())
-        .server_name("localhost")
         .timeout(Some(Duration::from_secs(10)));
-    // By its number: on Windows each try of the name costs seconds, and the first of
-    // many connections would be closed for its silence before the last is open.
-    TlsTransport::connect("127.0.0.1", server.local_addr().port(), &config)
+    TlsTransport::connect("localhost", server.local_addr().port(), &config)
 }
 
 /// What the server answers to *Discover Versions* on `transport`, if it does.
@@ -1616,12 +1613,10 @@ fn a_connection_ends_with_the_certificate_of_its_client() {
     let config = kmipkit::transport::tls::TlsConfig::new()
         .ca_pem(certificates.authority.certificate_pem())
         .identity_pem(program.certificate_pem(), program.key_pem())
-        // By its number: on Windows the name costs seconds, and the certificate ends.
-        .server_name("localhost")
         .timeout(Some(Duration::from_secs(10)));
     let port = server.local_addr().port();
     let store = Store::builder(Source::central(move || {
-        Client::builder("127.0.0.1")
+        Client::builder("localhost")
             .port(port)
             .tls(config.clone())
             .connect()
